@@ -311,5 +311,63 @@ class LabelCollisionTest(unittest.TestCase):
                            self.pkg, self.docx).meta
         self.assertEqual(got.doc_id, "A")
 
+
+class RevisionPrefixTest(unittest.TestCase):
+    """RQ-MT-06 — 개정 값의 접두어 제거 (결정 D-14).
+
+    `Rev\\.?` 만 떼면 2호의 `v2.0` 과 3호의 `Ver 3.1`·`개정 1.2` 가 남는다. 접두어
+    목록을 늘리는 것은 2호에서 비판받은 과적합 패턴이므로, **첫 숫자가 나오기
+    전까지를 지우는** 일반 규칙을 쓴다. 영문자만 지우는 규칙은 한글 접두어를
+    처리하지 못한다.
+
+    숫자가 하나도 없으면 원문을 둔다 — `Rev. A` 처럼 문자로 된 개정 표기가 빈
+    값으로 바뀌는 것을 막는다.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.docx = os.path.join(self.tmp, "x.docx")
+        with zipfile.ZipFile(self.docx, "w") as zf:
+            zf.writestr("word/_rels/document.xml.rels", RELS)
+        self.pkg = package.Package(self.docx)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _revision(self, value):
+        doc = _doc(_para(_run("개정: %s" % value)))
+        return meta.collect(doc, self.pkg, self.docx).meta.revision
+
+    def test_english_dotted_prefix(self):
+        """[RQ-MT-06 · D-14] 1호의 `Rev. 1.2`."""
+        self.assertEqual(self._revision("Rev. 1.2"), "1.2")
+
+    def test_single_letter_prefix(self):
+        """[RQ-MT-06 · D-14] 2호의 `v2.0`. 공백도 점도 없다."""
+        self.assertEqual(self._revision("v2.0"), "2.0")
+
+    def test_word_prefix_with_space(self):
+        """[RQ-MT-06 · D-14] `Ver 3.1`."""
+        self.assertEqual(self._revision("Ver 3.1"), "3.1")
+
+    def test_korean_prefix(self):
+        """[RQ-MT-06 · D-14] `개정 1.2`. 영문자만 지우는 규칙은 이것을 놓친다."""
+        self.assertEqual(self._revision("개정 1.2"), "1.2")
+
+    def test_letter_only_revision_is_kept(self):
+        """[RQ-MT-06 · D-14] 숫자가 없으면 원문을 둔다.
+
+        `Rev. A` 를 빈 값으로 바꾸면 개정 정보가 사라진다.
+        """
+        self.assertEqual(self._revision("Rev. A"), "Rev. A")
+
+    def test_bare_number_is_untouched(self):
+        """[RQ-MT-06 · D-14] 음성 조건 — 접두어가 없으면 그대로다."""
+        self.assertEqual(self._revision("2.0"), "2.0")
+
+    def test_trailing_text_is_kept(self):
+        """[RQ-MT-06 · D-14] 첫 숫자 **앞**만 지운다. 뒤는 건드리지 않는다."""
+        self.assertEqual(self._revision("Rev. 1.2 (초안)"), "1.2 (초안)")
+
 if __name__ == "__main__":
     unittest.main()

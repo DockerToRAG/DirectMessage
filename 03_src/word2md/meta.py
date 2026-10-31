@@ -30,9 +30,17 @@ _LABELS = (
     ("작성일", "issued"),
 )
 
-# `개정: Rev. 1.2` 에서 `Rev.` 는 콜론 **뒤**, 즉 값 안에 붙어 있는 접두어다.
-# golden 은 `revision: "1.2"` 이므로 떼어낸다 (RQ-MT-06 의 기대값에서 도출).
-_REVISION_PREFIX = re.compile(r"^Rev\.?\s*", re.IGNORECASE)
+# 개정 값의 접두어는 콜론 **뒤**, 즉 값 안에 붙어 있다 (`개정: Rev. 1.2`).
+# 정답지가 `revision: "1.2"` 를 요구하므로 떼어낸다 (RQ-MT-06).
+#
+# **첫 숫자가 나오기 전까지**를 지운다 (결정 D-14). `Rev\.?` 만 떼면 `v2.0`·
+# `Ver 3.1`·`개정 1.2` 가 남고, 그렇다고 접두어 목록을 늘리면 문서마다 항목을
+# 끼워넣는 과적합이 된다. 영문자만 지우는 규칙은 한글 접두어를 놓친다.
+_REVISION_PREFIX = re.compile(r"^\D*")
+
+# 숫자가 하나도 없으면 접두어 제거를 건너뛴다 — `Rev. A` 처럼 문자로 된 개정
+# 표기가 통째로 빈 값이 되는 것을 막는다.
+_HAS_DIGIT = re.compile(r"\d")
 
 # 본문 메타 문단에서 `라벨: 값` 짝을 가르는 구분자.
 _FIELD_SPLIT = "|"
@@ -102,7 +110,7 @@ def _body_fields(doc: model.Document) -> Dict[str, str]:
                 if label != known or field in found:
                     continue
                 value = value.strip()
-                if field == "revision":
+                if field == "revision" and _HAS_DIGIT.search(value):
                     value = _REVISION_PREFIX.sub("", value).strip()
                 if value:
                     found[field] = value
