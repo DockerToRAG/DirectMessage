@@ -28,7 +28,48 @@ R = RD
 ST = "03_src/word2md/styles.py"
 W = "03_src/word2md/writer.py"
 
+OM = "03_src/word2md/omml.py"
+
 SETS = {
+    # OMML → LaTeX 번역 (M-01~M-07)
+    "omml": [
+        ("O1 간격 규칙 무력화(전부 붙임)", OM,
+         '    return ("" if tight else " ").join(parts)',
+         '    return "".join(parts)'),
+        ("O2 간격 규칙 무력화(전부 공백)", OM,
+         '    return ("" if tight else " ").join(parts)',
+         '    return " ".join(parts)'),
+        ("O3 첨자 자리를 본문으로", OM,
+         '    return _children(node, tight=tag not in _BODY)',
+         "    return _children(node, tight=False)"),
+        ("O4 분수 뒤집기", OM,
+         r'        return r"\frac{%s}{%s}" % (_slot(node, "num"), _slot(node, "den"))',
+         r'        return r"\frac{%s}{%s}" % (_slot(node, "den"), _slot(node, "num"))'),
+        ("O5 아래첨자 중괄호 제거", OM,
+         '        return "%s_{%s}" % (_slot(node, "e"), _slot(node, "sub"))',
+         '        return "%s_%s" % (_slot(node, "e"), _slot(node, "sub"))'),
+        ("O6 정체 처리 제거", OM,
+         '    if _val(node.find(M + "rPr"), "sty") == "p":',
+         "    if False:"),
+        ("O7 기호 대응 제거", OM,
+         '    return "".join(SYMBOLS.get(ch, ch) for ch in text)',
+         "    return text"),
+        ("O8 모르는 기호를 버림", OM,
+         '    return "".join(SYMBOLS.get(ch, ch) for ch in text)',
+         '    return "".join(SYMBOLS.get(ch, "") for ch in text)'),
+        ("O9 n항 기호 고정", OM,
+         '        operator = NARY.get(char, NARY_DEFAULT)',
+         '        operator = NARY_DEFAULT'),
+        ("O10 degHide 무시", OM,
+         '        if hidden or not degree:',
+         "        if not degree:"),
+        ("O11 모르는 원소를 버림", OM,
+         "    return _symbol(_text(node))",
+         '    return ""'),
+        ("O12 nary 본문 공백 제거", OM,
+         '        return "%s %s" % (operator, body) if body else operator',
+         '        return "%s%s" % (operator, body) if body else operator'),
+    ],
     # 패스 순서와 연속 캡션 구간 판정 (RQ-NM-10a·10b)
     "order": [
 
