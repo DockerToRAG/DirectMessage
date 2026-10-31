@@ -4,7 +4,6 @@ doc_title: SAT-EDGE-100 엣지 추론 모듈 기술 규격서
 doc_id: DOC-SE100-SPEC-012
 revision: "1.2"
 issued: 2026-03-14
-page_count: 5
 classification: 사내 기밀
 ---
 
@@ -53,7 +52,7 @@ classification: 사내 기밀
 
 모듈의 신호 처리 경로는 네 개의 기능 블록으로 구성된다. 각 블록은 독립된 클럭 도메인을 가지며, 블록 간 데이터 전달은 비동기 FIFO를 경유한다.
 
-![그림 1. SAT-EDGE-100 신호 처리 경로 블록도](media/fig1_block.png)
+![그림 1. SAT-EDGE-100 신호 처리 경로 블록도](media/img001.png)
 
 *그림 1. SAT-EDGE-100 신호 처리 경로 블록도*
 
@@ -73,7 +72,7 @@ classification: 사내 기밀
 
 외부 메모리는 모델 파라미터 저장 전용으로 사용하며, 런타임 중 쓰기 접근을 허용하지 않는다.
 
-![그림 2. 공급 전압 V_DD의 시간에 따른 변동 (상온, 무부하)](media/fig2_voltage.png)
+![그림 2. 공급 전압 V_DD의 시간에 따른 변동 (상온, 무부하)](media/img002.png)
 
 *그림 2. 공급 전압 V_DD의 시간에 따른 변동 (상온, 무부하)*
 
@@ -103,11 +102,11 @@ classification: 사내 기밀
 
 시험에 사용한 두 가지 노드 배치는 아래와 같다. 두 배치의 노드 개수는 동일하며, 기하학적 분포만 상이하다.
 
-![그림 3. 무작위 배치 (Layout A)](media/fig3_layout_a.png)
+![그림 3. 무작위 배치 (Layout A)](media/img003.png)
 
 *그림 3. 무작위 배치 (Layout A)*
 
-![그림 4. 원형 배치 (Layout B)](media/fig4_layout_b.png)
+![그림 4. 원형 배치 (Layout B)](media/img004.png)
 
 *그림 4. 원형 배치 (Layout B)*
 
@@ -135,11 +134,11 @@ classification: 사내 기밀
 
 동작 상태별 평균 전류는 아래 그림과 같다. 통신 상태의 전류가 지배적이므로, 전송 주기 설계가 전체 소비 전력을 결정한다.
 
-![그림 5. 동작 상태별 평균 전류](media/fig5_current.png)
+![그림 5. 동작 상태별 평균 전류](media/img005.png)
 
 *그림 5. 동작 상태별 평균 전류*
 
-![그림 6. 전력 스위칭 제어 PWM 파형](media/fig6_pwm.png)
+![그림 6. 전력 스위칭 제어 PWM 파형](media/img006.png)
 
 *그림 6. 전력 스위칭 제어 PWM 파형*
 

@@ -1,0 +1,3885 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document mc:Ignorable="w14 w15 wp14" xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup" xmlns:wpi="http://schemas.microsoft.com/office/word/2010/wordprocessingInk" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="http://schemas.microsoft.com/office/drawing/2015/9/8/chartex" xmlns:cx2="http://schemas.microsoft.com/office/drawing/2015/10/21/chartex" xmlns:cx3="http://schemas.microsoft.com/office/drawing/2016/5/9/chartex" xmlns:cx4="http://schemas.microsoft.com/office/drawing/2016/5/10/chartex" xmlns:cx5="http://schemas.microsoft.com/office/drawing/2016/5/11/chartex" xmlns:cx6="http://schemas.microsoft.com/office/drawing/2016/5/12/chartex" xmlns:cx7="http://schemas.microsoft.com/office/drawing/2016/5/13/chartex" xmlns:cx8="http://schemas.microsoft.com/office/drawing/2016/5/14/chartex" xmlns:aink="http://schemas.microsoft.com/office/drawing/2016/ink" xmlns:am3d="http://schemas.microsoft.com/office/drawing/2017/model3d" xmlns:w16cex="http://schemas.microsoft.com/office/word/2018/wordml/cex" xmlns:w16cid="http://schemas.microsoft.com/office/word/2016/wordml/cid" xmlns:w16="http://schemas.microsoft.com/office/word/2018/wordml" xmlns:w16sdtdh="http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash" xmlns:w16se="http://schemas.microsoft.com/office/word/2015/wordml/symex">
+    <w:body>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Title"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">SAT-EDGE-100 엣지 추론 모듈 기술 규격서</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="320"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:color w:val="666666"/>
+                    <w:sz w:val="18"/>
+                    <w:szCs w:val="18"/>
+                </w:rPr>
+                <w:t xml:space="preserve">문서번호: DOC-SE100-SPEC-012   |   개정: Rev. 1.2   |   작성일: 2026-03-14</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading1"/>
+                <w:spacing w:after="140" w:before="280"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">1. 개요</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">본 문서는 위성 탑재용 엣지 추론 모듈 </w:t>
+            </w:r>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:b/>
+                    <w:bCs/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">SAT-EDGE-100</w:t>
+            </w:r>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">의 전기적·기계적 규격과 동작 조건을 규정한다. 본 모듈은 저궤도 위성의 관측 페이로드에서 획득한 원시 신호를 지상 전송 이전에 온보드에서 선별하기 위한 목적으로 설계되었다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">펌웨어 식별자는 </w:t>
+            </w:r>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="Consolas" w:cs="Consolas" w:eastAsia="Consolas" w:hAnsi="Consolas"/>
+                    <w:sz w:val="19"/>
+                    <w:szCs w:val="19"/>
+                </w:rPr>
+                <w:t xml:space="preserve">SE100_FW_MAIN</w:t>
+            </w:r>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">이며, 부트로더는 </w:t>
+            </w:r>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="Consolas" w:cs="Consolas" w:eastAsia="Consolas" w:hAnsi="Consolas"/>
+                    <w:sz w:val="19"/>
+                    <w:szCs w:val="19"/>
+                </w:rPr>
+                <w:t xml:space="preserve">SE100_BL</w:t>
+            </w:r>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">로 표기한다. 본 규격서에서 </w:t>
+            </w:r>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:b/>
+                    <w:bCs/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">반드시</w:t>
+            </w:r>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">라는 표현은 필수 요구사항을, </w:t>
+            </w:r>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:i/>
+                    <w:iCs/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">권장한다</w:t>
+            </w:r>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">는 표현은 선택 요구사항을 의미한다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading2"/>
+                <w:spacing w:after="140" w:before="280"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">1.1 적용 범위</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">본 규격은 다음 항목에 적용한다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="ListParagraph"/>
+                <w:numPr>
+                    <w:ilvl w:val="0"/>
+                    <w:numId w:val="2"/>
+                </w:numPr>
+                <w:spacing w:after="60"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">모듈 단위의 전기적 인터페이스 및 커넥터 핀 배열</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="ListParagraph"/>
+                <w:numPr>
+                    <w:ilvl w:val="0"/>
+                    <w:numId w:val="2"/>
+                </w:numPr>
+                <w:spacing w:after="60"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">정상 동작 온도 범위 및 열 설계 조건</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="ListParagraph"/>
+                <w:numPr>
+                    <w:ilvl w:val="0"/>
+                    <w:numId w:val="2"/>
+                </w:numPr>
+                <w:spacing w:after="160"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">온보드 추론 파이프라인의 지연 시간 요구사항</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">지상국 소프트웨어 및 운용 절차는 본 규격의 적용 범위에서 제외한다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading2"/>
+                <w:spacing w:after="140" w:before="280"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">1.2 용어 정의</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="80" w:before="120"/>
+                <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:i/>
+                    <w:iCs/>
+                    <w:color w:val="444444"/>
+                    <w:sz w:val="17"/>
+                    <w:szCs w:val="17"/>
+                </w:rPr>
+                <w:t xml:space="preserve">표 1. 본 문서에서 사용하는 약어</w:t>
+            </w:r>
+        </w:p>
+        <w:tbl>
+            <w:tblPr>
+                <w:tblW w:type="dxa" w:w="6000"/>
+                <w:tblBorders>
+                    <w:top w:val="single" w:color="auto" w:sz="4"/>
+                    <w:left w:val="single" w:color="auto" w:sz="4"/>
+                    <w:bottom w:val="single" w:color="auto" w:sz="4"/>
+                    <w:right w:val="single" w:color="auto" w:sz="4"/>
+                    <w:insideH w:val="single" w:color="auto" w:sz="4"/>
+                    <w:insideV w:val="single" w:color="auto" w:sz="4"/>
+                </w:tblBorders>
+            </w:tblPr>
+            <w:tblGrid>
+                <w:gridCol w:w="1700"/>
+                <w:gridCol w:w="4300"/>
+            </w:tblGrid>
+            <w:tr>
+                <w:trPr>
+                    <w:tblHeader/>
+                </w:trPr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1700"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">약어</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="4300"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">정의</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1700"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">SoC</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="4300"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">System on Chip. 단일 칩에 집적된 처리 시스템</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1700"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">DVFS</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="4300"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">Dynamic Voltage and Frequency Scaling</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1700"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">LEO</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="4300"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">Low Earth Orbit. 고도 2,000 km 이하의 지구 저궤도</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1700"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">TID</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="4300"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">Total Ionizing Dose. 총 이온화 선량</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+        </w:tbl>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:before="160"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">위 표에 정의되지 않은 약어는 일반적인 산업 표준 용례를 따른다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading2"/>
+                <w:spacing w:after="140" w:before="280"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">1.3 참조 규격</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="ListParagraph"/>
+                <w:numPr>
+                    <w:ilvl w:val="0"/>
+                    <w:numId w:val="3"/>
+                </w:numPr>
+                <w:spacing w:after="60"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">ECSS-E-ST-20C  전기·전자 시스템 설계</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="ListParagraph"/>
+                <w:numPr>
+                    <w:ilvl w:val="0"/>
+                    <w:numId w:val="3"/>
+                </w:numPr>
+                <w:spacing w:after="60"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">MIL-STD-461G  전자기 적합성 요구사항</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="ListParagraph"/>
+                <w:numPr>
+                    <w:ilvl w:val="0"/>
+                    <w:numId w:val="3"/>
+                </w:numPr>
+                <w:spacing w:after="160"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">IEEE 754-2019  부동소수점 산술 표준</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">상기 규격과 본 문서의 내용이 상충하는 경우, 본 문서의 규정을 우선 적용한다. 다만 안전 관련 요구사항은 예외로 하며, 이 경우 상위 규격을 따른다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:br w:type="page"/>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading1"/>
+                <w:spacing w:after="140" w:before="280"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">2. 시스템 구성</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">모듈의 신호 처리 경로는 네 개의 기능 블록으로 구성된다. 각 블록은 독립된 클럭 도메인을 가지며, 블록 간 데이터 전달은 비동기 FIFO를 경유한다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="40" w:before="120"/>
+                <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+                <w:drawing>
+                    <wp:inline distT="0" distB="0" distL="0" distR="0">
+                        <wp:extent cx="5334000" cy="2066925"/>
+                        <wp:effectExtent t="0" r="0" b="0" l="0"/>
+                        <wp:docPr id="1" name="" descr="" title=""/>
+                        <wp:cNvGraphicFramePr>
+                            <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/>
+                        </wp:cNvGraphicFramePr>
+                        <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                            <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                    <pic:nvPicPr>
+                                        <pic:cNvPr id="0" name="" descr=""/>
+                                        <pic:cNvPicPr>
+                                            <a:picLocks noChangeAspect="1" noChangeArrowheads="1"/>
+                                        </pic:cNvPicPr>
+                                    </pic:nvPicPr>
+                                    <pic:blipFill>
+                                        <a:blip r:embed="rId9" cstate="none"/>
+                                        <a:srcRect/>
+                                        <a:stretch>
+                                            <a:fillRect/>
+                                        </a:stretch>
+                                    </pic:blipFill>
+                                    <pic:spPr bwMode="auto">
+                                        <a:xfrm>
+                                            <a:off x="0" y="0"/>
+                                            <a:ext cx="5334000" cy="2066925"/>
+                                        </a:xfrm>
+                                        <a:prstGeom prst="rect">
+                                            <a:avLst/>
+                                        </a:prstGeom>
+                                    </pic:spPr>
+                                </pic:pic>
+                            </a:graphicData>
+                        </a:graphic>
+                    </wp:inline>
+                </w:drawing>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="200" w:before="60"/>
+                <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:i/>
+                    <w:iCs/>
+                    <w:color w:val="444444"/>
+                    <w:sz w:val="17"/>
+                    <w:szCs w:val="17"/>
+                </w:rPr>
+                <w:t xml:space="preserve">그림 1. SAT-EDGE-100 신호 처리 경로 블록도</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">센서 모듈에서 출력된 원시 프레임은 전처리 단계에서 정규화된 뒤 추론 엔진으로 전달된다. 추론 결과가 설정된 임계값을 초과하는 경우에만 통신 블록이 활성화되므로, 평균 전력 소비는 관측 대상의 출현 빈도에 비례한다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading2"/>
+                <w:spacing w:after="140" w:before="280"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">2.1 하드웨어 사양</w:t>
+            </w:r>
+        </w:p>
+        <w:tbl>
+            <w:tblPr>
+                <w:tblW w:type="dxa" w:w="6000"/>
+                <w:tblBorders>
+                    <w:top w:val="single" w:color="auto" w:sz="4"/>
+                    <w:left w:val="single" w:color="auto" w:sz="4"/>
+                    <w:bottom w:val="single" w:color="auto" w:sz="4"/>
+                    <w:right w:val="single" w:color="auto" w:sz="4"/>
+                    <w:insideH w:val="single" w:color="auto" w:sz="4"/>
+                    <w:insideV w:val="single" w:color="auto" w:sz="4"/>
+                </w:tblBorders>
+            </w:tblPr>
+            <w:tblGrid>
+                <w:gridCol w:w="1500"/>
+                <w:gridCol w:w="2500"/>
+                <w:gridCol w:w="2000"/>
+            </w:tblGrid>
+            <w:tr>
+                <w:trPr>
+                    <w:tblHeader/>
+                </w:trPr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1500"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">항목</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2500"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">규격</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2000"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">비고</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1500"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">프로세서</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2500"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">ARM Cortex-M7, 480 MHz</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2000"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">FPU 내장</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1500"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">내장 메모리</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2500"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">SRAM 1 MB / Flash 2 MB</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2000"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">ECC 미적용</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1500"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">외부 메모리</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2500"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">QSPI NOR 16 MB</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2000"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">모델 파라미터 저장</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1500"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">인터페이스</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2500"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">SPI ×2, I2C ×1, UART ×2</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2000"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">3.3 V LVTTL</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1500"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">질량</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2500"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">74 g</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2000"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">커넥터 포함</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+        </w:tbl>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="200" w:before="100"/>
+                <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:i/>
+                    <w:iCs/>
+                    <w:color w:val="444444"/>
+                    <w:sz w:val="17"/>
+                    <w:szCs w:val="17"/>
+                </w:rPr>
+                <w:t xml:space="preserve">표 2. 하드웨어 주요 사양</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">외부 메모리는 모델 파라미터 저장 전용으로 사용하며, 런타임 중 쓰기 접근을 허용하지 않는다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="40" w:before="120"/>
+                <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+                <w:drawing>
+                    <wp:inline distT="0" distB="0" distL="0" distR="0">
+                        <wp:extent cx="4191000" cy="2066925"/>
+                        <wp:effectExtent t="0" r="0" b="0" l="0"/>
+                        <wp:docPr id="1" name="" descr="" title=""/>
+                        <wp:cNvGraphicFramePr>
+                            <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/>
+                        </wp:cNvGraphicFramePr>
+                        <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                            <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                    <pic:nvPicPr>
+                                        <pic:cNvPr id="0" name="" descr=""/>
+                                        <pic:cNvPicPr>
+                                            <a:picLocks noChangeAspect="1" noChangeArrowheads="1"/>
+                                        </pic:cNvPicPr>
+                                    </pic:nvPicPr>
+                                    <pic:blipFill>
+                                        <a:blip r:embed="rId10" cstate="none"/>
+                                        <a:srcRect/>
+                                        <a:stretch>
+                                            <a:fillRect/>
+                                        </a:stretch>
+                                    </pic:blipFill>
+                                    <pic:spPr bwMode="auto">
+                                        <a:xfrm>
+                                            <a:off x="0" y="0"/>
+                                            <a:ext cx="4191000" cy="2066925"/>
+                                        </a:xfrm>
+                                        <a:prstGeom prst="rect">
+                                            <a:avLst/>
+                                        </a:prstGeom>
+                                    </pic:spPr>
+                                </pic:pic>
+                            </a:graphicData>
+                        </a:graphic>
+                    </wp:inline>
+                </w:drawing>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="200" w:before="60"/>
+                <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:i/>
+                    <w:iCs/>
+                    <w:color w:val="444444"/>
+                    <w:sz w:val="17"/>
+                    <w:szCs w:val="17"/>
+                </w:rPr>
+                <w:t xml:space="preserve">그림 2. 공급 전압 V_DD의 시간에 따른 변동 (상온, 무부하)</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:br w:type="page"/>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading1"/>
+                <w:spacing w:after="140" w:before="280"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">3. 전기적 특성</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">별도의 언급이 없는 한 아래 수치는 주위 온도 25 °C, 공급 전압 3.3 V 조건에서 측정한 값이다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="80" w:before="100"/>
+                <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:i/>
+                    <w:iCs/>
+                    <w:color w:val="444444"/>
+                    <w:sz w:val="17"/>
+                    <w:szCs w:val="17"/>
+                </w:rPr>
+                <w:t xml:space="preserve">표 3. 직류 전기적 특성</w:t>
+            </w:r>
+        </w:p>
+        <w:tbl>
+            <w:tblPr>
+                <w:tblW w:type="dxa" w:w="6000"/>
+                <w:tblBorders>
+                    <w:top w:val="single" w:color="auto" w:sz="4"/>
+                    <w:left w:val="single" w:color="auto" w:sz="4"/>
+                    <w:bottom w:val="single" w:color="auto" w:sz="4"/>
+                    <w:right w:val="single" w:color="auto" w:sz="4"/>
+                    <w:insideH w:val="single" w:color="auto" w:sz="4"/>
+                    <w:insideV w:val="single" w:color="auto" w:sz="4"/>
+                </w:tblBorders>
+            </w:tblPr>
+            <w:tblGrid>
+                <w:gridCol w:w="1800"/>
+                <w:gridCol w:w="1100"/>
+                <w:gridCol w:w="1100"/>
+                <w:gridCol w:w="1100"/>
+                <w:gridCol w:w="900"/>
+            </w:tblGrid>
+            <w:tr>
+                <w:trPr>
+                    <w:tblHeader/>
+                </w:trPr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1800"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">항목</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">최소</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">표준</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">최대</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="900"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">단위</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1800"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">공급 전압</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">3.13</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">3.30</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">3.47</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="900"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">V</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1800"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">대기 전류</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">8.0</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">12.4</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">18.0</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="900"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">mA</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1800"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">추론 시 전류</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">140.0</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">156.7</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">172.0</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="900"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">mA</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1800"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">입력 임계 전압</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">2.00</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">—</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">—</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="900"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">V</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1800"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">동작 온도</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">-40</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">25</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1100"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">+85</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="900"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">°C</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+        </w:tbl>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading2"/>
+                <w:spacing w:after="140" w:before="280"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">3.1 측정 조건</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">측정은 다음 순서로 수행한다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="ListParagraph"/>
+                <w:numPr>
+                    <w:ilvl w:val="0"/>
+                    <w:numId w:val="4"/>
+                </w:numPr>
+                <w:spacing w:after="60"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">모듈을 항온조에 투입하고 목표 온도에서 30분간 안정화한다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="ListParagraph"/>
+                <w:numPr>
+                    <w:ilvl w:val="0"/>
+                    <w:numId w:val="4"/>
+                </w:numPr>
+                <w:spacing w:after="60"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">공급 전압을 3.30 V로 설정하고 리플이 20 mVpp 이하임을 확인한다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="ListParagraph"/>
+                <w:numPr>
+                    <w:ilvl w:val="0"/>
+                    <w:numId w:val="4"/>
+                </w:numPr>
+                <w:spacing w:after="160"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">추론 루프를 1,000회 반복하며 전류를 10 kHz로 샘플링한다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading3"/>
+                <w:spacing w:after="140" w:before="280"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">3.1.1 센서 노드 배치</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">시험에 사용한 두 가지 노드 배치는 아래와 같다. 두 배치의 노드 개수는 동일하며, 기하학적 분포만 상이하다.</w:t>
+            </w:r>
+        </w:p>
+        <w:tbl>
+            <w:tblPr>
+                <w:tblW w:type="dxa" w:w="6000"/>
+                <w:tblBorders>
+                    <w:top w:val="none" w:color="FFFFFF" w:sz="0"/>
+                    <w:left w:val="none" w:color="FFFFFF" w:sz="0"/>
+                    <w:bottom w:val="none" w:color="FFFFFF" w:sz="0"/>
+                    <w:right w:val="none" w:color="FFFFFF" w:sz="0"/>
+                    <w:insideH w:val="none" w:color="FFFFFF" w:sz="0"/>
+                    <w:insideV w:val="none" w:color="FFFFFF" w:sz="0"/>
+                </w:tblBorders>
+            </w:tblPr>
+            <w:tblGrid>
+                <w:gridCol w:w="3000"/>
+                <w:gridCol w:w="3000"/>
+            </w:tblGrid>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="3000"/>
+                        <w:tcBorders>
+                            <w:top w:val="none" w:color="FFFFFF" w:sz="0"/>
+                            <w:left w:val="none" w:color="FFFFFF" w:sz="0"/>
+                            <w:bottom w:val="none" w:color="FFFFFF" w:sz="0"/>
+                            <w:right w:val="none" w:color="FFFFFF" w:sz="0"/>
+                        </w:tcBorders>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="40" w:before="120"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:drawing>
+                                <wp:inline distT="0" distB="0" distL="0" distR="0">
+                                    <wp:extent cx="2524125" cy="1943100"/>
+                                    <wp:effectExtent t="0" r="0" b="0" l="0"/>
+                                    <wp:docPr id="1" name="" descr="" title=""/>
+                                    <wp:cNvGraphicFramePr>
+                                        <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/>
+                                    </wp:cNvGraphicFramePr>
+                                    <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                                        <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                            <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                                <pic:nvPicPr>
+                                                    <pic:cNvPr id="0" name="" descr=""/>
+                                                    <pic:cNvPicPr>
+                                                        <a:picLocks noChangeAspect="1" noChangeArrowheads="1"/>
+                                                    </pic:cNvPicPr>
+                                                </pic:nvPicPr>
+                                                <pic:blipFill>
+                                                    <a:blip r:embed="rId11" cstate="none"/>
+                                                    <a:srcRect/>
+                                                    <a:stretch>
+                                                        <a:fillRect/>
+                                                    </a:stretch>
+                                                </pic:blipFill>
+                                                <pic:spPr bwMode="auto">
+                                                    <a:xfrm>
+                                                        <a:off x="0" y="0"/>
+                                                        <a:ext cx="2524125" cy="1943100"/>
+                                                    </a:xfrm>
+                                                    <a:prstGeom prst="rect">
+                                                        <a:avLst/>
+                                                    </a:prstGeom>
+                                                </pic:spPr>
+                                            </pic:pic>
+                                        </a:graphicData>
+                                    </a:graphic>
+                                </wp:inline>
+                            </w:drawing>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="3000"/>
+                        <w:tcBorders>
+                            <w:top w:val="none" w:color="FFFFFF" w:sz="0"/>
+                            <w:left w:val="none" w:color="FFFFFF" w:sz="0"/>
+                            <w:bottom w:val="none" w:color="FFFFFF" w:sz="0"/>
+                            <w:right w:val="none" w:color="FFFFFF" w:sz="0"/>
+                        </w:tcBorders>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="40" w:before="120"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:drawing>
+                                <wp:inline distT="0" distB="0" distL="0" distR="0">
+                                    <wp:extent cx="2524125" cy="1943100"/>
+                                    <wp:effectExtent t="0" r="0" b="0" l="0"/>
+                                    <wp:docPr id="1" name="" descr="" title=""/>
+                                    <wp:cNvGraphicFramePr>
+                                        <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/>
+                                    </wp:cNvGraphicFramePr>
+                                    <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                                        <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                            <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                                <pic:nvPicPr>
+                                                    <pic:cNvPr id="0" name="" descr=""/>
+                                                    <pic:cNvPicPr>
+                                                        <a:picLocks noChangeAspect="1" noChangeArrowheads="1"/>
+                                                    </pic:cNvPicPr>
+                                                </pic:nvPicPr>
+                                                <pic:blipFill>
+                                                    <a:blip r:embed="rId12" cstate="none"/>
+                                                    <a:srcRect/>
+                                                    <a:stretch>
+                                                        <a:fillRect/>
+                                                    </a:stretch>
+                                                </pic:blipFill>
+                                                <pic:spPr bwMode="auto">
+                                                    <a:xfrm>
+                                                        <a:off x="0" y="0"/>
+                                                        <a:ext cx="2524125" cy="1943100"/>
+                                                    </a:xfrm>
+                                                    <a:prstGeom prst="rect">
+                                                        <a:avLst/>
+                                                    </a:prstGeom>
+                                                </pic:spPr>
+                                            </pic:pic>
+                                        </a:graphicData>
+                                    </a:graphic>
+                                </wp:inline>
+                            </w:drawing>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="3000"/>
+                        <w:tcBorders>
+                            <w:top w:val="none" w:color="FFFFFF" w:sz="0"/>
+                            <w:left w:val="none" w:color="FFFFFF" w:sz="0"/>
+                            <w:bottom w:val="none" w:color="FFFFFF" w:sz="0"/>
+                            <w:right w:val="none" w:color="FFFFFF" w:sz="0"/>
+                        </w:tcBorders>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="60" w:before="0"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:i/>
+                                <w:iCs/>
+                                <w:color w:val="444444"/>
+                                <w:sz w:val="17"/>
+                                <w:szCs w:val="17"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">그림 3. 무작위 배치 (Layout A)</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="3000"/>
+                        <w:tcBorders>
+                            <w:top w:val="none" w:color="FFFFFF" w:sz="0"/>
+                            <w:left w:val="none" w:color="FFFFFF" w:sz="0"/>
+                            <w:bottom w:val="none" w:color="FFFFFF" w:sz="0"/>
+                            <w:right w:val="none" w:color="FFFFFF" w:sz="0"/>
+                        </w:tcBorders>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="60" w:before="0"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:i/>
+                                <w:iCs/>
+                                <w:color w:val="444444"/>
+                                <w:sz w:val="17"/>
+                                <w:szCs w:val="17"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">그림 4. 원형 배치 (Layout B)</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+        </w:tbl>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:before="200"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">두 배치 모두 규격을 만족하였으나, 원형 배치에서 통신 재전송률이 약 12 % 낮게 측정되었다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading2"/>
+                <w:spacing w:after="140" w:before="280"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">3.2 온도 특성</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">저온 구간과 고온 구간의 특성은 아래 두 표에 나누어 기술한다.</w:t>
+            </w:r>
+        </w:p>
+        <w:tbl>
+            <w:tblPr>
+                <w:tblW w:type="dxa" w:w="5000"/>
+                <w:tblBorders>
+                    <w:top w:val="single" w:color="auto" w:sz="4"/>
+                    <w:left w:val="single" w:color="auto" w:sz="4"/>
+                    <w:bottom w:val="single" w:color="auto" w:sz="4"/>
+                    <w:right w:val="single" w:color="auto" w:sz="4"/>
+                    <w:insideH w:val="single" w:color="auto" w:sz="4"/>
+                    <w:insideV w:val="single" w:color="auto" w:sz="4"/>
+                </w:tblBorders>
+            </w:tblPr>
+            <w:tblGrid>
+                <w:gridCol w:w="2200"/>
+                <w:gridCol w:w="1400"/>
+                <w:gridCol w:w="1400"/>
+            </w:tblGrid>
+            <w:tr>
+                <w:trPr>
+                    <w:tblHeader/>
+                </w:trPr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2200"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">항목</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1400"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">-40 °C</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1400"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">단위</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2200"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">기동 지연</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1400"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">412</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1400"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">ms</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2200"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">클럭 편차</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1400"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">-38</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1400"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">ppm</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+        </w:tbl>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="100"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="12"/>
+                    <w:szCs w:val="12"/>
+                </w:rPr>
+                <w:t xml:space="preserve"></w:t>
+            </w:r>
+        </w:p>
+        <w:tbl>
+            <w:tblPr>
+                <w:tblW w:type="dxa" w:w="5000"/>
+                <w:tblBorders>
+                    <w:top w:val="single" w:color="auto" w:sz="4"/>
+                    <w:left w:val="single" w:color="auto" w:sz="4"/>
+                    <w:bottom w:val="single" w:color="auto" w:sz="4"/>
+                    <w:right w:val="single" w:color="auto" w:sz="4"/>
+                    <w:insideH w:val="single" w:color="auto" w:sz="4"/>
+                    <w:insideV w:val="single" w:color="auto" w:sz="4"/>
+                </w:tblBorders>
+            </w:tblPr>
+            <w:tblGrid>
+                <w:gridCol w:w="2200"/>
+                <w:gridCol w:w="1400"/>
+                <w:gridCol w:w="1400"/>
+            </w:tblGrid>
+            <w:tr>
+                <w:trPr>
+                    <w:tblHeader/>
+                </w:trPr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2200"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">항목</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1400"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">+85 °C</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1400"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">단위</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2200"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">기동 지연</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1400"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">198</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1400"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">ms</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="2200"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">클럭 편차</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1400"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">+51</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1400"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                            <w:jc w:val="center"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">ppm</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+        </w:tbl>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="200" w:before="100"/>
+                <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:i/>
+                    <w:iCs/>
+                    <w:color w:val="444444"/>
+                    <w:sz w:val="17"/>
+                    <w:szCs w:val="17"/>
+                </w:rPr>
+                <w:t xml:space="preserve">표 4 및 표 5. 저온 및 고온 특성</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">클럭 편차가 ±50 ppm을 초과하는 경우 통신 링크의 비트 오류율이 급격히 상승하므로, 고온 구간에서는 온도 보상 발진기의 사용을 권장한다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading1"/>
+                <w:spacing w:after="140" w:before="280"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">4. 전력 소비</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">동작 상태별 평균 전류는 아래 그림과 같다. 통신 상태의 전류가 지배적이므로, 전송 주기 설계가 전체 소비 전력을 결정한다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="40" w:before="120"/>
+                <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+                <w:drawing>
+                    <wp:inline distT="0" distB="0" distL="0" distR="0">
+                        <wp:extent cx="4000500" cy="1971675"/>
+                        <wp:effectExtent t="0" r="0" b="0" l="0"/>
+                        <wp:docPr id="1" name="" descr="" title=""/>
+                        <wp:cNvGraphicFramePr>
+                            <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/>
+                        </wp:cNvGraphicFramePr>
+                        <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                            <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                    <pic:nvPicPr>
+                                        <pic:cNvPr id="0" name="" descr=""/>
+                                        <pic:cNvPicPr>
+                                            <a:picLocks noChangeAspect="1" noChangeArrowheads="1"/>
+                                        </pic:cNvPicPr>
+                                    </pic:nvPicPr>
+                                    <pic:blipFill>
+                                        <a:blip r:embed="rId13" cstate="none"/>
+                                        <a:srcRect/>
+                                        <a:stretch>
+                                            <a:fillRect/>
+                                        </a:stretch>
+                                    </pic:blipFill>
+                                    <pic:spPr bwMode="auto">
+                                        <a:xfrm>
+                                            <a:off x="0" y="0"/>
+                                            <a:ext cx="4000500" cy="1971675"/>
+                                        </a:xfrm>
+                                        <a:prstGeom prst="rect">
+                                            <a:avLst/>
+                                        </a:prstGeom>
+                                    </pic:spPr>
+                                </pic:pic>
+                            </a:graphicData>
+                        </a:graphic>
+                    </wp:inline>
+                </w:drawing>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="200" w:before="60"/>
+                <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:i/>
+                    <w:iCs/>
+                    <w:color w:val="444444"/>
+                    <w:sz w:val="17"/>
+                    <w:szCs w:val="17"/>
+                </w:rPr>
+                <w:t xml:space="preserve">그림 5. 동작 상태별 평균 전류</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="40" w:before="120"/>
+                <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+                <w:drawing>
+                    <wp:inline distT="0" distB="0" distL="0" distR="0">
+                        <wp:extent cx="4095750" cy="1562100"/>
+                        <wp:effectExtent t="0" r="0" b="0" l="0"/>
+                        <wp:docPr id="1" name="" descr="" title=""/>
+                        <wp:cNvGraphicFramePr>
+                            <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/>
+                        </wp:cNvGraphicFramePr>
+                        <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                            <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                    <pic:nvPicPr>
+                                        <pic:cNvPr id="0" name="" descr=""/>
+                                        <pic:cNvPicPr>
+                                            <a:picLocks noChangeAspect="1" noChangeArrowheads="1"/>
+                                        </pic:cNvPicPr>
+                                    </pic:nvPicPr>
+                                    <pic:blipFill>
+                                        <a:blip r:embed="rId14" cstate="none"/>
+                                        <a:srcRect/>
+                                        <a:stretch>
+                                            <a:fillRect/>
+                                        </a:stretch>
+                                    </pic:blipFill>
+                                    <pic:spPr bwMode="auto">
+                                        <a:xfrm>
+                                            <a:off x="0" y="0"/>
+                                            <a:ext cx="4095750" cy="1562100"/>
+                                        </a:xfrm>
+                                        <a:prstGeom prst="rect">
+                                            <a:avLst/>
+                                        </a:prstGeom>
+                                    </pic:spPr>
+                                </pic:pic>
+                            </a:graphicData>
+                        </a:graphic>
+                    </wp:inline>
+                </w:drawing>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="200" w:before="60"/>
+                <w:jc w:val="center"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:i/>
+                    <w:iCs/>
+                    <w:color w:val="444444"/>
+                    <w:sz w:val="17"/>
+                    <w:szCs w:val="17"/>
+                </w:rPr>
+                <w:t xml:space="preserve">그림 6. 전력 스위칭 제어 PWM 파형</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">PWM 듀티는 기본값 50 %로 설정되며, DVFS 활성화 시 부하에 따라 30 %에서 70 % 범위에서 조절된다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading2"/>
+                <w:spacing w:after="140" w:before="280"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">4.1 주의 사항</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:drawing>
+                    <wp:inline distT="0" distB="0" distL="0" distR="0">
+                        <wp:extent cx="190500" cy="190500"/>
+                        <wp:effectExtent t="0" r="0" b="0" l="0"/>
+                        <wp:docPr id="1" name="" descr="" title=""/>
+                        <wp:cNvGraphicFramePr>
+                            <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/>
+                        </wp:cNvGraphicFramePr>
+                        <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                            <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                                    <pic:nvPicPr>
+                                        <pic:cNvPr id="0" name="" descr=""/>
+                                        <pic:cNvPicPr>
+                                            <a:picLocks noChangeAspect="1" noChangeArrowheads="1"/>
+                                        </pic:cNvPicPr>
+                                    </pic:nvPicPr>
+                                    <pic:blipFill>
+                                        <a:blip r:embed="rId15" cstate="none"/>
+                                        <a:srcRect/>
+                                        <a:stretch>
+                                            <a:fillRect/>
+                                        </a:stretch>
+                                    </pic:blipFill>
+                                    <pic:spPr bwMode="auto">
+                                        <a:xfrm>
+                                            <a:off x="0" y="0"/>
+                                            <a:ext cx="190500" cy="190500"/>
+                                        </a:xfrm>
+                                        <a:prstGeom prst="rect">
+                                            <a:avLst/>
+                                        </a:prstGeom>
+                                    </pic:spPr>
+                                </pic:pic>
+                            </a:graphicData>
+                        </a:graphic>
+                    </wp:inline>
+                </w:drawing>
+            </w:r>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:b/>
+                    <w:bCs/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">  공급 전압이 3.13 V 미만으로 하강한 상태에서 추론을 개시할 경우, 부동소수점 연산 결과가 비결정적으로 변할 수 있다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="160"/>
+                <w:ind w:left="504"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:i/>
+                    <w:iCs/>
+                    <w:color w:val="444444"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">“모듈은 전원 인가 후 최소 200 ms 동안 초기화 상태를 유지하여야 하며, 이 구간에서 외부 인터페이스는 응답하지 않는다.” (제조사 기술 회보 TB-2026-03 인용)</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">장기 보관 시에는 정전기 차폐 포장을 사용하고, 상대 습도 60 % 이하를 유지할 것을 권장한다.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading1"/>
+                <w:spacing w:after="140" w:before="280"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">5. 참고 문헌</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="ListParagraph"/>
+                <w:numPr>
+                    <w:ilvl w:val="0"/>
+                    <w:numId w:val="5"/>
+                </w:numPr>
+                <w:spacing w:after="60"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">ECSS-Q-ST-60C, Space product assurance — Electrical, electronic and electromechanical components.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="ListParagraph"/>
+                <w:numPr>
+                    <w:ilvl w:val="0"/>
+                    <w:numId w:val="5"/>
+                </w:numPr>
+                <w:spacing w:after="60"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">ARM Ltd., </w:t>
+            </w:r>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:i/>
+                    <w:iCs/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">Cortex-M7 Technical Reference Manual</w:t>
+            </w:r>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">, 2018.</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="ListParagraph"/>
+                <w:numPr>
+                    <w:ilvl w:val="0"/>
+                    <w:numId w:val="5"/>
+                </w:numPr>
+                <w:spacing w:after="160"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">CommonMark 규격, </w:t>
+            </w:r>
+            <w:hyperlink w:history="1" r:id="rIdbpxsudaq6ijvql7mgt1n_">
+                <w:r>
+                    <w:rPr>
+                        <w:rStyle w:val="Hyperlink"/>
+                        <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                        <w:sz w:val="20"/>
+                        <w:szCs w:val="20"/>
+                    </w:rPr>
+                    <w:t xml:space="preserve">https://spec.commonmark.org/0.31.2/</w:t>
+                </w:r>
+            </w:hyperlink>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve"> (2024).</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:line="300"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">본 규격의 측정 불확도는 ±2 %이며, 온도 계수는 −0.03 %/°C, 누설 전류는 0.8 μA 이하이다(상온 기준).</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:pPr>
+                <w:pStyle w:val="Heading1"/>
+                <w:spacing w:after="140" w:before="280"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                </w:rPr>
+                <w:t xml:space="preserve">6. 개정 이력</w:t>
+            </w:r>
+        </w:p>
+        <w:tbl>
+            <w:tblPr>
+                <w:tblW w:type="dxa" w:w="6000"/>
+                <w:tblBorders>
+                    <w:top w:val="single" w:color="auto" w:sz="4"/>
+                    <w:left w:val="single" w:color="auto" w:sz="4"/>
+                    <w:bottom w:val="single" w:color="auto" w:sz="4"/>
+                    <w:right w:val="single" w:color="auto" w:sz="4"/>
+                    <w:insideH w:val="single" w:color="auto" w:sz="4"/>
+                    <w:insideV w:val="single" w:color="auto" w:sz="4"/>
+                </w:tblBorders>
+            </w:tblPr>
+            <w:tblGrid>
+                <w:gridCol w:w="1200"/>
+                <w:gridCol w:w="1500"/>
+                <w:gridCol w:w="3300"/>
+            </w:tblGrid>
+            <w:tr>
+                <w:trPr>
+                    <w:tblHeader/>
+                </w:trPr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1200"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">개정</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1500"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">일자</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="3300"/>
+                        <w:shd w:fill="E8EDF3" w:color="auto" w:val="clear"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:b/>
+                                <w:bCs/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">변경 내용</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1200"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">Rev. 1.0</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1500"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">2025-11-02</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="3300"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">최초 제정</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1200"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">Rev. 1.1</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1500"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">2026-01-20</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="3300"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">동작 온도 범위 확대(-20 °C → -40 °C)</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+            <w:tr>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1200"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">Rev. 1.2</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="1500"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">2026-03-14</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+                <w:tc>
+                    <w:tcPr>
+                        <w:tcW w:type="dxa" w:w="3300"/>
+                        <w:tcMar>
+                            <w:top w:type="dxa" w:w="60"/>
+                            <w:left w:type="dxa" w:w="100"/>
+                            <w:bottom w:type="dxa" w:w="60"/>
+                            <w:right w:type="dxa" w:w="100"/>
+                        </w:tcMar>
+                        <w:vAlign w:val="center"/>
+                    </w:tcPr>
+                    <w:p>
+                        <w:pPr>
+                            <w:spacing w:after="0" w:line="260"/>
+                        </w:pPr>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                                <w:sz w:val="18"/>
+                                <w:szCs w:val="18"/>
+                            </w:rPr>
+                            <w:t xml:space="preserve">3.2절 온도 특성 추가, 참고 문헌 갱신</w:t>
+                        </w:r>
+                    </w:p>
+                </w:tc>
+            </w:tr>
+        </w:tbl>
+        <w:p>
+            <w:pPr>
+                <w:spacing w:after="120" w:before="200"/>
+            </w:pPr>
+            <w:r>
+                <w:rPr>
+                    <w:rFonts w:ascii="맑은 고딕" w:cs="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>
+                    <w:sz w:val="20"/>
+                    <w:szCs w:val="20"/>
+                </w:rPr>
+                <w:t xml:space="preserve">문서에 대한 문의는 시스템설계팀으로 접수한다.</w:t>
+            </w:r>
+        </w:p>
+        <w:sectPr>
+            <w:headerReference w:type="default" r:id="rId7"/>
+            <w:footerReference w:type="default" r:id="rId8"/>
+            <w:pgSz w:w="11906" w:h="16838" w:orient="portrait"/>
+            <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/>
+            <w:pgNumType/>
+            <w:docGrid w:linePitch="360"/>
+        </w:sectPr>
+    </w:body>
+</w:document>
