@@ -1,0 +1,4 @@
+00_test/_out/
+__pycache__/
+*.pyc
+.DS_Store
