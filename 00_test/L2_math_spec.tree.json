@@ -1,0 +1,692 @@
+{
+  "schema": 1,
+  "source": "L2_math_spec.golden.md",
+  "frontmatter": {
+    "source_file": "L2_math_spec.docx",
+    "doc_title": "수식 변환 시험 문서"
+  },
+  "nodes": [
+    {
+      "kind": "heading",
+      "lines": [
+        6,
+        6
+      ],
+      "level": 1,
+      "text": "수식 변환 시험 문서"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        8,
+        8
+      ],
+      "text": "본 문서는 Word 수식(OMML)을 LaTeX로 변환하는 기능을 시험하기 위한 문서이다."
+    },
+    {
+      "kind": "heading",
+      "lines": [
+        10,
+        10
+      ],
+      "level": 2,
+      "text": "1. 분수와 근호"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        12,
+        12
+      ],
+      "text": "이차방정식의 근은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        14,
+        14
+      ],
+      "text": "$$x = \\frac{-b \\pm \\sqrt{b^{2} - 4 a c}}{2 a}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        16,
+        16
+      ],
+      "text": "부피가 V인 구의 반지름은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        18,
+        18
+      ],
+      "text": "$$r = \\sqrt[3]{\\frac{3 V}{4 \\pi}}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        20,
+        20
+      ],
+      "text": "다음은 3단 연분수이다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        22,
+        22
+      ],
+      "text": "$$x = 1 + \\frac{1}{1 + \\frac{1}{1 + \\frac{1}{n}}}$$"
+    },
+    {
+      "kind": "heading",
+      "lines": [
+        24,
+        24
+      ],
+      "level": 2,
+      "text": "2. 첨자와 전치 첨자"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        26,
+        26
+      ],
+      "text": "평면 응력 상태의 등가 응력 제곱은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        28,
+        28
+      ],
+      "text": "$$\\sigma_{\\mathrm{eq}}^{2} = \\sigma_{x}^{2} + \\sigma_{y}^{2} - \\sigma_{x} \\sigma_{y} + 3 \\tau_{xy}^{2}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        30,
+        30
+      ],
+      "text": "주응력으로 나타낸 폰 미제스 응력은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        32,
+        32
+      ],
+      "text": "$$\\sigma_{v} = \\sqrt{\\frac{1}{2} \\left[ \\left( \\sigma_{1} - \\sigma_{2} \\right)^{2} + \\left( \\sigma_{2} - \\sigma_{3} \\right)^{2} + \\left( \\sigma_{3} - \\sigma_{1} \\right)^{2} \\right]}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        34,
+        34
+      ],
+      "text": "우라늄 235의 핵분열 반응의 한 예는 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        36,
+        36
+      ],
+      "text": "$${}_{0}^{1}\\mathrm{n} + {}_{92}^{235}\\mathrm{U} \\to {}_{56}^{141}\\mathrm{Ba} + {}_{36}^{92}\\mathrm{Kr} + 3 {}_{0}^{1}\\mathrm{n}$$"
+    },
+    {
+      "kind": "heading",
+      "lines": [
+        38,
+        38
+      ],
+      "level": 2,
+      "text": "3. 적분, 합, 곱"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        40,
+        40
+      ],
+      "text": "기체가 팽창하며 한 일은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        42,
+        42
+      ],
+      "text": "$$W = \\int_{V_{1}}^{V_{2}} P d V$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        44,
+        44
+      ],
+      "text": "단면 2차 모멘트는 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        46,
+        46
+      ],
+      "text": "$$I_{x} = \\iint_{A} y^{2} d A$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        48,
+        48
+      ],
+      "text": "폐곡선을 따라 힘이 한 일은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        50,
+        50
+      ],
+      "text": "$$W = \\oint_{C} \\mathbf{F} \\cdot d \\mathbf{r}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        52,
+        52
+      ],
+      "text": "직렬 시스템의 신뢰도는 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        54,
+        54
+      ],
+      "text": "$$R_{s} = \\prod_{i=1}^{n} R_{i}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        56,
+        56
+      ],
+      "text": "표본 평균은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        58,
+        58
+      ],
+      "text": "$$\\bar{x} = \\frac{1}{n} \\sum_{i=1}^{n} x_{i}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        60,
+        60
+      ],
+      "text": "표본 표준편차는 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        62,
+        62
+      ],
+      "text": "$$s = \\sqrt{\\frac{1}{n - 1} \\sum_{i=1}^{n} \\left( x_{i} - \\bar{x} \\right)^{2}}$$"
+    },
+    {
+      "kind": "heading",
+      "lines": [
+        64,
+        64
+      ],
+      "level": 2,
+      "text": "4. 함수와 극한"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        66,
+        66
+      ],
+      "text": "도함수의 정의는 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        68,
+        68
+      ],
+      "text": "$$f^{\\prime}(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        70,
+        70
+      ],
+      "text": "삼각함수의 기본 항등식은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        72,
+        72
+      ],
+      "text": "$$\\sin^{2} \\theta + \\cos^{2} \\theta = 1$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        74,
+        74
+      ],
+      "text": "음압 레벨은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        76,
+        76
+      ],
+      "text": "$$L_{p} = 20 \\log_{10} \\left( \\frac{p}{p_{0}} \\right)$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        78,
+        78
+      ],
+      "text": "RC 회로의 충전 전압은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        80,
+        80
+      ],
+      "text": "$$V(t) = V_{0} \\left( 1 - e^{-\\frac{t}{\\tau}} \\right)$$"
+    },
+    {
+      "kind": "heading",
+      "lines": [
+        82,
+        82
+      ],
+      "level": 2,
+      "text": "5. 행렬과 행렬식"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        84,
+        84
+      ],
+      "text": "z축 회전 행렬은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        86,
+        86
+      ],
+      "text": "$$R = \\begin{bmatrix} \\cos \\theta & -\\sin \\theta & 0 \\\\ \\sin \\theta & \\cos \\theta & 0 \\\\ 0 & 0 & 1 \\end{bmatrix}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        88,
+        88
+      ],
+      "text": "2자유도 강성 방정식은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        90,
+        90
+      ],
+      "text": "$$\\begin{pmatrix} F_{1} \\\\ F_{2} \\end{pmatrix} = \\begin{pmatrix} k_{11} & k_{12} \\\\ k_{21} & k_{22} \\end{pmatrix} \\begin{pmatrix} u_{1} \\\\ u_{2} \\end{pmatrix}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        92,
+        92
+      ],
+      "text": "2×2 행렬의 행렬식은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        94,
+        94
+      ],
+      "text": "$$\\det(A) = \\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} = a d - b c$$"
+    },
+    {
+      "kind": "heading",
+      "lines": [
+        96,
+        96
+      ],
+      "level": 2,
+      "text": "6. 경우 나눔과 다행 정렬"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        98,
+        98
+      ],
+      "text": "구간별로 정의된 함수는 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        100,
+        100
+      ],
+      "text": "$$f(x) = \\begin{cases} 0 & x < 0 \\\\ x^{2} & 0 \\leq x \\leq 1 \\\\ 1 & x > 1 \\end{cases}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        102,
+        102
+      ],
+      "text": "뉴턴 제2법칙은 다음과 같이 전개된다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        104,
+        104
+      ],
+      "text": "$$\\begin{aligned} F &= m a \\\\ &= m \\frac{d v}{d t} \\end{aligned}$$"
+    },
+    {
+      "kind": "heading",
+      "lines": [
+        106,
+        106
+      ],
+      "level": 2,
+      "text": "7. 강세, 묶음, 구분 기호"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        108,
+        108
+      ],
+      "text": "1자유도 강제 진동의 운동 방정식은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        110,
+        110
+      ],
+      "text": "$$m \\ddot{x} + c \\dot{x} + k x = F_{0} \\sin \\left( \\omega t \\right)$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        112,
+        112
+      ],
+      "text": "역학적 에너지 보존은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        114,
+        114
+      ],
+      "text": "$$\\underbrace{\\frac{1}{2} m v^{2}}_{\\text{운동 에너지}} + \\underbrace{m g h}_{\\text{위치 에너지}} = E$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        116,
+        116
+      ],
+      "text": "벡터의 노름은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        118,
+        118
+      ],
+      "text": "$$\\left\\| \\mathbf{x} \\right\\| = \\sqrt{\\sum_{i} \\left| x_{i} \\right|^{2}}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        120,
+        120
+      ],
+      "text": "필요한 볼트 수는 다음과 같이 올림하여 구한다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        122,
+        122
+      ],
+      "text": "$$n = \\left\\lceil \\frac{L}{p} \\right\\rceil$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        124,
+        124
+      ],
+      "text": "설계 결과는 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        126,
+        126
+      ],
+      "text": "$$\\boxed{F_{\\mathrm{max}} = 1.2 \\mathrm{kN}}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        128,
+        128
+      ],
+      "text": "두 점 사이의 거리는 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        130,
+        130
+      ],
+      "text": "$$\\overline{AB} = \\sqrt{\\left( x_{B} - x_{A} \\right)^{2} + \\left( y_{B} - y_{A} \\right)^{2}}$$"
+    },
+    {
+      "kind": "heading",
+      "lines": [
+        132,
+        132
+      ],
+      "level": 2,
+      "text": "8. 종합"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        134,
+        134
+      ],
+      "text": "테일러 급수는 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        136,
+        136
+      ],
+      "text": "$$f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!} \\left( x - a \\right)^{n}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        138,
+        138
+      ],
+      "text": "1차원 열전도 방정식은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        140,
+        140
+      ],
+      "text": "$$\\frac{\\partial u}{\\partial t} = \\alpha \\frac{\\partial^{2} u}{\\partial x^{2}}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        142,
+        142
+      ],
+      "text": "연속 푸리에 변환은 다음과 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        144,
+        144
+      ],
+      "text": "$$X(f) = \\int_{-\\infty}^{\\infty} x(t) e^{-j 2 \\pi f t} d t$$"
+    },
+    {
+      "kind": "heading",
+      "lines": [
+        146,
+        146
+      ],
+      "level": 2,
+      "text": "9. 문장 속 수식과 번호 붙은 수식"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        148,
+        148
+      ],
+      "text": "여기서 $\\tau = R C$ 는 시정수이다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        150,
+        150
+      ],
+      "text": "고유 진동수는 $\\omega_{n} = \\sqrt{\\frac{k}{m}}$ 으로 정의한다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        152,
+        152
+      ],
+      "text": "감쇠비 $\\zeta$ 가 1보다 작으면 부족 감쇠이다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        154,
+        154
+      ],
+      "text": "변형률은 $\\varepsilon = \\frac{\\Delta L}{L_{0}}$ 이다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        156,
+        156
+      ],
+      "text": "훅의 법칙과 관련된 식에는 다음과 같이 번호를 붙인다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        158,
+        158
+      ],
+      "text": "$$\\sigma = \\frac{F}{A} \\tag{1}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        160,
+        160
+      ],
+      "text": "$$\\varepsilon = \\frac{\\sigma}{E} \\tag{2}$$"
+    },
+    {
+      "kind": "para",
+      "lines": [
+        162,
+        162
+      ],
+      "text": "기본 물리량의 정의식은 다음 표와 같다."
+    },
+    {
+      "kind": "para",
+      "lines": [
+        164,
+        164
+      ],
+      "text": "**표 1. 기본 물리량의 정의식**"
+    },
+    {
+      "kind": "table",
+      "lines": [
+        166,
+        170
+      ],
+      "rows": 4,
+      "cols": 2,
+      "header": true,
+      "aligns": [
+        "none",
+        "none"
+      ],
+      "cells": [
+        [
+          "물리량",
+          "정의식"
+        ],
+        [
+          "응력",
+          "$\\sigma = \\frac{F}{A}$"
+        ],
+        [
+          "동력",
+          "$P = T \\omega$"
+        ],
+        [
+          "운동 에너지",
+          "$E_{k} = \\frac{1}{2} m v^{2}$"
+        ]
+      ]
+    }
+  ]
+}
