@@ -1,0 +1,43 @@
+{
+  "_comment": [
+    "변환기 등록부. {docx} {out} {outdir} {mediadir} {stem} {root} 를 치환한다.",
+    "word2md 가 구현되면 enabled 를 true 로 바꾸고 cmd 를 실제 엔트리포인트로 맞추십시오.",
+    "requires_network=true 인 어댑터는 --allow-network 없이는 실행되지 않습니다."
+  ],
+  "engines": {
+    "word2md": {
+      "kind": "cli",
+      "cmd": ["env",
+    "PYTHONPATH={root}/03_src",
+    "python3", "-m", "word2md", "{ooxml}", "-o", "{out}", "--media", "{mediadir}"],
+      "enabled": true,
+      "note": "개발 중인 본 프로젝트의 변환기. 풀어놓은 OOXML 트리({ooxml})를 입력으로 받는다"
+    },
+    "anydoc": {
+      "kind": "cli",
+      "cmd": ["npx", "--yes", "@firecrawl/anydoc", "{docx}", "-o", "{out}"],
+      "note": "Firecrawl AnyDoc (Rust, OOXML 직해석, ML 없음)"
+    },
+    "kordoc": {
+      "kind": "cli",
+      "cmd": ["npx", "--yes", "kordoc", "{docx}", "-o", "{out}"],
+      "note": "KorDoc (Node, 한국어 문서 특화, HWP/HWPX/DOCX)"
+    },
+    "pandoc": {
+      "kind": "cli",
+      "cmd": ["pandoc", "-f", "docx", "-t", "gfm", "--extract-media", "{mediadir}", "{docx}", "-o", "{out}"],
+      "note": "참조 베이스라인"
+    },
+    "upstage-document-parse": {
+      "kind": "cli",
+      "cmd": ["python3", "{root}/harness/adapters/upstage_document_parse.py", "{docx}", "{out}", "{outdir}"],
+      "requires_network": true,
+      "note": "Upstage Document Parse. UPSTAGE_API_KEY 필요. 문서를 외부로 업로드함"
+    },
+    "upstage-document-ai": {
+      "kind": "dir",
+      "path": "{outroot}/_manual/upstage-document-ai/{stem}.md",
+      "note": "Information Extraction 등 콘솔/별도 파이프라인 결과를 손으로 떨궈 두는 슬롯"
+    }
+  }
+}
