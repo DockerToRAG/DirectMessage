@@ -120,6 +120,7 @@ class Run:
     mono: bool = False
     link: str = ""            # 하이퍼링크 대상. 없으면 빈 문자열
     break_page: bool = False  # `<w:br w:type="page"/>`
+    omml: str = ""            # 수식 원문 XML. 번역 패스가 소비하고 비운다
 
     @property
     def merge_key(self) -> tuple:
@@ -128,6 +129,8 @@ class Run:
         워드는 같은 서식인데도 런을 임의로 쪼개므로 병합이 필요하다. 다만
         `link` 를 키에서 빠뜨리면 링크 런이 앞뒤 평문에 흡수되어 하이퍼링크가
         사라진다. 순서는 Run 선언 순서를 따른다.
+        `omml` 은 키에 넣지 않는다 — 작성기가 도는 시점에는 번역 패스가 이미
+        전부 비웠으므로 항상 같은 값이다.
         """
         return (self.bold, self.italic, self.mono, self.link)
 

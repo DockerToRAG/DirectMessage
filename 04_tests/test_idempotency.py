@@ -42,13 +42,22 @@ def _table(rows, **kwargs):
 IMAGE = model.Image(rid="rId3", width=PX(265), height=PX(204))
 ICON = model.Image(rid="rId9", width=PX(20), height=PX(20))
 
-# 블록 12종. 실제 픽스처에서 멱등성을 깨뜨린 조합(아이콘·캡션·표·스페이서)을 모두
+# 번역 전 블록 수식. `text` 가 비어 있어서 빈 문단 제거와 충돌하는 유일한 블록이다
+# (RQ-NM-14). 네임스페이스를 직접 선언한다 — 없으면 ParseError 를 패스가 빈
+# 문자열로 삼켜서 조용히 통과한다.
+MATH_XML = ('<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/'
+            'officeDocument/2006/math"><m:oMath><m:f><m:num><m:r><m:t>a'
+            '</m:t></m:r></m:num><m:den><m:r><m:t>b</m:t></m:r></m:den>'
+            '</m:f></m:oMath></m:oMathPara>')
+
+# 블록 13종. 실제 픽스처에서 멱등성을 깨뜨린 조합(아이콘·캡션·표·스페이서)을 모두
 # 포함한다. 키는 조합 이름에 쓰이므로 실패 입력을 바로 재현할 수 있다.
 ALPHABET = {
     "B": lambda: _para(_run("−5 °C “특성”  값")),
     "H": lambda: _para(_run("1. 개요", bold=True), style_name="Heading 1"),
     "I": lambda: _para(IMAGE),
     "K": lambda: _para(_run("  "), ICON),
+    "M": lambda: _para(model.Run(omml=MATH_XML)),
     "L": lambda: _table([[_cell(_para(IMAGE))],
                          [_cell(_para(_run("그림 3. 배치", italic=True)))]],
                         borderless=True),
@@ -64,9 +73,9 @@ ALPHABET = {
     "u": lambda: _para(_run("표 2. 특성", italic=True)),
 }
 
-# 길이 4 까지 돌리면 22,608 개 입력에 약 26초가 걸린다. 단위 스위트가 0.2초인데
-# 거기에 26초를 얹으면 아무도 돌리지 않게 되므로, 기본은 길이 3 까지(1,872개, 약
-# 2초)로 두고 전체는 `05_run_tests.sh` 가 환경변수로 켠다. 건너뛰는 것이 아니라
+# 길이 4 까지 돌리면 30,927 개 입력이 된다. 단위 스위트가 0.2초인데 거기에 수십 초를
+# 얹으면 아무도 돌리지 않게 되므로, 기본은 길이 3 까지(2,366개)로 두고 전체는
+# `05_run_tests.sh` 가 환경변수로 켠다. 건너뛰는 것이 아니라
 # **범위를 줄이는** 것이므로 조용히 통과하는 테스트는 생기지 않는다.
 FULL_SWEEP_ENV = "WORD2MD_FULL_SWEEP"
 QUICK_LENGTHS = (2, 3)
@@ -103,7 +112,7 @@ class ExhaustiveIdempotencyTest(unittest.TestCase):
         """[AGENTS.md 2.3] 코퍼스가 결정적이어야 숫자를 비교할 수 있다."""
         expected = sum(len(ALPHABET) ** n for n in _lengths())
         self.assertEqual(sum(1 for _ in _corpus()), expected)
-        self.assertEqual({QUICK_LENGTHS: 1872, FULL_LENGTHS: 22608}[_lengths()],
+        self.assertEqual({QUICK_LENGTHS: 2366, FULL_LENGTHS: 30927}[_lengths()],
                          expected)
 
     def test_pipeline_is_idempotent_on_every_combination(self):

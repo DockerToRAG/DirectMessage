@@ -160,6 +160,7 @@ class PassPipelineTest(unittest.TestCase):
             "remove_decorative_images",
             "promote_quotes",
             "normalize_characters",
+            "translate_math",
             "remove_blank_paragraphs",
             "normalize_table_captions",
             "format_table_captions",

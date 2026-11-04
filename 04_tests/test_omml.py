@@ -22,7 +22,8 @@ import re
 import unittest
 import xml.etree.ElementTree as ET
 
-from word2md import omml
+import os
+from word2md import model, normalize, omml
 
 MNS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
 GOLDEN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -269,6 +270,252 @@ class ExtractionTest(unittest.TestCase):
         found = [omml.to_latex(n) for n in root.iter("{%s}oMath" % MNS)]
         self.assertEqual(found, FORMULAS)
 
+
+
+# --- 배선 테스트: 리더 → IR → 패스 → 작성기 ---
+
+WNS = ("xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" "
+       "xmlns:m=\"%s\"" % MNS)
+
+
+def _docx(body, tmp, seq=1):
+    """`<w:body>` 조각을 최소 docx 로 감싼다."""
+    import zipfile
+    path = os.path.join(tmp, "m%d.docx" % seq)
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("[Content_Types].xml", "<Types/>")
+        archive.writestr(
+            "word/document.xml",
+            '<w:document %s><w:body>%s</w:body></w:document>' % (WNS, body))
+    return path
+
+
+def _wp(*children):
+    return "<w:p>%s</w:p>" % "".join(children)
+
+
+def _wr(text):
+    return '<w:r><w:t xml:space="preserve">%s</w:t></w:r>' % text
+
+
+# 단독으로 파싱할 조각이므로 네임스페이스를 **직접 선언한다.** 리더가 담는 증거도
+# `ET.tostring` 이 선언을 붙여 주므로 같은 꼴이다 — 선언이 없으면 ParseError 가
+# 나고, 패스가 그것을 빈 문자열로 삼켜서 테스트가 거짓으로 통과한다(실측).
+def _omath(*children):
+    return '<m:oMath xmlns:m="%s">%s</m:oMath>' % (MNS, "".join(children))
+
+
+def _omathpara(*children):
+    return '<m:oMathPara xmlns:m="%s">%s</m:oMathPara>' % (MNS,
+                                                           "".join(children))
+
+
+FRACTION = _f(_r("a"), _r("b"))          # \frac{a}{b}
+
+
+class ReaderEvidenceTest(unittest.TestCase):
+    """RQ-RD-12 — 리더가 수식 원문을 증거로 담는다. 번역하지 않는다.
+
+    전에는 문단의 자식 중 `w:r` 만 읽어서 **수식이 통째로 유실**됐다. 인라인 2개가
+    빈칸이 되고 블록 5개가 블록째로 사라졌다(실측).
+
+    증거는 **감싼 원소까지 포함해** 담는다. `m:oMathPara` 인지 `m:oMath` 인지가
+    인라인·블록 구분이므로, 그것을 버리면 패스가 복원할 수 없다.
+    """
+
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self._seq = 0
+
+    def read(self, body):
+        from word2md import reader
+        self._seq += 1
+        return reader.read(_docx(body, self.tmp.name, self._seq))
+
+    def test_inline_math_becomes_a_run_with_evidence(self):
+        """[RQ-RD-12] 인라인 수식이 `Run.omml` 로 들어온다."""
+        doc = self.read(_wp(_wr("면적은 "), _omath(*[FRACTION]), _wr(" 이다")))
+        runs = doc.blocks[0].inlines
+        self.assertEqual([r.text for r in runs], ["면적은 ", "", " 이다"])
+        self.assertIn("oMath", runs[1].omml)
+
+    def test_evidence_keeps_the_wrapper_tag(self):
+        """[RQ-RD-12] 블록 수식은 `oMathPara` 째로 담는다. 구분의 근거다."""
+        doc = self.read(_wp(_omathpara(_omath(*[FRACTION]))))
+        self.assertIn("oMathPara", doc.blocks[0].inlines[0].omml)
+
+    def test_reader_does_not_translate(self):
+        """[RQ-RD-12 · AGENTS.md 4] 리더는 LaTeX 로 바꾸지 않는다.
+
+        번역은 정책이므로 패스 소관이다.
+        """
+        doc = self.read(_wp(_omath(*[FRACTION])))
+        run = doc.blocks[0].inlines[0]
+        self.assertEqual(run.text, "")
+        self.assertNotIn("frac", run.omml)
+
+    def test_math_run_carries_no_formatting(self):
+        """[RQ-RD-12] 수식 런은 서식을 갖지 않는다. 텍스트가 아니다."""
+        run = self.read(_wp(_omath(*[FRACTION]))).blocks[0].inlines[0]
+        self.assertEqual((run.bold, run.italic, run.mono, run.link),
+                         (False, False, False, ""))
+
+    def test_document_without_math_is_unaffected(self):
+        """[RQ-RD-12] 음성 조건 — 수식이 없으면 `omml` 은 빈 문자열이다."""
+        doc = self.read(_wp(_wr("본문")))
+        self.assertEqual(doc.blocks[0].inlines[0].omml, "")
+
+
+class TranslateMathPassTest(unittest.TestCase):
+    """패스 13 — 수식 증거를 LaTeX 로 바꾼다 (RQ-NM-14).
+
+    증거를 **소비하고 비운다.** `colspan`·`merged` 와 같은 수명이다 — 남겨 두면 같은
+    사실이 두 번 표현되고 다시 적용할 때 또 늘어나 멱등성이 깨진다.
+    """
+
+    def _para(self, *inlines):
+        return model.Paragraph(inlines=tuple(inlines))
+
+    def _doc(self, *blocks):
+        return model.Document(blocks=tuple(blocks))
+
+    def _math_run(self, xml):
+        return model.Run(omml=xml)
+
+    def test_inline_math_gets_single_dollars(self):
+        """[RQ-NM-14] `m:oMath` → `$…$`."""
+        after = normalize.translate_math(self._doc(self._para(
+            model.Run(text="면적은 "), self._math_run(_omath(*[FRACTION])))))
+        self.assertEqual([r.text for r in after.blocks[0].inlines],
+                         ["면적은 ", r"$\frac{a}{b}$"])
+
+    def test_block_math_gets_double_dollars(self):
+        """[RQ-NM-14] `m:oMathPara` → `$$…$$`."""
+        after = normalize.translate_math(self._doc(self._para(
+            self._math_run(_omathpara(_omath(*[FRACTION]))))))
+        self.assertEqual(after.blocks[0].inlines[0].text,
+                         r"$$\frac{a}{b}$$")
+
+    def test_evidence_is_cleared(self):
+        """[RQ-NM-14] 소비한 증거를 비운다. 멱등성의 전제다."""
+        after = normalize.translate_math(self._doc(self._para(
+            self._math_run(_omath(*[FRACTION])))))
+        self.assertEqual(after.blocks[0].inlines[0].omml, "")
+
+    def test_is_idempotent(self):
+        """[RQ-NM-10] 두 번 적용해도 `$$` 가 겹치지 않는다."""
+        doc = self._doc(self._para(self._math_run(_omath(*[FRACTION]))))
+        once = normalize.translate_math(doc)
+        self.assertEqual(normalize.translate_math(once), once)
+
+    def test_runs_without_evidence_are_untouched(self):
+        """[RQ-NM-14] 음성 조건 — 평범한 런은 건드리지 않는다."""
+        doc = self._doc(self._para(model.Run(text="본문")))
+        self.assertEqual(normalize.translate_math(doc), doc)
+
+    def test_empty_formula_gets_no_fence(self):
+        """[RQ-NM-14] 내용 없는 `m:oMath` 에 울타리를 치지 않는다.
+
+        치면 `$$` 만 남아 본문에 울타리 문자가 노출된다. 변이 검사에서 이
+        조건을 지우고도 전 테스트가 통과했다(실측) — 그래서 못 박는다.
+        """
+        after = normalize.translate_math(self._doc(self._para(
+            self._math_run(_omath()))))
+        self.assertEqual(after.blocks[0].inlines[0].text, "")
+
+    def test_broken_evidence_does_not_crash(self):
+        """[RQ-PKG-02] 깨진 XML 이 담겨 있어도 터지지 않는다.
+
+        증거를 버리지는 않는다 — 사람이 보고 고칠 수 있어야 한다.
+        """
+        after = normalize.translate_math(self._doc(self._para(
+            self._math_run("<m:oMath>깨짐"))))
+        self.assertEqual(after.blocks[0].inlines[0].text, "")
+
+    def test_math_inside_table_cells_is_translated(self):
+        """[RQ-NM-14] 표 셀 안의 수식도 바꾼다. 셀에 수식이 들어간다."""
+        cell = model.Cell(blocks=(self._para(
+            self._math_run(_omath(*[FRACTION]))),))
+        after = normalize.translate_math(self._doc(
+            model.Table(rows=((cell,),))))
+        got = after.blocks[0].rows[0][0].blocks[0].inlines[0]
+        self.assertEqual(got.text, r"$\frac{a}{b}$")
+
+
+class MathSurvivesBlankRemovalTest(unittest.TestCase):
+    """RQ-NM-02 — 수식뿐인 문단을 빈 문단으로 보면 안 된다.
+
+    빈 문단 제거는 "텍스트가 공백뿐이고 **이미지가 없으면** 제거" 였다. 번역 전
+    수식 런은 `text=""` 이므로 그 조건에 걸려 **블록 수식 전체가 사라진다.**
+    """
+
+    def test_math_only_paragraph_survives(self):
+        """[RQ-NM-02 · RQ-NM-14] 번역 전에도 살아남아야 한다."""
+        doc = model.Document(blocks=(model.Paragraph(
+            inlines=(model.Run(omml=_omathpara(_omath(*[FRACTION]))),)),))
+        self.assertEqual(len(normalize.remove_blank_paragraphs(doc).blocks), 1)
+
+    def test_truly_blank_paragraph_is_still_removed(self):
+        """[RQ-NM-02] 음성 조건 — 진짜 빈 문단은 그대로 제거한다."""
+        doc = model.Document(blocks=(model.Paragraph(
+            inlines=(model.Run(text="  "),)),))
+        self.assertEqual(normalize.remove_blank_paragraphs(doc).blocks, ())
+
+
+class MathPipelineTest(unittest.TestCase):
+    """실제 문서가 수식을 출력에 내보내는지 (M-01~M-07 통합)."""
+
+    def _convert(self, case):
+        from word2md import reader, writer
+        docx = os.path.join(os.path.dirname(GOLDEN), case + ".docx")
+        return writer.write(normalize.apply(reader.read(docx)))
+
+    def test_l2_formulas_appear_in_the_output(self):
+        """[RQ-NM-14 · M-01~M-07] 정답지의 수식 7개가 출력에 그대로 나온다."""
+        out = self._convert("L2_complex_spec")
+        for formula in FORMULAS:
+            self.assertIn(formula, out, formula)
+
+    def test_no_evidence_leaks_into_the_output(self):
+        """[RQ-NM-14] OMML 원문이 출력에 새지 않는다."""
+        out = self._convert("L2_complex_spec")
+        self.assertNotIn("oMath", out)
+        self.assertNotIn("m:t", out)
+
+    def test_block_formulas_are_their_own_blocks(self):
+        """[RQ-NM-14] 블록 수식이 독립 블록으로 나온다.
+
+        실측: `m:oMathPara` 문단 35개 전부가 수식 전용이라 문단이 그대로 블록이
+        된다. IR 에 블록/인라인 구분을 들 필요가 없는 이유다.
+        """
+        out = self._convert("L2_complex_spec")
+        display = [ln for ln in out.split("\n") if ln.startswith("$$")]
+        self.assertEqual(len(display), 5)
+        for line in display:
+            self.assertTrue(line.endswith("$$"), line)
+
+    def test_evidence_is_empty_everywhere_after_apply(self):
+        """[RQ-NM-14] 불변식 — 파이프라인 뒤에 `omml` 이 전부 비어 있다."""
+        from word2md import reader
+        docx = os.path.join(os.path.dirname(GOLDEN), "L2_math_spec.docx")
+        doc = normalize.apply(reader.read(docx))
+
+        def runs(blocks):
+            for block in blocks:
+                if isinstance(block, model.Table):
+                    for row in block.rows:
+                        for cell in row:
+                            for run in runs(cell.blocks):
+                                yield run
+                    continue
+                for item in block.inlines:
+                    if isinstance(item, model.Run):
+                        yield item
+
+        leftover = [r.omml for r in runs(doc.blocks) if r.omml]
+        self.assertEqual(leftover, [])
 
 if __name__ == "__main__":
     unittest.main()

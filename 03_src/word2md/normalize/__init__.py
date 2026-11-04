@@ -31,6 +31,7 @@ from .headings import (MAX_LEVEL, TITLE_LEVEL, detect_headings,
                        normalize_heading_levels)
 from .images import DECORATIVE_PX, remove_decorative_images
 from .layout import flatten_layout_tables
+from .math import DISPLAY_FENCE, INLINE_FENCE, translate_math
 from .merges import expand_merged_cells
 from .quotes import promote_quotes
 
@@ -38,6 +39,8 @@ __all__ = [
     "CAPTION_FIGURE",
     "CAPTION_TABLE",
     "DECORATIVE_PX",
+    "DISPLAY_FENCE",
+    "INLINE_FENCE",
     "MAX_LEVEL",
     "PASSES",
     "TITLE_LEVEL",
@@ -55,6 +58,7 @@ __all__ = [
     "remove_blank_paragraphs",
     "remove_decorative_images",
     "remove_page_breaks",
+    "translate_math",
 ]
 
 # 패스 실행 순서. 한 곳에 고정한다 (AGENTS.md 4).
@@ -71,6 +75,7 @@ PASSES: Tuple[Callable[[model.Document], model.Document], ...] = (
     remove_decorative_images,   # 7
     promote_quotes,             # 8
     normalize_characters,       # 9
+    translate_math,             # 13 — 패스 9 가 LaTeX 공백을 깎지 못하게 뒤에 둔다
     remove_blank_paragraphs,    # 2 재실행 — 패스 7·9 가 비운 문단을 치운다
     normalize_table_captions,   # 4 — 인접성이 확정된 뒤에 본다 (RQ-NM-10a)
     format_table_captions,      # 5

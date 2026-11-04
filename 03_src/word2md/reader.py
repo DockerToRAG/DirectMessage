@@ -21,6 +21,7 @@ from . import model, numbering, package, styles
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
 WP = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}"
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 
@@ -140,7 +141,20 @@ class _Reader:
                 target = self.rels.get(child.get(R + "id") or "", "")
                 for run in child.findall(W + "r"):
                     out.extend(self._run(run, style_id, link=target))
+            elif child.tag in (M + "oMath", M + "oMathPara"):
+                out.append(self._math(child))
         return tuple(out)
+
+    def _math(self, node: ET.Element) -> model.Run:
+        """수식을 **원문 그대로** 담는다 (RQ-RD-12). 번역은 패스 소관이다.
+
+        `m:oMath` 와 `m:oMathPara` 는 `w:r` 의 형제이므로, `w:r` 만 읽던 동안
+        수식이 통째로 유실됐다 — 인라인은 빈칸이 되고 블록은 블록째 사라졌다.
+
+        **감싼 원소까지** 직렬화한다. 인라인(`oMath`)과 블록(`oMathPara`)의
+        구분이 그 태그에만 있으므로, 안쪽만 담으면 패스가 복원할 수 없다.
+        """
+        return model.Run(omml=ET.tostring(node, encoding="unicode"))
 
     def _run(self, node: ET.Element, style_id: str,
              link: str) -> List[model.Inline]:

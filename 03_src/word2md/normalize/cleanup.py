@@ -43,14 +43,28 @@ def _is_blank_text(text: str) -> bool:
     return bool(_BLANKISH.match(text))
 
 
+def _has_content(item: model.Inline) -> bool:
+    """텍스트가 아닌 내용을 담았는지. 담았으면 빈 문단이 아니다.
+
+    이미지가 하나다 — 단독 이미지 문단이 6개이고, 장식 아이콘 문단의 제거는
+    패스 7 소관이다.
+
+    아직 번역되지 않은 수식이 둘이다. 수식 런은 `text` 가 비어 있어서 이 예외가
+    없으면 **블록 수식이 문단째 사라진다** — 패스 2 는 번역(패스 13)보다 먼저
+    한 번 돌기 때문이다.
+    """
+    if isinstance(item, model.Image):
+        return True
+    return isinstance(item, model.Run) and bool(item.omml)
+
+
 def remove_blank_paragraphs(doc: model.Document) -> model.Document:
     """패스 2 — 내용 없는 문단을 제거한다 (F31).
 
     판정은 런 존재 여부가 아니라 **내용** 기준이다. 스페이서 문단은
     `<w:t></w:t>` 를 가진 런을 품고 있어서 "런이 없으면 빈 문단"으로 보면 놓친다.
 
-    **이미지가 있으면 텍스트가 없어도 남긴다.** 단독 이미지 문단이 6개이고,
-    장식 아이콘 문단의 제거는 패스 7 소관이다.
+    **이미지나 번역 전 수식이 있으면 텍스트가 없어도 남긴다** (`_has_content`).
 
     패스 1 과 같은 이유로 둔다 — 작성기가 빈 블록을 건너뛰므로 출력 효과는
     겹치지만, 표 사이에 끼인 스페이서를 치워야 패스 4 가 연속 표 묶음을 본다.
@@ -60,7 +74,7 @@ def remove_blank_paragraphs(doc: model.Document) -> model.Document:
     돌지 않으면 내용 없는 문단이 IR 에 남는다.
     """
     def drop_if_blank(para: model.Paragraph):
-        if any(isinstance(item, model.Image) for item in para.inlines):
+        if any(_has_content(item) for item in para.inlines):
             return para
         return None if _is_blank_text(para.text) else para
 

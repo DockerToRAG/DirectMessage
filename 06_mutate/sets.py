@@ -28,9 +28,48 @@ R = RD
 ST = "03_src/word2md/styles.py"
 W = "03_src/word2md/writer.py"
 
+CL = "03_src/word2md/normalize/cleanup.py"
+MA = "03_src/word2md/normalize/math.py"
 OM = "03_src/word2md/omml.py"
 
 SETS = {
+    # 수식 배선: 리더 증거 → 번역 패스 → 빈 문단 예외 (RQ-RD-12 · RQ-NM-14)
+    "math_wiring": [
+        ("W1 리더가 수식을 읽지 않음", RD,
+         '            elif child.tag in (M + "oMath", M + "oMathPara"):',
+         '            elif False:'),
+        ("W2 블록 수식만 읽음", RD,
+         '            elif child.tag in (M + "oMath", M + "oMathPara"):',
+         '            elif child.tag == M + "oMathPara":'),
+        ("W3 인라인 수식만 읽음", RD,
+         '            elif child.tag in (M + "oMath", M + "oMathPara"):',
+         '            elif child.tag == M + "oMath":'),
+        ("W4 리더가 감싼 태그를 버림(안쪽만 담음)", RD,
+         '        return model.Run(omml=ET.tostring(node, encoding="unicode"))',
+         '        return model.Run(omml="".join('
+         'ET.tostring(c, encoding="unicode") for c in node))'),
+        ("W5 번역 패스가 아무것도 안 함", MA,
+         '            if isinstance(item, model.Run) and item.omml:',
+         '            if False:'),
+        ("W6 증거를 비우지 않음", MA,
+         '                                           omml="")',
+         '                                           omml=item.omml)'),
+        ("W7 블록/인라인 구분 없음(전부 인라인)", MA,
+         '    fence = DISPLAY_FENCE if omml.is_display(node) else INLINE_FENCE',
+         '    fence = INLINE_FENCE'),
+        ("W8 블록/인라인 구분 없음(전부 블록)", MA,
+         '    fence = DISPLAY_FENCE if omml.is_display(node) else INLINE_FENCE',
+         '    fence = DISPLAY_FENCE'),
+        ("W9 빈 수식에도 울타리를 침", MA,
+         '    if not latex:',
+         '    if latex is None:'),
+        ("W10 빈 문단 제거의 수식 예외 삭제", CL,
+         '    return isinstance(item, model.Run) and bool(item.omml)',
+         '    return False'),
+        ("W11 빈 문단 제거의 이미지 예외 삭제", CL,
+         '    if isinstance(item, model.Image):',
+         '    if False:'),
+    ],
     # OMML → LaTeX 번역 (M-01~M-07)
     "omml": [
         ("O1 간격 규칙 무력화(전부 붙임)", OM,
