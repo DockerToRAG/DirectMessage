@@ -255,6 +255,286 @@ class LayoutTableFlatteningTest(unittest.TestCase):
         self.assertEqual(normalize.flatten_layout_tables(once), once)
 
 
+class DegenerateTableUnwrapTest(unittest.TestCase):
+    """패스 14 — 퇴화 표 포장 해제 (RQ-NM-15).
+
+    행이 하나이거나 모든 행의 셀이 하나면 행×열 관계가 없다. 표를 벗겨도 잃는
+    정보가 없으므로 **테두리와 무관하게** 해제한다. 판별을 테두리가 아니라
+    격자 모양으로 하는 것이 패스 3 과 다른 점이다.
+    """
+
+    def _labels(self, doc):
+        return ["TABLE" if isinstance(b, model.Table) else b.text
+                for b in doc.blocks]
+
+    def test_single_cell_is_unwrapped(self):
+        """[RQ-NM-15] 1×1 은 행도 열도 관계가 없다."""
+        table = _table([[_cell(_para(_run("주의: 잔압을 배기한다.")))]])
+        after = normalize.unwrap_degenerate_tables(_doc(table))
+        self.assertEqual(self._labels(after), ["주의: 잔압을 배기한다."])
+
+    def test_single_row_is_kept(self):
+        """[RQ-NM-15] **음성 조건** — 1행 N열은 벗기지 않는다.
+
+        행 관계는 없지만 **열 관계가 남아 있다.** `| 항목 | 값 |` 을 벗기면
+        `항목` 과 `값` 이 별개 블록이 되어 필드 짝이 깨진다 — AGENTS.md §4 가
+        경고하는 "의미가 뒤섞인다"가 이것이다. 판별은 패스 3 소관이다.
+        """
+        before = _doc(_table([[_cell(_para(_run("항목"))),
+                               _cell(_para(_run("값")))]]))
+        self.assertEqual(normalize.unwrap_degenerate_tables(before), before)
+
+    def test_single_column_is_kept(self):
+        """[RQ-NM-15] **음성 조건** — N행 1열도 벗기지 않는다.
+
+        테두리 선언이 데이터 표라는 증거일 수 있다. 테두리와 셀 내용을 함께 보는
+        판별은 패스 3 소관이다.
+        """
+        before = _doc(_table([[_cell(_para(_run("가")))],
+                              [_cell(_para(_run("나")))]]))
+        self.assertEqual(normalize.unwrap_degenerate_tables(before), before)
+
+    def test_grid_is_kept(self):
+        """[RQ-NM-15] 음성 조건 — 2×2 는 행과 열 관계가 모두 있다.
+
+        이것이 빠지면 표를 전부 해체하는 구현이 통과한다.
+        """
+        before = _doc(_table([
+            [_cell(_para(_run("약어"))), _cell(_para(_run("정의")))],
+            [_cell(_para(_run("SAT"))), _cell(_para(_run("위성")))],
+        ]))
+        self.assertEqual(normalize.unwrap_degenerate_tables(before), before)
+
+    def test_borders_do_not_matter(self):
+        """[RQ-NM-15] 테두리를 보지 않는다. `borderless=False` 인 1×1 도 벗긴다.
+
+        실측: `L2_complex_spec @77` 이 `tblStyle=71`(테두리 있음)인 1×1 주의
+        박스다. 이것이 표로 남아 패스 4 의 `after_is_table` 이 참이 되고, 그래서
+        표 6 의 캡션이 표 위로 올라가지 못했다.
+        """
+        table = _table([[_cell(_para(_run("주의")))]], borderless=False)
+        after = normalize.unwrap_degenerate_tables(_doc(table))
+        self.assertEqual(self._labels(after), ["주의"])
+
+    def test_ragged_rows_are_kept(self):
+        """[RQ-NM-15] 셀 수가 행마다 다르면 퇴화가 아니다.
+
+        실측: `sample.docx` 의 Abstract 표가 `4×[1,1,2,2]` 다. 전부 1열이
+        아니므로 유지해야 한다. 행이 여럿이면 병합을 펼치기 전에 보아도
+        퇴화가 아니다 — 그래서 이 패스는 패스 12 앞에 둘 수 있다.
+        """
+        before = _doc(_table([
+            [_cell(_para(_run("Abstract")))],
+            [_cell(_para(_run("본문")))],
+            [_cell(_para(_run("키"))), _cell(_para(_run("값")))],
+        ]))
+        self.assertEqual(normalize.unwrap_degenerate_tables(before), before)
+
+    def test_full_width_single_cell_is_unwrapped(self):
+        """[RQ-NM-15] `gridSpan` 으로 전폭을 차지하는 셀 하나도 셀 하나다.
+
+        AGENTS.md §4 의 문구는 "셀이 하나뿐인 표"이고, 선언된 셀이 하나이므로
+        해당한다. 병합을 펼친 뒤에 보면 1행 3열이 되어 놓친다 — 순서 의존성은
+        PipelineOrderTest 가 따로 본다.
+        """
+        table = _table([[model.Cell(
+            blocks=(_para(_run("주의: 잔압을 배기한다.")),), colspan=3)]])
+        after = normalize.unwrap_degenerate_tables(_doc(table))
+        self.assertEqual(self._labels(after), ["주의: 잔압을 배기한다."])
+
+    def test_multi_block_cell_keeps_order(self):
+        """[RQ-NM-15] 셀이 블록 여러 개를 담으면 순서대로 나온다."""
+        table = _table([[_cell(_para(_run("앞")), _para(_run("뒤")))]])
+        after = normalize.unwrap_degenerate_tables(_doc(table))
+        self.assertEqual(self._labels(after), ["앞", "뒤"])
+
+    def test_position_in_the_block_flow_is_kept(self):
+        """[RQ-NM-15] 벗긴 내용이 표가 있던 자리에 들어가야 한다."""
+        after = normalize.unwrap_degenerate_tables(_doc(
+            _para(_run("앞 문단")),
+            _table([[_cell(_para(_run("속")))]]),
+            _para(_run("뒤 문단"))))
+        self.assertEqual(self._labels(after), ["앞 문단", "속", "뒤 문단"])
+
+    def test_empty_table_vanishes(self):
+        """[RQ-NM-15] 행이 없는 표는 담은 것이 없으므로 사라진다."""
+        after = normalize.unwrap_degenerate_tables(_doc(_table([])))
+        self.assertEqual(after.blocks, ())
+
+    def test_nested_table_is_out_of_scope(self):
+        """[RQ-NM-15] 최상위 블록만 본다.
+
+        셀 안쪽은 패스 15 가 꺼낸 **뒤**에 최상위가 되는데 그때는 이 패스가 이미
+        지나갔다. 패스 3 과 같은 범위로 맞추고, 셀 안의 퇴화 표는 다루지 않는다.
+        """
+        inner = _table([[_cell(_para(_run("안쪽")))]])
+        before = _doc(_table([
+            [_cell(_para(_run("키"))), _cell(_para(_run("값")))],
+            [_cell(_para(_run("표"))), _cell(inner)],
+        ]))
+        self.assertEqual(normalize.unwrap_degenerate_tables(before), before)
+
+    def test_is_idempotent(self):
+        """[RQ-NM-10] 벗긴 뒤에는 퇴화 표가 없으므로 두 번째는 무변화다."""
+        once = normalize.unwrap_degenerate_tables(
+            _doc(_table([[_cell(_para(_run("주의")))]])))
+        self.assertEqual(normalize.unwrap_degenerate_tables(once), once)
+
+
+class NestedTableHoistTest(unittest.TestCase):
+    """패스 15 — 셀 안의 표를 바깥으로 꺼낸다 (RQ-NM-16).
+
+    셀에는 **참조만** 남기고 표는 부모 직후로 올린다. 꺼낸 표에는 부모·행·열을
+    적은 캡션을 붙여 **청크 하나로 자립**하게 만든다. 참조만 남기면 임베딩에
+    실릴 의미가 없어 검색으로 도달할 수 없다.
+    """
+
+    def _inner(self):
+        return _table([[_cell(_para(_run("나사", bold=True))),
+                        _cell(_para(_run("토크", bold=True)))],
+                       [_cell(_para(_run("M5"))), _cell(_para(_run("3.0 N·m")))]])
+
+    def _parent(self, inner=None, caption="표 6. 점검 구분 및 내용"):
+        """픽스처 `L2_complex_spec @79` 와 같은 모양. 캡션은 패스 4 가 올려 둔다."""
+        inner = self._inner() if inner is None else inner
+        table = _table([
+            [_cell(_para(_run("점검 구분"))), _cell(_para(_run("내용")))],
+            [_cell(_para(_run("정기 점검"))),
+             model.Cell(blocks=(_para(_run("6개월마다 확인한다.")), inner))],
+        ])
+        if caption is None:
+            return _doc(table)
+        return _doc(_para(_run(caption, bold=True), caption="table"), table)
+
+    def _kinds(self, doc):
+        return ["TABLE" if isinstance(b, model.Table) else b.text
+                for b in doc.blocks]
+
+    def _cell_text(self, doc, index=2):
+        table = [b for b in doc.blocks if isinstance(b, model.Table)][0]
+        return " ".join(b.text for b in table.rows[1][1].blocks
+                        if isinstance(b, model.Paragraph))
+
+    def test_nested_table_leaves_the_cell(self):
+        """[RQ-NM-16] 셀에 표가 남아 있으면 작성기가 한 줄로 뭉갠다."""
+        after = normalize.hoist_nested_tables(self._parent())
+        parent = [b for b in after.blocks if isinstance(b, model.Table)][0]
+        self.assertFalse(any(isinstance(b, model.Table)
+                             for row in parent.rows for cell in row
+                             for b in cell.blocks))
+
+    def test_hoisted_table_lands_right_after_the_parent(self):
+        """[RQ-NM-16] 부모 직후여야 읽는 순서와 참조가 맞는다."""
+        self.assertEqual(
+            self._kinds(normalize.hoist_nested_tables(self._parent())),
+            ["표 6. 점검 구분 및 내용", "TABLE",
+             "중첩 표 6-1 (표 6 · 정기 점검 · 내용)", "TABLE"])
+
+    def test_caption_names_parent_row_and_column(self):
+        """[RQ-NM-16] 부모 번호·행 라벨·열 머리글을 적는다.
+
+        꺼낸 표가 청크 하나로 자립해야 한다. `중첩 표 6-1` 만 적으면 식별자에
+        의미가 없어 `체결부 토크 기준` 같은 질의에 걸릴 것이 없다. 행과 열을
+        모두 적는 것은 행·열 구분이 전치된 표에서도 자리를 잃지 않기 위해서다.
+        """
+        after = normalize.hoist_nested_tables(self._parent())
+        self.assertEqual(after.blocks[2].text,
+                         "중첩 표 6-1 (표 6 · 정기 점검 · 내용)")
+
+    def test_only_the_identifier_is_bold(self):
+        """[RQ-NM-16] `**중첩 표 6-1** (표 6 · …)` — 뒤쪽 문맥은 평문이다."""
+        after = normalize.hoist_nested_tables(self._parent())
+        runs = [(r.text, r.bold) for r in after.blocks[2].inlines
+                if isinstance(r, model.Run)]
+        self.assertEqual(runs, [("중첩 표 6-1", True),
+                                (" (표 6 · 정기 점검 · 내용)", False)])
+
+    def test_reference_is_appended_to_the_cell(self):
+        """[RQ-NM-16] 셀의 원래 문장은 남고 참조만 덧붙는다.
+
+        문장을 참조로 바꿔치면 바깥 표의 그 행이 검색에서 의미를 잃는다.
+        """
+        after = normalize.hoist_nested_tables(self._parent())
+        self.assertEqual(self._cell_text(after),
+                         "6개월마다 확인한다. (중첩 표 6-1 참조)")
+
+    def test_reference_goes_to_the_last_text_bearing_paragraph(self):
+        """[RQ-NM-16] 빈 문단이 뒤에 있어도 글이 있는 문단에 붙인다."""
+        inner = self._inner()
+        doc = _doc(_para(_run("표 6. 사양", bold=True), caption="table"),
+                   _table([[_cell(_para(_run("키"))),
+                            model.Cell(blocks=(_para(_run("앞")), inner,
+                                               _para(_run(""))))]]))
+        after = normalize.hoist_nested_tables(doc)
+        parent = [b for b in after.blocks if isinstance(b, model.Table)][0]
+        texts = [b.text for b in parent.rows[0][1].blocks]
+        self.assertEqual(texts, ["앞 (중첩 표 6-1 참조)", ""])
+
+    def test_row_label_is_dropped_when_it_is_the_cell_itself(self):
+        """[RQ-NM-16] 첫 열에 표가 있으면 그 행의 라벨이 자기 자신이다."""
+        doc = _doc(_para(_run("표 6. 사양", bold=True), caption="table"),
+                   _table([[_cell(_para(_run("머리글"))), _cell(_para(_run("둘")))],
+                           [model.Cell(blocks=(_para(_run("설명")),
+                                               self._inner())),
+                            _cell(_para(_run("값")))]]))
+        after = normalize.hoist_nested_tables(doc)
+        self.assertEqual(after.blocks[2].text, "중첩 표 6-1 (표 6 · 머리글)")
+
+    def test_column_header_is_dropped_in_the_first_row(self):
+        """[RQ-NM-16] 첫 행에 표가 있으면 열 머리글이 자기 자신이다."""
+        doc = _doc(_para(_run("표 6. 사양", bold=True), caption="table"),
+                   _table([[_cell(_para(_run("키"))),
+                            model.Cell(blocks=(_para(_run("설명")),
+                                               self._inner()))]]))
+        after = normalize.hoist_nested_tables(doc)
+        self.assertEqual(after.blocks[2].text, "중첩 표 6-1 (표 6 · 키)")
+
+    def test_parent_without_a_caption_gets_a_bare_identifier(self):
+        """[RQ-NM-16] 부모에 캡션이 없으면 번호를 만들어내지 않는다."""
+        after = normalize.hoist_nested_tables(self._parent(caption=None))
+        self.assertEqual(after.blocks[1].text, "중첩 표 1 (정기 점검 · 내용)")
+
+    def test_two_nested_tables_are_numbered_in_document_order(self):
+        """[RQ-NM-16] 한 부모에 둘이면 `6-1`, `6-2` 가 된다."""
+        doc = _doc(
+            _para(_run("표 6. 사양", bold=True), caption="table"),
+            _table([[_cell(_para(_run("가"))),
+                     model.Cell(blocks=(_para(_run("첫째")), self._inner()))],
+                    [_cell(_para(_run("나"))),
+                     model.Cell(blocks=(_para(_run("둘째")), self._inner()))]]))
+        after = normalize.hoist_nested_tables(doc)
+        # 문맥 라벨은 다른 테스트가 본다. 여기서는 번호 순서만 못 박는다.
+        self.assertEqual([b.text.split(" (")[0] for b in after.blocks
+                          if isinstance(b, model.Paragraph)
+                          and b.text.startswith("중첩")],
+                         ["중첩 표 6-1", "중첩 표 6-2"])
+
+    def test_two_levels_of_nesting_are_all_hoisted(self):
+        """[RQ-NM-16] 표 안의 표 안의 표도 남기지 않는다.
+
+        한 번만 돌면 안쪽 표가 꺼낸 표의 셀에 그대로 남는다.
+        """
+        deep = _table([[model.Cell(blocks=(_para(_run("깊은 셀")),
+                                           self._inner()))]])
+        after = normalize.hoist_nested_tables(self._parent(inner=deep))
+        for block in after.blocks:
+            if not isinstance(block, model.Table):
+                continue
+            self.assertFalse(any(isinstance(b, model.Table)
+                                 for row in block.rows for cell in row
+                                 for b in cell.blocks), "중첩이 남았다")
+
+    def test_table_without_nesting_is_untouched(self):
+        """[RQ-NM-16] **음성 조건** — 중첩이 없으면 아무것도 바뀌지 않는다."""
+        before = _doc(_table([[_cell(_para(_run("가"))), _cell(_para(_run("나")))]]))
+        self.assertEqual(normalize.hoist_nested_tables(before), before)
+
+    def test_is_idempotent(self):
+        """[RQ-NM-10] 꺼낸 뒤에는 중첩이 없으므로 참조가 두 번 붙지 않는다."""
+        once = normalize.hoist_nested_tables(self._parent())
+        self.assertEqual(normalize.hoist_nested_tables(once), once)
+
+
 class TableCaptionPositionTest(unittest.TestCase):
     """패스 4 — 표 캡션 식별과 위치 정규화 (F15)."""
 
@@ -696,9 +976,33 @@ class PipelineOrderTest(unittest.TestCase):
                 for b in doc.blocks]
 
     def _spacer_between_tables(self):
-        data = _table([[_cell(_para(_run("값")))]])
+        # 셀이 둘이어야 한다 — 단일 셀 표는 패스 14 가 포장을 벗긴다.
+        data = _table([[_cell(_para(_run("항목"))), _cell(_para(_run("값")))]])
         return _doc(data, _para(_run("")), data,
                     _para(_run("표 4 및 표 5. 저온 및 고온 특성")))
+
+    def test_unwrap_must_precede_merge_expansion(self):
+        """[RQ-NM-15 · RQ-NM-13] 패스 14 가 패스 12 보다 먼저 와야 한다.
+
+        `gridSpan` 으로 전폭을 차지하는 셀 하나짜리 주의 박스는, 병합을 펼친
+        뒤에는 1행 3열로 보여 퇴화 판정을 받지 못한다. 그러면 패스 12 가 복제한
+        자리마다 같은 문장이 들어가 한 행에 세 번 반복된다 — 표를 남기는 것보다
+        나쁘다.
+
+        순서를 실제로 뒤집어 결과가 달라지는지 본다. 앞쪽 단정은 패스가
+        `PASSES` 에 **배선되어 있다는 사실**도 함께 증명한다 — 빼면 여기서 걸린다.
+        """
+        doc = _doc(_table([[model.Cell(
+            blocks=(_para(_run("주의: 잔압을 배기한다.")),), colspan=3)]]))
+        self.assertEqual(self._labels(normalize.apply(doc)),
+                         ["주의: 잔압을 배기한다."])
+
+        reordered = [p for p in normalize.PASSES
+                     if p is not normalize.unwrap_degenerate_tables]
+        position = reordered.index(normalize.expand_merged_cells)
+        reordered.insert(position + 1, normalize.unwrap_degenerate_tables)
+        self.assertEqual(self._labels(normalize.apply(doc, passes=reordered)),
+                         ["TABLE"], "순서를 뒤집었는데 포장이 벗겨졌다")
 
     def test_blank_removal_must_precede_caption_move(self):
         """[RQ-NM-02 · RQ-NM-04] 패스 2 가 패스 4 보다 먼저 와야 한다.
@@ -831,7 +1135,8 @@ class PipelineOrderTest(unittest.TestCase):
         패스 5 는 패스 4 가 남긴 `caption` 표시를 읽는다. 순서가 뒤집히면 읽을
         표시가 없어 굵게가 적용되지 않는다.
         """
-        doc = _doc(_table([[_cell(_para(_run("값")))]]),
+        doc = _doc(_table([[_cell(_para(_run("항목"))),
+                            _cell(_para(_run("값")))]]),
                    _para(_run("표 2. 하드웨어 사양", italic=True)))
         marks = [(r.bold, r.italic) for r in normalize.apply(doc).blocks[0].inlines
                  if isinstance(r, model.Run)]

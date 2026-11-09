@@ -343,13 +343,25 @@ class NestedTableElementTest(L2Base):
         for token in ("나사", "토크", "M5", "3.0 N·m", "M6", "5.2 N·m"):
             self.assertIn(token, out, token)
 
-    def test_t08_separator_format_matches_the_golden(self):
-        """[T-08] 칸은 ` / `, 행은 ` ; ` 로 경계를 남긴다.
+    def test_t08_nested_table_is_hoisted_with_a_reference(self):
+        """[T-08 · RQ-NM-16] 셀에는 참조만 남고 표는 바깥으로 나온다.
 
-        그냥 이어 붙이면 `M5 3.0 M6 5.2` 가 되어 나사와 토크의 짝이 깨진다.
+        명세(`L2_complex_spec.manifest.md` T-08)가 처음부터 꺼내기(P-22)를
+        기대한다. 셀에서 구분자로 평탄화하는 것은 패스 15 가 없던 동안의 임시
+        동작이었다. 구분자 형식 자체는 작성기의 방어 경로로 남아 있고
+        `test_writer.py` 의 `test_row_and_cell_boundaries_survive` 가 본다.
         """
         out = self.md(self._nested())
-        self.assertIn("나사 / 토크 ; M5 / 3.0 N·m ; M6 / 5.2 N·m", out)
+        self.assertIn("| 정기 점검 | 체결부 토크 (중첩 표 1 참조) |", out)
+        self.assertIn("**중첩 표 1** (정기 점검)", out)
+        self.assertIn("| M5 | 3.0 N·m |", out)
+
+    def test_t08_cell_keeps_its_own_sentence(self):
+        """[T-08] 참조가 원래 문장을 **대체하지 않는다**.
+
+        문장을 참조로 바꿔치면 바깥 표의 그 행이 검색에서 의미를 잃는다.
+        """
+        self.assertIn("체결부 토크 (중첩", self.md(self._nested()))
 
     def test_t08_outer_table_stays_well_formed(self):
         """[T-08 · RQ-WR-02] 평탄화가 바깥 표의 칸 수를 늘리지 않는다."""
@@ -405,12 +417,14 @@ class CaptionElementTest(L2Base):
 
     def test_table_caption_is_bold(self):
         """[RQ-NM-05 · F14] 표 캡션은 굵게 — 1호 규약."""
-        body = _tbl([[_tc("항목")]], style="71") + _p("표 1. 사양", style="40")
+        body = _tbl([[_tc("항목"), _tc("값")]], style="71") \
+            + _p("표 1. 사양", style="40")
         self.assertIn("**표 1. 사양**", self.md(body))
 
     def test_body_starting_with_table_is_not_a_caption(self):
         """[RQ-NM-04 음성] 번호 없이 `표` 로 시작하는 본문은 캡션이 아니다."""
-        body = _tbl([[_tc("항목")]], style="71") + _p("표면 거칠기는 Ra 1.6 이하다.")
+        body = _tbl([[_tc("항목"), _tc("값")]], style="71") \
+            + _p("표면 거칠기는 Ra 1.6 이하다.")
         self.assertNotIn("**표면", self.md(body))
 
     def test_t01_meta_table_stays_in_the_body(self):

@@ -30,6 +30,8 @@ W = "03_src/word2md/writer.py"
 
 CL = "03_src/word2md/normalize/cleanup.py"
 MA = "03_src/word2md/normalize/math.py"
+LY = "03_src/word2md/normalize/layout.py"
+NS = "03_src/word2md/normalize/nested.py"
 OM = "03_src/word2md/omml.py"
 
 SETS = {
@@ -340,5 +342,63 @@ SETS = {
      "                          colspan=span or 1,"),
     ("P1 PASSES 에서 제거", I,
      "    expand_merged_cells,        # 12 — 뒤 패스와 작성기가 직사각형 격자를 전제한다\n", ""),
+    ],
+    "degenerate_unwrap": [
+        ("D1 패스가 아무것도 안 함", LY,
+         '    return all(len(row) == 1 for row in table.rows) and len(table.rows) <= 1',
+         "    return False"),
+        ("D2 조건 확대(and -> or): 1xN·Nx1 도 벗김", LY,
+         '    return all(len(row) == 1 for row in table.rows) and len(table.rows) <= 1',
+         "    return all(len(row) == 1 for row in table.rows) "
+         "or len(table.rows) <= 1"),
+        ("D3 범위 축소: 테두리를 본다", LY,
+         '        if isinstance(block, model.Table) and _is_degenerate(block):',
+         "        if (isinstance(block, model.Table) and _is_degenerate(block)"
+         "\n                and block.borderless):"),
+        ("D4 PASSES 에서 제거(배선 끊김)", I,
+         '    unwrap_degenerate_tables,   # 14 — 선언된 셀이 하나인 표를 펼치기 전에 벗긴다\n', ""),
+        ("D5 패스 12 뒤로 이동", I,
+         '    unwrap_degenerate_tables,   # 14 — 선언된 셀이 하나인 표를 펼치기 전에 벗긴다\n    expand_merged_cells,        # 12 — 뒤 패스와 작성기가 직사각형 격자를 전제한다\n',
+         "    expand_merged_cells,        # 12\n"
+         "    unwrap_degenerate_tables,   # 14\n"),
+        ("D6 빈 표를 퇴화로 보지 않음", LY,
+         '    return all(len(row) == 1 for row in table.rows) and len(table.rows) <= 1',
+         "    return all(len(row) == 1 for row in table.rows) "
+         "and len(table.rows) == 1"),
+    ],
+    "nested_hoist": [
+        ('N1 패스가 아무것도 안 함', NS,
+         '                inner = [b for b in cell.blocks if isinstance(b, model.Table)]',
+         '                inner = []'),
+        ('N2 셀에 참조를 남기지 않음(진전 없음)', NS,
+         '                    updated = _with_reference(updated,\n                                              _name(number, sequence))',
+         '                    pass'),
+        ('N3 참조가 원래 문장을 대체함', NS,
+         '            para, inlines=para.inlines + (model.Run(text=REFERENCE % name),))',
+         '            para, inlines=(model.Run(text=REFERENCE % name),))'),
+        ('N4 캡션에 문맥을 안 적음(식별자만)', NS,
+         '    parts = ([("표 %s" % number)] if number else []) + context',
+         '    parts = []'),
+        ('N5 캡션 전체를 굵게', NS,
+         '        inlines += (model.Run(',
+         '        inlines += (model.Run(bold=True,'),
+        ('N6 열 머리글을 안 적음(행만)', NS,
+         '    if row > 0 and column < len(table.rows[0]):',
+         '    if False:'),
+        ('N7 행 라벨을 안 적음(열만)', NS,
+         '    if column > 0:',
+         '    if False:'),
+        ('N8 2단 중첩을 한 번만 처리', NS,
+         '        if not changed:',
+         '        if True:'),
+        ('N9 꺼낸 표를 부모 직후가 아니라 맨 앞에', NS,
+         '        out.extend(hoisted)',
+         '        out[:0] = hoisted'),
+        ('N10 PASSES 에서 제거', I,
+         '    hoist_nested_tables,        # 15 — 부모 캡션 뒤, 패스 10 앞이어야 한다\n',
+         ''),
+        ('N11 패스 10 뒤로 이동', I,
+         '    hoist_nested_tables,        # 15 — 부모 캡션 뒤, 패스 10 앞이어야 한다\n    drop_structural_emphasis,   # 10\n',
+         '    drop_structural_emphasis,   # 10\n    hoist_nested_tables,        # 15 — 부모 캡션 뒤, 패스 10 앞이어야 한다\n'),
     ],
 }

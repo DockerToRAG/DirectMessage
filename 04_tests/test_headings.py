@@ -154,6 +154,7 @@ class PassPipelineTest(unittest.TestCase):
             "detect_headings",
             "remove_page_breaks",
             "remove_blank_paragraphs",
+            "unwrap_degenerate_tables",
             "expand_merged_cells",
             "flatten_layout_tables",
             "normalize_heading_levels",
@@ -165,6 +166,7 @@ class PassPipelineTest(unittest.TestCase):
             "normalize_table_captions",
             "format_table_captions",
             "copy_figure_captions",
+            "hoist_nested_tables",
             "drop_structural_emphasis",
         ])
 
