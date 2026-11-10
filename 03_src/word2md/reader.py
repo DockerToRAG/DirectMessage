@@ -190,6 +190,7 @@ class _Reader:
     def _image(self, drawing: ET.Element) -> Optional[model.Image]:
         """렌더 크기는 원본 EMU 그대로 담는다. 픽셀 환산은 읽는 쪽에서 한다."""
         anchor = drawing.find(WP + "inline")
+        floating = anchor is None
         if anchor is None:
             anchor = drawing.find(WP + "anchor")
         if anchor is None:
@@ -202,6 +203,7 @@ class _Reader:
             rid=blip.get(R + "embed") or "",
             width=model.Length.from_emu(_int(extent.get("cx")) or 0),
             height=model.Length.from_emu(_int(extent.get("cy")) or 0),
+            floating=floating,
         )
 
     # ----- 표 -----

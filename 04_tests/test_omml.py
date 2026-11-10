@@ -519,3 +519,335 @@ class MathPipelineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# --- 추가 원소 조각 (실제 문서 구조를 그대로 옮긴다) ---
+
+def _acc(base, chrv):
+    return ('<m:acc><m:accPr><m:chr m:val="%s"/></m:accPr>'
+            '<m:e>%s</m:e></m:acc>' % (chrv, base))
+
+
+def _bar(base, pos):
+    return ('<m:bar><m:barPr><m:pos m:val="%s"/></m:barPr>'
+            '<m:e>%s</m:e></m:bar>' % (pos, base))
+
+
+def _box(body):
+    return '<m:borderBox><m:e>%s</m:e></m:borderBox>' % body
+
+
+def _group(base, chrv, pos):
+    return ('<m:groupChr><m:groupChrPr><m:chr m:val="%s"/>'
+            '<m:pos m:val="%s"/></m:groupChrPr>'
+            '<m:e>%s</m:e></m:groupChr>' % (chrv, pos, base))
+
+
+def _spre(base, sub, sup):
+    return ('<m:sPre><m:sub>%s</m:sub><m:sup>%s</m:sup>'
+            '<m:e>%s</m:e></m:sPre>' % (sub, sup, base))
+
+
+def _limlow(base, lim):
+    return '<m:limLow><m:e>%s</m:e><m:lim>%s</m:lim></m:limLow>' % (base, lim)
+
+
+def _func(name, body):
+    return '<m:func><m:fName>%s</m:fName><m:e>%s</m:e></m:func>' % (name, body)
+
+
+def _d(body, beg=None, end=None):
+    pr = ""
+    if beg is not None or end is not None:
+        pr = "<m:dPr>"
+        if beg is not None:
+            pr += '<m:begChr m:val="%s"/>' % beg
+        if end is not None:
+            pr += '<m:endChr m:val="%s"/>' % end
+        pr += "</m:dPr>"
+    return '<m:d>%s<m:e>%s</m:e></m:d>' % (pr, body)
+
+
+def _mx(rows):
+    body = "".join('<m:mr>%s</m:mr>' % "".join('<m:e>%s</m:e>' % c for c in r)
+                   for r in rows)
+    return '<m:m>%s</m:m>' % body
+
+
+def _eqarr(rows):
+    return '<m:eqArr>%s</m:eqArr>' % "".join(
+        '<m:e>%s</m:e>' % r for r in rows)
+
+
+def _nor(text):
+    return '<m:r><m:rPr><m:nor/></m:rPr><m:t>%s</m:t></m:r>' % text
+
+
+def _latex(fragment):
+    return omml.to_latex(_math(fragment))
+
+
+class ScriptLetterTest(unittest.TestCase):
+    r"""수식 모드에 들어온 비라틴 글자 (RQ-OM-05).
+
+    LaTeX 수식 모드는 라틴·그리스 문자만 변수로 조판한다. 한글·한자는 수식
+    폰트에 글리프가 없어 렌더되지 않거나 깨진다. **규약이 아니라 문법이다.**
+
+    OMML 이 `m:nor` 로 표시해 주면 이미 `\text{}` 로 나간다. 표시가 없는 문서가
+    문제다 — 실측: `sample.docx` 의 `$t=ABC( 계$` 에서 `계` 가 맨몸으로 들어갔다.
+    """
+
+    def test_hangul_is_wrapped(self):
+        r"""[RQ-OM-05] 표시가 없어도 한글은 `\text{}` 로 감싼다."""
+        self.assertEqual(_latex(_r("계산")), r"\text{계산}")
+
+    def test_hangul_mixed_with_latin(self):
+        r"""[RQ-OM-05] 라틴과 섞여 있으면 한글 구간만 감싼다.
+
+        통째로 감싸면 `t` 와 `ABC` 가 변수가 아니라 글이 되어 기울임을 잃는다.
+        """
+        self.assertEqual(_latex(_r("t=ABC(계")), r"t=ABC(\text{계}")
+
+    def test_han_ideograph_is_wrapped(self):
+        r"""[RQ-OM-05] 한자도 같다. 유니코드 블록으로 판정하므로 언어에 의존하지 않는다."""
+        self.assertEqual(_latex(_r("温度")), r"\text{温度}")
+
+    def test_latin_is_not_wrapped(self):
+        """[RQ-OM-05 음성] 라틴 변수는 감싸면 안 된다. 기울임을 잃는다."""
+        self.assertEqual(_latex(_r("xy")), "xy")
+
+    def test_greek_is_not_wrapped(self):
+        r"""[RQ-OM-05 음성] 그리스 문자는 수식 문자다."""
+        self.assertEqual(_latex(_r("α")), r"\alpha")
+
+    def test_unmapped_greek_is_not_wrapped(self):
+        r"""[RQ-OM-05 음성] 대응표에 **없는** 그리스 문자도 감싸면 안 된다.
+
+        `α` 는 `SYMBOLS` 가 `\alpha` 로 바꾸므로 `_wrap_script` 에 닿을 때는 이미
+        라틴 글자뿐이다. 그 경로만 보면 "그리스를 감싸는" 변이를 놓친다 — 실제로
+        변이 검사에서 탈출했다. 대응표가 모르는 글자 38개가 맨몸으로 도착한다.
+        """
+        self.assertEqual(_latex(_r("Γ")), "Γ")
+
+    def test_digits_and_operators_are_not_wrapped(self):
+        """[RQ-OM-05 음성] 숫자·연산자는 이미 정체다."""
+        self.assertEqual(_latex(_r("2+3")), "2+3")
+
+    def test_nor_still_wins(self):
+        r"""[RQ-OM-05 · RQ-OM-02] `m:nor` 가 있으면 통째로 `\text{}` 다.
+
+        두 규칙이 겹쳐 `\text{\text{…}}` 가 되면 안 된다.
+        """
+        self.assertEqual(_latex(_nor("운동 에너지")),
+                         r"\text{운동 에너지}")
+
+    def test_upright_style_with_hangul(self):
+        r"""[RQ-OM-05] `m:sty="p"` + 한글이면 `\mathrm` 이 아니라 `\text` 다.
+
+        `\mathrm` 은 라틴 글자를 세우는 명령이고 한글 글리프를 주지 않는다.
+        """
+        self.assertEqual(_latex(_r("가", sty="p")), r"\text{가}")
+
+
+class SymbolSpacingTest(unittest.TestCase):
+    """B1a — 치환된 기호 명령 뒤에 글자가 붙으면 명령 이름이 오염된다.
+
+    규약 문제가 아니라 **버그**다. `\\partialu` 는 어떤 규약을 택하든 틀린
+    출력이다 (`02_docs/08_math_rules_review.md` §1.4).
+    """
+
+    def test_symbol_command_is_separated_from_a_following_letter(self):
+        """[RQ-NM-14] `∂u` 는 런 하나다. 붙이면 `\\partialu` 가 된다."""
+        self.assertEqual(_latex(_r("∂u")), r"\partial u")
+
+    def test_separation_happens_across_tight_run_boundaries(self):
+        """[RQ-NM-14] 첨자는 붙여 쓰지만 명령 경계만은 띄워야 한다.
+
+        실측: `e^{−j2π}` 뒤에 `ft` 런이 와서 `\\pift` 가 됐다.
+        """
+        self.assertEqual(_latex(_ssup(_r("e"), _r("π") + _r("ft"))),
+                         r"e^{\pi ft}")
+
+    def test_no_space_before_a_non_letter(self):
+        """[RQ-NM-14] **음성 조건** — 뒤가 글자가 아니면 띄우지 않는다."""
+        self.assertEqual(_latex(_r("π") + _r("2")), r"\pi 2")
+        self.assertEqual(_latex(_ssup(_r("x"), _r("π") + _r("2"))),
+                         r"x^{\pi2}")
+
+    def test_plain_text_is_untouched(self):
+        """[RQ-NM-14] **음성 조건** — 치환이 없으면 공백도 없다."""
+        self.assertEqual(_latex(_ssup(_r("x"), _r("a") + _r("b"))), "x^{ab}")
+
+
+class AddedSymbolTest(unittest.TestCase):
+    """A군 — 대응표에 빠진 기호."""
+
+    def test_minus_sign_becomes_ascii_hyphen(self):
+        """[RQ-NM-14 · F33] U+2212 는 패스 9 가 못 잡는다 — 번역이 뒤에 온다."""
+        self.assertEqual(_latex(_r("−b")), "-b")
+
+    def test_missing_greek_letters(self):
+        """[RQ-NM-14] 실측으로 `τ` `ζ` `ε` 가 원문 문자로 새어 나갔다."""
+        for char, command in (("τ", r"\tau"), ("ζ", r"\zeta"),
+                              ("ε", r"\varepsilon")):
+            self.assertEqual(_latex(_r(char)), command, char)
+
+
+class ScriptAndDecorationTest(unittest.TestCase):
+    """A군 — 첨자·악센트·테두리 원소."""
+
+    def test_s_pre_puts_scripts_before_the_base(self):
+        """[RQ-NM-14] 핵종 표기 `{}_{0}^{1}n`. 안 다루면 `01n` 이 된다."""
+        self.assertEqual(_latex(_spre(_r("n", sty="p"), _r("0"), _r("1"))),
+                         r"{}_{0}^{1}\mathrm{n}")
+
+    def test_accent_char_selects_the_command(self):
+        """[RQ-NM-14] `m:acc` 의 `chr` 가 명령을 고른다 (실측 3종)."""
+        for char, command in (("̅", r"\bar"), ("̇", r"\dot"),
+                              ("̈", r"\ddot")):
+            self.assertEqual(_latex(_acc(_r("x"), char)),
+                             "%s{x}" % command, repr(char))
+
+    def test_unknown_accent_keeps_the_body(self):
+        """[RQ-NM-14] 모르는 악센트도 내용은 지킨다."""
+        self.assertEqual(_latex(_acc(_r("x"), "̰")), "x")
+
+    def test_bar_position_selects_over_or_under(self):
+        """[RQ-NM-14] `pos=top` → `\\overline`, `bot` → `\\underline`."""
+        self.assertEqual(_latex(_bar(_r("AB"), "top")), r"\overline{AB}")
+        self.assertEqual(_latex(_bar(_r("AB"), "bot")), r"\underline{AB}")
+
+    def test_border_box_is_boxed(self):
+        """[RQ-NM-14] `m:borderBox` → `\\boxed`."""
+        self.assertEqual(_latex(_box(_r("x"))), r"\boxed{x}")
+
+    def test_group_char_is_a_brace(self):
+        """[RQ-NM-14] `⏟`+bot → `\\underbrace`, `⏞`+top → `\\overbrace`."""
+        self.assertEqual(_latex(_group(_r("x"), "⏟", "bot")),
+                         r"\underbrace{x}")
+        self.assertEqual(_latex(_group(_r("x"), "⏞", "top")),
+                         r"\overbrace{x}")
+
+    def test_lim_low_becomes_a_subscript(self):
+        """[RQ-NM-14] `m:limLow` → `밑_{라벨}`. `\\underbrace` 와 합성된다."""
+        self.assertEqual(_latex(_limlow(_r("x"), _r("i"))), "x_{i}")
+        self.assertEqual(
+            _latex(_limlow(_group(_r("mgh"), "⏟", "bot"), _nor("위치"))),
+            r"\underbrace{mgh}_{\text{위치}}")
+
+    def test_nor_is_text_not_mathrm(self):
+        """[RQ-NM-14] `m:nor` 는 `\\text`, `m:sty="p"` 는 `\\mathrm`.
+
+        구조로 갈린다 — OOXML 이 선언한 값을 쓴다
+        (`02_docs/08_math_rules_review.md` §4.3).
+        """
+        self.assertEqual(_latex(_nor("운동 에너지")), r"\text{운동 에너지}")
+        self.assertEqual(_latex(_r("eq", sty="p")), r"\mathrm{eq}")
+
+    def test_bold_style_is_mathbf(self):
+        """[RQ-NM-14] `m:sty="b"` → `\\mathbf` (벡터 표기)."""
+        self.assertEqual(_latex(_r("F", sty="b")), r"\mathbf{F}")
+
+
+class FunctionTest(unittest.TestCase):
+    """A군 — `m:func`."""
+
+    def test_function_name_then_argument(self):
+        """[RQ-NM-14] `\\sin^{2} \\theta`. 안 다루면 `sin2\\theta` 가 된다."""
+        self.assertEqual(
+            _latex(_func(_ssup(_r("sin", sty="p"), _r("2")), _r("θ"))),
+            r"\sin^{2} \theta")
+
+    def test_known_names_become_commands(self):
+        """[RQ-NM-14] 아는 함수명은 `\\mathrm{sin}` 이 아니라 `\\sin` 이다."""
+        for name, command in (("sin", r"\sin"), ("cos", r"\cos"),
+                              ("log", r"\log"), ("det", r"\det"),
+                              ("lim", r"\lim")):
+            self.assertEqual(_latex(_func(_r(name, sty="p"), _r("x"))),
+                             "%s x" % command, name)
+
+    def test_unknown_name_stays_upright(self):
+        """[RQ-NM-14] 모르는 이름은 정체로 둔다 — 명령을 만들어내지 않는다."""
+        self.assertEqual(_latex(_func(_r("erf", sty="p"), _r("x"))),
+                         r"\mathrm{erf} x")
+
+    def test_lim_with_a_lower_limit(self):
+        """[RQ-NM-14] `\\lim_{h \\to 0}` — fName 안에 `limLow` 가 든다."""
+        self.assertEqual(
+            _latex(_func(_limlow(_r("lim", sty="p"), _r("h→0")), _r("x"))),
+            r"\lim_{h\rightarrow0} x")
+
+
+class DelimiterTest(unittest.TestCase):
+    """A군 — `m:d` 의 선언된 괄호."""
+
+    def test_default_delimiter_is_parentheses(self):
+        """[RQ-NM-14] 선언이 없으면 괄호다 (OOXML 기본값)."""
+        self.assertEqual(_latex(_d(_r("x"))), r"\left( x \right)")
+
+    def test_declared_chars_are_used(self):
+        """[RQ-NM-14] 실측 구분자 4종."""
+        for beg, end, left, right in (
+                ("[", "]", r"\left[", r"\right]"),
+                ("|", "|", r"\left|", r"\right|"),
+                ("‖", "‖", r"\left\|", r"\right\|"),
+                ("⌈", "⌉", r"\left\lceil", r"\right\rceil")):
+            self.assertEqual(_latex(_d(_r("x"), beg, end)),
+                             "%s x %s" % (left, right), beg)
+
+
+class MatrixEnvironmentTest(unittest.TestCase):
+    """B2 — 구분자가 환경을 고르고, 그 구분자는 출력되지 않는다.
+
+    OMML 의 행렬에는 괄호가 없고 바깥 `m:d` 가 들고 있다. LaTeX 는 반대로 괄호가
+    환경 이름에 붙어 있다 (`02_docs/08_math_rules_review.md` §2).
+    """
+
+    def _cell(self, text):
+        return _r(text)
+
+    def test_delimiter_selects_the_environment(self):
+        """[RQ-NM-14] 실측 5개 행렬이 정확히 이 대응이다."""
+        rows = [[self._cell("a"), self._cell("b")]]
+        for beg, end, env in (("[", "]", "bmatrix"), (None, None, "pmatrix"),
+                              ("|", "|", "vmatrix")):
+            self.assertEqual(
+                _latex(_d(_mx(rows), beg, end)),
+                r"\begin{%s} a & b \end{%s}" % (env, env), env)
+
+    def test_the_delimiter_is_consumed(self):
+        """[RQ-NM-14] 환경이 괄호를 품으므로 `\\left` 를 내지 않는다.
+
+        증거: 정답지에 `\\left\\{` 가 **없다** — `{` 로 감싼 `eqArr` 이
+        `\\begin{cases}` 가 되면서 구분자가 사라졌다.
+        """
+        out = _latex(_d(_mx([[self._cell("a")]]), "[", "]"))
+        self.assertNotIn(r"\left", out)
+
+    def test_brace_wrapped_eq_arr_is_cases(self):
+        """[RQ-NM-14] `{` + 끝 문자 없음 → `cases`."""
+        self.assertEqual(
+            _latex(_d(_eqarr([_r("a"), _r("b")]), "{", "")),
+            r"\begin{cases} a \\ b \end{cases}")
+
+    def test_bare_eq_arr_is_aligned(self):
+        """[RQ-NM-14] 감싸지 않은 `m:eqArr` → `aligned`."""
+        self.assertEqual(_latex(_eqarr([_r("a"), _r("b")])),
+                         r"\begin{aligned} a \\ b \end{aligned}")
+
+    def test_matrix_rows_and_cells(self):
+        """[RQ-NM-14] 칸은 `&`, 행은 `\\\\`."""
+        self.assertEqual(
+            _latex(_mx([[self._cell("a"), self._cell("b")],
+                        [self._cell("c"), self._cell("d")]])),
+            r"\begin{matrix} a & b \\ c & d \end{matrix}")
+
+    def test_unknown_delimiter_keeps_both(self):
+        """[RQ-NM-14] 표에 없는 구분자는 `matrix` + `\\left` 로 쪼갠다.
+
+        괄호를 잘못 바꾸는 것보다 환경과 괄호를 따로 내는 쪽이 의미를 덜
+        왜곡한다 (§2.4).
+        """
+        out = _latex(_d(_mx([[self._cell("a")]]), "⟨", "⟩"))
+        self.assertIn(r"\begin{matrix}", out)
+        self.assertIn(r"\left", out)

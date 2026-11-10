@@ -27,10 +27,12 @@ from .captions import (CAPTION_FIGURE, CAPTION_TABLE, copy_figure_captions,
 from .characters import normalize_characters
 from .cleanup import remove_blank_paragraphs, remove_page_breaks
 from .emphasis import drop_structural_emphasis
-from .headings import (MAX_LEVEL, TITLE_LEVEL, detect_headings,
-                       normalize_heading_levels)
-from .images import DECORATIVE_PX, remove_decorative_images
-from .layout import flatten_layout_tables, unwrap_degenerate_tables
+from .headings import (MAX_LEVEL, TITLE_LEVEL, detect_heading_numbering,
+                       detect_headings, normalize_heading_levels)
+from .images import (DECORATIVE_PX, lift_floating_images,
+                     remove_decorative_images)
+from .layout import (LAYOUT_GRID, LAYOUT_KEYVALUE, classify_tables,
+                     flatten_layout_tables, unwrap_degenerate_tables)
 from .math import DISPLAY_FENCE, INLINE_FENCE, translate_math
 from .merges import expand_merged_cells
 from .nested import hoist_nested_tables
@@ -40,19 +42,24 @@ __all__ = [
     "CAPTION_FIGURE",
     "CAPTION_TABLE",
     "DECORATIVE_PX",
+    "LAYOUT_GRID",
+    "LAYOUT_KEYVALUE",
     "DISPLAY_FENCE",
     "INLINE_FENCE",
     "MAX_LEVEL",
     "PASSES",
     "TITLE_LEVEL",
     "apply",
+    "classify_tables",
     "copy_figure_captions",
+    "detect_heading_numbering",
     "detect_headings",
     "drop_structural_emphasis",
     "expand_merged_cells",
     "flatten_layout_tables",
     "format_table_captions",
     "hoist_nested_tables",
+    "lift_floating_images",
     "normalize_characters",
     "normalize_heading_levels",
     "normalize_table_captions",
@@ -73,9 +80,11 @@ PASSES: Tuple[Callable[[model.Document], model.Document], ...] = (
     remove_page_breaks,         # 1
     remove_blank_paragraphs,    # 2
     unwrap_degenerate_tables,   # 14 — 선언된 셀이 하나인 표를 펼치기 전에 벗긴다
+    classify_tables,            # 17 — 격자 점유가 패스 12 에서 사라지므로 그 앞이다
+    flatten_layout_tables,      # 3 — 패스 12 가 전폭 셀을 복제하기 전에 해체한다
     expand_merged_cells,        # 12 — 뒤 패스와 작성기가 직사각형 격자를 전제한다
-    flatten_layout_tables,      # 3
     normalize_heading_levels,   # 11 — 평탄화로 올라온 헤딩까지 보고 기준을 잡는다
+    detect_heading_numbering,   # 18 — 번호는 절대 깊이이므로 재기준화 뒤에 매긴다
     remove_decorative_images,   # 7
     promote_quotes,             # 8
     normalize_characters,       # 9
@@ -83,6 +92,7 @@ PASSES: Tuple[Callable[[model.Document], model.Document], ...] = (
     remove_blank_paragraphs,    # 2 재실행 — 패스 7·9 가 비운 문단을 치운다
     normalize_table_captions,   # 4 — 인접성이 확정된 뒤에 본다 (RQ-NM-10a)
     format_table_captions,      # 5
+    lift_floating_images,       # 16 — 패스 6 이 캡션을 알아볼 수 있게 먼저 들어낸다
     copy_figure_captions,       # 6 — 정규화가 끝난 캡션을 `alt` 로 복제한다
     hoist_nested_tables,        # 15 — 부모 캡션 뒤, 패스 10 앞이어야 한다
     drop_structural_emphasis,   # 10

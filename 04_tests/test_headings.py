@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import unittest
 
-from word2md import model, normalize
+from word2md import model, normalize, writer
 
 
 def _para(**evidence):
@@ -24,6 +24,11 @@ def _para(**evidence):
 
 def _doc(*paragraphs):
     return model.Document(blocks=tuple(paragraphs))
+
+
+def _numbered(text, **evidence):
+    """본문에 번호가 적힌 문단. 패스 18 은 `text` 를 보므로 내용이 필요하다."""
+    return model.Paragraph(inlines=(model.Run(text=text),), **evidence)
 
 
 def _level(**evidence):
@@ -140,6 +145,162 @@ class PassInvariantTest(unittest.TestCase):
         self.assertEqual(after.blocks[0].rows[0][0].blocks[0].level, 3)
 
 
+class HeadingNumberingTest(unittest.TestCase):
+    """패스 18 — 본문에 적힌 절 번호로 헤딩 수준을 매긴다 (RQ-NM-19).
+
+    스타일을 전혀 쓰지 않는 문서를 위한 **폴백**이다. 판정은 문단마다가 아니라
+    **문서 단위 1회**다 — 번호 후보를 전부 모은 뒤 그 집합에 `level` 이 하나라도
+    있으면 전부 포기한다. 문단마다 섞으면 같은 문서에서 오프셋이 엇갈린다.
+
+    쓰는 패턴은 `N.` / `N.M` / `N.M.K` 하나뿐이다. 5개 문서 전수 조사에서
+    `제N장`·`N)`·`가.`·`A.`·`Ⅰ.` 은 0건이었다. 없는 패턴을 넣는 만큼 다음
+    문서에서 틀린다.
+    """
+
+    def _levels(self, *paragraphs):
+        after = normalize.detect_heading_numbering(_doc(*paragraphs))
+        return [block.level for block in after.blocks]
+
+    def test_depth_becomes_level_plus_one(self):
+        """[RQ-NM-19] 깊이 1 은 `##` 이다. `#` 자리는 문서 제목 몫이다.
+
+        스타일이 있는 문서에서 이미 그렇게 나온다 — `Title` 이 `#` 을 차지하고
+        `Heading 1` 이 `##` 로 떨어진다. 번호 절도 절이므로 같은 자리에 둔다.
+        """
+        self.assertEqual(
+            self._levels(_numbered("1. 개요"), _numbered("1.1 적용 범위"),
+                         _numbered("1.1.1 용어"), _numbered("2. 사양"),
+                         _numbered("2.1 전기 사양"), _numbered("2.1.1 전압")),
+            [2, 3, 4, 2, 3, 4])
+
+    def test_deep_number_is_clamped(self):
+        """[RQ-NM-19] 마크다운 헤딩은 6단계뿐이다."""
+        self.assertEqual(
+            self._levels(_numbered("1.1.1.1.1 다섯째"),
+                         _numbered("1.1.1.1.2 다섯째"),
+                         _numbered("1.1.1.1.1.1 여섯째"),
+                         _numbered("1.1.1.1.1.2 여섯째")),
+            [6, 6, 6, 6])
+
+    def test_plain_paragraph_is_body(self):
+        """[RQ-NM-19] 번호가 없으면 본문이다."""
+        self.assertEqual(
+            self._levels(_numbered("1. 개요"), _numbered("본문이다"),
+                         _numbered("2. 사양")),
+            [2, 0, 2])
+
+    def test_style_evidence_in_the_family_stops_everything(self):
+        """[RQ-NM-19] 후보군에 `level` 이 하나라도 있으면 전부 포기한다.
+
+        스타일이 이미 계층을 매긴 문서다. 번호로 덧칠하면 두 체계의 오프셋이
+        엇갈린다 — 5개 문서 실측에서 번호 깊이와 스타일 수준의 차이는 문서마다
+        상수였고(1 또는 2), 그 상수는 패스 11 이 걷어낸다.
+        """
+        self.assertEqual(
+            self._levels(_numbered("1. 개요", level=2), _numbered("2. 사양")),
+            [2, 0])
+
+    def test_style_heading_outside_the_family_does_not_stop_it(self):
+        """[RQ-NM-19] `sample.docx` 가 그 모양이다.
+
+        그림 캡션 하나에 `heading 3` 이 잘못 붙어 있고 절 제목에는 스타일이 전혀
+        없다. 문서 **전체**에서 `level` 을 세면 그 한 건 때문에 폴백이 죽는다.
+        그래서 관문은 번호 후보군만 본다.
+        """
+        self.assertEqual(
+            self._levels(_numbered("1. 연구 배경"),
+                         _numbered("Figure 1. 잔여 열량과 시행 계획", level=4),
+                         _numbered("2. 연구 목적")),
+            [2, 4, 2])
+
+    def test_numbered_list_is_not_a_heading(self):
+        """[RQ-NM-19] 워드 번호 목록은 `w:numPr` 로 번호를 생성하므로 본문에
+        번호가 없다 (실측: sample 4개, L1_naive 12개 전부). 본문에 번호가 적힌
+        목록 문단은 목록 선언이 있으므로 목록이다.
+        """
+        self.assertEqual(
+            self._levels(_numbered("1. 첫째 항목", list_id=3, ordered=True),
+                         _numbered("2. 둘째 항목", list_id=3, ordered=True)),
+            [0, 0])
+
+    def test_date_range_is_not_a_heading(self):
+        """[RQ-NM-19] `2026. 01 ~ 2026. 09`. 번호 뒤 내용이 숫자로 시작하면
+        절 제목이 아니다. 형제가 둘이어서 연속성 검사로는 걸러지지 않는다.
+        """
+        self.assertEqual(
+            self._levels(_numbered("2026. 01 ~ 2026. 09"),
+                         _numbered("2027. 01 ~ 2027. 09")),
+            [0, 0])
+
+    def test_caption_prefix_is_not_a_heading(self):
+        """[RQ-NM-19] `Table 1.`·`Figure 1.` 은 번호가 맨 앞이 아니다."""
+        for text in ("Table 1. 사양", "Figure 1. 블록도", "표 1. 사양",
+                     "그림 1. 블록도"):
+            self.assertEqual(self._levels(_numbered(text), _numbered(text)),
+                             [0, 0], text)
+
+    def test_lone_number_is_not_a_heading(self):
+        """[RQ-NM-19] 형제가 없는 번호는 헤딩이 아니다. 손으로 적은 절차의
+        한 줄이 절 제목으로 승격되면 계층이 거짓이 된다.
+        """
+        self.assertEqual(self._levels(_numbered("1. 개요")), [0])
+        self.assertEqual(
+            self._levels(_numbered("1. 개요"), _numbered("본문이다")), [0, 0])
+
+    def test_siblings_are_counted_per_depth(self):
+        """[RQ-NM-19] 가장 단순한 연속성 검사다 — 같은 깊이의 후보가 둘 이상일
+        때만 그 깊이를 채택한다.
+
+        깊이마다 따로 세므로 `1.` 하나에 `1.1`·`1.2` 가 달린 문서에서는 하위만
+        올라간다. 검사를 과하게 만들지 않은 대가이고, 의도한 동작이다.
+        """
+        self.assertEqual(
+            self._levels(_numbered("1. 개요"), _numbered("1.1 적용 범위"),
+                         _numbered("1.2 용어")),
+            [0, 3, 3])
+
+    def test_table_cell_paragraphs_are_not_touched(self):
+        """[RQ-NM-19] 최상위 블록만 본다. 셀은 한 줄로 합쳐져 `#` 을 받지
+        못하므로, 셀 안의 번호를 헤딩으로 올리면 갈 곳이 없다.
+        """
+        cell = model.Cell(blocks=(_numbered("1. 개요"), _numbered("2. 사양")))
+        doc = model.Document(blocks=(model.Table(rows=((cell,),)),))
+        self.assertEqual(normalize.detect_heading_numbering(doc), doc)
+
+    def test_structure_is_unchanged(self):
+        """[RQ-NM-19] 분류 패스다. 블록을 더하거나 빼거나 섞지 않는다."""
+        before = _doc(_numbered("1. 개요"), _numbered("본문"),
+                      _numbered("2. 사양"))
+        after = normalize.detect_heading_numbering(before)
+        self.assertEqual([b.text for b in after.blocks],
+                         ["1. 개요", "본문", "2. 사양"])
+
+    def test_is_idempotent(self):
+        """[RQ-NM-10 · RQ-NM-19] 두 번째 적용에서는 후보군에 `level` 이 생겨
+        관문이 막는다. 멱등성이 관문에서 공짜로 나온다.
+        """
+        doc = _doc(_numbered("1. 개요"), _numbered("2. 사양"))
+        once = normalize.detect_heading_numbering(doc)
+        self.assertEqual(normalize.detect_heading_numbering(once), once)
+
+    def test_input_is_untouched(self):
+        """[RQ-NF-04] 불변 IR 이므로 패스가 원본을 훼손할 수 없다."""
+        before = _doc(_numbered("1. 개요"), _numbered("2. 사양"))
+        normalize.detect_heading_numbering(before)
+        self.assertEqual([b.level for b in before.blocks], [0, 0])
+
+    def test_runs_after_level_normalization(self):
+        """[RQ-NM-19] 패스 11 **뒤**여야 한다.
+
+        번호는 절대 깊이를 이미 담고 있어 재기준화 대상이 아니다 — `3.1.1` 은
+        문서 안 다른 헤딩과 무관하게 3단이다. 앞에 두면 패스 11 이 가장 얕은
+        헤딩을 `#` 로 끌어올려 `##` 가 사라진다.
+        """
+        doc = _doc(_numbered("1. 개요"), _numbered("2. 사양"))
+        self.assertEqual(writer.write(normalize.apply(doc)),
+                         "## 1. 개요\n\n## 2. 사양\n")
+
+
 class PassPipelineTest(unittest.TestCase):
     """AGENTS.md 4: 실행 순서를 한 곳에 고정하고 개별로 끌 수 있어야 한다."""
 
@@ -155,9 +316,11 @@ class PassPipelineTest(unittest.TestCase):
             "remove_page_breaks",
             "remove_blank_paragraphs",
             "unwrap_degenerate_tables",
-            "expand_merged_cells",
+            "classify_tables",
             "flatten_layout_tables",
+            "expand_merged_cells",
             "normalize_heading_levels",
+            "detect_heading_numbering",
             "remove_decorative_images",
             "promote_quotes",
             "normalize_characters",
@@ -165,6 +328,7 @@ class PassPipelineTest(unittest.TestCase):
             "remove_blank_paragraphs",
             "normalize_table_captions",
             "format_table_captions",
+            "lift_floating_images",
             "copy_figure_captions",
             "hoist_nested_tables",
             "drop_structural_emphasis",

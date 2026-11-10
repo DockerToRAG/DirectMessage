@@ -137,13 +137,18 @@ class Run:
 
 @dataclasses.dataclass(frozen=True)
 class Image:
-    """인라인 이미지. OOXML 에서 `<w:drawing>` 은 항상 `<w:r>` 안에 있다."""
+    """이미지. OOXML 에서 `<w:drawing>` 은 항상 `<w:r>` 안에 있다.
+
+    `floating` 은 **증거**다 — `wp:anchor`(떠 있음)와 `wp:inline`(글 흐름 안)을
+    문서가 구별해 선언하고, 그것을 어디에 놓을지는 패스가 정한다 (RQ-NM-17).
+    """
 
     rid: str = ""              # 관계 식별자 (rId)
     width: Length = Length()   # 렌더 크기. 장식 이미지 판정에 쓴다
     height: Length = Length()
     alt: str = ""            # 캡션 정규화 패스가 채운다
     src: str = ""            # media 모듈이 채운다 (media/img001.png)
+    floating: bool = False   # wp:anchor — 글 흐름 밖에 떠 있다 (증거)
 
 
 Inline = Union[Run, Image]
@@ -203,10 +208,17 @@ class Cell:
 
 @dataclasses.dataclass(frozen=True)
 class Table:
-    """표. 셀이 블록을 담으므로 재귀 구조다."""
+    """표. 셀이 블록을 담으므로 재귀 구조다.
+
+    `borderless` 는 **증거**다 — 문서가 선언한 테두리를 리더가 합성한 결과다.
+    `layout` 은 패스 17 이 그 증거와 격자 모양·셀 내용으로 내리는 **판정**이고,
+    해체 여부와 순회 방향은 패스 3 이 이 값만 보고 정한다.
+    `Paragraph.outline_level`(증거)과 `level`(판정)의 관계와 같다.
+    """
 
     rows: Tuple[Tuple[Cell, ...], ...] = ()
-    borderless: bool = False  # `tblBorders` 가 전부 none → 배치용 레이아웃 표
+    borderless: bool = False  # `tblBorders` 가 전부 none. 리더가 기록하는 증거
+    layout: str = ""          # ""=데이터 표 | "grid" | "keyvalue". 패스 17 의 판정
 
 
 Block = Union[Paragraph, Table]

@@ -52,6 +52,25 @@ def _tc(text="", span=None, vmerge=None, bold=False, borders=None, blocks=None):
         '<w:tcPr>%s</w:tcPr>' % pr if pr else "", inner)
 
 
+# 배치 표의 이미지. T-07 의 배치 표는 **그림 + 캡션**이므로 평문 자리표가 아니라
+# 실제 `<w:drawing>` 을 넣는다. 네임스페이스는 조각마다 지역 선언한다 — `NS` 에
+# 넣으면 드로잉이 없는 다른 테스트의 입력까지 바뀐다.
+_DRAW_NS = ('xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/'
+            'wordprocessingDrawing" '
+            'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"')
+
+
+def _tc_image(rid="rId9", px=220, borders=None):
+    """이미지 하나를 담은 셀. 렌더 크기는 장식 판정(40px)보다 크게 둔다."""
+    emu = px * 9525
+    return _tc(borders=borders, blocks=(
+        '<w:p><w:r><w:drawing %s><wp:inline>'
+        '<wp:extent cx="%d" cy="%d"/>'
+        '<a:graphic><a:graphicData><a:blip r:embed="%s"/></a:graphicData>'
+        '</a:graphic></wp:inline></w:drawing></w:r></w:p>'
+        % (_DRAW_NS, emu, emu, rid)))
+
+
 def _tbl(rows, style=None, borders=None, look=None):
     pr = ""
     if style is not None:
@@ -287,19 +306,28 @@ class TableShapeElementTest(L2Base):
         self.assertIn("| 누설 | 0.1 L/min 이하 |", out)
 
     def test_t07_layout_table_from_style_inheritance_is_flattened(self):
-        """[T-07 · RQ-RD-06] 표 자체에는 테두리 속성이 없고 **스타일**이 지운다.
+        """[T-07 · RQ-RD-06 · RQ-NM-18] 표에는 테두리 속성이 없고 **스타일**이 지운다.
 
         `tblBorders` 만 보면 "선언 없음"으로 읽혀 데이터 표로 오판한다.
+
+        매니페스트의 T-07 은 **그림 + 캡션** 배치 표다. 이미지가 배치 증거이므로
+        평문 자리표가 아니라 실제 드로잉을 넣는다 (RQ-NM-18).
         """
         doc = normalize.apply(self.read(_tbl([
-            [_tc("그림 2 자리"), _tc("그림 3 자리")]], style="72")))
+            [_tc_image("rId2"), _tc_image("rId3")],
+            [_tc("그림 2. 특성"), _tc("그림 3. 배치")]], style="72")))
         self.assertEqual(self.tables(doc), [])
 
     def test_t07_flattened_cells_become_independent_blocks(self):
-        """[T-07] 셀 내용이 독립 블록으로 올라온다. 청킹 단위가 그림 하나가 된다."""
+        """[T-07 · RQ-NM-03] 셀 내용이 독립 블록으로 올라온다.
+
+        **열 우선**이므로 그림과 그 아래 캡션이 붙어 나온다. 청킹 단위가
+        그림 하나가 된다.
+        """
         doc = normalize.apply(self.read(_tbl([
+            [_tc_image("rId2"), _tc_image("rId3")],
             [_tc("왼쪽"), _tc("오른쪽")]], style="72")))
-        self.assertEqual([b.text for b in doc.blocks], ["왼쪽", "오른쪽"])
+        self.assertEqual([b.text for b in doc.blocks], ["", "왼쪽", "", "오른쪽"])
 
     def test_bordered_style_is_not_flattened(self):
         """[T-07 음성] 테두리를 주는 스타일을 쓴 표는 데이터 표다."""
@@ -308,10 +336,14 @@ class TableShapeElementTest(L2Base):
         self.assertEqual(len(self.tables(doc)), 1)
 
     def test_cell_level_removal_also_counts(self):
-        """[T-07 · RQ-RD-06] 테두리 있는 스타일 + **모든 셀**이 지운 경우."""
+        """[T-07 · RQ-RD-06 · RQ-NM-18] 테두리 있는 스타일 + **모든 셀**이 지운 경우.
+
+        셀 선언이 스타일을 덮는 경로를 본다. 배치 증거는 1행의 이미지다.
+        """
+        nil = _borders("nil", _CELL_SIDES)
         doc = normalize.apply(self.read(_tbl([
-            [_tc("그림", borders=_borders("nil", _CELL_SIDES))],
-            [_tc("캡션", borders=_borders("nil", _CELL_SIDES))]],
+            [_tc_image("rId2", borders=nil)],
+            [_tc("캡션", borders=nil)]],
             style="71")))
         self.assertEqual(self.tables(doc), [])
 

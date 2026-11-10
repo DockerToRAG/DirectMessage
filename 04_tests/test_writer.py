@@ -135,13 +135,29 @@ class InlineTest(unittest.TestCase):
 
 
 class ImageTest(unittest.TestCase):
+    """이미지 표기는 `[img(src="경로")]` 다 (RQ-WR-04).
 
-    def test_markdown_syntax_only(self):
+    표준 마크다운 `![alt](src)` 가 아니다. 하류 RAG 파이프라인의 입력 규격이
+    이 꼴이고, 그것이 표기를 정하는 근거다 — 정답지는 우리가 쓴 것이므로 표기
+    결정의 심판이 될 수 없다 (사용자 결정 2026-11-09).
+
+    **대체 텍스트를 토큰에 넣지 않는다.** 캡션은 패스 6 이 이미지 **바로 뒤**
+    문단으로 남겨 두므로 인접 블록이 그 역할을 한다.
+    """
+
+    def test_image_token_syntax(self):
         """[RQ-WR-04 · F19] HTML `<img>` 금지. pandoc 이 여기서 틀렸다."""
         out = writer.write(_doc(_para(model.Image(
             src="media/img001.png", alt="그림 1. 블록도"))))
-        self.assertIn("![그림 1. 블록도](media/img001.png)", out)
+        self.assertIn('[img(src="media/img001.png")]', out)
         self.assertNotIn("<img", out)
+
+    def test_alt_is_not_in_the_token(self):
+        """[RQ-WR-04] 캡션은 인접 문단이 들고 있으므로 토큰에 넣지 않는다."""
+        out = writer.write(_doc(_para(model.Image(
+            src="media/img001.png", alt="그림 1. 블록도"))))
+        self.assertNotIn("그림 1. 블록도", out)
+        self.assertNotIn("![", out)
 
     def test_standalone_image_is_its_own_block(self):
         """[RQ-WR-04 · F25] 이미지만 있는 문단은 한 줄로 선다."""
@@ -150,19 +166,22 @@ class ImageTest(unittest.TestCase):
             _para(model.Image(src="media/img001.png", alt="그림 1")),
             _para(_run("뒤 문단"))))
         self.assertEqual(out.strip().split("\n\n"),
-                         ["앞 문단", "![그림 1](media/img001.png)", "뒤 문단"])
+                         ["앞 문단", '[img(src="media/img001.png")]', "뒤 문단"])
 
     def test_inline_image_stays_inline(self):
         """[RQ-WR-04] 문단 안의 이미지는 텍스트와 같은 줄에 남는다."""
         out = writer.write(_doc(_para(
             model.Image(src="media/img007.png", alt="아이콘"),
             _run(" 경고문")))).strip()
-        self.assertEqual(out, "![아이콘](media/img007.png) 경고문")
+        self.assertEqual(out, '[img(src="media/img007.png")] 경고문')
 
-    def test_image_without_alt(self):
-        """[RQ-WR-04] 대체 텍스트가 없으면 빈 대괄호다."""
-        out = writer.write(_doc(_para(model.Image(src="media/x.png"))))
-        self.assertIn("![](media/x.png)", out)
+    def test_image_without_src(self):
+        """[RQ-WR-04] 관계가 끊겨 경로가 없으면 빈 값으로 둔다. 토큰은 남긴다.
+
+        토큰을 지우면 그림이 있었다는 사실이 조용히 사라진다.
+        """
+        out = writer.write(_doc(_para(model.Image())))
+        self.assertIn('[img(src="")]', out)
 
 
 class ListTest(unittest.TestCase):

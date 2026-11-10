@@ -162,8 +162,197 @@ class BlankParagraphRemovalTest(unittest.TestCase):
         self.assertEqual(normalize.remove_blank_paragraphs(once), once)
 
 
+class TableClassificationTest(unittest.TestCase):
+    """패스 17 — Layout Table / Data Table 판별 (RQ-NM-18).
+
+    판정만 기록하고 블록은 바꾸지 않는다. 해체는 패스 3 소관이다.
+
+    음성 조건을 양성보다 많이 둔다. 데이터 표를 배치용으로 오판하면 행과 열의
+    관계가 뒤섞이고, 그것이 표가 남는 것보다 나쁘다 (AGENTS.md 4).
+    """
+
+    def _img(self, rid="r1", px=220):
+        return model.Image(rid=rid, width=model.Length.from_px(px),
+                           height=model.Length.from_px(px))
+
+    def _kinds(self, *blocks):
+        after = normalize.classify_tables(_doc(*blocks))
+        return [b.layout for b in after.blocks if isinstance(b, model.Table)]
+
+    # --- 양성 조건 ---
+
+    def test_image_grid_is_grid(self):
+        """[RQ-NM-18 · F20] 모든 열이 이미지를 담으면 배치 격자다."""
+        table = _table([
+            [_cell(_para(self._img("a"))), _cell(_para(self._img("b")))],
+            [_cell(_para(_run("그림 1."))), _cell(_para(_run("그림 2.")))],
+        ], borderless=True)
+        self.assertEqual(self._kinds(table), ["grid"])
+
+    def test_punctuation_column_is_keyvalue(self):
+        """[RQ-NM-18] 구두점만으로 된 상수열은 조판 구분자다.
+
+        그 열이 모든 행에 같은 구두점을 담는다는 것은 머리 행이 없다는 뜻이고,
+        머리 행이 없으면 열은 필드 축이 아니다.
+        """
+        table = _table([
+            [_cell(_para(_run("문서번호"))), _cell(_para(_run(":"))),
+             _cell(_para(_run("T-1")))],
+            [_cell(_para(_run("과제번호"))), _cell(_para(_run(":"))),
+             _cell(_para(_run("P-2")))],
+        ], borderless=True)
+        self.assertEqual(self._kinds(table), ["keyvalue"])
+
+    # --- 음성 조건 ---
+
+    def test_bordered_table_is_data(self):
+        """[RQ-NM-18] 실효 테두리는 데이터 표의 증거다. 배치 증거보다 앞선다.
+
+        측정 근거: 테두리를 관문에서 빼면 전폭 제목 행·전폭 소계 행·셀 안의
+        사진을 가진 **테두리 데이터 표**가 해체된다 (적대적 구성 3종).
+        """
+        table = _table([
+            [_cell(_para(self._img("a"))), _cell(_para(self._img("b")))],
+        ], borderless=False)
+        self.assertEqual(self._kinds(table), [""])
+
+    def test_borderless_without_evidence_is_data(self):
+        """[RQ-NM-18] 테두리가 없어도 배치 증거가 없으면 표로 남긴다.
+
+        이것이 RQ-NM-03 과 달라지는 지점이다. 테두리만 보면 테두리 없는
+        데이터 표가 해체된다 (AGENTS.md 4 가 기록한 사고).
+        """
+        table = _table([
+            [_cell(_para(_run("문서번호"))), _cell(_para(_run("PN-CY-0207")))],
+            [_cell(_para(_run("개정"))), _cell(_para(_run("Rev. 1.0")))],
+        ], borderless=True)
+        self.assertEqual(self._kinds(table), [""])
+
+    def test_image_in_one_column_is_data(self):
+        """[RQ-NM-18] 사진이 든 사양 표. 이미지 **존재**로는 배치가 아니다.
+
+        배치 격자의 목적이 이미지 배치라면 모든 열이 이미지를 놓는다. 3열 중
+        1열에만 있으면 그 이미지는 데이터 하나다.
+        """
+        table = _table([
+            [_cell(_para(_run("부품"))), _cell(_para(_run("형상"))),
+             _cell(_para(_run("치수")))],
+            [_cell(_para(_run("하우징"))), _cell(_para(self._img("a"))),
+             _cell(_para(_run("D210")))],
+        ], borderless=True)
+        self.assertEqual(self._kinds(table), [""])
+
+    def test_decorative_icon_is_not_evidence(self):
+        """[RQ-NM-18 · RQ-NM-07] 장식 아이콘은 배치 증거가 아니다.
+
+        주의 박스의 20px 아이콘이 모든 열에 있어도 배치 격자가 아니다.
+        """
+        table = _table([
+            [_cell(_para(self._img("i1", px=20))),
+             _cell(_para(self._img("i2", px=20)))],
+            [_cell(_para(_run("고온"))), _cell(_para(_run("분해 금지")))],
+        ], borderless=True)
+        self.assertEqual(self._kinds(table), [""])
+
+    def test_constant_text_column_is_not_keyvalue(self):
+        """[RQ-NM-18] 단위 열(`mm` 전부)은 상수지만 구두점이 아니다.
+
+        적대적 구성으로 찾은 반례다 — 머리 행 없는 사양 표에서 상수열만 보면
+        데이터 표가 해체된다.
+        """
+        table = _table([
+            [_cell(_para(_run("보어"))), _cell(_para(_run("mm"))),
+             _cell(_para(_run("32")))],
+            [_cell(_para(_run("외경"))), _cell(_para(_run("mm"))),
+             _cell(_para(_run("210")))],
+        ], borderless=True)
+        self.assertEqual(self._kinds(table), [""])
+
+    def test_single_punctuation_cell_is_not_a_constant_column(self):
+        """[RQ-NM-18] 채워진 셀이 하나면 상수열이라고 말할 수 없다."""
+        table = _table([
+            [_cell(_para(_run("문서번호"))), _cell(_para(_run(":"))),
+             _cell(_para(_run("T-1")))],
+        ], borderless=True)
+        self.assertEqual(self._kinds(table), [""])
+
+    def test_empty_table_is_data(self):
+        """[RQ-NM-18] 행이 없는 표도 정상 입력이다."""
+        self.assertEqual(self._kinds(_table([], borderless=True)), [""])
+
+    # --- 격자 렌더링 ---
+
+    def test_gridspan_participates_in_every_column_it_covers(self):
+        """[RQ-NM-18 · RQ-RD-06] 격자 렌더링 — `gridSpan` 이 덮는 열 전부에 든다.
+
+        전폭 이미지 한 장 아래 캡션 두 개가 오는 배치다. `gridSpan` 을 무시하면
+        그 이미지가 0 열에만 들어가고 1 열은 비어, "모든 열이 이미지를 담는다"가
+        거짓이 되어 배치 격자를 놓친다.
+
+        렌더링이 필요한 이유의 반대쪽은 `L2_complex_spec` 표2 다 — 원시 셀 수가
+        `[2,4,2,4,4,3]` 이지만 점유는 전 행 4 로 균일한 데이터 표다.
+        """
+        banner = model.Cell(blocks=(_para(self._img("a")),), colspan=2)
+        table = _table([
+            [banner],
+            [_cell(_para(_run("그림 1."))), _cell(_para(_run("그림 2.")))],
+        ], borderless=True)
+        self.assertEqual(self._kinds(table), ["grid"])
+
+    def test_math_symbol_column_is_not_a_separator(self):
+        """[RQ-NM-18] 범위 표의 `~` 열은 구두점이 아니다 (유니코드 범주 `Sm`).
+
+        범주를 `P` 에서 `P`+`S` 로 넓히면 이 표가 해체되어 `10 ~ 20` 과
+        `30 ~ 40` 의 좌우 짝이 평문으로 뭉개진다. 그 판단을 뒷받침할 입력을
+        보지 못했으므로 범주를 넓히지 않는다.
+        """
+        table = _table([
+            [_cell(_para(_run("10"))), _cell(_para(_run("~"))),
+             _cell(_para(_run("20")))],
+            [_cell(_para(_run("30"))), _cell(_para(_run("~"))),
+             _cell(_para(_run("40")))],
+        ], borderless=True)
+        self.assertEqual(self._kinds(table), [""])
+
+    # --- 범위와 불변 ---
+
+    def test_blocks_are_not_changed(self):
+        """[RQ-NM-18] 판정만 한다. 해체는 패스 3 소관이다."""
+        table = _table([
+            [_cell(_para(self._img("a"))), _cell(_para(self._img("b")))],
+        ], borderless=True)
+        after = normalize.classify_tables(_doc(_para(_run("앞")), table))
+        self.assertEqual(len(after.blocks), 2)
+        self.assertIsInstance(after.blocks[1], model.Table)
+        self.assertEqual(after.blocks[1].rows, table.rows)
+
+    def test_cell_inner_table_is_not_classified(self):
+        """[RQ-NM-18] 최상위 블록만 본다 (패스 3 과 같은 범위).
+
+        셀 안의 표는 패스 15 가 꺼낸 뒤에야 최상위가 되는데, 그때는 패스 3 이
+        이미 지나갔으므로 판정이 쓰일 자리가 없다.
+        """
+        inner = _table([[_cell(_para(self._img("a")))]], borderless=True)
+        outer = _table([[model.Cell(blocks=(inner,))]])
+        after = normalize.classify_tables(_doc(outer))
+        self.assertEqual(after.blocks[0].rows[0][0].blocks[0].layout, "")
+
+    def test_is_idempotent(self):
+        """[RQ-NM-10] 판정은 입력의 순수 함수이므로 두 번째도 같다."""
+        table = _table([
+            [_cell(_para(self._img("a"))), _cell(_para(self._img("b")))],
+        ], borderless=True)
+        once = normalize.classify_tables(_doc(table))
+        self.assertEqual(normalize.classify_tables(once), once)
+
+
 class LayoutTableFlatteningTest(unittest.TestCase):
-    """패스 3 — 배치용 표 해체 (F20, F21). 기존 엔진 3종이 전원 실패한 지점."""
+    """패스 3 — `grid` 갈래의 열 우선 순회 (F20, F21).
+
+    **판별은 보지 않는다.** 어느 표가 배치용인지는 패스 17 소관이고
+    `TableClassificationTest` 가 본다. 여기서는 판정이 주어졌을 때의 순회만
+    본다 — 그래서 입력에 `layout` 을 직접 적는다.
+    """
 
     def _layout(self):
         """픽스처의 배치용 표와 같은 모양 — 2행 x 2열, 1행 이미지 / 2행 캡션."""
@@ -172,7 +361,7 @@ class LayoutTableFlatteningTest(unittest.TestCase):
              _cell(_para(model.Image(rid="r4"), align="center"))],
             [_cell(_para(_run("그림 3. 무작위 배치"), align="center")),
              _cell(_para(_run("그림 4. 원형 배치"), align="center"))],
-        ], borderless=True)
+        ], borderless=True, layout="grid")
 
     def _labels(self, doc):
         out = []
@@ -216,7 +405,8 @@ class LayoutTableFlatteningTest(unittest.TestCase):
         """[RQ-NM-03] 1행 N열에서는 열 우선과 행 우선이 같다."""
         table = _table([[_cell(_para(model.Image(rid="a"))),
                          _cell(_para(model.Image(rid="b"))),
-                         _cell(_para(model.Image(rid="c")))]], borderless=True)
+                         _cell(_para(model.Image(rid="c")))]],
+                       borderless=True, layout="grid")
         self.assertEqual(
             self._labels(normalize.flatten_layout_tables(_doc(table))),
             ["a", "b", "c"])
@@ -224,21 +414,24 @@ class LayoutTableFlatteningTest(unittest.TestCase):
     def test_single_column_layout(self):
         """[RQ-NM-03] N행 1열도 같다."""
         table = _table([[_cell(_para(_run("가")))],
-                        [_cell(_para(_run("나")))]], borderless=True)
+                        [_cell(_para(_run("나")))]],
+                       borderless=True, layout="grid")
         self.assertEqual(
             self._labels(normalize.flatten_layout_tables(_doc(table))),
             ["가", "나"])
 
     def test_empty_cell_contributes_nothing(self):
         """[RQ-NM-03] 빈 셀은 블록을 만들지 않는다."""
-        table = _table([[_cell(), _cell(_para(_run("값")))]], borderless=True)
+        table = _table([[_cell(), _cell(_para(_run("값")))]],
+                       borderless=True, layout="grid")
         self.assertEqual(
             self._labels(normalize.flatten_layout_tables(_doc(table))), ["값"])
 
     def test_ragged_rows(self):
         """[RQ-NM-03] 행마다 셀 수가 다를 수도 있다. 범위 밖을 건드리면 안 된다."""
         table = _table([[_cell(_para(_run("a1"))), _cell(_para(_run("b1")))],
-                        [_cell(_para(_run("a2")))]], borderless=True)
+                        [_cell(_para(_run("a2")))]],
+                       borderless=True, layout="grid")
         self.assertEqual(
             self._labels(normalize.flatten_layout_tables(_doc(table))),
             ["a1", "a2", "b1"])
@@ -246,12 +439,92 @@ class LayoutTableFlatteningTest(unittest.TestCase):
     def test_empty_table(self):
         """[RQ-NM-03] 행이 없는 표도 정상 입력이다."""
         after = normalize.flatten_layout_tables(
-            _doc(_table([], borderless=True)))
+            _doc(_table([], borderless=True, layout="grid")))
         self.assertEqual(after.blocks, ())
+
+
+    def test_borderless_without_a_verdict_is_untouched(self):
+        """[RQ-NM-03 · RQ-NM-18] 판정이 없으면 테두리가 없어도 손대지 않는다.
+
+        판별은 패스 17 소관이다. 패스 3 이 테두리를 다시 보면 같은 정책이 두
+        곳에 생기고, 배치 증거 없는 무테두리 데이터 표가 해체된다.
+        """
+        table = _table([[_cell(_para(_run("문서번호"))),
+                         _cell(_para(_run("PN-CY-0207")))]],
+                       borderless=True)
+        before = _doc(table)
+        self.assertEqual(normalize.flatten_layout_tables(before), before)
 
     def test_is_idempotent(self):
         """[RQ-NM-10] 해체 후에는 배치용 표가 없으므로 두 번째는 무변화다."""
         once = normalize.flatten_layout_tables(_doc(self._layout()))
+        self.assertEqual(normalize.flatten_layout_tables(once), once)
+
+
+class LayoutKeyValueTest(unittest.TestCase):
+    """패스 3 — `keyvalue` 갈래의 행 결합 (RQ-NM-03).
+
+    표지의 `라벨 | : | 값` 표가 대상이다. 열 우선으로 펼치면 라벨 6개·콜론
+    6개·값 6개가 세 덩어리로 갈려 키와 값의 짝이 깨진다 (실측: `sample.docx`
+    표지 16블록, 기준 문서는 6블록).
+    """
+
+    def _cover(self):
+        return _table([
+            [_cell(_para(_run("문서번호"))), _cell(_para(_run(":"))),
+             _cell(_para(_run("Tech-2026-12121")))],
+            [_cell(_para(_run("과제번호"))), _cell(_para(_run(":"))),
+             _cell(_para(_run("PJT-2026-1234")))],
+        ], borderless=True, layout="keyvalue")
+
+    def test_each_row_becomes_one_block(self):
+        """[RQ-NM-03] 한 행이 한 블록이다. 행이 레코드이기 때문이다."""
+        after = normalize.flatten_layout_tables(_doc(self._cover()))
+        self.assertEqual(len(after.blocks), 2)
+
+    def test_punctuation_attaches_to_the_left(self):
+        """[RQ-NM-03] 구분자는 앞 조각에 공백 없이 붙는다.
+
+        조판에서 구두점 구분자가 왼쪽에 붙는 관례다. 콜론 전용 규칙이 아니다 —
+        `_is_punctuation` 이 참인 셀 전부에 적용된다.
+        """
+        after = normalize.flatten_layout_tables(_doc(self._cover()))
+        self.assertEqual(_texts(after),
+                         ["문서번호: Tech-2026-12121",
+                          "과제번호: PJT-2026-1234"])
+
+    def test_value_is_separated_by_one_space(self):
+        """[RQ-NM-03] 구두점이 아닌 셀 사이에는 공백 한 칸이 들어간다."""
+        table = _table([[_cell(_para(_run("보고자"))),
+                         _cell(_para(_run("연구1팀"))),
+                         _cell(_para(_run("박철수")))]],
+                       borderless=True, layout="keyvalue")
+        after = normalize.flatten_layout_tables(_doc(table))
+        self.assertEqual(_texts(after), ["보고자 연구1팀 박철수"])
+
+    def test_empty_row_makes_no_block(self):
+        """[RQ-NM-03] 빈 행은 블록을 만들지 않는다. 표지 표에 실제로 있다."""
+        table = _table([[_cell(_para(_run("가"))), _cell(_para(_run(":")))],
+                        [_cell(), _cell()]],
+                       borderless=True, layout="keyvalue")
+        after = normalize.flatten_layout_tables(_doc(table))
+        self.assertEqual(_texts(after), ["가:"])
+
+    def test_table_is_gone(self):
+        """[RQ-NM-03] 표로 남으면 콜론 열이 그대로 출력된다."""
+        after = normalize.flatten_layout_tables(_doc(self._cover()))
+        self.assertFalse(any(isinstance(b, model.Table) for b in after.blocks))
+
+    def test_position_in_the_block_flow_is_kept(self):
+        """[RQ-NM-03] 결합한 블록이 표가 있던 자리에 들어간다."""
+        after = normalize.flatten_layout_tables(_doc(
+            _para(_run("앞")), self._cover(), _para(_run("뒤"))))
+        self.assertEqual(_texts(after)[0], "앞")
+        self.assertEqual(_texts(after)[-1], "뒤")
+
+    def test_is_idempotent(self):
+        """[RQ-NM-10] 결합 후에는 표가 없으므로 두 번째는 무변화다."""
+        once = normalize.flatten_layout_tables(_doc(self._cover()))
         self.assertEqual(normalize.flatten_layout_tables(once), once)
 
 
@@ -760,7 +1033,7 @@ class FigureCaptionTest(unittest.TestCase):
              _cell(_para(model.Image(rid="r4")))],
             [_cell(_para(_run("그림 3. 무작위 배치"))),
              _cell(_para(_run("그림 4. 원형 배치")))],
-        ], borderless=True)
+        ], borderless=True, layout="grid")
         after = normalize.copy_figure_captions(
             normalize.flatten_layout_tables(_doc(layout)))
         self.assertEqual(self._alts(after),
@@ -1566,14 +1839,73 @@ class MergedCellExpansionTest(unittest.TestCase):
         return [[c.blocks[0].text if c.blocks else "" for c in row]
                 for row in table.rows]
 
-    def test_horizontal_span_is_duplicated(self):
-        """[RQ-NM-13 · M1] 가로 병합 — 덮인 자리마다 같은 내용."""
+    def test_partial_span_is_duplicated(self):
+        """[RQ-NM-13 · M1] **부분** 가로 병합 — 덮인 자리마다 같은 내용.
+
+        형제 열에 다른 데이터가 있으므로 복제가 행을 자립적으로 만든다. 청크에
+        그 행만 들어가도 병합된 키 값이 함께 간다.
+
+        실측 근거: 정답지 세 개가 이 복제를 그대로 요구한다 (`L2_complex` 의
+        `0.1~1.0 MPa` 3칸, `0.5 MPa, 상온 및 60 ℃` 2칸 등 낭비 81자가 일치).
+        """
         after = normalize.expand_merged_cells(_doc(_table([
-            [model.Cell(blocks=(_para(_run("넓은칸")),), colspan=3)],
+            [_cell(_para(_run("항목"))),
+             model.Cell(blocks=(_para(_run("보어")),), colspan=2)],
             [_cell(_para(_run("가"))), _cell(_para(_run("나"))),
              _cell(_para(_run("다")))]])))
         self.assertEqual(self._cells(after.blocks[0]),
-                         [["넓은칸", "넓은칸", "넓은칸"], ["가", "나", "다"]])
+                         [["항목", "보어", "보어"], ["가", "나", "다"]])
+
+    def test_full_width_span_is_not_duplicated(self):
+        """[RQ-NM-13a] **전폭** 병합은 복제하지 않는다. 형제 열이 없다.
+
+        RQ-NM-13 의 근거는 "다른 열에 다른 데이터가 있으니 복제가 행을 자립적으로
+        만든다"이다. 전 열을 덮는 셀에는 그 형제가 없으므로 근거가 성립하지 않고,
+        복제는 같은 내용을 N번 쓰는 것뿐이다.
+
+        실측: `sample.docx` 의 Abstract 본문 1,500자가 두 열에 복제돼 **1,567자가
+        낭비**됐다. 정답지 네 개의 낭비량은 복제 전후가 동일하므로 지표 하락이 없다.
+        """
+        after = normalize.expand_merged_cells(_doc(_table([
+            [model.Cell(blocks=(_para(_run("전폭 제목")),), colspan=3)],
+            [_cell(_para(_run("가"))), _cell(_para(_run("나"))),
+             _cell(_para(_run("다")))]])))
+        self.assertEqual(self._cells(after.blocks[0]),
+                         [["전폭 제목", "", ""], ["가", "나", "다"]])
+
+    def test_full_width_span_keeps_the_grid_rectangular(self):
+        """[RQ-NM-13a] 빈 칸으로 채워 격자 폭을 지킨다.
+
+        작성기와 뒤 패스가 직사각형 격자를 전제하므로, 복제를 멈추더라도 자리는
+        남겨야 한다.
+        """
+        after = normalize.expand_merged_cells(_doc(_table([
+            [model.Cell(blocks=(_para(_run("전폭")),), colspan=3)],
+            [_cell(_para(_run("가"))), _cell(_para(_run("나"))),
+             _cell(_para(_run("다")))]])))
+        self.assertEqual([len(r) for r in after.blocks[0].rows], [3, 3])
+
+    def test_single_column_table_is_not_affected(self):
+        """[RQ-NM-13a 음성] 1열 표에서는 전폭이라는 말이 뜻이 없다.
+
+        `colspan=1` 인 셀을 전폭으로 보고 비우면 내용이 사라진다.
+        """
+        after = normalize.expand_merged_cells(_doc(_table([
+            [_cell(_para(_run("가")))], [_cell(_para(_run("나")))]])))
+        self.assertEqual(self._cells(after.blocks[0]), [["가"], ["나"]])
+
+    def test_vertical_merge_under_a_full_width_row_still_works(self):
+        """[RQ-NM-13a · RQ-NM-13] 전폭 행 **아래**의 세로 병합은 영향받지 않는다.
+
+        전폭 행이 빈 칸을 남기므로, 그 아래 `vMerge` 가 빈 칸을 끌어오면 값을
+        잃는다. 전폭 행 자신은 세로 병합의 출처가 아니어야 한다.
+        """
+        after = normalize.expand_merged_cells(_doc(_table([
+            [model.Cell(blocks=(_para(_run("제목")),), colspan=2)],
+            [_cell(_para(_run("항목"))), _cell(_para(_run("값1")))],
+            [model.Cell(merged=True), _cell(_para(_run("값2")))]])))
+        self.assertEqual(self._cells(after.blocks[0]),
+                         [["제목", ""], ["항목", "값1"], ["항목", "값2"]])
 
     def test_span_is_reset_after_expansion(self):
         """[RQ-NM-13] 펼친 뒤 `colspan` 은 1 이어야 한다.
@@ -1618,11 +1950,19 @@ class MergedCellExpansionTest(unittest.TestCase):
                          [["블록", "블록", "끝"], ["블록", "블록", "끝2"]])
 
     def test_header_row_merge(self):
-        """[RQ-NM-13 · M2 · M7] 헤더 행의 병합도 같다. 다단 헤더의 기초다."""
+        """[RQ-NM-13 · M2 · M7] 헤더 행의 병합도 같다. 다단 헤더의 기초다.
+
+        다단 헤더에서 실제로 쓰이는 모양은 **부분** 병합이다 — `항목` 열은 그대로
+        두고 값 열들만 하나로 묶는다. 실측: `L2_complex_spec` 표2 의 1행이
+        `항목 | 보어 (mm)[3칸]` 이다.
+        """
         after = normalize.expand_merged_cells(_doc(_table([
-            [model.Cell(blocks=(_para(_run("치수")),), colspan=2)],
-            [_cell(_para(_run("규격"))), _cell(_para(_run("공차")))]])))
-        self.assertEqual(self._cells(after.blocks[0])[0], ["치수", "치수"])
+            [_cell(_para(_run("항목"))),
+             model.Cell(blocks=(_para(_run("치수")),), colspan=2)],
+            [_cell(_para(_run("부품"))), _cell(_para(_run("규격"))),
+             _cell(_para(_run("공차")))]])))
+        self.assertEqual(self._cells(after.blocks[0])[0],
+                         ["항목", "치수", "치수"])
 
     def test_rows_become_the_same_width(self):
         """[RQ-NM-13] 격자가 직사각형이 된다. 뒤 패스와 작성기의 전제다."""
@@ -1651,12 +1991,17 @@ class MergedCellExpansionTest(unittest.TestCase):
         self.assertFalse(after.blocks[0].rows[0][0].merged)
 
     def test_nested_tables_are_expanded_too(self):
-        """[RQ-NM-13] 셀 안의 표도 펼친다. 중첩이 병합을 숨기면 안 된다."""
-        inner = _table([[model.Cell(blocks=(_para(_run("안쪽")),), colspan=2)]])
+        """[RQ-NM-13] 셀 안의 표도 펼친다. 중첩이 병합을 숨기면 안 된다.
+
+        안쪽 표도 **부분** 병합으로 둔다. 전폭이면 RQ-NM-13a 가 복제를 막아
+        "펼쳤는지"를 이 테스트가 확인하지 못한다.
+        """
+        inner = _table([[_cell(_para(_run("좌"))),
+                         model.Cell(blocks=(_para(_run("안쪽")),), colspan=2)]])
         after = normalize.expand_merged_cells(_doc(
             _table([[model.Cell(blocks=(inner,))]])))
         got = after.blocks[0].rows[0][0].blocks[0]
-        self.assertEqual(self._cells(got)[0], ["안쪽", "안쪽"])
+        self.assertEqual(self._cells(got)[0], ["좌", "안쪽", "안쪽"])
 
     def test_is_idempotent(self):
         """[RQ-NM-10]"""
@@ -1668,3 +2013,95 @@ class MergedCellExpansionTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FloatingImageLiftTest(unittest.TestCase):
+    """패스 16 — 떠 있는 이미지를 매달린 문단 뒤로 들어낸다 (RQ-NM-17).
+
+    `wp:anchor` 는 **매달린 자리**에 적힌다. 그 자리가 문단의 첫 런이면 직렬화가
+    `[img(...)]본문...` 으로 붙여 버리는데, Word 는 그 그림을 문단 **옆**에 띄운다
+    (실측: `positionH align=right`, `wrapSquare bothSides`).
+
+    선형 마크다운에는 "옆에 떠 있음"이 없으니 앞·뒤를 골라야 한다. **뒤**를
+    고른다 — 본문을 읽기 전에 그림이 끼어들지 않고, `본문 → 그림 → 캡션` 순서가
+    되어 패스 6 이 캡션을 인식한다.
+
+    더 나은 앵커가 없다는 것도 확인했다: 픽스처 5종에 `w:bookmarkStart`·
+    `instrText`(`REF`/`SEQ`)·`w:fldSimple` 이 **전부 0개**이고, 본문이 `그림 N` 을
+    지목하는 문장도 없다.
+    """
+
+    def _img(self, rid="r1", floating=True):
+        return model.Image(rid=rid, floating=floating,
+                           width=model.Length.from_px(189),
+                           height=model.Length.from_px(157))
+
+    def _kinds(self, doc):
+        out = []
+        for block in doc.blocks:
+            if isinstance(block, model.Table):
+                out.append("TABLE")
+                continue
+            images = [i for i in block.inlines
+                      if isinstance(i, model.Image)]
+            out.append("IMG:" + images[0].rid if images else block.text)
+        return out
+
+    def test_floating_image_moves_after_its_paragraph(self):
+        """[RQ-NM-17] 본문과 붙어 있던 것이 뒤 블록으로 선다."""
+        after = normalize.lift_floating_images(_doc(
+            _para(self._img(), _run("실린더는 풋형 브래킷으로…"))))
+        self.assertEqual(self._kinds(after),
+                         ["실린더는 풋형 브래킷으로…", "IMG:r1"])
+
+    def test_inline_image_is_left_alone(self):
+        """[RQ-NM-17] **음성 조건** — 인라인 이미지는 글 흐름의 일부다.
+
+        이것이 빠지면 모든 이미지를 들어내는 구현이 통과한다.
+        """
+        before = _doc(_para(self._img(floating=False), _run(" 경고문")))
+        self.assertEqual(normalize.lift_floating_images(before), before)
+
+    def test_image_only_paragraph_is_left_alone(self):
+        """[RQ-NM-17] 이미 혼자 있으면 옮길 필요가 없다. 빈 문단을 만들지 않는다."""
+        before = _doc(_para(self._img()))
+        self.assertEqual(normalize.lift_floating_images(before), before)
+
+    def test_position_in_the_block_flow_is_kept(self):
+        """[RQ-NM-17] 들어낸 블록이 그 문단 **직후**에 들어가야 한다."""
+        after = normalize.lift_floating_images(_doc(
+            _para(_run("앞")),
+            _para(self._img(), _run("본문")),
+            _para(_run("뒤"))))
+        self.assertEqual(self._kinds(after), ["앞", "본문", "IMG:r1", "뒤"])
+
+    def test_several_floating_images_keep_their_order(self):
+        """[RQ-NM-17] 한 문단에 둘이면 등장 순서대로 뒤에 놓인다."""
+        after = normalize.lift_floating_images(_doc(
+            _para(self._img("a"), _run("본문"), self._img("b"))))
+        self.assertEqual(self._kinds(after), ["본문", "IMG:a", "IMG:b"])
+
+    def test_mixed_paragraph_keeps_the_inline_one(self):
+        """[RQ-NM-17] 떠 있는 것만 빼고 인라인은 자리에 남긴다."""
+        after = normalize.lift_floating_images(_doc(
+            _para(self._img("float"), _run("본문"),
+                  self._img("inline", floating=False))))
+        kinds = self._kinds(after)
+        self.assertEqual(len(kinds), 2)
+        self.assertEqual(kinds[1], "IMG:float")
+
+    def test_lifted_image_keeps_its_evidence(self):
+        """[RQ-NM-17] 증거를 지우지 않는다 — 묶음 D 가 배치 정보를 쓴다."""
+        after = normalize.lift_floating_images(_doc(
+            _para(self._img(), _run("본문"))))
+        lifted = [i for b in after.blocks
+                  if isinstance(b, model.Paragraph)
+                  for i in b.inlines if isinstance(i, model.Image)][0]
+        self.assertTrue(lifted.floating)
+        self.assertEqual(lifted.width.px, 189)
+
+    def test_is_idempotent(self):
+        """[RQ-NM-10] 들어낸 뒤에는 혼자 있는 문단이므로 두 번째는 무변화다."""
+        once = normalize.lift_floating_images(_doc(
+            _para(self._img(), _run("본문"))))
+        self.assertEqual(normalize.lift_floating_images(once), once)

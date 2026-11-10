@@ -28,6 +28,10 @@ BOLD = "**"
 ITALIC = "*"
 MONO = "`"
 
+# 이미지 표기. 표준 마크다운 `![alt](src)` 가 아니라 하류 RAG 파이프라인의 입력
+# 규격을 따른다 (사용자 결정 2026-11-09). 경로가 위치 정보를 들고 있다.
+IMAGE_TOKEN = '[img(src="%s")]'
+
 # 셀 안의 표를 한 줄로 평탄화할 때 쓰는 구분자. 파이프를 쓰지 않는다 — 바깥 표의
 # 칸 구분과 섞여 표가 깨진다.
 NESTED_CELL_JOIN = " / "
@@ -63,7 +67,11 @@ def _merged(inlines: Tuple[model.Inline, ...]) -> List[model.Inline]:
 def _inline(item: model.Inline) -> str:
     """런 또는 이미지 하나를 마크다운으로."""
     if isinstance(item, model.Image):
-        return "![%s](%s)" % (item.alt, item.src)
+        # 하류 RAG 파이프라인의 입력 규격이 이 꼴이다 (사용자 결정 2026-11-09).
+        # `alt` 는 토큰에 넣지 않는다 — 캡션은 패스 6 이 이미지 **바로 뒤** 문단으로
+        # 남겨 두므로 인접 블록이 그 역할을 한다. 경로가 없어도 토큰은 남긴다:
+        # 지우면 그림이 있었다는 사실이 조용히 사라진다.
+        return IMAGE_TOKEN % item.src
     text = item.text
     if not text:
         return ""
