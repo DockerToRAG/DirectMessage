@@ -18,13 +18,14 @@
 | `word/header*.xml` `footer*.xml` | `parse.py` | `Part` 로 담는다 |
 | `word/footnotes.xml` `endnotes.xml` | `parse.py` | `Part` 로 담는다 |
 | `docProps/core.xml` `app.xml` `custom.xml` | `parse.py` | `Document.props` |
+| `word/_rels/*.rels` | `rels.py` | `rId` → 경로 또는 URL |
 
-**안 읽는 파일**: `word/_rels/document.xml.rels`, `word/media/*`,
-`word/theme/*`, `word/settings.xml`, `word/glossary/*`.
+**안 읽는 파일**: `word/media/*`(바이트), `word/theme/*`,
+`word/settings.xml`, `word/glossary/*`.
 
-`rels` 미독의 결과: `Drawing.rid` 가 **미해결 참조**다. 실측 22 건
-(`L1_naive 7 · L1_spec02 8 · L2_complex 4 · sample 3`). Emitter 가 미디어를
-복사하려면 이 파일이 필요하다.
+`media` 바이트를 안 담는 것은 의도다. IR₀ 은 **경로만** 담고 Emitter 가 zip
+에서 직접 꺼낸다 — `Document` 가 무거워지는 것을 막고, 이미지 복사는 출력
+정책(파일명·중복 처리)과 묶여 있어 IR₀ 의 일이 아니다.
 
 `.docx` 와 **풀어놓은 디렉터리**를 둘 다 받는다. 같은 문서면 출력이 같다.
 
@@ -46,9 +47,9 @@
 | `w:tc` | `Cell` | `blocks` · `grid_span` · `v_merge` · `binding` · `props` |
 | `w:tblGrid/w:gridCol` | `Table.grid` | `Tuple[Length]` (twip) |
 | `w:sdt` | `Sdt` | `alias` · `xpath` · `blocks` |
-| `w:drawing` · `w:pict` | `Drawing` | `rid` · `width` · `height` · `anchored` · `name` |
+| `w:drawing` · `w:pict` | `Drawing` | `rid` · **`target`** · `width` · `height` · `anchored` · `name` |
 | `m:oMath` · `m:oMathPara` | `Math` | `xml` · `display` |
-| `w:hyperlink` | `Hyperlink` | `rid` · `anchor` · `children` |
+| `w:hyperlink` | `Hyperlink` | `rid` · `anchor` · **`url`** · `children` |
 | `w:br` | `Break` | `kind` |
 | `w:tab` | `Tab` | — |
 | `w:footnoteReference` | `FootnoteRef` | `ident` |
@@ -130,9 +131,19 @@ tblPr/tblBorders
 `basedOn` 체인은 **다섯 중 넷에서 한 칸 만에 끊긴다.** 끊긴 사실을 `broken`
 으로 남긴다 — 기존 엔진 3 종이 구조 점수 0 점을 받은 자리다.
 
-**`sz` 는 합성하지 않는다.** 그 결과 `dla/stats.py` 의 `size_tiers` 가 다섯
-문서 전부 빈 튜플이고, 제목 추론에서 글자 크기 신호가 0 이다. 쓰려면 이걸
-먼저 고쳐야 한다.
+**`sz` 는 넷째로 합성한다.** 소비자가 생겼기 때문이다 — `dla/stats.py` 의
+`size_tiers` 가 다섯 문서 전부 빈 튜플이었고 원인이 이 합성의 부재였다.
+`b`·`i`·`color`·`spacing` 은 여전히 합성하지 않는다 (승격 규칙).
+
+제목 스타일이 `sz` 를 **직접** 선언하므로 체인이 끊겨도 풀린다:
+
+```
+L1_naive    Title 40 · Heading1 30 · Heading2 25 · Heading3 22   (outline 전부 None, broken 전부 True)
+sample      heading1 28 · heading2 24 · heading3 20
+```
+
+`docDefaults` 는 `Document.default_size` 로 한 번만 담고 **마지막 수단으로만**
+쓴다. 우선순위를 틀리면 정반대가 된다 — §7 참조.
 
 ---
 
@@ -202,9 +213,28 @@ Prop.val          w:val 하나만 쓰는 흔한 경우의 지름길
 Prop.get(name)    속성 하나
 Prop.child(name)  자식 하나. 같은 이름이 여럿이면 첫 번째
 StyleRef.key      이름을 소문자로 모으고 공백을 없앤 것 — 분기 조건용
+StyleRef.size     스타일이 선언한 글자 크기. None 이면 선언 없음
 Length.to(unit)   emu / twip / pt / px / eighth_pt 환산
 NumRef.fmt        numbering.xml 조회 결과. 빈 문자열이면 조회 실패
+Drawing.target    rels 조회 결과. 빈 문자열이면 조회 실패 또는 rid 없음
+Hyperlink.url     rels 조회 결과. **글자에서 복원할 수 없다**
 ```
+
+### 글자 크기의 우선순위 — 틀리면 정반대가 된다
+
+```
+런 직접 rPr/sz  →  런 rStyle  →  문단 pStyle  →  Document.default_size
+```
+
+실측으로 양쪽 실패를 다 겪었다.
+
+| 틀린 방식 | 결과 |
+|---|---|
+| `docDefaults` 를 `StyleRef` 마다 주입 | 선언 없는 `rStyle` 이 20 을 받아 문단의 `Heading`(30) 을 **가린다** → `size_tiers` 전부 빔 |
+| `docDefaults` 를 아예 안 씀 | `L1_spec02` 의 `body_size` 가 **캡션 크기 18** 로 잡힌다 — 본문 문단이 아무 선언도 않아 가중치에 안 들어가고, 선언이 있는 제목·캡션만 집계된다 |
+
+그래서 `Document.default_size` 로 한 번만 담고 `dla/stats.py` 에서 **마지막
+수단으로만** 쓴다.
 
 `Paragraph.text` 는 **인라인 `Sdt` 안도 본다.** 안 보던 때 실측:
 
@@ -258,6 +288,7 @@ body[3].r6c2[0]   .text = ' 박철수 '
 PYTHONPATH=03_src python3 04_check/roundtrip.py          # 손실 0
 PYTHONPATH=03_src python3 04_check/style_effect.py       # styles.xml 효과
 PYTHONPATH=03_src python3 04_check/numbering.py          # 불릿/순서 1비트
+PYTHONPATH=03_src python3 04_check/rels.py               # 참조 해결 · 정답지 URL
 PYTHONPATH=03_src python3 04_check/dump_ir0.py <docx>    # 사람이 읽기용
     … -p    속성 키만        … -pp   값까지
     … --runs                … --parts        … --width 0
@@ -269,8 +300,13 @@ PYTHONPATH=03_src python3 04_check/dump_ir0.py <docx>    # 사람이 읽기용
 
 | | 결손 | 영향 | 판정 |
 |---|---|---|---|
-| 1 | `rels` 미독 | `Drawing.rid` 22 건이 미해결. 이미지 바이트와 경로 | 0 |
-| 2 | `styles.py` 가 `sz` 미합성 | `size_tiers` 다섯 문서 전부 `()` | 0 |
-| 3 | `fldChar` · `instrText` 미처리 | 필드 내용 16 건이 `Run` 으로도 안 들어옴 | **명세 필요** |
+| ~~1~~ | ~~`rels` 미독~~ | **해결** — 참조 25 건 전부 풀림, 정답지 URL 3/3 | — |
+| ~~2~~ | ~~`sz` 미합성~~ | **해결** — `size_tiers` 4 문서에서 채워짐 | — |
+| **3** | `fldChar` · `instrText` 미처리 | 필드 내용 16 건이 `Run` 으로도 안 들어옴 | **명세 필요** |
 
-1·2 는 읽기만 하면 된다. 3 은 AGENTS.md §5 에 따라 사람의 결정이 필요하다.
+**남은 결손은 셋째 하나다.** AGENTS.md §5 에 따라 임의로 정하지 않고 보고한다.
+
+`sample.docx` 는 `docDefaults` 가 없어 `size_tiers` 가 여전히 빈 튜플이다.
+이것은 결손이 아니라 **그 문서의 사실**이다 — 본문보다 큰 글자를 쓰는 문단이
+없다. 오히려 그 사실이 신호가 된다: 선언이 `heading 3` 인 `Figure 1.` 의
+크기가 20 이고 본문이 22 이므로, **선언보다 작다**는 것이 오선언의 증거다.

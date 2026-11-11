@@ -205,14 +205,19 @@ space_tiers   문단 앞 간격을 큰 것부터 0,1,2…
 
 | 문서 | `body_size` | `median_len` | `size_tiers` | `space_tiers` |
 |---|---|---|---|---|
-| `L1_naive_spec` | 20 | 28 | `()` | `280,200,160,120,100` |
-| `L1_spec02` | `None` | 22 | `()` | `()` |
-| `L2_complex_spec` | `None` | 16 | `()` | `()` |
-| `L2_math_spec` | `None` | 18 | `()` | `()` |
+| `L1_naive_spec` | 20 | 28 | `(40,0)(30,1)(25,2)(22,3)` | `280,200,160,120,100` |
+| `L1_spec02` | 20 | 22 | `(36,0)(28,1)(24,2)` | `()` |
+| `L2_complex_spec` | 20 | 16 | `(36,0)(28,1)(24,2)(22,3)` | `()` |
+| `L2_math_spec` | 20 | 18 | `(36,0)(28,1)` | `()` |
 | `sample` | 22 | 36 | `()` | `()` |
 
-**`size_tiers` 가 다섯 문서 전부 빈 튜플이다.** 크기가 스타일에만 있고
-`styles.py` 가 `sz` 를 합성하지 않는다 (§2.5).
+`sz` 합성 전에는 `size_tiers` 가 **다섯 문서 전부 빈 튜플**이었고 `body_size`
+도 넷에서 `None` 이었다. 합성 뒤 `L1_naive_spec` 에서 크기가 정답 수준과
+**1:1** 이다 (40→h1 · 30→h2 · 25→h3 · 22→h4) — `w:name` 과 무관한 두 번째
+수준 경로다.
+
+`sample` 만 여전히 비어 있다. `docDefaults` 가 없고 본문(22)보다 큰 글자를 쓰는
+문단이 없기 때문이다.
 
 ### 5.2 D1 표 분류 — `dla/tables.py`
 
@@ -455,9 +460,12 @@ s_i/s_0 ≥ τ_s  ∧  |x_i| ≤ τ_len  ∧  ¬endsWithPeriod  ∧  (bold ∨ n
 ```bash
 PYTHONPATH=03_src python3 04_check/roundtrip.py    # IR0 손실
 PYTHONPATH=03_src python3 04_check/style_effect.py # 스타일 조회 효과
+PYTHONPATH=03_src python3 04_check/numbering.py    # 불릿/순서 1비트
+PYTHONPATH=03_src python3 04_check/rels.py         # 참조 해결 · 정답지 URL
 PYTHONPATH=03_src python3 04_check/headings.py     # D3 채점 (3모드)
 PYTHONPATH=03_src python3 04_check/tables.py       # D1 채점
 PYTHONPATH=03_src python3 04_check/order.py        # 숨은 의존 탐색
+PYTHONPATH=03_src python3 04_check/dump_ir0.py <docx>   # IR0 를 읽기용으로
 ```
 
 측정기의 기대값은 **정답지에서 유도한다.** 표 목록이나 제목 목록을 손으로
