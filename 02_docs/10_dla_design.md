@@ -14,14 +14,14 @@ AGENTS.md §4 가 요구하는 "패스의 실행 순서를 한 곳에 명시적�
 ```
 Docx → XML Parse → IR₀(물리) → DLA Pass(c_i, ℓ_i) → IR₁(논리 트리)
                                                    → 정규화 Pass → MD Emitter
-        ───────완료───────   ──일부(4/10)──   ──없음──   ──없음──   ──없음──
+        ───────완료───────   ──일부(5/10)──  ──D9──   ──없음──   ──없음──
 ```
 
 | 층 | 상태 | 모듈 |
 |---|---|---|
 | ① XML Parse → IR₀ | 거의 완료 | `parse.py` · `ir0.py` · `styles.py` |
-| ② DLA Pass | **4/10** | `dla/` |
-| ③ IR₁ 논리 트리 | 없음 | — |
+| ② DLA Pass | **5/10** | `dla/` |
+| ③ IR₁ 논리 트리 | **일부** — 절 트리 | `dla/sections.py` |
 | ④ 정규화 Pass | 없음 | — |
 | ⑤ MD Emitter | 없음 | — |
 
@@ -183,12 +183,13 @@ TableLabel = (path, kind, source, evidence, rows, cols)
 
 ```
 D0 ≺ D3        headings.label 이 Stats 를 인자로 받는다
+D3 ≺ D9        sections.build 가 제목 라벨을 인자로 받는다
 ```
 
-**이것뿐이다.** `D1` 은 아무 의존이 없다.
+**둘뿐이다.** `D1` 과 `D7` 은 아무 의존이 없다.
 
-증명: 패스 3개의 순열 6개 중 제약 만족 3개가 **다섯 문서 전부 출력 바이트
-동일**, 위반 3개는 전부 예외. 숨은 의존이 있으면 어떤 순열에서 출력이
+증명: 패스 5개의 순열 120개 중 제약 만족 20개가 **열 문서 전부 출력 바이트
+동일**, 위반 100개는 전부 예외. 숨은 의존이 있으면 어떤 순열에서 출력이
 달라진다.
 
 재현: `PYTHONPATH=03_src python3 04_check/order.py`
@@ -395,20 +396,53 @@ caption 스타일 문단  ∧  앞 형제가 표        →  table
 
 재현: `PYTHONPATH=03_src python3 04_check/captions.py`
 
+### 5.5 D9 절 계층 트리 — `dla/sections.py`
+
+추론이 없다. 스택 하나이고 입력은 D3 가 정한 수준뿐이다.
+
+```
+각 최상위 블록에 대해
+  제목이면   level 이 top 이하인 동안 pop → top 의 자식으로 붙이고 push
+  아니면     top 의 blocks 에 경로를 더한다
+```
+
+**출력만 라벨이 아니라 트리다. 그래도 IR₀ 을 건드리지 않는다** — `Node` 가
+블록을 품지 않고 경로로 가리킨다. 그래서 `order.py` 의 순서 무관성과 `source`
+추적이 그대로 산다. IR₀ 을 복제해 품으면 "어느 쪽이 원본인가" 가 생긴다.
+
+**최상위 블록만 본다.** 제목이 표 셀 안에 있으면 담을 자리가 없고, 실측 열
+문서 전부 셀 안 제목이 0개다. 생기면 `dropped()` 가 경로를 돌려준다 — 조용히
+잃지 않는다.
+
+**수준 건너뛰기를 보정하지 않는다** (불변식 3). `sample` 의 1건이 `Figure 1.`
+오선언이고, 그 비용이 트리에서 보인다:
+
+```
+D9 body[6]    h1  블록3   1. 연구 배경
+D9 body[10]   h3  블록10    Figure 1. 잔여 열량과 시행 계획   « 수준 건너뜀
+```
+
+캡션이 **블록 10개를 가져갔다** — 원래 `1. 연구 배경` 에 속할 것들이다.
+조용히 h2 로 보정하면 이 사실이 사라진다.
+
+채점: **부모 사슬 61/61** · 블록 보존 열 문서 전부 통과 (누락·중복·미지 경로 0).
+
+재현: `PYTHONPATH=03_src python3 04_check/sections.py`
+
 ---
 
 ## 6. 미구현 패스와 선행 조건
 
 ```
-권하는 순서:  [D0 · D1 · D3·4·5] ≺ D7a ≺ D9 ≺ {D7b, D6, D8} ≺ D2
-              ──────── 완료 ────────   ↑ 다음
+권하는 순서:  [D0 · D1 · D3·4·5] ≺ D7a ≺ D9 ≺ {D7b, D6} ≺ D2 ≺ D8
+              ──────────── 완료 ────────────   ↑ 다음
 ```
 
 | 패스 | 대상 실측 | 선행 조건 | 추론 |
 |---|---|---|---|
-| ~~D7a 캡션 귀속~~ | **완료** — 20/20 · 틀림 0 · 오탐 0 | — | 0 |
+| ~~D7a 캡션 귀속~~ | **완료** — 정답지 20/20 · 차트 16/16 | — | 0 |
 | **D7b 패턴 귀속** | 선언 없는 정답지 캡션 **10건** (`L1_naive_spec`) | 없음 | 낱말 목록 = 상수 |
-| **D9 트리 구성** | 입력(제목 수준) 준비됨 | D7 | 0 (스택 알고리즘) |
+| ~~D9 트리 구성~~ | **완료** — 부모 61/61 · 블록 보존 10문서 | — | 0 |
 | D6 리스트 복원 | `numPr` 53건 | **`numbering.xml` 독해** | 0 |
 | D8 잡음 표지 | **대상 거의 없음 — 아래 경고** | 없음 | 임계값 필요 |
 | D2 읽기 순서 | `wp:anchor` **2건**, `w:txbxContent` **0건** | 없음 | 낮음 |
@@ -575,6 +609,8 @@ PYTHONPATH=03_src python3 04_check/numbering.py    # 불릿/순서 1비트
 PYTHONPATH=03_src python3 04_check/rels.py         # 참조 해결 · 정답지 URL
 PYTHONPATH=03_src python3 04_check/headings.py     # D3 채점 (3모드)
 PYTHONPATH=03_src python3 04_check/tables.py       # D1 채점
+PYTHONPATH=03_src python3 04_check/captions.py     # D7a 채점
+PYTHONPATH=03_src python3 04_check/sections.py     # D9 블록 보존 · 부모 사슬
 PYTHONPATH=03_src python3 04_check/order.py        # 숨은 의존 탐색
 PYTHONPATH=03_src python3 04_check/dump_ir0.py <docx>   # IR0 를 읽기용으로
 ```
