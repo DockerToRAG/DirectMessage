@@ -23,6 +23,7 @@ from typing import Dict, List, Optional, Tuple
 
 from . import ir0
 from .numbering import Numbering
+from .rels import Rels
 from .styles import Styles
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -97,8 +98,10 @@ def _drawing(node: ET.Element) -> Optional[ir0.Drawing]:
     extent = frame.find(WP + "extent")
     blip = frame.find(".//" + A + "blip")
     doc_pr = frame.find(WP + "docPr")
+    rid = blip.get(R + "embed", "") if blip is not None else ""
     return ir0.Drawing(
-        rid=(blip.get(R + "embed", "") if blip is not None else ""),
+        rid=rid,
+        target=_RELS.target(rid).path,
         width=ir0.Length(_int(extent.get("cx")) or 0 if extent is not None
                          else 0),
         height=ir0.Length(_int(extent.get("cy")) or 0 if extent is not None
@@ -154,8 +157,11 @@ def _inlines(owner: ET.Element) -> Tuple[ir0.Inline, ...]:
         if child.tag == W + "r":
             out.extend(_run(child))
         elif child.tag == W + "hyperlink":
+            rid = child.get(R + "id", "")
+            found = _RELS.target(rid)
             out.append(ir0.Hyperlink(
-                rid=child.get(R + "id", ""), anchor=child.get(W + "anchor", ""),
+                rid=rid, anchor=child.get(W + "anchor", ""),
+                url=found.url or found.path,
                 children=_inlines(child)))
         elif child.tag == M + "oMathPara":
             out.append(ir0.Math(xml=ET.tostring(child, encoding="unicode"),
@@ -188,6 +194,7 @@ def _sdt_inline(node: ET.Element) -> ir0.Sdt:
 
 _STYLES = Styles(None)
 _NUMBERING = Numbering(None)   # parse() 가 문서마다 갈아 끼운다
+_RELS = Rels(None)             # 같다
 
 
 def _ref(ident: str) -> ir0.StyleRef:
@@ -405,6 +412,17 @@ def parse(src: str) -> ir0.Document:
     _STYLES = Styles(_read(src, "word/styles.xml"))
     global _NUMBERING
     _NUMBERING = Numbering(_read(src, "word/numbering.xml"))
+    global _RELS
+    # 파트마다 따로 있다. 실측상 파트 안의 Drawing·Hyperlink 는 0 건이라 지금
+    # 쓰이는 것은 `document.xml.rels` 뿐이지만, 같은 코드를 파트마다 적용하는
+    # 것이므로 쓰이지 않는 분기가 아니다.
+    blobs = {}
+    for name in _names(src):
+        if name.startswith("word/_rels/") and name.endswith(".rels"):
+            blob = _read(src, name)
+            if blob:
+                blobs[name] = blob
+    _RELS = Rels(blobs)
     data = _read(src, "word/document.xml")
     if data is None:
         raise ValueError("word/document.xml 이 없다: %s" % src)

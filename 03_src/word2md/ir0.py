@@ -173,6 +173,11 @@ class Drawing:
     구별해 적는다. 어디에 놓을지는 뒤 단계가 정한다."""
 
     rid: str = ""
+    # `rels` 조회 결과. 패키지 기준 경로다 (`word/media/fig1.png`).
+    # **`rid` 를 남겨 둔다** — `rid` 는 선언, `target` 은 조회 결과이고, 둘을
+    # 구별해야 조회 실패를 알 수 있다 (`StyleRef.broken` 과 같은 논리).
+    # 실측: `sample` 의 앵커 선 도형은 `rid` 자체가 없어 미디어가 아니다.
+    target: str = ""
     width: Length = Length()
     height: Length = Length()
     anchored: bool = False
@@ -196,6 +201,11 @@ class Math:
 class Hyperlink:
     rid: str = ""
     anchor: str = ""
+    # `rels` 조회 결과. **글자에서 복원할 수 없다** — 실측 `L1_spec02` 의 링크
+    # 글자는 `사내 표준 포털` 이고 URL 은
+    # `https://standards.example.co.kr/GR-HS-0311` 이다. 정답지가 그 URL 을
+    # 요구하므로 이 필드 없이는 출력이 불가능하다.
+    url: str = ""
     children: Tuple["Inline", ...] = ()
 
 
