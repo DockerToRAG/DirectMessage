@@ -39,6 +39,7 @@ from typing import Dict, Mapping, Optional, Sequence, Tuple
 from .. import ir0
 from . import captions as _captions
 from . import headings as _headings
+from . import sections as _sections
 from . import stats as _stats
 from . import tables as _tables
 from .walk import Site, TableSite, paragraphs, tables as _walk_tables
@@ -49,10 +50,11 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
     "D1": (),                 # 표 분류
     "D3": ("D0",),            # 제목 판정·수준 추론·Title 판정
     "D7": (),                 # 캡션 귀속 (선언 경로)
+    "D9": ("D3",),            # 절 계층 트리 — 제목 수준을 입력으로 받는다
 }
 
 # `DEPENDS` 를 만족하는 한 가지 선형화. 바꿔도 출력이 같아야 한다
-ORDER: Tuple[str, ...] = ("D0", "D1", "D3", "D7")
+ORDER: Tuple[str, ...] = ("D0", "D1", "D3", "D7", "D9")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -63,6 +65,9 @@ class Labels:
     tables: Tuple[_tables.TableLabel, ...] = ()
     headings: Tuple[_headings.Label, ...] = ()
     captions: Tuple[_captions.CaptionLabel, ...] = ()
+    # D9 의 출력만 라벨이 아니라 **트리**다. 그래도 IR0 을 건드리지 않는다 —
+    # 노드가 블록을 품지 않고 경로로 가리킨다.
+    sections: Optional[_sections.Node] = None
 
 
 def _d0(doc, sites, tsites, out):
@@ -81,7 +86,11 @@ def _d7(doc, sites, tsites, out):
     return _captions.attribute(sites, tsites)
 
 
-_RUN = {"D0": _d0, "D1": _d1, "D3": _d3, "D7": _d7}
+def _d9(doc, sites, tsites, out):
+    return _sections.build(doc, out["D3"])
+
+
+_RUN = {"D0": _d0, "D1": _d1, "D3": _d3, "D7": _d7, "D9": _d9}
 
 
 def run(doc: ir0.Document, order: Sequence[str] = ORDER,
@@ -107,7 +116,8 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
     return Labels(stats=out.get("D0"),
                   tables=tuple(out.get("D1") or ()),
                   headings=tuple(out.get("D3") or ()),
-                  captions=tuple(out.get("D7") or ()))
+                  captions=tuple(out.get("D7") or ()),
+                  sections=out.get("D9"))
 
 
 def dump(labels: Labels) -> str:
@@ -126,6 +136,15 @@ def dump(labels: Labels) -> str:
         lines.append("D3 %-24s h%-3d %-9s %-18s %s"
                      % (item.path, item.level, item.source,
                         item.evidence, item.text))
+    if labels.sections is not None:
+        for node in labels.sections.walk():
+            if not node.heading and not node.blocks:
+                continue
+            lines.append("D9 %-24s h%-3s %-5s %s%s"
+                         % (node.heading or "(루트)", node.level or "-",
+                            "블록%d" % len(node.blocks),
+                            "  " * node.level + node.text,
+                            "   « 수준 건너뜀" if node.skipped else ""))
     for item in labels.captions:
         lines.append("D7 %-24s %-24s %-7s %-9s %-14s %s"
                      % (item.path, item.target or "-", item.kind or "-",
