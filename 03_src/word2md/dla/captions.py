@@ -9,6 +9,12 @@
                         ∧  뒤 형제가 이미지 문단     →  figure   "뒤 문단이 이미지"
                         그 외                     →  대상 없음  (target="")
 
+차트도 대상이다. 실측: `00_test/Chart/` 다섯 문서에 `caption` 스타일 캡션이
+16개 있고 전부 차트를 가리킨다. 차트를 대상에서 빼면 16개가 모두 미귀속으로
+남는다. 캡션 글자가 `[그림 1] …` 이라는 **새 모양**이지만 `kind` 를 글자에서
+읽지 않으므로 아무 영향이 없다 — 그 설계가 여기서 값을 낸다.
+
+
 캡션인지는 **선언**에서만 온다 — `StyleRef.key == 'caption'` 이다. `styleId`
 를 보면 안 된다. 실측: 같은 `w:name` 이 문서마다 다른 ID 를 갖는다
 (`11_ir0_operations.md` §4).
@@ -136,8 +142,8 @@ def _sibling(path: str, step: int) -> str:
     return "%s[%d]" % (found.group(1), int(found.group(2)) + step)
 
 
-def _has_drawing(para: ir0.Paragraph) -> bool:
-    return any(isinstance(item, ir0.Drawing) for item in para.inlines)
+def _holds(para: ir0.Paragraph, kind) -> bool:
+    return any(isinstance(item, kind) for item in para.inlines)
 
 
 def attribute(sites: Tuple[Site, ...],
@@ -165,8 +171,17 @@ def attribute(sites: Tuple[Site, ...],
                 target, kind, why = path, "table", "%s 블록이 표" % side
                 break
             neighbour = paragraphs.get(path)
-            if neighbour is not None and _has_drawing(neighbour.para):
-                target, kind, why = path, "figure", "%s 문단이 이미지" % side
+            if neighbour is None:
+                continue
+            # 차트를 그림보다 먼저 본다. 차트는 `w:drawing` 안에 있지만
+            # `ir0.Chart` 로 따로 담기므로 둘이 겹치지 않는다. 순서를 둔 것은
+            # 한 문단이 둘을 함께 담는 경우를 위한 것이고, 이 코퍼스에는 없다.
+            for holds, label, what in ((ir0.Chart, "chart", "차트"),
+                                       (ir0.Drawing, "figure", "이미지")):
+                if _holds(neighbour.para, holds):
+                    target, kind, why = path, label, "%s 문단이 %s" % (side, what)
+                    break
+            if target:
                 break
         found.append(CaptionLabel(path=site.path, target=target, kind=kind,
                                   source="declared", evidence=why,
