@@ -1,0 +1,148 @@
+# -*- coding: utf-8 -*-
+"""제목 라벨. **라벨만 붙인다.** 승격과 번호 제거는 정규화 층의 일이다.
+
+## 두 경로를 같은 척도에 올린다
+
+수준을 선언에서 얻는 길과 추론하는 길이 있는데, 둘을 **같은 눈금(tier)** 으로
+적고 마지막에 한 번만 정렬한다.
+
+    outlineLvl   →  tier = 선언값
+    w:name 'heading N'  →  tier = N - 1      (outlineLvl 눈금에 맞춤)
+    w:name 'title'      →  tier = -1         (문서 제목은 절보다 위)
+    번호 세그먼트 깊이 d  →  tier = d - 1      (`1.`→0, `1.1`→1)
+    번호 없는 후보        →  tier = -1
+
+    level = tier - min(tier) + 1
+
+이 정렬 하나가 `Title` 기준점 문제를 없앤다. 실측: `L1_naive_spec` 은
+`Title`(-1) · `Heading 1`(0) · `Heading 2`(1) · `Heading 3`(2) 를 써서
+정렬 후 1·2·3·4 가 되고 정답지와 같다. `L1_spec02` 는 `outlineLvl`
+0·1·2·3 을 써서 그대로 1·2·3·4 가 된다. **문서별 예외가 없다.**
+
+눈금을 안 맞추면 어떻게 되는가: `heading 1` 을 tier 1 로 적으면 `outlineLvl`
+0 과 같은 수준인데 숫자가 달라지고, 두 경로가 섞인 문서에서 계층이 어긋난다.
+
+## 임계값이 없다
+
+후보 선별의 관문은 전부 불리언이고, 길이만 양적인데 그것도 **그 문서의 본문
+문단 중위길이**와 견준다 (`stats.median_len`). 상수가 없으므로 임계값 스윕으로
+분리 불가능한 쌍을 만들 수 없다.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import re
+from typing import Optional, Tuple
+
+from . import stats as _stats
+from .walk import Site
+
+# `1. 개요` · `1.1 적용 범위` · `3.1.1 센서 노드 배치`
+# 숫자 뒤에 **공백이 와야** 한다. `2026-09-15` · `130g/km` 은 걸리지 않는다.
+_SEGMENT = re.compile(r"^\s*(\d+(?:\.\d+)*)\.?\s+\S")
+_HEADING_N = re.compile(r"^heading(\d+)$")
+
+# 선언 수준의 최소. 문서 제목이 절보다 위라는 것만 뜻한다
+_TOP = -1
+
+
+@dataclasses.dataclass(frozen=True)
+class Label:
+    """문단 하나에 붙은 제목 라벨."""
+
+    path: str
+    level: int
+    source: str        # declared | inferred
+    evidence: str      # 수준을 준 경로의 이름
+    text: str = ""
+
+
+def declared_tier(site: Site) -> Optional[Tuple[int, str]]:
+    """선언에서 오는 눈금. 없으면 `None`."""
+    para = site.para
+    if para.outline is not None:
+        return para.outline, "문단outlineLvl"
+    if para.style.outline is not None:
+        return para.style.outline, "스타일outlineLvl"
+    found = _HEADING_N.match(para.style.key)
+    if found:
+        return int(found.group(1)) - 1, "w:name"
+    if para.style.key == "title":
+        return _TOP, "Title"
+    return None
+
+
+def is_candidate(site: Site, stat: _stats.Stats, first: str = "") -> bool:
+    """추론 후보인가.
+
+    **배제는 AND, 인정은 OR** 이다. 배제 관문은 전부 불리언이거나 문서 상대값
+    (`median_len`) 이고, 인정 신호도 전부 불리언이거나 문서 내 서열이다.
+    상수가 없다.
+
+    인정 신호가 여섯인 이유는 **문서마다 살아 있는 신호가 다르기 때문**이다.
+    실측:
+
+        L1_spec02        keepNext 12건이 떠받친다. 간격은 전 문서가 None
+        L1_naive_spec    keepNext·굵게·크기 **전부 0**. 간격 서열만 남는다
+        L2_math_spec     keepNext 가 전부 떠받친다
+
+    `L1_naive_spec` 은 서식을 깨진 `Heading N` 스타일에만 맡겨서 문단에
+    직접 선언한 것이 하나도 없다. 신호를 하나로 줄이면 이 문서가 0 이 된다.
+    """
+    para, text = site.para, site.text.strip()
+    if not text:
+        return False
+    if para.numbering is not None:
+        return False            # 워드 목록. 번호를 워드가 그린다
+    if site.in_table:
+        return False            # 표 셀 안의 제목은 Layer 2 소관
+    if stat.median_len and len(text) > stat.median_len:
+        return False            # 본문보다 길면 제목이 아니다
+
+    size = _stats.para_size(para)
+    bigger = (size is not None and stat.body_size is not None
+              and size > stat.body_size)
+    return bool(
+        para.style.keep_next                                    # 뒤 문단과 붙임
+        or _stats.para_bold(para)                               # 전체가 굵음
+        or bigger                                               # 본문보다 큼
+        or stat.space_tier(_stats.space_before(para)) == 0      # 간격 최상위 서열
+        or _SEGMENT.match(site.text)                            # 번호 세그먼트
+        or site.path == first)                                  # 문서의 첫 문단
+
+
+def inferred_tier(site: Site) -> Tuple[int, str]:
+    """후보에서 오는 눈금. 번호가 없으면 최상위로 본다."""
+    found = _SEGMENT.match(site.text)
+    if found:
+        return len(found.group(1).split(".")) - 1, "번호세그먼트"
+    return _TOP, "번호없음"
+
+
+def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
+          declared: bool = True, inferred: bool = True) -> Tuple[Label, ...]:
+    """제목 라벨을 문서 순서로 낸다.
+
+    `declared`·`inferred` 로 경로를 따로 끌 수 있다. 선언 경로를 끄면 추론만
+    남으므로, **같은 정답지로 추론 경로를 채점**할 수 있다 — 추론이 필요한
+    제목이 정답지에 0건이라는 측정 결과를 우회하는 유일한 길이다.
+    """
+    first = next((s.path for s in sites
+                  if not s.in_table and s.text.strip()), "")
+    found = []
+    for site in sites:
+        tier = declared_tier(site) if declared else None
+        source = "declared"
+        if tier is None:
+            if not inferred or not is_candidate(site, stat, first):
+                continue
+            tier, source = inferred_tier(site), "inferred"
+        found.append((site, tier[0], tier[1], source))
+
+    if not found:
+        return ()
+    base = min(tier for _, tier, _, _ in found)
+    return tuple(Label(path=site.path, level=tier - base + 1, source=source,
+                       evidence=evidence, text=site.text.strip())
+                 for site, tier, evidence, source in found)
