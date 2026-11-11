@@ -39,14 +39,36 @@ from typing import Mapping, Optional, Tuple, Union
 
 @dataclasses.dataclass(frozen=True)
 class Prop:
-    """서식 속성 하나. **원문을 잃지 않는다.**
+    """서식 속성 하나. **원문을 잃지 않는다.** 자식은 재귀로 담는다.
 
-    `attrs` 로 거의 모든 경우를 쓸 수 있지만, `numPr` 처럼 자식 원소를 가진
-    속성이 있어서 `xml` 을 함께 둔다. 둘 다 불변이고 해시 가능하다.
+    ## 왜 원문 문자열이 아닌가
+
+    전에는 `xml: str` 에 `ET.tostring` 결과를 담았다. 측정해 보니:
+
+        읽는 코드            0 곳
+        무게                 `attrs` 의 4.5 ~ 5.3 배
+        그중 namespace 반복   57 ~ 79 %
+
+    `xmlns:ns0="…/wordprocessingml/2006/main"` 가 속성마다 되풀이됐다. 그리고
+    **자식 원소를 실제로 가진 키는 7 종뿐**이다:
+
+        tcPr/tcMar       88    tcPr/tcBorders   33    tblPr/tblBorders 12
+        pPr/numPr        53    pPr/sectPr        2    pPr/tabs          2
+        tblPr/tblCellMar  1
+
+    나머지 41 종은 자식이 없어 문자열이 순수 중복이었다. `numPr` 은 이미
+    `NumRef` 로 파싱되므로 실질적으로 `xml` 이 유일한 보관 수단인 것은
+    **테두리·여백 계열 136 건**이고, 그것이 AGENTS.md §4 가 레이아웃 표 판별의
+    주 근거로 지목한 **실효 테두리**다. 버릴 수 없고, 문자열로 둘 이유도 없다.
+
+    ## children 은 문서 순서를 지킨다
+
+    `attrs` 는 결정성을 위해 정렬하지만 `children` 은 **정렬하지 않는다** —
+    `w:tabs` 처럼 순서가 뜻을 가지는 속성이 있다. XML 순서가 이미 결정적이다.
     """
 
-    attrs: Tuple[Tuple[str, str], ...] = ()   # 정렬된 (이름, 값)
-    xml: str = ""                             # 원본 조각. 자식 포함
+    attrs: Tuple[Tuple[str, str], ...] = ()        # 정렬된 (이름, 값)
+    children: Tuple[Tuple[str, "Prop"], ...] = ()  # 문서 순서의 (이름, Prop)
 
     def get(self, name: str, default: str = "") -> str:
         for key, value in self.attrs:
@@ -58,6 +80,13 @@ class Prop:
     def val(self) -> str:
         """`w:val` 하나만 쓰는 흔한 경우의 지름길."""
         return self.get("val")
+
+    def child(self, name: str) -> Optional["Prop"]:
+        """자식 하나를 이름으로. 같은 이름이 여럿이면 **첫 번째**를 준다."""
+        for key, prop in self.children:
+            if key == name:
+                return prop
+        return None
 
 
 Props = Mapping[str, Prop]        # "pPr/spacing" → Prop

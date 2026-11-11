@@ -43,10 +43,10 @@ def _local(tag: str) -> str:
 
 
 def _prop(node: ET.Element) -> ir0.Prop:
-    """원소 하나를 속성으로. **원문 조각을 함께 담아 손실을 0 으로 둔다.**"""
+    """원소 하나를 속성으로. **자식을 재귀로 담아 손실을 0 으로 둔다.**"""
     attrs = tuple(sorted((_local(k), v) for k, v in node.attrib.items()))
-    return ir0.Prop(attrs=attrs,
-                    xml=ET.tostring(node, encoding="unicode").strip())
+    kids = tuple((_local(child.tag), _prop(child)) for child in node)
+    return ir0.Prop(attrs=attrs, children=kids)
 
 
 def _props(owner: ET.Element) -> Dict[str, ir0.Prop]:
@@ -391,8 +391,7 @@ def _doc_props(src: str) -> Dict[str, ir0.Prop]:
             text = (el.text or "").strip()
             if text:
                 out["%s/%s" % (part, name)] = ir0.Prop(
-                    attrs=(("value", text),),
-                    xml=ET.tostring(el, encoding="unicode").strip())
+                    attrs=(("value", text),))
     return out
 
 
