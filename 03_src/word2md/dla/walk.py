@@ -44,3 +44,34 @@ def _walk(blocks, path: str, in_table: bool) -> Iterator[Site]:
 def paragraphs(doc: ir0.Document) -> Tuple[Site, ...]:
     """본문의 모든 문단을 문서 순서로 낸다. 표 안과 `sdt` 안을 포함한다."""
     return tuple(_walk(doc.body, "body", False))
+
+
+@dataclasses.dataclass(frozen=True)
+class TableSite:
+    """표 하나와 그 자리."""
+
+    table: ir0.Table
+    path: str
+    nested: bool                 # 다른 표의 셀 안인가
+
+
+def _walk_tables(blocks, path: str, nested: bool) -> Iterator[TableSite]:
+    for index, block in enumerate(blocks):
+        here = "%s[%d]" % (path, index)
+        if isinstance(block, ir0.Table):
+            yield TableSite(table=block, path=here, nested=nested)
+            for r, row in enumerate(block.rows):
+                for c, cell in enumerate(row.cells):
+                    yield from _walk_tables(cell.blocks,
+                                            "%s.r%dc%d" % (here, r, c), True)
+        elif isinstance(block, ir0.Sdt):
+            yield from _walk_tables(block.blocks, here + "sdt", nested)
+
+
+def tables(doc: ir0.Document) -> Tuple[TableSite, ...]:
+    """본문의 모든 표를 문서 순서로 낸다. 중첩 표를 포함한다.
+
+    경로는 `paragraphs` 와 같은 규칙이므로 두 라벨을 같은 자리에서 맞춰 볼 수
+    있다 — 표 `body[75]` 의 셀 안 문단은 `body[75].r2c1[0]` 이다.
+    """
+    return tuple(_walk_tables(doc.body, "body", False))
