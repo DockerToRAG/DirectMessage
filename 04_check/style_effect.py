@@ -64,10 +64,13 @@ def main():
                 if role(block.style) is not None:
                     known += 1
                 # 수준: 문단 직접 선언 또는 스타일이 준 것
-                if block.outline is not None or block.style.outline is not None:
+                if (block.outline is not None
+                        or getattr(block.style, "outline", None) is not None):
                     level += 1
-                keep += bool(block.style.keep_next)
-                broken += bool(block.style.broken)
+                # 스타일을 보지 않는 판에는 이 필드가 아예 없다. 그 사실
+                # 자체가 측정 결과이므로 터뜨리지 않고 0 으로 센다.
+                keep += bool(getattr(block.style, "keep_next", False))
+                broken += bool(getattr(block.style, "broken", False))
         stem = os.path.basename(path)[:-5]
         print("%-20s %7d %8d %8d %8d %8d"
               % (stem, n, known, level, keep, broken))
