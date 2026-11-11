@@ -210,7 +210,10 @@ class FootnoteRef:
     ident: str = ""
 
 
-Inline = Union[Run, Drawing, Math, Hyperlink, Break, Tab, FootnoteRef]
+# `Sdt` 가 들어 있는 이유: `w:sdt` 는 블록 자리에도, **런 자리에도** 온다.
+# 실측 `sample.docx` 에 인라인 `w:sdt` 가 2 건이고 둘 다 `docProps` 결속이다
+# (`제목` · `회사`). 선언에서 빼면 파서가 넣는 값과 타입이 어긋난다.
+Inline = Union[Run, Drawing, Math, Hyperlink, Break, Tab, FootnoteRef, "Sdt"]
 
 
 # ── 블록 ────────────────────────────────────────────────────────────────
@@ -226,7 +229,13 @@ class Paragraph:
 
     @property
     def text(self) -> str:
-        """런 글자만 이어 붙인 평문. 공백을 깎지 않는다."""
+        """런 글자만 이어 붙인 평문. 공백을 깎지 않는다.
+
+        **인라인 `Sdt` 안도 본다.** 실측: `sample.docx` 의 `body[3].r2c2[0]`
+        은 글자가 전부 결속된 `w:sdt` 안에 있어서, 꺼내지 않으면 `.text` 가
+        빈 문자열이 되고 **문서 제목이 사라진다**
+        (`차세대 크루아상 모델 개발(2026년)`).
+        """
         out = []
         for item in self.inlines:
             if isinstance(item, Run):
@@ -234,6 +243,9 @@ class Paragraph:
             elif isinstance(item, Hyperlink):
                 out.extend(r.text for r in item.children
                            if isinstance(r, Run))
+            elif isinstance(item, Sdt):
+                out.extend(block.text for block in item.blocks
+                           if isinstance(block, Paragraph))
         return "".join(out)
 
 
