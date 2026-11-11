@@ -22,6 +22,7 @@ import zipfile
 from typing import Dict, List, Optional, Tuple
 
 from . import ir0
+from .numbering import Numbering
 from .styles import Styles
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -185,7 +186,8 @@ def _sdt_inline(node: ET.Element) -> ir0.Sdt:
 # ── 블록 ────────────────────────────────────────────────────────────────
 
 
-_STYLES = Styles(None)          # parse() 가 문서마다 갈아 끼운다
+_STYLES = Styles(None)
+_NUMBERING = Numbering(None)   # parse() 가 문서마다 갈아 끼운다
 
 
 def _ref(ident: str) -> ir0.StyleRef:
@@ -206,9 +208,11 @@ def _paragraph(node: ET.Element) -> ir0.Paragraph:
     if num is not None:
         num_id = num.find(W + "numId")
         ilvl = num.find(W + "ilvl")
-        numbering = ir0.NumRef(
-            num_id=(num_id.get(W + "val", "") if num_id is not None else ""),
-            level=_int(ilvl.get(W + "val") if ilvl is not None else None) or 0)
+        num_id = num_id.get(W + "val", "") if num_id is not None else ""
+        index = _int(ilvl.get(W + "val") if ilvl is not None else None) or 0
+        found = _NUMBERING.level(num_id, index)
+        numbering = ir0.NumRef(num_id=num_id, level=index,
+                               fmt=found.fmt, lvl_text=found.text)
     return ir0.Paragraph(
         inlines=_inlines(node),
         style=_ref(style.get(W + "val", "") if style is not None else ""),
@@ -399,6 +403,8 @@ def parse(src: str) -> ir0.Document:
     """`.docx` 또는 풀어놓은 디렉터리를 IR0 으로."""
     global _STYLES
     _STYLES = Styles(_read(src, "word/styles.xml"))
+    global _NUMBERING
+    _NUMBERING = Numbering(_read(src, "word/numbering.xml"))
     data = _read(src, "word/document.xml")
     if data is None:
         raise ValueError("word/document.xml 이 없다: %s" % src)

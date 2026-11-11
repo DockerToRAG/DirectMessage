@@ -149,6 +149,10 @@ class NumRef:
 
     num_id: str = ""
     level: int = 0
+    # 아래 둘은 `numbering.xml` 조회 결과다. **선언을 옮긴 것이고 판정이
+    # 아니다.** 조회에 실패하면 빈 문자열이므로 호출자가 모름을 구별한다.
+    fmt: str = ""                 # w:numFmt    bullet | decimal | ganada …
+    lvl_text: str = ""            # w:lvlText   '%1.' | '●' | '[%1]'
 
 
 # ── 인라인 ───────────────────────────────────────────────────────────────
