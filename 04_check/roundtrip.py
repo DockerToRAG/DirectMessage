@@ -22,10 +22,19 @@ from word2md import ir0, parse          # noqa: E402
 W = parse.W
 M = parse.M
 A = parse.A
+C = parse.C
 
 DOCS = ["00_test/L1_naive_spec.docx", "00_test/L1_spec02.docx",
         "00_test/L2_complex_spec.docx", "00_test/L2_math_spec.docx",
-        "00_test/sample/sample.docx"]
+        "00_test/sample/sample.docx",
+        # 차트 픽스처. 넣지 않으면 차트 손실을 **아무도 보지 않는다** —
+        # 실측으로 겪었다: 27개 차트가 빈 `Drawing` 이 돼도 `Drawing` 개수는
+        # 맞아서 이 검사가 통과했다.
+        "00_test/Chart/01_상반기_생산실적_보고서.docx",
+        "00_test/Chart/02_품질불량_분석보고서.docx",
+        "00_test/Chart/03_설비가동_모니터링_리포트.docx",
+        "00_test/Chart/04_원가_에너지_분석.docx",
+        "00_test/Chart/05_차트_엣지케이스_모음.docx"]
 
 
 def walk(blocks):
@@ -71,6 +80,15 @@ def tally(doc):
                         out["Sdt"] += 0   # 위 줄이 이미 셌다
                     if isinstance(item, ir0.Run):
                         out["글자"] += len(item.text.replace("\t", ""))
+                    if isinstance(item, ir0.Chart):
+                        # 차트 개수만 세면 **빈 차트가 통과한다.** 계열과 점을
+                        # 함께 세야 캐시를 흘렸는지 보인다.
+                        out["계열"] += len(item.series)
+                        for ser in item.series:
+                            for cache in (ser.cat, ser.val, ser.x, ser.y,
+                                          ser.size):
+                                for level in cache.levels:
+                                    out["차트점"] += len(level)
                 out["속성"] += len(block.props)
             elif isinstance(block, ir0.Table):
                 out["표"] += 1
@@ -101,7 +119,11 @@ def source(path):
             out["문단"] += len(list(body.iter(W + "p")))
             out["표"] += len(list(body.iter(W + "tbl")))
             out["셀"] += len(list(body.iter(W + "tc")))
-            out["Drawing"] += len(list(body.iter(W + "drawing")))
+            # 차트도 `w:drawing` 안에 있다. 가르지 않으면 `Chart` 가 늘고
+            # `Drawing` 이 줄어 **양쪽이 동시에 틀린다.**
+            for node in body.iter(W + "drawing"):
+                out["Chart" if node.find(".//" + C + "chart") is not None
+                    else "Drawing"] += 1
             # `oMath` 가 `oMathPara` 안에 중첩된다. 둘 다 세면 두 번 센다.
             para = list(body.iter(M + "oMathPara"))
             nested = sum(len(list(x.iter(M + "oMath"))) for x in para)
@@ -111,6 +133,21 @@ def source(path):
             out["Sdt"] += len(list(body.iter(W + "sdt")))
             for t in body.iter(W + "t"):
                 out["글자"] += len(t.text or "")
+
+        for name in sorted(z.namelist()):
+            if not (name.startswith("word/charts/chart")
+                    and name.endswith(".xml")):
+                continue
+            root = ET.fromstring(z.read(name))
+            out["계열"] += len(list(root.iter(C + "ser")))
+            # `c:pt` 는 캐시 안에만 있다. 계열 이름(`c:tx`)의 점은 빼야
+            # IR0 쪽과 분모가 같다 — IR0 는 이름을 문자열로 꺼내 담는다.
+            for ser in root.iter(C + "ser"):
+                name_pts = 0
+                tx = ser.find(C + "tx")
+                if tx is not None:
+                    name_pts = len(list(tx.iter(C + "pt")))
+                out["차트점"] += len(list(ser.iter(C + "pt"))) - name_pts
     return out
 
 
@@ -121,7 +158,8 @@ def main():
     for path in DOCS:
         got, want = tally(parse.parse(path)), source(path)
         stem = os.path.basename(path)[:-5]
-        for key in ("문단", "표", "셀", "글자", "Drawing", "Math", "Sdt"):
+        for key in ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열",
+                    "차트점", "Math", "Sdt"):
             # oMath 가 oMathPara 안에 중첩되면 원문 집계가 두 번 센다
             ok = got[key] == want[key]
             if not ok:
