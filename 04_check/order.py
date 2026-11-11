@@ -1,0 +1,91 @@
+# -*- coding: utf-8 -*-
+"""패스 순서를 바꿔 돌려도 출력이 같은지 확인한다.
+
+## 왜 순열을 다 돌리는가
+
+`DEPENDS` 에 적은 제약이 **정말 그것뿐인지** 확인하는 유일한 방법이다. 적어
+두지 않은 숨은 의존이 있으면 어떤 순열에서 출력이 달라진다.
+
+제약을 어기는 순열은 `pipeline.run` 이 예외를 내야 한다. 예외가 안 나면
+제약이 강제되지 않는 것이므로 그것도 실패다.
+
+사용법:
+
+    PYTHONPATH=03_src python3 04_check/order.py
+"""
+
+from __future__ import annotations
+
+import glob
+import itertools
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "03_src"))
+
+from word2md import parse                        # noqa: E402
+from word2md.dla import pipeline                 # noqa: E402
+
+
+def _allowed(order):
+    """`DEPENDS` 를 만족하는 순열인가."""
+    seen = []
+    for name in order:
+        if any(dep not in seen for dep in pipeline.DEPENDS[name]):
+            return False
+        seen.append(name)
+    return True
+
+
+def _docs():
+    found = glob.glob(os.path.join(ROOT, "00_test", "**", "*.docx"),
+                      recursive=True)
+    return sorted(p for p in found
+                  if not os.path.basename(p).startswith("~$"))
+
+
+def main() -> int:
+    names = tuple(pipeline.ORDER)
+    orders = list(itertools.permutations(names))
+    good, bad = [o for o in orders if _allowed(o)], [o for o in orders
+                                                     if not _allowed(o)]
+    print("패스 %d개 · 순열 %d개 — 제약 만족 %d · 위반 %d"
+          % (len(names), len(orders), len(good), len(bad)))
+    print("제약: %s" % ", ".join(
+        "%s ≺ %s" % (dep, name)
+        for name, deps in sorted(pipeline.DEPENDS.items()) for dep in deps)
+        or "(없음)")
+    print()
+
+    ok = True
+    for path in _docs():
+        doc = parse.parse(path)
+        base = pipeline.dump(pipeline.run(doc, order=good[0]))
+        same = []
+        for order in good:
+            if pipeline.dump(pipeline.run(doc, order=order)) == base:
+                same.append("=")
+            else:
+                same.append("**다름**")
+                ok = False
+        caught = 0
+        for order in bad:
+            try:
+                pipeline.run(doc, order=order)
+            except ValueError:
+                caught += 1
+        if caught != len(bad):
+            ok = False
+        print("  %-20s 만족 순열 %d개 %s   위반 순열 %d개 중 %d개 예외"
+              % (os.path.basename(path)[:20], len(good),
+                 " ".join(same), len(bad), caught))
+
+    print()
+    print("숨은 의존: %s" % ("없음 — 적어둔 제약이 전부다" if ok
+                            else "**있음. DEPENDS 를 고쳐야 한다**"))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
