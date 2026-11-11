@@ -90,6 +90,31 @@ def _inline(item, out, depth: int, opt) -> None:
         _row(out, "", depth, "Drawing  rid=%s %s %dx%d emu%s"
              % (item.rid or "-", item.name or "", item.width.value,
                 item.height.value, " anchored" if item.anchored else ""))
+    elif isinstance(item, ir0.Chart):
+        axes = " ".join("%s/%s=%r" % (a.pos, a.kind, a.title) for a in item.axes)
+        _row(out, "", depth, "Chart  %s  rid=%s %s %r  %dx%d emu%s"
+             % (",".join(item.kinds) or "-", item.rid or "-",
+                item.part.replace("word/charts/", "") or "-", item.title,
+                item.width.value, item.height.value,
+                " anchored" if item.anchored else ""))
+        if axes:
+            _row(out, "", depth + 1, "축  %s" % axes)
+        for n, ser in enumerate(item.series):
+            _row(out, "", depth + 1, "계열 %d %r" % (n, ser.name))
+            for label, cache in (("cat", ser.cat), ("val", ser.val),
+                                 ("x", ser.x), ("y", ser.y),
+                                 ("size", ser.size)):
+                if not cache.levels:
+                    continue
+                for lv, level in enumerate(cache.levels):
+                    tail = "" if len(cache.levels) == 1 else "[lvl%d]" % lv
+                    shown = " ".join("%d:%s" % (pt.idx, pt.value)
+                                     for pt in level)
+                    _row(out, "", depth + 2,
+                         "%-4s%s count=%d%s  %s"
+                         % (label, tail, cache.count,
+                            " fmt=%s" % cache.format if cache.format else "",
+                            _cut(shown, opt.width)))
     elif isinstance(item, ir0.Math):
         _row(out, "", depth, "Math  %s  %s"
              % ("display" if item.display else "inline", _cut(item.xml, 64)))
