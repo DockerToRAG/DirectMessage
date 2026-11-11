@@ -193,15 +193,42 @@ w:num/@numId → w:num/w:abstractNumId → w:abstractNum/w:lvl[ilvl]
 
 | 태그 | 건수 | 뜻 | 소관 |
 |---|---:|---|---|
-| `fldChar` · `instrText` | 12 · 4 | **필드 코드** (페이지 번호·목차·상호참조) | 미정 — 보고 대상 |
+| `fldChar` · `instrText` | 12 · 4 | 필드 코드. 실측 **전부 `PAGE`·`NUMPAGES` 이고 전부 `footer1.xml`** | 불필요 — `features.md` F29 |
 | `separator` · `continuationSeparator` | 5 · 5 | 각주 구분선 | 꾸밈. 버려도 된다 |
 | `footnoteRef` · `endnoteRef` | 4 · 2 | 각주 본문 안의 번호 자리 | Layer 2 |
 | `tag` · `placeholder` · `docPart` · `text` | 3 · 3 · 3 · 3 | `w:sdt` 내부 선언 | 결속(`dataBinding`)만 쓰므로 불필요 |
 | `docGrid` · `pgNumType` · `titlePg` | 2 · 1 · 1 | 섹션 세부 | Layer 3 |
 
-**`fldChar` · `instrText` 가 유일하게 판단이 필요한 자리다.** 필드가 내용을
-담을 수 있고(상호참조 글자, 페이지 번호) 지금은 그 글자가 `Run` 으로도 안
-들어온다. AGENTS.md §5 에 따라 임의로 정하지 않고 보고한다.
+### 필드 코드는 결정할 것이 없다
+
+처음에는 이것을 "명세가 필요한 자리" 로 봤는데 측정하니 아니었다.
+
+```
+L1_naive_spec   footer1.xml   PAGE · NUMPAGES
+L1_spec02       footer1.xml   PAGE
+L2_complex_spec footer1.xml   PAGE
+L2_math_spec    (없음)        sample   (없음)
+```
+
+**16 건 전부 `PAGE`·`NUMPAGES` 이고 전부 꼬리말에 있다. `document.xml` 에는
+0 건이다.** 그리고 `00_test/L1_naive_spec.features.md` 가 이미 정해 두었다:
+
+    | 꼬리말 + PAGE/NUMPAGES 필드 | 전 쪽 | 제거 | 중 |      (F29)
+    | 페이지 번호 | 제거 (`- 3 / 5 -   Rev. 1.2`) |
+
+제거 대상이므로 코드를 읽을 이유가 없다.
+
+**필드의 값은 이미 들어온다.** `separate`~`end` 사이의 `w:t` 가 캐시된 결과이고
+파서가 그것을 `Run` 으로 읽는다. 실측:
+
+    L1_spec02   꼬리말 `.text` = '- 1 -'            ← `1` 이 PAGE 의 캐시
+    L1_naive    꼬리말 `.text` = '-  /  -     Rev. 1.2'   ← 캐시가 비어 있다
+
+들어오지 않는 것은 **코드**(`PAGE` 라는 글자)뿐이다.
+
+**일반적인 경우의 주의**: `REF`·`SEQ`·`TOC`·`HYPERLINK` 필드는 본문에서 내용을
+담을 수 있다. 이 코퍼스에는 **0 건**이다. 만나면 AGENTS.md §5 에 따라 보고한다
+— 새 명세가 아니라 기존 규칙이다.
 
 ---
 
@@ -302,9 +329,20 @@ PYTHONPATH=03_src python3 04_check/dump_ir0.py <docx>    # 사람이 읽기용
 |---|---|---|---|
 | ~~1~~ | ~~`rels` 미독~~ | **해결** — 참조 25 건 전부 풀림, 정답지 URL 3/3 | — |
 | ~~2~~ | ~~`sz` 미합성~~ | **해결** — `size_tiers` 4 문서에서 채워짐 | — |
-| **3** | `fldChar` · `instrText` 미처리 | 필드 내용 16 건이 `Run` 으로도 안 들어옴 | **명세 필요** |
+| ~~3~~ | ~~`fldChar` · `instrText` 미처리~~ | **결손 아님** — 16 건 전부 `PAGE`·`NUMPAGES`·꼬리말이고 `features.md` F29 가 제거로 정해 두었다 (§6) | — |
 
-**남은 결손은 셋째 하나다.** AGENTS.md §5 에 따라 임의로 정하지 않고 보고한다.
+**남은 결손이 없다.** 전사 계층에서 결정할 것이 남지 않았다.
+
+다만 **소비자가 없는 것**과 **결손**은 다르다. IR₀ 이 담고 있으나 아직 쓰는
+단계가 없는 것:
+
+| 담은 것 | 기다리는 단계 |
+|---|---|
+| `Part.*` (머리말 `사내 기밀 (Confidential)`) | frontmatter 추출 — `features.md` 가 분류 표시를 frontmatter 로 옮기라고 한다 |
+| `Sdt.alias` · `xpath` | frontmatter 추출 |
+| `Section.*` | 머리말·꼬리말 제거 |
+| `NumRef.fmt` · `lvl_text` | D6 · Emitter |
+| `Drawing.target` · `Hyperlink.url` | Emitter |
 
 `sample.docx` 는 `docDefaults` 가 없어 `size_tiers` 가 여전히 빈 튜플이다.
 이것은 결손이 아니라 **그 문서의 사실**이다 — 본문보다 큰 글자를 쓰는 문단이
