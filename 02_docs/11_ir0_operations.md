@@ -18,10 +18,16 @@
 | `word/header*.xml` `footer*.xml` | `parse.py` | `Part` 로 담는다 |
 | `word/footnotes.xml` `endnotes.xml` | `parse.py` | `Part` 로 담는다 |
 | `docProps/core.xml` `app.xml` `custom.xml` | `parse.py` | `Document.props` |
-| `word/_rels/*.rels` | `rels.py` | `rId` → 경로 또는 URL |
+| `word/_rels/*.rels` 와 모든 파트의 `_rels` | `rels.py` | `rId` → 경로 또는 URL |
+| `word/charts/chart*.xml` | `charts.py` | 종류 · 제목 · 축 · 계열 · 캐시 |
 
-**안 읽는 파일**: `word/media/*`(바이트), `word/theme/*`,
-`word/settings.xml`, `word/glossary/*`.
+**안 읽는 파일**: `word/media/*`(바이트), `word/embeddings/*.xlsx`,
+`word/theme/*`, `word/settings.xml`, `word/glossary/*`.
+
+`embeddings/*.xlsx` 는 차트의 원본 통합문서다. **캐시에 데이터가 전부 있어서**
+읽지 않는다 — 27개 차트에서 `strCache` 100개 · `numCache` 62개가 채워져 있고
+제목·축 제목·계열명·범주·값이 모두 들어 있다. 열려면 또 하나의 패키지 파서가
+필요하다.
 
 `media` 바이트를 안 담는 것은 의도다. IR₀ 은 **경로만** 담고 Emitter 가 zip
 에서 직접 꺼낸다 — `Document` 가 무거워지는 것을 막고, 이미지 복사는 출력
@@ -49,6 +55,11 @@
 | `w:sdt` | `Sdt` | `alias` · `xpath` · `blocks` |
 | `w:drawing` · `w:pict` | `Drawing` | `rid` · **`target`** · `width` · `height` · `anchored` · `name` |
 | `m:oMath` · `m:oMathPara` | `Math` | `xml` · `display` |
+| `c:chart` (in `w:drawing`) | `Chart` | `rid` · `part` · `kinds` · `title` · `axes` · `series` · 프레임 |
+| `c:ser` | `Series` | `name` · `cat` · `val` · `x` · `y` · `size` |
+| `c:strCache` · `c:numCache` · `c:multiLvlStrCache` | `Cache` | `count` · `format` · `levels` |
+| `c:catAx` · `c:valAx` · `c:dateAx` · `c:serAx` | `Axis` | `pos` · `kind` · `title` |
+| `c:pt` | `Point` | `idx` · `value` |
 | `w:hyperlink` | `Hyperlink` | `rid` · `anchor` · **`url`** · `children` |
 | `w:br` | `Break` | `kind` |
 | `w:tab` | `Tab` | — |
@@ -69,6 +80,12 @@
    셀을 감싼 경우 **결속을 그 행·셀에 붙여야** 한다 (`sample` 의 `주제`).
 3. **인라인 `w:sdt`** 는 `Inline` 에 선언돼 있어야 하고 `Paragraph.text` 가 그
    안을 봐야 한다. 안 보면 `sample` 의 **문서 제목이 사라진다** (§7).
+4. **차트는 `w:drawing` 안에 있지만 `a:blip` 이 아니라 `c:chart/@r:id` 를 쓴다.**
+   `blip` 만 찾으면 차트가 **rid 없는 빈 `Drawing`** 이 되고 이름과 크기만 남는다
+   — 실측 27개가 그렇게 사라졌다 (§5.5).
+5. **`Point.idx` 를 생략할 수 없다.** 차트 값에 결측이 있다 — `05/chart8` 은
+   `ptCount=7` 인데 값 `idx` 가 `0,1,2,3,5` 다. 위치로 짝지으면 금요일 자리에
+   토요일 값이 들어간다.
 
 ---
 
@@ -175,6 +192,49 @@ w:num/@numId → w:num/w:abstractNumId → w:abstractNum/w:lvl[ilvl]
 
 나머지 선언은 참조용으로 남긴다. `ganada` 를 쓰는 출력을 정하게 되면 그때
 꺼내 쓴다.
+
+---
+
+## 5.5 `charts/chart*.xml` 조회
+
+**조회만 한다.** 차트를 표로 낼지 이미지로 낼지는 뒤 단계가 정한다 —
+`features.md` 가 "차트 + 데이터 시트 동시 추출" 로, `04_layer_plan.md` 가 L3 로
+정해 두었다.
+
+실측 `00_test/Chart/` 다섯 문서: 차트 27개 · 계열 54개 · 캐시 점 893개.
+종류 9가지 — `barChart` 12 · `lineChart` 4 · `pieChart` 4 · `areaChart` 2 ·
+`doughnutChart`·`scatterChart`·`radarChart`·`bubbleChart`·`bar3DChart` 각 1.
+
+### 측정이 설계를 세 번 고쳤다
+
+**① 축을 종류가 아니라 위치로 담는다.** `scatterChart`·`bubbleChart` 는 축이
+**모두 `valAx`** 이고 `c:axPos` 로만 갈린다:
+
+```
+03/chart3   valAx pos=b '금형 온도(℃)'      ← 가로
+            valAx pos=l '수축률(%)'          ← 세로
+```
+
+`cat_title`·`val_title` 두 자리로는 적을 수 없다. `pieChart`·`doughnutChart` 는
+축이 **0개**다.
+
+**② 데이터 모양이 두 가지다.** 범주/값(`c:cat`·`c:val`)과 좌표
+(`c:xVal`·`c:yVal`·`c:bubbleSize`). `scatter`·`bubble` 은 `cat`·`val` 이 비고,
+`bubble` 은 계열마다 점 수가 다르다 (3·2·3).
+
+**③ `Cache.levels` — 다수준 범주.** `04/chart4` 가 `multiLvlStrCache` 를 쓴다:
+
+```
+ptCount=8
+lvl[0]  A라인 B라인 C라인 P1 P2 M1 M2 M3
+lvl[1]  idx0 천안공장 · idx3 아산공장 · idx5 평택공장
+```
+
+**상위 수준의 `idx` 가 묶음의 시작을 표시한다** — 천안은 0~2, 아산은 3~4,
+평택은 5~7 이다. 한 수준만 담았더니 33점을 잃었고 왕복 검사가 잡았다.
+
+범주의 캐시는 **글자일 수도 숫자일 수도** 있다 (`strCache` / `numCache`).
+한쪽만 보면 숫자 범주를 가진 차트에서 범주가 사라진다.
 
 ---
 
@@ -289,6 +349,8 @@ body[3].r6c2[0]   .text = ' 박철수 '
 | 접근자가 못 꺼내는 값 | 글자 수를 원본 `w:t` 로 세므로 IR₀ 에 값이 있기만 하면 통과. 인라인 `Sdt` 의 제목이 그렇게 통과했다 |
 | 속성의 **자식** | 속성 **키 개수**만 센다. 자식이 사라져도 통과한다 |
 | 타입 선언과 실제의 어긋남 | `Sdt` 가 `inlines` 에 있는데 `Inline` Union 에 없었다 |
+| **검사 대상에 없는 문서** | `DOCS` 가 5개로 고정돼 있어 차트 픽스처를 아예 안 봤다. 27개 차트가 빈 `Drawing` 이 돼도 통과했다 |
+| **빈 컨테이너** | 차트 **개수**가 맞아도 캐시가 비면 모른다. 그래서 계열 수와 점 수를 함께 센다 — 그 덕에 다수준 범주 33점 손실을 잡았다 |
 
 두 번째는 자식 총수를 따로 세어 확인했다 — `434 · 52 · 53 · 4 · 128` 건.
 세 번째는 `04_check/dump_ir0.py` 가 찾았다. **개수 대조만으로는 부족하다.**
@@ -316,6 +378,7 @@ PYTHONPATH=03_src python3 04_check/roundtrip.py          # 손실 0
 PYTHONPATH=03_src python3 04_check/style_effect.py       # styles.xml 효과
 PYTHONPATH=03_src python3 04_check/numbering.py          # 불릿/순서 1비트
 PYTHONPATH=03_src python3 04_check/rels.py               # 참조 해결 · 정답지 URL
+PYTHONPATH=03_src python3 04_check/captions.py           # D7a 귀속
 PYTHONPATH=03_src python3 04_check/dump_ir0.py <docx>    # 사람이 읽기용
     … -p    속성 키만        … -pp   값까지
     … --runs                … --parts        … --width 0

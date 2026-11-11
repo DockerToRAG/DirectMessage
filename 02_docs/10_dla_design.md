@@ -54,7 +54,8 @@ Document  ├ body: Tuple[Block]
           └ props: Props                  docProps 3종
 
 Block   = Paragraph | Table | Sdt
-Inline  = Run | Drawing | Math | Hyperlink | Break | Tab | FootnoteRef
+Inline  = Run | Drawing | Chart | Math | Hyperlink | Break | Tab
+        | FootnoteRef | Sdt
 
 Table   ├ rows: Tuple[Row]      Row 는 노드다 (w:trPr 자리)
         ├ grid: Tuple[Length]   w:tblGrid/w:gridCol 선언 너비
@@ -62,7 +63,31 @@ Table   ├ rows: Tuple[Row]      Row 는 노드다 (w:trPr 자리)
 Row     ├ cells: Tuple[Cell]
         └ binding: 감싼 w:sdt 의 (alias, xpath)
 Cell    ├ blocks / grid_span / v_merge / binding / props
+
+Run        ├ text / style: StyleRef / props
+Drawing    ├ rid / target        rels 조회 결과
+           └ width / height / anchored / name
+Chart      ├ rid / part          rels 조회 결과
+           ├ kinds: Tuple[str]   barChart · lineChart … 혼합 대비 복수
+           ├ title
+           ├ axes:   Tuple[Axis]      pos(b|l|t|r) / kind / title
+           ├ series: Tuple[Series]    name / cat / val / x / y / size
+           └ width / height / anchored / name
+Cache      ├ count               c:ptCount — 선언된 길이
+           ├ format              c:formatCode
+           └ levels: Tuple[Tuple[Point]]   다수준 범주
+Point      ├ idx                 **생략 불가** — 결측이 있다
+           └ value               원문 그대로
+Math       ├ xml / display       OMML 원문. LaTeX 변환은 정규화 소관
+Hyperlink  ├ rid / anchor / url / children
+Break      ├ kind                textWrapping | page | column
+Tab        │                     속성 없음
+FootnoteRef├ ident
+Sdt        ├ alias / xpath / blocks    블록 자리에도, **런 자리에도** 온다
 ```
+
+인라인을 한 줄로 압축해 두었더니 `Math` 가 있는데 없는 것처럼 보였다. 블록은
+풀어 적고 인라인은 안 풀어 적은 것이 원인이다.
 
 `Row` 를 튜플로 두지 않고 노드로 둔 이유: 실측상 `trHeight` 12건 ·
 `tblHeader` 14건 · `jc` 5건과 행을 감싼 `w:sdt` 의 결속이 그대로 사라졌다.
@@ -358,8 +383,15 @@ caption 스타일 문단  ∧  앞 형제가 표        →  table
 색인으로 쓴다. 그래서 표 셀 안의 캡션도 같은 규칙으로 풀린다 — 실측 20개 중
 5개가 셀 안이다.
 
+**차트도 대상이다.** 실측: 차트 픽스처 다섯 문서에 `caption` 스타일 캡션이
+16개 있고 전부 차트를 가리킨다. 차트가 대상 목록에 없던 동안 16개 전부
+`target=""` 로 남았다. 캡션 글자가 `[그림 1] …` 이라는 **새 모양**인데 아무
+영향이 없다 — `kind` 를 글자에서 읽지 않기 때문이다. 글자에서 뽑았다면
+`[그림 N]` 을 낱말 목록에 더해야 했다.
+
 채점: 정답지 캡션 30개 중 **20개 귀속 · 일치 20 · 틀림 0 · 오탐 0**.
-남은 10개는 `L1_naive_spec` 의 것이고 선언이 없다 (§7 ⑥).
+남은 10개는 `L1_naive_spec` 의 것이고 선언이 없다 (§7 ⑥). 차트 캡션 16개는
+정답지가 없어 채점하지 않고 귀속만 확인했다 (16/16).
 
 재현: `PYTHONPATH=03_src python3 04_check/captions.py`
 
