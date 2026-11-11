@@ -13,9 +13,12 @@
 
     D0 ≺ D3        `headings.label` 이 `Stats` 를 인자로 받는다
 
-`D1` 은 아무것과도 의존이 없다. 실측 근거: 정답지 네 문서에서 **표 셀 안의
-정답 제목이 0개**이고, `D3` 이 `D1` 의 라벨을 읽지 않는다. 그래서 `D1` 은
-어디에 놓아도 출력이 같다 — `04_check/order.py` 가 순열 전부를 돌려 확인한다.
+`D1` 과 `D7` 은 아무것과도 의존이 없다. `D1` 의 실측 근거: 정답지 네 문서에서
+**표 셀 안의 정답 제목이 0개**이고, `D3` 이 `D1` 의 라벨을 읽지 않는다.
+`D7` 의 근거: 캡션 귀속은 선언(`style.key`)과 형제 경로만 보고, 인접한 표가
+`data` 인지 `grid` 인지를 **묻지 않는다** — D1 의 라벨을 읽지 않는다. 그래서
+둘은 어디에 놓아도 출력이 같다 — `04_check/order.py` 가 순열 전부를 돌려
+확인한다.
 
 명세가 `D1 ≺ D3` 을 둔 이유("레이아웃 표를 풀어야 안에 숨은 제목이 보인다")는
 **구조를 바꾸는 D1** 을 전제한다. 우리 D1 은 라벨만 내므로 그 의존이 아직
@@ -34,6 +37,7 @@ import dataclasses
 from typing import Dict, Mapping, Optional, Sequence, Tuple
 
 from .. import ir0
+from . import captions as _captions
 from . import headings as _headings
 from . import stats as _stats
 from . import tables as _tables
@@ -44,10 +48,11 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
     "D0": (),                 # 전역 통계
     "D1": (),                 # 표 분류
     "D3": ("D0",),            # 제목 판정·수준 추론·Title 판정
+    "D7": (),                 # 캡션 귀속 (선언 경로)
 }
 
 # `DEPENDS` 를 만족하는 한 가지 선형화. 바꿔도 출력이 같아야 한다
-ORDER: Tuple[str, ...] = ("D0", "D1", "D3")
+ORDER: Tuple[str, ...] = ("D0", "D1", "D3", "D7")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -57,6 +62,7 @@ class Labels:
     stats: Optional[_stats.Stats] = None
     tables: Tuple[_tables.TableLabel, ...] = ()
     headings: Tuple[_headings.Label, ...] = ()
+    captions: Tuple[_captions.CaptionLabel, ...] = ()
 
 
 def _d0(doc, sites, tsites, out):
@@ -71,7 +77,11 @@ def _d3(doc, sites, tsites, out):
     return _headings.label(sites, out["D0"])
 
 
-_RUN = {"D0": _d0, "D1": _d1, "D3": _d3}
+def _d7(doc, sites, tsites, out):
+    return _captions.attribute(sites, tsites)
+
+
+_RUN = {"D0": _d0, "D1": _d1, "D3": _d3, "D7": _d7}
 
 
 def run(doc: ir0.Document, order: Sequence[str] = ORDER,
@@ -96,7 +106,8 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
 
     return Labels(stats=out.get("D0"),
                   tables=tuple(out.get("D1") or ()),
-                  headings=tuple(out.get("D3") or ()))
+                  headings=tuple(out.get("D3") or ()),
+                  captions=tuple(out.get("D7") or ()))
 
 
 def dump(labels: Labels) -> str:
@@ -115,4 +126,8 @@ def dump(labels: Labels) -> str:
         lines.append("D3 %-24s h%-3d %-9s %-18s %s"
                      % (item.path, item.level, item.source,
                         item.evidence, item.text))
+    for item in labels.captions:
+        lines.append("D7 %-24s %-24s %-7s %-9s %-14s %s"
+                     % (item.path, item.target or "-", item.kind or "-",
+                        item.source, item.evidence, item.text))
     return "\n".join(lines) + "\n"
