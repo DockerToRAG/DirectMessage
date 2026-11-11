@@ -1,0 +1,132 @@
+# -*- coding: utf-8 -*-
+"""문서 전역 통계. **한 번 계산해서 모든 DLA 패스가 공유한다.**
+
+## 왜 한곳에 모으는가
+
+옛 구현에서는 패스마다 문서를 다시 훑었다 — 실측 `headings.py` 7회 ·
+`layout.py` 7회. 같은 양을 서로 다르게 재던 자리이고, 패스 18 의 관문이
+"문서 전체에 수준 선언 0개" 를 잘못 계산해 실패한 원인이다.
+
+## 임계값을 두지 않는다. 순위만 쓴다
+
+`20pt 이상이면 제목` 은 임계값이고, 임계값 스윕으로 분리 불가능한 쌍을
+만들 수 있다. `이 문서에서 두 번째로 큰 크기` 는 순위이고, 문서마다 스스로
+재조정되므로 같은 공격이 통하지 않는다. 그래서 이 모듈이 내는 것은 전부
+**그 문서 안에서의 서열**이다.
+
+본문 기준값(`body_size`·`median_len`)도 문서에서 유도한다. 상수가 없다.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+from typing import Optional, Tuple
+
+from .. import ir0
+from .walk import Site
+
+
+def _int(text: str) -> Optional[int]:
+    try:
+        return int(text)
+    except (TypeError, ValueError):
+        return None
+
+
+def _run_size(run: ir0.Run) -> Optional[int]:
+    """런이 **직접 선언한** 글자 크기 (half-point). 스타일 상속은 보지 않는다.
+
+    `styles.py` 가 `sz` 를 합성하지 않기 때문이다. 선언이 없으면 신호가
+    없는 것으로 다룬다 — 없는 값을 추측해 채우면 그 추측이 증거로 둔갑한다.
+    """
+    prop = run.props.get("rPr/sz")
+    return _int(prop.val) if prop is not None else None
+
+
+def para_size(para: ir0.Paragraph) -> Optional[int]:
+    """문단이 직접 선언한 글자 크기의 최대. 없으면 `None`."""
+    found = [s for s in (_run_size(r) for r in para.inlines
+                         if isinstance(r, ir0.Run)) if s is not None]
+    return max(found) if found else None
+
+
+def para_bold(para: ir0.Paragraph) -> bool:
+    """글자가 있는 런이 **전부** 굵으면 참. 부분 강조는 제목 단서가 아니다."""
+    runs = [r for r in para.inlines
+            if isinstance(r, ir0.Run) and r.text.strip()]
+    if not runs:
+        return False
+    for run in runs:
+        prop = run.props.get("rPr/b")
+        if prop is None or prop.val in ("0", "false"):
+            return False
+    return True
+
+
+def space_before(para: ir0.Paragraph) -> Optional[int]:
+    prop = para.props.get("pPr/spacing")
+    return _int(prop.get("before")) if prop is not None else None
+
+
+@dataclasses.dataclass(frozen=True)
+class Stats:
+    """한 문서에서 유도한 기준값과 서열."""
+
+    body_size: Optional[int] = None
+    median_len: int = 0
+    # 본문보다 큰 크기를 큰 것부터 0, 1, 2 …
+    size_tiers: Tuple[Tuple[int, int], ...] = ()
+    # 문단 앞 간격을 큰 것부터 0, 1, 2 …
+    space_tiers: Tuple[Tuple[int, int], ...] = ()
+
+    def size_tier(self, size: Optional[int]) -> Optional[int]:
+        if size is None:
+            return None
+        for value, tier in self.size_tiers:
+            if value == size:
+                return tier
+        return None
+
+    def space_tier(self, before: Optional[int]) -> Optional[int]:
+        if before is None:
+            return None
+        for value, tier in self.space_tiers:
+            if value == before:
+                return tier
+        return None
+
+
+def _rank(values) -> Tuple[Tuple[int, int], ...]:
+    """큰 값부터 0, 1, 2 … 를 매긴다. 같은 값은 같은 서열."""
+    return tuple((value, tier)
+                 for tier, value in enumerate(sorted(set(values), reverse=True)))
+
+
+def measure(sites: Tuple[Site, ...]) -> Stats:
+    """본문 문단만으로 기준값을 세운다. 표 셀 안은 제외한다."""
+    body = [s for s in sites if not s.in_table]
+
+    # 본문 글자 크기 = 글자 수로 가중한 최빈값. 동점이면 작은 크기가 이긴다
+    weight = {}
+    for site in body:
+        for run in site.para.inlines:
+            if not isinstance(run, ir0.Run):
+                continue
+            size = _run_size(run)
+            if size is not None:
+                weight[size] = weight.get(size, 0) + len(run.text)
+    body_size = None
+    if weight:
+        body_size = sorted(weight.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+
+    # 본문 문단 길이의 중위값. 목록과 빈 문단은 빼고 센다
+    lengths = sorted(len(s.text.strip()) for s in body
+                     if s.text.strip() and s.para.numbering is None)
+    median_len = lengths[len(lengths) // 2] if lengths else 0
+
+    sizes = [] if body_size is None else [
+        size for size in weight if size > body_size]
+    befores = [b for b in (space_before(s.para) for s in body)
+               if b is not None and b > 0]
+    return Stats(body_size=body_size, median_len=median_len,
+                 size_tiers=_rank(sizes), space_tiers=_rank(befores))
