@@ -1,0 +1,132 @@
+# -*- coding: utf-8 -*-
+"""`styles.xml` 조회.
+
+**조회만 한다. 판단하지 않는다.** `heading 2` 라는 이름을 돌려줄 뿐, 그것이
+헤딩인지는 뒤 단계가 정한다.
+
+## 왜 필요한가
+
+`document.xml` 에는 `styleId` 밖에 없고, 그 ID 는 문서마다 흩어진다. 실측:
+
+    w:name 'heading 1'       →  styleId  '1' · '10' · 'Heading1'
+    w:name 'heading 2'       →  styleId  '11' · '2' · 'Heading2'
+    w:name 'caption'         →  styleId  '40' · 'Caption'
+    w:name 'list paragraph'  →  styleId  '50' · 'ListParagraph' · 'a0'
+
+반대 방향(같은 ID 가 문서마다 다른 뜻)은 **0건**이다. 그래서 `styleId` 를
+분기 조건으로 쓰면 문서마다 깨지고, `w:name` 으로만 판단해야 한다.
+
+## 건지는 것은 셋뿐이다
+
+다섯 문서를 전수 조사한 결과, 스타일에만 있고 문단에는 없는 정보는 셋이다.
+
+    w:name        역할 판정의 주 근거. 대체 불가
+    outlineLvl    비표준 이름의 유일한 근거. 실측: L1_spec02 의 `세부항목`
+    keepNext      캡션·헤딩 보조 단서. 12건 전부 스타일에만 있다
+
+`sz`·`b`·`color`·`spacing` 은 **문단이 직접 선언하는 것과 겹친다** — 실문서
+`sample` 은 `rPr/sz` 44건을 문단에 직접 쓴다. 그래서 서식 합성은 하지 않는다.
+필요한 단계가 생기면 그때 한다.
+
+## basedOn 체인은 얕고 자주 끊긴다
+
+    L1_naive_spec    16개 스타일이 'Normal'·'DefaultParagraphFont' 를 가리킴 → 전부 끊김
+    L1_spec02        7개가 'a' 를 가리킴 → 끊김
+    L2_complex_spec  7개가 'a' 를 가리킴 → 끊김
+    L2_math_spec     7개가 'a' 를 가리킴 → 끊김
+    sample           끊김 0건
+
+**다섯 중 넷에서 한 칸 만에 끊긴다.** 끊기면 `docDefaults` 로 떨어뜨리고,
+끊겼다는 사실을 `broken` 으로 남긴다 — 기존 엔진 3종이 구조 0점을 받은
+자리이고, 표시가 없으면 다음 사람도 조용히 같은 데서 넘어진다.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import xml.etree.ElementTree as ET
+from typing import Dict, Optional
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+_MAX_CHAIN = 16        # 순환 선언 방어. 실측 최대 깊이는 4
+
+
+@dataclasses.dataclass(frozen=True)
+class Style:
+    ident: str = ""
+    name: str = ""
+    based: str = ""
+    outline: Optional[int] = None
+    keep_next: bool = False
+    broken: bool = False       # basedOn 이 가리키는 스타일이 없다
+
+
+def _int(text: Optional[str]) -> Optional[int]:
+    try:
+        return int(text)
+    except (TypeError, ValueError):
+        return None
+
+
+class Styles:
+    """`styles.xml` 한 벌. `resolve` 로 체인을 한 번만 걷는다."""
+
+    def __init__(self, data: Optional[bytes]) -> None:
+        self._raw: Dict[str, Style] = {}
+        self._cache: Dict[str, Style] = {}
+        if not data:
+            return
+        try:
+            root = ET.fromstring(data)
+        except ET.ParseError:
+            return
+        for node in root.findall(W + "style"):
+            ident = node.get(W + "styleId") or ""
+            name = node.find(W + "name")
+            based = node.find(W + "basedOn")
+            outline = node.find(W + "pPr/" + W + "outlineLvl")
+            self._raw[ident] = Style(
+                ident=ident,
+                name=(name.get(W + "val", "") if name is not None else ""),
+                based=(based.get(W + "val", "") if based is not None else ""),
+                outline=_int(outline.get(W + "val")
+                             if outline is not None else None),
+                keep_next=node.find(W + "pPr/" + W + "keepNext") is not None)
+
+    def resolve(self, ident: str) -> Style:
+        """체인을 걷어 `name`·`outline`·`keepNext` 를 채운다.
+
+        가장 가까운 선언이 이긴다. 끊기면 거기서 멈추고 `broken=True` 를 단다.
+        """
+        if not ident:
+            return Style()
+        if ident in self._cache:
+            return self._cache[ident]
+        node = self._raw.get(ident)
+        if node is None:
+            # 문단이 없는 스타일을 가리킨다. 실측상 다섯 문서 모두 0건이지만
+            # 방어한다 — 조용히 빈 값을 주면 원인을 못 찾는다.
+            out = Style(ident=ident, broken=True)
+            self._cache[ident] = out
+            return out
+        name, outline, keep = node.name, node.outline, node.keep_next
+        broken = False
+        cur, seen = node.based, {ident}
+        for _ in range(_MAX_CHAIN):
+            if not cur:
+                break
+            if cur in seen or cur not in self._raw:
+                broken = bool(cur)
+                break
+            seen.add(cur)
+            parent = self._raw[cur]
+            name = name or parent.name
+            if outline is None:
+                outline = parent.outline
+            keep = keep or parent.keep_next
+            cur = parent.based
+        out = Style(ident=ident, name=name, based=node.based, outline=outline,
+                    keep_next=keep, broken=broken)
+        self._cache[ident] = out
+        return out

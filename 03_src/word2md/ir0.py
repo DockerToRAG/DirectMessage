@@ -101,6 +101,8 @@ class StyleRef:
     ident: str = ""               # pStyle/@w:val 원문
     name: str = ""                # styles.xml 의 w:name 원문 (대소문자 보존)
     outline: Optional[int] = None  # 스타일이 준 w:outlineLvl
+    keep_next: bool = False       # 스타일이 준 w:keepNext
+    broken: bool = False          # basedOn 체인이 끊겼다
 
     @property
     def key(self) -> str:

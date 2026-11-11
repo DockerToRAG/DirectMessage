@@ -7,8 +7,10 @@ IR0 노드로 옮기는 것이 전부다.
 이 모듈의 유일한 정책은 "무엇을 담는가"이고, 그 답은 **전부**다. 서식 속성은
 해석하지 않고 `props` 에 원문째 넣는다 (다섯 문서에서 50종).
 
-`styles.xml` 은 보지 않는다. 스타일 해석은 `styles.py` 를 쓰는 쪽에서 한다 —
-두 갈래를 나란히 재려고 분리해 두었다.
+`styles.xml` 은 **조회한다**. `document.xml` 에는 `styleId` 밖에 없고 그 ID 는
+문서마다 흩어지므로(`heading 2` 가 `11`·`2`·`Heading2`), 조회 없이는 아무것도
+알 수 없다. 조회해서 건지는 것은 `w:name`·`outlineLvl`·`keepNext` 셋뿐이다 —
+근거는 `styles.py` 의 머리말에 있다.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ import zipfile
 from typing import Dict, List, Optional, Tuple
 
 from . import ir0
+from .styles import Styles
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
@@ -108,8 +111,7 @@ def _run(node: ET.Element) -> List[ir0.Inline]:
     out: List[ir0.Inline] = []
     props = _props(node)
     style = node.find(W + "rPr/" + W + "rStyle")
-    ref = ir0.StyleRef(ident=(style.get(W + "val", "") if style is not None
-                              else ""))
+    ref = _ref(style.get(W + "val", "") if style is not None else "")
     text: List[str] = []
     for child in node:
         tag = _local(child.tag)
@@ -183,6 +185,18 @@ def _sdt_inline(node: ET.Element) -> ir0.Sdt:
 # ── 블록 ────────────────────────────────────────────────────────────────
 
 
+_STYLES = Styles(None)          # parse() 가 문서마다 갈아 끼운다
+
+
+def _ref(ident: str) -> ir0.StyleRef:
+    """`styleId` 를 스타일 조회 결과와 함께 담는다."""
+    if not ident:
+        return ir0.StyleRef()
+    found = _STYLES.resolve(ident)
+    return ir0.StyleRef(ident=ident, name=found.name, outline=found.outline,
+                        keep_next=found.keep_next, broken=found.broken)
+
+
 def _paragraph(node: ET.Element) -> ir0.Paragraph:
     props = _props(node)
     style = node.find(W + "pPr/" + W + "pStyle")
@@ -197,8 +211,7 @@ def _paragraph(node: ET.Element) -> ir0.Paragraph:
             level=_int(ilvl.get(W + "val") if ilvl is not None else None) or 0)
     return ir0.Paragraph(
         inlines=_inlines(node),
-        style=ir0.StyleRef(ident=(style.get(W + "val", "")
-                                  if style is not None else "")),
+        style=_ref(style.get(W + "val", "") if style is not None else ""),
         outline=_int(outline.get(W + "val") if outline is not None else None),
         numbering=numbering, props=props)
 
@@ -265,8 +278,8 @@ def _table(node: ET.Element) -> ir0.Table:
     # 셀을 통째로 놓친다. 실측: sample 의 `body/tbl/tr/sdt` 안에 셀 1개.
     rows = tuple(_rows(node))
     return ir0.Table(rows=rows, grid=grid, props=_props(node),
-                     style=ir0.StyleRef(ident=(style.get(W + "val", "")
-                                               if style is not None else "")))
+                     style=_ref(style.get(W + "val", "")
+                                if style is not None else ""))
 
 
 def _sdt(node: ET.Element) -> ir0.Sdt:
@@ -385,6 +398,8 @@ def _doc_props(src: str) -> Dict[str, ir0.Prop]:
 
 def parse(src: str) -> ir0.Document:
     """`.docx` 또는 풀어놓은 디렉터리를 IR0 으로."""
+    global _STYLES
+    _STYLES = Styles(_read(src, "word/styles.xml"))
     data = _read(src, "word/document.xml")
     if data is None:
         raise ValueError("word/document.xml 이 없다: %s" % src)
