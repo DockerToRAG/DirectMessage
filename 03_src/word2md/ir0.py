@@ -200,6 +200,130 @@ class Math:
     display: bool = False         # m:oMathPara 면 참
 
 
+# ── 차트 ────────────────────────────────────────────────────────────────
+#
+# 차트는 `w:drawing` 안에 있지만 **그림이 아니다.** `Drawing` 의 필드로 두면
+# `rid` 가 그림을 가리키는지 차트 파트를 가리키는지 구별되지 않는다.
+#
+# 담는 근거: 지금 차트는 **빈 `Drawing`** 이 된다. `_drawing` 이
+# `a:blip/@r:embed` 만 찾는데 차트는 `c:chart/@r:id` 를 쓰기 때문이다. 실측
+# `00_test/Chart/` 다섯 문서에 차트 27개·계열 54개가 있고 전부 사라진다.
+# 그리고 `roundtrip.py` 가 못 잡는다 — `Drawing` 개수는 맞다. 인라인 `Sdt` 와
+# 같은 종류의 맹점이다.
+#
+# 출력 정책은 여기서 정하지 않는다. `features.md` 가 "차트 + 데이터 시트 동시
+# 추출" 로, `04_layer_plan.md` 가 L3 로 정해 두었다. IR0 의 일은 전사뿐이다.
+
+
+@dataclasses.dataclass(frozen=True)
+class Point:
+    """캐시된 데이터 점 하나.
+
+    **`idx` 를 생략할 수 없다.** 결측이 있기 때문이다 — 실측
+    `05_차트_엣지케이스_모음.docx` 의 `chart8`(요일별 고장, `ptCount=7`)에서
+    값의 `idx` 가 `0,1,2,3,5` 이고 **금(4)·일(6)이 빠져 있다.** 위치로 짝지으면
+    금요일 자리에 토요일 값이 들어간다. `03/chart1` 의 `IM-03` 은 idx 6 결측,
+    `04/chart4` 는 `cat11 val8` 이다.
+    """
+
+    idx: int = 0                  # c:pt/@idx
+    value: str = ""               # c:v 원문. 숫자로 바꾸지 않는다
+
+
+@dataclasses.dataclass(frozen=True)
+class Cache:
+    """`c:strCache`·`c:numCache`·`c:multiLvlStrCache` 하나.
+
+    `count` 는 **선언된** 길이이고 `points` 와 다를 수 있다 — 그것이 결측이다.
+
+    ## 왜 `levels` 인가
+
+    범주가 **여러 수준**일 수 있다. 실측 `04/chart4`(공장·라인별 월간 전력
+    사용량)의 `c:multiLvlStrCache`:
+
+        ptCount=8
+        lvl[0]  8점  A라인 B라인 C라인 P1 P2 M1 M2 M3      ← 최하위
+        lvl[1]  3점  idx0 천안공장 · idx3 아산공장 · idx5 평택공장
+
+    **상위 수준의 `idx` 가 묶음의 시작을 표시한다** — 천안은 0~2, 아산은 3~4,
+    평택은 5~7 이다. 한 수준만 담으면 이 묶음이 사라지고, 실제로 처음에는
+    사라졌다 (왕복 검사에서 33점 손실로 잡혔다).
+
+    단일 수준 캐시는 `levels` 의 길이가 1 이다. `points` 는 그 첫 수준을 주는
+    지름길이다 — 대부분의 소비자가 최하위만 쓴다.
+    """
+
+    count: int = 0                # c:ptCount — 모든 캐시에 있다 (누락 0)
+    format: str = ""              # c:formatCode — General · #,##0 · 0.0 · 0.000
+    levels: Tuple[Tuple[Point, ...], ...] = ()
+
+    @property
+    def points(self) -> Tuple[Point, ...]:
+        """최하위 수준. 단일 수준이면 그것이 전부다."""
+        return self.levels[0] if self.levels else ()
+
+
+@dataclasses.dataclass(frozen=True)
+class Axis:
+    """차트 축 하나. **위치로 담는다.**
+
+    종류로만 담으면 `scatterChart`·`bubbleChart` 를 잃는다 — 둘은 축이 모두
+    `valAx` 이고 **`c:axPos` 로만 갈린다.** 실측 `03/chart3`:
+
+        valAx pos=b  '금형 온도(℃)'      ← 가로
+        valAx pos=l  '수축률(%)'         ← 세로
+
+    `cat_title`·`val_title` 두 자리로는 이것을 적을 수 없다. 보조 축(`t`·`r`)도
+    같은 자리에 들어온다 — 이 코퍼스에는 없지만 자리를 비워 두면 조용히 잃는다.
+    `pieChart`·`doughnutChart` 는 축이 **0개**다.
+    """
+
+    pos: str = ""                 # c:axPos   b | l | t | r
+    kind: str = ""                # catAx | valAx | dateAx | serAx
+    title: str = ""
+
+
+@dataclasses.dataclass(frozen=True)
+class Series:
+    """계열 하나. **데이터 모양이 두 가지**라 자리를 둘 다 둔다.
+
+    범주/값(`c:cat`·`c:val`)과 좌표(`c:xVal`·`c:yVal`·`c:bubbleSize`)다.
+    실측: `scatterChart`·`bubbleChart` 는 `cat`·`val` 이 비고 좌표만 있다.
+    `bubbleChart` 는 계열마다 점 수가 다르다 (3 · 2 · 3).
+    """
+
+    name: str = ""
+    cat: Cache = Cache()          # c:cat   범주
+    val: Cache = Cache()          # c:val   값
+    x: Cache = Cache()            # c:xVal  scatter · bubble
+    y: Cache = Cache()            # c:yVal
+    size: Cache = Cache()         # c:bubbleSize
+
+
+@dataclasses.dataclass(frozen=True)
+class Chart:
+    """차트. 캐시된 데이터를 그대로 옮긴다. 끼워 넣은 통합문서는 보지 않는다.
+
+    `.xlsx` 를 안 읽는 이유: 캐시에 제목·축 제목·계열명·범주·값이 전부 있다.
+    실측 27개 차트 전부 `strCache` 100개 · `numCache` 62개로 채워져 있다.
+
+    `kinds` 가 복수인 이유는 한 차트에 `barChart` 와 `lineChart` 가 함께 올 수
+    있기 때문이다 (혼합 차트). 이 코퍼스에는 혼합이 없지만 자리를 비워 두면
+    만났을 때 조용히 하나를 잃는다.
+    """
+
+    rid: str = ""                 # c:chart/@r:id
+    part: str = ""                # rels 조회 결과. word/charts/chart1.xml
+    kinds: Tuple[str, ...] = ()   # barChart · lineChart · pieChart …
+    title: str = ""
+    axes: Tuple[Axis, ...] = ()   # 문서 순서. 위치(`pos`)로 가로·세로를 가른다
+    series: Tuple[Series, ...] = ()
+    width: Length = Length()
+    height: Length = Length()
+    anchored: bool = False
+    name: str = ""                # wp:docPr/@name
+
+
 @dataclasses.dataclass(frozen=True)
 class Hyperlink:
     rid: str = ""
@@ -230,7 +354,8 @@ class FootnoteRef:
 # `Sdt` 가 들어 있는 이유: `w:sdt` 는 블록 자리에도, **런 자리에도** 온다.
 # 실측 `sample.docx` 에 인라인 `w:sdt` 가 2 건이고 둘 다 `docProps` 결속이다
 # (`제목` · `회사`). 선언에서 빼면 파서가 넣는 값과 타입이 어긋난다.
-Inline = Union[Run, Drawing, Math, Hyperlink, Break, Tab, FootnoteRef, "Sdt"]
+Inline = Union[Run, Drawing, Chart, Math, Hyperlink, Break, Tab,
+               FootnoteRef, "Sdt"]
 
 
 # ── 블록 ────────────────────────────────────────────────────────────────

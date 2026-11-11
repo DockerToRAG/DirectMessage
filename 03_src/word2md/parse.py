@@ -15,6 +15,7 @@ IR0 노드로 옮기는 것이 전부다.
 
 from __future__ import annotations
 
+import dataclasses
 import os
 import re
 import xml.etree.ElementTree as ET
@@ -22,6 +23,7 @@ import zipfile
 from typing import Dict, List, Optional, Tuple
 
 from . import ir0
+from .charts import Charts
 from .numbering import Numbering
 from .rels import Rels
 from .styles import Styles
@@ -31,6 +33,7 @@ M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 WP = ("{http://schemas.openxmlformats.org/drawingml/2006/"
       "wordprocessingDrawing}")
+C = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 
 _PART = re.compile(r"^word/(header|footer|footnotes|endnotes)\d*\.xml$")
@@ -90,24 +93,41 @@ def _int(text: Optional[str]) -> Optional[int]:
 # ── 인라인 ───────────────────────────────────────────────────────────────
 
 
-def _drawing(node: ET.Element) -> Optional[ir0.Drawing]:
+def _drawing(node: ET.Element):
+    """`w:drawing` 하나를 `Drawing` 또는 **`Chart`** 로.
+
+    차트도 `w:drawing` 안에 있지만 `a:blip` 이 아니라 `c:chart/@r:id` 를 쓴다.
+    그래서 `blip` 만 찾으면 차트가 **rid 없는 빈 `Drawing`** 이 된다 — 실측
+    `00_test/Chart/` 의 27개가 그렇게 사라졌다.
+    """
     anchor = node.find(WP + "anchor")
     frame = anchor if anchor is not None else node.find(WP + "inline")
     if frame is None:
         return None
     extent = frame.find(WP + "extent")
-    blip = frame.find(".//" + A + "blip")
     doc_pr = frame.find(WP + "docPr")
+    width = ir0.Length(_int(extent.get("cx")) or 0 if extent is not None else 0)
+    height = ir0.Length(_int(extent.get("cy")) or 0 if extent is not None
+                        else 0)
+    name = doc_pr.get("name", "") if doc_pr is not None else ""
+
+    chart = frame.find(".//" + C + "chart")
+    if chart is not None:
+        rid = chart.get(R + "id", "")
+        part = _RELS.target(rid).path
+        found = _CHARTS.chart(part)
+        base = found if found is not None else ir0.Chart()
+        return dataclasses.replace(base, rid=rid, part=part, width=width,
+                                   height=height, anchored=anchor is not None,
+                                   name=name)
+
+    blip = frame.find(".//" + A + "blip")
     rid = blip.get(R + "embed", "") if blip is not None else ""
     return ir0.Drawing(
         rid=rid,
         target=_RELS.target(rid).path,
-        width=ir0.Length(_int(extent.get("cx")) or 0 if extent is not None
-                         else 0),
-        height=ir0.Length(_int(extent.get("cy")) or 0 if extent is not None
-                          else 0),
-        anchored=anchor is not None,
-        name=(doc_pr.get("name", "") if doc_pr is not None else ""))
+        width=width, height=height,
+        anchored=anchor is not None, name=name)
 
 
 def _run(node: ET.Element) -> List[ir0.Inline]:
@@ -195,6 +215,7 @@ def _sdt_inline(node: ET.Element) -> ir0.Sdt:
 _STYLES = Styles(None)
 _NUMBERING = Numbering(None)   # parse() 가 문서마다 갈아 끼운다
 _RELS = Rels(None)             # 같다
+_CHARTS = Charts(None)         # 같다
 
 
 def _ref(ident: str) -> ir0.StyleRef:
@@ -417,13 +438,24 @@ def parse(src: str) -> ir0.Document:
     # 파트마다 따로 있다. 실측상 파트 안의 Drawing·Hyperlink 는 0 건이라 지금
     # 쓰이는 것은 `document.xml.rels` 뿐이지만, 같은 코드를 파트마다 적용하는
     # 것이므로 쓰이지 않는 분기가 아니다.
+    # `word/_rels/` 만 보면 `word/charts/_rels/chart1.xml.rels` 를 놓친다.
+    # `rels.py` 의 `_owner` 는 어느 깊이든 처리한다.
     blobs = {}
     for name in _names(src):
-        if name.startswith("word/_rels/") and name.endswith(".rels"):
+        if "/_rels/" in name and name.endswith(".rels"):
             blob = _read(src, name)
             if blob:
                 blobs[name] = blob
     _RELS = Rels(blobs)
+
+    global _CHARTS
+    parts = {}
+    for name in _names(src):
+        if name.startswith("word/charts/") and name.endswith(".xml"):
+            blob = _read(src, name)
+            if blob:
+                parts[name] = blob
+    _CHARTS = Charts(parts)
     data = _read(src, "word/document.xml")
     if data is None:
         raise ValueError("word/document.xml 이 없다: %s" % src)
