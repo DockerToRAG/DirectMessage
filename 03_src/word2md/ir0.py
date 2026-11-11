@@ -130,6 +130,9 @@ class StyleRef:
     ident: str = ""               # pStyle/@w:val 원문
     name: str = ""                # styles.xml 의 w:name 원문 (대소문자 보존)
     outline: Optional[int] = None  # 스타일이 준 w:outlineLvl
+    # **실효 글자 크기** (half-point). 스타일 선언이 없으면 `docDefaults` 다.
+    # 문단·런이 직접 선언한 `rPr/sz` 가 더 가까우므로 그쪽이 이긴다.
+    size: Optional[int] = None
     keep_next: bool = False       # 스타일이 준 w:keepNext
     broken: bool = False          # basedOn 체인이 끊겼다
 
@@ -343,3 +346,10 @@ class Document:
     parts: Tuple[Part, ...] = ()
     props: Props = dataclasses.field(default_factory=dict)  # docProps 3종
     source: str = ""
+    # `styles.xml` 의 `w:docDefaults` 가 선언한 글자 크기 (half-point).
+    # **마지막 수단이다.** 런 직접 → 런 rStyle → 문단 pStyle 이 전부 침묵할 때만
+    # 쓴다. 실측: 이 값을 `StyleRef` 마다 주입하면 선언이 없는 `rStyle` 이
+    # 문단의 `Heading` 스타일을 가려 `size_tiers` 가 비게 된다. 반대로 빼면
+    # `L1_spec02` 의 `body_size` 가 캡션 크기 18 로 잡힌다 — 본문 문단이 아무
+    # 선언도 않기 때문이다.
+    default_size: Optional[int] = None

@@ -68,7 +68,7 @@ def main() -> int:
         gold = _gold(golden)
         doc = parse.parse(docx)
         sites = walk.paragraphs(doc)
-        stat = stats.measure(sites)
+        stat = stats.measure(sites, doc.default_size)
         modes = (
             ("선언만", dict(declared=True, inferred=False)),
             ("추론만", dict(declared=False, inferred=True)),

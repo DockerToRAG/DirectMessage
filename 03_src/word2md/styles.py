@@ -24,9 +24,22 @@
     outlineLvl    비표준 이름의 유일한 근거. 실측: L1_spec02 의 `세부항목`
     keepNext      캡션·헤딩 보조 단서. 12건 전부 스타일에만 있다
 
-`sz`·`b`·`color`·`spacing` 은 **문단이 직접 선언하는 것과 겹친다** — 실문서
-`sample` 은 `rPr/sz` 44건을 문단에 직접 쓴다. 그래서 서식 합성은 하지 않는다.
+`b`·`color`·`spacing` 은 **문단이 직접 선언하는 것과 겹친다** — 실문서
+`sample` 은 `rPr/sz` 44건을 문단에 직접 쓴다. 그래서 그 셋은 합성하지 않는다.
 필요한 단계가 생기면 그때 한다.
+
+**`sz` 는 넷째로 합성한다.** 소비자가 생겼기 때문이다 — `dla/stats.py` 의
+`size_tiers` 가 다섯 문서 전부 빈 튜플이었고, 원인이 이 합성의 부재였다.
+합성 뒤 실측:
+
+    L1_naive_spec    tiers=()  →  (40,0) (30,1) (25,2) (22,3)
+    L1_spec02        tiers=()  →  (36,0) (28,1) (24,2)
+    L2_complex_spec  tiers=()  →  (36,0) (28,1) (24,2) (22,3)
+    L2_math_spec     tiers=()  →  (36,0) (28,1)
+    sample           tiers=()  →  변화 없음 (docDefaults 가 없다)
+
+`L1_naive_spec` 에서 합성 크기가 정답 수준과 **1:1** 이다 — 40→h1 · 30→h2 ·
+25→h3 · 22→h4. `w:name` 과 무관한 두 번째 수준 경로다.
 
 ## basedOn 체인은 얕고 자주 끊긴다
 
@@ -59,7 +72,19 @@ class Style:
     based: str = ""
     outline: Optional[int] = None
     keep_next: bool = False
+    size: Optional[int] = None  # w:rPr/w:sz (half-point). 없으면 docDefaults
     broken: bool = False       # basedOn 이 가리키는 스타일이 없다
+
+
+def _sz(node: ET.Element) -> Optional[str]:
+    """스타일이 **직접** 선언한 글자 크기.
+
+    실측: 제목 스타일이 `sz` 를 직접 적는다 (`L1_naive_spec` 의 `Title` 40 ·
+    `Heading1` 30 · `Heading2` 25 · `Heading3` 22). 그래서 `basedOn` 체인이
+    다섯 중 넷에서 끊겨도 크기는 풀린다.
+    """
+    found = node.find(W + "rPr/" + W + "sz")
+    return found.get(W + "val") if found is not None else None
 
 
 def _int(text: Optional[str]) -> Optional[int]:
@@ -75,12 +100,19 @@ class Styles:
     def __init__(self, data: Optional[bytes]) -> None:
         self._raw: Dict[str, Style] = {}
         self._cache: Dict[str, Style] = {}
+        self.default_size: Optional[int] = None   # docDefaults 의 w:sz
         if not data:
             return
         try:
             root = ET.fromstring(data)
         except ET.ParseError:
             return
+        defaults = root.find(W + "docDefaults")
+        if defaults is not None:
+            found = defaults.find(".//" + W + "sz")
+            if found is not None:
+                self.default_size = _int(found.get(W + "val"))
+
         for node in root.findall(W + "style"):
             ident = node.get(W + "styleId") or ""
             name = node.find(W + "name")
@@ -92,7 +124,8 @@ class Styles:
                 based=(based.get(W + "val", "") if based is not None else ""),
                 outline=_int(outline.get(W + "val")
                              if outline is not None else None),
-                keep_next=node.find(W + "pPr/" + W + "keepNext") is not None)
+                keep_next=node.find(W + "pPr/" + W + "keepNext") is not None,
+                size=_int(_sz(node)))
 
     def resolve(self, ident: str) -> Style:
         """체인을 걷어 `name`·`outline`·`keepNext` 를 채운다.
@@ -111,6 +144,7 @@ class Styles:
             self._cache[ident] = out
             return out
         name, outline, keep = node.name, node.outline, node.keep_next
+        size = node.size
         broken = False
         cur, seen = node.based, {ident}
         for _ in range(_MAX_CHAIN):
@@ -125,8 +159,12 @@ class Styles:
             if outline is None:
                 outline = parent.outline
             keep = keep or parent.keep_next
+            if size is None:
+                size = parent.size
             cur = parent.based
         out = Style(ident=ident, name=name, based=node.based, outline=outline,
-                    keep_next=keep, broken=broken)
+                    keep_next=keep,
+                    size=size,
+                    broken=broken)
         self._cache[ident] = out
         return out

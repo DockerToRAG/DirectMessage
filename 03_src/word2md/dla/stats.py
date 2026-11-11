@@ -33,21 +33,33 @@ def _int(text: str) -> Optional[int]:
         return None
 
 
-def _run_size(run: ir0.Run) -> Optional[int]:
-    """런이 **직접 선언한** 글자 크기 (half-point). 스타일 상속은 보지 않는다.
+def _run_size(run: ir0.Run,
+              para: Optional[ir0.Paragraph] = None) -> Optional[int]:
+    """런의 **실효** 글자 크기 (half-point). 가까운 선언이 이긴다.
 
-    `styles.py` 가 `sz` 를 합성하지 않기 때문이다. 선언이 없으면 신호가
-    없는 것으로 다룬다 — 없는 값을 추측해 채우면 그 추측이 증거로 둔갑한다.
+        런 직접 `rPr/sz`  →  런의 `rStyle`  →  문단의 `pStyle`
+
+    맨 끝은 `styles.py` 가 `docDefaults` 까지 내려 채운 값이다. 추측이 아니라
+    전부 선언이고, 어느 것도 없으면 `None` 을 준다 — 없는 값을 지어내면 그
+    추측이 증거로 둔갑한다.
     """
     prop = run.props.get("rPr/sz")
-    return _int(prop.val) if prop is not None else None
+    if prop is not None:
+        found = _int(prop.val)
+        if found is not None:
+            return found
+    if run.style.size is not None:
+        return run.style.size
+    if para is not None:
+        return para.style.size
+    return None
 
 
 def para_size(para: ir0.Paragraph) -> Optional[int]:
-    """문단이 직접 선언한 글자 크기의 최대. 없으면 `None`."""
-    found = [s for s in (_run_size(r) for r in para.inlines
+    """문단의 실효 글자 크기. 런이 여럿이면 최대."""
+    found = [s for s in (_run_size(r, para) for r in para.inlines
                          if isinstance(r, ir0.Run)) if s is not None]
-    return max(found) if found else None
+    return max(found) if found else para.style.size
 
 
 def para_bold(para: ir0.Paragraph) -> bool:
@@ -102,8 +114,15 @@ def _rank(values) -> Tuple[Tuple[int, int], ...]:
                  for tier, value in enumerate(sorted(set(values), reverse=True)))
 
 
-def measure(sites: Tuple[Site, ...]) -> Stats:
-    """본문 문단만으로 기준값을 세운다. 표 셀 안은 제외한다."""
+def measure(sites: Tuple[Site, ...],
+            default_size: Optional[int] = None) -> Stats:
+    """본문 문단만으로 기준값을 세운다. 표 셀 안은 제외한다.
+
+    `default_size` 는 `Document.default_size`(`w:docDefaults`)이고 **마지막
+    수단**이다. 실측 근거: 이 값 없이는 `L1_spec02` 의 `body_size` 가 캡션
+    크기 18 로 잡힌다 — 본문 문단이 아무 선언도 않아서 가중치에 안 들어가고,
+    선언이 있는 제목·캡션만 집계되기 때문이다.
+    """
     body = [s for s in sites if not s.in_table]
 
     # 본문 글자 크기 = 글자 수로 가중한 최빈값. 동점이면 작은 크기가 이긴다
@@ -112,7 +131,9 @@ def measure(sites: Tuple[Site, ...]) -> Stats:
         for run in site.para.inlines:
             if not isinstance(run, ir0.Run):
                 continue
-            size = _run_size(run)
+            size = _run_size(run, site.para)
+            if size is None:
+                size = default_size          # 마지막 수단
             if size is not None:
                 weight[size] = weight.get(size, 0) + len(run.text)
     body_size = None

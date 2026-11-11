@@ -59,15 +59,15 @@ class Labels:
     headings: Tuple[_headings.Label, ...] = ()
 
 
-def _d0(sites, tsites, out):
-    return _stats.measure(sites)
+def _d0(doc, sites, tsites, out):
+    return _stats.measure(sites, doc.default_size)
 
 
-def _d1(sites, tsites, out):
+def _d1(doc, sites, tsites, out):
     return _tables.classify(tsites)
 
 
-def _d3(sites, tsites, out):
+def _d3(doc, sites, tsites, out):
     return _headings.label(sites, out["D0"])
 
 
@@ -92,7 +92,7 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
             raise ValueError(
                 "%s 는 %s 뒤에 와야 한다 (order=%s, skip=%s)"
                 % (name, ", ".join(late), ", ".join(order), ", ".join(skip)))
-        out[name] = _RUN[name](sites, tsites, out)
+        out[name] = _RUN[name](doc, sites, tsites, out)
 
     return Labels(stats=out.get("D0"),
                   tables=tuple(out.get("D1") or ()),

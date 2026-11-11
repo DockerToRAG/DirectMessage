@@ -203,7 +203,8 @@ def _ref(ident: str) -> ir0.StyleRef:
         return ir0.StyleRef()
     found = _STYLES.resolve(ident)
     return ir0.StyleRef(ident=ident, name=found.name, outline=found.outline,
-                        keep_next=found.keep_next, broken=found.broken)
+                        size=found.size, keep_next=found.keep_next,
+                        broken=found.broken)
 
 
 def _paragraph(node: ET.Element) -> ir0.Paragraph:
@@ -448,4 +449,5 @@ def parse(src: str) -> ir0.Document:
     name = os.path.basename(os.path.normpath(src))
     return ir0.Document(body=_blocks(body), sections=sections,
                         parts=tuple(parts), props=_doc_props(src),
-                        source=name + ".docx" if os.path.isdir(src) else name)
+                        source=name + ".docx" if os.path.isdir(src) else name,
+                        default_size=_STYLES.default_size)
