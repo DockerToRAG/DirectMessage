@@ -1,0 +1,413 @@
+# -*- coding: utf-8 -*-
+"""OOXML → IR0.
+
+**전사만 한다.** 판정도, 정규화도, 번역도 하지 않는다. 문서가 선언한 것을
+IR0 노드로 옮기는 것이 전부다.
+
+이 모듈의 유일한 정책은 "무엇을 담는가"이고, 그 답은 **전부**다. 서식 속성은
+해석하지 않고 `props` 에 원문째 넣는다 (다섯 문서에서 50종).
+
+`styles.xml` 은 보지 않는다. 스타일 해석은 `styles.py` 를 쓰는 쪽에서 한다 —
+두 갈래를 나란히 재려고 분리해 두었다.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import xml.etree.ElementTree as ET
+import zipfile
+from typing import Dict, List, Optional, Tuple
+
+from . import ir0
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
+A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+WP = ("{http://schemas.openxmlformats.org/drawingml/2006/"
+      "wordprocessingDrawing}")
+R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+
+_PART = re.compile(r"^word/(header|footer|footnotes|endnotes)\d*\.xml$")
+
+# 속성 묶음. 키는 "pPr/spacing" 처럼 묶음 이름을 접두어로 붙인다.
+_GROUPS = {W + "pPr": "pPr", W + "rPr": "rPr", W + "tblPr": "tblPr",
+           W + "tcPr": "tcPr", W + "trPr": "trPr"}
+
+
+def _local(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+def _prop(node: ET.Element) -> ir0.Prop:
+    """원소 하나를 속성으로. **원문 조각을 함께 담아 손실을 0 으로 둔다.**"""
+    attrs = tuple(sorted((_local(k), v) for k, v in node.attrib.items()))
+    return ir0.Prop(attrs=attrs,
+                    xml=ET.tostring(node, encoding="unicode").strip())
+
+
+def _props(owner: ET.Element) -> Dict[str, ir0.Prop]:
+    """`pPr`·`rPr` 같은 묶음 안의 선언을 전부 거둔다.
+
+    **해석하지 않는다.** `w:spacing` 이 속성 다섯 개를 들고 있어도 그대로 담고,
+    쓰는 쪽이 꺼내 읽는다.
+    """
+    out: Dict[str, ir0.Prop] = {}
+    for child in owner:
+        group = _GROUPS.get(child.tag)
+        if group is None:
+            continue
+        for item in child:
+            if item.tag == W + "rPr":        # pPr 안의 rPr — 문단 표식 서식
+                for inner in item:
+                    out["pPr/rPr/%s" % _local(inner.tag)] = _prop(inner)
+            else:
+                out["%s/%s" % (group, _local(item.tag))] = _prop(item)
+    return out
+
+
+def _twip(node: Optional[ET.Element], name: str = "val") -> ir0.Length:
+    if node is None:
+        return ir0.Length()
+    try:
+        return ir0.Length(int(node.get(W + name, "0")), "twip")
+    except ValueError:
+        return ir0.Length()
+
+
+def _int(text: Optional[str]) -> Optional[int]:
+    try:
+        return int(text)
+    except (TypeError, ValueError):
+        return None
+
+
+# ── 인라인 ───────────────────────────────────────────────────────────────
+
+
+def _drawing(node: ET.Element) -> Optional[ir0.Drawing]:
+    anchor = node.find(WP + "anchor")
+    frame = anchor if anchor is not None else node.find(WP + "inline")
+    if frame is None:
+        return None
+    extent = frame.find(WP + "extent")
+    blip = frame.find(".//" + A + "blip")
+    doc_pr = frame.find(WP + "docPr")
+    return ir0.Drawing(
+        rid=(blip.get(R + "embed", "") if blip is not None else ""),
+        width=ir0.Length(_int(extent.get("cx")) or 0 if extent is not None
+                         else 0),
+        height=ir0.Length(_int(extent.get("cy")) or 0 if extent is not None
+                          else 0),
+        anchored=anchor is not None,
+        name=(doc_pr.get("name", "") if doc_pr is not None else ""))
+
+
+def _run(node: ET.Element) -> List[ir0.Inline]:
+    """`w:r` 하나. 한 런이 여러 인라인을 낼 수 있다 (글자 + 그림 + 탭)."""
+    out: List[ir0.Inline] = []
+    props = _props(node)
+    style = node.find(W + "rPr/" + W + "rStyle")
+    ref = ir0.StyleRef(ident=(style.get(W + "val", "") if style is not None
+                              else ""))
+    text: List[str] = []
+    for child in node:
+        tag = _local(child.tag)
+        if child.tag == W + "t":
+            text.append(child.text or "")
+        elif child.tag == W + "tab":
+            text.append("\t")
+        elif child.tag == W + "br":
+            if text:
+                out.append(ir0.Run(text="".join(text), style=ref, props=props))
+                text = []
+            out.append(ir0.Break(kind=child.get(W + "type", "textWrapping")))
+        elif child.tag == W + "drawing" or tag == "AlternateContent":
+            if text:
+                out.append(ir0.Run(text="".join(text), style=ref, props=props))
+                text = []
+            # `mc:AlternateContent` 는 같은 그림을 `Choice`(DrawingML)와
+            # `Fallback`(VML) 두 벌로 싼다. **앞의 것만 take 한다** — 둘 다
+            # 담으면 그림이 두 번 나온다. 실측: sample 의 떠 있는 그림.
+            for node in ([child] if child.tag == W + "drawing"
+                         else child.iter(W + "drawing")):
+                drawing = _drawing(node)
+                if drawing is not None:
+                    out.append(drawing)
+                    break
+        elif child.tag == W + "footnoteReference":
+            out.append(ir0.FootnoteRef(ident=child.get(W + "id", "")))
+        elif tag == "pict":                   # VML. 원문만 남긴다
+            out.append(ir0.Math(xml=ET.tostring(child, encoding="unicode")))
+    if text:
+        out.append(ir0.Run(text="".join(text), style=ref, props=props))
+    return out
+
+
+def _inlines(owner: ET.Element) -> Tuple[ir0.Inline, ...]:
+    """문단의 자식을 순서대로. **수식과 링크는 런과 같은 층에 있다.**"""
+    out: List[ir0.Inline] = []
+    for child in owner:
+        if child.tag == W + "r":
+            out.extend(_run(child))
+        elif child.tag == W + "hyperlink":
+            out.append(ir0.Hyperlink(
+                rid=child.get(R + "id", ""), anchor=child.get(W + "anchor", ""),
+                children=_inlines(child)))
+        elif child.tag == M + "oMathPara":
+            out.append(ir0.Math(xml=ET.tostring(child, encoding="unicode"),
+                                display=True))
+        elif child.tag == M + "oMath":
+            out.append(ir0.Math(xml=ET.tostring(child, encoding="unicode")))
+        elif child.tag == W + "sdt":
+            # 인라인 자리의 콘텐츠 컨트롤. 내용을 펼치기만 하면 "이 글자가
+            # docProps 에 결속돼 있다"는 사실이 사라진다. 실측: sample 의
+            # 제목·주제·회사 3건이 이 꼴이고, 결속된 값은 전부 정확했다.
+            out.append(_sdt_inline(child))
+    return tuple(out)
+
+
+def _sdt_inline(node: ET.Element) -> ir0.Sdt:
+    """인라인 자리의 `w:sdt`. 내용을 문단 하나로 감싸 블록 모양을 맞춘다."""
+    pr = node.find(W + "sdtPr")
+    alias = pr.find(W + "alias") if pr is not None else None
+    bind = pr.find(W + "dataBinding") if pr is not None else None
+    content = node.find(W + "sdtContent")
+    inner = _inlines(content) if content is not None else ()
+    return ir0.Sdt(
+        alias=(alias.get(W + "val", "") if alias is not None else ""),
+        xpath=(bind.get(W + "xpath", "") if bind is not None else ""),
+        blocks=(ir0.Paragraph(inlines=inner),) if inner else ())
+
+
+# ── 블록 ────────────────────────────────────────────────────────────────
+
+
+def _paragraph(node: ET.Element) -> ir0.Paragraph:
+    props = _props(node)
+    style = node.find(W + "pPr/" + W + "pStyle")
+    outline = node.find(W + "pPr/" + W + "outlineLvl")
+    num = node.find(W + "pPr/" + W + "numPr")
+    numbering = None
+    if num is not None:
+        num_id = num.find(W + "numId")
+        ilvl = num.find(W + "ilvl")
+        numbering = ir0.NumRef(
+            num_id=(num_id.get(W + "val", "") if num_id is not None else ""),
+            level=_int(ilvl.get(W + "val") if ilvl is not None else None) or 0)
+    return ir0.Paragraph(
+        inlines=_inlines(node),
+        style=ir0.StyleRef(ident=(style.get(W + "val", "")
+                                  if style is not None else "")),
+        outline=_int(outline.get(W + "val") if outline is not None else None),
+        numbering=numbering, props=props)
+
+
+def _cell(node: ET.Element,
+          binding: Tuple[Tuple[str, str], ...] = ()) -> ir0.Cell:
+    span = node.find(W + "tcPr/" + W + "gridSpan")
+    merge = node.find(W + "tcPr/" + W + "vMerge")
+    return ir0.Cell(
+        blocks=_blocks(node),
+        grid_span=_int(span.get(W + "val") if span is not None else None) or 1,
+        v_merge=("" if merge is None
+                 else (merge.get(W + "val") or "continue")),
+        binding=binding, props=_props(node))
+
+
+def _binding(node: ET.Element) -> Tuple[str, str]:
+    """`w:sdt` 의 (alias, xpath). 결속 유무가 신뢰도 신호다."""
+    pr = node.find(W + "sdtPr")
+    alias = pr.find(W + "alias") if pr is not None else None
+    bind = pr.find(W + "dataBinding") if pr is not None else None
+    return ((alias.get(W + "val", "") if alias is not None else ""),
+            (bind.get(W + "xpath", "") if bind is not None else ""))
+
+
+def _rows(node: ET.Element,
+          binding: Tuple[Tuple[str, str], ...] = ()) -> List[ir0.Row]:
+    """`w:tr` 을 거둔다. `w:sdt` 로 감싸인 행도 꺼내고 **결속을 행에 붙인다.**"""
+    out: List[ir0.Row] = []
+    for child in node:
+        if child.tag == W + "tr":
+            out.append(ir0.Row(cells=tuple(_cells(child)), binding=binding,
+                               props=_props(child)))
+        elif child.tag == W + "sdt":
+            content = child.find(W + "sdtContent")
+            if content is not None:
+                out.extend(_rows(content, binding + (_binding(child),)))
+    return out
+
+
+def _cells(row: ET.Element,
+           binding: Tuple[Tuple[str, str], ...] = ()) -> List[ir0.Cell]:
+    """`w:tc` 를 거둔다. `w:sdt` 로 감싸인 셀도 꺼내고 **결속을 셀에 붙인다.**
+
+    실측: sample 의 `주제` 가 `tbl/tr/sdt` 자리다. 감싼 `w:sdt` 를 그냥 벗기면
+    "이 셀의 값이 `dc:subject` 에 결속돼 있다"는 사실이 사라진다. 그 결속
+    유무가 신뢰도 신호이므로 버리면 안 된다.
+    """
+    out: List[ir0.Cell] = []
+    for child in row:
+        if child.tag == W + "tc":
+            out.append(_cell(child, binding))
+        elif child.tag == W + "sdt":
+            content = child.find(W + "sdtContent")
+            if content is not None:
+                out.extend(_cells(content, binding + (_binding(child),)))
+    return out
+
+def _table(node: ET.Element) -> ir0.Table:
+    style = node.find(W + "tblPr/" + W + "tblStyle")
+    grid = tuple(_twip(col, "w")
+                 for col in node.findall(W + "tblGrid/" + W + "gridCol"))
+    # `w:sdt` 가 행 자리와 셀 자리에도 온다. `findall("tc")` 만 보면 감싸진
+    # 셀을 통째로 놓친다. 실측: sample 의 `body/tbl/tr/sdt` 안에 셀 1개.
+    rows = tuple(_rows(node))
+    return ir0.Table(rows=rows, grid=grid, props=_props(node),
+                     style=ir0.StyleRef(ident=(style.get(W + "val", "")
+                                               if style is not None else "")))
+
+
+def _sdt(node: ET.Element) -> ir0.Sdt:
+    pr = node.find(W + "sdtPr")
+    alias = pr.find(W + "alias") if pr is not None else None
+    bind = pr.find(W + "dataBinding") if pr is not None else None
+    content = node.find(W + "sdtContent")
+    return ir0.Sdt(
+        alias=(alias.get(W + "val", "") if alias is not None else ""),
+        xpath=(bind.get(W + "xpath", "") if bind is not None else ""),
+        blocks=_blocks(content) if content is not None else ())
+
+
+def _blocks(owner: ET.Element) -> Tuple[ir0.Block, ...]:
+    out: List[ir0.Block] = []
+    for child in owner:
+        if child.tag == W + "p":
+            out.append(_paragraph(child))
+        elif child.tag == W + "tbl":
+            out.append(_table(child))
+        elif child.tag == W + "sdt":
+            out.append(_sdt(child))
+    return tuple(out)
+
+
+def _part_blocks(root: ET.Element) -> Tuple[ir0.Block, ...]:
+    """파트 루트에서 블록을 거둔다.
+
+    `header1.xml`·`footer1.xml` 은 루트 직속이 `w:p` 지만,
+    `footnotes.xml`·`endnotes.xml` 은 **`w:footnote` 래퍼가 한 겹 더** 있다.
+    직속만 보면 각주 본문을 통째로 잃는다 — 실측: 세 문서에서 각 4문단.
+    """
+    out: List[ir0.Block] = []
+    for child in root:
+        if child.tag in (W + "footnote", W + "endnote"):
+            out.extend(_blocks(child))
+        else:
+            out.extend(_blocks_of(child))
+    return tuple(out)
+
+
+def _blocks_of(child: ET.Element) -> List[ir0.Block]:
+    if child.tag == W + "p":
+        return [_paragraph(child)]
+    if child.tag == W + "tbl":
+        return [_table(child)]
+    if child.tag == W + "sdt":
+        return [_sdt(child)]
+    return []
+
+def _section(node: ET.Element) -> ir0.Section:
+    size = node.find(W + "pgSz")
+    margin = node.find(W + "pgMar")
+    return ir0.Section(
+        page=(_twip(size, "w"), _twip(size, "h")),
+        margins=({_local(k): ir0.Prop(attrs=((_local(k), v),))
+                  for k, v in margin.attrib.items()} if margin is not None
+                 else {}),
+        header_refs=tuple((h.get(W + "type", ""), h.get(R + "id", ""))
+                          for h in node.findall(W + "headerReference")),
+        footer_refs=tuple((f.get(W + "type", ""), f.get(R + "id", ""))
+                          for f in node.findall(W + "footerReference")))
+
+
+# ── 묶음 ────────────────────────────────────────────────────────────────
+
+
+def _read(src: str, name: str) -> Optional[bytes]:
+    if os.path.isdir(src):
+        path = os.path.join(src, *name.split("/"))
+        if not os.path.isfile(path):
+            return None
+        with open(path, "rb") as handle:
+            return handle.read()
+    with zipfile.ZipFile(src) as archive:
+        try:
+            return archive.read(name)
+        except KeyError:
+            return None
+
+
+def _names(src: str) -> List[str]:
+    if os.path.isdir(src):
+        out = []
+        for root, _, files in os.walk(src):
+            for name in files:
+                rel = os.path.relpath(os.path.join(root, name), src)
+                out.append(rel.replace(os.sep, "/"))
+        return sorted(out)
+    with zipfile.ZipFile(src) as archive:
+        return sorted(archive.namelist())
+
+
+def _doc_props(src: str) -> Dict[str, ir0.Prop]:
+    """`docProps` 3종. 값만 거두고 신뢰도는 판단하지 않는다."""
+    out: Dict[str, ir0.Prop] = {}
+    for part in ("core", "app", "custom"):
+        data = _read(src, "docProps/%s.xml" % part)
+        if data is None:
+            continue
+        try:
+            root = ET.fromstring(data)
+        except ET.ParseError:
+            continue
+        for el in root.iter():
+            if el is root:
+                continue
+            name = el.get("name") or _local(el.tag)
+            text = (el.text or "").strip()
+            if text:
+                out["%s/%s" % (part, name)] = ir0.Prop(
+                    attrs=(("value", text),),
+                    xml=ET.tostring(el, encoding="unicode").strip())
+    return out
+
+
+def parse(src: str) -> ir0.Document:
+    """`.docx` 또는 풀어놓은 디렉터리를 IR0 으로."""
+    data = _read(src, "word/document.xml")
+    if data is None:
+        raise ValueError("word/document.xml 이 없다: %s" % src)
+    root = ET.fromstring(data)
+    body = root.find(W + "body")
+    if body is None:
+        raise ValueError("w:body 가 없다: %s" % src)
+
+    sections = tuple(_section(s) for s in root.iter(W + "sectPr"))
+    parts = []
+    for name in _names(src):
+        if not _PART.match(name):
+            continue
+        raw = _read(src, name)
+        if raw is None:
+            continue
+        try:
+            sub = ET.fromstring(raw)
+        except ET.ParseError:
+            continue
+        parts.append(ir0.Part(name=name, blocks=_part_blocks(sub)))
+
+    name = os.path.basename(os.path.normpath(src))
+    return ir0.Document(body=_blocks(body), sections=sections,
+                        parts=tuple(parts), props=_doc_props(src),
+                        source=name + ".docx" if os.path.isdir(src) else name)

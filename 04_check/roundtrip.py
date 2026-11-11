@@ -1,0 +1,138 @@
+# -*- coding: utf-8 -*-
+"""IR0 이 원문을 잃지 않는지 확인한다.
+
+단위 테스트가 아니라 **왕복 검사**다. 파서는 전사만 하므로, 원문에 있는
+글자·그림·수식·속성이 IR0 에도 그대로 있어야 한다. 하나라도 줄면 전사가
+아니라 해석을 한 것이다.
+"""
+
+from __future__ import annotations
+
+import collections
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+import zipfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "03_src"))
+
+from word2md import ir0, parse          # noqa: E402
+
+W = parse.W
+M = parse.M
+A = parse.A
+
+DOCS = ["00_test/L1_naive_spec.docx", "00_test/L1_spec02.docx",
+        "00_test/L2_complex_spec.docx", "00_test/L2_math_spec.docx",
+        "00_test/sample/sample.docx"]
+
+
+def walk(blocks):
+    for block in blocks:
+        yield block
+        if isinstance(block, ir0.Table):
+            for row in block.rows:
+                for cell in row.cells:
+                    yield from walk(cell.blocks)
+        elif isinstance(block, ir0.Sdt):
+            yield from walk(block.blocks)
+
+
+def inlines(para):
+    """인라인을 평평하게. **`Sdt` 와 `Hyperlink` 안쪽도 센다.**
+
+    둘 다 인라인을 품는 컨테이너다. 안쪽을 세지 않으면 손실이 없는데도
+    손실로 보인다 — 실제로 한 번 그렇게 읽었다.
+    """
+    for item in para.inlines:
+        yield item
+        if isinstance(item, ir0.Hyperlink):
+            yield from item.children
+        elif isinstance(item, ir0.Sdt):
+            for block in walk(item.blocks):
+                if isinstance(block, ir0.Paragraph):
+                    yield from inlines(block)
+
+
+def tally_blocks(blocks):
+    return collections.Counter()
+
+
+def tally(doc):
+    out = collections.Counter()
+    for part in (doc.body,) + tuple(p.blocks for p in doc.parts):
+        for block in walk(part):
+            if isinstance(block, ir0.Paragraph):
+                out["문단"] += 1
+                for item in inlines(block):
+                    out[type(item).__name__] += 1
+                    if isinstance(item, ir0.Sdt):
+                        out["Sdt"] += 0   # 위 줄이 이미 셌다
+                    if isinstance(item, ir0.Run):
+                        out["글자"] += len(item.text.replace("\t", ""))
+                out["속성"] += len(block.props)
+            elif isinstance(block, ir0.Table):
+                out["표"] += 1
+                out["속성"] += len(block.props)
+                for row in block.rows:
+                    out["속성"] += len(row.props)
+                    out["Sdt"] += len(row.binding)
+                    for cell in row.cells:
+                        out["셀"] += 1
+                        out["Sdt"] += len(cell.binding)
+                        out["속성"] += len(cell.props)
+            elif isinstance(block, ir0.Sdt):
+                out["Sdt"] += 1
+                out.update(tally_blocks(block.blocks))
+    return out
+
+
+def source(path):
+    out = collections.Counter()
+    with zipfile.ZipFile(path) as z:
+        names = [n for n in z.namelist()
+                 if n == "word/document.xml" or parse._PART.match(n)]
+        for name in names:
+            root = ET.fromstring(z.read(name))
+            body = root.find(W + "body") if name.endswith("document.xml") else root
+            if body is None:
+                continue
+            out["문단"] += len(list(body.iter(W + "p")))
+            out["표"] += len(list(body.iter(W + "tbl")))
+            out["셀"] += len(list(body.iter(W + "tc")))
+            out["Drawing"] += len(list(body.iter(W + "drawing")))
+            # `oMath` 가 `oMathPara` 안에 중첩된다. 둘 다 세면 두 번 센다.
+            para = list(body.iter(M + "oMathPara"))
+            nested = sum(len(list(x.iter(M + "oMath"))) for x in para)
+            out["Math"] += (len(para) + len(list(body.iter(M + "oMath")))
+                            - nested)
+            out["Hyperlink"] += len(list(body.iter(W + "hyperlink")))
+            out["Sdt"] += len(list(body.iter(W + "sdt")))
+            for t in body.iter(W + "t"):
+                out["글자"] += len(t.text or "")
+    return out
+
+
+def main():
+    bad = 0
+    print("%-22s %-8s %8s %8s  %s" % ("문서", "항목", "원문", "IR0", ""))
+    print("-" * 62)
+    for path in DOCS:
+        got, want = tally(parse.parse(path)), source(path)
+        stem = os.path.basename(path)[:-5]
+        for key in ("문단", "표", "셀", "글자", "Drawing", "Math", "Sdt"):
+            # oMath 가 oMathPara 안에 중첩되면 원문 집계가 두 번 센다
+            ok = got[key] == want[key]
+            if not ok:
+                bad += 1
+            print("%-22s %-8s %8d %8d  %s"
+                  % (stem, key, want[key], got[key], "" if ok else "<<< 손실"))
+        print("%-22s %-8s %8s %8d" % ("", "속성", "-", got["속성"]))
+        print()
+    print("손실 %d건" % bad)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
