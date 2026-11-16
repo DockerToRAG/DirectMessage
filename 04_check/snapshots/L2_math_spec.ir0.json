@@ -1,0 +1,3810 @@
+{
+ "_": "Document",
+ "body": [
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "수식 변환 시험 문서"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "10"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": true,
+    "ident": "10",
+    "keep_next": true,
+    "name": "heading 1",
+    "outline": 0,
+    "size": 36,
+    "space_before": 240
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "본 문서는 Word 수식(OMML)을 LaTeX로 변환하는 기능을 시험하기 위한 문서이다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "1. 분수와 근호"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "11"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": true,
+    "ident": "11",
+    "keep_next": true,
+    "name": "heading 2",
+    "outline": 1,
+    "size": 28,
+    "space_before": 240
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "이차방정식의 근은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−b</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>±</ns0:t></ns0:r><ns0:rad><ns0:radPr><ns0:degHide ns0:val=\"1\" /></ns0:radPr><ns0:deg /><ns0:e><ns0:sSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>b</ns0:t></ns0:r></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>4ac</ns0:t></ns0:r></ns0:e></ns0:rad></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2a</ns0:t></ns0:r></ns0:den></ns0:f></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "부피가 V인 구의 반지름은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>r</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:rad><ns0:deg><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>3</ns0:t></ns0:r></ns0:deg><ns0:e><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>3V</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>4</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>π</ns0:t></ns0:r></ns0:den></ns0:f></ns0:e></ns0:rad></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "다음은 3단 연분수이다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>n</ns0:t></ns0:r></ns0:den></ns0:f></ns0:den></ns0:f></ns0:den></ns0:f></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "2. 첨자와 전치 첨자"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "11"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": true,
+    "ident": "11",
+    "keep_next": true,
+    "name": "heading 2",
+    "outline": 1,
+    "size": 28,
+    "space_before": 240
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "평면 응력 상태의 등가 응력 제곱은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:sSubSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>eq</ns0:t></ns0:r></ns0:sub><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSubSup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:sSubSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:sub><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSubSup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:sSubSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>y</ns0:t></ns0:r></ns0:sub><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSubSup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>y</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>3</ns0:t></ns0:r><ns0:sSubSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>τ</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>xy</ns0:t></ns0:r></ns0:sub><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSubSup></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "주응력으로 나타낸 폰 미제스 응력은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>v</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:rad><ns0:radPr><ns0:degHide ns0:val=\"1\" /></ns0:radPr><ns0:deg /><ns0:e><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:den></ns0:f><ns0:d><ns0:dPr><ns0:begChr ns0:val=\"[\" /><ns0:endChr ns0:val=\"]\" /></ns0:dPr><ns0:e><ns0:sSup><ns0:e><ns0:d><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e></ns0:d></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:sSup><ns0:e><ns0:d><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>3</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e></ns0:d></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:sSup><ns0:e><ns0:d><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>3</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e></ns0:d></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup></ns0:e></ns0:d></ns0:e></ns0:rad></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "우라늄 235의 핵분열 반응의 한 예는 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:sPre><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>0</ns0:t></ns0:r></ns0:sub><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:sup><ns0:e><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>n</ns0:t></ns0:r></ns0:e></ns0:sPre><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:sPre><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>92</ns0:t></ns0:r></ns0:sub><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>235</ns0:t></ns0:r></ns0:sup><ns0:e><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>U</ns0:t></ns0:r></ns0:e></ns0:sPre><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>→</ns0:t></ns0:r><ns0:sPre><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>56</ns0:t></ns0:r></ns0:sub><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>141</ns0:t></ns0:r></ns0:sup><ns0:e><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>Ba</ns0:t></ns0:r></ns0:e></ns0:sPre><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:sPre><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>36</ns0:t></ns0:r></ns0:sub><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>92</ns0:t></ns0:r></ns0:sup><ns0:e><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>Kr</ns0:t></ns0:r></ns0:e></ns0:sPre><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>3</ns0:t></ns0:r><ns0:sPre><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>0</ns0:t></ns0:r></ns0:sub><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:sup><ns0:e><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>n</ns0:t></ns0:r></ns0:e></ns0:sPre></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "3. 적분, 합, 곱"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "11"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": true,
+    "ident": "11",
+    "keep_next": true,
+    "name": "heading 2",
+    "outline": 1,
+    "size": 28,
+    "space_before": 240
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "기체가 팽창하며 한 일은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>W</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:nary><ns0:naryPr><ns0:chr ns0:val=\"∫\" /><ns0:limLoc ns0:val=\"subSup\" /></ns0:naryPr><ns0:sub><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>V</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:sub><ns0:sup><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>V</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:sup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>PdV</ns0:t></ns0:r></ns0:e></ns0:nary></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "단면 2차 모멘트는 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>I</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:nary><ns0:naryPr><ns0:chr ns0:val=\"∬\" /><ns0:limLoc ns0:val=\"subSup\" /><ns0:supHide ns0:val=\"1\" /></ns0:naryPr><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>A</ns0:t></ns0:r></ns0:sub><ns0:sup /><ns0:e><ns0:sSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>y</ns0:t></ns0:r></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>dA</ns0:t></ns0:r></ns0:e></ns0:nary></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "폐곡선을 따라 힘이 한 일은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>W</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:nary><ns0:naryPr><ns0:chr ns0:val=\"∮\" /><ns0:limLoc ns0:val=\"subSup\" /><ns0:supHide ns0:val=\"1\" /></ns0:naryPr><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>C</ns0:t></ns0:r></ns0:sub><ns0:sup /><ns0:e><ns0:r><ns0:rPr><ns0:sty ns0:val=\"b\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>F</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>·</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>d</ns0:t></ns0:r><ns0:r><ns0:rPr><ns0:sty ns0:val=\"b\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>r</ns0:t></ns0:r></ns0:e></ns0:nary></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "직렬 시스템의 신뢰도는 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>R</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>s</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:nary><ns0:naryPr><ns0:chr ns0:val=\"∏\" /></ns0:naryPr><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>i=1</ns0:t></ns0:r></ns0:sub><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>n</ns0:t></ns0:r></ns0:sup><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>R</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>i</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e></ns0:nary></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "표본 평균은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:acc><ns0:accPr><ns0:chr ns0:val=\"̅\" /></ns0:accPr><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:e></ns0:acc><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>n</ns0:t></ns0:r></ns0:den></ns0:f><ns0:nary><ns0:naryPr><ns0:chr ns0:val=\"∑\" /></ns0:naryPr><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>i=1</ns0:t></ns0:r></ns0:sub><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>n</ns0:t></ns0:r></ns0:sup><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>i</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e></ns0:nary></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "표본 표준편차는 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>s</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:rad><ns0:radPr><ns0:degHide ns0:val=\"1\" /></ns0:radPr><ns0:deg /><ns0:e><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>n</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:den></ns0:f><ns0:nary><ns0:naryPr><ns0:chr ns0:val=\"∑\" /></ns0:naryPr><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>i=1</ns0:t></ns0:r></ns0:sub><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>n</ns0:t></ns0:r></ns0:sup><ns0:e><ns0:sSup><ns0:e><ns0:d><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>i</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:acc><ns0:accPr><ns0:chr ns0:val=\"̅\" /></ns0:accPr><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:e></ns0:acc></ns0:e></ns0:d></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup></ns0:e></ns0:nary></ns0:e></ns0:rad></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "4. 함수와 극한"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "11"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": true,
+    "ident": "11",
+    "keep_next": true,
+    "name": "heading 2",
+    "outline": 1,
+    "size": 28,
+    "space_before": 240
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "도함수의 정의는 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:sSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>f</ns0:t></ns0:r></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>′</ns0:t></ns0:r></ns0:sup></ns0:sSup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>(x)</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:func><ns0:fName><ns0:limLow><ns0:e><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>lim</ns0:t></ns0:r></ns0:e><ns0:lim><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>h</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>→</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>0</ns0:t></ns0:r></ns0:lim></ns0:limLow></ns0:fName><ns0:e><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>f(x+h)</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>f(x)</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>h</ns0:t></ns0:r></ns0:den></ns0:f></ns0:e></ns0:func></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "삼각함수의 기본 항등식은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:func><ns0:fName><ns0:sSup><ns0:e><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>sin</ns0:t></ns0:r></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup></ns0:fName><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>θ</ns0:t></ns0:r></ns0:e></ns0:func><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:func><ns0:fName><ns0:sSup><ns0:e><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>cos</ns0:t></ns0:r></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup></ns0:fName><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>θ</ns0:t></ns0:r></ns0:e></ns0:func><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "음압 레벨은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>L</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>p</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>20</ns0:t></ns0:r><ns0:func><ns0:fName><ns0:sSub><ns0:e><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>log</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>10</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:fName><ns0:e><ns0:d><ns0:e><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>p</ns0:t></ns0:r></ns0:num><ns0:den><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>p</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>0</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:den></ns0:f></ns0:e></ns0:d></ns0:e></ns0:func></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "RC 회로의 충전 전압은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>V(t)</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>V</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>0</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:d><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:sSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>e</ns0:t></ns0:r></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>t</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>τ</ns0:t></ns0:r></ns0:den></ns0:f></ns0:sup></ns0:sSup></ns0:e></ns0:d></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "5. 행렬과 행렬식"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "11"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": true,
+    "ident": "11",
+    "keep_next": true,
+    "name": "heading 2",
+    "outline": 1,
+    "size": 28,
+    "space_before": 240
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "z축 회전 행렬은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>R</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:d><ns0:dPr><ns0:begChr ns0:val=\"[\" /><ns0:endChr ns0:val=\"]\" /></ns0:dPr><ns0:e><ns0:m><ns0:mPr><ns0:mcs><ns0:mc><ns0:mcPr><ns0:count ns0:val=\"3\" /><ns0:mcJc ns0:val=\"center\" /></ns0:mcPr></ns0:mc></ns0:mcs></ns0:mPr><ns0:mr><ns0:e><ns0:func><ns0:fName><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>cos</ns0:t></ns0:r></ns0:fName><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>θ</ns0:t></ns0:r></ns0:e></ns0:func></ns0:e><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:func><ns0:fName><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>sin</ns0:t></ns0:r></ns0:fName><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>θ</ns0:t></ns0:r></ns0:e></ns0:func></ns0:e><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>0</ns0:t></ns0:r></ns0:e></ns0:mr><ns0:mr><ns0:e><ns0:func><ns0:fName><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>sin</ns0:t></ns0:r></ns0:fName><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>θ</ns0:t></ns0:r></ns0:e></ns0:func></ns0:e><ns0:e><ns0:func><ns0:fName><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>cos</ns0:t></ns0:r></ns0:fName><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>θ</ns0:t></ns0:r></ns0:e></ns0:func></ns0:e><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>0</ns0:t></ns0:r></ns0:e></ns0:mr><ns0:mr><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>0</ns0:t></ns0:r></ns0:e><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>0</ns0:t></ns0:r></ns0:e><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:e></ns0:mr></ns0:m></ns0:e></ns0:d></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "2자유도 강성 방정식은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:d><ns0:e><ns0:m><ns0:mPr><ns0:mcs><ns0:mc><ns0:mcPr><ns0:count ns0:val=\"1\" /><ns0:mcJc ns0:val=\"center\" /></ns0:mcPr></ns0:mc></ns0:mcs></ns0:mPr><ns0:mr><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>F</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e></ns0:mr><ns0:mr><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>F</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e></ns0:mr></ns0:m></ns0:e></ns0:d><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:d><ns0:e><ns0:m><ns0:mPr><ns0:mcs><ns0:mc><ns0:mcPr><ns0:count ns0:val=\"2\" /><ns0:mcJc ns0:val=\"center\" /></ns0:mcPr></ns0:mc></ns0:mcs></ns0:mPr><ns0:mr><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>k</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>11</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>k</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>12</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e></ns0:mr><ns0:mr><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>k</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>21</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>k</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>22</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e></ns0:mr></ns0:m></ns0:e></ns0:d><ns0:d><ns0:e><ns0:m><ns0:mPr><ns0:mcs><ns0:mc><ns0:mcPr><ns0:count ns0:val=\"1\" /><ns0:mcJc ns0:val=\"center\" /></ns0:mcPr></ns0:mc></ns0:mcs></ns0:mPr><ns0:mr><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>u</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e></ns0:mr><ns0:mr><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>u</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e></ns0:mr></ns0:m></ns0:e></ns0:d></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "2×2 행렬의 행렬식은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:func><ns0:fName><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>det</ns0:t></ns0:r></ns0:fName><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>(A)</ns0:t></ns0:r></ns0:e></ns0:func><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:d><ns0:dPr><ns0:begChr ns0:val=\"|\" /><ns0:endChr ns0:val=\"|\" /></ns0:dPr><ns0:e><ns0:m><ns0:mPr><ns0:mcs><ns0:mc><ns0:mcPr><ns0:count ns0:val=\"2\" /><ns0:mcJc ns0:val=\"center\" /></ns0:mcPr></ns0:mc></ns0:mcs></ns0:mPr><ns0:mr><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>a</ns0:t></ns0:r></ns0:e><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>b</ns0:t></ns0:r></ns0:e></ns0:mr><ns0:mr><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>c</ns0:t></ns0:r></ns0:e><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>d</ns0:t></ns0:r></ns0:e></ns0:mr></ns0:m></ns0:e></ns0:d><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>ad</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>bc</ns0:t></ns0:r></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "6. 경우 나눔과 다행 정렬"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "11"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": true,
+    "ident": "11",
+    "keep_next": true,
+    "name": "heading 2",
+    "outline": 1,
+    "size": 28,
+    "space_before": 240
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "구간별로 정의된 함수는 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>f(x)</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:d><ns0:dPr><ns0:begChr ns0:val=\"{\" /><ns0:endChr ns0:val=\"\" /></ns0:dPr><ns0:e><ns0:eqArr><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>0</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>&amp;</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>&lt;</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>0</ns0:t></ns0:r></ns0:e><ns0:e><ns0:sSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>&amp;</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>0</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>≤</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>≤</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:e><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>&amp;</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>&gt;</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:e></ns0:eqArr></ns0:e></ns0:d></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "뉴턴 제2법칙은 다음과 같이 전개된다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:eqArr><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>F</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>&amp;=</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>ma</ns0:t></ns0:r></ns0:e><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>&amp;=</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>m</ns0:t></ns0:r><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>dv</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>dt</ns0:t></ns0:r></ns0:den></ns0:f></ns0:e></ns0:eqArr></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "7. 강세, 묶음, 구분 기호"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "11"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": true,
+    "ident": "11",
+    "keep_next": true,
+    "name": "heading 2",
+    "outline": 1,
+    "size": 28,
+    "space_before": 240
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "1자유도 강제 진동의 운동 방정식은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>m</ns0:t></ns0:r><ns0:acc><ns0:accPr><ns0:chr ns0:val=\"̈\" /></ns0:accPr><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:e></ns0:acc><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>c</ns0:t></ns0:r><ns0:acc><ns0:accPr><ns0:chr ns0:val=\"̇\" /></ns0:accPr><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:e></ns0:acc><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>kx</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>F</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>0</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:func><ns0:fName><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>sin</ns0:t></ns0:r></ns0:fName><ns0:e><ns0:d><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>ωt</ns0:t></ns0:r></ns0:e></ns0:d></ns0:e></ns0:func></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "역학적 에너지 보존은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:limLow><ns0:e><ns0:groupChr><ns0:groupChrPr><ns0:chr ns0:val=\"⏟\" /><ns0:pos ns0:val=\"bot\" /><ns0:vertJc ns0:val=\"top\" /></ns0:groupChrPr><ns0:e><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:den></ns0:f><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>m</ns0:t></ns0:r><ns0:sSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>v</ns0:t></ns0:r></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup></ns0:e></ns0:groupChr></ns0:e><ns0:lim><ns0:r><ns0:rPr><ns0:nor /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>운동 에너지</ns0:t></ns0:r></ns0:lim></ns0:limLow><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:limLow><ns0:e><ns0:groupChr><ns0:groupChrPr><ns0:chr ns0:val=\"⏟\" /><ns0:pos ns0:val=\"bot\" /><ns0:vertJc ns0:val=\"top\" /></ns0:groupChrPr><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>mgh</ns0:t></ns0:r></ns0:e></ns0:groupChr></ns0:e><ns0:lim><ns0:r><ns0:rPr><ns0:nor /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>위치 에너지</ns0:t></ns0:r></ns0:lim></ns0:limLow><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>E</ns0:t></ns0:r></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "벡터의 노름은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:d><ns0:dPr><ns0:begChr ns0:val=\"‖\" /><ns0:endChr ns0:val=\"‖\" /></ns0:dPr><ns0:e><ns0:r><ns0:rPr><ns0:sty ns0:val=\"b\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:e></ns0:d><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:rad><ns0:radPr><ns0:degHide ns0:val=\"1\" /></ns0:radPr><ns0:deg /><ns0:e><ns0:nary><ns0:naryPr><ns0:chr ns0:val=\"∑\" /><ns0:supHide ns0:val=\"1\" /></ns0:naryPr><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>i</ns0:t></ns0:r></ns0:sub><ns0:sup /><ns0:e><ns0:sSup><ns0:e><ns0:d><ns0:dPr><ns0:begChr ns0:val=\"|\" /><ns0:endChr ns0:val=\"|\" /></ns0:dPr><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>i</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e></ns0:d></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup></ns0:e></ns0:nary></ns0:e></ns0:rad></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "필요한 볼트 수는 다음과 같이 올림하여 구한다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>n</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:d><ns0:dPr><ns0:begChr ns0:val=\"⌈\" /><ns0:endChr ns0:val=\"⌉\" /></ns0:dPr><ns0:e><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>L</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>p</ns0:t></ns0:r></ns0:den></ns0:f></ns0:e></ns0:d></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "설계 결과는 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:borderBox><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>F</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>max</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1.2</ns0:t></ns0:r><ns0:r><ns0:rPr><ns0:sty ns0:val=\"p\" /></ns0:rPr><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>kN</ns0:t></ns0:r></ns0:e></ns0:borderBox></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "두 점 사이의 거리는 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:bar><ns0:barPr><ns0:pos ns0:val=\"top\" /></ns0:barPr><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>AB</ns0:t></ns0:r></ns0:e></ns0:bar><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:rad><ns0:radPr><ns0:degHide ns0:val=\"1\" /></ns0:radPr><ns0:deg /><ns0:e><ns0:sSup><ns0:e><ns0:d><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>B</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>A</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e></ns0:d></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>+</ns0:t></ns0:r><ns0:sSup><ns0:e><ns0:d><ns0:e><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>y</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>B</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>y</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>A</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:e></ns0:d></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup></ns0:e></ns0:rad></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "8. 종합"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "11"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": true,
+    "ident": "11",
+    "keep_next": true,
+    "name": "heading 2",
+    "outline": 1,
+    "size": 28,
+    "space_before": 240
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "테일러 급수는 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>f(x)</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:nary><ns0:naryPr><ns0:chr ns0:val=\"∑\" /></ns0:naryPr><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>n=0</ns0:t></ns0:r></ns0:sub><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>∞</ns0:t></ns0:r></ns0:sup><ns0:e><ns0:f><ns0:num><ns0:sSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>f</ns0:t></ns0:r></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>(n)</ns0:t></ns0:r></ns0:sup></ns0:sSup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>(a)</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>n!</ns0:t></ns0:r></ns0:den></ns0:f><ns0:sSup><ns0:e><ns0:d><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>a</ns0:t></ns0:r></ns0:e></ns0:d></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>n</ns0:t></ns0:r></ns0:sup></ns0:sSup></ns0:e></ns0:nary></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "1차원 열전도 방정식은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>∂u</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>∂t</ns0:t></ns0:r></ns0:den></ns0:f><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>α</ns0:t></ns0:r><ns0:f><ns0:num><ns0:sSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>∂</ns0:t></ns0:r></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>u</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>∂</ns0:t></ns0:r><ns0:sSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x</ns0:t></ns0:r></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup></ns0:den></ns0:f></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "연속 푸리에 변환은 다음과 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Math",
+     "display": true,
+     "xml": "<ns0:oMathPara xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:oMath><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>X(f)</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:nary><ns0:naryPr><ns0:chr ns0:val=\"∫\" /><ns0:limLoc ns0:val=\"subSup\" /></ns0:naryPr><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−∞</ns0:t></ns0:r></ns0:sub><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>∞</ns0:t></ns0:r></ns0:sup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>x(t)</ns0:t></ns0:r><ns0:sSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>e</ns0:t></ns0:r></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>−j2π</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>ft</ns0:t></ns0:r></ns0:sup></ns0:sSup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>dt</ns0:t></ns0:r></ns0:e></ns0:nary></ns0:oMath></ns0:oMathPara>"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "9. 문장 속 수식과 번호 붙은 수식"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "11"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": true,
+    "ident": "11",
+    "keep_next": true,
+    "name": "heading 2",
+    "outline": 1,
+    "size": 28,
+    "space_before": 240
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "여기서 "
+    },
+    {
+     "_": "Math",
+     "display": false,
+     "xml": "<ns0:oMath xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>τ</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>RC</ns0:t></ns0:r></ns0:oMath>"
+    },
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "는 시정수이다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "고유 진동수는 "
+    },
+    {
+     "_": "Math",
+     "display": false,
+     "xml": "<ns0:oMath xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>ω</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>n</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:rad><ns0:radPr><ns0:degHide ns0:val=\"1\" /></ns0:radPr><ns0:deg /><ns0:e><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>k</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>m</ns0:t></ns0:r></ns0:den></ns0:f></ns0:e></ns0:rad></ns0:oMath>"
+    },
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "으로 정의한다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "감쇠비 "
+    },
+    {
+     "_": "Math",
+     "display": false,
+     "xml": "<ns0:oMath xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>ζ</ns0:t></ns0:r></ns0:oMath>"
+    },
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "가 1보다 작으면 부족 감쇠이다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "변형률은 "
+    },
+    {
+     "_": "Math",
+     "display": false,
+     "xml": "<ns0:oMath xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>ε</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>ΔL</ns0:t></ns0:r></ns0:num><ns0:den><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>L</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>0</ns0:t></ns0:r></ns0:sub></ns0:sSub></ns0:den></ns0:f></ns0:oMath>"
+    },
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "이다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "훅의 법칙과 관련된 식에는 다음과 같이 번호를 붙인다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "\t"
+    },
+    {
+     "_": "Math",
+     "display": false,
+     "xml": "<ns0:oMath xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>F</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>A</ns0:t></ns0:r></ns0:den></ns0:f></ns0:oMath>"
+    },
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "\t"
+    },
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "(1)"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/tabs": {
+     "_": "Prop",
+     "attrs": [],
+     "children": [
+      [
+       "tab",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "pos",
+          "4513"
+         ],
+         [
+          "val",
+          "center"
+         ]
+        ],
+        "children": []
+       }
+      ],
+      [
+       "tab",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "pos",
+          "9026"
+         ],
+         [
+          "val",
+          "right"
+         ]
+        ],
+        "children": []
+       }
+      ]
+     ]
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "\t"
+    },
+    {
+     "_": "Math",
+     "display": false,
+     "xml": "<ns0:oMath xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>ε</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>E</ns0:t></ns0:r></ns0:den></ns0:f></ns0:oMath>"
+    },
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "\t"
+    },
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "(2)"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/tabs": {
+     "_": "Prop",
+     "attrs": [],
+     "children": [
+      [
+       "tab",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "pos",
+          "4513"
+         ],
+         [
+          "val",
+          "center"
+         ]
+        ],
+        "children": []
+       }
+      ],
+      [
+       "tab",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "pos",
+          "9026"
+         ],
+         [
+          "val",
+          "right"
+         ]
+        ],
+        "children": []
+       }
+      ]
+     ]
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "기본 물리량의 정의식은 다음 표와 같다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Table",
+   "grid": [
+    {
+     "_": "Length",
+     "unit": "twip",
+     "value": 3000
+    },
+    {
+     "_": "Length",
+     "unit": "twip",
+     "value": 6000
+    }
+   ],
+   "props": {
+    "tblPr/tblLayout": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "type",
+       "fixed"
+      ]
+     ],
+     "children": []
+    },
+    "tblPr/tblStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "71"
+      ]
+     ],
+     "children": []
+    },
+    "tblPr/tblW": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "type",
+       "dxa"
+      ],
+      [
+       "w",
+       "9000"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "rows": [
+    {
+     "_": "Row",
+     "binding": [],
+     "cells": [
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {
+            "rPr/b": {
+             "_": "Prop",
+             "attrs": [],
+             "children": []
+            }
+           },
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "물리량"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "3000"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      },
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {
+            "rPr/b": {
+             "_": "Prop",
+             "attrs": [],
+             "children": []
+            }
+           },
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "정의식"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "6000"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      }
+     ],
+     "props": {
+      "trPr/tblHeader": {
+       "_": "Prop",
+       "attrs": [],
+       "children": []
+      }
+     }
+    },
+    {
+     "_": "Row",
+     "binding": [],
+     "cells": [
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {},
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "응력"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "3000"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      },
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Math",
+           "display": false,
+           "xml": "<ns0:oMath xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>σ</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>F</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>A</ns0:t></ns0:r></ns0:den></ns0:f></ns0:oMath>"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "6000"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      }
+     ],
+     "props": {}
+    },
+    {
+     "_": "Row",
+     "binding": [],
+     "cells": [
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {},
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "동력"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "3000"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      },
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Math",
+           "display": false,
+           "xml": "<ns0:oMath xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>P</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>Tω</ns0:t></ns0:r></ns0:oMath>"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "6000"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      }
+     ],
+     "props": {}
+    },
+    {
+     "_": "Row",
+     "binding": [],
+     "cells": [
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {},
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "운동 에너지"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "3000"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      },
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Math",
+           "display": false,
+           "xml": "<ns0:oMath xmlns:ns0=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:ns1=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><ns0:sSub><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>E</ns0:t></ns0:r></ns0:e><ns0:sub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>k</ns0:t></ns0:r></ns0:sub></ns0:sSub><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>=</ns0:t></ns0:r><ns0:f><ns0:num><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>1</ns0:t></ns0:r></ns0:num><ns0:den><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:den></ns0:f><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>m</ns0:t></ns0:r><ns0:sSup><ns0:e><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>v</ns0:t></ns0:r></ns0:e><ns0:sup><ns0:r><ns1:rPr><ns1:rFonts ns1:ascii=\"Cambria Math\" ns1:hAnsi=\"Cambria Math\" /></ns1:rPr><ns0:t>2</ns0:t></ns0:r></ns0:sup></ns0:sSup></ns0:oMath>"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "6000"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      }
+     ],
+     "props": {}
+    }
+   ],
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "71",
+    "keep_next": false,
+    "name": "Table Grid",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "표 1. 기본 물리량의 정의식"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "40"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": true,
+    "ident": "40",
+    "keep_next": false,
+    "name": "caption",
+    "outline": null,
+    "size": 18,
+    "space_before": null
+   }
+  }
+ ],
+ "default_size": 20,
+ "parts": [],
+ "props": {},
+ "sections": [
+  {
+   "_": "Section",
+   "footer_refs": [],
+   "header_refs": [],
+   "margins": {
+    "bottom": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "bottom",
+       "1440"
+      ]
+     ],
+     "children": []
+    },
+    "footer": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "footer",
+       "720"
+      ]
+     ],
+     "children": []
+    },
+    "gutter": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "gutter",
+       "0"
+      ]
+     ],
+     "children": []
+    },
+    "header": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "header",
+       "720"
+      ]
+     ],
+     "children": []
+    },
+    "left": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "left",
+       "1440"
+      ]
+     ],
+     "children": []
+    },
+    "right": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "right",
+       "1440"
+      ]
+     ],
+     "children": []
+    },
+    "top": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "top",
+       "1440"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "page": [
+    {
+     "_": "Length",
+     "unit": "twip",
+     "value": 11906
+    },
+    {
+     "_": "Length",
+     "unit": "twip",
+     "value": 16838
+    }
+   ]
+  }
+ ],
+ "source": "L2_math_spec.docx"
+}
