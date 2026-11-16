@@ -95,17 +95,24 @@ def _pair(seq: List[Member], cells: Dict[str, Tuple[Member, ...]]) -> List[Membe
             continue                       # 짝지은 쪽에서 담는다
         mate = partner.get(item.path)
         inner: List[Member] = [item]
+        # **셀을 먼저 붙인다.** 뒤에 붙이면 표 아래에 있던 캡션이 셀보다
+        # 앞으로 끼어들어 읽기 순서가 뒤집힌다 — 실측으로 겪었고
+        # [I1](../../02_docs/spec/invariants.md#i1)이 트리를 보게 된 뒤에야
+        # 잡혔다 (`L1_spec02 body[24]` · `L2_complex` · `L2_math`, 3 문서).
+        # 글자 수가 같아서 개수 비교로는 보이지 않는다.
+        if item.tag == "table":
+            inner.extend(cells.get(item.path, ()))
         if mate:
             found = next((n for n in seq if isinstance(n, refined.Node)
                           and n.path == mate), None)
             if found is not None:
-                # 캡션이 앞에 있었으면 앞에 둔다 — 문서 순서를 지킨다
+                # 캡션이 앞에 있었으면 앞에, 뒤에 있었으면 뒤에 — 문서 순서다.
+                # 표 위로 올리는 것은 **정규화 소관**이지 묶음의 일이 아니다.
                 if seq.index(found) < seq.index(item):
                     inner.insert(0, found)
                 else:
                     inner.append(found)
         if item.tag == "table":
-            inner.extend(cells.get(item.path, ()))
             out.append(Group(kind="table", head=item.path,
                              detail=item.detail, members=tuple(inner)))
         elif item.tag in _PICTURE and mate:
@@ -228,7 +235,11 @@ def build(nodes: Tuple[refined.Node, ...]) -> Group:
             continue
         seq = _pair(list(by_parent[parent]), cells)
         seq = _runs(seq)
-        owner = parent.split(".r")[0]
+        # **마지막** `.r` 에서 끊는다. 첫 `.r` 에서 끊으면
+        # `body[75].r1c1[1].r0c0` 의 소유자가 안쪽 표가 아니라 바깥 표
+        # `body[75]` 가 되어, 중첩 표의 셀이 바깥 표의 셀 앞으로 올라간다 —
+        # 실측 `L2_complex body[75]`, I1 이 트리를 보게 된 뒤에 잡혔다.
+        owner = parent.rsplit(".r", 1)[0]
         cells[owner].extend(_nest(seq))
 
     body = _nest(_runs(_pair(list(by_parent.get("body", [])), cells)))

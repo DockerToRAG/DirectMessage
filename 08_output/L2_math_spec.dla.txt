@@ -189,7 +189,6 @@
       · body[78]                 text       기본 물리량의 정의식은 다음 표와 같다.
       [table] body[79] data
         · body[79]                 table      
-        · body[80]                 caption    표 1. 기본 물리량의 정의식
         · body[79].r0c0[0]         text       물리량
         · body[79].r0c1[0]         text       정의식
         · body[79].r1c0[0]         text       응력
@@ -198,4 +197,5 @@
         · body[79].r2c1[0]         math       
         · body[79].r3c0[0]         text       운동 에너지
         · body[79].r3c1[0]         math       
+        · body[80]                 caption    표 1. 기본 물리량의 정의식
 

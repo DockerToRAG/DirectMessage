@@ -4,6 +4,10 @@
 명세: `02_docs/spec/invariants.md`. I5′(선형 확장 불변)은 `04_check/order.py`
 가 이미 한다.
 
+**I1·I2·I4 는 IR₁ 트리의 잎을 본다.** 정제 열이 아니다 — 트리는 정제 열에서
+만들어지므로 정제 열이 잃은 것은 트리도 잃지만 그 반대는 아니고, 묶는 과정이
+노드를 떨어뜨리거나 **순서를 바꾸는** 것을 정제 열만 보면 못 본다.
+
 ## 두 채널
 
 **Invariant** — 게이트다. 위반하면 종료코드 1. 파이프라인이 지켜야 하는 성질.
@@ -51,8 +55,17 @@ def _ir0_text(doc: ir0.Document) -> str:
     return "".join(site.text for site in _all_sites(doc))
 
 
-def _ir1_text(nodes) -> str:
-    return "".join(node.text for node in nodes)
+def _leaves(out):
+    """**IR₁ 트리의 잎**을 문서 순서로. I1·I2·I4 의 비교 대상이다.
+
+    정제 열(`out.refined`)이 아니라 트리를 보는 이유: 트리는 정제 열에서
+    만들어지므로 정제 열이 잃은 것은 트리도 잃지만, **그 반대는 아니다.**
+    묶는 과정이 노드를 떨어뜨릴 수 있고 실제로 떨어뜨렸다 — 파트가 통째로
+    빠졌는데 정제 열만 보던 I1·I2·I4 가 전부 통과했다.
+
+    트리를 보면 그 구멍이 닫힌다. 그래서 이 세 불변식이 끝단을 본다.
+    """
+    return tuple(tree.build(out.refined).nodes())
 
 
 def _i1(doc, out) -> str:
@@ -64,6 +77,9 @@ def _i1(doc, out) -> str:
 
     셀은 본문과 한 묶음이다 — 경로가 `body` 로 시작하고 읽기 순서가 본문 안에
     있다.
+
+    **대상은 IR₁ 트리의 잎**이다. 묶음이 순서를 바꾸면 이어붙인 글자가 어긋나
+    여기서 잡힌다 — 정제 열만 보던 때는 묶음 뒤를 아무도 보지 않았다.
     """
     def group(items, key):
         found = collections.defaultdict(list)
@@ -74,7 +90,7 @@ def _i1(doc, out) -> str:
     want = group(_all_sites(doc),
                  lambda s: "body" if s.container in ("body", "cell")
                  else s.container)
-    got = group(out.refined,
+    got = group(_leaves(out),
                 lambda n: "body" if n.container in ("body", "cell")
                 else n.container)
     for name in sorted(set(want) | set(got)):
@@ -91,8 +107,12 @@ def _i1(doc, out) -> str:
 
 
 def _i2(doc, out) -> str:
-    """라벨 하나. 모든 문단과 표가 정확히 한 번."""
-    seen = collections.Counter(node.path for node in out.refined)
+    """라벨 하나. 모든 문단과 표가 **IR₁ 트리에** 정확히 한 번.
+
+    `라벨 둘 이상` 은 묶음이 노드를 두 자리에 넣었다는 뜻이기도 하다.
+    `IR₀ 에 없는 경로` 는 묶음이 없는 노드를 만들었다는 뜻이다.
+    """
+    seen = collections.Counter(node.path for node in _leaves(out))
     want = ([s.path for s in _all_sites(doc)]
             + [t.path for t in walk.tables(doc)])
     missing = [p for p in want if seen[p] == 0]
@@ -130,12 +150,15 @@ def _i3(doc, out) -> str:
 
 
 def _i4(doc, out) -> str:
-    """추적성. 모든 IR₀ 블록이 어떤 노드의 `src` 에 있다.
+    """추적성. 모든 IR₀ 블록이 **IR₁ 트리** 노드의 `src` 에 있다.
 
     DLA 단계에서는 `src = [path]` 로 1:1 이라 I2 와 겹친다. Materialize 의
     splice(1:N)·merge(N:1)가 들어오면 독립 검사가 된다.
+
+    묶음이 노드를 떨어뜨리면 여기서 `추적 안 되는 블록` 으로 나온다 — 옛 I7 의
+    `트리에 없음` 이 이 자리로 들어왔다.
     """
-    covered = {node.path for node in out.refined}
+    covered = {node.path for node in _leaves(out)}
     want = ([s.path for s in _all_sites(doc)]
             + [t.path for t in walk.tables(doc)])
     lost = [p for p in want if p not in covered]
@@ -170,31 +193,6 @@ def _i6(doc, out) -> str:
         return ""
     return "적형성 깨짐 %d건 %s" % (len(bad),
                                    ["%s 부모%d ≥ 자식%d" % x for x in bad[:3]])
-
-
-def _i7(doc, out) -> str:
-    """트리 잎 보존 — 정제 열의 모든 노드가 트리에 **정확히 한 번**.
-
-    묶음은 순서를 바꾸지 않고 깊이만 만든다. 빠지면 IR₁ 이 그 노드를 못 보고,
-    겹치면 두 번 파싱된다.
-
-    `04_check/sections.py` 가 하던 검사다 — 그 파일을 지울 때 같이 사라졌고,
-    그 뒤 파트가 트리에서 통째로 빠진 것을 아무도 못 잡았다.
-    """
-    root = tree.build(out.refined)
-    seen = collections.Counter(node.path for node in root.nodes())
-    want = {node.path for node in out.refined}
-    missing = sorted(want - set(seen))
-    double = sorted(p for p, n in seen.items() if n > 1)
-    stray = sorted(set(seen) - want)
-    bits = []
-    if missing:
-        bits.append("트리에 없음 %d개 %s" % (len(missing), missing[:3]))
-    if double:
-        bits.append("두 번 %d개 %s" % (len(double), double[:3]))
-    if stray:
-        bits.append("정제 열에 없는 경로 %d개 %s" % (len(stray), stray[:3]))
-    return " · ".join(bits)
 
 
 # ── 진단 — 게이트가 아니다 ──────────────────────────────────────────────
@@ -277,9 +275,14 @@ def _d_fields(doc, out) -> str:
     return "미지원 필드 %s" % dict(found)
 
 
+# I7(트리 잎 보존)은 **I1·I2·I4 에 흡수되어 사라졌다.** 셋이 IR₁ 트리를 보게
+# 된 뒤로 I7 이 잡던 것을 전부 잡는다 — `트리에 없음` 은 I4 의 `추적 안 되는
+# 블록`, `두 번` 은 I2 의 `라벨 둘 이상`, `정제 열에 없는 경로` 는 I2 의
+# `IR₀ 에 없는 경로` 다. 변이 실험으로 확인했다: `tree.build` 가 파트를
+# 버리게 바꾸니 I1·I2·I4 가 3 문서에서 동시에 걸렸다.
 _INVARIANTS = (("I1 텍스트 보존", _i1), ("I2 라벨 하나", _i2),
                ("I3 선언 불변", _i3), ("I4 추적성", _i4),
-               ("I6 트리 적형성", _i6), ("I7 트리 잎 보존", _i7))
+               ("I6 트리 적형성", _i6))
 
 _DIAGNOSTICS = (("수준 건너뜀", _d_skip),
                 ("제목 스타일 + 캡션 패턴", _d_mislabel),
@@ -320,7 +323,7 @@ def main() -> int:
         print("**위반**: %s" % ", ".join("%s %d문서" % kv
                                         for kv in bad.items()))
     else:
-        print("I1 · I2 · I3 · I4 · I6 · I7 — 전부 만족 (%d문서)" % len(docs))
+        print("I1 · I2 · I3 · I4 · I6 — 전부 만족 (%d문서)" % len(docs))
     print("I5′(선형 확장 불변)은 04_check/order.py 가 확인한다")
 
     print()

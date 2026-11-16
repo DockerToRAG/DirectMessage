@@ -266,7 +266,6 @@
         · body[16]                 text       보어별 기본 사양은 다음과 같다.
         [table] body[17] data
           · body[17]                 table      
-          · body[18]                 caption    표 1. 보어별 기본 사양
           · body[17].r0c0[0]         text       항목
           · body[17].r0c1[0]         text       보어 (mm)
           · body[17].r1c0[0]         artifact   
@@ -286,12 +285,12 @@
           · body[17].r5c0[0]         text       포트 크기
           · body[17].r5c1[0]         text       Rc 1/8
           · body[17].r5c2[0]         text       Rc 1/4
+          · body[18]                 caption    표 1. 보어별 기본 사양
       [section] body[19] h3
         · body[19]                 heading    2.3 모델별 특성
         · body[20]                 text       모델별 출력과 질량은 다음 표에 정리하였다. 출력은 공급 압력 0.5 MPa 기
         [table] body[21] data
           · body[21]                 table      
-          · body[22]                 caption    표 2. 모델별 출력 및 질량
           · body[21].r0c0[0]         text       형식
           · body[21].r0c1[0]         text       PCA-32
           · body[21].r0c2[0]         text       PCA-40
@@ -308,12 +307,12 @@
           · body[21].r3c1[0]         text       0.42
           · body[21].r3c2[0]         text       0.61
           · body[21].r3c3[0]         text       0.95
+          · body[22]                 caption    표 2. 모델별 출력 및 질량
     [section] body[23] h2
       · body[23]                 heading    3. 재질
       · body[24]                 text       부품별 재질과 표면처리는 다음과 같이 지정한다.
       [table] body[25] data
         · body[25]                 table      
-        · body[26]                 caption    표 3. 부품별 재질 및 표면처리
         · body[25].r0c0[0]         text       부품군
         · body[25].r0c1[0]         text       부품
         · body[25].r0c2[0]         text       재질
@@ -342,6 +341,7 @@
         · body[25].r6c1[0]         text       로드 패킹
         · body[25].r6c2[0]         text       NBR
         · body[25].r6c3[0]         text       -
+        · body[26]                 caption    표 3. 부품별 재질 및 표면처리
     [section] body[27] h2
       · body[27]                 heading    4. 성능 계산
       [section] body[28] h3
@@ -380,7 +380,6 @@
         · body[48]                 text       별도 지정이 없으면 시험은 상온에서 실시하며, 시험 조건과 판정 기준은 다음과 
         [table] body[49] data
           · body[49]                 table      
-          · body[50]                 caption    표 4. 성능 시험 조건 및 판정 기준
           · body[49].r0c0[0]         text       시험 항목
           · body[49].r0c1[0]         text       압력
           · body[49].r0c2[0]         text       온도
@@ -399,6 +398,7 @@
           · body[49].r4c0[0]         text       내구 시험 (고속)
           · body[49].r4c1[0]         artifact   
           · body[49].r4c2[0]         text       쿠션 손상 없음
+          · body[50]                 caption    표 4. 성능 시험 조건 및 판정 기준
       [section] body[51] h3
         · body[51]                 heading    5.2 시험 절차
         [list] body[52] ordered
@@ -415,7 +415,6 @@
         · body[59]                 text       시험에 사용하는 측정 장비는 다음과 같다.
         [table] body[60] data
           · body[60]                 table      
-          · body[61]                 caption    표 5. 측정 장비 목록
           · body[60].r0c0[0]         text       장비
           · body[60].r0c1[0]         text       측정 범위
           · body[60].r0c2[0]         text       정확도
@@ -428,6 +427,7 @@
           · body[60].r3c0[0]         text       유량계
           · body[60].r3c1[0]         text       0~500 L/min
           · body[60].r3c2[0]         text       ± 2 %
+          · body[61]                 caption    표 5. 측정 장비 목록
     [section] body[62] h2
       · body[62]                 heading    6. 설치 및 정비
       [section] body[63] h3
@@ -451,15 +451,6 @@
         · body[74]                 text       점검 주기와 내용은 다음과 같으며, 점검 기록은 사내 정비 포털에 등록한다.
         [table] body[75] data
           · body[75]                 table      
-          · body[76]                 caption    표 6. 점검 구분 및 내용
-          · body[75].r2c1[1].r0c0[0] text       나사
-          · body[75].r2c1[1].r0c1[0] text       토크
-          · body[75].r2c1[1].r1c0[0] text       M5
-          · body[75].r2c1[1].r1c1[0] text       3.0 N·m
-          · body[75].r2c1[1].r2c0[0] text       M6
-          · body[75].r2c1[1].r2c1[0] text       5.2 N·m
-          · body[75].r2c1[1].r3c0[0] text       M8
-          · body[75].r2c1[1].r3c1[0] text       12.5 N·m
           · body[75].r0c0[0]         text       점검 구분
           · body[75].r0c1[0]         text       내용
           · body[75].r1c0[0]         text       일상 점검
@@ -468,7 +459,16 @@
           · body[75].r2c1[0]         text       6개월마다 체결부 토크를 다음 기준으로 확인한다.
           [table] body[75].r2c1[1] data
             · body[75].r2c1[1]         table      
+            · body[75].r2c1[1].r0c0[0] text       나사
+            · body[75].r2c1[1].r0c1[0] text       토크
+            · body[75].r2c1[1].r1c0[0] text       M5
+            · body[75].r2c1[1].r1c1[0] text       3.0 N·m
+            · body[75].r2c1[1].r2c0[0] text       M6
+            · body[75].r2c1[1].r2c1[0] text       5.2 N·m
+            · body[75].r2c1[1].r3c0[0] text       M8
+            · body[75].r2c1[1].r3c1[0] text       12.5 N·m
           · body[75].r2c1[2]         artifact   
+          · body[76]                 caption    표 6. 점검 구분 및 내용
         [table] body[77] degenerate_row
           · body[77]                 table      
           · body[77].r0c0[0]         text       주의: 분해 전에 공급 압력을 차단하고 실린더 내부의 잔압을 배기한다.
