@@ -352,6 +352,12 @@ def _extract_nested(nodes: List[refined.Node], tables, tsites,
     out = list(nodes)
     for node, outer, row, col, seq in plan:
         head = _header_row(shape[outer]) if outer in shape else False
+        # 부모 캡션 번호가 없으면 라벨(`중첩 표 6-1`)을 만들 수 없다.
+        # **추측으로 메우지 않고 진단으로 보낸다** — `number` 패턴을 넓히는
+        # 것이 대안이지만 넓히면 낱말 목록이 자라고 반증할 오라클이 없다.
+        if not number.get(outer, ""):
+            notes.append("%s — 부모 표 %s 의 캡션 number 가 없어 중첩 표 "
+                         "라벨을 만들 수 없다" % (node.path, outer))
         origin = (
             ("origin_number", number.get(outer, "")),
             ("origin_seq", str(seq)),
