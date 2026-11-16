@@ -17,7 +17,7 @@ import unicodedata
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
-from word2md import parse                              # noqa: E402
+from word2md import materialize, parse                 # noqa: E402
 from word2md.dla import pipeline                       # noqa: E402
 from word2md.ir1 import tree                           # noqa: E402
 
@@ -61,7 +61,16 @@ def render(path: str) -> str:
     lines.append("")
 
     lines.append("## 논리 트리 — IR₁")
-    _tree_lines(tree.build(out.refined), 1, lines)
+    # **Materialize 를 거친다.** 검토용 산출물이 거치지 않으면 사람이 보는
+    # 트리와 불변식이 보는 트리가 달라진다.
+    done = materialize.apply(out.refined, out.tables)
+    if done.moves:
+        lines.append("## 이동 기록 — Materialize (%d건)" % len(done.moves))
+        for move in done.moves:
+            lines.append("  %-26s %4d → %-4d %s"
+                         % (move.id, move.before, move.after, move.reason))
+        lines.append("")
+    _tree_lines(tree.build(done.nodes), 1, lines)
     lines.append("")
     return "\n".join(lines) + "\n"
 

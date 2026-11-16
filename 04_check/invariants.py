@@ -35,7 +35,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
-from word2md import ir0, numbering, parse              # noqa: E402
+from word2md import ir0, materialize, numbering, parse  # noqa: E402
 from word2md.dla import pipeline, walk                 # noqa: E402
 from word2md.ir1 import tree                           # noqa: E402
 
@@ -55,32 +55,62 @@ def _ir0_text(doc: ir0.Document) -> str:
     return "".join(site.text for site in _all_sites(doc))
 
 
-def _leaves(out):
-    """**IR₁ 트리의 잎**을 문서 순서로. I1·I2·I4 의 비교 대상이다.
+def _done(out):
+    """**Materialize 를 거친 평면 열과 그 기록.**
 
-    정제 열(`out.refined`)이 아니라 트리를 보는 이유: 트리는 정제 열에서
-    만들어지므로 정제 열이 잃은 것은 트리도 잃지만, **그 반대는 아니다.**
+    여기서부터가 구조를 바꾸는 층이다. 불변식은 전부 이 결과를 본다 — DLA 의
+    정제 열만 보면 Materialize 가 한 일이 검사 바깥에 있게 된다.
+    """
+    return materialize.apply(out.refined, out.tables)
+
+
+def _leaves(out):
+    """**IR₁ 트리의 잎**을 문서 순서로. I1′·I2·I4 의 비교 대상이다.
+
+    정제 열이 아니라 **Materialize 를 거친 뒤의 트리**를 본다. 트리는 그
+    열에서 만들어지므로 열이 잃은 것은 트리도 잃지만 **그 반대는 아니다.**
     묶는 과정이 노드를 떨어뜨릴 수 있고 실제로 떨어뜨렸다 — 파트가 통째로
     빠졌는데 정제 열만 보던 I1·I2·I4 가 전부 통과했다.
 
-    트리를 보면 그 구멍이 닫힌다. 그래서 이 세 불변식이 끝단을 본다.
+    끝단을 봐야 그 구멍이 닫힌다.
     """
-    return tuple(tree.build(out.refined).nodes())
+    return tuple(tree.build(_done(out).nodes).nodes())
 
 
 def _i1(doc, out) -> str:
-    """텍스트 보존. 개수가 아니라 **이어붙인 글자**를 비교한다.
+    """I1′ — `text(IR₁) = σ(text(IR₀))`. 세 조각으로 나눠 본다.
 
-    **컨테이너별로** 비교한다. 컨테이너 사이의 순서는 출력 선택이고(파트를
-    머리말·꼬리말·각주 순으로 내보낸다) 보존의 문제가 아니다. 컨테이너 **안**의
-    읽기 순서는 보존의 문제이므로 그대로 비교한다.
+    ```
+    (a)  IR₀  ↔  정제 열          글자가 순서까지 같다 (DLA 는 구조를 안 바꾼다)
+    (b)  정제 열 --σ--> 최종 열    기록이 실제 순서를 설명한다
+    (c)  최종 열  ↔  트리 잎       묶음은 순서를 바꾸지 않는다
+    ```
 
-    셀은 본문과 한 묶음이다 — 경로가 `body` 로 시작하고 읽기 순서가 본문 안에
-    있다.
+    셋을 이으면 `text(IR₁) = σ(text(IR₀))` 가 된다. 나눠 보는 이유는 **어디서
+    깨졌는지** 가 바로 나오기 때문이다 — 한 덩어리로 비교하면 "글자가 다르다"
+    까지만 알고 DLA·Materialize·묶음 중 어디인지 모른다.
 
-    **대상은 IR₁ 트리의 잎**이다. 묶음이 순서를 바꾸면 이어붙인 글자가 어긋나
-    여기서 잡힌다 — 정제 열만 보던 때는 묶음 뒤를 아무도 보지 않았다.
+    σ 가 항등이면 (b)가 순서 동일을 강제하므로 **I1 과 같은 것을 본다.**
+    Materialize 를 끄면 현재 검사로 되돌아간다.
     """
+    done = _done(out)
+
+    # (b) 기록이 순서를 설명하는가
+    note = materialize.check(out.refined, done)
+    if note:
+        return "(b) σ ↔ 최종 열 — %s" % note
+
+    # (c) 묶음이 순서를 바꾸지 않았는가
+    left = [node.path for node in done.nodes]
+    right = [node.path for node in tree.build(done.nodes).nodes()]
+    if left != right:
+        cut = next((i for i in range(min(len(left), len(right)))
+                    if left[i] != right[i]), min(len(left), len(right)))
+        return ("(c) 최종 열 ↔ 트리 잎 — %d개 → %d개, 처음 어긋난 자리 %d: "
+                "%r vs %r" % (len(left), len(right), cut,
+                              left[cut:cut + 3], right[cut:cut + 3]))
+
+    # (a) DLA 가 글자를 순서까지 보존했는가
     def group(items, key):
         found = collections.defaultdict(list)
         for item in items:
@@ -90,7 +120,7 @@ def _i1(doc, out) -> str:
     want = group(_all_sites(doc),
                  lambda s: "body" if s.container in ("body", "cell")
                  else s.container)
-    got = group(_leaves(out),
+    got = group(out.refined,
                 lambda n: "body" if n.container in ("body", "cell")
                 else n.container)
     for name in sorted(set(want) | set(got)):
@@ -100,7 +130,8 @@ def _i1(doc, out) -> str:
             continue
         cut = next((i for i in range(min(len(left), len(right)))
                     if left[i] != right[i]), min(len(left), len(right)))
-        return ("%s 글자 %d → %d, 처음 어긋난 자리 %d: 원본 %r vs IR₁ %r"
+        return ("(a) IR₀ ↔ 정제 열 — %s 글자 %d → %d, 처음 어긋난 자리 %d: "
+                "원본 %r vs 정제 %r"
                 % (name, len(left), len(right), cut, left[cut:cut + 24],
                    right[cut:cut + 24]))
     return ""
@@ -281,7 +312,7 @@ def _d_fields(doc, out) -> str:
 # 블록`, `두 번` 은 I2 의 `라벨 둘 이상`, `정제 열에 없는 경로` 는 I2 의
 # `IR₀ 에 없는 경로` 다. 변이 실험으로 확인했다: `tree.build` 가 파트를
 # 버리게 바꾸니 I1·I2·I4 가 3 문서에서 동시에 걸렸다.
-_INVARIANTS = (("I1 텍스트 보존", _i1), ("I2 라벨 하나", _i2),
+_INVARIANTS = (("I1\u2032 텍스트 보존 + σ", _i1), ("I2 라벨 하나", _i2),
                ("I3 선언 불변", _i3), ("I4 추적성", _i4),
                ("I6 트리 적형성", _i6))
 
@@ -400,7 +431,7 @@ def main() -> int:
         print("**위반**: %s" % ", ".join("%s %d문서" % kv
                                         for kv in bad.items()))
     else:
-        print("I1 · I2 · I3 · I4 · I6 — 전부 만족 (%d문서)" % len(docs))
+        print("I1\u2032 · I2 · I3 · I4 · I6 — 전부 만족 (%d문서)" % len(docs))
     print("I5′(선형 확장 불변)은 04_check/order.py 가 확인한다")
 
     print()
