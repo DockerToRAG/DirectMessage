@@ -52,11 +52,14 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
     "D1": (),                 # 표 분류
     "D3": ("D0",),            # 제목 판정·수준 추론·Title 판정
     "D7": (),                 # 캡션 귀속 (선언 경로)
-    # 글자 패턴으로 캡션을 찾는다. **선언만 읽으므로 D3 에 의존하지 않는다** —
-    # 대상 제외 조건이 `headings.declared_tier`(IR₀ 의 outlineLvl·w:name) 이고
-    # D3 의 라벨이 아니다. 거짓 제약을 적으면 I5′ 의 선형 확장 수가 줄어
-    # 검증력이 떨어진다.
-    "D7b": (),
+    # 글자 패턴으로 캡션을 찾는다. **D3 에는 의존하지 않는다** — 대상 제외
+    # 조건이 `headings.declared_tier`(IR₀ 의 outlineLvl·w:name) 이고 D3 의
+    # 라벨이 아니다. 거짓 제약을 적으면 I5′ 의 선형 확장 수가 줄어 검증력이
+    # 떨어진다.
+    #
+    # **D1 에는 의존한다.** 격자 안의 캡션은 같은 열 바로 위 셀까지 보는데,
+    # 어느 표가 `table/grid` 인지 알아야 그 분기에 들어간다.
+    "D7b": ("D1",),
     # 나머지 문단을 전부 태그한다. D3·D7 이 이미 붙인 자리를 건너뛰어야
     # 문단이 태그를 둘 받지 않는다 — 불변식("정확히 하나")이 그 의존이다.
     "DB": ("D3", "D7", "D7b"),
@@ -105,7 +108,7 @@ def _d7(doc, sites, tsites, out):
 
 
 def _d7b(doc, sites, tsites, out):
-    return _captions.pattern(_body(sites), tsites)
+    return _captions.pattern(_body(sites), tsites, out["D1"])
 
 
 def _dr(doc, sites, tsites, out):

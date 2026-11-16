@@ -78,11 +78,22 @@ def _pair(seq: List[Member], cells: Dict[str, Tuple[Member, ...]]) -> List[Membe
     **표는 캡션이 없어도 묶음이 된다** — 셀 내용을 담을 자리가 필요하기
     때문이다. 그림·차트는 캡션이 있을 때만 묶는다 (담을 것이 없으면 묶음이
     빈 껍데기다).
+
+    **대상이 이 시퀀스 안에 있을 때만 묶는다.** 밖을 가리키는 캡션은 제자리에
+    둔다 — 다른 컨테이너로 옮기는 것은 구조 변경이고, 묶음은 순서를 바꾸지
+    않는다.
+
+    이 조건이 없으면 **캡션이 통째로 사라진다.** 실측: D7b 가 격자의 같은 열
+    위 셀까지 보게 되자 `body[44].r1c0[0]` 의 대상이 다른 셀의
+    `body[44].r0c0[0]` 이 됐다. 캡션은 "짝지은 쪽에서 담는다" 며 자기
+    시퀀스에서 빠지는데, 대상 쪽 시퀀스는 그 캡션을 모르므로 아무도 담지
+    않는다. I1·I2·I4 가 동시에 잡았다.
     """
+    here = {item.path for item in seq if isinstance(item, refined.Node)}
     partner: Dict[str, str] = {}
     for item in seq:
         if isinstance(item, refined.Node) and item.tag == "caption" \
-                and item.target:
+                and item.target in here:
             partner[item.target] = item.path
     paired = set(partner.values())
 

@@ -86,6 +86,7 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import ir0, parse                          # noqa: E402
 from word2md.dla import captions, walk                  # noqa: E402
+from word2md.dla import tables as dtables               # noqa: E402
 
 _ITALIC = re.compile(r"^\*([^*].*?)\*$")
 _BOLD = re.compile(r"^\*\*(.+?)\*\*$")
@@ -202,7 +203,9 @@ def _declared(sites) -> int:
 def _labels(sites, tsites, source: str):
     if source == "declared":
         return captions.attribute(sites, tsites)
-    return captions.pattern(sites, tsites)
+    # D7b 는 `table/grid` 안인지 알아야 한다 (`D1 ≺ D7b`). 파이프라인을 돌리지
+    # 않고 채점하므로 여기서 D1 을 직접 부른다.
+    return captions.pattern(sites, tsites, dtables.classify(tsites))
 
 
 def _check(case: str, docx: str, gold=None, source: str = "declared"):
@@ -331,6 +334,10 @@ def main() -> int:
     print("다중대상 %d건 — 캡션 하나가 대상 여럿. 채점에서 뺐다" % many)
     print("**학습 집합 정확도다.** 규칙을 만들 때 본 문서로 잰 값이고")
     print("일반화 성능이 아니다. 정답지가 있는 문서가 이것뿐이다.")
+    print()
+    print("tuned_on — 어느 픽스처를 보고 만든 규칙인가")
+    for rule, where in sorted(captions.TUNED_ON.items()):
+        print("   %-20s %s" % (rule, " · ".join(where)))
 
     tight = false == 0 and wrong == 0
     print()

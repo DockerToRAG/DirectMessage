@@ -204,6 +204,23 @@ _PATTERN = re.compile(r"^\s*(표|그림|Table|Figure|도|사진)\s*\d")
 # (D7a 는 구조에서 읽는다). 그래서 provenance 가 `heuristic` 이다.
 _TABLE_WORDS = ("표", "Table")
 
+# 셀 경로의 마지막 칸 — `body[44].r1c0` → (`body[44]`, 1, 0)
+_CELL = re.compile(r"^(.*)\.r(\d+)c(\d+)$")
+
+# 이 규칙이 **어느 픽스처를 보고 만들어졌는가.**
+#
+# 과적합 노출을 숨기지 않고 적는다. 규칙이 늘면 여기도 늘고, 한 픽스처가 여러
+# 규칙의 근거로 올라오면 그것이 **보인다** — 그때가 일반 규칙이 아니라 그
+# 픽스처의 사본을 쓰고 있다는 신호다.
+#
+# `04_check/captions.py` 가 채점할 때 함께 출력한다. 적어 두기만 하고 아무도
+# 읽지 않으면 적은 의미가 없다.
+TUNED_ON = {
+    # 격자 안의 캡션이 그림과 **다른 셀**에 있는 경우. 같은 열 바로 위 셀만
+    # 본다 — 그 밖의 거리와 방향은 넣지 않는다.
+    "grid_column_above": ("L1_naive_spec body[44]",),
+}
+
 
 def _expects_table(text: str) -> bool:
     found = _PATTERN.match(text)
@@ -248,8 +265,42 @@ def _neighbour(path: str, step: int, paragraphs, tables):
     return here, "text"
 
 
-def pattern(sites: Tuple[Site, ...],
-            tsites: Tuple[TableSite, ...]) -> Tuple[CaptionLabel, ...]:
+def _column_above(path: str, sites, grids) -> Tuple[str, str]:
+    """**격자 안에서만** — 같은 열 바로 위 셀의 그림.
+
+    배치용 격자는 그림과 캡션을 **다른 셀**에 나눠 담는다. 실측
+    `L1_naive_spec body[44]` 가 2×2 이고 윗줄이 그림, 아랫줄이 캡션이다.
+    형제 경로로는 닿지 않는다 — 캡션이 자기 셀의 유일한 문단이다.
+
+    범위를 셋으로 **좁혀서** 연다. 넓히면 임계값이 된다.
+
+        `table/grid` 라벨이 붙은 표 안의 셀만    배치용이라는 선언이 먼저 있어야
+        같은 열, **바로 위** 한 칸만            거리를 세지 않는다
+        같은 셀에 후보가 없을 때만              있으면 그쪽이 이긴다
+
+    옆 셀도, 두 칸 위도, 아래도 보지 않는다. `TUNED_ON` 에 이 규칙이 어느
+    픽스처를 보고 만들어졌는지 적어 두었다.
+    """
+    cell, _ = _INDEX.match(path).groups() if _INDEX.match(path) else ("", "")
+    found = _CELL.match(cell)
+    if not found:
+        return "", ""
+    table, row, col = found.group(1), int(found.group(2)), int(found.group(3))
+    if table not in grids or row == 0:
+        return "", ""
+    above = "%s.r%dc%d" % (table, row - 1, col)
+    hit = ("", "")
+    for site in sites:
+        if _INDEX.match(site.path).group(1) != above:
+            continue
+        for holds, label in ((ir0.Chart, "chart"), (ir0.Drawing, "figure")):
+            if _holds(site.para, holds):
+                hit = (site.path, label)       # 읽기 순서로 **가장 가까운** 것
+    return hit
+
+
+def pattern(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
+            tables_labels=()) -> Tuple[CaptionLabel, ...]:
     """글자 패턴으로 캡션을 찾는다. **추론이다.**
 
     대상: 역할이 선언되지 않았고 `_PATTERN` 에 맞는 문단. 실측 13 건.
@@ -265,12 +316,17 @@ def pattern(sites: Tuple[Site, ...],
 
         후보가 정확히 하나   →  간선을 만든다
         양쪽 다 후보        →  간선 없음. 진단으로 보고
-        후보 없음           →  간선 없음. 진단으로 보고
+        후보 없음           →  **격자면 같은 열 바로 위 셀**(`_column_above`)
+                            그래도 없으면 간선 없음. 진단으로 보고
 
     모호한 자리를 **추측으로 메우지 않는다.** 못 찾았다는 사실이 정보다.
+
+    `tables_labels` 가 D1 의 결과다. `table/grid` 안인지 알아야 하므로
+    **`D1 ≺ D7b` 는 진짜 의존**이고 `pipeline.DEPENDS` 에 적는다.
     """
     paragraphs = {site.path: site for site in sites}
     tables = {site.path: site for site in tsites}
+    grids = {item.path for item in tables_labels if item.kind == "grid"}
 
     found = []
     for site in sites:
@@ -283,6 +339,10 @@ def pattern(sites: Tuple[Site, ...],
             where, what = _neighbour(site.path, step, paragraphs, tables)
             if where and what in want:
                 hits.append((where, what, side))
+        if not hits:
+            where, what = _column_above(site.path, sites, grids)
+            if where and what in want:
+                hits.append((where, what, "격자 같은 열 위"))
         if len(hits) == 1:
             where, what, side = hits[0]
             why = "패턴 + %s 블록이 %s" % (side, what)
