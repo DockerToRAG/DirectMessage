@@ -294,7 +294,7 @@ L1_naive_spec | body[58] | caption | figure | number=6
 L1_naive_spec | body[59] | text | - | -
 L1_naive_spec | body[60] | heading | 3 | -
 L1_naive_spec | body[61] | figure | - | -
-L1_naive_spec | body[62] | text | - | -
+L1_naive_spec | body[62] | quote | - | -
 L1_naive_spec | body[63] | text | - | -
 L1_naive_spec | body[64] | heading | 2 | -
 L1_naive_spec | body[65] | list | ordered | lvl=0,lvl_text=[%1],num_id=5
@@ -339,7 +339,7 @@ L1_spec02 | body[3] | text | - | -
 L1_spec02 | body[4] | heading | 2 | -
 L1_spec02 | body[5] | text | - | -
 L1_spec02 | body[6] | text | - | -
-L1_spec02 | body[7] | text | - | -
+L1_spec02 | body[7] | quote | - | -
 L1_spec02 | body[8] | heading | 2 | -
 L1_spec02 | body[9] | heading | 3 | -
 L1_spec02 | body[10] | text | - | -
@@ -442,7 +442,7 @@ L1_spec02 | body[42] | list | ordered | lvl=0,lvl_text=%1.,num_id=2
 L1_spec02 | body[43] | list | ordered | lvl=0,lvl_text=%1.,num_id=2
 L1_spec02 | body[44] | list | ordered | lvl=0,lvl_text=%1.,num_id=2
 L1_spec02 | body[45] | list | ordered | lvl=0,lvl_text=%1.,num_id=2
-L1_spec02 | body[46] | text | - | -
+L1_spec02 | body[46] | quote | - | -
 L1_spec02 | body[47] | heading | 4 | -
 L1_spec02 | body[48] | figure | - | -
 L1_spec02 | body[49] | text | - | -

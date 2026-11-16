@@ -23,7 +23,7 @@ DLA 의 산출물이 라벨 목록 여러 개로 흩어져 있으면, IR₁ 파�
 한 자리에 태그가 둘이면 IR₁ 파서가 어느 것으로 파싱할지 모른다. 그래서 이
 모듈이 **우선순위를 한곳에서 정한다**:
 
-    heading  >  caption  >  table  >  (DB 의 블록 태그)
+    heading  >  caption  >  table  >  quote  >  (DB 의 블록 태그)
 
 앞의 셋은 역할 선언에서 오고 DB 는 구성에서 온다. 역할이 더 구체적이다.
 
@@ -133,7 +133,8 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
           headings: Tuple[_headings.Label, ...],
           captions: Tuple[_captions.CaptionLabel, ...],
           tables: Tuple[_tables.TableLabel, ...],
-          labels: Tuple[_blocks.BlockLabel, ...]) -> Tuple[Node, ...]:
+          labels: Tuple[_blocks.BlockLabel, ...],
+          quotes: Tuple[object, ...] = ()) -> Tuple[Node, ...]:
     """태그를 한 열로 합친다. 문서 순서, 태그 하나."""
     text_of: Dict[str, str] = {s.path: s.text.strip() for s in sites}
     kind_of: Dict[str, str] = {s.path: s.container for s in sites}
@@ -163,6 +164,13 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
                 extra.append(("lvl_text", item.lvl_text))
         put(item.path, item.kind, item.detail, why=item.evidence,
             provenance=prov, evidence=count, attrs=extra)
+    # 인용은 **역할**이다. DB 의 블록 태그를 덮고 캡션·제목에는 덮인다 —
+    # 한 문단이 캡션이면서 인용일 수 없고, 캡션 쪽이 더 구체적이다.
+    for item in quotes:
+        declared = item.source == "declared"
+        put(item.path, "quote", "", why=item.evidence,
+            provenance="style" if declared else "heuristic",
+            evidence=1 if declared else 2)
     for item in tables:
         prov = "schema" if item.source == "structural" else "heuristic"
         put(item.path, "table", item.kind, why=item.evidence,

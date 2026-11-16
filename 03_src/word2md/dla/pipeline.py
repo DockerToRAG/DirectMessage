@@ -41,6 +41,7 @@ from . import blocks as _blocks
 from . import refined as _refined
 from . import captions as _captions
 from . import headings as _headings
+from . import quotes as _quotes
 from . import stats as _stats
 from . import tables as _tables
 from .walk import (Site, TableSite, paragraphs,
@@ -64,13 +65,18 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
     # 나머지 문단을 전부 태그한다. D3·D7 이 이미 붙인 자리를 건너뛰어야
     # 문단이 태그를 둘 받지 않는다 — 불변식("정확히 하나")이 그 의존이다.
     "DB": ("D3", "D7", "D7b"),
+    # 인용 문단. **제목과 목록·artifact 를 대상에서 빼야** 하므로 그 라벨이
+    # 먼저 나와야 한다 — 목록은 `numPr` 이 들여쓰기를 만들어 인용과 근거가
+    # 겹치고, 제목은 자기 서식이 있다.
+    "DQ": ("D3", "DB"),
     # 태그를 **한 열로 합친다.** IR₁ 파서가 경로로 조인하지 않게 하는 것이
     # 목적이고, 묶는 것은 IR₁ 층(`word2md.ir1.tree`)의 일이다.
-    "DR": ("D1", "D3", "D7", "D7b", "DB"),
+    "DR": ("D1", "D3", "D7", "D7b", "DB", "DQ"),
 }
 
 # `DEPENDS` 를 만족하는 한 가지 선형화. 바꿔도 출력이 같아야 한다
-ORDER: Tuple[str, ...] = ("D0", "D1", "D3", "D7", "D7b", "DB", "DR")
+ORDER: Tuple[str, ...] = ("D0", "D1", "D3", "D7", "D7b", "DB", "DQ",
+                          "DR")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -84,6 +90,7 @@ class Labels:
     # `declared` 는 I3 의 보호를 받고 `pattern` 은 받지 않는다.
     captions: Tuple[_captions.CaptionLabel, ...] = ()
     blocks: Tuple[_blocks.BlockLabel, ...] = ()
+    quotes: Tuple[_quotes.QuoteLabel, ...] = ()
     # DLA 의 최종 산출물 — 문서 순서의 평면 태그 열. IR₁ 파서의 입력이다.
     refined: Tuple[_refined.Node, ...] = ()
 
@@ -112,10 +119,17 @@ def _d7b(doc, sites, tsites, out):
     return _captions.pattern(_body(sites), tsites, out["D1"], out["D7"])
 
 
+def _dq(doc, sites, tsites, out):
+    taken = {item.path: "heading" for item in out["D3"]}
+    taken.update({item.path: item.kind for item in out["DB"]
+                  if item.kind in ("list", "artifact")})
+    return _quotes.label(_body(sites), taken)
+
+
 def _dr(doc, sites, tsites, out):
     return _refined.build(sites, tsites, out["D3"],
                           tuple(out["D7"]) + tuple(out["D7b"]),
-                          out["D1"], out["DB"])
+                          out["D1"], out["DB"], out["DQ"])
 
 
 def _db(doc, sites, tsites, out):
@@ -126,7 +140,7 @@ def _db(doc, sites, tsites, out):
 
 
 _RUN = {"D0": _d0, "D1": _d1, "D3": _d3, "D7": _d7, "D7b": _d7b,
-        "DB": _db, "DR": _dr}
+        "DB": _db, "DQ": _dq, "DR": _dr}
 
 
 def run(doc: ir0.Document, order: Sequence[str] = ORDER,
@@ -157,6 +171,7 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
                   captions=(tuple(out.get("D7") or ())
                             + tuple(out.get("D7b") or ())),
                   blocks=tuple(out.get("DB") or ()),
+                  quotes=tuple(out.get("DQ") or ()),
                   refined=tuple(out.get("DR") or ()))
 
 
@@ -184,6 +199,9 @@ def dump(labels: Labels) -> str:
         lines.append("DB %-24s %-12s %-9s %s"
                      % (item.path, item.kind, item.detail or "-",
                         item.evidence))
+    for item in labels.quotes:
+        lines.append("DQ %-24s %-9s %s"
+                     % (item.path, item.source, item.evidence))
     for node in labels.refined:
         lines.append("DR %-24s %-10s %-7s d%-2d %-20s %-26s %s"
                      % (node.path, node.tag, node.detail or "-", node.depth,

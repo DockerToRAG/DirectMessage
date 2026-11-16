@@ -334,6 +334,16 @@ def _paragraph(node: refined.Node, pen: _Pen, indent: str = "") -> List[str]:
         blocks.extend(pieces)
     elif body:
         blocks.append(_lead_escape(body))
+    if node.tag == "quote":
+        # **인용은 서식이다.** 구조를 바꾸지 않는다 — 줄 머리에 `> ` 를 붙일
+        # 뿐이고 블록의 자리는 그대로다. 근거: `L1_spec02:29 · 121` ·
+        # `L1_naive:151`. 라벨은 DQ 가 붙였다
+        # **줄 전체를 감싼 강조를 벗긴다.** `> ` 가 이미 인용을 말한다.
+        # 정답지도 `> "모듈은…"` 으로 적는다 (`L1_naive:151`, 원문은 기울임).
+        # 제목과 머리행에서 쓴 것과 같은 규칙이다
+        blocks = ["\n".join("> " + line
+                            for line in _unmark(x).split("\n"))
+                  for x in blocks]
     return [indent + x if indent else x for x in blocks]
 
 
