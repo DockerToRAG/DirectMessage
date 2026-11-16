@@ -7,15 +7,15 @@
 
 ## 정제된 태그 열 — DLA 산출물 (128개)
   경로                         태그         갈래       컨테이너        출처          증거  글자
-  body[0]                    empty      -        body        schema       1  
+  body[0]                    artifact   empty    body        schema       1  
   body[1]                    table      data     body        heuristic    2  
   body[1].r0c0[0]            text       -        cell        -            0  보고
   body[1].r0c1[0]            text       -        cell        -            0  팀장
   body[1].r0c2[0]            text       -        cell        -            0  담당임원
-  body[1].r1c0[0]            empty      -        cell        schema       1  
-  body[1].r1c1[0]            empty      -        cell        schema       1  
-  body[1].r1c2[0]            empty      -        cell        schema       1  
-  body[2]                    empty      -        body        schema       1  
+  body[1].r1c0[0]            artifact   empty    cell        schema       1  
+  body[1].r1c1[0]            artifact   empty    cell        schema       1  
+  body[1].r1c2[0]            artifact   empty    cell        schema       1  
+  body[2]                    artifact   empty    body        schema       1  
   body[3]                    table      data     body        heuristic    2  
   body[3].r0c0[0]            text       -        cell        -            0  문서번호
   body[3].r0c1[0]            text       -        cell        -            0  :
@@ -26,8 +26,8 @@
   body[3].r2c0[0]            text       -        cell        -            0  제    목
   body[3].r2c1[0]            text       -        cell        -            0  :
   body[3].r2c2[0]            text       -        cell        -            0  차세대 크루아상 모델 개발(2026년)
-  body[3].r3c0[0]            empty      -        cell        schema       1  
-  body[3].r3c1[0]            empty      -        cell        schema       1  
+  body[3].r3c0[0]            artifact   empty    cell        schema       1  
+  body[3].r3c1[0]            artifact   empty    cell        schema       1  
   body[3].r3c2[0]            text       -        cell        -            0  (Next-generation croissantsmodel develop
   body[3].r4c0[0]            text       -        cell        -            0  연구기간
   body[3].r4c1[0]            text       -        cell        -            0  :
@@ -45,8 +45,8 @@
   body[5].r1c0[1]            text       -        cell        -            0  The OBP testing cycle accounts for cosmi
   body[5].r2c0[0]            text       -        cell        -            0  Keywords :
   body[5].r2c1[0]            math       inline   cell        schema       1  Ultra-light Pastry, Crispiness Coefficie
-  body[5].r3c0[0]            empty      -        cell        schema       1  
-  body[5].r3c1[0]            empty      -        cell        schema       1  
+  body[5].r3c0[0]            artifact   empty    cell        schema       1  
+  body[5].r3c1[0]            artifact   empty    cell        schema       1  
   body[6]                    heading    1        body        heuristic    2  1. 연구 배경
   body[7]                    text       -        body        -            0  국제 미식제과연합에서 새로운 베이킹 평가 규격이 도입됨에 따라 크루아상의
   body[8]                    text       -        body        -            0  OBP 기준에 따르면 2020년부터 페이스트리당 잔여 열량을 102 kc
@@ -54,7 +54,7 @@
   body[10]                   heading    3        body        style        1  Figure 1. 잔여 열량과 시행 계획
   body[11]                   text       -        body        -            0  Table 1. CO2 배출량과 자동차 연비 그리고 타이어 LRR
   body[12]                   table      data     body        heuristic    2  
-  body[12].r0c0[0]           empty      -        cell        schema       1  
+  body[12].r0c0[0]           artifact   empty    cell        schema       1  
   body[12].r0c1[0]           text       -        cell        -            0  Spec
   body[12].r0c2[0]           text       -        cell        -            0  시험 항목
   body[12].r0c3[0]           text       -        cell        -            0  비고
@@ -66,7 +66,7 @@
   body[12].r2c1[0]           text       -        cell        -            0  sugar 20.0km/L
   body[12].r2c2[0]           text       -        cell        -            0  95 kcal/회
   body[12].r2c3[0]           text       -        cell        -            0  22.5% ↑
-  body[12].r3c0[0]           empty      -        cell        schema       1  
+  body[12].r3c0[0]           artifact   empty    cell        schema       1  
   body[12].r3c1[0]           text       -        cell        -            0  powder 22.2km/L
   body[12].r3c2[0]           text       -        cell        -            0  Label Class B
   body[12].r3c3[0]           text       -        cell        -            0  37%↑
@@ -76,28 +76,28 @@
   body[12].r4c3[0]           text       -        cell        -            0  16% ↓
   body[13]                   text       -        body        -            0  *식감 환산은 베이킹 표준연구소 공인 환산식 준용
   body[14]                   text       -        body        -            0  *식감과 바삭함 관련 환산식은 문헌 조사를 통해 확인하였으며, 반죽 Cr
-  body[15]                   empty      -        body        schema       1  
+  body[15]                   artifact   empty    body        schema       1  
   body[16]                   text       -        body        -            0  이러한 규제 변화에 발맞춰 당사에서는 2년 선행 연구로서 항공 기내식 공
-  body[17]                   empty      -        body        schema       1  
+  body[17]                   artifact   empty    body        schema       1  
   body[18]                   text       -        body        -            0  Table 2. 차세대 저열량 초경량 크루아상 중장기 개발 목표 (225
   body[19]                   figure     -        body        heuristic    2  
-  body[20]                   empty      -        body        schema       1  
+  body[20]                   artifact   empty    body        schema       1  
   body[21]                   heading    1        body        heuristic    2  2. 연구 목적
-  body[22]                   empty      -        body        schema       1  
+  body[22]                   artifact   empty    body        schema       1  
   body[23]                   list       ordered  body        schema       1  초경량화 및 CrC A 등급 달성 우주 정거장용 크루아상 개발
   body[24]                   list       ordered  body        schema       1  경량화에 따른 트레이드오프(Trade-off)인 무중력 환경 내 섭취 내
   body[25]                   list       ordered  body        schema       1  크러스트 곡률(Profile) 및 다층 적층 구조, 버터 점탄성 물성 설
   body[26]                   list       ordered  body        schema       1  신규 고분자 버터-도우 래미네이션 공정 설계 표준 프로세스 제안
-  body[27]                   empty      -        body        schema       1  
+  body[27]                   artifact   empty    body        schema       1  
   body[28]                   heading    1        body        heuristic    2  3. 크루아상 구조 설계 Process 및 개발 전략
   body[29]                   text       -        body        -            0  정상 대기압 포장 상태와 무중력 진공(Zero-Gravity, Flat)
   body[30]                   text       -        body        -            0  Table 3. 다층 배합 Layout 설계 전략
   body[31]                   table      data     body        heuristic    2  
   body[31].r0c0[0]           text       -        cell        -            0  구분
-  body[31].r0c0[1]           empty      -        cell        schema       1  
+  body[31].r0c0[1]           artifact   empty    cell        schema       1  
   body[31].r0c1[0]           text       -        cell        -            0  Setting 방법
   body[31].r0c2[0]           text       -        cell        -            0  Setting 된 JMP 재료 수
-  body[31].r1c0[0]           empty      -        cell        schema       1  
+  body[31].r1c0[0]           artifact   empty    cell        schema       1  
   body[31].r1c1[0]           text       -        cell        -            0  특징
   body[31].r1c2[0]           text       -        cell        -            0  단계별 설계전략
   body[31].r1c3[0]           text       -        cell        -            0  작업 시간
@@ -123,30 +123,30 @@
   body[31].r4c1[3]           text       -        cell        -            0  3. Test2 : MP 2~9차 제조 방법으로 가공성 NG
   body[31].r4c1[4]           text       -        cell        -            0  작업시간 장시간 소요(작업성 NG), 최소 5% Wow 발생, miss 
   body[31].r4c1[5]           text       -        cell        -            0  4. Test1,2 모두 Cutting Flow에 Skin 노출 가능
-  body[32]                   empty      -        body        schema       1  
+  body[32]                   artifact   empty    body        schema       1  
   body[33]                   text       -        body        -            0  다음과 같이 계산할 수 있다.
   body[34]                   math       inline   body        schema       1  산)
-  body[35]                   empty      -        body        schema       1  
+  body[35]                   artifact   empty    body        schema       1  
   body[36]                   math       display  body        schema       1  
-  body[37]                   empty      -        body        schema       1  
-  word/header1.xml[0]        empty      -        header      schema       1  
-  word/footer1.xml[0]        empty      -        footer      schema       1  
-  word/footnotes.xml[0]      empty      -        footnotes   schema       1  
-  word/footnotes.xml[1]      empty      -        footnotes   schema       1  
-  word/endnotes.xml[0]       empty      -        endnotes    schema       1  
-  word/endnotes.xml[1]       empty      -        endnotes    schema       1  
+  body[37]                   artifact   empty    body        schema       1  
+  word/header1.xml[0]        artifact   empty    header      schema       1  
+  word/footer1.xml[0]        artifact   empty    footer      schema       1  
+  word/footnotes.xml[0]      artifact   empty    footnotes   schema       1  
+  word/footnotes.xml[1]      artifact   empty    footnotes   schema       1  
+  word/endnotes.xml[0]       artifact   empty    endnotes    schema       1  
+  word/endnotes.xml[1]       artifact   empty    endnotes    schema       1  
 
 ## 논리 트리 — IR₁
-  · body[0]                  empty      
+  · body[0]                  artifact   
   [table] body[1] data
     · body[1]                  table      
     · body[1].r0c0[0]          text       보고
     · body[1].r0c1[0]          text       팀장
     · body[1].r0c2[0]          text       담당임원
-    · body[1].r1c0[0]          empty      
-    · body[1].r1c1[0]          empty      
-    · body[1].r1c2[0]          empty      
-  · body[2]                  empty      
+    · body[1].r1c0[0]          artifact   
+    · body[1].r1c1[0]          artifact   
+    · body[1].r1c2[0]          artifact   
+  · body[2]                  artifact   
   [table] body[3] data
     · body[3]                  table      
     · body[3].r0c0[0]          text       문서번호
@@ -158,8 +158,8 @@
     · body[3].r2c0[0]          text       제    목
     · body[3].r2c1[0]          text       :
     · body[3].r2c2[0]          text       차세대 크루아상 모델 개발(2026년)
-    · body[3].r3c0[0]          empty      
-    · body[3].r3c1[0]          empty      
+    · body[3].r3c0[0]          artifact   
+    · body[3].r3c1[0]          artifact   
     · body[3].r3c2[0]          text       (Next-generation croissantsmodel development
     · body[3].r4c0[0]          text       연구기간
     · body[3].r4c1[0]          text       :
@@ -178,8 +178,8 @@
     · body[5].r1c0[1]          text       The OBP testing cycle accounts for cosmic am
     · body[5].r2c0[0]          text       Keywords :
     · body[5].r2c1[0]          math       Ultra-light Pastry, Crispiness Coefficient (
-    · body[5].r3c0[0]          empty      
-    · body[5].r3c1[0]          empty      
+    · body[5].r3c0[0]          artifact   
+    · body[5].r3c1[0]          artifact   
   [section] body[6] h1
     · body[6]                  heading    1. 연구 배경
     · body[7]                  text       국제 미식제과연합에서 새로운 베이킹 평가 규격이 도입됨에 따라 크루아상의 바삭함
@@ -190,7 +190,7 @@
       · body[11]                 text       Table 1. CO2 배출량과 자동차 연비 그리고 타이어 LRR
       [table] body[12] data
         · body[12]                 table      
-        · body[12].r0c0[0]         empty      
+        · body[12].r0c0[0]         artifact   
         · body[12].r0c1[0]         text       Spec
         · body[12].r0c2[0]         text       시험 항목
         · body[12].r0c3[0]         text       비고
@@ -202,7 +202,7 @@
         · body[12].r2c1[0]         text       sugar 20.0km/L
         · body[12].r2c2[0]         text       95 kcal/회
         · body[12].r2c3[0]         text       22.5% ↑
-        · body[12].r3c0[0]         empty      
+        · body[12].r3c0[0]         artifact   
         · body[12].r3c1[0]         text       powder 22.2km/L
         · body[12].r3c2[0]         text       Label Class B
         · body[12].r3c3[0]         text       37%↑
@@ -212,21 +212,21 @@
         · body[12].r4c3[0]         text       16% ↓
       · body[13]                 text       *식감 환산은 베이킹 표준연구소 공인 환산식 준용
       · body[14]                 text       *식감과 바삭함 관련 환산식은 문헌 조사를 통해 확인하였으며, 반죽 CrC 10
-      · body[15]                 empty      
+      · body[15]                 artifact   
       · body[16]                 text       이러한 규제 변화에 발맞춰 당사에서는 2년 선행 연구로서 항공 기내식 공급사 요
-      · body[17]                 empty      
+      · body[17]                 artifact   
       · body[18]                 text       Table 2. 차세대 저열량 초경량 크루아상 중장기 개발 목표 (225g/45
       · body[19]                 figure     
-      · body[20]                 empty      
+      · body[20]                 artifact   
   [section] body[21] h1
     · body[21]                 heading    2. 연구 목적
-    · body[22]                 empty      
+    · body[22]                 artifact   
     [list] body[23] ordered
       · body[23]                 list       초경량화 및 CrC A 등급 달성 우주 정거장용 크루아상 개발
       · body[24]                 list       경량화에 따른 트레이드오프(Trade-off)인 무중력 환경 내 섭취 내구성(Z
       · body[25]                 list       크러스트 곡률(Profile) 및 다층 적층 구조, 버터 점탄성 물성 설계 기술
       · body[26]                 list       신규 고분자 버터-도우 래미네이션 공정 설계 표준 프로세스 제안
-    · body[27]                 empty      
+    · body[27]                 artifact   
   [section] body[28] h1
     · body[28]                 heading    3. 크루아상 구조 설계 Process 및 개발 전략
     · body[29]                 text       정상 대기압 포장 상태와 무중력 진공(Zero-Gravity, Flat) 노출 
@@ -234,10 +234,10 @@
     [table] body[31] data
       · body[31]                 table      
       · body[31].r0c0[0]         text       구분
-      · body[31].r0c0[1]         empty      
+      · body[31].r0c0[1]         artifact   
       · body[31].r0c1[0]         text       Setting 방법
       · body[31].r0c2[0]         text       Setting 된 JMP 재료 수
-      · body[31].r1c0[0]         empty      
+      · body[31].r1c0[0]         artifact   
       · body[31].r1c1[0]         text       특징
       · body[31].r1c2[0]         text       단계별 설계전략
       · body[31].r1c3[0]         text       작업 시간
@@ -263,10 +263,20 @@
       · body[31].r4c1[3]         text       3. Test2 : MP 2~9차 제조 방법으로 가공성 NG
       · body[31].r4c1[4]         text       작업시간 장시간 소요(작업성 NG), 최소 5% Wow 발생, miss risk
       · body[31].r4c1[5]         text       4. Test1,2 모두 Cutting Flow에 Skin 노출 가능
-    · body[32]                 empty      
+    · body[32]                 artifact   
     · body[33]                 text       다음과 같이 계산할 수 있다.
     · body[34]                 math       산)
-    · body[35]                 empty      
+    · body[35]                 artifact   
     · body[36]                 math       
-    · body[37]                 empty      
+    · body[37]                 artifact   
+  [part] word/header1.xml header
+    · word/header1.xml[0]      artifact   
+  [part] word/footer1.xml footer
+    · word/footer1.xml[0]      artifact   
+  [part] word/footnotes.xml footnotes
+    · word/footnotes.xml[0]    artifact   
+    · word/footnotes.xml[1]    artifact   
+  [part] word/endnotes.xml endnotes
+    · word/endnotes.xml[0]     artifact   
+    · word/endnotes.xml[1]     artifact   
 

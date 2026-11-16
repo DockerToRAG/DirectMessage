@@ -17,7 +17,7 @@
   body[1].r2c1[0]            text       -        cell        -            0  품질보증팀
   body[1].r3c0[0]            text       -        cell        -            0  승인
   body[1].r3c1[0]            text       -        cell        -            0  품질보증팀장
-  body[2]                    empty      -        body        schema       1  
+  body[2]                    artifact   empty    body        schema       1  
   body[3]                    heading    2        body        style        1  1. 불량 유형 분포
   body[4]                    text       -        body        -            0  9월 출하검사에서 검출된 총 1,284건의 불량을 유형별로 분류하였다.
   body[5]                    chart      -        body        heuristic    2  
@@ -50,7 +50,7 @@
       · body[1].r2c1[0]          text       품질보증팀
       · body[1].r3c0[0]          text       승인
       · body[1].r3c1[0]          text       품질보증팀장
-    · body[2]                  empty      
+    · body[2]                  artifact   
     [section] body[3] h2
       · body[3]                  heading    1. 불량 유형 분포
       · body[4]                  text       9월 출하검사에서 검출된 총 1,284건의 불량을 유형별로 분류하였다.

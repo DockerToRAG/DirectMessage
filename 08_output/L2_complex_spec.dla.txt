@@ -37,7 +37,7 @@
   body[17]                   table      data     body        heuristic    2  
   body[17].r0c0[0]           text       -        cell        -            0  항목
   body[17].r0c1[0]           text       -        cell        -            0  보어 (mm)
-  body[17].r1c0[0]           empty      -        cell        schema       1  
+  body[17].r1c0[0]           artifact   empty    cell        schema       1  
   body[17].r1c1[0]           text       -        cell        -            0  32
   body[17].r1c2[0]           text       -        cell        -            0  40
   body[17].r1c3[0]           text       -        cell        -            0  50
@@ -86,11 +86,11 @@
   body[25].r1c1[0]           text       -        cell        -            0  실린더 튜브
   body[25].r1c2[0]           text       -        cell        -            0  알루미늄 합금
   body[25].r1c3[0]           text       -        cell        -            0  경질 아노다이징
-  body[25].r2c0[0]           empty      -        cell        schema       1  
+  body[25].r2c0[0]           artifact   empty    cell        schema       1  
   body[25].r2c1[0]           text       -        cell        -            0  헤드 커버
   body[25].r2c2[0]           text       -        cell        -            0  알루미늄 다이캐스트
   body[25].r2c3[0]           text       -        cell        -            0  도장
-  body[25].r3c0[0]           empty      -        cell        schema       1  
+  body[25].r3c0[0]           artifact   empty    cell        schema       1  
   body[25].r3c1[0]           text       -        cell        -            0  로드 커버
   body[25].r3c2[0]           text       -        cell        -            0  알루미늄 다이캐스트
   body[25].r3c3[0]           text       -        cell        -            0  도장
@@ -98,7 +98,7 @@
   body[25].r4c1[0]           text       -        cell        -            0  피스톤 로드
   body[25].r4c2[0]           text       -        cell        -            0  S45C
   body[25].r4c3[0]           text       -        cell        -            0  경질 크롬 도금
-  body[25].r5c0[0]           empty      -        cell        schema       1  
+  body[25].r5c0[0]           artifact   empty    cell        schema       1  
   body[25].r5c1[0]           text       -        cell        -            0  피스톤
   body[25].r5c2[0]           text       -        cell        -            0  알루미늄 합금
   body[25].r5c3[0]           text       -        cell        -            0  -
@@ -150,7 +150,7 @@
   body[49].r3c1[0]           text       -        cell        -            0  0.5 MPa, 상온 및 60 ℃
   body[49].r3c2[0]           text       -        cell        -            0  출력 저하 10 % 이내
   body[49].r4c0[0]           text       -        cell        -            0  내구 시험 (고속)
-  body[49].r4c1[0]           empty      -        cell        schema       1  
+  body[49].r4c1[0]           artifact   empty    cell        schema       1  
   body[49].r4c2[0]           text       -        cell        -            0  쿠션 손상 없음
   body[50]                   caption    table    body        style        2  표 4. 성능 시험 조건 및 판정 기준
   body[51]                   heading    3        body        style        1  5.2 시험 절차
@@ -205,7 +205,7 @@
   body[75].r2c1[1].r2c1[0]   text       -        cell        -            0  5.2 N·m
   body[75].r2c1[1].r3c0[0]   text       -        cell        -            0  M8
   body[75].r2c1[1].r3c1[0]   text       -        cell        -            0  12.5 N·m
-  body[75].r2c1[2]           empty      -        cell        schema       1  
+  body[75].r2c1[2]           artifact   empty    cell        schema       1  
   body[76]                   caption    table    body        style        2  표 6. 점검 구분 및 내용
   body[77]                   table      degenerate_row body        schema       1  
   body[77].r0c0[0]           text       -        cell        -            0  주의: 분해 전에 공급 압력을 차단하고 실린더 내부의 잔압을 배기한다.
@@ -223,8 +223,8 @@
   body[89]                   text       -        body        -            0  편심 하중: 축선에서 벗어난 위치에 작용하는 하중
   word/header1.xml[0]        text       -        header      -            0  공압 실린더 사양 규격서 | 사내 기밀
   word/footer1.xml[0]        text       -        footer      -            0  1
-  word/footnotes.xml[0]      empty      -        footnotes   schema       1  
-  word/footnotes.xml[1]      empty      -        footnotes   schema       1  
+  word/footnotes.xml[0]      artifact   empty    footnotes   schema       1  
+  word/footnotes.xml[1]      artifact   empty    footnotes   schema       1  
   word/footnotes.xml[2]      text       -        footnotes   -            0  사내 표준 PS-1102는 공압 기기의 공통 시험 방법을 규정한다.
   word/footnotes.xml[3]      text       -        footnotes   -            0  상온은 20 ± 5 ℃를 말한다.
 
@@ -269,7 +269,7 @@
           · body[18]                 caption    표 1. 보어별 기본 사양
           · body[17].r0c0[0]         text       항목
           · body[17].r0c1[0]         text       보어 (mm)
-          · body[17].r1c0[0]         empty      
+          · body[17].r1c0[0]         artifact   
           · body[17].r1c1[0]         text       32
           · body[17].r1c2[0]         text       40
           · body[17].r1c3[0]         text       50
@@ -322,11 +322,11 @@
         · body[25].r1c1[0]         text       실린더 튜브
         · body[25].r1c2[0]         text       알루미늄 합금
         · body[25].r1c3[0]         text       경질 아노다이징
-        · body[25].r2c0[0]         empty      
+        · body[25].r2c0[0]         artifact   
         · body[25].r2c1[0]         text       헤드 커버
         · body[25].r2c2[0]         text       알루미늄 다이캐스트
         · body[25].r2c3[0]         text       도장
-        · body[25].r3c0[0]         empty      
+        · body[25].r3c0[0]         artifact   
         · body[25].r3c1[0]         text       로드 커버
         · body[25].r3c2[0]         text       알루미늄 다이캐스트
         · body[25].r3c3[0]         text       도장
@@ -334,7 +334,7 @@
         · body[25].r4c1[0]         text       피스톤 로드
         · body[25].r4c2[0]         text       S45C
         · body[25].r4c3[0]         text       경질 크롬 도금
-        · body[25].r5c0[0]         empty      
+        · body[25].r5c0[0]         artifact   
         · body[25].r5c1[0]         text       피스톤
         · body[25].r5c2[0]         text       알루미늄 합금
         · body[25].r5c3[0]         text       -
@@ -397,20 +397,19 @@
           · body[49].r3c1[0]         text       0.5 MPa, 상온 및 60 ℃
           · body[49].r3c2[0]         text       출력 저하 10 % 이내
           · body[49].r4c0[0]         text       내구 시험 (고속)
-          · body[49].r4c1[0]         empty      
+          · body[49].r4c1[0]         artifact   
           · body[49].r4c2[0]         text       쿠션 손상 없음
       [section] body[51] h3
         · body[51]                 heading    5.2 시험 절차
         [list] body[52] ordered
           · body[52]                 list       시험 전 점검을 실시한다.
-        [list] body[53] bullet
-          · body[53]                 list       배관 접속부의 체결 상태
-          · body[54]                 list       공급 압력 조정기의 설정값
-        [list] body[55] ordered
+          [list] body[53] h1
+            · body[53]                 list       배관 접속부의 체결 상태
+            · body[54]                 list       공급 압력 조정기의 설정값
           · body[55]                 list       무부하 상태에서 10회 왕복 작동시킨다.
           · body[56]                 list       규정 압력으로 시험하고 결과를 기록한다.
-        [list] body[57] bullet
-          · body[57]                 list       측정값은 3회 평균으로 한다
+          [list] body[57] h1
+            · body[57]                 list       측정값은 3회 평균으로 한다
       [section] body[58] h3
         · body[58]                 heading    5.3 측정 장비
         · body[59]                 text       시험에 사용하는 측정 장비는 다음과 같다.
@@ -439,11 +438,14 @@
         · body[66]                 text       장착 시 다음 사항을 준수한다.
         [list] body[67] bullet
           · body[67]                 list       축선 정렬
-          · body[68]                 list       로드 선단 너트는 규정 토크로 체결한다
-          · body[69]                 list       편심 하중이 걸리지 않도록 한다
-          · body[70]                 list       가이드 사용 시 평행도 0.1 mm 이내
+          [list] body[68] h1
+            · body[68]                 list       로드 선단 너트는 규정 토크로 체결한다
+            · body[69]                 list       편심 하중이 걸리지 않도록 한다
+            [list] body[70] h2
+              · body[70]                 list       가이드 사용 시 평행도 0.1 mm 이내
           · body[71]                 list       배관
-          · body[72]                 list       배관 전에 내부 이물을 제거한다
+          [list] body[72] h1
+            · body[72]                 list       배관 전에 내부 이물을 제거한다
       [section] body[73] h3
         · body[73]                 heading    6.2 정기 점검
         · body[74]                 text       점검 주기와 내용은 다음과 같으며, 점검 기록은 사내 정비 포털에 등록한다.
@@ -466,7 +468,7 @@
           · body[75].r2c1[0]         text       6개월마다 체결부 토크를 다음 기준으로 확인한다.
           [table] body[75].r2c1[1] data
             · body[75].r2c1[1]         table      
-          · body[75].r2c1[2]         empty      
+          · body[75].r2c1[2]         artifact   
         [table] body[77] degenerate_row
           · body[77]                 table      
           · body[77].r0c0[0]         text       주의: 분해 전에 공급 압력을 차단하고 실린더 내부의 잔압을 배기한다.
@@ -485,4 +487,13 @@
       · body[87]                 text       부하율: 이론 출력에 대한 실제 부하의 비
       · body[88]                 text       잔압: 공급을 차단한 후 실린더 내부에 남은 압력
       · body[89]                 text       편심 하중: 축선에서 벗어난 위치에 작용하는 하중
+  [part] word/header1.xml header
+    · word/header1.xml[0]      text       공압 실린더 사양 규격서 | 사내 기밀
+  [part] word/footer1.xml footer
+    · word/footer1.xml[0]      text       1
+  [part] word/footnotes.xml footnotes
+    · word/footnotes.xml[0]    artifact   
+    · word/footnotes.xml[1]    artifact   
+    · word/footnotes.xml[2]    text       사내 표준 PS-1102는 공압 기기의 공통 시험 방법을 규정한다.
+    · word/footnotes.xml[3]    text       상온은 20 ± 5 ℃를 말한다.
 

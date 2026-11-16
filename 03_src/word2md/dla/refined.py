@@ -113,8 +113,7 @@ def _sort_key(node) -> Tuple:
 _BLOCK_GRADE = {
     "list": ("schema", 1),
     "math": ("schema", 1),
-    "page_break": ("schema", 1),
-    "empty": ("schema", 1),
+    "artifact": ("schema", 1),
     "chart": ("heuristic", 2),
     "figure": ("heuristic", 2),
     "text": ("", 0),

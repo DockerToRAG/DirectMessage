@@ -17,7 +17,7 @@
   body[1].r2c1[0]            text       -        cell        -            0  2026-07-03
   body[1].r3c0[0]            text       -        cell        -            0  보안등급
   body[1].r3c1[0]            text       -        cell        -            0  사내한정
-  body[2]                    empty      -        body        schema       1  
+  body[2]                    artifact   empty    body        schema       1  
   body[3]                    heading    2        body        style        1  1. 개요
   body[4]                    text       -        body        -            0  본 보고서는 천안 제2공장 4개 조립라인(A~D)의 2026년 1월부터 
   body[5]                    heading    2        body        style        1  2. 라인별 월간 생산량
@@ -91,7 +91,7 @@
       · body[1].r2c1[0]          text       2026-07-03
       · body[1].r3c0[0]          text       보안등급
       · body[1].r3c1[0]          text       사내한정
-    · body[2]                  empty      
+    · body[2]                  artifact   
     [section] body[3] h2
       · body[3]                  heading    1. 개요
       · body[4]                  text       본 보고서는 천안 제2공장 4개 조립라인(A~D)의 2026년 1월부터 6월까지

@@ -15,7 +15,7 @@
   body[3].r0c1[0]            text       -        cell        -            0  에너지원별 사용량(TOE)
   body[3].r1c0[0]            chart      -        cell        heuristic    2  
   body[3].r1c1[0]            chart      -        cell        heuristic    2  
-  body[4]                    empty      -        body        schema       1  
+  body[4]                    artifact   empty    body        schema       1  
   body[5]                    heading    2        body        style        1  2. 제품군별 단가 분석
   body[6]                    text       -        body        -            0  버블 크기는 분기 판매량(천 EA)을 나타낸다.
   body[7]                    chart      -        body        heuristic    2  
@@ -40,7 +40,7 @@
         · body[3].r0c1[0]          text       에너지원별 사용량(TOE)
         · body[3].r1c0[0]          chart      
         · body[3].r1c1[0]          chart      
-      · body[4]                  empty      
+      · body[4]                  artifact   
     [section] body[5] h2
       · body[5]                  heading    2. 제품군별 단가 분석
       · body[6]                  text       버블 크기는 분기 판매량(천 EA)을 나타낸다.

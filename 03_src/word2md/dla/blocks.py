@@ -9,6 +9,17 @@
 
 반대로 **하지 않는 것**을 분명히 적는다.
 
+## D8a 가 다루지 않는 것 — 구분선
+
+명세 §3 의 `Artifact` 는 `empty`·`page_break`·`separator` 셋을 갈래로 둔다.
+**`separator` 는 넣지 않는다 — 선언이 없다.**
+
+    pPr/pBdr        1 건. 그런데 `L1_naive` 머리말의 **밑줄**이고 글자가 있다.
+                    구분선이 아니다
+    divider.png     1 건. 300×8 px — 가로세로 비로 판별해야 하므로 **추론**이다
+
+둘 다 D8b(추론) 소관이다. 지지 픽스처가 각 1 건이기도 하다.
+
     들여쓰기 → 인용        `ind` 는 선언이지만 "인용" 은 판단이다. 정규화 소관
     번호 붙은 수식 → 블록   선언은 인라인(`oMath`)이다. 블록으로 낼지는 출력 정책
     빈 문단 → 제거         태그는 `empty` 까지다. 지우는 것은 정규화 소관
@@ -27,8 +38,8 @@
     2. Math.display     `m:oMathPara` 울타리 선언        math
     3. Chart            인라인 타입                     chart
     4. Drawing          인라인 타입                     figure
-    5. Break(page) 뿐    인라인 타입                     page_break
-    6. 인라인 없음        구조                          empty
+    5. Break(page) 뿐    인라인 타입                     artifact/page_break
+    6. 인라인 없음        구조                          artifact/empty
     7. 그 외             선언 없음 → 본문 문단            text
 
 ## 라벨이 함께 싣는 것
@@ -73,8 +84,7 @@ class BlockLabel:
     """문단 하나의 블록 종류. 전부 IR₀ 선언에서 온다."""
 
     path: str
-    kind: str              # list | math | chart | figure | page_break
-                           # | empty | text
+    kind: str              # list | math | chart | figure | artifact | text
     detail: str = ""       # 종류 안의 갈래. list 의 bullet/ordered 등
     with_text: bool = False  # 글자가 함께 있는가 — 선언이 아니라 구성
     anchored: bool = False   # `wp:anchor` 로 선언된 그림·차트를 담았는가
@@ -136,11 +146,13 @@ def classify(site: Site) -> BlockLabel:
     if _first(para, ir0.Drawing) is not None:
         return made("figure", "", "w:drawing")
 
+    # D8a — 잡음 표지. **표시만 하고 남긴다** (명세 §3 `Artifact`).
+    # 지우는 것은 정규화 소관이고, 여기서 지우면 I1(텍스트 보존)이 깨진다.
     if _only_page_break(para):
-        return made("page_break", "", 'w:br type="page"')
+        return made("artifact", "page_break", 'w:br type="page"')
 
     if not para.inlines:
-        return made("empty", "", "인라인 없음")
+        return made("artifact", "empty", "인라인 없음")
 
     return made("text", "", "선언 없음")
 

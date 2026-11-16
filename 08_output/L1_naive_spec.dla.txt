@@ -37,7 +37,7 @@
   body[17]                   list       bullet   body        schema       1  MIL-STD-461G  전자기 적합성 요구사항
   body[18]                   list       bullet   body        schema       1  IEEE 754-2019  부동소수점 산술 표준
   body[19]                   text       -        body        -            0  상기 규격과 본 문서의 내용이 상충하는 경우, 본 문서의 규정을 우선 적
-  body[20]                   page_break -        body        schema       1  
+  body[20]                   artifact   page_break body        schema       1  
   body[21]                   heading    2        body        style        1  2. 시스템 구성
   body[22]                   text       -        body        -            0  모듈의 신호 처리 경로는 네 개의 기능 블록으로 구성된다. 각 블록은 독
   body[23]                   figure     -        body        heuristic    2  
@@ -67,7 +67,7 @@
   body[29]                   text       -        body        -            0  외부 메모리는 모델 파라미터 저장 전용으로 사용하며, 런타임 중 쓰기 접
   body[30]                   figure     -        body        heuristic    2  
   body[31]                   text       -        body        -            0  그림 2. 공급 전압 V_DD의 시간에 따른 변동 (상온, 무부하)
-  body[32]                   page_break -        body        schema       1  
+  body[32]                   artifact   page_break body        schema       1  
   body[33]                   heading    2        body        style        1  3. 전기적 특성
   body[34]                   text       -        body        -            0  별도의 언급이 없는 한 아래 수치는 주위 온도 25 °C, 공급 전압 3
   body[35]                   text       -        body        -            0  표 3. 직류 전기적 특성
@@ -173,10 +173,10 @@
   body[71]                   text       -        body        -            0  문서에 대한 문의는 시스템설계팀으로 접수한다.
   word/header1.xml[0]        text       -        header      -            0  SAT-EDGE-100 기술 규격서   |   사내 기밀 (Confide
   word/footer1.xml[0]        text       -        footer      -            0  -  /  -     Rev. 1.2
-  word/footnotes.xml[0]      empty      -        footnotes   schema       1  
-  word/footnotes.xml[1]      empty      -        footnotes   schema       1  
-  word/endnotes.xml[0]       empty      -        endnotes    schema       1  
-  word/endnotes.xml[1]       empty      -        endnotes    schema       1  
+  word/footnotes.xml[0]      artifact   empty    footnotes   schema       1  
+  word/footnotes.xml[1]      artifact   empty    footnotes   schema       1  
+  word/endnotes.xml[0]       artifact   empty    endnotes    schema       1  
+  word/endnotes.xml[1]       artifact   empty    endnotes    schema       1  
 
 ## 논리 트리 — IR₁
   [section] body[0] h1
@@ -217,7 +217,7 @@
           · body[17]                 list       MIL-STD-461G  전자기 적합성 요구사항
           · body[18]                 list       IEEE 754-2019  부동소수점 산술 표준
         · body[19]                 text       상기 규격과 본 문서의 내용이 상충하는 경우, 본 문서의 규정을 우선 적용한다.
-        · body[20]                 page_break 
+        · body[20]                 artifact   
     [section] body[21] h2
       · body[21]                 heading    2. 시스템 구성
       · body[22]                 text       모듈의 신호 처리 경로는 네 개의 기능 블록으로 구성된다. 각 블록은 독립된 클
@@ -250,7 +250,7 @@
         · body[29]                 text       외부 메모리는 모델 파라미터 저장 전용으로 사용하며, 런타임 중 쓰기 접근을 허
         · body[30]                 figure     
         · body[31]                 text       그림 2. 공급 전압 V_DD의 시간에 따른 변동 (상온, 무부하)
-        · body[32]                 page_break 
+        · body[32]                 artifact   
     [section] body[33] h2
       · body[33]                 heading    3. 전기적 특성
       · body[34]                 text       별도의 언급이 없는 한 아래 수치는 주위 온도 25 °C, 공급 전압 3.3 V
@@ -369,4 +369,14 @@
         · body[70].r3c1[0]         text       2026-03-14
         · body[70].r3c2[0]         text       3.2절 온도 특성 추가, 참고 문헌 갱신
       · body[71]                 text       문서에 대한 문의는 시스템설계팀으로 접수한다.
+  [part] word/header1.xml header
+    · word/header1.xml[0]      text       SAT-EDGE-100 기술 규격서   |   사내 기밀 (Confidentia
+  [part] word/footer1.xml footer
+    · word/footer1.xml[0]      text       -  /  -     Rev. 1.2
+  [part] word/footnotes.xml footnotes
+    · word/footnotes.xml[0]    artifact   
+    · word/footnotes.xml[1]    artifact   
+  [part] word/endnotes.xml endnotes
+    · word/endnotes.xml[0]     artifact   
+    · word/endnotes.xml[1]     artifact   
 
