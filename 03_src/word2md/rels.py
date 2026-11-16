@@ -80,6 +80,17 @@ class Rels:
             return Target()
         return self._by_part.get(part, {}).get(rid, Target())
 
+    def by_kind(self, part: str, kinds) -> Tuple[Tuple[str, Target], ...]:
+        """한 파트의 관계 중 `kinds` 에 드는 것을 `rId` 순으로 낸다.
+
+        **파일 이름으로 파트를 찾지 않기 위한 것이다.** 관계의 `Type` 이
+        유일하게 믿을 수 있는 선언이고, 이름은 관례일 뿐이다.
+        """
+        want = set(kinds)
+        got = self._by_part.get(part, {})
+        return tuple((rid, got[rid]) for rid in sorted(got)
+                     if got[rid].kind in want and not got[rid].external)
+
 
 def _owner(rels_name: str) -> str:
     """`word/_rels/header1.xml.rels` → `word/header1.xml`."""

@@ -109,8 +109,10 @@ def tally(doc):
 def source(path):
     out = collections.Counter()
     with zipfile.ZipFile(path) as z:
+        # 파트를 관계로 찾는다 — 이름 정규식은 없앴다 (RQ 1-1).
+        wanted = {p.name for p in parse.parse(path).parts}
         names = [n for n in z.namelist()
-                 if n == "word/document.xml" or parse._PART.match(n)]
+                 if n == "word/document.xml" or n in wanted]
         for name in names:
             root = ET.fromstring(z.read(name))
             body = root.find(W + "body") if name.endswith("document.xml") else root

@@ -461,9 +461,17 @@ class Section:
 
 @dataclasses.dataclass(frozen=True)
 class Part:
-    """머리말·꼬리말·각주처럼 본문 흐름 밖의 파트."""
+    """머리말·꼬리말·각주처럼 본문 흐름 밖의 파트.
 
-    name: str = ""                # word/header1.xml
+    `kind` 는 **관계 종류**(`document.xml.rels` 의 `Type` 마지막 조각)에서
+    온다. 파일 이름이 아니다 — 이름은 `header1.xml` 이 관례일 뿐이고 묶음이
+    `document2.xml` 처럼 달리 쓸 수 있다. 관계가 유일하게 믿을 수 있는 선언이고,
+    그 값이 `02_docs/spec/ir1_schema.md` §4 의 컨테이너 종류와 그대로 맞는다.
+    """
+
+    name: str = ""                # word/header1.xml — 묶음 안의 경로
+    kind: str = ""                # header | footer | footnotes | endnotes
+                                  # | comments
     blocks: Tuple[Block, ...] = ()
 
 

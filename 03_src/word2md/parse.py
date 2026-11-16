@@ -36,7 +36,14 @@ WP = ("{http://schemas.openxmlformats.org/drawingml/2006/"
 C = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 
-_PART = re.compile(r"^word/(header|footer|footnotes|endnotes)\d*\.xml$")
+# 본문 흐름 밖에서 읽는 파트의 **관계 종류**. 파일 이름으로 찾지 않는다 —
+# 이름은 관례일 뿐이고 묶음이 `document2.xml` 처럼 달리 쓸 수 있다. 실측: 이름
+# 정규식이 `word/comments.xml` 을 못 잡아 `L1_naive_spec` 의 주석 파트를 잃고
+# 있었다.
+#
+# `glossaryDocument`(`sample` 의 `word/glossary/document.xml`)는 넣지 않는다 —
+# 문서 조각 모음이고 본문 흐름이 아니다.
+_PART_KINDS = ("header", "footer", "footnotes", "endnotes", "comments")
 
 # 속성 묶음. 키는 "pPr/spacing" 처럼 묶음 이름을 접두어로 붙인다.
 _GROUPS = {W + "pPr": "pPr", W + "rPr": "rPr", W + "tblPr": "tblPr",
@@ -342,12 +349,13 @@ def _part_blocks(root: ET.Element) -> Tuple[ir0.Block, ...]:
     """파트 루트에서 블록을 거둔다.
 
     `header1.xml`·`footer1.xml` 은 루트 직속이 `w:p` 지만,
-    `footnotes.xml`·`endnotes.xml` 은 **`w:footnote` 래퍼가 한 겹 더** 있다.
-    직속만 보면 각주 본문을 통째로 잃는다 — 실측: 세 문서에서 각 4문단.
+    `footnotes.xml`·`endnotes.xml`·`comments.xml` 은 **래퍼가 한 겹 더** 있다
+    (`w:footnote`·`w:endnote`·`w:comment`). 직속만 보면 본문을 통째로 잃는다 —
+    실측: 세 문서에서 각주 각 4문단.
     """
     out: List[ir0.Block] = []
     for child in root:
-        if child.tag in (W + "footnote", W + "endnote"):
+        if child.tag in (W + "footnote", W + "endnote", W + "comment"):
             out.extend(_blocks(child))
         else:
             out.extend(_blocks_of(child))
@@ -465,18 +473,23 @@ def parse(src: str) -> ir0.Document:
         raise ValueError("w:body 가 없다: %s" % src)
 
     sections = tuple(_section(s) for s in root.iter(W + "sectPr"))
+    # 파트를 **관계로** 찾는다. 이름 정규식은 쓰지 않는다 — `_PART_KINDS` 주석
+    # 참조. `rId` 순서가 아니라 경로 순서로 담아 결정성을 고정한다.
     parts = []
-    for name in _names(src):
-        if not _PART.match(name):
-            continue
-        raw = _read(src, name)
+    found = []
+    for rid, target in _RELS.by_kind("word/document.xml", _PART_KINDS):
+        found.append((target.path, rid))
+    for path, rid in sorted(set(found)):
+        raw = _read(src, path)
         if raw is None:
             continue
         try:
             sub = ET.fromstring(raw)
         except ET.ParseError:
             continue
-        parts.append(ir0.Part(name=name, blocks=_part_blocks(sub)))
+        parts.append(ir0.Part(name=path,
+                              kind=_RELS.target(rid).kind,
+                              blocks=_part_blocks(sub)))
 
     name = os.path.basename(os.path.normpath(src))
     return ir0.Document(body=_blocks(body), sections=sections,
