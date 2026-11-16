@@ -150,4 +150,11 @@ PYTHONPATH=03_src python3 04_check/captions.py        # 캡션
 PYTHONPATH=03_src python3 04_check/numbering.py       # 목록
 PYTHONPATH=03_src python3 04_check/rels.py            # 참조
 PYTHONPATH=03_src python3 04_check/roundtrip.py       # IR₀ 전사 손실
+PYTHONPATH=03_src python3 04_check/snapshot.py        # IR₀ 전사 동결
+PYTHONPATH=03_src python3 04_check/labels.py          # **Λ 동결 (dla-v1)**
 ```
+
+`labels.py` 는 정답지를 보지 않는다. `dla-v1` 시점의 라벨 전문을 그대로 들고
+있다가 한 줄이라도 달라지면 무엇이 달라졌는지 보여 준다. **DLA 는 Emitter
+출력에서 발견된 결함으로만 바꾼다** — 갱신할 때는 어느 출력의 어느 결함
+때문인지 커밋 메시지에 적는다.
