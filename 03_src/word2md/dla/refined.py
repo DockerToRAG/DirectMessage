@@ -66,6 +66,9 @@ class Node:
     # 합성한 증거의 개수. 0 기본값 · 1 선언 하나 · 2+ 추론
     evidence: int = 0
     why: str = ""          # 사람이 읽는 근거 문자열
+    # `02_docs/spec/ir1_schema.md` §6. 라벨마다 쓰는 열이 다르다.
+    # 정렬된 (이름, 값) 쌍이라 결정적이고 비교가 공짜다.
+    attrs: Tuple[Tuple[str, str], ...] = ()
 
 
 def _place(path: str) -> Tuple[str, int]:
@@ -138,23 +141,33 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
     out: Dict[str, Node] = {}
 
     def put(path: str, tag: str, detail: str = "", target: str = "",
-            why: str = "", provenance: str = "", evidence: int = 0) -> None:
+            why: str = "", provenance: str = "", evidence: int = 0,
+            attrs=()) -> None:
         parent, _ = _place(path)
         out[path] = Node(path=path, tag=tag, detail=detail,
                          container=kind_of.get(path, "body"),
                          depth=_depth(parent), parent=parent,
                          text=text_of.get(path, ""), target=target,
-                         provenance=provenance, evidence=evidence, why=why)
+                         provenance=provenance, evidence=evidence, why=why,
+                         attrs=tuple(sorted(attrs)))
 
     # 낮은 우선순위부터 넣어 높은 것이 덮는다 (§2 태그 하나 원칙)
     for item in labels:
         prov, count = _grade_block(item)
+        extra = []
+        if item.with_text:
+            extra.append(("with_text", "1"))
+        if item.anchored:
+            extra.append(("anchored", "1"))
+        if item.kind == "list":
+            extra.append(("lvl", str(item.level)))
         put(item.path, item.kind, item.detail, why=item.evidence,
-            provenance=prov, evidence=count)
+            provenance=prov, evidence=count, attrs=extra)
     for item in tables:
         prov = "schema" if item.source == "structural" else "heuristic"
         put(item.path, "table", item.kind, why=item.evidence,
-            provenance=prov, evidence=1 if prov == "schema" else 2)
+            provenance=prov, evidence=1 if prov == "schema" else 2,
+            attrs=(("rows", str(item.rows)), ("cols", str(item.cols))))
     for item in captions:
         put(item.path, "caption", item.kind, target=item.target,
             why=item.evidence, provenance="style", evidence=2)

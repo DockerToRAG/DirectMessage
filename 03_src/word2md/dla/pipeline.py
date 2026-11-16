@@ -167,7 +167,8 @@ def dump(labels: Labels) -> str:
                      % (item.path, item.kind, item.detail or "-",
                         "글자" if item.with_text else "-", item.evidence))
     for node in labels.refined:
-        lines.append("DR %-24s %-10s %-7s d%-2d %-24s %s"
+        lines.append("DR %-24s %-10s %-7s d%-2d %-20s %-26s %s"
                      % (node.path, node.tag, node.detail or "-", node.depth,
+                        ",".join("%s=%s" % kv for kv in node.attrs) or "-",
                         node.parent, node.text[:40]))
     return "\n".join(lines) + "\n"
