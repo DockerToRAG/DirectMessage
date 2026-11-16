@@ -1,0 +1,169 @@
+# IR₁ 노드 스키마와 라벨 집합 — **동결**
+
+이 문서는 승인 없이 수정하지 않는다. 명세에 없는 판단이 필요하면 임의로 정하지
+말고 질문한다.
+
+관련 문서: [재귀 규약](recursion_contract.md) · [불변식](invariants.md)
+
+---
+
+## 1. 층 구분
+
+```
+IR₀          물리. OOXML 선언의 무손실 전사
+  ↓ DLA Pass        apply(IR₀, labels) → labels        구조를 바꾸지 않는다
+IR₁          논리. 라벨이 붙은 노드 집합 (평면)
+  ↓ Materialize     splice · merge · 트리 구성          구조를 바꾼다
+  ↓ Emitter         → Markdown
+```
+
+**DLA 는 라벨만 낸다.** splice(배치 표 해체), merge(병합 셀 펼치기), 트리 구성은
+전부 **Materialize 층**이다. 그래서 DLA 패스의 출력이 서로 영향을 주지 않고,
+[불변식 I5′](invariants.md#i5)(의존 부분순서의 모든 선형 확장에서 출력 동일)이
+성립한다.
+
+---
+
+## 2. 노드 스키마
+
+```text
+Node {
+  id          : str          IR₀ 경로. `body[7]` · `body[7].r0c1[2]`
+  label       : L            §3 의 라벨 하나. 정확히 하나 (I2)
+  container   : C            §4 의 컨테이너 종류
+  order       : int          컨테이너 내부 읽기 순서
+  level       : int | null   Heading·Title 만. 그 밖은 null
+  parent      : str          담은 컨테이너의 경로. body 는 빈 문자열
+  src         : [str]        추적성. IR₀ 경로 목록 (I4)
+  provenance  : P            §5. schema | style | heuristic
+  evidence    : int          §5. 합성한 증거의 개수 (순서형)
+  detail      : str          라벨 안의 갈래. §3 의 표 참조
+  text        : str          원문 글자. 판정이 아니다
+  attrs       : {...}        §6
+}
+
+Edge  contain  부모 → 자식 (Materialize 가 만든다)
+      ref      caption_of | footnote | xref | hyperlink
+```
+
+`id` 가 **경로이고 그것이 `container` 와 `order` 를 유도한다.** 별 필드로 두지
+않는 이유: 경로에서 기계적으로 뽑히는 값을 따로 저장하면 둘이 어긋날 수 있다.
+`container`·`order`·`parent` 는 경로의 파생값으로 둔다.
+
+`src` 는 DLA 단계에서 `[id]` 하나다 — 라벨은 구조를 바꾸지 않으므로 1:1 이다.
+**1:N(splice)과 N:1(merge)은 Materialize 에서 생긴다.**
+
+### 삭제한 필드
+
+`conf : [0,1]` 을 두지 않는다. 현재 규칙은 전부 불리언 또는 문서 내 서열이라
+확률이 나오지 않고, 임의의 수를 넣으면 근거 없는 값이 생긴다. 대신 `evidence`
+에 **합성한 증거의 개수**를 둔다 — 셀 수 있고 반증 가능하다 (§5).
+
+---
+
+## 3. 라벨 집합 `L`
+
+DocLayNet 라벨에 맞추고 DOCX 전용 확장을 더한다.
+
+| DocLayNet | 본 프로젝트 | `detail` | 비고 |
+|---|---|---|---|
+| Title | `Title` | — | 문서당 0 또는 1 |
+| Section-header | `Heading` | — | `level` 필수 |
+| Text | `Paragraph` | — | 기본값 |
+| List-item | `ListItem` | `bullet` \| `ordered` | `numFmt` 에서 |
+| Table | `DataTable` | — | 표로 남는 표 |
+| Picture | `Figure` | — | `w:drawing` |
+| — | **`Chart`** | 차트 종류 | 확장. 캐시 데이터를 **표로** 출력한다 |
+| Caption | `Caption` | `table` \| `figure` \| `chart` | `ref:caption_of` 를 가진다 |
+| Footnote | `Footnote` | — | |
+| Page-header | `PageHeader` | — | |
+| Page-footer | `PageFooter` | — | |
+| Formula | `Formula` | `display` \| `inline` | `m:oMathPara` \| `m:oMath` |
+
+### 확장 라벨
+
+| 라벨 | 뜻 | `detail` |
+|---|---|---|
+| `KeyValue` | 라벨-값 쌍을 담은 표 | — |
+| `LayoutGrid` | 배치용 격자 표. Materialize 가 splice 한다 | — |
+| `Wrapper` | 포장만 하는 표(퇴화 차원·한 절 포장) | `row` \| `col` \| `section` |
+| `Callout` | 주의 박스 | — |
+| `TOC` | 목차 | — |
+| `Comment` | 주석 | — |
+| `Metadata` | frontmatter 로 갈 문서 수준 값 | 필드 이름 |
+| `Artifact` | 내용 없는 자리. **표시만 하고 남긴다** | `empty` \| `page_break` \| `separator` |
+| **`Unsupported`** | 아직 다루지 않는 요소. **글자를 보존한다** | 원소 이름 |
+
+`Unsupported` 가 I1(텍스트 보존)의 안전망이다. 모르는 요소를 버리지 않고
+`(kind, raw_text)` 로 담아 내보내므로, 버려졌으면 I1 이 검출한다.
+
+### 미결
+
+`Wrapper` 의 `section` 갈래(격자가 한 절을 포장한 표)는 지지 픽스처가
+`sample body[5]` **하나**다. `Callout` 은 지지 픽스처가 `L2_complex body[77]`
+하나이고 현재 `Wrapper/row` 로도 설명된다. 둘의 경계는 사람의 결정이 필요하다.
+
+---
+
+## 4. 컨테이너 종류 `C`
+
+```
+body · cell · textbox · footnote · endnote · header · footer · comment · altChunk
+```
+
+실측 등장 (6문서):
+
+| 컨테이너 | 등장 | 상태 |
+|---|---|---|
+| `body` | 전부 | 구현 |
+| `cell` | 전부 | 구현 |
+| `header` · `footer` | 4문서 | IR₀ 에 `Part` 로 있음. DLA 가 순회하지 않음 |
+| `footnote` · `endnote` | 3문서 | 같음 |
+| `textbox` · `comment` · `altChunk` | **0건** | **명세만. 구현 미룸** |
+
+0건인 셋은 만나면 `Unsupported` 로 글자를 보존한다. 픽스처를 만들지 않는다 —
+만들면 그 픽스처가 규칙의 거울이 된다.
+
+---
+
+## 5. `provenance` 와 `evidence`
+
+```
+provenance  schema     OOXML 원소·속성이 직접 말한다      예: m:oMathPara
+            style      styles.xml 의 선언을 거친다        예: w:name = caption
+            heuristic  둘 이상의 증거를 합성한다           예: 글자 없음 ∧ Drawing
+```
+
+`field`(fldChar 유래)와 `model`(기계학습)을 두지 않는다. 전자는 대상이
+`PAGE`·`NUMPAGES` 뿐이고 그것은 제거 대상이며, 후자는 AGENTS.md §2(표준
+라이브러리만·네트워크 금지)가 금지한다.
+
+`evidence` 는 **합성한 증거의 개수**다. 순서형이고 작을수록 안전하다.
+
+```
+0   기본값 (`Paragraph`)
+1   선언 하나로 끝난다 — 04_layer_plan.md 의 L1 기준
+2+  합성. 과적합 노출면
+```
+
+문서 전체의 `evidence ≥ 2` 노드 수가 **과적합 노출면의 정량 지표**다. 줄여야
+할 값이 아니라 **알고 있어야 할 값**이고, 늘어나면 보고한다.
+
+`provenance` 가 `schema` 또는 `style` 인 라벨은 추론 패스가 바꾸지 않는다
+([I3](invariants.md#i3)).
+
+---
+
+## 6. `attrs`
+
+라벨마다 쓰는 열이 다르다. 없는 열은 담지 않는다.
+
+| 라벨 | 열 | 값 |
+|---|---|---|
+| `Heading` | `corrected` | D9 가 수준 건너뛰기를 보정했으면 원래 수준 (I6) |
+| `ListItem` | `num_id` · `lvl` · `lvl_text` | `numbering.xml` 조회 결과 |
+| `Chart` | `kinds` · `series` · `axes` | 캐시. 표 출력의 재료 |
+| `DataTable` 외 표 | `rows` · `cols` | 실효 행·열 |
+| `Caption` | `target` | `ref:caption_of` 의 상대 |
+| `Metadata` | `field` | `doc_title` · `doc_id` 등 |
+| `Unsupported` | `kind` · `raw_text` | 원소 이름과 원문 글자 |

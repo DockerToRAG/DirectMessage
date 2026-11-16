@@ -60,7 +60,11 @@ class Node:
     parent: str = ""
     text: str = ""
     target: str = ""
-    evidence: str = ""
+    # 02_docs/spec/ir1_schema.md §5. schema | style | heuristic
+    provenance: str = ""
+    # 합성한 증거의 개수. 0 기본값 · 1 선언 하나 · 2+ 추론
+    evidence: int = 0
+    why: str = ""          # 사람이 읽는 근거 문자열
 
 
 def _place(path: str) -> Tuple[str, int]:
@@ -84,6 +88,27 @@ def _sort_key(path: str):
     return tuple(int(x) for x in re.findall(r"\d+", path))
 
 
+# 블록 태그의 근거 등급. `blocks.py` 가 적은 선언 이름으로 가른다.
+_BLOCK_GRADE = {
+    "list": ("schema", 1),
+    "math": ("schema", 1),
+    "page_break": ("schema", 1),
+    "empty": ("schema", 1),
+    "chart": ("heuristic", 2),
+    "figure": ("heuristic", 2),
+    "text": ("", 0),
+}
+
+
+def _grade_block(item) -> Tuple[str, int]:
+    return _BLOCK_GRADE.get(item.kind, ("heuristic", 2))
+
+
+def _head_prov(item) -> str:
+    """제목 선언이 원소에서 왔나 스타일에서 왔나."""
+    return "schema" if "문단outlineLvl" in (item.evidence or "") else "style"
+
+
 def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
           headings: Tuple[_headings.Label, ...],
           captions: Tuple[_captions.CaptionLabel, ...],
@@ -94,24 +119,29 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
     out: Dict[str, Node] = {}
 
     def put(path: str, tag: str, detail: str = "", target: str = "",
-            why: str = "") -> None:
+            why: str = "", provenance: str = "", evidence: int = 0) -> None:
         container, _ = _place(path)
         out[path] = Node(path=path, tag=tag, detail=detail,
                          depth=_depth(container), parent=container,
                          text=text_of.get(path, ""), target=target,
-                         evidence=why)
+                         provenance=provenance, evidence=evidence, why=why)
 
-    # 낮은 우선순위부터 넣어 높은 것이 덮는다
+    # 낮은 우선순위부터 넣어 높은 것이 덮는다 (§2 태그 하나 원칙)
     for item in labels:
-        put(item.path, item.tag_kind if hasattr(item, "tag_kind") else
-            item.kind, item.detail, why=item.evidence)
+        prov, count = _grade_block(item)
+        put(item.path, item.kind, item.detail, why=item.evidence,
+            provenance=prov, evidence=count)
     for item in tables:
-        put(item.path, "table", item.kind, why=item.evidence)
+        prov = "schema" if item.source == "structural" else "heuristic"
+        put(item.path, "table", item.kind, why=item.evidence,
+            provenance=prov, evidence=1 if prov == "schema" else 2)
     for item in captions:
         put(item.path, "caption", item.kind, target=item.target,
-            why=item.evidence)
+            why=item.evidence, provenance="style", evidence=2)
     for item in headings:
-        put(item.path, "heading", str(item.level), why=item.evidence)
+        prov = "heuristic" if item.source == "inferred" else _head_prov(item)
+        put(item.path, "heading", str(item.level), why=item.evidence,
+            provenance=prov, evidence=1 if prov != "heuristic" else 2)
 
     return tuple(out[k] for k in sorted(out, key=_sort_key))
 
