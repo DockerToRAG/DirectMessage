@@ -396,6 +396,30 @@ class Paragraph:
                            if isinstance(block, Paragraph))
         return "".join(out)
 
+    @property
+    def anchored(self) -> bool:
+        """`wp:anchor` 로 선언된 그림·차트를 담았는가.
+
+        **선언이다 — 판정이 아니다.** `wp:anchor` 는 그 그림이 글 흐름
+        **밖**에 떠 있다고 OOXML 이 적은 것이다. 여기서 유도하는 이유는
+        `.text` 와 같다 — 인라인 구성에서 바로 나오므로 읽는 쪽마다 다시
+        훑을 이유가 없다.
+
+        들어낼지 말지는 Materialize 가 정한다. IR₀ 는 사실만 말한다.
+        """
+        return any(isinstance(item, (Drawing, Chart)) and item.anchored
+                   for item in self.inlines)
+
+    @property
+    def with_text(self) -> bool:
+        """글자가 함께 있는가.
+
+        `anchored` 와 짝으로 읽는다. 떠 있는 그림이 글자와 **같은 문단에**
+        있으면 들어낼 자리가 있고, 그림뿐이면 들어낼 것이 없다. 실측:
+        `L2_complex body[64]` 가 앞(앵커+글자), `sample body[4]` 가 뒤다.
+        """
+        return bool(self.text.strip())
+
 
 @dataclasses.dataclass(frozen=True)
 class Cell:

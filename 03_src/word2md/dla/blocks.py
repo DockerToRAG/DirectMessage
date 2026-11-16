@@ -46,14 +46,18 @@
 
 `kind` 하나로는 Materialize 가 판단할 수 없는 사실이 둘 있다.
 
-    with_text   글자가 함께 있는가. `RQ` 로 치면 떠 있는 그림을 들어낼지의 근거
+    with_text   글자가 함께 있는가. 떠 있는 그림을 들어낼지의 근거
     anchored    `wp:anchor` 선언. 글 흐름 **밖**이라는 뜻이다
     level       목록 깊이(`w:ilvl`). 중첩 목록의 들여쓰기 근거
     num_id      `w:numId`. **목록의 경계**다 — 바뀌면 다른 목록이고, 같으면
                 `ilvl` 이 달라도 같은 목록 안의 중첩이다
 
-셋 다 **선언 또는 구성**이고 판단이 아니다. 들어낼지 말지는 Materialize 가
+넷 다 **선언 또는 구성**이고 판단이 아니다. 들어낼지 말지는 Materialize 가
 정한다.
+
+`with_text` 와 `anchored` 는 **IR₀ 가 유도한다** (`ir0.Paragraph` 의 같은 이름
+속성). 이 패스가 계산하면 같은 유도가 두 곳에 생기고, 그중 하나만 고치는 날이
+온다. `.text` 가 이미 같은 자리에 있는 것과 같은 이유다.
 
 `kind` 가 하나여도 정보를 잃지 않는다 — 글자가 함께 있는지는 `with_text` 에
 남는다. `RQ-NM-16`(떠 있는 이미지 들어내기) 같은 뒤 단계가 그것을 읽는다.
@@ -74,10 +78,6 @@ from .. import ir0
 from .walk import Site
 
 
-# 그림 요소. `tables.py` 의 `_PICTURES` 와 같은 이유로 `Chart` 를 포함한다 —
-# 담는 자리를 바꾸면 읽는 자리도 따라가야 한다.
-_PICTURES = (ir0.Drawing, ir0.Chart)
-
 
 @dataclasses.dataclass(frozen=True)
 class BlockLabel:
@@ -92,10 +92,6 @@ class BlockLabel:
     num_id: str = ""         # `w:numId`. 목록의 **경계**를 가른다
     lvl_text: str = ""       # `numbering.xml` 의 `w:lvlText`. 참조용
     evidence: str = ""     # 어느 선언에서 왔는가
-
-
-def _text(para: ir0.Paragraph) -> bool:
-    return bool(para.text.strip())
 
 
 def _first(para: ir0.Paragraph, kind):
@@ -116,14 +112,13 @@ def _only_page_break(para: ir0.Paragraph) -> bool:
 def classify(site: Site) -> BlockLabel:
     """문단 하나를 태그한다. IR₀ 선언만 본다."""
     para = site.para
-    text = _text(para)
-
-    anchored = any(isinstance(i, _PICTURES) and i.anchored
-                   for i in para.inlines)
 
     def made(kind, detail="", why="", level=0, num_id="", lvl_text=""):
+        # `with_text` 와 `anchored` 는 **IR₀ 가 유도한다.** 이 패스는 나르기만
+        # 한다 — 둘 다 선언과 구성에서 바로 나오므로 판정할 것이 없다.
         return BlockLabel(path=site.path, kind=kind, detail=detail,
-                          with_text=text, anchored=anchored, level=level,
+                          with_text=para.with_text, anchored=para.anchored,
+                          level=level,
                           num_id=num_id, lvl_text=lvl_text, evidence=why)
 
     num = para.numbering
