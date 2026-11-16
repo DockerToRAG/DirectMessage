@@ -5,7 +5,7 @@
 
     R_eff = 1                      →  degenerate_row   퇴화. 구조에서 바로 나옴
     C_eff = 1 ∧ R_eff ≥ 2          →  degenerate_col   퇴화
-    모든 열에 이미지                  →  grid             배치용 격자
+    모든 열에 그림 또는 차트            →  grid             배치용 격자
     최대 셀 > 나머지 합 ∧ 문단 2+      →  abstract         격자가 한 절을 포장
     그 외                           →  data             표로 남는다
 
@@ -18,7 +18,7 @@
 
 세 증거가 전부 **표 안에서의 비교**다.
 
-    모든 열에 이미지       열마다 이미지가 있는가 — 불리언
+    모든 열에 그림/차트     열마다 `Drawing` 또는 `Chart` 가 있는가 — 불리언
     최대 셀 > 나머지 합    같은 표 안의 엄격 비교
     문단 2+               셀에 문단이 둘 이상인가 — 불리언
 
@@ -33,6 +33,20 @@
 `문단 2+` 를 AND 로 겹치는 이유는 **거의 빈 표에서 비율이 잡음이기 때문**이다.
 실측: `sample @1`(결재란)이 최대 4자 · 나머지 4자로 비율이 정확히 1.000 이다.
 엄격 비교라 걸리지 않지만 경계에 붙어 있고, 글자 하나로 뒤집힌다.
+
+## 그림 요소에 차트가 들어간다
+
+**`Chart` 를 빼면 회귀한다.** 차트를 `ir0.Chart` 로 따로 담기 전에는 빈
+`Drawing` 이어서 이 증거에 걸렸는데, 별 타입으로 옮긴 뒤
+`04_원가_에너지_분석` 의 2×2 차트 격자가 `data` 로 떨어졌다:
+
+    body[3]   data   2x2  증거 없음
+       r0c0 '원가 구성(백만원)'   r0c1 '에너지원별 사용량(TOE)'    ← 글자 머리행
+       r1c0 Chart              r1c1 Chart
+
+**담는 자리를 바꾸면 읽는 자리도 따라가야 한다.** `roundtrip.py` 는 이것을 잡지
+못한다 — 차트는 전사되어 있고 개수도 맞다. `04_check/tables.py` 도 못 잡는다 —
+그 문서에 정답지가 없다. 그래서 이 주석을 남긴다.
 
 ## 장식 아이콘을 걸러내지 않는다
 
@@ -77,13 +91,20 @@ def _text(blocks) -> str:
     return "".join(out)
 
 
-def _has_drawing(blocks) -> bool:
+# 배치용 격자의 증거가 되는 그림 요소. **`Chart` 를 빼면 회귀한다** — 차트를
+# `ir0.Chart` 로 따로 담기 전에는 빈 `Drawing` 이어서 이 증거에 걸렸는데,
+# 별 타입으로 옮긴 뒤 `04_원가_에너지_분석` 의 2×2 차트 격자가 `data` 로
+# 떨어졌다 (`증거 없음`). 담는 자리를 바꾸면 읽는 자리도 따라가야 한다.
+_PICTURES = (ir0.Drawing, ir0.Chart)
+
+
+def _has_picture(blocks) -> bool:
     for block in blocks:
         if isinstance(block, ir0.Paragraph):
-            if any(isinstance(i, ir0.Drawing) for i in block.inlines):
+            if any(isinstance(i, _PICTURES) for i in block.inlines):
                 return True
         elif isinstance(block, ir0.Sdt):
-            if _has_drawing(block.blocks):
+            if _has_picture(block.blocks):
                 return True
     return False
 
@@ -108,13 +129,13 @@ def dimensions(table: ir0.Table) -> Tuple[int, int]:
     return rows, cols
 
 
-def _all_columns_have_image(table: ir0.Table) -> bool:
+def _all_columns_have_picture(table: ir0.Table) -> bool:
     width = max((len(row.cells) for row in table.rows), default=0)
     if not width:
         return False
     for index in range(width):
         if not any(index < len(row.cells)
-                   and _has_drawing(row.cells[index].blocks)
+                   and _has_picture(row.cells[index].blocks)
                    for row in table.rows):
             return False
     return True
@@ -144,8 +165,8 @@ def classify(sites: Tuple[TableSite, ...]) -> Tuple[TableLabel, ...]:
             kind, source, why = "degenerate_row", "structural", "R_eff=1"
         elif cols == 1 and rows >= 2:
             kind, source, why = "degenerate_col", "structural", "C_eff=1"
-        elif _all_columns_have_image(table):
-            kind, source, why = "grid", "inferred", "모든 열에 이미지"
+        elif _all_columns_have_picture(table):
+            kind, source, why = "grid", "inferred", "모든 열에 그림 또는 차트"
         elif _one_cell_outweighs_rest(table) and _holds_a_section(table):
             kind, source, why = "abstract", "inferred", "최대 셀>나머지 합 ∧ 문단2+"
         else:
