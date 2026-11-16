@@ -38,12 +38,19 @@ from . import ir0, omml
 from .dla import refined
 from .ir1 import tree
 
-# 장식 아이콘. **두 변 모두 이 값 미만**이면 제거한다.
+# **장식 아이콘을 제거하지 않는다.** 가를 선언 신호가 없다.
 #
-# 실측으로 정답지와 정확히 맞는다 — 20×20 과 16×16 은 정답지에 없고
-# 48×48 과 300×8 은 있다. "두 변 모두" 가 그 둘을 가른다
-# (`emitter.md` §2-10).
-ICON_PX = 40
+# 측정(2026-11-16): 제거 대상(20×20 · 16×16)과 유지 대상(48×48 · 300×8)을
+# 가르는 선언이 하나도 없다.
+#
+#     wp:inline / wp:anchor   넷 다 inline
+#     같은 문단에 글자          20×20 있음 · 16×16 있음 · **48×48 있음**
+#     같은 미디어 반복 횟수      넷 다 1
+#     docPr/@descr · @title   **문서 전체에서 0 건**
+#
+# "두 변 모두 40px 미만" 은 정답지에 맞춘 **수치 임계값**이고, 그것을 떠받칠
+# 선언이 없다. 그래서 전부 내보내고 정답지와의 차이를 의도적 차이 목록에
+# 등록한다 (`materialize.md` §3-0).
 
 # 고정폭 글꼴 이름. **사전이고 판정이 아니다.**
 #
@@ -229,17 +236,9 @@ def _inline(items, pen: _Pen, inside_table: bool) -> str:
 
 
 def _pictures(para: ir0.Paragraph):
-    """장식 아이콘을 뺀 그림·차트."""
-    out = []
-    for item in para.inlines:
-        if not isinstance(item, (ir0.Drawing, ir0.Chart)):
-            continue
-        if isinstance(item, ir0.Drawing) and item.width and item.height:
-            if (item.width.to("px") < ICON_PX
-                    and item.height.to("px") < ICON_PX):
-                continue               # §2-10 두 변 모두 작다
-        out.append(item)
-    return out
+    """그림·차트. **크기로 걸러내지 않는다** (머리말 참조)."""
+    return [item for item in para.inlines
+            if isinstance(item, (ir0.Drawing, ir0.Chart))]
 
 
 def _attr(node: refined.Node, name: str, fallback: str = "") -> str:

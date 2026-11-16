@@ -149,14 +149,14 @@ def _docs():
 
 
 def main(argv=()) -> int:
-    total = bad = 0
+    total = bad = missing = 0
     for src in _docs():
         case = unicodedata.normalize("NFC",
                                      os.path.basename(src))[:-len(".docx")]
         page = os.path.join(ROOT, "08_output", "md", case, case + ".md")
         if not os.path.exists(page):
             print("%-28s 출력 없음 — 08_output/regen_md.sh 를 돌린다" % case)
-            bad += 1
+            missing += 1
             continue
         with open(page, "r", encoding="utf-8") as handle:
             markdown = handle.read()
@@ -164,9 +164,10 @@ def main(argv=()) -> int:
         total += seen
         bad += lost
     print()
-    print("I8 — 잎 %d개 중 %s" % (total, "전부 보존" if not bad
-                                 else "**%d개 어긋남**" % bad))
-    return 1 if bad else 0
+    print("I8 — 잎 %d개 중 %s%s"
+          % (total, "전부 보존" if not bad else "**%d개 어긋남**" % bad,
+             "" if not missing else "  (출력 없는 문서 %d개)" % missing))
+    return 1 if bad or missing else 0
 
 
 if __name__ == "__main__":

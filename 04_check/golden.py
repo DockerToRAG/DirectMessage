@@ -52,6 +52,9 @@ KNOWN = (
     ("열린 질문", "frontmatter 의 doc_id·revision·issued·classification "
                 "(emitter.md §3 Q1)",
      ("doc_id:", "revision:", "issued:", "classification:")),
+    ("의도적 차이", "장식 아이콘 유지 — 가를 선언 신호가 없다 "
+                  "(materialize.md §3-0). 미디어 번호가 밀린다",
+     ("media/img",)),
     ("열린 질문", "ind → 인용 블록 (emitter.md §3 Q5)", ("> ",)),
     ("열린 질문", "다중 대상 캡션의 자리 — 정답지는 첫 표 앞, 우리는 둘째 표 앞 "
                 "(materialize.md §6-2)",
