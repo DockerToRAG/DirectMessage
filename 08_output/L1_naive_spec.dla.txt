@@ -179,6 +179,12 @@
   word/endnotes.xml[1]       artifact   empty    endnotes    schema       1  
 
 ## 논리 트리 — IR₁
+## 이동 기록 — Materialize (4건)
+  body[28]                     56 → 37   caption_of
+  body[44].r1c0[0]            105 → 104  caption_of
+  body[44].r1c1[0]            106 → 106  caption_of
+  body[51]                    131 → 121  caption_of
+
   [section] body[0] h1
     · body[0]                  heading    SAT-EDGE-100 엣지 추론 모듈 기술 규격서
     · body[1]                  text       문서번호: DOC-SE100-SPEC-012   |   개정: Rev. 1.2 
@@ -228,6 +234,7 @@
       [section] body[26] h3
         · body[26]                 heading    2.1 하드웨어 사양
         [table] body[27] data
+          · body[28]                 caption    표 2. 하드웨어 주요 사양
           · body[27]                 table      
           · body[27].r0c0[0]         text       항목
           · body[27].r0c1[0]         text       규격
@@ -247,7 +254,6 @@
           · body[27].r5c0[0]         text       질량
           · body[27].r5c1[0]         text       74 g
           · body[27].r5c2[0]         text       커넥터 포함
-          · body[28]                 caption    표 2. 하드웨어 주요 사양
         · body[29]                 text       외부 메모리는 모델 파라미터 저장 전용으로 사용하며, 런타임 중 쓰기 접근을 허
         [figure] body[30] figure
           · body[30]                 figure     
@@ -302,8 +308,8 @@
           [table] body[44] grid
             · body[44]                 table      
             · body[44].r0c0[0]         figure     
-            · body[44].r0c1[0]         figure     
             · body[44].r1c0[0]         caption    그림 3. 무작위 배치 (Layout A)
+            · body[44].r0c1[0]         figure     
             · body[44].r1c1[0]         caption    그림 4. 원형 배치 (Layout B)
           · body[45]                 text       두 배치 모두 규격을 만족하였으나, 원형 배치에서 통신 재전송률이 약 12 % 
       [section] body[46] h3
@@ -322,6 +328,7 @@
           · body[48].r2c2[0]         text       ppm
         · body[49]                 text       
         [table] body[50] data
+          · body[51]                 caption    표 4 및 표 5. 저온 및 고온 특성
           · body[50]                 table      
           · body[50].r0c0[0]         text       항목
           · body[50].r0c1[0]         text       +85 °C
@@ -332,7 +339,6 @@
           · body[50].r2c0[0]         text       클럭 편차
           · body[50].r2c1[0]         text       +51
           · body[50].r2c2[0]         text       ppm
-          · body[51]                 caption    표 4 및 표 5. 저온 및 고온 특성
         · body[52]                 text       클럭 편차가 ±50 ppm을 초과하는 경우 통신 링크의 비트 오류율이 급격히 상
     [section] body[53] h2
       · body[53]                 heading    4. 전력 소비

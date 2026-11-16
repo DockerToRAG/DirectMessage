@@ -84,9 +84,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
-from word2md import ir0, parse                          # noqa: E402
+from word2md import ir0, materialize, parse             # noqa: E402
 from word2md.dla import captions, walk                  # noqa: E402
 from word2md.dla import tables as dtables               # noqa: E402
+from word2md.dla import pipeline                        # noqa: E402
 
 _ITALIC = re.compile(r"^\*([^*].*?)\*$")
 _BOLD = re.compile(r"^\*\*(.+?)\*\*$")
@@ -302,6 +303,101 @@ def _run(source: str):
     return rows, total
 
 
+def _levels(nodes):
+    """레벨마다 (경로 → 블록 색인). 셀 안의 캡션까지 보려면 재귀해야 한다."""
+    blocks = materialize._blocks(nodes)
+    yield {root.path: index for index, (root, _) in enumerate(blocks)}
+    for _, kids in blocks:
+        if kids:
+            yield from _levels(kids)
+
+
+def _gold_side(path: str):
+    """정답지에서 각 캡션이 대상의 **위**인가 아래인가.
+
+    `_gold` 와 같은 줄을 읽지만 묻는 것이 다르다 — `_gold` 는 "무엇을
+    가리키나", 이쪽은 "어디에 있나" 다.
+    """
+    with open(path, "r", encoding="utf-8") as handle:
+        lines = [line.strip() for line in handle]
+
+    found = {}
+    for index, line in enumerate(lines):
+        if not line:
+            continue
+        bold = _BOLD.match(line)
+        if bold:
+            below = _blocks(lines, index + 1, 1)
+            above = _blocks(lines, index - 1, -1)
+            if below and below[0][0].startswith("|"):
+                found[_norm(bold.group(1))] = "above"
+            elif above and above[0][0].startswith("|"):
+                found[_norm(bold.group(1))] = "below"
+            continue
+        italic = _ITALIC.match(line)
+        if italic:
+            above = _blocks(lines, index - 1, -1)
+            if above and above[0][0].startswith("!["):
+                found[_norm(italic.group(1))] = "below"
+    return found
+
+
+def _placement():
+    """M2′ 배치를 정답지와 대조한다. **자리**를 본다.
+
+    귀속(`caption_of`)이 맞아도 자리가 틀리면 출력이 틀린다. 정답지는 표
+    캡션을 표 **위**에, 그림 캡션을 그림 **아래**에 두므로 그 쪽을 그대로
+    대조한다 — 우리 규칙을 되읽는 것이 아니라 정답지를 읽는다.
+
+    **블록 단위로 본다.** 표는 셀을 데리고 있으므로 노드 색인으로 보면 캡션과
+    표 사이에 셀이 끼어 "떨어짐" 이 된다.
+    """
+    print("%-20s %6s %6s %6s" % ("케이스", "일치", "어긋남", "불가"))
+    good = bad = skip = 0
+    for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
+                                                "*.golden.md"))):
+        case = os.path.basename(golden)[:-len(".golden.md")]
+        docx = os.path.join(ROOT, "00_test", case + ".docx")
+        if not os.path.exists(docx):
+            continue
+        gold = _gold_side(golden)
+        out = pipeline.run(parse.parse(docx))
+        labels = out.captions
+        nodes = materialize.apply(out.refined, out.tables).nodes
+        maps = list(_levels(nodes))
+        hit = miss = none = 0
+        for item in labels:
+            if not item.target:
+                continue
+            want = gold.get(_norm(item.text))
+            if want is None:
+                none += 1
+                continue
+            index = next((m for m in maps
+                          if item.path in m and item.target in m), None)
+            if index is None:
+                none += 1
+                continue
+            if index[item.path] + 1 == index[item.target]:
+                side = "above"
+            elif index[item.target] + 1 == index[item.path]:
+                side = "below"
+            else:
+                side = "떨어짐"
+            if side == want:
+                hit += 1
+            else:
+                miss += 1
+                print("   어긋남 %-22s %-7s 결과=%-7s 정답지=%s"
+                      % (item.path, item.kind, side, want))
+        print("%-20s %6d %6d %6d" % (case[:20], hit, miss, none))
+        good += hit
+        bad += miss
+        skip += none
+    print("%-20s %6d %6d %6d" % ("합계", good, bad, skip))
+    return good, bad, skip
+
+
 def main() -> int:
     print("══ D7a — 스타일 선언 ══")
     rows, total = _run("declared")
@@ -343,7 +439,13 @@ def main() -> int:
     tight = false == 0 and wrong == 0
     print()
     print("D7b 오탐·틀림 0: %s" % ("예" if tight else "**아니다**"))
-    return 0 if kept and clean and recall and tight else 1
+
+    print()
+    print("══ M2′ 배치 — 정답지의 **자리**와 대조 ══")
+    good, miss, none = _placement()
+    print()
+    print("M2′ 배치 어긋남 0: %s" % ("예" if miss == 0 else "**아니다**"))
+    return 0 if kept and clean and recall and tight and miss == 0 else 1
 
 
 if __name__ == "__main__":

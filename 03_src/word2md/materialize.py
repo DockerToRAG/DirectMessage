@@ -86,15 +86,121 @@ def sigma(order: Sequence[str], moves: Sequence[Move]) -> List[str]:
     return slots
 
 
+# 그림 계열 캡션의 `detail`. 표 계열은 `table` 하나다.
+_FIGURE = ("figure", "chart")
+
+
+def _blocks(nodes: Sequence[refined.Node]):
+    """연속한 평면 열을 **블록**으로 끊는다. 블록 = 뿌리 + 그 자손.
+
+    표는 셀을 데리고 다녀야 하므로 하나로 묶는다 — 캡션을 표 앞으로 옮길 때
+    셀이 뒤에 남으면 표가 쪼개진다. 경로 접두어가 자손을 가른다
+    (`body[23].r0c0[0]` 은 `body[23].` 로 시작하고 `body[24]` 는 아니다).
+    """
+    out = []
+    index = 0
+    while index < len(nodes):
+        root = nodes[index]
+        end = index + 1
+        while end < len(nodes) \
+                and nodes[end].path.startswith(root.path + "."):
+            end += 1
+        out.append((root, list(nodes[index + 1:end])))
+        index = end
+    return out
+
+
+def _pairs(nodes: Sequence[refined.Node]) -> Dict[str, str]:
+    """`caption_of` 를 **양방향** 맵으로. 대상이 열에 없으면 넣지 않는다."""
+    here = {node.path for node in nodes}
+    found: Dict[str, str] = {}
+    for node in nodes:
+        if node.tag != "caption" or not node.target:
+            continue
+        if node.target not in here or node.target in found:
+            continue
+        found[node.path] = node.target
+        found[node.target] = node.path
+    return found
+
+
+def _arrange(nodes: Sequence[refined.Node], pairs: Dict[str, str],
+             placed: List[str]) -> List[refined.Node]:
+    """한 레벨을 배치하고 블록 안쪽으로 재귀한다. **M2′ 종류별 정위치.**
+
+        표 계열 캡션    대상 **바로 앞**
+        그림 계열 캡션   대상 **바로 뒤**
+
+    "캡션 + 대상" 을 **한 단위**로 묶고 단위를 원문에서 더 앞선 구성원의
+    자리에 놓는다. 단위 안의 순서는 위 규칙이 정한다.
+
+    단위로 묶지 않으면 "대상 바로 뒤" 라는 자리가 다른 이동에 따라 흔들린다.
+    묶으면 단위 안은 규칙이, 단위 사이는 원문 순서가 정하므로 계산이 한 번에
+    끝난다 — **차례로 적용하지 않는다.**
+
+    `placed` 에는 **규칙이 자리를 정한** 캡션을 적는다. 원문에서 이미 정위치면
+    적지 않는다 — 규칙이 손대지 않았다는 뜻이다.
+    """
+    blocks = _blocks(nodes)
+    where = {root.path: index for index, (root, _) in enumerate(blocks)}
+    out = []
+    used = set()
+    for index, block in enumerate(blocks):
+        root, kids = block
+        if root.path in used:
+            continue
+        mate = pairs.get(root.path)
+        if mate is None or mate not in where:
+            out.append(block)
+            used.add(root.path)
+            continue
+        other = blocks[where[mate]]
+        if root.tag == "caption":
+            caption, target = block, other
+        else:
+            caption, target = other, block
+        if caption[0].detail in _FIGURE:
+            first, second = target, caption
+        else:
+            first, second = caption, target
+        # 원문에서 이미 정위치였나 — **판정은 원문 순서 기준**이다
+        want = (where[first[0].path] + 1 == where[second[0].path])
+        if not want:
+            placed.append(caption[0].path)
+        out.extend((first, second))
+        used.add(root.path)
+        used.add(mate)
+
+    flat: List[refined.Node] = []
+    for root, kids in out:
+        flat.append(root)
+        if kids:
+            flat.extend(_arrange(kids, pairs, placed))
+    return flat
+
+
 def apply(nodes: Tuple[refined.Node, ...],
           tables: Sequence[object] = ()) -> Result:
-    """평면 열을 배치한다. **단계 1 은 항등이다.**
+    """평면 열을 배치한다. **선언적이다** — 최종 순서를 먼저 계산한다.
 
-    규칙이 들어오면 여기서 최종 순서를 계산하고 `Move` 를 적는다. 지금은
-    아무것도 옮기지 않으므로 기록도 비어 있다.
+    σ 는 원문 순서와 최종 순서의 차이에서 도출한다. 기록하는 것은 **규칙이
+    자리를 정한 노드**이고, 그 때문에 밀려난 노드는 적지 않는다 — σ 재구성이
+    움직이지 않은 노드를 원문 상대 순서로 채우므로 자동으로 맞는다.
+
+    그래서 기록은 `before == after` 일 수 있다. "규칙이 여기 놓았고 자리는
+    그대로" 라는 뜻이다. 규칙이 바뀌면 움직일 자리이므로 적어 둔다.
     """
-    del tables                      # 규칙이 들어올 때 쓴다
-    return Result(nodes=tuple(nodes), moves=())
+    del tables                      # M4 에서 쓴다
+    pairs = _pairs(nodes)
+    placed: List[str] = []
+    final = _arrange(nodes, pairs, placed)
+
+    first = {node.path: index for index, node in enumerate(nodes)}
+    last = {node.path: index for index, node in enumerate(final)}
+    moves = tuple(Move(id=path, before=first[path], after=last[path],
+                       reason="caption_of")
+                  for path in sorted(placed, key=lambda p: last[p]))
+    return Result(nodes=tuple(final), moves=moves)
 
 
 def check(before: Sequence[refined.Node], result: Result) -> str:

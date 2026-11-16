@@ -98,6 +98,9 @@
   body[80]                   caption    table    body        style        2  표 1. 기본 물리량의 정의식
 
 ## 논리 트리 — IR₁
+## 이동 기록 — Materialize (1건)
+  body[80]                     88 → 79   caption_of
+
   [section] body[0] h1
     · body[0]                  heading    수식 변환 시험 문서
     · body[1]                  text       본 문서는 Word 수식(OMML)을 LaTeX로 변환하는 기능을 시험하기 위한
@@ -188,6 +191,7 @@
       · body[77]                 math       (2)
       · body[78]                 text       기본 물리량의 정의식은 다음 표와 같다.
       [table] body[79] data
+        · body[80]                 caption    표 1. 기본 물리량의 정의식
         · body[79]                 table      
         · body[79].r0c0[0]         text       물리량
         · body[79].r0c1[0]         text       정의식
@@ -197,5 +201,4 @@
         · body[79].r2c1[0]         math       
         · body[79].r3c0[0]         text       운동 에너지
         · body[79].r3c1[0]         math       
-        · body[80]                 caption    표 1. 기본 물리량의 정의식
 

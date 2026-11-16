@@ -182,6 +182,11 @@
   word/footer1.xml[0]        text       -        footer      -            0  - 1 -
 
 ## 논리 트리 — IR₁
+## 이동 기록 — Materialize (3건)
+  body[24]                     52 → 33   caption_of
+  body[36]                    106 → 93   caption_of
+  body[54]                    137 → 127  caption_of
+
   [section] body[0] h1
     · body[0]                  heading    산업용 유성 감속기 하우징 제품 규격서
     [table] body[1] data
@@ -226,6 +231,7 @@
         · body[21]                 heading    3.1 주요 치수
         · body[22]                 text       하우징의 주요 치수와 공차는 다음 표와 같다. 표기되지 않은 공차는 KS B 0
         [table] body[23] data
+          · body[24]                 caption    <표 1> 하우징 주요 치수
           · body[23]                 table      
           · body[23].r0c0[0]         text       항목
           · body[23].r0c1[0]         text       규격 (mm)
@@ -245,7 +251,6 @@
           · body[23].r5c0[0]         text       전장
           · body[23].r5c1[0]         text       318
           · body[23].r5c2[0]         text       ± 0.3
-          · body[24]                 caption    <표 1> 하우징 주요 치수
         · body[25]                 text       표면 거칠기는 베어링 보어 Ra 1.6 이하, 장착면 Ra 3.2 이하로 가공한
       [section] body[26] h3
         · body[26]                 heading    3.2 재질
@@ -291,6 +296,7 @@
         · body[33]                 heading    4.1 강성 및 진동
         · body[34]                 text       정격 부하 조건에서 하우징은 다음 진동 및 소음 기준을 만족하여야 한다.
         [table] body[35] data
+          · body[36]                 caption    <표 3> 진동 및 소음 기준
           · body[35]                 table      
           · body[35].r0c0[0]         text       항목
           · body[35].r0c1[0]         text       기준
@@ -304,7 +310,6 @@
           · body[35].r3c0[0]         text       보어 변형
           · body[35].r3c1[0]         text       0.01 mm 이하
           · body[35].r3c2[0]         text       정격 토크 인가
-          · body[36]                 caption    <표 3> 진동 및 소음 기준
         · body[37]                 text       하중-변형 특성과 해석상 응력 분포는 다음 그림으로 확인한다.
         [table] body[38] degenerate_row
           · body[38]                 table      
@@ -334,6 +339,7 @@
         · body[51]                 heading    5.1 검사 항목
         · body[52]                 text       출하 검사는 로트마다 다음 항목을 실시한다.
         [table] body[53] data
+          · body[54]                 caption    <표 4> 출하 검사 항목
           · body[53]                 table      
           · body[53].r0c0[0]         text       검사 항목
           · body[53].r0c1[0]         text       방법
@@ -344,7 +350,6 @@
           · body[53].r2c0[0]         text       기밀 검사
           · body[53].r2c1[0]         text       공기 누설 시험
           · body[53].r2c2[0]         text       전수
-          · body[54]                 caption    <표 4> 출하 검사 항목
         [list] body[55] bullet
           · body[55]                 list       외관 검사
           [list] body[56] h1
