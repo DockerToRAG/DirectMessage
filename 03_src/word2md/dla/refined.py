@@ -56,6 +56,7 @@ class Node:
     path: str
     tag: str
     detail: str = ""
+    container: str = "body"
     depth: int = 0
     parent: str = ""
     text: str = ""
@@ -79,13 +80,30 @@ def _depth(container: str) -> int:
     return container.count(".r")
 
 
-def _sort_key(path: str):
-    """문서 순서. 경로의 숫자를 순서대로 뽑아 비교한다.
+# 파트의 출력 순서. 본문이 먼저고 파트는 뒤에 고정 순서로 온다.
+_PART_ORDER = ("header", "footer", "footnotes", "endnotes", "comments")
 
-    문자열로 정렬하면 `body[10]` 이 `body[2]` 보다 앞에 온다. 숫자 열로
+
+def _sort_key(node) -> Tuple:
+    """본문(셀 포함) → 파트. 각 안에서는 경로의 숫자 열로.
+
+    **셀을 본문과 같은 묶음으로 둔다.** `cell` 을 별 순위로 두면 셀 문단이
+    본문 문단 전부 뒤로 밀려 읽기 순서가 깨진다 — 실측으로 겪었고
+    [I1](../../02_docs/spec/invariants.md#i1)이 잡았다. 셀 경로는 `body` 로
+    시작하므로 접두어가 자연히 같은 자리에 둔다.
+
+    숫자만으로 정렬하면 `body[10]` 이 `body[2]` 보다 앞에 온다. 숫자 **열**로
     비교해야 문서 순서가 된다.
     """
-    return tuple(int(x) for x in re.findall(r"\d+", path))
+    head = re.sub(r"\[\d+\]|\.r\d+c\d+", "", node.path)
+    if head == "body":
+        rank = 0
+    elif node.container in _PART_ORDER:
+        rank = 1 + _PART_ORDER.index(node.container)
+    else:
+        rank = 99
+    return (rank, head,
+            tuple(int(x) for x in re.findall(r"\d+", node.path)))
 
 
 # 블록 태그의 근거 등급. `blocks.py` 가 적은 선언 이름으로 가른다.
@@ -116,13 +134,15 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
           labels: Tuple[_blocks.BlockLabel, ...]) -> Tuple[Node, ...]:
     """태그를 한 열로 합친다. 문서 순서, 태그 하나."""
     text_of: Dict[str, str] = {s.path: s.text.strip() for s in sites}
+    kind_of: Dict[str, str] = {s.path: s.container for s in sites}
     out: Dict[str, Node] = {}
 
     def put(path: str, tag: str, detail: str = "", target: str = "",
             why: str = "", provenance: str = "", evidence: int = 0) -> None:
-        container, _ = _place(path)
+        parent, _ = _place(path)
         out[path] = Node(path=path, tag=tag, detail=detail,
-                         depth=_depth(container), parent=container,
+                         container=kind_of.get(path, "body"),
+                         depth=_depth(parent), parent=parent,
                          text=text_of.get(path, ""), target=target,
                          provenance=provenance, evidence=evidence, why=why)
 
@@ -143,7 +163,7 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
         put(item.path, "heading", str(item.level), why=item.evidence,
             provenance=prov, evidence=1 if prov != "heuristic" else 2)
 
-    return tuple(out[k] for k in sorted(out, key=_sort_key))
+    return tuple(sorted(out.values(), key=_sort_key))
 
 
 def missing(nodes: Tuple[Node, ...], sites: Tuple[Site, ...],

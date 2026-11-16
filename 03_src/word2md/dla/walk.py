@@ -21,29 +21,53 @@ class Site:
     para: ir0.Paragraph
     path: str
     in_table: bool
+    # `02_docs/spec/ir1_schema.md` §4 의 컨테이너 종류.
+    # body | cell | header | footer | footnotes | endnotes | comments
+    container: str = "body"
 
     @property
     def text(self) -> str:
         return self.para.text
 
 
-def _walk(blocks, path: str, in_table: bool) -> Iterator[Site]:
+def _walk(blocks, path: str, in_table: bool,
+          container: str) -> Iterator[Site]:
     for index, block in enumerate(blocks):
         here = "%s[%d]" % (path, index)
         if isinstance(block, ir0.Paragraph):
-            yield Site(para=block, path=here, in_table=in_table)
+            yield Site(para=block, path=here, in_table=in_table,
+                       container="cell" if in_table else container)
         elif isinstance(block, ir0.Table):
             for r, row in enumerate(block.rows):
                 for c, cell in enumerate(row.cells):
                     yield from _walk(cell.blocks, "%s.r%dc%d" % (here, r, c),
-                                    True)
+                                     True, container)
         elif isinstance(block, ir0.Sdt):
-            yield from _walk(block.blocks, here + "sdt", in_table)
+            yield from _walk(block.blocks, here + "sdt", in_table, container)
 
 
 def paragraphs(doc: ir0.Document) -> Tuple[Site, ...]:
-    """본문의 모든 문단을 문서 순서로 낸다. 표 안과 `sdt` 안을 포함한다."""
-    return tuple(_walk(doc.body, "body", False))
+    """**본문**의 모든 문단을 문서 순서로. 표 안과 `sdt` 안을 포함한다.
+
+    파트(머리말·꼬리말·각주·주석)는 넣지 않는다 — `parts()` 가 따로 낸다.
+    제목·캡션·표 판정은 본문 흐름을 전제하는 규칙이고, 파트는 그 흐름 밖이다.
+    """
+    return tuple(_walk(doc.body, "body", False, "body"))
+
+
+def parts(doc: ir0.Document) -> Tuple[Site, ...]:
+    """**파트**의 모든 문단을 파트 순서로.
+
+    경로에 파트 이름을 접두어로 둔다 — `word/header1.xml[0]`. 본문 경로
+    (`body[0]`)와 섞이지 않게 하고, `container` 가 `Part.kind` 에서 온다.
+
+    DLA 가 이것을 덮지 않으면 **머리말의 분류 표시가 라벨 없이 남는다** —
+    frontmatter 추출이 그 값을 요구한다. 실측: 파트 15 개 · 문단 18 개.
+    """
+    out = []
+    for part in doc.parts:
+        out.extend(_walk(part.blocks, part.name, False, part.kind))
+    return tuple(out)
 
 
 @dataclasses.dataclass(frozen=True)

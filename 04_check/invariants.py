@@ -37,10 +37,18 @@ from word2md.ir1 import tree                           # noqa: E402
 
 _DECLARED = ("schema", "style")
 
+# 진단이 원본 파일 경로를 알아야 한다. `Document.source` 는 파일명뿐이다.
+_SRC = {}
+
+
+def _all_sites(doc: ir0.Document):
+    """본문 + 파트. **DLA 가 덮는 범위 전부**다 (명세 §4 컨테이너 9종)."""
+    return walk.paragraphs(doc) + walk.parts(doc)
+
 
 def _ir0_text(doc: ir0.Document) -> str:
     """IR₀ 의 글자를 문서 순서로 이어 붙인다. 공백을 깎지 않는다."""
-    return "".join(site.text for site in walk.paragraphs(doc))
+    return "".join(site.text for site in _all_sites(doc))
 
 
 def _ir1_text(nodes) -> str:
@@ -48,23 +56,44 @@ def _ir1_text(nodes) -> str:
 
 
 def _i1(doc, out) -> str:
-    """텍스트 보존. 개수가 아니라 **이어붙인 글자**를 비교한다."""
-    want = "".join(_ir0_text(doc).split())
-    got = "".join(_ir1_text(out.refined).split())
-    if want == got:
-        return ""
-    # 어디서 갈라지는지 알려준다 — 길이만 보고하면 찾을 수 없다
-    cut = next((i for i in range(min(len(want), len(got)))
-                if want[i] != got[i]), min(len(want), len(got)))
-    return ("글자 %d → %d, 처음 어긋난 자리 %d: 원본 %r vs IR₁ %r"
-            % (len(want), len(got), cut, want[cut:cut + 24],
-               got[cut:cut + 24]))
+    """텍스트 보존. 개수가 아니라 **이어붙인 글자**를 비교한다.
+
+    **컨테이너별로** 비교한다. 컨테이너 사이의 순서는 출력 선택이고(파트를
+    머리말·꼬리말·각주 순으로 내보낸다) 보존의 문제가 아니다. 컨테이너 **안**의
+    읽기 순서는 보존의 문제이므로 그대로 비교한다.
+
+    셀은 본문과 한 묶음이다 — 경로가 `body` 로 시작하고 읽기 순서가 본문 안에
+    있다.
+    """
+    def group(items, key):
+        found = collections.defaultdict(list)
+        for item in items:
+            found[key(item)].append(item)
+        return found
+
+    want = group(_all_sites(doc),
+                 lambda s: "body" if s.container in ("body", "cell")
+                 else s.container)
+    got = group(out.refined,
+                lambda n: "body" if n.container in ("body", "cell")
+                else n.container)
+    for name in sorted(set(want) | set(got)):
+        left = "".join("".join(s.text.split()) for s in want.get(name, ()))
+        right = "".join("".join(n.text.split()) for n in got.get(name, ()))
+        if left == right:
+            continue
+        cut = next((i for i in range(min(len(left), len(right)))
+                    if left[i] != right[i]), min(len(left), len(right)))
+        return ("%s 글자 %d → %d, 처음 어긋난 자리 %d: 원본 %r vs IR₁ %r"
+                % (name, len(left), len(right), cut, left[cut:cut + 24],
+                   right[cut:cut + 24]))
+    return ""
 
 
 def _i2(doc, out) -> str:
     """라벨 하나. 모든 문단과 표가 정확히 한 번."""
     seen = collections.Counter(node.path for node in out.refined)
-    want = ([s.path for s in walk.paragraphs(doc)]
+    want = ([s.path for s in _all_sites(doc)]
             + [t.path for t in walk.tables(doc)])
     missing = [p for p in want if seen[p] == 0]
     double = [p for p, n in sorted(seen.items()) if n > 1]
@@ -107,7 +136,7 @@ def _i4(doc, out) -> str:
     splice(1:N)·merge(N:1)가 들어오면 독립 검사가 된다.
     """
     covered = {node.path for node in out.refined}
-    want = ([s.path for s in walk.paragraphs(doc)]
+    want = ([s.path for s in _all_sites(doc)]
             + [t.path for t in walk.tables(doc)])
     lost = [p for p in want if p not in covered]
     return ("추적 안 되는 블록 %d개 %s" % (len(lost), lost[:3])) if lost else ""
@@ -188,12 +217,48 @@ def _d_mislabel(doc, out) -> str:
             if bad else "")
 
 
+def _d_fields(doc, out) -> str:
+    """필드 코드. **`PAGE`·`NUMPAGES` 외가 나오면 보고한다.**
+
+    명세(`recursion_contract.md` §5): `PAGE`·`NUMPAGES` 는 꼬리말에 있고 제거
+    대상이다. 그 밖의 필드(`SEQ`·`REF`·`HYPERLINK`·`TOC`·`FORM*`)는 코퍼스에
+    **0 건**이라 구현하지 않고 `Unsupported` 로 둔다.
+
+    이 진단이 그 0 건을 **보이게** 한다 — 필드를 쓰는 문서가 들어오면 조용히
+    지나가지 않는다.
+    """
+    import zipfile
+    import xml.etree.ElementTree as ET
+    W = parse.W
+    known = {"PAGE", "NUMPAGES"}
+    found = collections.Counter()
+    path = _SRC.get(id(doc), "")
+    if not path or not zipfile.is_zipfile(path):
+        return ""
+    with zipfile.ZipFile(path) as z:
+        for name in z.namelist():
+            if not name.startswith("word/") or not name.endswith(".xml"):
+                continue
+            try:
+                root = ET.fromstring(z.read(name))
+            except Exception:
+                continue
+            for node in root.iter(W + "instrText"):
+                code = (node.text or "").strip().split()
+                if code and code[0].upper() not in known:
+                    found[code[0].upper()] += 1
+    if not found:
+        return ""
+    return "미지원 필드 %s" % dict(found)
+
+
 _INVARIANTS = (("I1 텍스트 보존", _i1), ("I2 라벨 하나", _i2),
                ("I3 선언 불변", _i3), ("I4 추적성", _i4),
                ("I6 트리 적형성", _i6))
 
 _DIAGNOSTICS = (("수준 건너뜀", _d_skip),
-                ("제목 스타일 + 캡션 패턴", _d_mislabel))
+                ("제목 스타일 + 캡션 패턴", _d_mislabel),
+                ("미지원 필드 코드", _d_fields))
 
 
 def main() -> int:
@@ -203,6 +268,7 @@ def main() -> int:
     results = []
     for path in docs:
         doc = parse.parse(path)
+        _SRC[id(doc)] = path
         out = pipeline.run(doc)
         results.append((path,
                         [(n, f(doc, out)) for n, f in _INVARIANTS],

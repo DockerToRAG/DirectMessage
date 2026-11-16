@@ -43,7 +43,8 @@ from . import captions as _captions
 from . import headings as _headings
 from . import stats as _stats
 from . import tables as _tables
-from .walk import Site, TableSite, paragraphs, tables as _walk_tables
+from .walk import (Site, TableSite, paragraphs,
+                   parts as part_paragraphs, tables as _walk_tables)
 
 # 패스 이름 → 먼저 돌아야 하는 패스들
 DEPENDS: Mapping[str, Tuple[str, ...]] = {
@@ -77,19 +78,23 @@ class Labels:
 
 
 def _d0(doc, sites, tsites, out):
-    return _stats.measure(sites, doc.default_size)
+    return _stats.measure(_body(sites), doc.default_size)
 
 
 def _d1(doc, sites, tsites, out):
     return _tables.classify(tsites)
 
 
+def _body(sites):
+    return tuple(s for s in sites if s.container in ("body", "cell"))
+
+
 def _d3(doc, sites, tsites, out):
-    return _headings.label(sites, out["D0"])
+    return _headings.label(_body(sites), out["D0"])
 
 
 def _d7(doc, sites, tsites, out):
-    return _captions.attribute(sites, tsites)
+    return _captions.attribute(_body(sites), tsites)
 
 
 def _dr(doc, sites, tsites, out):
@@ -114,7 +119,9 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
     if unknown:
         raise ValueError("모르는 패스: %s" % ", ".join(unknown))
 
-    sites: Tuple[Site, ...] = paragraphs(doc)
+    # 본문과 파트를 합쳐 넘긴다. 제목·캡션·표 패스는 본문만 보지만, 태그
+    # 패스(DB)와 합침(DR)은 **모든 컨테이너**를 덮어야 I2 가 성립한다.
+    sites: Tuple[Site, ...] = paragraphs(doc) + part_paragraphs(doc)
     tsites: Tuple[TableSite, ...] = _walk_tables(doc)
     out: Dict[str, object] = {}
     for name in order:
