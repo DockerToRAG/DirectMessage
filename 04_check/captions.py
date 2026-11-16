@@ -34,6 +34,20 @@
 때문이다 (실측: `R_eff` 와 행 수가 11개 전부 같다). 열 수는 대조하지 않는다 —
 정답지가 `gridSpan` 을 전개하므로 IR 과 애초에 다르다 (`04_check/tables.py`).
 
+## 캡션 하나가 대상 여럿이면 채점에서 뺀다
+
+`L1_naive_spec` 의 `**표 4 및 표 5. 저온 및 고온 특성**` 아래에는 **표가 둘**
+있다. 간선이 하나인 지금 모델로는 어느 쪽을 골라도 맞다고도 틀렸다고도 할 수
+없으므로 `다중대상` 으로 따로 세고 일치·틀림 어디에도 넣지 않는다.
+
+그 자리를 보려면 **빈 줄을 경계로** 읽어야 한다. 전에는 빈 줄을 통째로
+걷어내고 `|` 로 시작하는 줄을 이어 세어, 3 행 + 3 행이 **6 행 한 표**로
+합쳐졌다. 그 상태에서는 어느 표를 가리켜도 행 수가 어긋나 `틀림` 이 된다 —
+다중 대상이라는 사실 자체가 보이지 않았다.
+
+D7a 는 이 자리에 라벨을 내지 않으므로(선언이 없다) 수치는 그대로 20/20 이다.
+**드러나는 것은 D7b 가 들어온 뒤**다.
+
 ## 합격 조건
 
     선언 캡션 수 == 라벨 수        선언을 하나도 흘리지 않았다
@@ -76,31 +90,69 @@ def _norm(text: str) -> str:
     return "".join(text.split()).replace("**", "").replace("*", "")
 
 
+def _blocks(lines, start, step):
+    """`start` 에서 `step` 방향으로 **빈 줄을 경계로** 덩어리를 끊어 낸다."""
+    out, here = [], []
+    index = start
+    while 0 <= index < len(lines):
+        line = lines[index]
+        if line:
+            here.append(line)
+        elif here:
+            out.append(here)
+            here = []
+        index += step
+    if here:
+        out.append(here)
+    return out
+
+
+def _rows(block) -> int:
+    """GFM 표 덩어리의 데이터 행 수. 표가 아니면 0."""
+    if not block or not block[0].startswith("|"):
+        return 0
+    return sum(1 for line in block
+               if line.startswith("|") and not _SEPARATOR.match(line))
+
+
 def _gold(path: str):
-    """정답지의 캡션 → (종류, 대상의 성질). 빈 줄은 건너뛴다."""
+    """정답지의 캡션 → (종류, 대상의 성질, 대상 수).
+
+    **빈 줄이 경계다.** 전에는 빈 줄을 통째로 걷어내고 `|` 로 시작하는 줄을
+    이어 세었는데, 그러면 캡션 아래의 **표 둘이 한 표로 합쳐진다.** 실측
+    `L1_naive_spec` 의 `표 4 및 표 5. 저온 및 고온 특성` 이 3 행 + 3 행을
+    6 행으로 세었다. 그 자리를 가리킨 라벨은 어느 표를 골라도 `틀림` 이 된다.
+
+    `대상 수` 가 2 이상이면 **캡션 하나가 표 여럿을 가리킨다.** 지금 모델은
+    간선을 하나만 내므로 그 자리는 채점에서 뺀다 — 맞다고도 틀렸다고도 할 수
+    없다. 숫자가 우연히 맞는 것을 일치로 세지 않기 위함이다.
+    """
     with open(path, "r", encoding="utf-8") as handle:
         lines = [line.strip() for line in handle]
-    body = [line for line in lines if line]
 
     found = {}
-    for index, line in enumerate(body):
+    for index, line in enumerate(lines):
+        if not line:
+            continue
         match = _ITALIC.match(line)
         if match:
-            above = _IMAGE.match(body[index - 1]) if index else None
-            if above:                       # 위가 이미지일 때만 그림 캡션이다
+            above = _blocks(lines, index - 1, -1)
+            image = _IMAGE.match(above[0][0]) if above else None
+            if image:                       # 위가 이미지일 때만 그림 캡션이다
                 found[_norm(match.group(1))] = (
-                    "figure", os.path.splitext(above.group(2))[1])
+                    "figure", os.path.splitext(image.group(2))[1], 1)
             continue
         match = _BOLD.match(line)
         if match:
-            rows = 0
-            for below in body[index + 1:]:
-                if not below.startswith("|"):
-                    break
-                if not _SEPARATOR.match(below):
-                    rows += 1
+            below = _blocks(lines, index + 1, 1)
+            rows = _rows(below[0]) if below else 0
             if rows:                        # 아래가 표일 때만 표 캡션이다
-                found[_norm(match.group(1))] = ("table", rows)
+                count = 1
+                for block in below[1:]:
+                    if not _rows(block):
+                        break
+                    count += 1
+                found[_norm(match.group(1))] = ("table", rows, count)
     return found
 
 
@@ -139,7 +191,7 @@ def _check(case: str, docx: str, gold=None):
                      item.evidence, item.text))
         return None
 
-    hit = wrong = extra = 0
+    hit = wrong = extra = many = 0
     detail = []
     seen = set()
     for item in labels:
@@ -150,6 +202,13 @@ def _check(case: str, docx: str, gold=None):
             detail.append(("오탐", item, "정답지에 없는 캡션", ""))
             continue
         seen.add(key)
+        if want[2] > 1:
+            # 캡션 하나가 대상 여럿을 가리킨다. 간선이 하나인 지금 모델로는
+            # 맞다고도 틀렸다고도 할 수 없다. **행 수가 우연히 맞는 것을
+            # 일치로 세지 않는다.**
+            many += 1
+            detail.append(("다중대상", item, "대상 %d개" % want[2], "채점 제외"))
+            continue
         mark = _target_mark(item.target, paragraphs, tables)
         if item.kind != want[0]:
             wrong += 1
@@ -163,20 +222,22 @@ def _check(case: str, docx: str, gold=None):
     missed = [key for key in gold if key not in seen]
 
     declared = _declared(sites)
-    print("%-17s %4d %6d %5d %5d %5d %5d %5d"
-          % (case, declared, len(gold), len(labels), hit, wrong,
+    print("%-17s %4d %6d %5d %5d %5d %5d %5d %5d"
+          % (case, declared, len(gold), len(labels), hit, many, wrong,
              len(missed), extra))
     for name, item, what, note in detail:
-        print("   %s %-18s %-7s %s %s  %s"
+        print("   %s %-18s %-9s %s %s  %s"
               % (name, item.path, what, note, item.evidence, item.text))
     for key in missed:
         print("   놓침 %-9s %s" % (gold[key][0], key))
-    return declared, len(gold), len(labels), hit, wrong, len(missed), extra
+    return (declared, len(gold), len(labels), hit, many, wrong,
+            len(missed), extra)
 
 
 def main() -> int:
-    print("%-17s %4s %6s %5s %5s %5s %5s %5s"
-          % ("케이스", "선언", "정답지", "라벨", "일치", "틀림", "놓침", "오탐"))
+    print("%-17s %4s %6s %5s %5s %5s %5s %5s %5s"
+          % ("케이스", "선언", "정답지", "라벨", "일치", "다중", "틀림",
+             "놓침", "오탐"))
     rows = []
     for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
                                                 "*.golden.md"))):
@@ -185,8 +246,8 @@ def main() -> int:
         if os.path.exists(docx):
             rows.append(_check(case, docx, _gold(golden)))
 
-    total = [sum(row[i] for row in rows) for i in range(7)]
-    print("%-17s %4d %6d %5d %5d %5d %5d %5d" % ("합계", *total))
+    total = [sum(row[i] for row in rows) for i in range(8)]
+    print("%-17s %4d %6d %5d %5d %5d %5d %5d %5d" % ("합계", *total))
     print()
 
     extra = os.path.join(ROOT, "00_test", "sample", "sample.docx")
@@ -195,14 +256,16 @@ def main() -> int:
         print()
 
     kept = all(row[0] == row[2] for row in rows)
-    clean = total[4] == 0 and total[6] == 0 and total[3] == total[2]
-    recall = all(row[5] == 0 for row in rows if row[0])
+    # 다중대상은 **틀림이 아니다.** 일치와 함께 "흘리지 않은" 쪽에 센다.
+    clean = total[5] == 0 and total[7] == 0 and total[3] + total[4] == total[2]
+    recall = all(row[6] == 0 for row in rows if row[0])
     print("선언을 흘리지 않았다: %s" % ("예" if kept else "**아니다**"))
     print("낸 라벨이 전부 맞다 (틀림·오탐 0): %s"
           % ("예" if clean else "**아니다**"))
     print("선언이 있는 케이스의 놓침 0: %s" % ("예" if recall else "**아니다**"))
+    print("다중대상 %d건 — 캡션 하나가 대상 여럿. 채점에서 뺐다" % total[4])
     print("정답지 캡션 %d개 중 %d개 귀속 — 남은 %d개는 선언이 없다 (D7b 대상)"
-          % (total[1], total[3], total[5]))
+          % (total[1], total[3] + total[4], total[6]))
     return 0 if kept and clean and recall else 1
 
 
