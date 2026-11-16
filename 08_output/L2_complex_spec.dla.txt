@@ -229,12 +229,13 @@
   word/footnotes.xml[3]      text       -        footnotes   -            0  상온은 20 ± 5 ℃를 말한다.
 
 ## 논리 트리 — IR₁
-## 이동 기록 — Materialize (6건)
+## 이동 기록 — Materialize (7건)
   body[18]                     47 → 27   caption_of
   body[22]                     67 → 50   caption_of
   body[26]                     99 → 70   caption_of
   body[50]                    145 → 126  caption_of
   body[61]                    168 → 155  caption_of
+  body[64]                    171 → 171  anchor
   body[76]                    199 → 182  caption_of
 
   [section] body[0] h1

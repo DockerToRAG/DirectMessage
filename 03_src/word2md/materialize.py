@@ -179,6 +179,53 @@ def _arrange(nodes: Sequence[refined.Node], pairs: Dict[str, str],
     return flat
 
 
+def _attr(node: refined.Node, name: str) -> str:
+    for key, value in node.attrs:
+        if key == name:
+            return value
+    return ""
+
+
+def _anchor(nodes: List[refined.Node],
+            placed: List[str]) -> List[refined.Node]:
+    """M3 — 떠 있는 그림을 **글자 뒤**로. `attrs.anchor` 에 적는다.
+
+    IR₀ 는 `[Drawing, Run]` 순이고 정답지는 **글자 먼저, 그림 뒤**다
+    (`L2_complex_spec.golden.md:171–173`). 그런데 둘이 **한 문단 안**에 있어서
+    노드 사이의 자리가 바뀌지 않는다 — 바뀌는 것은 문단 안의 순서다.
+
+    ## 왜 노드를 쪼개지 않는가
+
+    쪼개면 IR₀ 에 없는 노드가 생기고 I2 의 `IR₀ 에 없는 경로` 와 I4 의
+    추적성이 동시에 걸린다 (명세 §1-1). 필요한 것은 노드가 아니라 **맥락**이고,
+    맥락은 `attrs` 로 간다. Emitter 는 자기 노드의 `attrs` 만 읽어 두 블록으로
+    낸다.
+
+    ## Q4 — 대상이 쪼개지면 종류가 맞는 쪽을 따라간다
+
+    `body[65]` 는 `body[64]` 를 대상으로 하는 **그림** 캡션이다. 그림이 문단
+    **끝**에 오므로 바로 뒤의 캡션이 그림과 붙는다. `after_text` 가 Q4 를
+    만족시키는 유일한 선택이다 — 그림을 앞에 두면 글자가 캡션과 그림 사이에
+    끼어 캡션이 글자에 붙는다.
+
+    ## σ 가 볼 수 없는 변화다
+
+    그림은 글자를 담지 않으므로 문단 안의 순서를 바꿔도 `text` 가 같다. I1′
+    이 못 본다. 그래서 `attrs` 에 적어 **보이게** 두고, 기록도
+    `before == after` 로 남긴다 — 규칙이 손댄 자리가 이동 기록에 나타난다.
+    """
+    out = []
+    for node in nodes:
+        if _attr(node, "anchored") == "1" and node.text.strip():
+            out.append(dataclasses.replace(
+                node, attrs=tuple(sorted(node.attrs
+                                         + (("anchor", "after_text"),)))))
+            placed.append(node.path)
+        else:
+            out.append(node)
+    return out
+
+
 def apply(nodes: Tuple[refined.Node, ...],
           tables: Sequence[object] = ()) -> Result:
     """평면 열을 배치한다. **선언적이다** — 최종 순서를 먼저 계산한다.
@@ -192,14 +239,19 @@ def apply(nodes: Tuple[refined.Node, ...],
     """
     del tables                      # M4 에서 쓴다
     pairs = _pairs(nodes)
-    placed: List[str] = []
-    final = _arrange(nodes, pairs, placed)
+    moved: List[str] = []
+    final = _arrange(nodes, pairs, moved)
+    anchored: List[str] = []
+    final = _anchor(final, anchored)
 
     first = {node.path: index for index, node in enumerate(nodes)}
     last = {node.path: index for index, node in enumerate(final)}
+    record = ([(path, "caption_of") for path in moved]
+              + [(path, "anchor") for path in anchored])
     moves = tuple(Move(id=path, before=first[path], after=last[path],
-                       reason="caption_of")
-                  for path in sorted(placed, key=lambda p: last[p]))
+                       reason=reason)
+                  for path, reason in sorted(record,
+                                             key=lambda x: (last[x[0]], x[1])))
     return Result(nodes=tuple(final), moves=moves)
 
 
