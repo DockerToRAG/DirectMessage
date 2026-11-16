@@ -90,7 +90,10 @@ GROUP = {
 }
 
 # LaTeX 에서 뜻을 가지는 글자. 수식 **글자**에 섞여 있으면 피한다
-ESCAPE = {"#": r"\#", "%": r"\%", "&": r"\&", "_": r"\_",
+# LaTeX 에서 뜻을 가지는 글자. **`&` 는 넣지 않는다** — OMML 의 `m:eqArr` 와
+# `m:m` 이 정렬 자리를 `&` 로 적고, 피하면 정렬이 깨진다 (정답지
+# `L2_math:104` 의 `F &= m a`).
+ESCAPE = {"#": r"\#", "%": r"\%", "_": r"\_",
           "{": r"\{", "}": r"\}", "$": r"\$"}
 
 
@@ -119,36 +122,30 @@ def _fence(prop: Optional[ET.Element], key: str, fallback: str) -> str:
 def _text(node: ET.Element, split: bool = True) -> str:
     """`m:t` 하나. 기호를 바꾸고 LaTeX 특수 글자를 피한다.
 
-    `split` 이면 **알파넘 뒤에 오는 글자 앞에 공백**을 넣는다.
+    `split` 이면 **알파넘 뒤에 오는 글자 앞에 공백**을 넣어 런을 토큰으로
+    쪼갠다. 근거: 정답지가 `4ac`→`4 a c` · `2a`→`2 a` · `kx`→`k x` ·
+    `PdV`→`P d V` · `RC`→`R C` 로 적는다 (`L2_math_spec:14 · 42 · 110 · 148`).
+    수식에서 붙은 글자는 **곱**이고, 한 이름이면 OMML 이 정체(`sty=p`)로
+    선언한다 — `\mathrm{eq}` · `\mathrm{Ba}` 가 그 경우이고 쪼개지 않는다.
 
-    근거: 정답지가 한 런 `4ac` 를 `4 a c` 로, `2a` 를 `2 a` 로 적는다
-    (`L2_math_spec:14`). 그러면서 `f(x+h)` 는 그대로다 — `(` 뒤의 `x` 와 `+`
-    뒤의 `h` 는 알파넘을 뒤따르지 않는다. `−b` 도 그대로다.
+    `f(x+h)` 는 그대로다 — `(` 뒤의 `x` 와 `+` 뒤의 `h` 는 알파넘을 뒤따르지
+    않는다. `−b` 도 그대로다.
 
-    `m:rPr/m:nor` 인 런은 쪼개지 않는다 — 정답지가 `\mathrm{eq}` ·
-    `\mathrm{Ba}` 로 붙여 쓴다.
+    **어긋나는 것이 하나 있다.** 정답지는 `\tau_{xy}` 를 붙여 쓴다. 같은
+    정답지가 첨자 안의 `ft` 는 `f t` 로 쪼개므로(`:144`) 자리로 가를 수 없다 —
+    사람이 쓴 정답지의 판단이다. 13/14 를 맞히는 쪽을 택했다.
     """
     body = node.text or ""
-    # **숫자와 글자가 섞인 런만 쪼갠다.** 정답지가 `4ac` 를 `4 a c` 로,
-    # `2a` 를 `2 a` 로 적으면서 `xy` 는 `xy` 로 둔다 (`L2_math:14 · 28`).
-    # 글자만 있는 런은 한 이름이고, 숫자가 섞이면 계수와 변수의 곱이다
-    # **문자 종류가 섞인 런만 쪼갠다.** 정답지가 `4ac`→`4 a c` ·
-    # `2a`→`2 a` · `PdV`→`P d V` · `dA`→`d A` 로 쪼개면서 `xy` 는 `xy` 로
-    # 둔다 (`L2_math:14 · 28 · 42 · 46`). 종류가 하나면 **한 이름**이고,
-    # 섞이면 계수와 변수, 또는 서로 다른 기호의 곱이다
-    kinds = {("d" if c.isdigit() else "u" if c.isupper() else "l")
-             for c in body if c.isalnum()}
-    split = split and len(kinds) > 1
     out = []
     previous = ""
     for char in body:
         if char.isalnum() and previous == "\\":
             out.append(" ")
+        elif split and char.isalnum() and previous.isalpha():
+            out.append(" ")
         elif split and char.isalpha() and previous.isalnum():
             out.append(" ")
         if char in SYMBOL:
-            # **명령 뒤에는 공백이 필요하다.** `∂u` 를 그대로 이으면
-            # `\partialu` 가 되어 LaTeX 가 다른 명령으로 읽는다
             out.append(SYMBOL[char])
             previous = "\\" if SYMBOL[char].startswith("\\") else ""
         elif char in ESCAPE:
@@ -182,6 +179,12 @@ def _run(node: ET.Element) -> str:
         # 명령 쪽이다
         if bare in FUNCTION:
             return "\\" + bare
+        # **글이면 `\text`, 기호면 `\mathrm`.** 근거: 정답지가
+        # `\text{운동 에너지}`(`L2_math:114`)와 `\mathrm{eq}`(`:28`) ·
+        # `\mathrm{kN}`(`:90`)을 가른다. 공백이나 비 ASCII 가 있으면 글이다 —
+        # `\mathrm` 은 글 사이의 공백을 보존하지 않는다
+        if " " in bare or any(ord(c) > 127 for c in bare):
+            return r"\text{%s}" % bare
         return r"\mathrm{%s}" % bare
     if style == "b" and body.strip():
         # 굵은 수식 글자. 근거: `L2_math:50` 의 `\mathbf{F} \cdot d \mathbf{r}`
@@ -211,8 +214,11 @@ def _args(node: ET.Element, name: str) -> List[str]:
 # **밑**(base)을 중괄호 없이 둘 수 있는 한 토큰. 정답지가 `b^{2}` ·
 # `\sigma_{x}` · `\left( … \right)^{2}` 로 적는다
 # (`L2_math_spec:14 · 28 · 32`).
+# 한 토큰의 꼴. 마지막 갈래는 **이미 첨자를 가진 기호**다 — 정답지가
+# `L_{k}^{2}` 로 적고 `{L_{k}}^{2}` 로 적지 않는다 (`L2_complex:111`).
+_ATOM = r"(?:\\[A-Za-z]+|\\mathrm\{[^{}]*\}|[^\s{}\\])"
 _SINGLE = re.compile(
-    r"^(?:\\[A-Za-z]+|\\mathrm\{[^{}]*\}|\\left.*\\right.|[^\s{}\\])$")
+    r"^(?:%s|\\left.*\\right.|%s[_^]\{[^{}]*\})$" % (_ATOM, _ATOM))
 
 
 def _base(text: str) -> str:
@@ -238,6 +244,49 @@ def _script(text: str) -> str:
     # 붙여 적는다 (`L2_math:80`)
     body = re.sub(r"^-\s+", "-", body)
     return "{%s}" % body
+
+
+# 울타리 글자 짝 → LaTeX 환경 이름
+ENVIRONMENT = {("[", "]"): "bmatrix", ("(", ")"): "pmatrix",
+               ("|", "|"): "vmatrix", ("‖", "‖"): "Vmatrix",
+               ("{", "}"): "Bmatrix", ("{", ""): "cases",
+               ("⌈", "⌉"): "matrix", ("", ""): "matrix"}
+
+
+def _environment(node: ET.Element) -> str:
+    """`m:d` 가 행렬 하나만 감싸면 이름 있는 환경으로. 아니면 빈 문자열."""
+    kids = node.findall(M + "e")
+    if len(kids) != 1:
+        return ""
+    inner = [child for child in kids[0]
+             if child.tag in (M + "m", M + "eqArr")]
+    if len(inner) != 1 or len(list(kids[0])) != 1:
+        return ""
+    prop = node.find(M + "dPr")
+    begin = _val(prop.find(M + "begChr")) if prop is not None \
+        and prop.find(M + "begChr") is not None else "("
+    end = _val(prop.find(M + "endChr")) if prop is not None \
+        and prop.find(M + "endChr") is not None else ")"
+    name = ENVIRONMENT.get((begin, end))
+    if not name:
+        return ""
+    rows = (_rows(inner[0]) if inner[0].tag == M + "m"
+            else [_tight(x) for x in _args(inner[0], "e")])
+    return r"\begin{%s} %s \end{%s}" % (name, r" \\ ".join(rows), name)
+
+
+def _tight(text: str) -> str:
+    """앞의 빼기는 **단항**이다. 붙여 적는다.
+
+    근거: 정답지가 행렬 칸의 `-\sin \theta` 를 붙여 적는다
+    (`L2_math:86`). 칸의 맨 앞이면 뺄 대상이 없으므로 이항일 수 없다.
+    """
+    return re.sub(r"^-\s+", "-", text.strip())
+
+
+def _rows(matrix: ET.Element):
+    return [" & ".join(_tight(_kids(cell)) for cell in row.findall(M + "e"))
+            for row in matrix.findall(M + "mr")]
 
 
 def _walk(node: ET.Element) -> str:
@@ -300,6 +349,21 @@ def _walk(node: ET.Element) -> str:
         # `\int_{V_{1}}^{V_{2}} P d V` 로 적는다 (`L2_math_spec:62`)
         return out + " " + _arg(node, "e").strip()
     if tag == "d":
+        # **울타리가 행렬을 감싸면 이름 있는 환경으로 낸다.**
+        #
+        #     [ ]  →  bmatrix      ( )  →  pmatrix
+        #     | |  →  vmatrix      ‖ ‖  →  Vmatrix
+        #     {    →  cases
+        #
+        # 근거: 정답지가 `\begin{bmatrix}`(`L2_math:86`) ·
+        # `\begin{pmatrix}`(`:90`) · `\begin{vmatrix}`(`:94`) ·
+        # `\begin{cases}`(`:100`) 로 적는다. `\left[ \begin{matrix} … ` 도 같은
+        # 모양이지만 글자가 다르고, LaTeX 관례도 환경 쪽이다.
+        #
+        # **구분 문자가 환경을 고른다** — 결정적이고 글자를 읽지 않는다.
+        named = _environment(node)
+        if named:
+            return named
         # `begChr`·`endChr` 가 **없으면 기본이 소괄호**다 (ECMA-376). 빈
         # 문자열로 선언했으면 울타리가 없다는 뜻이라 `.` 이다.
         prop = node.find(M + "dPr")
@@ -333,10 +397,8 @@ def _walk(node: ET.Element) -> str:
     if tag == "borderBox":
         return r"\boxed%s" % _brace(_arg(node, "e"))
     if tag == "m":
-        rows = [" & ".join(_kids(cell) for cell in row.findall(M + "e"))
-                for row in node.findall(M + "mr")]
         return (r"\begin{matrix} %s \end{matrix}"
-                % r" \\ ".join(rows))
+                % r" \\ ".join(_rows(node)))
     if tag == "eqArr":
         rows = _args(node, "e")
         return (r"\begin{aligned} %s \end{aligned}"

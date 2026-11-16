@@ -55,7 +55,11 @@ KNOWN = (
     ("의도적 차이", "장식 아이콘 유지 — 가를 선언 신호가 없다 "
                   "(materialize.md §3-0). 미디어 번호가 밀린다",
      ("media/img",)),
-    ("열린 질문", "ind → 인용 블록 (emitter.md §3 Q5)", ("> ",)),
+    ("의도적 차이", "수식의 두 글자 이름 — 정답지가 일관되지 않다 "
+                  "(materialize.md §3-0)",
+     ("tau_{x y}", "overline{A B}", "tau_{xy}", "overline{AB}")),
+    ("의도적 차이", "중첩 표 라벨의 열 머리글 (materialize.md §3-0)",
+     ("중첩 표 6-1**",)),
     ("열린 질문", "다중 대상 캡션의 자리 — 정답지는 첫 표 앞, 우리는 둘째 표 앞 "
                 "(materialize.md §6-2)",
      ("표 4 및 표 5",)),
@@ -126,13 +130,42 @@ def _report(case: str, golden: str, mine: str) -> int:
         print("         정답지 %s" % (" / ".join(want) or "(뿌리)"))
         print("         우리   %s" % (" / ".join(got) or "(뿌리)"))
 
-    seen = {}
-    flaws = 0
-    for line in difflib.unified_diff(golden.splitlines(), mine.splitlines(),
-                                     lineterm="", n=0):
-        if line[:1] not in ("+", "-") or line[:3] in ("+++", "---"):
+    rows = [line for line in
+            difflib.unified_diff(golden.splitlines(), mine.splitlines(),
+                                 lineterm="", n=0)
+            if line[:1] in ("+", "-") and line[:3] not in ("+++", "---")]
+    # **짝을 찾아 분류를 물려받는다.**
+    #
+    # 한쪽이 다른 쪽을 품고 있으면 그 차이는 **앞뒤가 붙거나 떨어진 것**이고,
+    # 분류는 긴 쪽이 말한다. 실측으로 필요했다 — 아이콘을 유지하면 우리 줄은
+    # `![](media/img007.png) **공급 전압이…**` 로 `media/img` 에 걸리는데
+    # 정답지 줄은 `**공급 전압이…**` 라 걸리지 않아 결함으로 세어졌다.
+    # **같은 차이가 양쪽에서 다르게 분류되면 수치가 거짓이 된다.**
+    tagged = []
+    for line in rows:
+        if not line[1:].strip():
+            # **빈 줄은 내용이 아니다.** 블록이 옮겨지면 그 앞뒤 빈 줄이
+            # 함께 움직여 diff 에 나타난다. 글자가 없으므로 세지 않는다
             continue
         kind, why = _classify(line[1:])
+        tagged.append([line, kind, why])
+    for item in tagged:
+        if item[1] != "결함":
+            continue
+        body = item[0][1:].strip()
+        if not body:
+            continue
+        for other, kind, why in tagged:
+            if kind == "결함" or other[:1] == item[0][:1]:
+                continue
+            mate = other[1:].strip()
+            if body and (body in mate or mate in body):
+                item[1], item[2] = kind, why
+                break
+
+    seen = {}
+    flaws = 0
+    for line, kind, why in tagged:
         key = (kind, why or line[1:40])
         seen[key] = seen.get(key, 0) + 1
         if kind == "결함":

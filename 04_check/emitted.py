@@ -77,6 +77,9 @@ _ESCAPED = re.compile(r"\\([|#>*+\-\[\]])")
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 _NOTE = re.compile(r"\[\^[^\]]+\]")
 _MATH = re.compile(r"\$\$.*?\$\$|\$[^$\n]*\$", re.S)
+# `\tag{1}` 은 LaTeX 가 `(1)` 로 렌더한다. **글자가 바뀐 것이 아니라 표기가
+# 바뀐 것**이므로 되돌려 비교한다 — 안 되돌리면 식 번호가 사라진 것으로 보인다
+_TAG = re.compile(r"\\tag\{([^}]*)\}")
 
 
 def _flat(text: str) -> str:
@@ -87,6 +90,7 @@ def _flat(text: str) -> str:
         [글자](url)   →  글자        링크 글자는 남는다
         [^1]         →  지움        각주 번호는 IR₁ 의 글자가 아니다
         $…$ · $$…$$  →  지움        수식 노드의 `text` 는 비어 있다
+        \tag{1}      →  (1)         식 번호는 표기가 바뀐 것이다
         **…** · `…`  →  표식만      원문 글자는 남는다
         \| · \#      →  되돌림      이스케이프는 표기다
         <br>         →  줄바꿈      다중 문단 셀의 이음새
@@ -99,7 +103,10 @@ def _flat(text: str) -> str:
     for old, new in emit.NORMALIZE.items():
         out = out.replace(old, new)
     out = out.replace("<br>", "\n")
-    out = _MATH.sub("", out)
+    out = _MATH.sub(lambda m: " ".join(_TAG.findall(m.group(0))
+                                       and ["(%s)" % x for x in
+                                            _TAG.findall(m.group(0))]
+                                       or []), out)
     out = _LINK.sub(r"\1", out)
     out = _NOTE.sub("", out)
     out = _ESCAPED.sub(r"\1", out)

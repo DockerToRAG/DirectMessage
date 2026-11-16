@@ -213,7 +213,12 @@ def _inline(items, pen: _Pen, inside_table: bool) -> str:
         elif isinstance(item, ir0.Math):
             tex = omml.to_latex(item.xml)
             if tex:
-                out.append("$$%s$$" % tex if item.display else "$%s$" % tex)
+                # **인라인 수식 뒤에 공백을 둔다.** 정답지가
+                # `$\tau = R C$ 는 시정수이다`(`L2_math:148`) ·
+                # `$A = …$ 로 계산하며`(`L2_complex:89`)로 적는다. 붙여 쓰면
+                # 조사가 수식에 달라붙어 읽기도 나쁘고 토큰도 섞인다
+                out.append("$$%s$$" % tex if item.display
+                           else "$%s$ " % tex)
         elif isinstance(item, ir0.Break):
             if item.kind != "page":
                 out.append("<br>" if inside_table else "\n")
@@ -318,6 +323,10 @@ def _paragraph(node: refined.Node, pen: _Pen, indent: str = "") -> List[str]:
                         for x in shots)
         return [("%s %s" % (head, _lead_escape(body))).strip()]
 
+    tagged = _tagged(para, pen)
+    if tagged:
+        return [tagged]
+
     pieces = []
     for shot in shots:
         if isinstance(shot, ir0.Chart):
@@ -345,6 +354,40 @@ def _paragraph(node: refined.Node, pen: _Pen, indent: str = "") -> List[str]:
                             for line in _unmark(x).split("\n"))
                   for x in blocks]
     return [indent + x if indent else x for x in blocks]
+
+
+_TAG = re.compile(r"^\((\d+)\)$")
+
+
+def _tagged(para: ir0.Paragraph, pen: _Pen) -> str:
+    """수식 **하나와 식 번호**뿐인 문단 → `$$… \tag{N}$$`.
+
+    근거: 정답지가 `$$\sigma = \frac{F}{A} \tag{1}$$` 로 적는다
+    (`L2_math:132`). 원문은 인라인 수식 + 탭 + `(1)` 이고, 번호를 버리면
+    식을 참조할 수 없다.
+
+    **글자 모양으로 판정하지 않는다** — 문단의 **구성**을 본다. 수식 하나,
+    괄호 안 숫자 하나, 그 밖에는 빈 런과 탭뿐이어야 한다.
+    """
+    maths = [x for x in para.inlines if isinstance(x, ir0.Math)]
+    if len(maths) != 1:
+        return ""
+    rest = []
+    for item in para.inlines:
+        if isinstance(item, (ir0.Math, ir0.Tab)):
+            continue
+        if isinstance(item, ir0.Run):
+            if item.text.strip():
+                rest.append(item.text.strip())
+            continue
+        return ""                      # 그림·링크 등이 섞였다
+    if len(rest) != 1:
+        return ""
+    found = _TAG.match(rest[0])
+    if not found:
+        return ""
+    tex = omml.to_latex(maths[0].xml)
+    return "$$%s \\tag{%s}$$" % (tex, found.group(1)) if tex else ""
 
 
 def _cell_text(paths, pen: _Pen) -> str:
