@@ -57,9 +57,10 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
     # 라벨이 아니다. 거짓 제약을 적으면 I5′ 의 선형 확장 수가 줄어 검증력이
     # 떨어진다.
     #
-    # **D1 에는 의존한다.** 격자 안의 캡션은 같은 열 바로 위 셀까지 보는데,
-    # 어느 표가 `table/grid` 인지 알아야 그 분기에 들어간다.
-    "D7b": ("D1",),
+    # **D1·D7 에는 의존한다.** 격자 안의 캡션은 같은 열 바로 위 셀까지 보므로
+    # 어느 표가 `table/grid` 인지 알아야 하고, 앞뒤 양쪽이 후보일 때는 같은
+    # 문서의 **방향 관례**로 고르는데 그 근거에 D7a 의 선언 간선이 들어간다.
+    "D7b": ("D1", "D7"),
     # 나머지 문단을 전부 태그한다. D3·D7 이 이미 붙인 자리를 건너뛰어야
     # 문단이 태그를 둘 받지 않는다 — 불변식("정확히 하나")이 그 의존이다.
     "DB": ("D3", "D7", "D7b"),
@@ -108,7 +109,7 @@ def _d7(doc, sites, tsites, out):
 
 
 def _d7b(doc, sites, tsites, out):
-    return _captions.pattern(_body(sites), tsites, out["D1"])
+    return _captions.pattern(_body(sites), tsites, out["D1"], out["D7"])
 
 
 def _dr(doc, sites, tsites, out):

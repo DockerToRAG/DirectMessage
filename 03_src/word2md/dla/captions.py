@@ -108,6 +108,7 @@ sample 에서는 반증이 불가능하다.
 
 from __future__ import annotations
 
+import collections
 import dataclasses
 import re
 from typing import Tuple
@@ -133,6 +134,9 @@ class CaptionLabel:
     source: str        # declared (D7a, 스타일 선언) | pattern (D7b, 글자)
     evidence: str      # 어느 근거로 귀속했는가
     text: str = ""     # 캡션 원문 (판정이 아니다)
+    # 합성한 증거의 **개수**. `ir1_schema.md` §5 의 순서형 값이다.
+    # 2 = 선언(또는 패턴) + 구조. 관례로 방향을 정했으면 근거 간선 수를 더한다.
+    count: int = 2
 
 
 def _sibling(path: str, step: int) -> str:
@@ -219,7 +223,24 @@ TUNED_ON = {
     # 격자 안의 캡션이 그림과 **다른 셀**에 있는 경우. 같은 열 바로 위 셀만
     # 본다 — 그 밖의 거리와 방향은 넣지 않는다.
     "grid_column_above": ("L1_naive_spec body[44]",),
+    # 앞뒤 양쪽에 같은 종류의 후보가 있는 경우. 같은 문서 안의 관례로 방향을
+    # 정한다.
+    "caption_direction_convention": ("L1_naive_spec body[56]",),
 }
+
+# 대상의 종류 → 캡션 **계열**. 관례는 계열마다 따로 센다 — 한 문서가 표는
+# 위에, 그림은 아래에 캡션을 다는 경우가 실제로 있다 (`L1_spec02`).
+_FAMILY = {"table": "표 계열", "figure": "그림 계열", "chart": "그림 계열"}
+
+
+def _order(path: str) -> Tuple[int, ...]:
+    """문서 순서를 가르는 키. 경로의 숫자 열이다."""
+    return tuple(int(x) for x in re.findall(r"\d+", path))
+
+
+def _direction(caption: str, target: str) -> str:
+    """캡션이 대상 **뒤**인가 앞인가."""
+    return "after" if _order(caption) > _order(target) else "before"
 
 
 def _expects_table(text: str) -> bool:
@@ -299,8 +320,41 @@ def _column_above(path: str, sites, grids) -> Tuple[str, str]:
     return hit
 
 
+def convention(declared, resolved) -> dict:
+    """같은 문서 안의 **캡션 방향 관례**. 계열마다 따로 센다.
+
+    근거로 쓰는 간선은 둘뿐이다.
+
+        D7a 선언 캡션            스타일이 역할을 말한 자리
+        후보가 하나뿐이던 D7b 간선  모호하지 않았던 자리
+
+    **양쪽 후보 간선은 근거에서 뺀다** — 지금 정하려는 것이 바로 그 자리이고,
+    넣으면 자기 자신을 근거로 쓰게 된다.
+
+    한 계열의 근거가 **전부** `after` 면 `after`, **전부** `before` 면
+    `before`, 섞이거나 없으면 빈 문자열(⊥)이다. 다수결을 쓰지 않는다 — 비율에
+    문턱을 두는 순간 임계값이 생긴다.
+
+    > **다중 대상 간선은 빼지 못한다.** `표 4 및 표 5` 가 표 둘을 가리킨다는
+    > 것은 **정답지에서만** 나온다. 제품이 보면 후보가 하나뿐인 평범한
+    > 간선이고, 글자에서 번호 둘을 읽어내려면 새 낱말 규칙이 필요하다.
+    > 실측상 판정은 바뀌지 않는다 — 넣어도 빼도 `L1_naive` 표 계열은 ⊥ 다.
+    """
+    seen = collections.defaultdict(list)
+    for item in declared:
+        if item.target and item.kind in _FAMILY:
+            seen[_FAMILY[item.kind]].append(_direction(item.path, item.target))
+    for path, target, kind in resolved:
+        if kind in _FAMILY:
+            seen[_FAMILY[kind]].append(_direction(path, target))
+    found = {}
+    for family, ways in seen.items():
+        found[family] = (ways[0], len(ways)) if len(set(ways)) == 1 else ("", 0)
+    return found
+
+
 def pattern(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
-            tables_labels=()) -> Tuple[CaptionLabel, ...]:
+            tables_labels=(), declared=()) -> Tuple[CaptionLabel, ...]:
     """글자 패턴으로 캡션을 찾는다. **추론이다.**
 
     대상: 역할이 선언되지 않았고 `_PATTERN` 에 맞는 문단. 실측 13 건.
@@ -315,20 +369,25 @@ def pattern(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
     한쪽을 먼저 보면 근거 없는 편향이 된다. 그래서:
 
         후보가 정확히 하나   →  간선을 만든다
-        양쪽 다 후보        →  간선 없음. 진단으로 보고
+        양쪽 다 후보        →  **같은 문서의 관례**로 방향을 고른다
+                            관례가 ⊥ 면 간선 없음. 진단으로 보고
         후보 없음           →  **격자면 같은 열 바로 위 셀**(`_column_above`)
                             그래도 없으면 간선 없음. 진단으로 보고
 
-    모호한 자리를 **추측으로 메우지 않는다.** 못 찾았다는 사실이 정보다.
+    모호한 자리를 **문서 밖의 추측으로 메우지 않는다.** 관례는 그 문서가 스스로
+    말한 것이고, 말한 적이 없으면(⊥) 비워 둔다.
 
-    `tables_labels` 가 D1 의 결과다. `table/grid` 안인지 알아야 하므로
-    **`D1 ≺ D7b` 는 진짜 의존**이고 `pipeline.DEPENDS` 에 적는다.
+    두 단계로 돈다. 관례를 세려면 모호하지 않은 간선이 먼저 다 나와야 한다.
+
+    `tables_labels` 가 D1, `declared` 가 D7a 의 결과다. **`D1 ≺ D7b` 와
+    `D7 ≺ D7b` 는 진짜 의존**이고 `pipeline.DEPENDS` 에 적는다.
     """
     paragraphs = {site.path: site for site in sites}
     tables = {site.path: site for site in tsites}
     grids = {item.path for item in tables_labels if item.kind == "grid"}
 
-    found = []
+    # 1단계 — 후보를 모은다. 아직 고르지 않는다.
+    draft = []
     for site in sites:
         text = site.text.strip()
         if _declared(site) or not _PATTERN.match(text):
@@ -343,12 +402,38 @@ def pattern(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
             where, what = _column_above(site.path, sites, grids)
             if where and what in want:
                 hits.append((where, what, "격자 같은 열 위"))
+        draft.append((site, text, want, hits))
+
+    # 2단계 — 모호하지 않은 간선으로 관례를 센다
+    rule = convention(declared, [(site.path, hits[0][0], hits[0][1])
+                                 for site, _, _, hits in draft
+                                 if len(hits) == 1])
+
+    # 3단계 — 라벨을 낸다
+    found = []
+    for site, text, want, hits in draft:
+        count = 2
         if len(hits) == 1:
             where, what, side = hits[0]
             why = "패턴 + %s 블록이 %s" % (side, what)
+        elif len(hits) > 1:
+            family = _FAMILY["table" if want == ("table",) else "figure"]
+            way, basis = rule.get(family, ("", 0))
+            # `after` = 캡션이 대상 **뒤**다. 그러면 대상은 캡션 **앞**에 있다.
+            pick = {"after": "앞", "before": "뒤"}.get(way, "")
+            chosen = next((h for h in hits if h[2] == pick), None)
+            if chosen is None:
+                where, what = "", ""
+                why = "패턴 + 앞뒤 양쪽이 후보, 관례 ⊥"
+            else:
+                where, what, side = chosen
+                count += basis
+                why = ("패턴 + 양쪽 후보, 관례 %s(근거 %d건) → %s"
+                       % (way, basis, side))
         else:
             where, what = "", ""
-            why = "패턴 + %s" % ("앞뒤 양쪽이 후보" if hits else "인접 후보 없음")
+            why = "패턴 + 인접 후보 없음"
         found.append(CaptionLabel(path=site.path, target=where, kind=what,
-                                  source="pattern", evidence=why, text=text))
+                                  source="pattern", evidence=why, text=text,
+                                  count=count))
     return tuple(found)

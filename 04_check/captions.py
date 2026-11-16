@@ -205,7 +205,8 @@ def _labels(sites, tsites, source: str):
         return captions.attribute(sites, tsites)
     # D7b 는 `table/grid` 안인지 알아야 한다 (`D1 ≺ D7b`). 파이프라인을 돌리지
     # 않고 채점하므로 여기서 D1 을 직접 부른다.
-    return captions.pattern(sites, tsites, dtables.classify(tsites))
+    return captions.pattern(sites, tsites, dtables.classify(tsites),
+                            captions.attribute(sites, tsites))
 
 
 def _check(case: str, docx: str, gold=None, source: str = "declared"):

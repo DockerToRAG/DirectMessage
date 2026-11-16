@@ -143,7 +143,7 @@
   body[53]                   heading    2        body        style        1  4. 전력 소비
   body[54]                   text       -        body        -            0  동작 상태별 평균 전류는 아래 그림과 같다. 통신 상태의 전류가 지배적이
   body[55]                   figure     -        body        heuristic    2  
-  body[56]                   caption    -        body        heuristic    2  그림 5. 동작 상태별 평균 전류
+  body[56]                   caption    figure   body        heuristic    7  그림 5. 동작 상태별 평균 전류
   body[57]                   figure     -        body        heuristic    2  
   body[58]                   caption    figure   body        heuristic    2  그림 6. 전력 스위칭 제어 PWM 파형
   body[59]                   text       -        body        -            0  PWM 듀티는 기본값 50 %로 설정되며, DVFS 활성화 시 부하에 따
@@ -337,8 +337,9 @@
     [section] body[53] h2
       · body[53]                 heading    4. 전력 소비
       · body[54]                 text       동작 상태별 평균 전류는 아래 그림과 같다. 통신 상태의 전류가 지배적이므로, 
-      · body[55]                 figure     
-      · body[56]                 caption    그림 5. 동작 상태별 평균 전류
+      [figure] body[55] figure
+        · body[55]                 figure     
+        · body[56]                 caption    그림 5. 동작 상태별 평균 전류
       [figure] body[57] figure
         · body[57]                 figure     
         · body[58]                 caption    그림 6. 전력 스위칭 제어 PWM 파형

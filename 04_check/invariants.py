@@ -344,11 +344,26 @@ def _d_caption_edge(doc, out) -> str:
     return ("D7b 미귀속 %d건 %s" % (len(bad), bad[:3])) if bad else ""
 
 
+def _d_caption_convention(doc, out) -> str:
+    """관례로 방향을 정한 캡션. **눈에 보이게 둔다.**
+
+    앞뒤 양쪽에 같은 종류의 후보가 있어 구조만으로는 갈리지 않은 자리다. 같은
+    문서 안의 방향 관례로 골랐으므로 **문서 밖의 추측은 아니지만**, 구조가
+    직접 말해 준 간선보다는 약하다. 조용히 지나가면 그 약함이 사라진다.
+    """
+    bad = ["%s %r %s" % (item.path, item.text[:22], item.evidence)
+           for item in out.captions
+           if item.source == "pattern" and "관례" in item.evidence
+           and item.target]
+    return ("관례 기반 결정 %d건 %s" % (len(bad), bad[:3])) if bad else ""
+
+
 _DIAGNOSTICS = (("수준 건너뜀", _d_skip),
                 ("제목 스타일 + 캡션 패턴", _d_mislabel),
                 ("미지원 필드 코드", _d_fields),
                 ("목록 경계 — numId 변경 + 추상 정의 공유", _d_list_boundary),
-                ("D7b 캡션 미귀속", _d_caption_edge))
+                ("D7b 캡션 미귀속", _d_caption_edge),
+                ("D7b 관례 기반 결정", _d_caption_convention))
 
 
 def main() -> int:
