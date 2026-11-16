@@ -1,8 +1,17 @@
 # -*- coding: utf-8 -*-
-"""불변식 I1 · I2 · I3 · I4 · I6 — **정답지 없이 성립해야 한다.**
+"""불변식과 진단 — **정답지 없이 성립해야 한다.**
 
 명세: `02_docs/spec/invariants.md`. I5′(선형 확장 불변)은 `04_check/order.py`
 가 이미 한다.
+
+## 두 채널
+
+**Invariant** — 게이트다. 위반하면 종료코드 1. 파이프라인이 지켜야 하는 성질.
+
+**Diagnostic** — 보고다. 종료코드에 영향을 주지 않는다. **입력 품질의 문제**는
+파이프라인 불변식이 아니므로 여기로 간다.
+
+둘을 섞으면 입력이 나쁜 문서 하나가 게이트를 영구히 막는다.
 
 패스별 TDD 는 하지 않는다. 합격 판정은 이 불변식과 정답지 채점뿐이다.
 
@@ -15,6 +24,7 @@ from __future__ import annotations
 
 import collections
 import glob
+import re
 import os
 import sys
 
@@ -104,62 +114,135 @@ def _i4(doc, out) -> str:
 
 
 def _i6(doc, out) -> str:
-    """수준 건너뛰기. 트리를 세워 부모와 자식의 수준 차를 본다.
+    """트리 적형성 — `ℓ(parent(h)) < ℓ(h)`.
 
-    보정하지 않는다 — 건너뛴 사실을 세어 보고한다 (명세: `attrs.corrected`).
+    **건너뜀은 위반이 아니다.** `1 → 3` 도 `1 < 3` 이므로 적형이다. 수준
+    건너뜀은 입력 품질의 문제이고 파이프라인 불변식이 아니다 — 진단으로 간다.
+
+    여기서 잡는 것은 **트리가 깨진 경우**다: 자식의 수준이 부모보다 작거나
+    같으면 스택 알고리즘이 틀린 것이다.
     """
+    root = tree.build(out.refined)
+    bad = []
+
+    def visit(node, parent_level):
+        for member in node.members:
+            if not isinstance(member, tree.Group):
+                continue
+            if member.kind == "section":
+                if member.level <= parent_level:
+                    bad.append((member.head, parent_level, member.level))
+                visit(member, member.level)
+            else:
+                visit(member, parent_level)
+
+    visit(root, 0)
+    if not bad:
+        return ""
+    return "적형성 깨짐 %d건 %s" % (len(bad),
+                                   ["%s 부모%d ≥ 자식%d" % x for x in bad[:3]])
+
+
+# ── 진단 — 게이트가 아니다 ──────────────────────────────────────────────
+
+_CAPTION = re.compile(r"^\s*(표|그림|Table|Figure)\s*\d")
+
+
+def _d_skip(doc, out) -> str:
+    """수준 건너뜀. 입력 품질의 문제이므로 보고만 한다."""
     root = tree.build(out.refined)
     skips = []
 
     def visit(node, parent_level):
         for member in node.members:
-            if isinstance(member, tree.Group) and member.kind == "section":
+            if not isinstance(member, tree.Group):
+                continue
+            if member.kind == "section":
                 if member.level > parent_level + 1:
                     skips.append((member.head, parent_level, member.level))
                 visit(member, member.level)
-            elif isinstance(member, tree.Group):
+            else:
                 visit(member, parent_level)
 
     visit(root, 0)
     if not skips:
         return ""
-    return "건너뜀 %d건 %s" % (len(skips),
-                              ["%s %d→%d" % s for s in skips[:3]])
+    return "수준 건너뜀 %d건 %s" % (len(skips),
+                                   ["%s %d→%d" % s for s in skips[:3]])
 
 
-_CHECKS = (("I1 텍스트 보존", _i1), ("I2 라벨 하나", _i2),
-           ("I3 선언 불변", _i3), ("I4 추적성", _i4),
-           ("I6 수준 건너뛰기", _i6))
+def _d_mislabel(doc, out) -> str:
+    """제목 스타일인데 캡션 패턴인 문단. **선언과 실제의 어긋남.**
+
+    보정하지 않는다 — 수준이 아니라 **라벨이 틀린 것**이므로 수준을 올리면
+    가짜 절이 생긴다. 실측: `sample body[10]` 의 `Figure 1. …` 가
+    `style='heading 3'` 이다.
+    """
+    bad = []
+    for node in out.refined:
+        if node.tag != "heading":
+            continue
+        if _CAPTION.match(node.text or ""):
+            bad.append("%s %r" % (node.path, (node.text or "")[:26]))
+    return ("제목 스타일 + 캡션 패턴 %d건 %s" % (len(bad), bad[:3])
+            if bad else "")
+
+
+_INVARIANTS = (("I1 텍스트 보존", _i1), ("I2 라벨 하나", _i2),
+               ("I3 선언 불변", _i3), ("I4 추적성", _i4),
+               ("I6 트리 적형성", _i6))
+
+_DIAGNOSTICS = (("수준 건너뜀", _d_skip),
+                ("제목 스타일 + 캡션 패턴", _d_mislabel))
 
 
 def main() -> int:
     docs = sorted(p for p in glob.glob(
         os.path.join(ROOT, "00_test", "**", "*.docx"), recursive=True)
         if not os.path.basename(p).startswith("~$"))
-    width = "  %-26s " + " ".join(["%-6s"] * len(_CHECKS))
-    print(width % (("문서",) + tuple(name.split()[0] for name, _ in _CHECKS)))
-    bad = collections.Counter()
-    notes = []
+    results = []
     for path in docs:
         doc = parse.parse(path)
         out = pipeline.run(doc)
+        results.append((path,
+                        [(n, f(doc, out)) for n, f in _INVARIANTS],
+                        [(n, f(doc, out)) for n, f in _DIAGNOSTICS]))
+
+    width = "  %-26s " + " ".join(["%-6s"] * len(_INVARIANTS))
+    print("── Invariant — 게이트 ──")
+    print(width % (("문서",) + tuple(n.split()[0] for n, _ in _INVARIANTS)))
+    bad = collections.Counter()
+    for path, inv, _ in results:
         marks = []
-        for name, check in _CHECKS:
-            note = check(doc, out)
+        for name, note in inv:
             marks.append("OK" if not note else "**")
             if note:
                 bad[name] += 1
-                notes.append("     %s · %s — %s"
-                             % (os.path.basename(path)[:22], name, note))
         print(width % ((os.path.basename(path)[:26],) + tuple(marks)))
-    for line in notes:
-        print(line)
+    for path, inv, _ in results:
+        for name, note in inv:
+            if note:
+                print("     %s · %s — %s"
+                      % (os.path.basename(path)[:22], name, note))
     print()
     if bad:
-        print("위반: %s" % ", ".join("%s %d문서" % kv for kv in bad.items()))
+        print("**위반**: %s" % ", ".join("%s %d문서" % kv
+                                        for kv in bad.items()))
     else:
-        print("불변식 I1 · I2 · I3 · I4 · I6 — 전부 만족 (%d문서)" % len(docs))
+        print("I1 · I2 · I3 · I4 · I6 — 전부 만족 (%d문서)" % len(docs))
     print("I5′(선형 확장 불변)은 04_check/order.py 가 확인한다")
+
+    print()
+    print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")
+    seen = 0
+    for path, _, diag in results:
+        for name, note in diag:
+            if note:
+                seen += 1
+                print("  %-26s %s — %s"
+                      % (os.path.basename(path)[:26], name, note))
+    if not seen:
+        print("  없음")
     return 1 if bad else 0
 
 
