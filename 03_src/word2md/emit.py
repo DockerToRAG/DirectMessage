@@ -85,8 +85,9 @@ class Output:
 class _Pen:
     """렌더링 상태. **세는 것**만 담는다."""
 
-    def __init__(self, source, tables, footnotes):
+    def __init__(self, source, tables, footnotes, nodes=()):
         self.source = source            # path → ir0.Paragraph
+        self.node = {n.path: n for n in nodes}   # path → refined.Node
         self.tables = tables            # path → ir0.Table
         self.footnotes = footnotes      # ident → 글자
         self.media: List[Tuple[str, str]] = []
@@ -307,6 +308,17 @@ def _paragraph(node: refined.Node, pen: _Pen, indent: str = "") -> List[str]:
         # `#### 4.2.1 시험 장비` 로 적는다 (`L1_spec02:123`, 원문은 굵다)
         return ["%s %s" % ("#" * level, _unmark(body))] if body else []
 
+    # **떠 있지 않은 그림은 글자와 한 줄에 둔다.** 정답지가
+    # `![](media/img005.png) 공기 누설 시험기 …` 로 적는다
+    # (`L1_spec02:125`). 인라인 그림은 글 흐름 **안**에 있다는 선언이므로
+    # 블록으로 떼면 그 선언을 버리는 것이다
+    if (body and shots and not _attr(node, "anchor")
+            and all(isinstance(x, ir0.Drawing) and not x.anchored
+                    for x in shots)):
+        head = " ".join("![%s](%s)" % (alt, pen.image(x.target))
+                        for x in shots)
+        return [("%s %s" % (head, _lead_escape(body))).strip()]
+
     pieces = []
     for shot in shots:
         if isinstance(shot, ir0.Chart):
@@ -334,6 +346,12 @@ def _cell_text(paths, pen: _Pen) -> str:
         if para is None:
             continue
         body = _squeeze(_inline(para.inlines, pen, True))
+        # **셀 안에서도 참조를 낸다.** 중첩 표를 꺼낸 자리가 바로 셀이다 —
+        # 여기서 빼면 `(중첩 표 6-1 참조)` 가 사라진다 (`L2_complex:195`)
+        node = pen.node.get(path)
+        pointer = _attr(node, "ref_label") if node is not None else ""
+        if pointer:
+            body = ("%s (중첩 표 %s 참조)" % (body, pointer)).strip()
         for shot in _pictures(para):
             if isinstance(shot, ir0.Chart):
                 body = (body + " **[차트]**").strip()
@@ -554,13 +572,21 @@ def _nested_label(head: refined.Node) -> str:
     return "%s (%s)" % (label, tail) if tail else label
 
 
-def _list(group: tree.Group, pen: _Pen, depth: int) -> List[str]:
-    """목록. `detail` 이 갈래, 깊이는 들여쓰기 2칸 (`emitter.md` §2-4)."""
+def _list(group: tree.Group, pen: _Pen, depth: int,
+           pad: str = "") -> List[str]:
+    """목록. `detail` 이 갈래, 들여쓰기는 **부모 표지 너비**다.
+
+    근거: 정답지가 불릿 아래는 2칸(`L1_spec02:143`), 번호 아래는 3칸
+    (`L2_complex:150`)으로 들여쓴다. `- ` 는 두 글자, `1. ` 은 세 글자다 —
+    자식이 부모 표지 **뒤**에서 시작하는 것이 CommonMark 의 모양이다.
+    """
     out: List[str] = []
     count = 0
+    mark = "-"
     for item in group.members:
         if isinstance(item, tree.Group):
-            out.extend(_list(item, pen, depth + 1)
+            inner = pad + " " * len(mark + " ")
+            out.extend(_list(item, pen, depth + 1, inner)
                        if item.kind == "list" else
                        _group(item, pen, depth + 1))
             continue
@@ -569,10 +595,9 @@ def _list(group: tree.Group, pen: _Pen, depth: int) -> List[str]:
             continue
         count += 1
         mark = ("%d." % count if item.detail == "ordered" else "-")
-        pad = "  " * depth
         out.append("%s%s %s" % (pad, mark, body[0]))
         for extra in body[1:]:
-            out.append("%s  %s" % (pad, extra))
+            out.append("%s%s%s" % (pad, " " * len(mark + " "), extra))
     if depth:
         return out
     # **한 블록이다.** 항목 사이에 빈 줄이 들어가면 느슨한 목록이 된다
@@ -620,7 +645,7 @@ def render(doc: ir0.Document, labels, result) -> Output:
         marks[str(index)] = (str(index), body)
     # `w:footnoteReference` 의 id 는 1 부터다. 분리선 각주(-1·0)는 글자가 없어
     # 위에서 이미 빠졌다
-    pen = _Pen(source, tables, marks)
+    pen = _Pen(source, tables, marks, result.nodes)
 
     root = tree.build(result.nodes)
     body: List[str] = []

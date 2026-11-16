@@ -97,7 +97,7 @@ $$\det(A) = \left| \begin{matrix} a & b \\ c & d \end{matrix} \right| = ad - bc$
 
 구간별로 정의된 함수는 다음과 같다.
 
-$$f(x) = \left\{ \begin{aligned} 0 \& x < 0 \\ x^{2} \& 0 \le x \le 1 \\ 1 \& x > 1 \end{aligned} \right.$$
+$$f(x) = \left\{ \begin{aligned} 0 \& x < 0 \\ x^{2} \& 0 \leq x \leq 1 \\ 1 \& x > 1 \end{aligned} \right.$$
 
 뉴턴 제2법칙은 다음과 같이 전개된다.
 
@@ -107,7 +107,7 @@ $$\begin{aligned} F \&= ma \\ \&= m \frac{dv}{dt} \end{aligned}$$
 
 1자유도 강제 진동의 운동 방정식은 다음과 같다.
 
-$$m \ddot{x} + c \dot{x} + kx = F_{0} \sin \left( \omegat \right)$$
+$$m \ddot{x} + c \dot{x} + kx = F_{0} \sin \left( \omega t \right)$$
 
 역학적 에너지 보존은 다음과 같다.
 
@@ -123,7 +123,7 @@ $$n = \left\lceil \frac{L}{p} \right\rceil$$
 
 설계 결과는 다음과 같다.
 
-$$\boxed{F_{\max} = 1.2 \mathrm{kN}}$$
+$$\boxed{F_{\mathrm{max}} = 1.2 \mathrm{kN}}$$
 
 두 점 사이의 거리는 다음과 같다.
 
@@ -137,7 +137,7 @@ $$f(x) = \sum_{n=0}^{\infty} \frac{f^{(n)}(a)}{n!} \left( x - a \right)^{n}$$
 
 1차원 열전도 방정식은 다음과 같다.
 
-$$\frac{\partialu}{\partialt} = \alpha \frac{\partial^{2} u}{\partial x^{2}}$$
+$$\frac{\partial u}{\partial t} = \alpha \frac{\partial^{2} u}{\partial x^{2}}$$
 
 연속 푸리에 변환은 다음과 같다.
 
@@ -151,7 +151,7 @@ $$X(f) = \int_{-\infty}^{\infty} x(t) e^{-j2 \pi ft} dt$$
 
 감쇠비 $\zeta$가 1보다 작으면 부족 감쇠이다.
 
-변형률은 $\varepsilon = \frac{\DeltaL}{L_{0}}$이다.
+변형률은 $\varepsilon = \frac{\Delta L}{L_{0}}$이다.
 
 훅의 법칙과 관련된 식에는 다음과 같이 번호를 붙인다.
 

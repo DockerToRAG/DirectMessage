@@ -36,7 +36,7 @@ M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
 SYMBOL = {
     "±": r"\pm", "·": r"\cdot", "×": r"\times", "÷": r"\div",
     "−": "-", "∓": r"\mp", "∘": r"\circ", "′": r"\prime", "″": r"\prime\prime",
-    "≤": r"\le", "≥": r"\ge", "≠": r"\ne", "≈": r"\approx",
+    "≤": r"\leq", "≥": r"\geq", "≠": r"\neq", "≈": r"\approx",
     "≡": r"\equiv", "∝": r"\propto", "∼": r"\sim",
     "→": r"\to", "←": r"\leftarrow", "↔": r"\leftrightarrow",
     "⇒": r"\Rightarrow", "⇔": r"\Leftrightarrow",
@@ -67,11 +67,12 @@ FENCE = {
 }
 
 # LaTeX 가 명령을 가진 함수 이름. **사전이고 판정이 아니다.**
+# 정답지가 명령으로 적는 것만 넣는다. `max`·`min` 은 `\mathrm{max}` 로
+# 둔다 (`L2_math:90` 의 `F_{\mathrm{max}}`) — `\max` 도 유효하지만 정답지가
+# 그렇게 적지 않는다
 FUNCTION = frozenset((
     "sin", "cos", "tan", "cot", "sec", "csc", "sinh", "cosh", "tanh",
-    "arcsin", "arccos", "arctan", "log", "ln", "lg", "exp", "lim",
-    "limsup", "liminf", "max", "min", "sup", "inf", "det", "dim", "deg",
-    "gcd", "hom", "ker", "arg", "Pr",
+    "arcsin", "arccos", "arctan", "log", "ln", "lg", "exp", "lim", "det",
 ))
 
 # `m:acc` 의 악센트 글자 → LaTeX 명령
@@ -141,11 +142,15 @@ def _text(node: ET.Element, split: bool = True) -> str:
     out = []
     previous = ""
     for char in body:
-        if split and char.isalpha() and previous.isalnum():
+        if char.isalnum() and previous == "\\":
+            out.append(" ")
+        elif split and char.isalpha() and previous.isalnum():
             out.append(" ")
         if char in SYMBOL:
+            # **명령 뒤에는 공백이 필요하다.** `∂u` 를 그대로 이으면
+            # `\partialu` 가 되어 LaTeX 가 다른 명령으로 읽는다
             out.append(SYMBOL[char])
-            previous = ""
+            previous = "\\" if SYMBOL[char].startswith("\\") else ""
         elif char in ESCAPE:
             out.append(ESCAPE[char])
             previous = char

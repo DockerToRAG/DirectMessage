@@ -79,6 +79,6 @@ OBP 기준에 따르면 2020년부터 페이스트리당 잔여 열량을 102 kc
 
 다음과 같이 계산할 수 있다.
 
-$t=A B C( 계$산)$\times \left( 1- \cos \left( \frac{\thetas}{2} \right) \right)$
+$t=A B C( 계$산)$\times \left( 1- \cos \left( \frac{\theta s}{2} \right) \right)$
 
 $$C a^{2} \mathrm{+} 2 R a. \mathrm{A} = C^{2} + X a^{\alpha} \mathrm{-} \mathrm{2} R t \mathrm{.} a \mathrm{+} d^{2}$$
