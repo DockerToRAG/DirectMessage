@@ -361,9 +361,11 @@ def _placement():
         if not os.path.exists(docx):
             continue
         gold = _gold_side(golden)
-        out = pipeline.run(parse.parse(docx))
+        doc = parse.parse(docx)
+        out = pipeline.run(doc)
         labels = out.captions
-        nodes = materialize.apply(out.refined, out.tables).nodes
+        nodes = materialize.apply(out.refined, out.tables,
+                                  walk.tables(doc)).nodes
         maps = list(_levels(nodes))
         hit = miss = none = 0
         for item in labels:

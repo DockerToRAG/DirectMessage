@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import materialize, parse                 # noqa: E402
-from word2md.dla import pipeline                       # noqa: E402
+from word2md.dla import pipeline, walk                 # noqa: E402
 from word2md.ir1 import tree                           # noqa: E402
 
 HERE = os.path.join(ROOT, "08_output")
@@ -63,7 +63,7 @@ def render(path: str) -> str:
     lines.append("## 논리 트리 — IR₁")
     # **Materialize 를 거친다.** 검토용 산출물이 거치지 않으면 사람이 보는
     # 트리와 불변식이 보는 트리가 달라진다.
-    done = materialize.apply(out.refined, out.tables)
+    done = materialize.apply(out.refined, out.tables, walk.tables(doc))
     if done.moves:
         lines.append("## 이동 기록 — Materialize (%d건)" % len(done.moves))
         for move in done.moves:

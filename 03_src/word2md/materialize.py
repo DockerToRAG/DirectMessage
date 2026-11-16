@@ -31,10 +31,17 @@ IR₀ 에 없는 노드를 만들면 I2 의 `IR₀ 에 없는 경로` 와 I4 의
 
 from __future__ import annotations
 
+import collections
 import dataclasses
+import re
 from typing import Dict, List, Sequence, Tuple
 
+from . import ir0
 from .dla import refined
+from .dla import stats as _stats
+
+# 셀 경로의 마지막 칸 — `body[75].r2c1` → (`body[75]`, 2, 1)
+_CELL = re.compile(r"^(.*)\.r(\d+)c(\d+)$")
 
 # `Move.reason` 의 **닫힌 집합**. 네 가지 중 하나로 설명되지 않는 이동은
 # 규칙이 없는 이동이므로 일어나서는 안 된다.
@@ -65,20 +72,50 @@ class Result:
 
     nodes: Tuple[refined.Node, ...] = ()
     moves: Tuple[Move, ...] = ()
+    # 규칙이 자리를 찾지 못한 곳. 진단으로 간다 — 추측으로 메우지 않는다
+    notes: Tuple[str, ...] = ()
+
+
+def span(order: Sequence[str], path: str) -> List[str]:
+    """`path` 와 그 자손의 **연속 구간**. 경로 접두어가 자손을 가른다.
+
+    잎이면 자기 하나다. 표면 셀을 데리고 있다. 중첩 깊이와 무관하게 쓰인다 —
+    격자 안의 캡션(잎)과 중첩 표(셀 8개)가 같은 함수로 풀린다.
+    """
+    try:
+        start = list(order).index(path)
+    except ValueError:
+        return []
+    end = start + 1
+    while end < len(order) and order[end].startswith(path + "."):
+        end += 1
+    return list(order[start:end])
 
 
 def sigma(order: Sequence[str], moves: Sequence[Move]) -> List[str]:
     """기록으로 σ 를 **재구성**한다. 명세 §1-3 의 1·2 단계다.
 
-    기록된 id 를 `after` 자리에 놓고, 움직이지 않은 것을 남은 자리에 원문
-    상대 순서로 채운다. 이것이 실제 최종 순서와 달라야 할 이유가 없고,
-    다르면 **기록되지 않은 순서 변화**다.
+    기록된 뿌리의 **블록**을 `after` 자리에 놓고, 움직이지 않은 것을 남은
+    자리에 원문 상대 순서로 채운다. 이것이 실제 최종 순서와 달라야 할 이유가
+    없고, 다르면 **기록되지 않은 순서 변화**다.
+
+    ## 왜 블록 단위인가
+
+    노드 단위로 두면 표를 옮길 때 셀마다 기록해야 한다 — 중첩 표 하나가 기록
+    9 건이 된다. 그보다 나쁜 것은 **기록이 규칙과 어긋나는 것**이다. 규칙은
+    "표를 옮긴다" 인데 기록은 "노드 9 개를 옮긴다" 가 되어, 기록을 읽어도
+    어느 규칙이 왜 적용됐는지 알 수 없다.
+
+    블록은 자손을 데리고 다니므로 **기록 하나가 규칙 한 번**에 대응한다.
     """
-    moved = {move.id: move for move in moves}
     slots: List[str] = [""] * len(order)
+    moved = set()
     for move in moves:
-        if 0 <= move.after < len(slots):
-            slots[move.after] = move.id
+        block = span(order, move.id)
+        moved.update(block)
+        for offset, name in enumerate(block):
+            if 0 <= move.after + offset < len(slots):
+                slots[move.after + offset] = name
     rest = (name for name in order if name not in moved)
     for index in range(len(slots)):
         if not slots[index]:
@@ -226,8 +263,135 @@ def _anchor(nodes: List[refined.Node],
     return out
 
 
-def apply(nodes: Tuple[refined.Node, ...],
-          tables: Sequence[object] = ()) -> Result:
+def _header_row(table) -> bool:
+    """바깥 표에 **머리글 행**이라는 근거가 있는가. 신호 (a) 또는 (b).
+
+        (a)  첫 행에 `w:tblHeader` 선언
+        (b)  첫 행의 모든 셀이 굵게 또는 음영 ∧ 나머지 행 중 그런 행이 없음
+
+    신호 (c)(모든 행의 실효 셀 수가 같음)는 **쓰지 않는다** — 31/31 참이라
+    변별력이 없다 (`12_table_block_cells.md`).
+
+    근거가 없으면 첫 행은 그냥 첫 행이고, 그것을 머리글이라 부르는 것은
+    추론이다. 그래서 `col_label` 을 비운다.
+    """
+    rows = table.rows
+    if not rows:
+        return False
+    prop = rows[0].props.get("trPr/tblHeader")
+    if prop is not None and prop.val not in ("0", "false"):
+        return True
+
+    def shaded(cell) -> bool:
+        shd = cell.props.get("tcPr/shd")
+        if shd is None:
+            return False
+        return not (shd.get("fill", "auto") in ("auto", "")
+                    and shd.val in ("clear", "nil", ""))
+
+    def bold(cell) -> bool:
+        paras = [b for b in cell.blocks
+                 if isinstance(b, ir0.Paragraph) and b.text.strip()]
+        return bool(paras) and all(_stats.para_bold(p) for p in paras)
+
+    def heady(row) -> bool:
+        return bool(row.cells) and all(bold(c) or shaded(c)
+                                       for c in row.cells)
+
+    return heady(rows[0]) and not any(heady(r) for r in rows[1:])
+
+
+def _first_text(nodes: Sequence[refined.Node], cell: str) -> str:
+    """셀 안의 **첫 글자 있는 노드**의 텍스트."""
+    for node in nodes:
+        if node.parent == cell and node.text.strip():
+            return node.text.strip()
+    return ""
+
+
+def _extract_nested(nodes: List[refined.Node], tables, tsites,
+                    placed: List[str], notes: List[str]):
+    """M4 — `table/data` 셀 안의 중첩 표를 바깥 표 단위 뒤로 뺀다.
+
+    표를 셀 안에 두면 GFM 으로 낼 수 없고, 셀 안에서 평탄화하면 행·열 관계가
+    한 칸에 뭉개진다. 꺼내는 것이 **둘 다 피하는 유일한 길**이다.
+
+    **합성 노드를 만들지 않는다.** 맥락은 `attrs` 로 간다 (명세 §1-1).
+
+        추출한 표        origin_number · origin_seq · origin_row · origin_col
+        앞 문단          ref_to
+
+    `attrs` 가 (이름, 값) 쌍이므로 `origin` 을 평평하게 펴서 적는다. 덤프에서
+    읽기 쉽고 정렬이 결정적이다.
+    """
+    kind = {item.path: item.kind for item in tables}
+    shape = {site.path: site.table for site in tsites}
+    number = {node.target: _attr(node, "number")
+              for node in nodes if node.tag == "caption" and node.target}
+
+    order = [node.path for node in nodes]
+    by_path = {node.path: node for node in nodes}
+    seen = collections.Counter()
+    plan = []
+    for node in nodes:
+        if node.tag != "table":
+            continue
+        cell = _CELL.match(node.parent)
+        if not cell:
+            continue                       # 셀 안이 아니다 — 최상위 표
+        outer = cell.group(1)
+        if kind.get(outer) != "data":
+            continue                       # 명세는 `data` 만 다룬다
+        seen[outer] += 1
+        plan.append((node, outer, int(cell.group(2)), int(cell.group(3)),
+                     seen[outer]))
+
+    if not plan:
+        return nodes
+
+    out = list(nodes)
+    for node, outer, row, col, seq in plan:
+        head = _header_row(shape[outer]) if outer in shape else False
+        origin = (
+            ("origin_number", number.get(outer, "")),
+            ("origin_seq", str(seq)),
+            ("origin_row", _first_text(nodes, "%s.r%dc0" % (outer, row))),
+            ("origin_col",
+             _first_text(nodes, "%s.r0c%d" % (outer, col)) if head else ""),
+        )
+        # 중첩 표 **바로 앞** 문단에 참조를 싣는다
+        mine = order.index(node.path)
+        ahead = next((order[i] for i in range(mine - 1, -1, -1)
+                      if by_path[order[i]].parent == node.parent), "")
+        if ahead:
+            out = [dataclasses.replace(
+                item, attrs=tuple(sorted(item.attrs
+                                         + (("ref_to", node.path),))))
+                   if item.path == ahead else item for item in out]
+        else:
+            notes.append("%s — 중첩 표 앞에 문단이 없어 참조를 걸 자리가 없다"
+                         % node.path)
+
+        block = span([item.path for item in out], node.path)
+        rest = [item for item in out if item.path not in set(block)]
+        moving = [dataclasses.replace(item, attrs=tuple(sorted(
+                      item.attrs + origin)), parent=by_path[outer].parent)
+                  if item.path == node.path else item
+                  for item in out if item.path in set(block)]
+        # 바깥 표 **단위**의 끝 뒤에 놓는다 — 단위는 캡션 + 표 + 셀이다
+        unit = set(span([item.path for item in out], outer))
+        unit.update(p for p, t in number.items() if p == outer)
+        unit.update(node.path for node in nodes
+                    if node.tag == "caption" and node.target == outer)
+        last = max((i for i, item in enumerate(rest)
+                    if item.path in unit), default=-1)
+        out = rest[:last + 1] + moving + rest[last + 1:]
+        placed.append(node.path)
+    return out
+
+
+def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
+          tsites: Sequence[object] = ()) -> Result:
     """평면 열을 배치한다. **선언적이다** — 최종 순서를 먼저 계산한다.
 
     σ 는 원문 순서와 최종 순서의 차이에서 도출한다. 기록하는 것은 **규칙이
@@ -237,22 +401,25 @@ def apply(nodes: Tuple[refined.Node, ...],
     그래서 기록은 `before == after` 일 수 있다. "규칙이 여기 놓았고 자리는
     그대로" 라는 뜻이다. 규칙이 바뀌면 움직일 자리이므로 적어 둔다.
     """
-    del tables                      # M4 에서 쓴다
     pairs = _pairs(nodes)
     moved: List[str] = []
     final = _arrange(nodes, pairs, moved)
     anchored: List[str] = []
     final = _anchor(final, anchored)
+    nested: List[str] = []
+    notes: List[str] = []
+    final = _extract_nested(final, tables, tsites, nested, notes)
 
     first = {node.path: index for index, node in enumerate(nodes)}
     last = {node.path: index for index, node in enumerate(final)}
     record = ([(path, "caption_of") for path in moved]
-              + [(path, "anchor") for path in anchored])
+              + [(path, "anchor") for path in anchored]
+              + [(path, "nested_table") for path in nested])
     moves = tuple(Move(id=path, before=first[path], after=last[path],
                        reason=reason)
                   for path, reason in sorted(record,
                                              key=lambda x: (last[x[0]], x[1])))
-    return Result(nodes=tuple(final), moves=moves)
+    return Result(nodes=tuple(final), moves=moves, notes=tuple(notes))
 
 
 def check(before: Sequence[refined.Node], result: Result) -> str:

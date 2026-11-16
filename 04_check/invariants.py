@@ -55,16 +55,16 @@ def _ir0_text(doc: ir0.Document) -> str:
     return "".join(site.text for site in _all_sites(doc))
 
 
-def _done(out):
+def _done(doc, out):
     """**Materialize 를 거친 평면 열과 그 기록.**
 
     여기서부터가 구조를 바꾸는 층이다. 불변식은 전부 이 결과를 본다 — DLA 의
     정제 열만 보면 Materialize 가 한 일이 검사 바깥에 있게 된다.
     """
-    return materialize.apply(out.refined, out.tables)
+    return materialize.apply(out.refined, out.tables, walk.tables(doc))
 
 
-def _leaves(out):
+def _leaves(doc, out):
     """**IR₁ 트리의 잎**을 문서 순서로. I1′·I2·I4 의 비교 대상이다.
 
     정제 열이 아니라 **Materialize 를 거친 뒤의 트리**를 본다. 트리는 그
@@ -74,7 +74,7 @@ def _leaves(out):
 
     끝단을 봐야 그 구멍이 닫힌다.
     """
-    return tuple(tree.build(_done(out).nodes).nodes())
+    return tuple(tree.build(_done(doc, out).nodes).nodes())
 
 
 def _i1(doc, out) -> str:
@@ -93,7 +93,7 @@ def _i1(doc, out) -> str:
     σ 가 항등이면 (b)가 순서 동일을 강제하므로 **I1 과 같은 것을 본다.**
     Materialize 를 끄면 현재 검사로 되돌아간다.
     """
-    done = _done(out)
+    done = _done(doc, out)
 
     # (b) 기록이 순서를 설명하는가
     note = materialize.check(out.refined, done)
@@ -143,7 +143,7 @@ def _i2(doc, out) -> str:
     `라벨 둘 이상` 은 묶음이 노드를 두 자리에 넣었다는 뜻이기도 하다.
     `IR₀ 에 없는 경로` 는 묶음이 없는 노드를 만들었다는 뜻이다.
     """
-    seen = collections.Counter(node.path for node in _leaves(out))
+    seen = collections.Counter(node.path for node in _leaves(doc, out))
     want = ([s.path for s in _all_sites(doc)]
             + [t.path for t in walk.tables(doc)])
     missing = [p for p in want if seen[p] == 0]
@@ -190,7 +190,7 @@ def _i4(doc, out) -> str:
     묶음이 노드를 떨어뜨리면 여기서 `추적 안 되는 블록` 으로 나온다 — 옛 I7 의
     `트리에 없음` 이 이 자리로 들어왔다.
     """
-    covered = {node.path for node in _leaves(out)}
+    covered = {node.path for node in _leaves(doc, out)}
     want = ([s.path for s in _all_sites(doc)]
             + [t.path for t in walk.tables(doc)])
     lost = [p for p in want if p not in covered]
@@ -389,12 +389,24 @@ def _d_caption_convention(doc, out) -> str:
     return ("관례 기반 결정 %d건 %s" % (len(bad), bad[:3])) if bad else ""
 
 
+def _d_materialize(doc, out) -> str:
+    """Materialize 가 자리를 찾지 못한 곳. **추측으로 메우지 않은 자리**다.
+
+    실측 대상: 중첩 표 바로 앞에 문단이 없어 `ref_to` 를 걸 자리가 없는 경우.
+    현재 0 건이다 — `L2_complex body[75].r2c1[0]` 이 앞에 있다.
+    """
+    notes = _done(doc, out).notes
+    return ("Materialize 미해결 %d건 %s" % (len(notes), list(notes[:3]))
+            if notes else "")
+
+
 _DIAGNOSTICS = (("수준 건너뜀", _d_skip),
                 ("제목 스타일 + 캡션 패턴", _d_mislabel),
                 ("미지원 필드 코드", _d_fields),
                 ("목록 경계 — numId 변경 + 추상 정의 공유", _d_list_boundary),
                 ("D7b 캡션 미귀속", _d_caption_edge),
-                ("D7b 관례 기반 결정", _d_caption_convention))
+                ("D7b 관례 기반 결정", _d_caption_convention),
+                ("Materialize 미해결", _d_materialize))
 
 
 def main() -> int:

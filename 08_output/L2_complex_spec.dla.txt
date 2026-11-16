@@ -229,7 +229,7 @@
   word/footnotes.xml[3]      text       -        footnotes   -            0  상온은 20 ± 5 ℃를 말한다.
 
 ## 논리 트리 — IR₁
-## 이동 기록 — Materialize (7건)
+## 이동 기록 — Materialize (8건)
   body[18]                     47 → 27   caption_of
   body[22]                     67 → 50   caption_of
   body[26]                     99 → 70   caption_of
@@ -237,6 +237,7 @@
   body[61]                    168 → 155  caption_of
   body[64]                    171 → 171  anchor
   body[76]                    199 → 182  caption_of
+  body[75].r2c1[1]            189 → 191  nested_table
 
   [section] body[0] h1
     · body[0]                  heading    공압 실린더 사양 규격서
@@ -467,17 +468,17 @@
           · body[75].r1c1[0]         text       작동 소음, 외부 누설, 작동 속도 이상 유무를 확인한다.
           · body[75].r2c0[0]         text       정기 점검
           · body[75].r2c1[0]         text       6개월마다 체결부 토크를 다음 기준으로 확인한다.
-          [table] body[75].r2c1[1] data
-            · body[75].r2c1[1]         table      
-            · body[75].r2c1[1].r0c0[0] text       나사
-            · body[75].r2c1[1].r0c1[0] text       토크
-            · body[75].r2c1[1].r1c0[0] text       M5
-            · body[75].r2c1[1].r1c1[0] text       3.0 N·m
-            · body[75].r2c1[1].r2c0[0] text       M6
-            · body[75].r2c1[1].r2c1[0] text       5.2 N·m
-            · body[75].r2c1[1].r3c0[0] text       M8
-            · body[75].r2c1[1].r3c1[0] text       12.5 N·m
           · body[75].r2c1[2]         artifact   
+        [table] body[75].r2c1[1] data
+          · body[75].r2c1[1]         table      
+          · body[75].r2c1[1].r0c0[0] text       나사
+          · body[75].r2c1[1].r0c1[0] text       토크
+          · body[75].r2c1[1].r1c0[0] text       M5
+          · body[75].r2c1[1].r1c1[0] text       3.0 N·m
+          · body[75].r2c1[1].r2c0[0] text       M6
+          · body[75].r2c1[1].r2c1[0] text       5.2 N·m
+          · body[75].r2c1[1].r3c0[0] text       M8
+          · body[75].r2c1[1].r3c1[0] text       12.5 N·m
         [table] body[77] degenerate_row
           · body[77]                 table      
           · body[77].r0c0[0]         text       주의: 분해 전에 공급 압력을 차단하고 실린더 내부의 잔압을 배기한다.
