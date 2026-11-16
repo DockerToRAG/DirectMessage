@@ -154,8 +154,6 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
     for item in labels:
         prov, count = _grade_block(item)
         extra = []
-        if item.with_text:
-            extra.append(("with_text", "1"))
         if item.anchored:
             extra.append(("anchored", "1"))
         if item.kind == "list":

@@ -163,9 +163,9 @@ def dump(labels: Labels) -> str:
                      % (item.path, item.target or "-", item.kind or "-",
                         item.source, item.evidence, item.text))
     for item in labels.blocks:
-        lines.append("DB %-24s %-12s %-9s %-5s %s"
+        lines.append("DB %-24s %-12s %-9s %s"
                      % (item.path, item.kind, item.detail or "-",
-                        "글자" if item.with_text else "-", item.evidence))
+                        item.evidence))
     for node in labels.refined:
         lines.append("DR %-24s %-10s %-7s d%-2d %-20s %-26s %s"
                      % (node.path, node.tag, node.detail or "-", node.depth,

@@ -77,22 +77,30 @@ Materialize 의 일이다. `footnote`·`header`·`footer`·`comment` 는 **평�
 어디에나 놓일 수 있지만 **읽기 순서가 정해져야** 청킹이 된다. 그래서 좌표를
 풀지 않고 **앵커가 걸린 문단을 자리로 삼는다.**
 
-| `anchored` | `with_text` | 배치 |
-|---|---|---|
-| 참 | **참** | 그림을 들어내 **앵커 문단 바로 뒤**에 블록으로 둔다 |
-| 참 | 거짓 | 그 문단이 이미 그림뿐이다. **들어낼 것이 없다** — 그대로 둔다 |
-| 거짓 | — | 인라인이다. 흐름 그대로 |
+규칙은 **`anchored ∧ text ≠ ∅`** 하나다.
+
+| 조건 | 배치 |
+|---|---|
+| `anchored ∧ text ≠ ∅` | 그림을 들어내 **앵커 문단 바로 뒤**에 블록으로 둔다 |
+| `anchored ∧ text = ∅` | 그 문단이 이미 그림뿐이다. **들어낼 것이 없다** |
+| `¬anchored` | 인라인이다. 흐름 그대로 |
 
 실측 대상은 2 건이고 두 줄에 하나씩이다.
 
 ```
-L2_complex body[64]   anchored ∧ with_text   '실린더는 풋형 브래킷으로…'
-sample     body[4]    anchored               (글자 없음)
+L2_complex body[64]   anchored ∧ text ≠ ∅   '실린더는 풋형 브래킷으로…'
+sample     body[4]    anchored              (글자 없음)
 ```
 
-**Materialize 의 일이다.** DLA 는 `attrs` 로 두 사실을 나르기만 한다. 두
-사실은 `ir0.Paragraph.anchored` 와 `.with_text` 가 유도한다 — 선언과 구성에서
-바로 나오므로 판정이 아니고, 읽는 쪽마다 다시 훑을 이유가 없다.
+**Materialize 의 일이다.** DLA 는 `attrs` 에 `anchored` 만 싣는다.
+
+`with_text` 라는 별 속성을 두지 않는다. 좁히고 나면 그것은 정확히
+`anchored ∧ text ≠ ∅` 인데 **두 피연산자가 이미 정제 노드에 다 있다** —
+`anchored` 는 `attrs` 에, 글자는 `text` 에. 논리곱을 저장하면 어긋날 수 있는
+세 번째 자리가 생길 뿐이다.
+
+`anchored` 는 사정이 다르다. 정제 노드에 인라인이 없어 뒤에서 되살릴 수
+없으므로 **반드시 실어야 한다.** `ir0.Paragraph.anchored` 가 유도한다.
 
 좌표(`wp:posOffset`·`wp:align`)로 순서를 정하지 않는다. 단 열 문서에서는
 맞겠지만 다단·표 안에서 뒤집히고, 틀렸을 때 **손대어 맞추는 자리**가 된다.

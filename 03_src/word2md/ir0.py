@@ -406,19 +406,13 @@ class Paragraph:
         훑을 이유가 없다.
 
         들어낼지 말지는 Materialize 가 정한다. IR₀ 는 사실만 말한다.
+
+        짝이 되는 "글자가 함께 있는가" 는 **두지 않는다** — `.text` 가 이미
+        그 자리에 있고, 논리곱을 따로 저장하면 어긋날 수 있는 세 번째 자리가
+        생긴다. Materialize 는 `anchored ∧ text ≠ ∅` 로 쓴다.
         """
         return any(isinstance(item, (Drawing, Chart)) and item.anchored
                    for item in self.inlines)
-
-    @property
-    def with_text(self) -> bool:
-        """글자가 함께 있는가.
-
-        `anchored` 와 짝으로 읽는다. 떠 있는 그림이 글자와 **같은 문단에**
-        있으면 들어낼 자리가 있고, 그림뿐이면 들어낼 것이 없다. 실측:
-        `L2_complex body[64]` 가 앞(앵커+글자), `sample body[4]` 가 뒤다.
-        """
-        return bool(self.text.strip())
 
 
 @dataclasses.dataclass(frozen=True)
