@@ -43,6 +43,15 @@ from .walk import Site
 _SEGMENT = re.compile(r"^\s*(\d+(?:\.\d+)*)\.?\s+\S")
 _HEADING_N = re.compile(r"^heading(\d+)$")
 
+# 스타일이 **제목이 아닌 역할**을 선언한 자리. 제목 후보에서 뺀다.
+#
+# 빼지 않으면 선언이 추론에 덮인다 (불변식 I3). 실측으로 겪었다 — 스타일의
+# `b` 를 합성한 뒤 `caption` 스타일 문단이 "전체가 굵음" 으로 후보가 되어
+# 제목 라벨을 받고 캡션 라벨을 덮었다 (차트 4문서 7건, `[그림 N] …`).
+# 정답지가 있는 네 문서에는 `caption` 스타일에 `b` 가 없어서 채점으로는
+# 보이지 않았고 I3 이 잡았다.
+_OTHER_ROLES = ("caption", "quote")
+
 # 선언 수준의 최소. 문서 제목이 절보다 위라는 것만 뜻한다
 _TOP = -1
 
@@ -97,6 +106,8 @@ def is_candidate(site: Site, stat: _stats.Stats, first: str = "") -> bool:
         return False            # 워드 목록. 번호를 워드가 그린다
     if site.in_table:
         return False            # 표 셀 안의 제목은 Layer 2 소관
+    if para.style.key in _OTHER_ROLES:
+        return False            # 스타일이 다른 역할을 선언했다
     if stat.median_len and len(text) > stat.median_len:
         return False            # 본문보다 길면 제목이 아니다
 
