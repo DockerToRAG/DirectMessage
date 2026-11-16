@@ -243,7 +243,7 @@ def _d_mislabel(doc, out) -> str:
 def _d_fields(doc, out) -> str:
     """필드 코드. **`PAGE`·`NUMPAGES` 외가 나오면 보고한다.**
 
-    명세(`recursion_contract.md` §5): `PAGE`·`NUMPAGES` 는 꼬리말에 있고 제거
+    명세(`recursion_contract.md` §7): `PAGE`·`NUMPAGES` 는 꼬리말에 있고 제거
     대상이다. 그 밖의 필드(`SEQ`·`REF`·`HYPERLINK`·`TOC`·`FORM*`)는 코퍼스에
     **0 건**이라 구현하지 않고 `Unsupported` 로 둔다.
 
