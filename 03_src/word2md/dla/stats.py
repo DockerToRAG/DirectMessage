@@ -63,21 +63,37 @@ def para_size(para: ir0.Paragraph) -> Optional[int]:
 
 
 def para_bold(para: ir0.Paragraph) -> bool:
-    """글자가 있는 런이 **전부** 굵으면 참. 부분 강조는 제목 단서가 아니다."""
+    """글자가 있는 런이 **전부** 굵으면 참. 부분 강조는 제목 단서가 아니다.
+
+    런이 침묵하면 런의 `rStyle`, 그다음 문단의 `pStyle` 로 내려간다. 가까운
+    선언이 이긴다.
+    """
     runs = [r for r in para.inlines
             if isinstance(r, ir0.Run) and r.text.strip()]
     if not runs:
         return False
     for run in runs:
         prop = run.props.get("rPr/b")
-        if prop is None or prop.val in ("0", "false"):
+        if prop is not None:
+            if prop.val in ("0", "false"):
+                return False
+            continue
+        got = run.style.bold
+        if got is None:
+            got = para.style.bold
+        if not got:
             return False
     return True
 
 
 def space_before(para: ir0.Paragraph) -> Optional[int]:
+    """문단 앞 간격. 직접 선언이 없으면 스타일이 합성한 값을 쓴다."""
     prop = para.props.get("pPr/spacing")
-    return _int(prop.get("before")) if prop is not None else None
+    if prop is not None:
+        found = _int(prop.get("before"))
+        if found is not None:
+            return found
+    return para.style.space_before
 
 
 @dataclasses.dataclass(frozen=True)

@@ -231,8 +231,9 @@ def _ref(ident: str) -> ir0.StyleRef:
         return ir0.StyleRef()
     found = _STYLES.resolve(ident)
     return ir0.StyleRef(ident=ident, name=found.name, outline=found.outline,
-                        size=found.size, keep_next=found.keep_next,
-                        broken=found.broken)
+                        size=found.size, bold=found.bold,
+                        space_before=found.space_before,
+                        keep_next=found.keep_next, broken=found.broken)
 
 
 def _paragraph(node: ET.Element) -> ir0.Paragraph:

@@ -28,7 +28,7 @@
 `sample` 은 `rPr/sz` 44건을 문단에 직접 쓴다. 그래서 그 셋은 합성하지 않는다.
 필요한 단계가 생기면 그때 한다.
 
-**`sz` 는 넷째로 합성한다.** 소비자가 생겼기 때문이다 — `dla/stats.py` 의
+**`sz`·`b`·`spacing/before` 를 합성한다.** 소비자가 생겼기 때문이다 — `dla/stats.py` 의
 `size_tiers` 가 다섯 문서 전부 빈 튜플이었고, 원인이 이 합성의 부재였다.
 합성 뒤 실측:
 
@@ -73,7 +73,23 @@ class Style:
     outline: Optional[int] = None
     keep_next: bool = False
     size: Optional[int] = None  # w:rPr/w:sz (half-point). 없으면 docDefaults
+    bold: Optional[bool] = None   # w:rPr/w:b
+    space_before: Optional[int] = None   # w:pPr/w:spacing/@w:before (twip)
     broken: bool = False       # basedOn 이 가리키는 스타일이 없다
+
+
+def _bold(node: ET.Element) -> Optional[bool]:
+    """스타일이 **직접** 선언한 굵게. `val="0"`·`"false"` 는 끈 것이다."""
+    found = node.find(W + "rPr/" + W + "b")
+    if found is None:
+        return None
+    return found.get(W + "val") not in ("0", "false")
+
+
+def _before(node: ET.Element) -> Optional[str]:
+    """스타일이 직접 선언한 문단 앞 간격."""
+    found = node.find(W + "pPr/" + W + "spacing")
+    return found.get(W + "before") if found is not None else None
 
 
 def _sz(node: ET.Element) -> Optional[str]:
@@ -125,7 +141,8 @@ class Styles:
                 outline=_int(outline.get(W + "val")
                              if outline is not None else None),
                 keep_next=node.find(W + "pPr/" + W + "keepNext") is not None,
-                size=_int(_sz(node)))
+                size=_int(_sz(node)), bold=_bold(node),
+                space_before=_int(_before(node)))
 
     def resolve(self, ident: str) -> Style:
         """체인을 걷어 `name`·`outline`·`keepNext` 를 채운다.
@@ -144,7 +161,7 @@ class Styles:
             self._cache[ident] = out
             return out
         name, outline, keep = node.name, node.outline, node.keep_next
-        size = node.size
+        size, bold, before = node.size, node.bold, node.space_before
         broken = False
         cur, seen = node.based, {ident}
         for _ in range(_MAX_CHAIN):
@@ -161,10 +178,14 @@ class Styles:
             keep = keep or parent.keep_next
             if size is None:
                 size = parent.size
+            if bold is None:
+                bold = parent.bold
+            if before is None:
+                before = parent.space_before
             cur = parent.based
         out = Style(ident=ident, name=name, based=node.based, outline=outline,
                     keep_next=keep,
-                    size=size,
+                    size=size, bold=bold, space_before=before,
                     broken=broken)
         self._cache[ident] = out
         return out

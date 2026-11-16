@@ -133,6 +133,9 @@ class StyleRef:
     # **실효 글자 크기** (half-point). 스타일 선언이 없으면 `docDefaults` 다.
     # 문단·런이 직접 선언한 `rPr/sz` 가 더 가까우므로 그쪽이 이긴다.
     size: Optional[int] = None
+    # 같은 규칙으로 합성한 굵게와 문단 앞 간격. 문단·런의 직접 선언이 이긴다.
+    bold: Optional[bool] = None
+    space_before: Optional[int] = None
     keep_next: bool = False       # 스타일이 준 w:keepNext
     broken: bool = False          # basedOn 체인이 끊겼다
 
