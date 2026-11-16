@@ -169,8 +169,12 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
             provenance=prov, evidence=1 if prov == "schema" else 2,
             attrs=(("rows", str(item.rows)), ("cols", str(item.cols))))
     for item in captions:
+        # D7a 는 스타일 **선언**, D7b 는 글자 **패턴**이다. `source` 가
+        # 그것을 가르고, I3 은 `style` 만 보호한다.
+        declared = item.source == "declared"
         put(item.path, "caption", item.kind, target=item.target,
-            why=item.evidence, provenance="style", evidence=2)
+            why=item.evidence,
+            provenance="style" if declared else "heuristic", evidence=2)
     for item in headings:
         prov = "heuristic" if item.source == "inferred" else _head_prov(item)
         put(item.path, "heading", str(item.level), why=item.evidence,

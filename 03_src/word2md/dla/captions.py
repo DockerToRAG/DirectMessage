@@ -113,6 +113,7 @@ import re
 from typing import Tuple
 
 from .. import ir0
+from . import headings as _headings
 from .walk import Site, TableSite
 
 # `StyleRef.key` 는 `w:name` 을 소문자로 모으고 공백을 없앤 값이다.
@@ -129,7 +130,7 @@ class CaptionLabel:
     path: str
     target: str        # 귀속 대상의 경로. 못 찾으면 빈 문자열
     kind: str          # table | figure. 대상이 없으면 빈 문자열
-    source: str        # declared
+    source: str        # declared (D7a, 스타일 선언) | pattern (D7b, 글자)
     evidence: str      # 어느 근거로 귀속했는가
     text: str = ""     # 캡션 원문 (판정이 아니다)
 
@@ -186,4 +187,108 @@ def attribute(sites: Tuple[Site, ...],
         found.append(CaptionLabel(path=site.path, target=target, kind=kind,
                                   source="declared", evidence=why,
                                   text=site.text.strip()))
+    return tuple(found)
+
+
+# ── D7b — 패턴 귀속 ────────────────────────────────────────────────────
+
+# **측정 때 쓴 집합 그대로다. 넓히지 않는다.** 넓히면 그 순간부터 낱말 목록이
+# 자라고, 자란 만큼을 반증할 오라클이 없다.
+#
+# `도`·`사진` 은 이 코퍼스에서 **0 건**이다. 그래도 빼지 않는다 — 측정에
+# 쓴 집합을 사후에 좁히면 측정값(13 건, 오탐 0)이 그 집합에 대한 값이
+# 아니게 된다.
+_PATTERN = re.compile(r"^\s*(표|그림|Table|Figure|도|사진)\s*\d")
+
+# 접두어 → 대상의 종류. **글자에서 종류를 읽는 것이 D7b 의 성격**이다
+# (D7a 는 구조에서 읽는다). 그래서 provenance 가 `heuristic` 이다.
+_TABLE_WORDS = ("표", "Table")
+
+
+def _expects_table(text: str) -> bool:
+    found = _PATTERN.match(text)
+    return bool(found) and found.group(1) in _TABLE_WORDS
+
+
+def _declared(site: Site) -> bool:
+    """역할이 **선언된** 문단인가 — 캡션 스타일이거나 제목 선언.
+
+    `headings.declared_tier` 를 쓰지만 **라벨을 읽지 않는다.** IR₀ 의
+    `outlineLvl` 과 `w:name` 만 보는 순수 함수이므로 패스 의존이 생기지
+    않는다 (`pipeline.DEPENDS` 에 `D3 ≺ D7b` 를 적지 않는 근거).
+
+    추론으로 붙은 제목은 여기서 걸러내지 않는다 — 선언이 아니기 때문이다.
+    한 자리에 둘이 붙으면 `refined` 의 우선순위(heading > caption)가 가른다.
+    실측 충돌 0 건.
+    """
+    return (site.para.style.key == _CAPTION
+            or _headings.declared_tier(site) is not None)
+
+
+def _neighbour(path: str, step: int, paragraphs, tables):
+    """`step` 방향의 **인접 블록**. 빈 문단만 건너뛴다.
+
+    `artifact/empty`(인라인이 없는 문단)는 자리를 차지할 뿐 블록이 아니므로
+    건너뛴다. **거리 기준을 쓰지 않는다** — 몇 칸까지 볼지는 임계값이고,
+    그것을 떠받칠 데이터가 없다. 빈 문단이 아닌 것을 만나면 거기서 멈춘다.
+    """
+    here = _sibling(path, step)
+    while True:
+        if here in tables:
+            return here, "table"
+        site = paragraphs.get(here)
+        if site is None:
+            return "", ""
+        if site.para.inlines:
+            break
+        here = _sibling(here, step)
+    for holds, label in ((ir0.Chart, "chart"), (ir0.Drawing, "figure")):
+        if _holds(site.para, holds):
+            return here, label
+    return here, "text"
+
+
+def pattern(sites: Tuple[Site, ...],
+            tsites: Tuple[TableSite, ...]) -> Tuple[CaptionLabel, ...]:
+    """글자 패턴으로 캡션을 찾는다. **추론이다.**
+
+    대상: 역할이 선언되지 않았고 `_PATTERN` 에 맞는 문단. 실측 13 건.
+
+    귀속은 **접두어 종류가 맞는 인접 블록**이다.
+
+        표 · Table              →  ir0.Table
+        그림 · Figure · 도 · 사진  →  ir0.Drawing | ir0.Chart
+
+    **앞뒤를 대칭으로 본다.** D7a 가 앞을 먼저 보는 것은 선언 캡션 20 개 중
+    19 개가 대상 아래에 있다는 실측이 있어서다. D7b 에는 그런 실측이 없으므로
+    한쪽을 먼저 보면 근거 없는 편향이 된다. 그래서:
+
+        후보가 정확히 하나   →  간선을 만든다
+        양쪽 다 후보        →  간선 없음. 진단으로 보고
+        후보 없음           →  간선 없음. 진단으로 보고
+
+    모호한 자리를 **추측으로 메우지 않는다.** 못 찾았다는 사실이 정보다.
+    """
+    paragraphs = {site.path: site for site in sites}
+    tables = {site.path: site for site in tsites}
+
+    found = []
+    for site in sites:
+        text = site.text.strip()
+        if _declared(site) or not _PATTERN.match(text):
+            continue
+        want = ("table",) if _expects_table(text) else ("figure", "chart")
+        hits = []
+        for side, step in (("앞", -1), ("뒤", 1)):
+            where, what = _neighbour(site.path, step, paragraphs, tables)
+            if where and what in want:
+                hits.append((where, what, side))
+        if len(hits) == 1:
+            where, what, side = hits[0]
+            why = "패턴 + %s 블록이 %s" % (side, what)
+        else:
+            where, what = "", ""
+            why = "패턴 + %s" % ("앞뒤 양쪽이 후보" if hits else "인접 후보 없음")
+        found.append(CaptionLabel(path=site.path, target=where, kind=what,
+                                  source="pattern", evidence=why, text=text))
     return tuple(found)

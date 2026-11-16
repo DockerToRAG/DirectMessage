@@ -140,7 +140,8 @@ def _i3(doc, out) -> str:
         if item.source != "inferred":
             declared.add(item.path)
     for item in out.captions:
-        declared.add(item.path)              # D7a 는 전부 스타일 선언
+        if item.source == "declared":        # D7a 만. D7b 는 추론이다
+            declared.add(item.path)
     for item in out.tables:
         if item.source == "structural":
             declared.add(item.path)
@@ -328,10 +329,26 @@ def _d_list_boundary(doc, out) -> str:
     return "목록 경계가 갈리는 자리 %d건 %s" % (len(found), found[:3])
 
 
+def _d_caption_edge(doc, out) -> str:
+    """D7b 가 간선을 만들지 못한 캡션. **추측으로 메우지 않은 자리**다.
+
+    명세: 접두어 종류가 맞는 인접 블록이 **정확히 하나**일 때만 잇는다. 앞뒤
+    양쪽이 후보이거나 후보가 없으면 잇지 않고 여기로 보낸다. 거리 기준을 쓰지
+    않으므로 "조금 더 멀리 보면 찾을 수 있었다" 는 경우가 여기에 모인다.
+
+    라벨은 그대로 `Caption` 이다 — 간선만 비어 있다 (D7a 와 같은 처리).
+    """
+    bad = ["%s %r %s" % (item.path, item.text[:22], item.evidence)
+           for item in out.captions
+           if item.source == "pattern" and not item.target]
+    return ("D7b 미귀속 %d건 %s" % (len(bad), bad[:3])) if bad else ""
+
+
 _DIAGNOSTICS = (("수준 건너뜀", _d_skip),
                 ("제목 스타일 + 캡션 패턴", _d_mislabel),
                 ("미지원 필드 코드", _d_fields),
-                ("목록 경계 — numId 변경 + 추상 정의 공유", _d_list_boundary))
+                ("목록 경계 — numId 변경 + 추상 정의 공유", _d_list_boundary),
+                ("D7b 캡션 미귀속", _d_caption_edge))
 
 
 def main() -> int:

@@ -34,20 +34,6 @@
 때문이다 (실측: `R_eff` 와 행 수가 11개 전부 같다). 열 수는 대조하지 않는다 —
 정답지가 `gridSpan` 을 전개하므로 IR 과 애초에 다르다 (`04_check/tables.py`).
 
-## 캡션 하나가 대상 여럿이면 채점에서 뺀다
-
-`L1_naive_spec` 의 `**표 4 및 표 5. 저온 및 고온 특성**` 아래에는 **표가 둘**
-있다. 간선이 하나인 지금 모델로는 어느 쪽을 골라도 맞다고도 틀렸다고도 할 수
-없으므로 `다중대상` 으로 따로 세고 일치·틀림 어디에도 넣지 않는다.
-
-그 자리를 보려면 **빈 줄을 경계로** 읽어야 한다. 전에는 빈 줄을 통째로
-걷어내고 `|` 로 시작하는 줄을 이어 세어, 3 행 + 3 행이 **6 행 한 표**로
-합쳐졌다. 그 상태에서는 어느 표를 가리켜도 행 수가 어긋나 `틀림` 이 된다 —
-다중 대상이라는 사실 자체가 보이지 않았다.
-
-D7a 는 이 자리에 라벨을 내지 않으므로(선언이 없다) 수치는 그대로 20/20 이다.
-**드러나는 것은 D7b 가 들어온 뒤**다.
-
 ## 합격 조건
 
     선언 캡션 수 == 라벨 수        선언을 하나도 흘리지 않았다
@@ -57,10 +43,31 @@ D7a 는 이 자리에 라벨을 내지 않으므로(선언이 없다) 수치는 
 `선언 캡션 수` 는 제품 코드의 상수에서 끌어오지 않고 여기서 문서를 직접 세어
 구한다 (`w:name` 이 `caption` 인 문단). 문서의 사실이지 제품의 기대값이 아니다.
 
-`L1_naive_spec` 은 **선언이 0** 이라 놓침이 그대로 남는다. 그 10개는 캡션
-스타일 없는 평문 문단이고 D7b(패턴 귀속)의 대상이다 — 정답지가 있으므로
-D7b 는 채점 가능하다. `sample.docx` 는 정답지가 없으므로 채점하지 않고 라벨만
-출력한다.
+## 캡션 하나가 대상 여럿이면 채점에서 뺀다
+
+`L1_naive_spec` 의 `**표 4 및 표 5. 저온 및 고온 특성**` 아래에는 **표가 둘**
+있다. 간선이 하나인 지금 모델로는 어느 쪽을 골라도 맞다고도 틀렸다고도 할 수
+없으므로 `다중대상` 으로 따로 세고 일치·틀림 어디에도 넣지 않는다. 그 자리를
+보려면 `_gold` 가 **빈 줄을 경계로** 읽어야 한다 (아래).
+
+## 두 채널을 **따로** 채점한다
+
+D7a 는 선언이고 D7b 는 추론이다. 한 표에 합치면 추론의 오류가 선언의 수치에
+섞인다. 그래서 표를 두 벌 내고 합격 조건도 따로 둔다.
+
+| | D7a 선언 | D7b 패턴 |
+|---|---|---|
+| 합격 | 선언 수 == 라벨 수 · 틀림·오탐 0 · 놓침 0 | **오탐 0** |
+| 보고 | — | P/R · `caption_of` 정확도 |
+
+**D7b 의 수치는 전부 학습 집합 정확도다.** 규칙을 만들 때 본 바로 그 문서로
+재고 있으므로, 일반화 성능이 아니다. 숨기지 말고 그렇게 적는다.
+
+D7b 가 간선을 만들지 못한 자리(`미귀속`)는 **틀림이 아니다.** 캡션이라는 판정은
+맞고 대상만 비운 것이다 — 명세가 "앞뒤 양쪽이 후보이거나 후보가 없으면 잇지
+않는다" 로 정했다. 그래서 P/R 에는 들어가고 `caption_of` 정확도에서는 빠진다.
+
+`sample.docx` 는 정답지가 없으므로 채점하지 않고 라벨만 출력한다.
 
 사용법:
 
@@ -121,11 +128,11 @@ def _gold(path: str):
     **빈 줄이 경계다.** 전에는 빈 줄을 통째로 걷어내고 `|` 로 시작하는 줄을
     이어 세었는데, 그러면 캡션 아래의 **표 둘이 한 표로 합쳐진다.** 실측
     `L1_naive_spec` 의 `표 4 및 표 5. 저온 및 고온 특성` 이 3 행 + 3 행을
-    6 행으로 세었다. 그 자리를 가리킨 라벨은 어느 표를 골라도 `틀림` 이 된다.
+    6 행으로 세어, 3 행 표를 가리킨 라벨이 `틀림` 으로 집계됐다.
 
     `대상 수` 가 2 이상이면 **캡션 하나가 표 여럿을 가리킨다.** 지금 모델은
-    간선을 하나만 내므로 그 자리는 채점에서 뺀다 — 맞다고도 틀렸다고도 할 수
-    없다. 숫자가 우연히 맞는 것을 일치로 세지 않기 위함이다.
+    간선을 하나만 내므로 그 자리는 `caption_of` 정확도에서 뺀다 — 맞다고도
+    틀렸다고도 할 수 없다. 숫자가 우연히 맞는 것을 일치로 세지 않기 위함이다.
     """
     with open(path, "r", encoding="utf-8") as handle:
         lines = [line.strip() for line in handle]
@@ -137,7 +144,8 @@ def _gold(path: str):
         match = _ITALIC.match(line)
         if match:
             above = _blocks(lines, index - 1, -1)
-            image = _IMAGE.match(above[0][0]) if above else None
+            top = above[0][0] if above else ""
+            image = _IMAGE.match(top)
             if image:                       # 위가 이미지일 때만 그림 캡션이다
                 found[_norm(match.group(1))] = (
                     "figure", os.path.splitext(image.group(2))[1], 1)
@@ -169,16 +177,39 @@ def _target_mark(path: str, paragraphs, tables):
     return None
 
 
+def _scope(gold, sites):
+    """D7b 가 **닿을 수 있는** 정답지 캡션.
+
+    역할이 선언된 문단은 D7a 의 몫이고 D7b 는 애초에 건드리지 않는다. 그것을
+    D7b 의 `놓침` 으로 세면 재현율이 거짓이 된다 — 실측으로 `10/30 = 0.333`
+    이 나왔는데, 나머지 20 은 D7a 가 이미 20/20 으로 맞힌 것이다.
+
+    분모를 **문서의 사실**로 정한다. 우리 출력이 아니라 `style` 선언이
+    가르므로 순환이 아니다.
+    """
+    by_text = {}
+    for site in sites:
+        by_text.setdefault(_norm(site.text.strip()), site)
+    return {key for key in gold
+            if key in by_text and not captions._declared(by_text[key])}
+
+
 def _declared(sites) -> int:
     """`w:name` 이 `caption` 인 문단 수. 문서의 사실이다."""
     return sum(1 for site in sites if site.para.style.key == "caption")
 
 
-def _check(case: str, docx: str, gold=None):
+def _labels(sites, tsites, source: str):
+    if source == "declared":
+        return captions.attribute(sites, tsites)
+    return captions.pattern(sites, tsites)
+
+
+def _check(case: str, docx: str, gold=None, source: str = "declared"):
     doc = parse.parse(docx)
     sites = walk.paragraphs(doc)
     tsites = walk.tables(doc)
-    labels = captions.attribute(sites, tsites)
+    labels = _labels(sites, tsites, source)
     paragraphs = {site.path: site for site in sites}
     tables = {site.path: site for site in tsites}
 
@@ -186,12 +217,14 @@ def _check(case: str, docx: str, gold=None):
         print("── %s — 정답지 없음, 채점하지 않는다 (라벨 %d개)"
               % (case, len(labels)))
         for item in labels:
-            print("   %-20s → %-20s %-7s %-14s %s"
+            print("   %-20s → %-20s %-7s %-24s %s"
                   % (item.path, item.target or "-", item.kind or "-",
                      item.evidence, item.text))
         return None
 
-    hit = wrong = extra = many = 0
+    reach = _scope(gold, sites) if source == "pattern" else set(gold)
+
+    hit = wrong = extra = loose = many = 0
     detail = []
     seen = set()
     for item in labels:
@@ -202,6 +235,12 @@ def _check(case: str, docx: str, gold=None):
             detail.append(("오탐", item, "정답지에 없는 캡션", ""))
             continue
         seen.add(key)
+        if not item.target:
+            # 간선을 만들지 않은 자리. **틀림이 아니다** — 캡션 판정은 맞고
+            # 대상만 비웠다 (명세: 후보가 둘이거나 없으면 잇지 않는다).
+            loose += 1
+            detail.append(("미귀속", item, "간선 없음", "정답=%s" % want[0]))
+            continue
         if want[2] > 1:
             # 캡션 하나가 대상 여럿을 가리킨다. 간선이 하나인 지금 모델로는
             # 맞다고도 틀렸다고도 할 수 없다. **행 수가 우연히 맞는 것을
@@ -219,54 +258,84 @@ def _check(case: str, docx: str, gold=None):
                            % (want[1], mark)))
         else:
             hit += 1
-    missed = [key for key in gold if key not in seen]
+    missed = [key for key in reach if key not in seen]
 
     declared = _declared(sites)
-    print("%-17s %4d %6d %5d %5d %5d %5d %5d %5d"
-          % (case, declared, len(gold), len(labels), hit, many, wrong,
-             len(missed), extra))
+    print("%-17s %4d %6d %5d %5d %5d %5d %5d %5d %5d"
+          % (case, declared, len(reach), len(labels), hit, loose, many,
+             wrong, len(missed), extra))
     for name, item, what, note in detail:
         print("   %s %-18s %-9s %s %s  %s"
               % (name, item.path, what, note, item.evidence, item.text))
-    for key in missed:
+    for key in sorted(missed):
         print("   놓침 %-9s %s" % (gold[key][0], key))
-    return (declared, len(gold), len(labels), hit, many, wrong,
+    return (declared, len(reach), len(labels), hit, loose, many, wrong,
             len(missed), extra)
 
 
-def main() -> int:
-    print("%-17s %4s %6s %5s %5s %5s %5s %5s %5s"
-          % ("케이스", "선언", "정답지", "라벨", "일치", "다중", "틀림",
-             "놓침", "오탐"))
+# `정답지` 열은 **그 채널이 닿을 수 있는** 캡션 수다. D7a 는 전부, D7b 는
+# 역할 선언이 없는 것만 (`_scope`).
+_HEAD = ("케이스", "선언", "정답지", "라벨", "일치", "미귀속", "다중",
+         "틀림", "놓침", "오탐")
+
+
+def _run(source: str):
+    print("%-17s %4s %6s %5s %5s %5s %5s %5s %5s %5s" % _HEAD)
     rows = []
     for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
                                                 "*.golden.md"))):
         case = os.path.basename(golden)[:-len(".golden.md")]
         docx = os.path.join(ROOT, "00_test", case + ".docx")
         if os.path.exists(docx):
-            rows.append(_check(case, docx, _gold(golden)))
-
-    total = [sum(row[i] for row in rows) for i in range(8)]
-    print("%-17s %4d %6d %5d %5d %5d %5d %5d %5d" % ("합계", *total))
-    print()
+            rows.append(_check(case, docx, _gold(golden), source))
+    total = [sum(row[i] for row in rows) for i in range(9)]
+    print("%-17s %4d %6d %5d %5d %5d %5d %5d %5d %5d" % ("합계", *total))
 
     extra = os.path.join(ROOT, "00_test", "sample", "sample.docx")
     if os.path.exists(extra):
-        _check("sample", extra)
         print()
+        _check("sample", extra, None, source)
+    return rows, total
 
+
+def main() -> int:
+    print("══ D7a — 스타일 선언 ══")
+    rows, total = _run("declared")
     kept = all(row[0] == row[2] for row in rows)
-    # 다중대상은 **틀림이 아니다.** 일치와 함께 "흘리지 않은" 쪽에 센다.
-    clean = total[5] == 0 and total[7] == 0 and total[3] + total[4] == total[2]
-    recall = all(row[6] == 0 for row in rows if row[0])
+    clean = total[6] == 0 and total[8] == 0 and total[3] + total[5] == total[2]
+    recall = all(row[7] == 0 for row in rows if row[0])
+    print()
     print("선언을 흘리지 않았다: %s" % ("예" if kept else "**아니다**"))
     print("낸 라벨이 전부 맞다 (틀림·오탐 0): %s"
           % ("예" if clean else "**아니다**"))
     print("선언이 있는 케이스의 놓침 0: %s" % ("예" if recall else "**아니다**"))
-    print("다중대상 %d건 — 캡션 하나가 대상 여럿. 채점에서 뺐다" % total[4])
-    print("정답지 캡션 %d개 중 %d개 귀속 — 남은 %d개는 선언이 없다 (D7b 대상)"
-          % (total[1], total[3] + total[4], total[6]))
-    return 0 if kept and clean and recall else 1
+
+    print()
+    print("══ D7b — 글자 패턴 (**추론**) ══")
+    _, btot = _run("pattern")
+    gold, labels = btot[1], btot[2]
+    hit, loose, many, wrong = btot[3], btot[4], btot[5], btot[6]
+    false = btot[8]
+    found = hit + loose + many + wrong
+    edges = hit + wrong
+    print()
+    print("캡션 판정   P = %d/%d = %.3f   R = %d/%d = %.3f"
+          % (found, labels, found / labels if labels else 1.0,
+             found, gold, found / gold if gold else 1.0))
+    print("            R 의 분모는 **역할 선언이 없는** 정답지 캡션 수다 —")
+    print("            선언이 있는 것은 D7a 의 몫이고 D7b 는 건드리지 않는다")
+    print("caption_of  정확도 = %d/%d = %.3f   (채점 가능한 간선 %d건 기준."
+          "  다중대상 %d건 제외)"
+          % (hit, edges, hit / edges if edges else 1.0, edges, many))
+    print("미귀속 %d건 — 간선을 만들지 않은 자리. 진단이 보고한다" % loose)
+    print("다중대상 %d건 — 캡션 하나가 대상 여럿. 채점에서 뺐다" % many)
+    print("**학습 집합 정확도다.** 규칙을 만들 때 본 문서로 잰 값이고")
+    print("일반화 성능이 아니다. 정답지가 있는 문서가 이것뿐이다.")
+
+    tight = false == 0 and wrong == 0
+    print()
+    print("D7b 오탐·틀림 0: %s" % ("예" if tight else "**아니다**"))
+    return 0 if kept and clean and recall and tight else 1
 
 
 if __name__ == "__main__":

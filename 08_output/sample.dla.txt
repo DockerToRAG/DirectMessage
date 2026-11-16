@@ -52,7 +52,7 @@
   body[8]                    text       -        body        -            0  OBP 기준에 따르면 2020년부터 페이스트리당 잔여 열량을 102 kc
   body[9]                    figure     -        body        heuristic    2  
   body[10]                   heading    3        body        style        1  Figure 1. 잔여 열량과 시행 계획
-  body[11]                   text       -        body        -            0  Table 1. CO2 배출량과 자동차 연비 그리고 타이어 LRR
+  body[11]                   caption    table    body        heuristic    2  Table 1. CO2 배출량과 자동차 연비 그리고 타이어 LRR
   body[12]                   table      data     body        heuristic    2  
   body[12].r0c0[0]           artifact   empty    cell        schema       1  
   body[12].r0c1[0]           text       -        cell        -            0  Spec
@@ -79,7 +79,7 @@
   body[15]                   artifact   empty    body        schema       1  
   body[16]                   text       -        body        -            0  이러한 규제 변화에 발맞춰 당사에서는 2년 선행 연구로서 항공 기내식 공
   body[17]                   artifact   empty    body        schema       1  
-  body[18]                   text       -        body        -            0  Table 2. 차세대 저열량 초경량 크루아상 중장기 개발 목표 (225
+  body[18]                   caption    -        body        heuristic    2  Table 2. 차세대 저열량 초경량 크루아상 중장기 개발 목표 (225
   body[19]                   figure     -        body        heuristic    2  
   body[20]                   artifact   empty    body        schema       1  
   body[21]                   heading    1        body        heuristic    2  2. 연구 목적
@@ -91,7 +91,7 @@
   body[27]                   artifact   empty    body        schema       1  
   body[28]                   heading    1        body        heuristic    2  3. 크루아상 구조 설계 Process 및 개발 전략
   body[29]                   text       -        body        -            0  정상 대기압 포장 상태와 무중력 진공(Zero-Gravity, Flat)
-  body[30]                   text       -        body        -            0  Table 3. 다층 배합 Layout 설계 전략
+  body[30]                   caption    table    body        heuristic    2  Table 3. 다층 배합 Layout 설계 전략
   body[31]                   table      data     body        heuristic    2  
   body[31].r0c0[0]           text       -        cell        -            0  구분
   body[31].r0c0[1]           artifact   empty    cell        schema       1  
@@ -187,8 +187,8 @@
     · body[9]                  figure     
     [section] body[10] h3
       · body[10]                 heading    Figure 1. 잔여 열량과 시행 계획
-      · body[11]                 text       Table 1. CO2 배출량과 자동차 연비 그리고 타이어 LRR
       [table] body[12] data
+        · body[11]                 caption    Table 1. CO2 배출량과 자동차 연비 그리고 타이어 LRR
         · body[12]                 table      
         · body[12].r0c0[0]         artifact   
         · body[12].r0c1[0]         text       Spec
@@ -215,7 +215,7 @@
       · body[15]                 artifact   
       · body[16]                 text       이러한 규제 변화에 발맞춰 당사에서는 2년 선행 연구로서 항공 기내식 공급사 요
       · body[17]                 artifact   
-      · body[18]                 text       Table 2. 차세대 저열량 초경량 크루아상 중장기 개발 목표 (225g/45
+      · body[18]                 caption    Table 2. 차세대 저열량 초경량 크루아상 중장기 개발 목표 (225g/45
       · body[19]                 figure     
       · body[20]                 artifact   
   [section] body[21] h1
@@ -230,8 +230,8 @@
   [section] body[28] h1
     · body[28]                 heading    3. 크루아상 구조 설계 Process 및 개발 전략
     · body[29]                 text       정상 대기압 포장 상태와 무중력 진공(Zero-Gravity, Flat) 노출 
-    · body[30]                 text       Table 3. 다층 배합 Layout 설계 전략
     [table] body[31] data
+      · body[30]                 caption    Table 3. 다층 배합 Layout 설계 전략
       · body[31]                 table      
       · body[31].r0c0[0]         text       구분
       · body[31].r0c0[1]         artifact   

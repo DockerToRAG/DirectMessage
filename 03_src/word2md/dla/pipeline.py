@@ -52,16 +52,21 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
     "D1": (),                 # 표 분류
     "D3": ("D0",),            # 제목 판정·수준 추론·Title 판정
     "D7": (),                 # 캡션 귀속 (선언 경로)
+    # 글자 패턴으로 캡션을 찾는다. **선언만 읽으므로 D3 에 의존하지 않는다** —
+    # 대상 제외 조건이 `headings.declared_tier`(IR₀ 의 outlineLvl·w:name) 이고
+    # D3 의 라벨이 아니다. 거짓 제약을 적으면 I5′ 의 선형 확장 수가 줄어
+    # 검증력이 떨어진다.
+    "D7b": (),
     # 나머지 문단을 전부 태그한다. D3·D7 이 이미 붙인 자리를 건너뛰어야
     # 문단이 태그를 둘 받지 않는다 — 불변식("정확히 하나")이 그 의존이다.
-    "DB": ("D3", "D7"),
+    "DB": ("D3", "D7", "D7b"),
     # 태그를 **한 열로 합친다.** IR₁ 파서가 경로로 조인하지 않게 하는 것이
     # 목적이고, 묶는 것은 IR₁ 층(`word2md.ir1.tree`)의 일이다.
-    "DR": ("D1", "D3", "D7", "DB"),
+    "DR": ("D1", "D3", "D7", "D7b", "DB"),
 }
 
 # `DEPENDS` 를 만족하는 한 가지 선형화. 바꿔도 출력이 같아야 한다
-ORDER: Tuple[str, ...] = ("D0", "D1", "D3", "D7", "DB", "DR")
+ORDER: Tuple[str, ...] = ("D0", "D1", "D3", "D7", "D7b", "DB", "DR")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -71,6 +76,8 @@ class Labels:
     stats: Optional[_stats.Stats] = None
     tables: Tuple[_tables.TableLabel, ...] = ()
     headings: Tuple[_headings.Label, ...] = ()
+    # D7a(선언)와 D7b(패턴)를 한 열로 둔다. `source` 가 둘을 가른다 —
+    # `declared` 는 I3 의 보호를 받고 `pattern` 은 받지 않는다.
     captions: Tuple[_captions.CaptionLabel, ...] = ()
     blocks: Tuple[_blocks.BlockLabel, ...] = ()
     # DLA 의 최종 산출물 — 문서 순서의 평면 태그 열. IR₁ 파서의 입력이다.
@@ -97,18 +104,24 @@ def _d7(doc, sites, tsites, out):
     return _captions.attribute(_body(sites), tsites)
 
 
+def _d7b(doc, sites, tsites, out):
+    return _captions.pattern(_body(sites), tsites)
+
+
 def _dr(doc, sites, tsites, out):
-    return _refined.build(sites, tsites, out["D3"], out["D7"], out["D1"],
-                          out["DB"])
+    return _refined.build(sites, tsites, out["D3"],
+                          tuple(out["D7"]) + tuple(out["D7b"]),
+                          out["D1"], out["DB"])
 
 
 def _db(doc, sites, tsites, out):
     taken = {item.path: "heading" for item in out["D3"]}
     taken.update({item.path: "caption" for item in out["D7"]})
+    taken.update({item.path: "caption" for item in out["D7b"]})
     return _blocks.label(sites, taken)
 
 
-_RUN = {"D0": _d0, "D1": _d1, "D3": _d3, "D7": _d7,
+_RUN = {"D0": _d0, "D1": _d1, "D3": _d3, "D7": _d7, "D7b": _d7b,
         "DB": _db, "DR": _dr}
 
 
@@ -137,7 +150,8 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
     return Labels(stats=out.get("D0"),
                   tables=tuple(out.get("D1") or ()),
                   headings=tuple(out.get("D3") or ()),
-                  captions=tuple(out.get("D7") or ()),
+                  captions=(tuple(out.get("D7") or ())
+                            + tuple(out.get("D7b") or ())),
                   blocks=tuple(out.get("DB") or ()),
                   refined=tuple(out.get("DR") or ()))
 
@@ -158,8 +172,8 @@ def dump(labels: Labels) -> str:
         lines.append("D3 %-24s h%-3d %-9s %-18s %s"
                      % (item.path, item.level, item.source,
                         item.evidence, item.text))
-    for item in labels.captions:
-        lines.append("D7 %-24s %-24s %-7s %-9s %-14s %s"
+    for item in sorted(labels.captions, key=lambda x: (x.source, x.path)):
+        lines.append("D7 %-24s %-24s %-7s %-9s %-24s %s"
                      % (item.path, item.target or "-", item.kind or "-",
                         item.source, item.evidence, item.text))
     for item in labels.blocks:
