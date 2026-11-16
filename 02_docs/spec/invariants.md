@@ -204,8 +204,18 @@ PYTHONPATH=03_src python3 04_check/numbering.py       # 목록
 PYTHONPATH=03_src python3 04_check/rels.py            # 참조
 PYTHONPATH=03_src python3 04_check/roundtrip.py       # IR₀ 전사 손실
 PYTHONPATH=03_src python3 04_check/snapshot.py        # IR₀ 전사 동결
-PYTHONPATH=03_src python3 04_check/labels.py          # **Λ 동결 (dla-v1)**
+PYTHONPATH=03_src python3 04_check/labels.py          # **Λ 동결 (DLA)**
+PYTHONPATH=03_src python3 04_check/ir1.py            # **IR₁ 순서 동결**
 ```
+
+두 동결 검사는 층이 다르다. `labels.py` 는 **DLA 의 라벨**을, `ir1.py` 는
+**Materialize 를 거친 뒤의 순서와 묶음 구조**를 지킨다. 서로의 범위를 담지
+않는다 — 담으면 한쪽이 바뀔 때마다 다른 쪽이 같이 흔들려 **무엇이
+바뀌었는지** 가 흐려진다.
+
+`ir1.py` 가 I1′ 과 겹치지 않는 이유: I1′ 은 "기록된 이동만큼만 순서가
+달라졌다" 를 본다. **기록을 함께 바꾸면 I1′ 은 통과한다.** 스냅샷은 그때
+결과가 달라졌다는 사실을 보여 준다.
 
 `labels.py` 는 정답지를 보지 않는다. `dla-v1` 시점의 라벨 전문을 그대로 들고
 있다가 한 줄이라도 달라지면 무엇이 달라졌는지 보여 준다. **DLA 는 Emitter
