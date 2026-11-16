@@ -134,6 +134,9 @@ class CaptionLabel:
     source: str        # declared (D7a, 스타일 선언) | pattern (D7b, 글자)
     evidence: str      # 어느 근거로 귀속했는가
     text: str = ""     # 캡션 원문 (판정이 아니다)
+    # 캡션 번호. `_NUMBER` 의 포획값이고 **판정에 쓰지 않는다** — Materialize
+    # 의 M4 가 중첩 표 라벨을 만들 때만 읽는다. 못 뽑으면 빈 문자열이다.
+    number: str = ""
     # 합성한 증거의 **개수**. `ir1_schema.md` §5 의 순서형 값이다.
     # 2 = 선언(또는 패턴) + 구조. 관례로 방향을 정했으면 근거 간선 수를 더한다.
     count: int = 2
@@ -188,9 +191,10 @@ def attribute(sites: Tuple[Site, ...],
                     break
             if target:
                 break
+        text = site.text.strip()
         found.append(CaptionLabel(path=site.path, target=target, kind=kind,
                                   source="declared", evidence=why,
-                                  text=site.text.strip()))
+                                  text=text, number=number_of(text)))
     return tuple(found)
 
 
@@ -203,6 +207,24 @@ def attribute(sites: Tuple[Site, ...],
 # 쓴 집합을 사후에 좁히면 측정값(13 건, 오탐 0)이 그 집합에 대한 값이
 # 아니게 된다.
 _PATTERN = re.compile(r"^\s*(표|그림|Table|Figure|도|사진)\s*\d")
+
+# **같은 접두어 집합**으로 번호만 더 포획한다. 낱말을 늘리지 않는다 —
+# `_PATTERN` 이 이미 맞히는 숫자를 괄호로 감싼 것뿐이다.
+#
+#     표 6. 점검 구분 및 내용      →  6
+#     그림 2-1. 하중-변형 곡선     →  2-1
+#     <표 1> 하우징 주요 치수      →  (없음) — `<` 로 시작해 접두어에 안 맞는다
+#
+# 못 뽑으면 **빈 문자열로 둔다.** 넓히면 그 순간부터 낱말 목록이 자라고,
+# 자란 만큼을 반증할 오라클이 없다.
+_NUMBER = re.compile(
+    r"^\s*(?:표|그림|Table|Figure|도|사진)\s*(\d+(?:[-.]\d+)*)")
+
+
+def number_of(text: str) -> str:
+    """캡션 글자에서 번호를 뽑는다. **판정이 아니다** — 값을 나르기만 한다."""
+    found = _NUMBER.match(text)
+    return found.group(1) if found else ""
 
 # 접두어 → 대상의 종류. **글자에서 종류를 읽는 것이 D7b 의 성격**이다
 # (D7a 는 구조에서 읽는다). 그래서 provenance 가 `heuristic` 이다.
@@ -435,5 +457,5 @@ def pattern(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
             why = "패턴 + 인접 후보 없음"
         found.append(CaptionLabel(path=site.path, target=where, kind=what,
                                   source="pattern", evidence=why, text=text,
-                                  count=count))
+                                  number=number_of(text), count=count))
     return tuple(found)

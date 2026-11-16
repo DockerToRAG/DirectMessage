@@ -52,7 +52,10 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 from word2md import parse                                # noqa: E402
 from word2md.dla import pipeline                         # noqa: E402
 
-FROZEN = os.path.join(ROOT, "04_check", "snapshots", "dla_v1.labels.txt")
+# 파일 이름에 버전을 박지 않는다 — 동결 지점은 **git 태그**가 말한다
+# (`dla-v1` · `dla-v1.1` …). 이름에 버전을 두면 태그가 올라갈 때마다 이름이
+# 거짓이 되거나 파일이 늘어난다.
+FROZEN = os.path.join(ROOT, "04_check", "snapshots", "dla.labels.txt")
 
 
 def _docs():

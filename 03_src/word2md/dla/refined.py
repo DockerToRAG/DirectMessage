@@ -175,7 +175,8 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
         put(item.path, "caption", item.kind, target=item.target,
             why=item.evidence,
             provenance="style" if declared else "heuristic",
-            evidence=item.count)
+            evidence=item.count,
+            attrs=((("number", item.number),) if item.number else ()))
     for item in headings:
         prov = "heuristic" if item.source == "inferred" else _head_prov(item)
         put(item.path, "heading", str(item.level), why=item.evidence,
