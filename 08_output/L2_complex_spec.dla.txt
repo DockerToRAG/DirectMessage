@@ -1,0 +1,488 @@
+# L2_complex_spec.docx
+
+## D0 전역 통계
+  body_size=20  median_len=16
+  size_tiers=((36, 0), (28, 1), (24, 2), (22, 3))
+  space_tiers=((240, 0),)
+
+## 정제된 태그 열 — DLA 산출물 (220개)
+  경로                         태그         갈래       컨테이너        출처          증거  글자
+  body[0]                    heading    1        body        style        1  공압 실린더 사양 규격서
+  body[1]                    table      data     body        heuristic    2  
+  body[1].r0c0[0]            text       -        cell        -            0  문서번호
+  body[1].r0c1[0]            text       -        cell        -            0  PN-CY-0207
+  body[1].r1c0[0]            text       -        cell        -            0  개정
+  body[1].r1c1[0]            text       -        cell        -            0  Rev. 1.0
+  body[1].r2c0[0]            text       -        cell        -            0  작성일
+  body[1].r2c1[0]            text       -        cell        -            0  2026-10-20
+  body[1].r3c0[0]            text       -        cell        -            0  작성
+  body[1].r3c1[0]            text       -        cell        -            0  구동기기팀
+  body[1].r4c0[0]            text       -        cell        -            0  승인
+  body[1].r4c1[0]            text       -        cell        -            0  품질관리팀
+  body[2]                    text       -        body        -            0  본 규격서는 자동화 설비에 사용하는 복동형 공압 실린더의 사양, 재질, 
+  body[3]                    heading    2        body        style        1  1. 적용 범위
+  body[4]                    text       -        body        -            0  본 규격서는 보어 32 mm부터 50 mm까지의 복동형 공압 실린더에 적
+  body[5]                    text       -        body        -            0  단동형 실린더, 로드리스 실린더 및 특수 사양 실린더는 별도 규격을 따른
+  body[6]                    heading    2        body        style        1  2. 제품 개요
+  body[7]                    heading    3        body        style        1  2.1 구조
+  body[8]                    text       -        body        -            0  실린더는 다음 주요 부품으로 구성된다.
+  body[9]                    list       bullet   body        schema       1  실린더 튜브
+  body[10]                   list       bullet   body        schema       1  헤드 커버 및 로드 커버
+  body[11]                   list       bullet   body        schema       1  피스톤 및 피스톤 로드
+  body[12]                   list       bullet   body        schema       1  패킹 및 쿠션 씰
+  body[13]                   figure     -        body        heuristic    2  
+  body[14]                   caption    figure   body        style        2  그림 1. 실린더 구조 단면도
+  body[15]                   heading    3        body        style        1  2.2 형식 및 사양
+  body[16]                   text       -        body        -            0  보어별 기본 사양은 다음과 같다.
+  body[17]                   table      data     body        heuristic    2  
+  body[17].r0c0[0]           text       -        cell        -            0  항목
+  body[17].r0c1[0]           text       -        cell        -            0  보어 (mm)
+  body[17].r1c0[0]           empty      -        cell        schema       1  
+  body[17].r1c1[0]           text       -        cell        -            0  32
+  body[17].r1c2[0]           text       -        cell        -            0  40
+  body[17].r1c3[0]           text       -        cell        -            0  50
+  body[17].r2c0[0]           text       -        cell        -            0  사용 압력 범위
+  body[17].r2c1[0]           text       -        cell        -            0  0.1~1.0 MPa
+  body[17].r3c0[0]           text       -        cell        -            0  최대 사용 속도 (mm/s)
+  body[17].r3c1[0]           text       -        cell        -            0  500
+  body[17].r3c2[0]           text       -        cell        -            0  500
+  body[17].r3c3[0]           text       -        cell        -            0  400
+  body[17].r4c0[0]           text       -        cell        -            0  쿠션 길이 (mm)
+  body[17].r4c1[0]           text       -        cell        -            0  15
+  body[17].r4c2[0]           text       -        cell        -            0  17
+  body[17].r4c3[0]           text       -        cell        -            0  20
+  body[17].r5c0[0]           text       -        cell        -            0  포트 크기
+  body[17].r5c1[0]           text       -        cell        -            0  Rc 1/8
+  body[17].r5c2[0]           text       -        cell        -            0  Rc 1/4
+  body[18]                   caption    table    body        style        2  표 1. 보어별 기본 사양
+  body[19]                   heading    3        body        style        1  2.3 모델별 특성
+  body[20]                   text       -        body        -            0  모델별 출력과 질량은 다음 표에 정리하였다. 출력은 공급 압력 0.5 M
+  body[21]                   table      data     body        heuristic    2  
+  body[21].r0c0[0]           text       -        cell        -            0  형식
+  body[21].r0c1[0]           text       -        cell        -            0  PCA-32
+  body[21].r0c2[0]           text       -        cell        -            0  PCA-40
+  body[21].r0c3[0]           text       -        cell        -            0  PCA-50
+  body[21].r1c0[0]           text       -        cell        -            0  피스톤 면적 (cm²)
+  body[21].r1c1[0]           text       -        cell        -            0  8.04
+  body[21].r1c2[0]           text       -        cell        -            0  12.57
+  body[21].r1c3[0]           text       -        cell        -            0  19.63
+  body[21].r2c0[0]           text       -        cell        -            0  이론 출력 (N)
+  body[21].r2c1[0]           text       -        cell        -            0  402
+  body[21].r2c2[0]           text       -        cell        -            0  628
+  body[21].r2c3[0]           text       -        cell        -            0  982
+  body[21].r3c0[0]           text       -        cell        -            0  질량 (kg)
+  body[21].r3c1[0]           text       -        cell        -            0  0.42
+  body[21].r3c2[0]           text       -        cell        -            0  0.61
+  body[21].r3c3[0]           text       -        cell        -            0  0.95
+  body[22]                   caption    table    body        style        2  표 2. 모델별 출력 및 질량
+  body[23]                   heading    2        body        style        1  3. 재질
+  body[24]                   text       -        body        -            0  부품별 재질과 표면처리는 다음과 같이 지정한다.
+  body[25]                   table      data     body        heuristic    2  
+  body[25].r0c0[0]           text       -        cell        -            0  부품군
+  body[25].r0c1[0]           text       -        cell        -            0  부품
+  body[25].r0c2[0]           text       -        cell        -            0  재질
+  body[25].r0c3[0]           text       -        cell        -            0  표면처리
+  body[25].r1c0[0]           text       -        cell        -            0  본체 부품
+  body[25].r1c1[0]           text       -        cell        -            0  실린더 튜브
+  body[25].r1c2[0]           text       -        cell        -            0  알루미늄 합금
+  body[25].r1c3[0]           text       -        cell        -            0  경질 아노다이징
+  body[25].r2c0[0]           empty      -        cell        schema       1  
+  body[25].r2c1[0]           text       -        cell        -            0  헤드 커버
+  body[25].r2c2[0]           text       -        cell        -            0  알루미늄 다이캐스트
+  body[25].r2c3[0]           text       -        cell        -            0  도장
+  body[25].r3c0[0]           empty      -        cell        schema       1  
+  body[25].r3c1[0]           text       -        cell        -            0  로드 커버
+  body[25].r3c2[0]           text       -        cell        -            0  알루미늄 다이캐스트
+  body[25].r3c3[0]           text       -        cell        -            0  도장
+  body[25].r4c0[0]           text       -        cell        -            0  구동 부품
+  body[25].r4c1[0]           text       -        cell        -            0  피스톤 로드
+  body[25].r4c2[0]           text       -        cell        -            0  S45C
+  body[25].r4c3[0]           text       -        cell        -            0  경질 크롬 도금
+  body[25].r5c0[0]           empty      -        cell        schema       1  
+  body[25].r5c1[0]           text       -        cell        -            0  피스톤
+  body[25].r5c2[0]           text       -        cell        -            0  알루미늄 합금
+  body[25].r5c3[0]           text       -        cell        -            0  -
+  body[25].r6c0[0]           text       -        cell        -            0  씰 부품
+  body[25].r6c1[0]           text       -        cell        -            0  로드 패킹
+  body[25].r6c2[0]           text       -        cell        -            0  NBR
+  body[25].r6c3[0]           text       -        cell        -            0  -
+  body[26]                   caption    table    body        style        2  표 3. 부품별 재질 및 표면처리
+  body[27]                   heading    2        body        style        1  4. 성능 계산
+  body[28]                   heading    3        body        style        1  4.1 출력
+  body[29]                   math       inline   body        schema       1  피스톤 면적은 로 계산하며, 여기서 D는 보어 직경이다.
+  body[30]                   text       -        body        -            0  실린더 출력은 다음 식으로 구한다.
+  body[31]                   math       display  body        schema       1  
+  body[32]                   text       -        body        -            0  부하율 η는 수평 운동에서 0.7, 수직 운동에서 0.5를 적용한다.
+  body[33]                   heading    3        body        style        1  4.2 공기 소비량
+  body[34]                   text       -        body        -            0  1회 왕복당 공기 소비량은 다음과 같다.
+  body[35]                   math       display  body        schema       1  
+  body[36]                   text       -        body        -            0  여러 실린더를 동시에 구동하는 경우의 총 소비량은 다음 합으로 구한다.
+  body[37]                   math       display  body        schema       1  
+  body[38]                   heading    3        body        style        1  4.3 좌굴 검토
+  body[39]                   text       -        body        -            0  행정이 긴 실린더는 피스톤 로드의 좌굴 하중을 검토한다.
+  body[40]                   math       display  body        schema       1  
+  body[41]                   heading    4        body        style        1  4.3.1 허용 하중
+  body[42]                   math       inline   body        schema       1  최대 사용 하중 은 좌굴 하중의 1/3 이하로 하며, 피스톤 로드 직경은
+  body[43]                   math       display  body        schema       1  
+  body[44]                   text       -        body        -            0  압력별 출력 특성과 공기 소비량 특성은 다음 그림과 같다.
+  body[45]                   table      degenerate_row body        schema       1  
+  body[45].r0c0[0]           figure     -        cell        heuristic    2  
+  body[45].r0c0[1]           caption    figure   cell        style        2  그림 2. 압력별 출력 특성
+  body[45].r0c1[0]           figure     -        cell        heuristic    2  
+  body[45].r0c1[1]           caption    figure   cell        style        2  그림 3. 공기 소비량 특성
+  body[46]                   heading    2        body        style        1  5. 시험
+  body[47]                   heading    3        body        style        1  5.1 시험 조건
+  body[48]                   text       -        body        -            0  별도 지정이 없으면 시험은 상온에서 실시하며, 시험 조건과 판정 기준은 
+  body[49]                   table      data     body        heuristic    2  
+  body[49].r0c0[0]           text       -        cell        -            0  시험 항목
+  body[49].r0c1[0]           text       -        cell        -            0  압력
+  body[49].r0c2[0]           text       -        cell        -            0  온도
+  body[49].r0c3[0]           text       -        cell        -            0  판정 기준
+  body[49].r1c0[0]           text       -        cell        -            0  내압 시험
+  body[49].r1c1[0]           text       -        cell        -            0  1.5 MPa
+  body[49].r1c2[0]           text       -        cell        -            0  상온
+  body[49].r1c3[0]           text       -        cell        -            0  누설 및 변형 없음
+  body[49].r2c0[0]           text       -        cell        -            0  누설 시험
+  body[49].r2c1[0]           text       -        cell        -            0  0.1 MPa, 1.0 MPa
+  body[49].r2c2[0]           text       -        cell        -            0  상온
+  body[49].r2c3[0]           text       -        cell        -            0  외부 누설 없음
+  body[49].r3c0[0]           text       -        cell        -            0  내구 시험 (표준)
+  body[49].r3c1[0]           text       -        cell        -            0  0.5 MPa, 상온 및 60 ℃
+  body[49].r3c2[0]           text       -        cell        -            0  출력 저하 10 % 이내
+  body[49].r4c0[0]           text       -        cell        -            0  내구 시험 (고속)
+  body[49].r4c1[0]           empty      -        cell        schema       1  
+  body[49].r4c2[0]           text       -        cell        -            0  쿠션 손상 없음
+  body[50]                   caption    table    body        style        2  표 4. 성능 시험 조건 및 판정 기준
+  body[51]                   heading    3        body        style        1  5.2 시험 절차
+  body[52]                   list       ordered  body        schema       1  시험 전 점검을 실시한다.
+  body[53]                   list       bullet   body        schema       1  배관 접속부의 체결 상태
+  body[54]                   list       bullet   body        schema       1  공급 압력 조정기의 설정값
+  body[55]                   list       ordered  body        schema       1  무부하 상태에서 10회 왕복 작동시킨다.
+  body[56]                   list       ordered  body        schema       1  규정 압력으로 시험하고 결과를 기록한다.
+  body[57]                   list       bullet   body        schema       1  측정값은 3회 평균으로 한다
+  body[58]                   heading    3        body        style        1  5.3 측정 장비
+  body[59]                   text       -        body        -            0  시험에 사용하는 측정 장비는 다음과 같다.
+  body[60]                   table      data     body        heuristic    2  
+  body[60].r0c0[0]           text       -        cell        -            0  장비
+  body[60].r0c1[0]           text       -        cell        -            0  측정 범위
+  body[60].r0c2[0]           text       -        cell        -            0  정확도
+  body[60].r1c0[0]           text       -        cell        -            0  압력계
+  body[60].r1c1[0]           text       -        cell        -            0  0~1.6 MPa
+  body[60].r1c2[0]           text       -        cell        -            0  ± 0.5 %
+  body[60].r2c0[0]           text       -        cell        -            0  변위계
+  body[60].r2c1[0]           text       -        cell        -            0  0~300 mm
+  body[60].r2c2[0]           text       -        cell        -            0  ± 0.02 mm
+  body[60].r3c0[0]           text       -        cell        -            0  유량계
+  body[60].r3c1[0]           text       -        cell        -            0  0~500 L/min
+  body[60].r3c2[0]           text       -        cell        -            0  ± 2 %
+  body[61]                   caption    table    body        style        2  표 5. 측정 장비 목록
+  body[62]                   heading    2        body        style        1  6. 설치 및 정비
+  body[63]                   heading    3        body        style        1  6.1 장착
+  body[64]                   figure     -        body        heuristic    2  실린더는 풋형 브래킷으로 장착하는 것을 표준으로 한다. 장착면은 평면도 
+  body[65]                   caption    figure   body        style        2  그림 4. 풋형 장착 형식
+  body[66]                   text       -        body        -            0  장착 시 다음 사항을 준수한다.
+  body[67]                   list       bullet   body        schema       1  축선 정렬
+  body[68]                   list       bullet   body        schema       1  로드 선단 너트는 규정 토크로 체결한다
+  body[69]                   list       bullet   body        schema       1  편심 하중이 걸리지 않도록 한다
+  body[70]                   list       bullet   body        schema       1  가이드 사용 시 평행도 0.1 mm 이내
+  body[71]                   list       bullet   body        schema       1  배관
+  body[72]                   list       bullet   body        schema       1  배관 전에 내부 이물을 제거한다
+  body[73]                   heading    3        body        style        1  6.2 정기 점검
+  body[74]                   text       -        body        -            0  점검 주기와 내용은 다음과 같으며, 점검 기록은 사내 정비 포털에 등록한
+  body[75]                   table      data     body        heuristic    2  
+  body[75].r0c0[0]           text       -        cell        -            0  점검 구분
+  body[75].r0c1[0]           text       -        cell        -            0  내용
+  body[75].r1c0[0]           text       -        cell        -            0  일상 점검
+  body[75].r1c1[0]           text       -        cell        -            0  작동 소음, 외부 누설, 작동 속도 이상 유무를 확인한다.
+  body[75].r2c0[0]           text       -        cell        -            0  정기 점검
+  body[75].r2c1[0]           text       -        cell        -            0  6개월마다 체결부 토크를 다음 기준으로 확인한다.
+  body[75].r2c1[1]           table      data     body        heuristic    2  
+  body[75].r2c1[1].r0c0[0]   text       -        cell        -            0  나사
+  body[75].r2c1[1].r0c1[0]   text       -        cell        -            0  토크
+  body[75].r2c1[1].r1c0[0]   text       -        cell        -            0  M5
+  body[75].r2c1[1].r1c1[0]   text       -        cell        -            0  3.0 N·m
+  body[75].r2c1[1].r2c0[0]   text       -        cell        -            0  M6
+  body[75].r2c1[1].r2c1[0]   text       -        cell        -            0  5.2 N·m
+  body[75].r2c1[1].r3c0[0]   text       -        cell        -            0  M8
+  body[75].r2c1[1].r3c1[0]   text       -        cell        -            0  12.5 N·m
+  body[75].r2c1[2]           empty      -        cell        schema       1  
+  body[76]                   caption    table    body        style        2  표 6. 점검 구분 및 내용
+  body[77]                   table      degenerate_row body        schema       1  
+  body[77].r0c0[0]           text       -        cell        -            0  주의: 분해 전에 공급 압력을 차단하고 실린더 내부의 잔압을 배기한다.
+  body[78]                   heading    4        body        schema       1  6.2.1 분해 순서
+  body[79]                   list       bullet   body        schema       1  로드 커버 고정 볼트를 푼다
+  body[80]                   list       bullet   body        schema       1  피스톤 로드 조립체를 빼낸다
+  body[81]                   list       bullet   body        schema       1  패킹의 마모 상태를 확인한다
+  body[82]                   text       -        body        -            0  부록의 용어는 다음과 같이 정의한다.
+  body[83]                   heading    2        body        style        1  7. 용어
+  body[84]                   text       -        body        -            0  보어: 실린더 튜브의 안지름
+  body[85]                   text       -        body        -            0  행정: 피스톤이 이동하는 거리
+  body[86]                   text       -        body        -            0  쿠션: 행정 끝에서 피스톤의 충격을 완화하는 기구
+  body[87]                   text       -        body        -            0  부하율: 이론 출력에 대한 실제 부하의 비
+  body[88]                   text       -        body        -            0  잔압: 공급을 차단한 후 실린더 내부에 남은 압력
+  body[89]                   text       -        body        -            0  편심 하중: 축선에서 벗어난 위치에 작용하는 하중
+  word/header1.xml[0]        text       -        header      -            0  공압 실린더 사양 규격서 | 사내 기밀
+  word/footer1.xml[0]        text       -        footer      -            0  1
+  word/footnotes.xml[0]      empty      -        footnotes   schema       1  
+  word/footnotes.xml[1]      empty      -        footnotes   schema       1  
+  word/footnotes.xml[2]      text       -        footnotes   -            0  사내 표준 PS-1102는 공압 기기의 공통 시험 방법을 규정한다.
+  word/footnotes.xml[3]      text       -        footnotes   -            0  상온은 20 ± 5 ℃를 말한다.
+
+## 논리 트리 — IR₁
+  [section] body[0] h1
+    · body[0]                  heading    공압 실린더 사양 규격서
+    [table] body[1] data
+      · body[1]                  table      
+      · body[1].r0c0[0]          text       문서번호
+      · body[1].r0c1[0]          text       PN-CY-0207
+      · body[1].r1c0[0]          text       개정
+      · body[1].r1c1[0]          text       Rev. 1.0
+      · body[1].r2c0[0]          text       작성일
+      · body[1].r2c1[0]          text       2026-10-20
+      · body[1].r3c0[0]          text       작성
+      · body[1].r3c1[0]          text       구동기기팀
+      · body[1].r4c0[0]          text       승인
+      · body[1].r4c1[0]          text       품질관리팀
+    · body[2]                  text       본 규격서는 자동화 설비에 사용하는 복동형 공압 실린더의 사양, 재질, 성능 계
+    [section] body[3] h2
+      · body[3]                  heading    1. 적용 범위
+      · body[4]                  text       본 규격서는 보어 32 mm부터 50 mm까지의 복동형 공압 실린더에 적용하며,
+      · body[5]                  text       단동형 실린더, 로드리스 실린더 및 특수 사양 실린더는 별도 규격을 따른다.
+    [section] body[6] h2
+      · body[6]                  heading    2. 제품 개요
+      [section] body[7] h3
+        · body[7]                  heading    2.1 구조
+        · body[8]                  text       실린더는 다음 주요 부품으로 구성된다.
+        [list] body[9] bullet
+          · body[9]                  list       실린더 튜브
+          · body[10]                 list       헤드 커버 및 로드 커버
+          · body[11]                 list       피스톤 및 피스톤 로드
+          · body[12]                 list       패킹 및 쿠션 씰
+        [figure] body[13] figure
+          · body[13]                 figure     
+          · body[14]                 caption    그림 1. 실린더 구조 단면도
+      [section] body[15] h3
+        · body[15]                 heading    2.2 형식 및 사양
+        · body[16]                 text       보어별 기본 사양은 다음과 같다.
+        [table] body[17] data
+          · body[17]                 table      
+          · body[18]                 caption    표 1. 보어별 기본 사양
+          · body[17].r0c0[0]         text       항목
+          · body[17].r0c1[0]         text       보어 (mm)
+          · body[17].r1c0[0]         empty      
+          · body[17].r1c1[0]         text       32
+          · body[17].r1c2[0]         text       40
+          · body[17].r1c3[0]         text       50
+          · body[17].r2c0[0]         text       사용 압력 범위
+          · body[17].r2c1[0]         text       0.1~1.0 MPa
+          · body[17].r3c0[0]         text       최대 사용 속도 (mm/s)
+          · body[17].r3c1[0]         text       500
+          · body[17].r3c2[0]         text       500
+          · body[17].r3c3[0]         text       400
+          · body[17].r4c0[0]         text       쿠션 길이 (mm)
+          · body[17].r4c1[0]         text       15
+          · body[17].r4c2[0]         text       17
+          · body[17].r4c3[0]         text       20
+          · body[17].r5c0[0]         text       포트 크기
+          · body[17].r5c1[0]         text       Rc 1/8
+          · body[17].r5c2[0]         text       Rc 1/4
+      [section] body[19] h3
+        · body[19]                 heading    2.3 모델별 특성
+        · body[20]                 text       모델별 출력과 질량은 다음 표에 정리하였다. 출력은 공급 압력 0.5 MPa 기
+        [table] body[21] data
+          · body[21]                 table      
+          · body[22]                 caption    표 2. 모델별 출력 및 질량
+          · body[21].r0c0[0]         text       형식
+          · body[21].r0c1[0]         text       PCA-32
+          · body[21].r0c2[0]         text       PCA-40
+          · body[21].r0c3[0]         text       PCA-50
+          · body[21].r1c0[0]         text       피스톤 면적 (cm²)
+          · body[21].r1c1[0]         text       8.04
+          · body[21].r1c2[0]         text       12.57
+          · body[21].r1c3[0]         text       19.63
+          · body[21].r2c0[0]         text       이론 출력 (N)
+          · body[21].r2c1[0]         text       402
+          · body[21].r2c2[0]         text       628
+          · body[21].r2c3[0]         text       982
+          · body[21].r3c0[0]         text       질량 (kg)
+          · body[21].r3c1[0]         text       0.42
+          · body[21].r3c2[0]         text       0.61
+          · body[21].r3c3[0]         text       0.95
+    [section] body[23] h2
+      · body[23]                 heading    3. 재질
+      · body[24]                 text       부품별 재질과 표면처리는 다음과 같이 지정한다.
+      [table] body[25] data
+        · body[25]                 table      
+        · body[26]                 caption    표 3. 부품별 재질 및 표면처리
+        · body[25].r0c0[0]         text       부품군
+        · body[25].r0c1[0]         text       부품
+        · body[25].r0c2[0]         text       재질
+        · body[25].r0c3[0]         text       표면처리
+        · body[25].r1c0[0]         text       본체 부품
+        · body[25].r1c1[0]         text       실린더 튜브
+        · body[25].r1c2[0]         text       알루미늄 합금
+        · body[25].r1c3[0]         text       경질 아노다이징
+        · body[25].r2c0[0]         empty      
+        · body[25].r2c1[0]         text       헤드 커버
+        · body[25].r2c2[0]         text       알루미늄 다이캐스트
+        · body[25].r2c3[0]         text       도장
+        · body[25].r3c0[0]         empty      
+        · body[25].r3c1[0]         text       로드 커버
+        · body[25].r3c2[0]         text       알루미늄 다이캐스트
+        · body[25].r3c3[0]         text       도장
+        · body[25].r4c0[0]         text       구동 부품
+        · body[25].r4c1[0]         text       피스톤 로드
+        · body[25].r4c2[0]         text       S45C
+        · body[25].r4c3[0]         text       경질 크롬 도금
+        · body[25].r5c0[0]         empty      
+        · body[25].r5c1[0]         text       피스톤
+        · body[25].r5c2[0]         text       알루미늄 합금
+        · body[25].r5c3[0]         text       -
+        · body[25].r6c0[0]         text       씰 부품
+        · body[25].r6c1[0]         text       로드 패킹
+        · body[25].r6c2[0]         text       NBR
+        · body[25].r6c3[0]         text       -
+    [section] body[27] h2
+      · body[27]                 heading    4. 성능 계산
+      [section] body[28] h3
+        · body[28]                 heading    4.1 출력
+        · body[29]                 math       피스톤 면적은 로 계산하며, 여기서 D는 보어 직경이다.
+        · body[30]                 text       실린더 출력은 다음 식으로 구한다.
+        · body[31]                 math       
+        · body[32]                 text       부하율 η는 수평 운동에서 0.7, 수직 운동에서 0.5를 적용한다.
+      [section] body[33] h3
+        · body[33]                 heading    4.2 공기 소비량
+        · body[34]                 text       1회 왕복당 공기 소비량은 다음과 같다.
+        · body[35]                 math       
+        · body[36]                 text       여러 실린더를 동시에 구동하는 경우의 총 소비량은 다음 합으로 구한다.
+        · body[37]                 math       
+      [section] body[38] h3
+        · body[38]                 heading    4.3 좌굴 검토
+        · body[39]                 text       행정이 긴 실린더는 피스톤 로드의 좌굴 하중을 검토한다.
+        · body[40]                 math       
+        [section] body[41] h4
+          · body[41]                 heading    4.3.1 허용 하중
+          · body[42]                 math       최대 사용 하중 은 좌굴 하중의 1/3 이하로 하며, 피스톤 로드 직경은 다음 
+          · body[43]                 math       
+          · body[44]                 text       압력별 출력 특성과 공기 소비량 특성은 다음 그림과 같다.
+          [table] body[45] degenerate_row
+            · body[45]                 table      
+            [figure] body[45].r0c0[0] figure
+              · body[45].r0c0[0]         figure     
+              · body[45].r0c0[1]         caption    그림 2. 압력별 출력 특성
+            [figure] body[45].r0c1[0] figure
+              · body[45].r0c1[0]         figure     
+              · body[45].r0c1[1]         caption    그림 3. 공기 소비량 특성
+    [section] body[46] h2
+      · body[46]                 heading    5. 시험
+      [section] body[47] h3
+        · body[47]                 heading    5.1 시험 조건
+        · body[48]                 text       별도 지정이 없으면 시험은 상온에서 실시하며, 시험 조건과 판정 기준은 다음과 
+        [table] body[49] data
+          · body[49]                 table      
+          · body[50]                 caption    표 4. 성능 시험 조건 및 판정 기준
+          · body[49].r0c0[0]         text       시험 항목
+          · body[49].r0c1[0]         text       압력
+          · body[49].r0c2[0]         text       온도
+          · body[49].r0c3[0]         text       판정 기준
+          · body[49].r1c0[0]         text       내압 시험
+          · body[49].r1c1[0]         text       1.5 MPa
+          · body[49].r1c2[0]         text       상온
+          · body[49].r1c3[0]         text       누설 및 변형 없음
+          · body[49].r2c0[0]         text       누설 시험
+          · body[49].r2c1[0]         text       0.1 MPa, 1.0 MPa
+          · body[49].r2c2[0]         text       상온
+          · body[49].r2c3[0]         text       외부 누설 없음
+          · body[49].r3c0[0]         text       내구 시험 (표준)
+          · body[49].r3c1[0]         text       0.5 MPa, 상온 및 60 ℃
+          · body[49].r3c2[0]         text       출력 저하 10 % 이내
+          · body[49].r4c0[0]         text       내구 시험 (고속)
+          · body[49].r4c1[0]         empty      
+          · body[49].r4c2[0]         text       쿠션 손상 없음
+      [section] body[51] h3
+        · body[51]                 heading    5.2 시험 절차
+        [list] body[52] ordered
+          · body[52]                 list       시험 전 점검을 실시한다.
+        [list] body[53] bullet
+          · body[53]                 list       배관 접속부의 체결 상태
+          · body[54]                 list       공급 압력 조정기의 설정값
+        [list] body[55] ordered
+          · body[55]                 list       무부하 상태에서 10회 왕복 작동시킨다.
+          · body[56]                 list       규정 압력으로 시험하고 결과를 기록한다.
+        [list] body[57] bullet
+          · body[57]                 list       측정값은 3회 평균으로 한다
+      [section] body[58] h3
+        · body[58]                 heading    5.3 측정 장비
+        · body[59]                 text       시험에 사용하는 측정 장비는 다음과 같다.
+        [table] body[60] data
+          · body[60]                 table      
+          · body[61]                 caption    표 5. 측정 장비 목록
+          · body[60].r0c0[0]         text       장비
+          · body[60].r0c1[0]         text       측정 범위
+          · body[60].r0c2[0]         text       정확도
+          · body[60].r1c0[0]         text       압력계
+          · body[60].r1c1[0]         text       0~1.6 MPa
+          · body[60].r1c2[0]         text       ± 0.5 %
+          · body[60].r2c0[0]         text       변위계
+          · body[60].r2c1[0]         text       0~300 mm
+          · body[60].r2c2[0]         text       ± 0.02 mm
+          · body[60].r3c0[0]         text       유량계
+          · body[60].r3c1[0]         text       0~500 L/min
+          · body[60].r3c2[0]         text       ± 2 %
+    [section] body[62] h2
+      · body[62]                 heading    6. 설치 및 정비
+      [section] body[63] h3
+        · body[63]                 heading    6.1 장착
+        [figure] body[64] figure
+          · body[64]                 figure     실린더는 풋형 브래킷으로 장착하는 것을 표준으로 한다. 장착면은 평면도 0.05
+          · body[65]                 caption    그림 4. 풋형 장착 형식
+        · body[66]                 text       장착 시 다음 사항을 준수한다.
+        [list] body[67] bullet
+          · body[67]                 list       축선 정렬
+          · body[68]                 list       로드 선단 너트는 규정 토크로 체결한다
+          · body[69]                 list       편심 하중이 걸리지 않도록 한다
+          · body[70]                 list       가이드 사용 시 평행도 0.1 mm 이내
+          · body[71]                 list       배관
+          · body[72]                 list       배관 전에 내부 이물을 제거한다
+      [section] body[73] h3
+        · body[73]                 heading    6.2 정기 점검
+        · body[74]                 text       점검 주기와 내용은 다음과 같으며, 점검 기록은 사내 정비 포털에 등록한다.
+        [table] body[75] data
+          · body[75]                 table      
+          · body[76]                 caption    표 6. 점검 구분 및 내용
+          · body[75].r2c1[1].r0c0[0] text       나사
+          · body[75].r2c1[1].r0c1[0] text       토크
+          · body[75].r2c1[1].r1c0[0] text       M5
+          · body[75].r2c1[1].r1c1[0] text       3.0 N·m
+          · body[75].r2c1[1].r2c0[0] text       M6
+          · body[75].r2c1[1].r2c1[0] text       5.2 N·m
+          · body[75].r2c1[1].r3c0[0] text       M8
+          · body[75].r2c1[1].r3c1[0] text       12.5 N·m
+          · body[75].r0c0[0]         text       점검 구분
+          · body[75].r0c1[0]         text       내용
+          · body[75].r1c0[0]         text       일상 점검
+          · body[75].r1c1[0]         text       작동 소음, 외부 누설, 작동 속도 이상 유무를 확인한다.
+          · body[75].r2c0[0]         text       정기 점검
+          · body[75].r2c1[0]         text       6개월마다 체결부 토크를 다음 기준으로 확인한다.
+          [table] body[75].r2c1[1] data
+            · body[75].r2c1[1]         table      
+          · body[75].r2c1[2]         empty      
+        [table] body[77] degenerate_row
+          · body[77]                 table      
+          · body[77].r0c0[0]         text       주의: 분해 전에 공급 압력을 차단하고 실린더 내부의 잔압을 배기한다.
+        [section] body[78] h4
+          · body[78]                 heading    6.2.1 분해 순서
+          [list] body[79] bullet
+            · body[79]                 list       로드 커버 고정 볼트를 푼다
+            · body[80]                 list       피스톤 로드 조립체를 빼낸다
+            · body[81]                 list       패킹의 마모 상태를 확인한다
+          · body[82]                 text       부록의 용어는 다음과 같이 정의한다.
+    [section] body[83] h2
+      · body[83]                 heading    7. 용어
+      · body[84]                 text       보어: 실린더 튜브의 안지름
+      · body[85]                 text       행정: 피스톤이 이동하는 거리
+      · body[86]                 text       쿠션: 행정 끝에서 피스톤의 충격을 완화하는 기구
+      · body[87]                 text       부하율: 이론 출력에 대한 실제 부하의 비
+      · body[88]                 text       잔압: 공급을 차단한 후 실린더 내부에 남은 압력
+      · body[89]                 text       편심 하중: 축선에서 벗어난 위치에 작용하는 하중
+

@@ -1,0 +1,164 @@
+# 01_상반기_생산실적_보고서.docx
+
+## D0 전역 통계
+  body_size=22  median_len=22
+  size_tiers=((52, 0), (28, 1))
+  space_tiers=((480, 0),)
+
+## 정제된 태그 열 — DLA 산출물 (70개)
+  경로                         태그         갈래       컨테이너        출처          증거  글자
+  body[0]                    heading    1        body        style        1  2026년 상반기 생산실적 보고서
+  body[1]                    table      data     body        heuristic    2  
+  body[1].r0c0[0]            text       -        cell        -            0  문서번호
+  body[1].r0c1[0]            text       -        cell        -            0  PRD-RPT-2026-H1-003
+  body[1].r1c0[0]            text       -        cell        -            0  작성부서
+  body[1].r1c1[0]            text       -        cell        -            0  생산관리팀
+  body[1].r2c0[0]            text       -        cell        -            0  작성일
+  body[1].r2c1[0]            text       -        cell        -            0  2026-07-03
+  body[1].r3c0[0]            text       -        cell        -            0  보안등급
+  body[1].r3c1[0]            text       -        cell        -            0  사내한정
+  body[2]                    empty      -        body        schema       1  
+  body[3]                    heading    2        body        style        1  1. 개요
+  body[4]                    text       -        body        -            0  본 보고서는 천안 제2공장 4개 조립라인(A~D)의 2026년 1월부터 
+  body[5]                    heading    2        body        style        1  2. 라인별 월간 생산량
+  body[6]                    text       -        body        -            0  C라인이 전 기간 최대 생산량을 유지하였으며, D라인은 3월 설비 증설 
+  body[7]                    chart      -        body        heuristic    2  
+  body[8]                    caption    chart    body        style        2  [그림 1] 라인별 월간 생산량 (단위: EA)
+  body[9]                    text       -        body        -            0  아래 표는 [그림 1]의 원 데이터이다.
+  body[10]                   table      data     body        heuristic    2  
+  body[10].r0c0[0]           text       -        cell        -            0  라인
+  body[10].r0c1[0]           text       -        cell        -            0  1월
+  body[10].r0c2[0]           text       -        cell        -            0  2월
+  body[10].r0c3[0]           text       -        cell        -            0  3월
+  body[10].r0c4[0]           text       -        cell        -            0  4월
+  body[10].r0c5[0]           text       -        cell        -            0  5월
+  body[10].r0c6[0]           text       -        cell        -            0  6월
+  body[10].r0c7[0]           text       -        cell        -            0  합계
+  body[10].r1c0[0]           text       -        cell        -            0  A라인
+  body[10].r1c1[0]           text       -        cell        -            0  12,400
+  body[10].r1c2[0]           text       -        cell        -            0  11,850
+  body[10].r1c3[0]           text       -        cell        -            0  13,200
+  body[10].r1c4[0]           text       -        cell        -            0  13,050
+  body[10].r1c5[0]           text       -        cell        -            0  13,900
+  body[10].r1c6[0]           text       -        cell        -            0  14,120
+  body[10].r1c7[0]           text       -        cell        -            0  78,520
+  body[10].r2c0[0]           text       -        cell        -            0  B라인
+  body[10].r2c1[0]           text       -        cell        -            0  9,800
+  body[10].r2c2[0]           text       -        cell        -            0  9,420
+  body[10].r2c3[0]           text       -        cell        -            0  10,150
+  body[10].r2c4[0]           text       -        cell        -            0  10,480
+  body[10].r2c5[0]           text       -        cell        -            0  10,230
+  body[10].r2c6[0]           text       -        cell        -            0  10,900
+  body[10].r2c7[0]           text       -        cell        -            0  60,980
+  body[10].r3c0[0]           text       -        cell        -            0  C라인
+  body[10].r3c1[0]           text       -        cell        -            0  15,200
+  body[10].r3c2[0]           text       -        cell        -            0  14,300
+  body[10].r3c3[0]           text       -        cell        -            0  15,820
+  body[10].r3c4[0]           text       -        cell        -            0  16,010
+  body[10].r3c5[0]           text       -        cell        -            0  15,500
+  body[10].r3c6[0]           text       -        cell        -            0  16,480
+  body[10].r3c7[0]           text       -        cell        -            0  93,310
+  body[10].r4c0[0]           text       -        cell        -            0  D라인
+  body[10].r4c1[0]           text       -        cell        -            0  7,600
+  body[10].r4c2[0]           text       -        cell        -            0  7,100
+  body[10].r4c3[0]           text       -        cell        -            0  8,020
+  body[10].r4c4[0]           text       -        cell        -            0  8,350
+  body[10].r4c5[0]           text       -        cell        -            0  8,700
+  body[10].r4c6[0]           text       -        cell        -            0  9,150
+  body[10].r4c7[0]           text       -        cell        -            0  48,920
+  body[11]                   heading    2        body        style        1  3. 불량률 추이
+  body[12]                   chart      -        body        heuristic    2  
+  body[13]                   caption    chart    body        style        2  [그림 2] 라인별 월간 불량률 (단위: %)
+  body[14]                   text       -        body        -            0  D라인 불량률은 1월 3.05%에서 6월 1.90%로 1.15%p 감소하
+  body[15]                   heading    2        body        style        1  4. 교대조별 생산 구성
+  body[16]                   chart      -        body        heuristic    2  
+  body[17]                   caption    chart    body        style        2  [그림 3] A라인 교대조별 생산량 누적 막대
+  body[18]                   chart      -        body        heuristic    2  
+  body[19]                   caption    chart    body        style        2  [그림 4] A라인 교대조별 생산 비중
+  body[20]                   heading    2        body        style        1  5. 결론
+  body[21]                   text       -        body        -            0  상반기 총 생산량은 계획 대비 103.4%를 달성하였으며, 하반기에는 B
+
+## 논리 트리 — IR₁
+  [section] body[0] h1
+    · body[0]                  heading    2026년 상반기 생산실적 보고서
+    [table] body[1] data
+      · body[1]                  table      
+      · body[1].r0c0[0]          text       문서번호
+      · body[1].r0c1[0]          text       PRD-RPT-2026-H1-003
+      · body[1].r1c0[0]          text       작성부서
+      · body[1].r1c1[0]          text       생산관리팀
+      · body[1].r2c0[0]          text       작성일
+      · body[1].r2c1[0]          text       2026-07-03
+      · body[1].r3c0[0]          text       보안등급
+      · body[1].r3c1[0]          text       사내한정
+    · body[2]                  empty      
+    [section] body[3] h2
+      · body[3]                  heading    1. 개요
+      · body[4]                  text       본 보고서는 천안 제2공장 4개 조립라인(A~D)의 2026년 1월부터 6월까지
+    [section] body[5] h2
+      · body[5]                  heading    2. 라인별 월간 생산량
+      · body[6]                  text       C라인이 전 기간 최대 생산량을 유지하였으며, D라인은 3월 설비 증설 이후 꾸
+      [figure] body[7] chart
+        · body[7]                  chart      
+        · body[8]                  caption    [그림 1] 라인별 월간 생산량 (단위: EA)
+      · body[9]                  text       아래 표는 [그림 1]의 원 데이터이다.
+      [table] body[10] data
+        · body[10]                 table      
+        · body[10].r0c0[0]         text       라인
+        · body[10].r0c1[0]         text       1월
+        · body[10].r0c2[0]         text       2월
+        · body[10].r0c3[0]         text       3월
+        · body[10].r0c4[0]         text       4월
+        · body[10].r0c5[0]         text       5월
+        · body[10].r0c6[0]         text       6월
+        · body[10].r0c7[0]         text       합계
+        · body[10].r1c0[0]         text       A라인
+        · body[10].r1c1[0]         text       12,400
+        · body[10].r1c2[0]         text       11,850
+        · body[10].r1c3[0]         text       13,200
+        · body[10].r1c4[0]         text       13,050
+        · body[10].r1c5[0]         text       13,900
+        · body[10].r1c6[0]         text       14,120
+        · body[10].r1c7[0]         text       78,520
+        · body[10].r2c0[0]         text       B라인
+        · body[10].r2c1[0]         text       9,800
+        · body[10].r2c2[0]         text       9,420
+        · body[10].r2c3[0]         text       10,150
+        · body[10].r2c4[0]         text       10,480
+        · body[10].r2c5[0]         text       10,230
+        · body[10].r2c6[0]         text       10,900
+        · body[10].r2c7[0]         text       60,980
+        · body[10].r3c0[0]         text       C라인
+        · body[10].r3c1[0]         text       15,200
+        · body[10].r3c2[0]         text       14,300
+        · body[10].r3c3[0]         text       15,820
+        · body[10].r3c4[0]         text       16,010
+        · body[10].r3c5[0]         text       15,500
+        · body[10].r3c6[0]         text       16,480
+        · body[10].r3c7[0]         text       93,310
+        · body[10].r4c0[0]         text       D라인
+        · body[10].r4c1[0]         text       7,600
+        · body[10].r4c2[0]         text       7,100
+        · body[10].r4c3[0]         text       8,020
+        · body[10].r4c4[0]         text       8,350
+        · body[10].r4c5[0]         text       8,700
+        · body[10].r4c6[0]         text       9,150
+        · body[10].r4c7[0]         text       48,920
+    [section] body[11] h2
+      · body[11]                 heading    3. 불량률 추이
+      [figure] body[12] chart
+        · body[12]                 chart      
+        · body[13]                 caption    [그림 2] 라인별 월간 불량률 (단위: %)
+      · body[14]                 text       D라인 불량률은 1월 3.05%에서 6월 1.90%로 1.15%p 감소하였다. 
+    [section] body[15] h2
+      · body[15]                 heading    4. 교대조별 생산 구성
+      [figure] body[16] chart
+        · body[16]                 chart      
+        · body[17]                 caption    [그림 3] A라인 교대조별 생산량 누적 막대
+      [figure] body[18] chart
+        · body[18]                 chart      
+        · body[19]                 caption    [그림 4] A라인 교대조별 생산 비중
+    [section] body[20] h2
+      · body[20]                 heading    5. 결론
+      · body[21]                 text       상반기 총 생산량은 계획 대비 103.4%를 달성하였으며, 하반기에는 B라인 불
+

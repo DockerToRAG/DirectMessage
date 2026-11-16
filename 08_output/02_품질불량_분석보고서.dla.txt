@@ -1,0 +1,81 @@
+# 02_품질불량_분석보고서.docx
+
+## D0 전역 통계
+  body_size=22  median_len=26
+  size_tiers=((52, 0), (28, 1))
+  space_tiers=((480, 0),)
+
+## 정제된 태그 열 — DLA 산출물 (29개)
+  경로                         태그         갈래       컨테이너        출처          증거  글자
+  body[0]                    heading    1        body        style        1  품질 불량 원인 분석 보고서 (2026년 9월)
+  body[1]                    table      data     body        heuristic    2  
+  body[1].r0c0[0]            text       -        cell        -            0  문서번호
+  body[1].r0c1[0]            text       -        cell        -            0  QA-ANL-2609-012
+  body[1].r1c0[0]            text       -        cell        -            0  대상 품목
+  body[1].r1c1[0]            text       -        cell        -            0  EV 배터리 모듈 하우징 (P/N HX-4420)
+  body[1].r2c0[0]            text       -        cell        -            0  작성
+  body[1].r2c1[0]            text       -        cell        -            0  품질보증팀
+  body[1].r3c0[0]            text       -        cell        -            0  승인
+  body[1].r3c1[0]            text       -        cell        -            0  품질보증팀장
+  body[2]                    empty      -        body        schema       1  
+  body[3]                    heading    2        body        style        1  1. 불량 유형 분포
+  body[4]                    text       -        body        -            0  9월 출하검사에서 검출된 총 1,284건의 불량을 유형별로 분류하였다.
+  body[5]                    chart      -        body        heuristic    2  
+  body[6]                    caption    chart    body        style        2  [그림 1] 불량 유형별 비율 (n=1,284)
+  body[7]                    heading    2        body        style        1  2. 파레토 분석
+  body[8]                    chart      -        body        heuristic    2  
+  body[9]                    caption    chart    body        style        2  [그림 2] 불량 원인별 발생 건수 (가로 막대)
+  body[10]                   text       -        body        -            0  상위 3개 원인(금형 마모, 지그 위치 편차, 용접 전류 변동)이 전체의
+  body[11]                   heading    2        body        style        1  3. 공정별 불량 기여도
+  body[12]                   chart      -        body        heuristic    2  
+  body[13]                   caption    chart    body        style        2  [그림 3] 공정별 불량 기여도
+  body[14]                   heading    2        body        style        1  4. 전월 대비 증감
+  body[15]                   text       -        body        -            0  양수는 증가, 음수는 감소를 의미한다.
+  body[16]                   chart      -        body        heuristic    2  
+  body[17]                   caption    chart    body        style        2  [그림 4] 전월·전전월 대비 불량 증감 (음수 포함)
+  body[18]                   heading    2        body        style        1  5. 참고: 일별 검출 건수
+  body[19]                   chart      -        body        heuristic    2  
+  body[20]                   text       -        body        -            0  ※ 위 차트는 제목과 범례가 없는 차트이다(전처리 엣지 케이스).
+
+## 논리 트리 — IR₁
+  [section] body[0] h1
+    · body[0]                  heading    품질 불량 원인 분석 보고서 (2026년 9월)
+    [table] body[1] data
+      · body[1]                  table      
+      · body[1].r0c0[0]          text       문서번호
+      · body[1].r0c1[0]          text       QA-ANL-2609-012
+      · body[1].r1c0[0]          text       대상 품목
+      · body[1].r1c1[0]          text       EV 배터리 모듈 하우징 (P/N HX-4420)
+      · body[1].r2c0[0]          text       작성
+      · body[1].r2c1[0]          text       품질보증팀
+      · body[1].r3c0[0]          text       승인
+      · body[1].r3c1[0]          text       품질보증팀장
+    · body[2]                  empty      
+    [section] body[3] h2
+      · body[3]                  heading    1. 불량 유형 분포
+      · body[4]                  text       9월 출하검사에서 검출된 총 1,284건의 불량을 유형별로 분류하였다.
+      [figure] body[5] chart
+        · body[5]                  chart      
+        · body[6]                  caption    [그림 1] 불량 유형별 비율 (n=1,284)
+    [section] body[7] h2
+      · body[7]                  heading    2. 파레토 분석
+      [figure] body[8] chart
+        · body[8]                  chart      
+        · body[9]                  caption    [그림 2] 불량 원인별 발생 건수 (가로 막대)
+      · body[10]                 text       상위 3개 원인(금형 마모, 지그 위치 편차, 용접 전류 변동)이 전체의 52.
+    [section] body[11] h2
+      · body[11]                 heading    3. 공정별 불량 기여도
+      [figure] body[12] chart
+        · body[12]                 chart      
+        · body[13]                 caption    [그림 3] 공정별 불량 기여도
+    [section] body[14] h2
+      · body[14]                 heading    4. 전월 대비 증감
+      · body[15]                 text       양수는 증가, 음수는 감소를 의미한다.
+      [figure] body[16] chart
+        · body[16]                 chart      
+        · body[17]                 caption    [그림 4] 전월·전전월 대비 불량 증감 (음수 포함)
+    [section] body[18] h2
+      · body[18]                 heading    5. 참고: 일별 검출 건수
+      · body[19]                 chart      
+      · body[20]                 text       ※ 위 차트는 제목과 범례가 없는 차트이다(전처리 엣지 케이스).
+
