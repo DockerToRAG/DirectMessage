@@ -37,7 +37,9 @@ import dataclasses
 from typing import Dict, Mapping, Optional, Sequence, Tuple
 
 from .. import ir0
+from . import blocks as _blocks
 from . import captions as _captions
+from . import groups as _groups
 from . import headings as _headings
 from . import sections as _sections
 from . import stats as _stats
@@ -51,10 +53,15 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
     "D3": ("D0",),            # 제목 판정·수준 추론·Title 판정
     "D7": (),                 # 캡션 귀속 (선언 경로)
     "D9": ("D3",),            # 절 계층 트리 — 제목 수준을 입력으로 받는다
+    # 나머지 문단을 전부 태그한다. D3·D7 이 이미 붙인 자리를 건너뛰어야
+    # 문단이 태그를 둘 받지 않는다 — 불변식("정확히 하나")이 그 의존이다.
+    "DB": ("D3", "D7"),
+    # 태그를 재귀 묶어 IR₁ 을 세운다. 네 패스의 라벨을 전부 먹는다.
+    "DG": ("D1", "D3", "D7", "DB"),
 }
 
 # `DEPENDS` 를 만족하는 한 가지 선형화. 바꿔도 출력이 같아야 한다
-ORDER: Tuple[str, ...] = ("D0", "D1", "D3", "D7", "D9")
+ORDER: Tuple[str, ...] = ("D0", "D1", "D3", "D7", "D9", "DB", "DG")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -68,6 +75,9 @@ class Labels:
     # D9 의 출력만 라벨이 아니라 **트리**다. 그래도 IR0 을 건드리지 않는다 —
     # 노드가 블록을 품지 않고 경로로 가리킨다.
     sections: Optional[_sections.Node] = None
+    blocks: Tuple[_blocks.BlockLabel, ...] = ()
+    # IR₁ — 태그를 재귀 묶은 트리. `sections` 를 포함한다 (DG 가 D9 를 흡수).
+    groups: Optional[_groups.Group] = None
 
 
 def _d0(doc, sites, tsites, out):
@@ -90,7 +100,19 @@ def _d9(doc, sites, tsites, out):
     return _sections.build(doc, out["D3"])
 
 
-_RUN = {"D0": _d0, "D1": _d1, "D3": _d3, "D7": _d7, "D9": _d9}
+def _dg(doc, sites, tsites, out):
+    return _groups.build(sites, tsites, out["D3"], out["D7"], out["D1"],
+                         out["DB"])
+
+
+def _db(doc, sites, tsites, out):
+    taken = {item.path: "heading" for item in out["D3"]}
+    taken.update({item.path: "caption" for item in out["D7"]})
+    return _blocks.label(sites, taken)
+
+
+_RUN = {"D0": _d0, "D1": _d1, "D3": _d3, "D7": _d7, "D9": _d9,
+        "DB": _db, "DG": _dg}
 
 
 def run(doc: ir0.Document, order: Sequence[str] = ORDER,
@@ -117,7 +139,9 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
                   tables=tuple(out.get("D1") or ()),
                   headings=tuple(out.get("D3") or ()),
                   captions=tuple(out.get("D7") or ()),
-                  sections=out.get("D9"))
+                  sections=out.get("D9"),
+                  blocks=tuple(out.get("DB") or ()),
+                  groups=out.get("DG"))
 
 
 def dump(labels: Labels) -> str:
@@ -149,4 +173,20 @@ def dump(labels: Labels) -> str:
         lines.append("D7 %-24s %-24s %-7s %-9s %-14s %s"
                      % (item.path, item.target or "-", item.kind or "-",
                         item.source, item.evidence, item.text))
+    if labels.groups is not None:
+        def _emit(node, depth):
+            for member in node.members:
+                if isinstance(member, _groups.Group):
+                    lines.append("DG %-24s %s%s %s"
+                                 % (member.head, "  " * depth, member.kind,
+                                    "h%d" % member.level if member.level
+                                    else member.detail or ""))
+                    _emit(member, depth + 1)
+                else:
+                    lines.append("DG %-24s %s·" % (member, "  " * depth))
+        _emit(labels.groups, 0)
+    for item in labels.blocks:
+        lines.append("DB %-24s %-12s %-9s %-5s %s"
+                     % (item.path, item.kind, item.detail or "-",
+                        "글자" if item.with_text else "-", item.evidence))
     return "\n".join(lines) + "\n"
