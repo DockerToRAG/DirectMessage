@@ -38,6 +38,8 @@
     with_text   글자가 함께 있는가. `RQ` 로 치면 떠 있는 그림을 들어낼지의 근거
     anchored    `wp:anchor` 선언. 글 흐름 **밖**이라는 뜻이다
     level       목록 깊이(`w:ilvl`). 중첩 목록의 들여쓰기 근거
+    num_id      `w:numId`. **목록의 경계**다 — 바뀌면 다른 목록이고, 같으면
+                `ilvl` 이 달라도 같은 목록 안의 중첩이다
 
 셋 다 **선언 또는 구성**이고 판단이 아니다. 들어낼지 말지는 Materialize 가
 정한다.
@@ -77,6 +79,8 @@ class BlockLabel:
     with_text: bool = False  # 글자가 함께 있는가 — 선언이 아니라 구성
     anchored: bool = False   # `wp:anchor` 로 선언된 그림·차트를 담았는가
     level: int = 0           # 목록 깊이 (`w:ilvl`). 목록이 아니면 0
+    num_id: str = ""         # `w:numId`. 목록의 **경계**를 가른다
+    lvl_text: str = ""       # `numbering.xml` 의 `w:lvlText`. 참조용
     evidence: str = ""     # 어느 선언에서 왔는가
 
 
@@ -107,18 +111,20 @@ def classify(site: Site) -> BlockLabel:
     anchored = any(isinstance(i, _PICTURES) and i.anchored
                    for i in para.inlines)
 
-    def made(kind, detail="", why="", level=0):
+    def made(kind, detail="", why="", level=0, num_id="", lvl_text=""):
         return BlockLabel(path=site.path, kind=kind, detail=detail,
                           with_text=text, anchored=anchored, level=level,
-                          evidence=why)
+                          num_id=num_id, lvl_text=lvl_text, evidence=why)
 
     num = para.numbering
     if num is not None and num.num_id != "0":
         # `numId=0` 은 OOXML 에서 "목록에서 제거" 다. 빼지 않으면 목록이 아닌
         # 문단이 목록이 된다.
         return made("list", "bullet" if num.fmt == "bullet" else "ordered",
-                    "pPr/numPr numId=%s numFmt=%s" % (num.num_id,
-                                                      num.fmt or "?"))
+                    "pPr/numPr numId=%s ilvl=%d numFmt=%s"
+                    % (num.num_id, num.level, num.fmt or "?"),
+                    level=num.level, num_id=num.num_id,
+                    lvl_text=num.lvl_text)
 
     if any(isinstance(i, ir0.Math) and i.display for i in para.inlines):
         return made("math", "display", "m:oMathPara")

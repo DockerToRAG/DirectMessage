@@ -172,6 +172,31 @@ def _i6(doc, out) -> str:
                                    ["%s 부모%d ≥ 자식%d" % x for x in bad[:3]])
 
 
+def _i7(doc, out) -> str:
+    """트리 잎 보존 — 정제 열의 모든 노드가 트리에 **정확히 한 번**.
+
+    묶음은 순서를 바꾸지 않고 깊이만 만든다. 빠지면 IR₁ 이 그 노드를 못 보고,
+    겹치면 두 번 파싱된다.
+
+    `04_check/sections.py` 가 하던 검사다 — 그 파일을 지울 때 같이 사라졌고,
+    그 뒤 파트가 트리에서 통째로 빠진 것을 아무도 못 잡았다.
+    """
+    root = tree.build(out.refined)
+    seen = collections.Counter(node.path for node in root.nodes())
+    want = {node.path for node in out.refined}
+    missing = sorted(want - set(seen))
+    double = sorted(p for p, n in seen.items() if n > 1)
+    stray = sorted(set(seen) - want)
+    bits = []
+    if missing:
+        bits.append("트리에 없음 %d개 %s" % (len(missing), missing[:3]))
+    if double:
+        bits.append("두 번 %d개 %s" % (len(double), double[:3]))
+    if stray:
+        bits.append("정제 열에 없는 경로 %d개 %s" % (len(stray), stray[:3]))
+    return " · ".join(bits)
+
+
 # ── 진단 — 게이트가 아니다 ──────────────────────────────────────────────
 
 _CAPTION = re.compile(r"^\s*(표|그림|Table|Figure)\s*\d")
@@ -254,7 +279,7 @@ def _d_fields(doc, out) -> str:
 
 _INVARIANTS = (("I1 텍스트 보존", _i1), ("I2 라벨 하나", _i2),
                ("I3 선언 불변", _i3), ("I4 추적성", _i4),
-               ("I6 트리 적형성", _i6))
+               ("I6 트리 적형성", _i6), ("I7 트리 잎 보존", _i7))
 
 _DIAGNOSTICS = (("수준 건너뜀", _d_skip),
                 ("제목 스타일 + 캡션 패턴", _d_mislabel),
@@ -295,7 +320,7 @@ def main() -> int:
         print("**위반**: %s" % ", ".join("%s %d문서" % kv
                                         for kv in bad.items()))
     else:
-        print("I1 · I2 · I3 · I4 · I6 — 전부 만족 (%d문서)" % len(docs))
+        print("I1 · I2 · I3 · I4 · I6 · I7 — 전부 만족 (%d문서)" % len(docs))
     print("I5′(선형 확장 불변)은 04_check/order.py 가 확인한다")
 
     print()

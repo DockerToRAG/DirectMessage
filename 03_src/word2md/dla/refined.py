@@ -161,6 +161,9 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
             extra.append(("anchored", "1"))
         if item.kind == "list":
             extra.append(("lvl", str(item.level)))
+            extra.append(("num_id", item.num_id))
+            if item.lvl_text:
+                extra.append(("lvl_text", item.lvl_text))
         put(item.path, item.kind, item.detail, why=item.evidence,
             provenance=prov, evidence=count, attrs=extra)
     for item in tables:

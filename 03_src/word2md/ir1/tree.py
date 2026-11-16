@@ -42,12 +42,16 @@ Member = Union[refined.Node, "Group"]
 
 _PICTURE = ("figure", "chart")
 
+# 절 계층을 세우지 않는 컨테이너. 명세 §2-4 — 평탄한 시퀀스로 둔다.
+_PART_CONTAINERS = ("header", "footer", "footnotes", "endnotes", "comments")
+
 
 @dataclasses.dataclass(frozen=True)
 class Group:
     """묶음 하나. `head` 는 앵커이고 담는 자리는 `members` 뿐이다."""
 
     kind: str                       # root | section | figure | table | list
+                                    # | part
     head: str = ""
     level: int = 0
     detail: str = ""
@@ -112,20 +116,68 @@ def _pair(seq: List[Member], cells: Dict[str, Tuple[Member, ...]]) -> List[Membe
     return out
 
 
+def _attr(node: refined.Node, name: str, fallback: str = "") -> str:
+    for key, value in node.attrs:
+        if key == name:
+            return value
+    return fallback
+
+
+def _nest_list(items: List[refined.Node]) -> Group:
+    """한 목록을 `ilvl` 로 중첩한다. 스택 하나다.
+
+    **깊이가 깊어지면 마지막 항목 아래로 들어간다.** 얕아지면 그 깊이까지
+    닫는다. 실측: `L2_complex` 의 `numId=3` 이 `lvl 0→1→2→0→1` 로 3 단이다.
+    """
+    root: List[Member] = []
+    stack: List[Tuple[int, List[Member], refined.Node]] = []
+
+    def close(level: int) -> None:
+        while stack and stack[-1][0] >= level:
+            got, members, head = stack.pop()
+            group = Group(kind="list", head=head.path, level=got,
+                          detail=head.detail, members=tuple(members))
+            (stack[-1][1] if stack else root).append(group)
+
+    for item in items:
+        level = int(_attr(item, "lvl", "0") or 0)
+        if not stack:
+            stack.append((level, [item], item))
+            continue
+        if level > stack[-1][0]:
+            stack.append((level, [item], item))
+        else:
+            close(level + 1)
+            if stack and stack[-1][0] == level:
+                stack[-1][1].append(item)
+            else:
+                stack.append((level, [item], item))
+    close(0)
+    if len(root) == 1 and isinstance(root[0], Group):
+        return root[0]
+    return Group(kind="list", head=items[0].path, detail=items[0].detail,
+                 members=tuple(root))
+
+
 def _runs(seq: List[Member]) -> List[Member]:
-    """연속한 같은 갈래 목록 항목을 묶는다."""
+    """연속한 목록 항목을 묶는다. **`numId` 가 경계다.**
+
+    `numId` 가 바뀌면 다른 목록이다. 같으면 `ilvl` 이 달라도 같은 목록 안의
+    **중첩**이다 — 갈래(bullet/ordered)로만 가르면 둘 다 잃는다. 실측:
+    `L1_naive` 는 `numId` 2·3·4·5 가 이어져 네 목록이고, `L2_complex` 는
+    `numId=3` 하나가 3 단 중첩이다.
+    """
     out: List[Member] = []
     run: List[refined.Node] = []
 
     def flush():
         if run:
-            out.append(Group(kind="list", head=run[0].path,
-                             detail=run[0].detail, members=tuple(run)))
+            out.append(_nest_list(list(run)))
             run.clear()
 
     for item in seq:
         if isinstance(item, refined.Node) and item.tag == "list":
-            if run and run[0].detail != item.detail:
+            if run and _attr(run[0], "num_id") != _attr(item, "num_id"):
                 flush()
             run.append(item)
             continue
@@ -166,6 +218,7 @@ def build(nodes: Tuple[refined.Node, ...]) -> Group:
     by_parent: Dict[str, List[refined.Node]] = collections.defaultdict(list)
     for node in nodes:
         by_parent[node.parent].append(node)
+    seen = set()
 
     # 셀 컨테이너(`body[1].r0c0`)를 먼저 묶고, 그 결과를 표 경로로 모은다.
     # 깊은 것부터 돌아야 중첩 표의 셀이 한 번에 올라온다.
@@ -178,6 +231,15 @@ def build(nodes: Tuple[refined.Node, ...]) -> Group:
         owner = parent.split(".r")[0]
         cells[owner].extend(_nest(seq))
 
-    seq = _pair(list(by_parent.get("body", [])), cells)
-    seq = _runs(seq)
-    return Group(kind="root", members=_nest(seq))
+    body = _nest(_runs(_pair(list(by_parent.get("body", [])), cells)))
+
+    # **파트는 평탄한 시퀀스로 둔다** (명세 §2-4). 절 계층이 없는 자리이고,
+    # 트리에서 빼면 노드를 잃는다 — 실측으로 겪었고 잎 불변식이 잡았다.
+    parts = []
+    for node in nodes:
+        if node.container in _PART_CONTAINERS and node.parent not in seen:
+            seen.add(node.parent)
+            members = tuple(n for n in nodes if n.parent == node.parent)
+            parts.append(Group(kind="part", head=node.parent,
+                               detail=node.container, members=members))
+    return Group(kind="root", members=body + tuple(parts))
