@@ -396,6 +396,46 @@ def _extract_nested(nodes: List[refined.Node], tables, tsites,
     return out
 
 
+def _label(node: refined.Node) -> str:
+    """중첩 표의 번호 라벨. `6-1` 꼴. 번호가 없으면 순번만."""
+    number = _attr(node, "origin_number")
+    seq = _attr(node, "origin_seq")
+    return "%s-%s" % (number, seq) if number else seq
+
+
+def _serve(nodes: List[refined.Node]) -> List[refined.Node]:
+    """Emitter 가 **자기 노드만 보고** 낼 수 있도록 맥락을 싣는다.
+
+    Emitter 는 폴드다 — 다른 노드의 라벨이나 내용을 읽어 판단하지 않는다
+    (`emitter.md` §1). 그래서 이웃을 읽어야만 알 수 있는 둘을 여기서 옮긴다.
+
+        alt        그림의 alt 는 **캡션 글자**다. 캡션이 가진 것을 대상으로
+        ref_label  참조 문구의 번호는 **가리키는 표**의 `origin_*` 에 있다
+
+    **새 판정이 아니다.** `alt` 는 `caption_of` 간선의 반대 방향이고,
+    `ref_label` 은 `origin_*` 을 문구 조각으로 조립한 것이다. 판단은 이미
+    DLA·M4 가 했고 여기서는 자리만 옮긴다.
+    """
+    alt = {}
+    for node in nodes:
+        if node.tag == "caption" and node.target and node.text.strip():
+            alt.setdefault(node.target, node.text.strip())
+    label = {node.path: _label(node) for node in nodes
+             if _attr(node, "origin_seq")}
+
+    out = []
+    for node in nodes:
+        extra = ()
+        if node.path in alt and node.tag in ("figure", "chart"):
+            extra += (("alt", alt[node.path]),)
+        pointed = _attr(node, "ref_to")
+        if pointed and label.get(pointed):
+            extra += (("ref_label", label[pointed]),)
+        out.append(dataclasses.replace(
+            node, attrs=tuple(sorted(node.attrs + extra))) if extra else node)
+    return out
+
+
 def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
           tsites: Sequence[object] = ()) -> Result:
     """평면 열을 배치한다. **선언적이다** — 최종 순서를 먼저 계산한다.
@@ -415,6 +455,7 @@ def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
     nested: List[str] = []
     notes: List[str] = []
     final = _extract_nested(final, tables, tsites, nested, notes)
+    final = _serve(final)
 
     first = {node.path: index for index, node in enumerate(nodes)}
     last = {node.path: index for index, node in enumerate(final)}
