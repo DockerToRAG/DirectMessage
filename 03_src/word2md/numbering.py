@@ -127,6 +127,16 @@ class Numbering:
                         over[index] = Level(start=start)   # 시작 번호만
             self._num[ident] = (abstract, over)
 
+    def abstract(self, num_id: str) -> str:
+        """`numId` 가 참조하는 `abstractNumId`. **조회만 한다.**
+
+        목록 경계를 여기서 정하지 않는다 — 경계는 `numId` 다
+        (`recursion_contract.md` §5-1). 이 값이 필요한 곳은 두 규칙의 판정이
+        갈리는 자리를 **보이게 하는 진단** 하나뿐이다 (§6 D4).
+        """
+        found = self._num.get(num_id)
+        return found[0] if found else ""
+
     def level(self, num_id: str, index: int = 0) -> Level:
         """가장 가까운 선언이 이긴다 — `lvlOverride` → `abstractNum`."""
         found = self._num.get(num_id)

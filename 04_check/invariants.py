@@ -35,7 +35,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
-from word2md import ir0, parse                         # noqa: E402
+from word2md import ir0, numbering, parse              # noqa: E402
 from word2md.dla import pipeline, walk                 # noqa: E402
 from word2md.ir1 import tree                           # noqa: E402
 
@@ -284,9 +284,54 @@ _INVARIANTS = (("I1 텍스트 보존", _i1), ("I2 라벨 하나", _i2),
                ("I3 선언 불변", _i3), ("I4 추적성", _i4),
                ("I6 트리 적형성", _i6))
 
+def _d_list_boundary(doc, out) -> str:
+    """목록 런 안의 `numId` 변경 + `abstractNumId` 공유.
+
+    **현행 규칙과 대안 규칙의 판정이 갈리는 유일한 조건**이다
+    (`recursion_contract.md` §5-1).
+
+        현행    numId 가 바뀌면 다른 목록          → 끊는다
+        대안    추상 정의가 같고 재시작이 없으면    → 잇는다
+
+    두 조건이 함께 성립하는 자리가 없으면 어느 규칙을 골라도 출력이 같다.
+    **현재 코퍼스에서 0 건이고, 그것이 정상이다.** 1 건이라도 나오면 Word 의
+    번호 카운터가 인스턴스별로 독립인지를 사람이 정해야 한다 — 우리는 그것을
+    재볼 수단이 없어 미확정으로 남겼다.
+
+    런의 경계는 `tree._runs` 와 같게 본다 — 목록이 아닌 노드가 끊고,
+    컨테이너가 다르면 잇지 않는다.
+    """
+    import zipfile
+    path = _SRC.get(id(doc), "")
+    data = None
+    if path and zipfile.is_zipfile(path):
+        with zipfile.ZipFile(path) as archive:
+            if "word/numbering.xml" in archive.namelist():
+                data = archive.read("word/numbering.xml")
+    book = numbering.Numbering(data)
+
+    found = []
+    prev = None                     # (num_id, parent)
+    for node in out.refined:
+        if node.tag != "list":
+            prev = None
+            continue
+        num_id = dict(node.attrs).get("num_id", "")
+        if prev is not None and prev[1] == node.parent and prev[0] != num_id:
+            before, after = book.abstract(prev[0]), book.abstract(num_id)
+            if before and before == after:
+                found.append("%s numId %s→%s abstractNumId=%s"
+                             % (node.path, prev[0], num_id, before))
+        prev = (num_id, node.parent)
+    if not found:
+        return ""
+    return "목록 경계가 갈리는 자리 %d건 %s" % (len(found), found[:3])
+
+
 _DIAGNOSTICS = (("수준 건너뜀", _d_skip),
                 ("제목 스타일 + 캡션 패턴", _d_mislabel),
-                ("미지원 필드 코드", _d_fields))
+                ("미지원 필드 코드", _d_fields),
+                ("목록 경계 — numId 변경 + 추상 정의 공유", _d_list_boundary))
 
 
 def main() -> int:
