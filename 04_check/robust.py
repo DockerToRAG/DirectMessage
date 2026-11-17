@@ -42,6 +42,9 @@ from word2md import emit, ir0, materialize, parse           # noqa: E402
 from word2md.dla import pipeline, walk                      # noqa: E402
 from word2md.ir1 import tree                                # noqa: E402
 
+# D7b 의 패턴과 **같은 것을 쓴다** — 다른 패턴을 적으면 두 곳이 갈린다
+_CAPTION = re.compile(r"^\s*(표|그림|Table|Figure|도|사진)\s*\d")
+
 _MANUAL = re.compile(
     r"^\s*([-•·▪◦*]\s|[0-9]{1,2}[.)]\s|[가-힣][.)]\s|[①-⑮]|[ivx]{1,4}[.)]\s)")
 
@@ -127,6 +130,7 @@ def _unsupported(src: str):
 CITED = {
     "레코드 단위 출력": {"sample"},
     "D6b 수동 목록": {"sample"},
+    "I3 선언 제목 + 캡션 패턴": {"sample"},
     "D8b 구분선": {"L1_naive_spec", "L1_spec02"},
     "Fragment": set(),
     "아이콘": {"L1_naive_spec", "L1_spec02"},
@@ -143,6 +147,15 @@ def _resume(case, doc, out, done):
     # 범위 이전처: 그 제목들의 라벨은 `04_check/labels.py` 의 Λ 전문이
     # 지키고(`sample body[1].r0c0[0] | heading | 1`), 정답지 대조는
     # `04_check/headings.py` 가 한다.
+
+    # I3 조건부 해제(B-10) — **선언 제목인데 캡션 패턴**인 문단.
+    # 재개 조건은 "새 문서에서 같은 충돌" 이다 (invariants.md I3)
+    clash = [n for n in out.refined
+             if n.tag == "heading" and n.provenance in ("style", "schema")
+             and _CAPTION.match(n.text or "")]
+    if clash:
+        hits.append(("I3 선언 제목 + 캡션 패턴",
+                     "충돌 %d건 %s" % (len(clash), clash[0].path)))
 
     # D6b — numPr 없는 수동 목록 표지. 제목·꼬리말은 뺀다
     manual = [n for n in out.refined

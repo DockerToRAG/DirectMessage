@@ -113,20 +113,21 @@ def _body(sites):
     return tuple(s for s in sites if s.container in ("body", "cell"))
 
 
-# D3 이 **셀 안에서도 제목을 보는** 표 (D-15). `key_value` 는 **넣지 않는다** —
-# 포장이 완전히 사라지는 표만 여기 든다. `key_value` 는 행 컨테이너가 남아
-# 셀이 자유 블록이 되지 않으므로, 셀은 여전히 **키의 값**이다.
+# **셀 승격**(`promote_cells`) 대상 — 셀 문단을 본문 문단과 같은 자격으로
+# 보는 표다. D3 이 그 안에서도 제목을 판정한다 (D-15).
 #
-# 실측으로 그래야 했다. 넣으면 `sample body[3]` 의 값 둘이 제목이 됐다 —
-# `2026. 01 ~ 2026. 09` · `2026. 09.30`. 번호 세그먼트로 읽히기 때문이다.
-# **해체 대상이라는 말이 한 가지 뜻이 아니다**: 렌더링에서 표를 벗기는 것과
-# 셀을 본문으로 올리는 것은 다른 일이다.
-_UNWRAP = ("degenerate_row", "degenerate_col", "grid", "abstract")
+# **격자 제거(`unwrap`)와 다른 속성이다.** `key_value` 는 격자 제거만 받고
+# 여기에는 들지 않는다 — 행 묶음이 남아 셀이 자유 블록이 되지 않으므로 셀은
+# 여전히 **키의 값**이다. 두 속성의 표는 `ir1_schema.md` 에 있다.
+#
+# 실측으로 갈라야 했다. `key_value` 를 여기 넣으면 `sample body[3]` 의 값
+# 둘(`2026. 01 ~ 2026. 09` · `2026. 09.30`)이 번호 세그먼트로 읽혀 제목이 됐다.
+_PROMOTE = ("degenerate_row", "degenerate_col", "grid", "abstract")
 
 
 def _d3(doc, sites, tsites, out):
     layout = frozenset(item.path for item in out["D1"]
-                       if item.kind in _UNWRAP)
+                       if item.kind in _PROMOTE)
     return _headings.label(_body(sites), out["D0"], layout=layout)
 
 
