@@ -9,9 +9,10 @@ AGENTS.md 8절(진행 단계)과 9절(완료 기준)을 확인한다.
 불일치하면 작업을 시작하지 말고 먼저 보고한다.
 
 ```bash
-# 검사기 15종 (정답지 없이 성립해야 하는 것 + 정답지 대조 + 개략 기준)
+# 검사기 16종 (불변식 + 정답지 대조 + 개략 기준 + 산출물 최신성)
 for c in roundtrip headings tables numbering rels order captions \
-         invariants snapshot labels ir1 emitted golden coarse robust; do
+         invariants snapshot labels ir1 emitted output golden coarse \
+         robust; do
   PYTHONPATH=03_src python3 04_check/$c.py >/dev/null || echo "$c 실패"
 done
 
