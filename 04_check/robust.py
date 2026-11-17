@@ -128,7 +128,6 @@ CITED = {
     "레코드 단위 출력": {"sample"},
     "D6b 수동 목록": {"sample"},
     "D8b 구분선": {"L1_naive_spec", "L1_spec02"},
-    "D3 확장": set(),
     "Fragment": set(),
     "아이콘": {"L1_naive_spec", "L1_spec02"},
 }
@@ -137,17 +136,13 @@ CITED = {
 def _resume(case, doc, out, done):
     """보류 항목의 **재개 조건**이 충족됐는가."""
     hits = []
-    kind = {item.path: item.kind for item in out.tables}
-    layout = {p for p, k in kind.items()
-              if k in ("degenerate_row", "degenerate_col", "grid", "abstract")}
-
-    # D3 확장 — 레이아웃 표 셀 안의 제목
-    inside = [n for n in out.refined
-              if n.container == "cell"
-              and any(n.path.startswith(p + ".") for p in layout)]
-    heads = [n for n in inside if n.tag == "heading"]
-    if heads:
-        hits.append(("D3 확장", "레이아웃 표 셀 안의 제목 %d건" % len(heads)))
+    # **D3 확장 탐침을 지웠다.** B-01 이 재개되어 구현됐으므로(D-15) 레이아웃
+    # 표 셀 안의 제목은 더 이상 "보류의 재개 조건" 이 아니라 **의도한
+    # 산출물**이다. 그대로 두면 산출물이 재개 조건으로 보고된다.
+    #
+    # 범위 이전처: 그 제목들의 라벨은 `04_check/labels.py` 의 Λ 전문이
+    # 지키고(`sample body[1].r0c0[0] | heading | 1`), 정답지 대조는
+    # `04_check/headings.py` 가 한다.
 
     # D6b — numPr 없는 수동 목록 표지. 제목·꼬리말은 뺀다
     manual = [n for n in out.refined

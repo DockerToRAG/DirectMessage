@@ -92,6 +92,39 @@ def _update() -> int:
     return 0
 
 
+
+def _tuned() -> None:
+    """**과적합 노출을 한자리에 모은다.**
+
+    규칙이 어느 픽스처를 보고 만들어졌는지는 모듈마다 `TUNED_ON` 에 적혀
+    있다. 모듈별로 흩어 두면 **한 픽스처가 여러 규칙의 근거로 올라온 것**이
+    보이지 않는다 — 그때가 일반 규칙이 아니라 그 픽스처의 사본을 쓰고 있다는
+    신호이고, 그것을 보는 것이 이 표의 유일한 쓸모다.
+    """
+    from word2md.dla import captions, headings, tables      # noqa: PLC0415
+    books = (("captions", captions.TUNED_ON),
+             ("headings", headings.TUNED_ON),
+             ("tables", tables.TUNED_ON))
+    count = {}
+    print("── tuned_on — 어느 픽스처를 보고 만든 규칙인가 ──")
+    for where, book in books:
+        for rule in sorted(book):
+            print("   %-10s %-26s %s"
+                  % (where, rule, " · ".join(book[rule])))
+            for one in book[rule]:
+                count[one] = count.get(one, 0) + 1
+    heavy = sorted(k for k in count if count[k] >= 2)
+    print()
+    if heavy:
+        print("   **규칙 둘 이상의 근거가 된 픽스처**")
+        for one in heavy:
+            print("      %-26s %d개 규칙" % (one, count[one]))
+        print("   한 픽스처가 여러 규칙을 떠받치면 그 규칙들은 **서로 독립이")
+        print("   아니다.** 그 문서가 바뀌면 함께 흔들린다")
+    else:
+        print("   규칙 둘 이상의 근거가 된 픽스처 없음")
+
+
 def main(argv) -> int:
     if "--update" in argv:
         return _update()
@@ -104,6 +137,8 @@ def main(argv) -> int:
 
     if old == new:
         print("Λ 동결 — 같음 (%d줄, %d문서)" % (len(new), len(_docs())))
+        print()
+        _tuned()
         return 0
 
     before = {line.split(" | ")[0] + "|" + line.split(" | ")[1]: line
