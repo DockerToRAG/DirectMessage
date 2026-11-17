@@ -195,17 +195,48 @@ def _wrap(text: str, bold: bool, italic: bool, code: bool) -> str:
     return head + body + tail
 
 
+def _merge(items):
+    """**같은 서식의 인접 런을 합친다.** 합치지 않으면 강조가 깨진다.
+
+    런마다 따로 감싸면 `**1. **` + `**연구 배경**` 이 되어
+    `**1. ****연구 배경**` 가 된다. 가운데 `****` 는 Markdown 에서 **빈
+    강조**이고, 그 줄을 다시 벗기려 해도 겉의 한 쌍만 떨어져 `1. ****연구 배경`
+    이 남는다.
+
+    실측 `sample` 에서 다섯 자리가 그렇게 깨졌다 — `# 1.** **연구 배경` ·
+    `# 2.** **연구** **목적` · `**Abstract** **:**` ·
+    `단계****별 설계전략` · `**225g/45-Layer 점보** **페이스트리**`.
+
+    Word 가 런을 쪼개는 이유는 맞춤법 검사·언어 표시 같은 **서식과 무관한**
+    것이고, 쪼갠 자리가 뜻을 가지지 않는다. 합치는 것이 원문에 더 가깝다.
+
+    런이 아닌 인라인은 그대로 흘려보낸다 — 순서를 지킨다.
+    """
+    out = []
+    for item in items:
+        if not isinstance(item, ir0.Run):
+            out.append(item)
+            continue
+        if not item.text:
+            continue
+        here = (_bold(item), _italic(item), _code(item))
+        if out and isinstance(out[-1], tuple) and out[-1][1:] == here:
+            text, *rest = out[-1]
+            out[-1] = (text + item.text, *rest)
+        else:
+            out.append((item.text, *here))
+    return out
+
+
 def _inline(items, pen: _Pen, inside_table: bool) -> str:
     """인라인 열을 Markdown 으로. **글자를 버리지 않는다.**"""
     out: List[str] = []
-    for item in items:
-        if isinstance(item, ir0.Run):
-            text = item.text
-            if not text:
-                continue
+    for item in _merge(items):
+        if isinstance(item, tuple):
+            text, bold, italic, code = item
             if inside_table:
                 text = _escape(text)
-            out.append(_wrap(text, _bold(item), _italic(item), _code(item)))
+            out.append(_wrap(text, bold, italic, code))
         elif isinstance(item, ir0.Hyperlink):
             body = _inline(item.children, pen, inside_table)
             url = item.url or ("#" + item.anchor if item.anchor else "")
@@ -241,9 +272,23 @@ def _inline(items, pen: _Pen, inside_table: bool) -> str:
 
 
 def _pictures(para: ir0.Paragraph):
-    """그림·차트. **크기로 걸러내지 않는다** (머리말 참조)."""
-    return [item for item in para.inlines
-            if isinstance(item, (ir0.Drawing, ir0.Chart))]
+    """그림·차트. **크기로 걸러내지 않는다** (머리말 참조).
+
+    `target` 이 빈 `Drawing` 은 **미디어가 아니다.** `rid` 자체가 없는 도형
+    (선·화살표 등)이고 꺼낼 바이트가 없다. 내보내면 **없는 파일을 가리키는
+    링크**가 생긴다 — 실측 `sample body[4]` 가 655×0 px 앵커 선 도형이고
+    `![](media/img001.png)` 를 냈는데 파일이 없었다.
+
+    `ir0.Drawing` 이 `rid` 와 `target` 을 따로 두는 이유가 여기서 값을 낸다 —
+    조회 실패를 알 수 있다.
+    """
+    out = []
+    for item in para.inlines:
+        if isinstance(item, ir0.Chart):
+            out.append(item)
+        elif isinstance(item, ir0.Drawing) and item.target:
+            out.append(item)
+    return out
 
 
 def _attr(node: refined.Node, name: str, fallback: str = "") -> str:

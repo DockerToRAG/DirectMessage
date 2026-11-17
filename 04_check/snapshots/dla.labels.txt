@@ -876,7 +876,7 @@ sample | body[14] | text | - | -
 sample | body[15] | artifact | empty | -
 sample | body[16] | text | - | -
 sample | body[17] | artifact | empty | -
-sample | body[18] | caption | - | number=2
+sample | body[18] | caption | table | number=2
 sample | body[19] | figure | - | -
 sample | body[20] | artifact | empty | -
 sample | body[21] | heading | 1 | -

@@ -445,7 +445,7 @@ def pattern(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
             pick = {"after": "앞", "before": "뒤"}.get(way, "")
             chosen = next((h for h in hits if h[2] == pick), None)
             if chosen is None:
-                where, what = "", ""
+                where, what = "", want[0]
                 why = "패턴 + 앞뒤 양쪽이 후보, 관례 ⊥"
             else:
                 where, what, side = chosen
@@ -453,7 +453,11 @@ def pattern(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
                 why = ("패턴 + 양쪽 후보, 관례 %s(근거 %d건) → %s"
                        % (way, basis, side))
         else:
-            where, what = "", ""
+            # **종류는 접두어가 말한다.** 대상을 못 찾았어도 `표` 인지 `그림`
+            # 인지는 안다 — D7b 의 성격이 그것이다(D7a 는 구조에서 읽는다).
+            # 비우면 Emitter 가 표 캡션을 그림 서식으로 낸다 (실측
+            # `sample body[18]` 의 `Table 2` 가 기울임으로 나왔다).
+            where, what = "", want[0]
             why = "패턴 + 인접 후보 없음"
         found.append(CaptionLabel(path=site.path, target=where, kind=what,
                                   source="pattern", evidence=why, text=text,
