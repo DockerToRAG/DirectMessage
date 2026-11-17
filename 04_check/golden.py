@@ -46,6 +46,12 @@ import unicodedata
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
+# **검사 입력을 산출물에서 끊는다** (D-23). 변환을 그 자리에서 돌려
+# 메모리에서 비교한다 — `08_output/` 은 사람이 보는 검토용이고, 그것을 입력으로
+# 쓰면 **낡은 출력을 채점하고도 통과**한다 (실측: `*.dla.txt` 3개가 dla-v1.2
+# 이후 낡은 채 커밋돼 있었다).
+from word2md.__main__ import convert                 # noqa: E402
+
 # 이미지 참조의 **번호**. 비교 전에 지운다 — 아이콘 하나를 유지하면 뒤
 # 번호가 전부 한 칸씩 밀려 **그림 줄 전체가 차이로 번진다**. 실측:
 # `L1_spec02` 에서 아이콘 1 개 때문에 16 줄이 차이로 집계됐다.
@@ -238,14 +244,13 @@ def main(argv=()) -> int:
     for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
                                                 "*.golden.md"))):
         case = os.path.basename(golden)[:-len(".golden.md")]
-        mine = os.path.join(ROOT, "08_output", "md", case, case + ".md")
-        if not os.path.exists(mine):
-            print("%-20s 출력 없음 — 08_output/regen_md.sh 를 돌린다" % case)
+        src = os.path.join(ROOT, "00_test", case + ".docx")
+        if not os.path.exists(src):
+            print("%-20s 입력 .docx 가 없다" % case)
             return 1
         with open(golden, encoding="utf-8") as handle:
             want = handle.read()
-        with open(mine, encoding="utf-8") as handle:
-            got = handle.read()
+        got, _ = convert(src)
         pages[case] = got
         flaws += _report(case, want, got)
         print()

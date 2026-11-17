@@ -49,6 +49,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import emit, materialize, parse            # noqa: E402
+from word2md.__main__ import convert                    # noqa: E402
 from word2md.dla import pipeline, walk                  # noqa: E402
 from word2md.ir1 import tree                            # noqa: E402
 
@@ -407,14 +408,11 @@ def main(argv=()) -> int:
         return 0
     bad = 0
     for case, key in cases:
-        mine = os.path.join(ROOT, "08_output", "md", case, case + ".md")
-        if not os.path.exists(mine):
-            print("%-20s 출력 없음 — 08_output/regen_md.sh 를 돌린다" % case)
-            return 1
+        src = os.path.join(ROOT, "00_test", case, case + ".docx")
         with open(key, encoding="utf-8") as handle:
             want = handle.read()
-        with open(mine, encoding="utf-8") as handle:
-            got = handle.read()
+        # **검사 입력을 산출물에서 끊는다** (D-23)
+        got, _ = convert(src)
         bad += _report(case, want, got)
         print()
     print("**개략 기준이다.** 글자·공백·절대 수준·표기 관례를 묻지 않는다 —")
