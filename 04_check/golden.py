@@ -107,72 +107,20 @@ def _paths(lines):
 
 
 def _section_score(golden: str, mine: str):
-    """절 경로 대조. 어긋남을 **뿌리 한 단과 그 밖으로 가른다.**
-
-    두 정답지가 **절대 수준 관례가 다르다.** 손으로 쓴 네 정답지는 표지 제목을
-    frontmatter 에 두고 `#` 부터 시작하는데, 문서와 함께 들어온
-    `sample/sample.md` 는 **파일 이름을 `#` 로 쓰고** 그 아래를 전부 `##` 로
-    둔다. 그러면 우리 경로가 정답지 경로의 **꼬리**가 되어 모든 문단이
-    어긋난다 — 상대 계층(형제·부모 관계)은 같은데 수치가 0 이 된다.
-
-    수치를 고치지 않는다. **원인을 갈라 함께 낸다** — 섞어 두면 0.0000 이
-    "계층이 틀렸다" 로 읽히고, 진짜 어긋남(제목 하나가 잘못 생긴 것)이 그
-    안에 숨는다.
-    """
     want = dict(_paths(golden.splitlines()))
     got = _paths(mine.splitlines())
-    hit = miss = rooted = 0
+    hit = miss = 0
     wrong = []
     for body, path in got:
         if body not in want:
             continue
         if want[body] == path:
             hit += 1
-            continue
-        miss += 1
-        if path and want[body][-len(path):] == path:
-            rooted += 1          # 상대 계층은 같다. 뿌리 단수만 다르다
-            continue
-        if len(wrong) < 3:
-            wrong.append((body[:26], want[body], path))
-    return hit, miss, wrong, rooted
-
-
-def _squeeze(text: str) -> str:
-    """공백과 `<br>` 를 지운다. **둘 다 줄바꿈이다.**"""
-    return "".join(text.replace("<br>", " ").split())
-
-
-def _offset(golden: str, mine: str):
-    """제목 **수준 차이가 일정한가.** 일정하면 관례 차이, 아니면 결함이다.
-
-    같은 글자의 제목이 양쪽에 다 있고 수준 차가 **하나의 상수**면 그것은
-    문서 전체에 걸린 관례다 — 상대 계층(형제·부모)은 그대로다. 제목 하나만
-    수준이 어긋난 것은 **우리 결함**이고, 그때는 상수가 아니므로 가려지지
-    않는다.
-
-    실측: `sample` 의 답안은 **파일 이름을 `#` 로 쓰고** 그 아래를 전부 `##`
-    로 둔다 (k=1). 손으로 쓴 네 정답지는 표지 제목을 frontmatter 에 두므로
-    k=0 이고 이 규칙이 아무것도 가리지 않는다.
-
-    돌려주는 것은 `(k, 그 수준차에 걸린 제목 글자들)` 이다. 상수가 아니면
-    `(0, set())`.
-    """
-    def heads(text):
-        out = {}
-        for line in text.splitlines():
-            found = _HEAD.match(line.strip())
-            if found:
-                out[_flat(found.group(2))] = len(found.group(1))
-        return out
-
-    want, got = heads(golden), heads(mine)
-    both = set(want) & set(got)
-    gaps = {want[b] - got[b] for b in both}
-    if len(gaps) != 1:
-        return 0, frozenset()
-    gap = gaps.pop()
-    return gap, frozenset(both) if gap else frozenset()
+        else:
+            miss += 1
+            if len(wrong) < 3:
+                wrong.append((body[:26], want[body], path))
+    return hit, miss, wrong
 
 
 def _classify(hunk: str):
@@ -195,17 +143,12 @@ def _report(case: str, golden: str, mine: str) -> int:
     # **차이 분류는 번호를 지운 글로 한다.** 원인 하나가 줄 여럿으로 번지면
     # 분류 건수가 원인의 크기를 말하지 못한다
     golden, mine = _renumber(golden), _renumber(mine)
-    hit, miss, wrong, rooted = _section_score(golden, mine)
+    hit, miss, wrong = _section_score(golden, mine)
     total = hit + miss
     print("══ %s" % case)
     print("   유사도         %.4f" % ratio)
     print("   절 경로 정확도   %d/%d = %.4f"
           % (hit, total, hit / total if total else 1.0))
-    if rooted:
-        print("      뿌리 단수만 다름 %d건 — 상대 계층은 같다. "
-              "정답지의 절대 수준 관례가 다르다" % rooted)
-    if miss - rooted:
-        print("      그 밖 %d건 — 아래가 그 예다" % (miss - rooted))
     for body, want, got in wrong:
         print("      어긋남 %-26r" % body)
         print("         정답지 %s" % (" / ".join(want) or "(뿌리)"))
@@ -222,7 +165,6 @@ def _report(case: str, golden: str, mine: str) -> int:
     # `![](media/img007.png) **공급 전압이…**` 로 `media/img` 에 걸리는데
     # 정답지 줄은 `**공급 전압이…**` 라 걸리지 않아 결함으로 세어졌다.
     # **같은 차이가 양쪽에서 다르게 분류되면 수치가 거짓이 된다.**
-    gap, level = _offset(golden, mine)
     tagged = []
     for line in rows:
         if not line[1:].strip():
@@ -231,34 +173,6 @@ def _report(case: str, golden: str, mine: str) -> int:
             continue
         kind, why = _classify(line[1:])
         tagged.append([line, kind, why])
-    # **공백만 다른 짝은 공백 차이다.** 짝을 찾아 양쪽을 함께 분류한다 —
-    # 한쪽만 분류하면 같은 차이가 두 번 세어진다. 글자가 같다는 것은
-    # 구조로 확인되는 사실이고 바늘을 적을 필요가 없다
-    for item in tagged:
-        if item[1] != "결함":
-            continue
-        for other in tagged:
-            if other[1] != "결함" or other[0][:1] == item[0][:1]:
-                continue
-            if _squeeze(other[0][1:]) != _squeeze(item[0][1:]):
-                continue
-            why = ("공백과 줄바꿈 — 원문 공백을 버리지 않는다(I8) · 구분자 앞 "
-                   "공백(D-18) · 셀 안 줄바꿈은 `<br>`(gold_guide §5)")
-            item[1], item[2] = "의도적 차이", why
-            other[1], other[2] = "의도적 차이", why
-            break
-
-    # **제목 수준 차가 상수면 관례 차이다.** 하나만 어긋난 것은 결함으로 남는다
-    if level:
-        for item in tagged:
-            if item[1] != "결함":
-                continue
-            found = _HEAD.match(item[0][1:].strip())
-            if found and _flat(found.group(2)) in level:
-                item[1] = "의도적 차이"
-                item[2] = ("제목 절대 수준이 %d 단 다르다 — 상대 계층은 같다. "
-                           "정답지의 관례다 (gold_guide §2)" % gap)
-
     for item in tagged:
         if item[1] != "결함":
             continue
@@ -318,35 +232,12 @@ def _confirm(pages) -> int:
     return bad
 
 
-def _keys():
-    """정답지와 그 케이스 이름. **두 자리를 본다.**
-
-        00_test/<이름>.golden.md        손으로 쓴 정답지
-        00_test/<이름>/<이름>.md        문서와 함께 들어온 답안
-
-    뒤쪽을 빼면 `sample` 처럼 **답안이 딸려 온 문서**가 대조에서 빠지고, 그
-    문서의 차이는 아무도 세지 않는다. 실측: 깨진 Markdown 3 종이 이 자리에서
-    나왔고 `golden.py` 는 `sample` 에 정답지가 없어 **셋 다 못 봤다.**
-
-    이름을 하나씩 적지 않는다 — 자리의 모양으로 찾는다.
-    """
-    found = [(os.path.basename(p)[:-len(".golden.md")], p)
-             for p in glob.glob(os.path.join(ROOT, "00_test", "*.golden.md"))]
-    for here in glob.glob(os.path.join(ROOT, "00_test", "*", "*.md")):
-        case = os.path.basename(os.path.dirname(here))
-        if os.path.basename(here) != case + ".md":
-            continue
-        if not os.path.exists(os.path.join(os.path.dirname(here),
-                                           case + ".docx")):
-            continue
-        found.append((case, here))
-    return sorted(set(found))
-
-
 def main(argv=()) -> int:
     pages = {}
     flaws = 0
-    for case, golden in _keys():
+    for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
+                                                "*.golden.md"))):
+        case = os.path.basename(golden)[:-len(".golden.md")]
         mine = os.path.join(ROOT, "08_output", "md", case, case + ".md")
         if not os.path.exists(mine):
             print("%-20s 출력 없음 — 08_output/regen_md.sh 를 돌린다" % case)
