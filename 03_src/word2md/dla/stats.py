@@ -167,3 +167,46 @@ def measure(sites: Tuple[Site, ...],
                if b is not None and b > 0]
     return Stats(body_size=body_size, median_len=median_len,
                  size_tiers=_rank(sizes), space_tiers=_rank(befores))
+
+
+def header_row(table) -> bool:
+    """바깥 표에 **머리글 행**이라는 근거가 있는가. 신호 (a) 또는 (b).
+
+        (a)  첫 행에 `w:tblHeader` 선언
+        (b)  첫 행의 모든 셀이 굵게 또는 음영 ∧ 나머지 행 중 그런 행이 없음
+
+    신호 (c)(모든 행의 실효 셀 수가 같음)는 **쓰지 않는다** — 31/31 참이라
+    변별력이 없다 (`12_table_block_cells.md`).
+
+    근거가 없으면 첫 행은 그냥 첫 행이고, 그것을 머리글이라 부르는 것은
+    추론이다.
+
+    **읽는 자리가 둘이다.** Materialize 는 중첩 표 참조의 `col_label` 을 적을
+    근거로 쓰고(없으면 비운다), `dla/tables.py` 는 구분자 열 판정의 **관계
+    신호**로 쓴다(참이면 행·열 관계가 있으므로 풀지 않는다). 한 벌로 두는
+    이유가 그것이다 — 두 벌이면 한쪽만 고쳐져 판정이 갈린다.
+    """
+    rows = table.rows
+    if not rows:
+        return False
+    prop = rows[0].props.get("trPr/tblHeader")
+    if prop is not None and prop.val not in ("0", "false"):
+        return True
+
+    def shaded(cell) -> bool:
+        shd = cell.props.get("tcPr/shd")
+        if shd is None:
+            return False
+        return not (shd.get("fill", "auto") in ("auto", "")
+                    and shd.val in ("clear", "nil", ""))
+
+    def bold(cell) -> bool:
+        paras = [b for b in cell.blocks
+                 if isinstance(b, ir0.Paragraph) and b.text.strip()]
+        return bool(paras) and all(para_bold(p) for p in paras)
+
+    def heady(row) -> bool:
+        return bool(row.cells) and all(bold(c) or shaded(c)
+                                       for c in row.cells)
+
+    return heady(rows[0]) and not any(heady(r) for r in rows[1:])

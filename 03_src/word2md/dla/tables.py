@@ -8,6 +8,7 @@
     C_eff = 1 ∧ R_eff ≥ 2          →  degenerate_col   퇴화
     모든 열에 그림 또는 차트            →  grid             배치용 격자
     최대 셀 > 나머지 합 ∧ 문단 2+      →  abstract         격자가 한 절을 포장
+    구분자 열 ∧ 관계 신호 없음          →  key_value        키-값 정렬 표
     그 외                           →  data             표로 남는다
 
 퇴화를 먼저 보는 이유는 **그 분기에서는 판정이 필요 없기 때문**이다. 행이
@@ -60,9 +61,11 @@
 from __future__ import annotations
 
 import dataclasses
-from typing import Tuple
+import unicodedata
+from typing import Optional, Tuple
 
 from .. import ir0
+from .stats import header_row
 from .walk import TableSite
 
 
@@ -153,6 +156,95 @@ def filled_rows(table: ir0.Table) -> int:
                       for cell in row.cells))
 
 
+# 이 규칙이 **어느 픽스처를 보고 만들어졌는가.** `captions.TUNED_ON` 과 같은
+# 뜻이고, `04_check/labels.py` 가 세 모듈의 것을 한자리에 모아 출력한다 —
+# 한 픽스처가 여러 규칙의 근거로 올라오면 그것이 **보여야** 한다.
+TUNED_ON = {
+    # 글자 없는 행이 있는 표. 새로 걸리는 것은 결재란 하나다 (D-14)
+    "filled_rows": ("sample body[1]",),
+    # 구분자 열이 있는 표제부. 코퍼스 전체 1 건 (D-17)
+    "separator_column": ("sample body[3]",),
+}
+
+
+def _wordy(text: str) -> bool:
+    """유니코드 일반 범주 `L*`(글자) 또는 `N*`(수)가 하나라도 있는가.
+
+    **기호를 나열하지 않는다.** `:` 든 `·` 든 `-` 든 범주로 가른다 — 목록을
+    적으면 그 목록이 자란다. 문서가 쓰는 기호를 우리가 다 알 수 없다.
+    """
+    return any(unicodedata.category(ch)[0] in ("L", "N") for ch in text)
+
+
+def _separator_cell(text: str) -> bool:
+    """구분자 셀 — 비어 있지 않고 글자도 수도 없다."""
+    body = text.strip()
+    return bool(body) and not _wordy(body)
+
+
+def _cell_text(table: ir0.Table, row: int, col: int) -> str:
+    cells = table.rows[row].cells
+    return _text(cells[col].blocks).strip() if col < len(cells) else ""
+
+
+def _is_separator_column(table: ir0.Table, col: int) -> bool:
+    """한 열이 **구분자 열**인가. 조건 (1) — 완화 + 짝 (D-17).
+
+        완화    비어 있지 않은 칸이 **모두** 구분자 셀
+        짝      모든 행에서  구분자 칸이 찼다  ⟺  왼쪽 키 칸이 찼다
+
+    **완화만으로는 안 된다.** 비어 있지 않은 칸이 하나뿐인 열은 "그 칸이 전부
+    구분자" 가 자동으로 참이어서, **거의 빈 열에 기호 하나**만 있어도 걸린다.
+    짝 조건은 구분자가 키와 **같이 차고 같이 빈다**는 것을 요구해 그것을
+    가른다.
+
+    **엄격하게 읽으면 대상이 0 건이 된다.** 표제부의 값이 다음 행으로 이어지는
+    행(`sample body[3] r3` — 영문 제목)은 키도 구분자도 없다. "모든 행이 구분자
+    셀" 은 그 한 칸 때문에 깨진다.
+    """
+    if col == 0:
+        return False                      # 왼쪽에 키 칸이 없다
+    filled = False
+    for row in range(len(table.rows)):
+        here = _cell_text(table, row, col)
+        left = _cell_text(table, row, col - 1)
+        if bool(here) != bool(left):
+            return False                  # 짝이 깨졌다
+        if here:
+            if not _separator_cell(here):
+                return False
+            filled = True
+    return filled
+
+
+def separator_column(table: ir0.Table) -> Optional[int]:
+    """구분자 열의 번호. 없으면 `None`. 조건 (1)∧(2)∧(3) 전부 (D-17).
+
+        (2)  양옆이 비구분자 열인 **내부 열**
+        (3)  관계 신호 (a) `tblHeader` 선언 · (b) 첫 행 서식 대비가 **모두 거짓**
+
+    (3)이 참이면 **머리행이 있는 표**다. 머리행은 열이 뜻을 가진다는 선언이고,
+    그런 표를 풀면 행·열 관계가 사라진다. 그래서 신호가 있으면 손대지 않는다.
+
+    (2)가 필요한 이유: 양옆 중 하나가 또 구분자 열이면 키-값 모양이 아니다.
+    맨 왼쪽·맨 오른쪽 열도 뺀다 — 가를 두 쪽이 없다.
+
+    **번호가 작은 것을 돌려준다** (결정성). 구분자 열이 둘인 표는 코퍼스에
+    없다.
+    """
+    width = max((len(row.cells) for row in table.rows), default=0)
+    if width < 3 or header_row(table):
+        return None
+    for col in range(1, width - 1):
+        if not _is_separator_column(table, col):
+            continue
+        if _is_separator_column(table, col - 1) \
+                or _is_separator_column(table, col + 1):
+            continue
+        return col
+    return None
+
+
 def _all_columns_have_picture(table: ir0.Table) -> bool:
     width = max((len(row.cells) for row in table.rows), default=0)
     if not width:
@@ -197,6 +289,9 @@ def classify(sites: Tuple[TableSite, ...]) -> Tuple[TableLabel, ...]:
             kind, source, why = "grid", "inferred", "모든 열에 그림 또는 차트"
         elif _one_cell_outweighs_rest(table) and _holds_a_section(table):
             kind, source, why = "abstract", "inferred", "최대 셀>나머지 합 ∧ 문단2+"
+        elif separator_column(table) is not None:
+            kind, source, why = ("key_value", "inferred",
+                                 "구분자 열 c%d" % separator_column(table))
         else:
             kind, source, why = "data", "inferred", "증거 없음"
         found.append(TableLabel(path=site.path, kind=kind, source=source,

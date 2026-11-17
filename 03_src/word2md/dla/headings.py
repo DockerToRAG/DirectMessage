@@ -55,6 +55,15 @@ _OTHER_ROLES = ("caption", "quote")
 # 선언 수준의 최소. 문서 제목이 절보다 위라는 것만 뜻한다
 _TOP = -1
 
+# 이 규칙이 **어느 픽스처를 보고 만들어졌는가.** `captions.TUNED_ON` 과 같은
+# 뜻이고 `04_check/labels.py` 가 세 모듈의 것을 모아 낸다.
+TUNED_ON = {
+    # 풀어낸 표의 셀 안에서도 제목을 본다 (D-15 · B-01 재개)
+    "in_table_unwrapped": ("sample body[1]", "sample body[5]"),
+    # 번호 없는 추론 제목의 눈금 (D-16)
+    "inferred_tier_번호없음": ("sample body[1]", "sample body[5]"),
+}
+
 
 @dataclasses.dataclass(frozen=True)
 class Label:

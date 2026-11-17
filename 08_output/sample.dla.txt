@@ -8,15 +8,15 @@
 ## 정제된 태그 열 — DLA 산출물 (128개)
   경로                         태그         갈래       컨테이너        출처          증거  글자
   body[0]                    artifact   empty    body        schema       1  
-  body[1]                    table      data     body        heuristic    2  
-  body[1].r0c0[0]            text       -        cell        -            0  보고
+  body[1]                    table      degenerate_row body        schema       1  
+  body[1].r0c0[0]            heading    1        cell        heuristic    2  보고
   body[1].r0c1[0]            text       -        cell        -            0  팀장
   body[1].r0c2[0]            text       -        cell        -            0  담당임원
   body[1].r1c0[0]            artifact   empty    cell        schema       1  
   body[1].r1c1[0]            artifact   empty    cell        schema       1  
   body[1].r1c2[0]            artifact   empty    cell        schema       1  
   body[2]                    artifact   empty    body        schema       1  
-  body[3]                    table      data     body        heuristic    2  
+  body[3]                    table      key_value body        heuristic    2  
   body[3].r0c0[0]            text       -        cell        -            0  문서번호
   body[3].r0c1[0]            text       -        cell        -            0  :
   body[3].r0c2[0]            text       -        cell        -            0  Tech-2026-12121
@@ -40,10 +40,10 @@
   body[3].r6c2[0]            text       -        cell        -            0  연구1 팀 박철수
   body[4]                    figure     -        body        heuristic    2  
   body[5]                    table      abstract body        heuristic    2  
-  body[5].r0c0[0]            text       -        cell        -            0  Abstract :
+  body[5].r0c0[0]            heading    1        cell        heuristic    2  Abstract :
   body[5].r1c0[0]            text       -        cell        -            0  The purpose of this project is to optimi
   body[5].r1c0[1]            text       -        cell        -            0  The OBP testing cycle accounts for cosmi
-  body[5].r2c0[0]            text       -        cell        -            0  Keywords :
+  body[5].r2c0[0]            heading    1        cell        heuristic    2  Keywords :
   body[5].r2c1[0]            math       inline   cell        schema       1  Ultra-light Pastry, Crispiness Coefficie
   body[5].r3c0[0]            artifact   empty    cell        schema       1  
   body[5].r3c1[0]            artifact   empty    cell        schema       1  
@@ -79,7 +79,7 @@
   body[15]                   artifact   empty    body        schema       1  
   body[16]                   text       -        body        -            0  이러한 규제 변화에 발맞춰 당사에서는 2년 선행 연구로서 항공 기내식 공
   body[17]                   artifact   empty    body        schema       1  
-  body[18]                   caption    -        body        heuristic    2  Table 2. 차세대 저열량 초경량 크루아상 중장기 개발 목표 (225
+  body[18]                   caption    table    body        heuristic    2  Table 2. 차세대 저열량 초경량 크루아상 중장기 개발 목표 (225
   body[19]                   figure     -        body        heuristic    2  
   body[20]                   artifact   empty    body        schema       1  
   body[21]                   heading    1        body        heuristic    2  2. 연구 목적
@@ -138,45 +138,55 @@
 
 ## 논리 트리 — IR₁
   · body[0]                  artifact   
-  [table] body[1] data
+  [table] body[1] degenerate_row
     · body[1]                  table      
-    · body[1].r0c0[0]          text       보고
+    [section] body[1].r0c0[0] h1
+      · body[1].r0c0[0]          heading    보고
     · body[1].r0c1[0]          text       팀장
     · body[1].r0c2[0]          text       담당임원
     · body[1].r1c0[0]          artifact   
     · body[1].r1c1[0]          artifact   
     · body[1].r1c2[0]          artifact   
   · body[2]                  artifact   
-  [table] body[3] data
+  [table] body[3] key_value
     · body[3]                  table      
-    · body[3].r0c0[0]          text       문서번호
-    · body[3].r0c1[0]          text       :
-    · body[3].r0c2[0]          text       Tech-2026-12121
-    · body[3].r1c0[0]          text       과제번호
-    · body[3].r1c1[0]          text       :
-    · body[3].r1c2[0]          text       PJT-2026-1234
-    · body[3].r2c0[0]          text       제    목
-    · body[3].r2c1[0]          text       :
-    · body[3].r2c2[0]          text       차세대 크루아상 모델 개발(2026년)
-    · body[3].r3c0[0]          artifact   
-    · body[3].r3c1[0]          artifact   
-    · body[3].r3c2[0]          text       (Next-generation croissantsmodel development
-    · body[3].r4c0[0]          text       연구기간
-    · body[3].r4c1[0]          text       :
-    · body[3].r4c2[0]          text       2026. 01 ~ 2026. 09
-    · body[3].r5c0[0]          text       보 고 일
-    · body[3].r5c1[0]          text       :
-    · body[3].r5c2[0]          text       2026. 09.30
-    · body[3].r6c0[0]          text       보 고 자
-    · body[3].r6c1[0]          text       :
-    · body[3].r6c2[0]          text       연구1 팀 박철수
+    [row] body[3].r0 
+      · body[3].r0c0[0]          text       문서번호
+      · body[3].r0c1[0]          text       :
+      · body[3].r0c2[0]          text       Tech-2026-12121
+    [row] body[3].r1 
+      · body[3].r1c0[0]          text       과제번호
+      · body[3].r1c1[0]          text       :
+      · body[3].r1c2[0]          text       PJT-2026-1234
+    [row] body[3].r2 
+      · body[3].r2c0[0]          text       제    목
+      · body[3].r2c1[0]          text       :
+      · body[3].r2c2[0]          text       차세대 크루아상 모델 개발(2026년)
+    [row] body[3].r3 
+      · body[3].r3c0[0]          artifact   
+      · body[3].r3c1[0]          artifact   
+      · body[3].r3c2[0]          text       (Next-generation croissantsmodel development
+    [row] body[3].r4 
+      · body[3].r4c0[0]          text       연구기간
+      · body[3].r4c1[0]          text       :
+      · body[3].r4c2[0]          text       2026. 01 ~ 2026. 09
+    [row] body[3].r5 
+      · body[3].r5c0[0]          text       보 고 일
+      · body[3].r5c1[0]          text       :
+      · body[3].r5c2[0]          text       2026. 09.30
+    [row] body[3].r6 
+      · body[3].r6c0[0]          text       보 고 자
+      · body[3].r6c1[0]          text       :
+      · body[3].r6c2[0]          text       연구1 팀 박철수
   · body[4]                  figure     
   [table] body[5] abstract
     · body[5]                  table      
-    · body[5].r0c0[0]          text       Abstract :
+    [section] body[5].r0c0[0] h1
+      · body[5].r0c0[0]          heading    Abstract :
     · body[5].r1c0[0]          text       The purpose of this project is to optimize t
     · body[5].r1c0[1]          text       The OBP testing cycle accounts for cosmic am
-    · body[5].r2c0[0]          text       Keywords :
+    [section] body[5].r2c0[0] h1
+      · body[5].r2c0[0]          heading    Keywords :
     · body[5].r2c1[0]          math       Ultra-light Pastry, Crispiness Coefficient (
     · body[5].r3c0[0]          artifact   
     · body[5].r3c1[0]          artifact   

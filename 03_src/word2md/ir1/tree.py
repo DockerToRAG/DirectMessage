@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import collections
 import dataclasses
+import re
 from typing import Dict, List, Tuple, Union
 
 from ..dla import refined
@@ -51,7 +52,7 @@ class Group:
     """묶음 하나. `head` 는 앵커이고 담는 자리는 `members` 뿐이다."""
 
     kind: str                       # root | section | figure | table | list
-                                    # | part
+                                    # | part | row
     head: str = ""
     level: int = 0
     detail: str = ""
@@ -70,6 +71,43 @@ class Group:
                 yield from item.nodes()
             else:
                 yield item
+
+
+_ROW = re.compile(r"\.r(\d+)c\d+")
+
+
+def _attr(node: refined.Node, name: str) -> str:
+    for key, value in node.attrs:
+        if key == name:
+            return value
+    return ""
+
+
+def _rows_of(table: str, members: Tuple[Member, ...]) -> List[Member]:
+    """셀 members 를 **`w:tr` 단위 묶음**으로 모은다 (D-18).
+
+    `row_join` 이 실린 표에서만 부른다. 행은 `w:tr` 로 IR₀ 에 **있는** 요소
+    이므로 합성 노드가 아니고, 묶음은 **순서를 바꾸지 않는다** — 깊이만 생긴다.
+
+    행을 알 수 없는 member(경로가 이 표의 격자 모양이 아닌 것)는 **그대로
+    둔다.** 묶지 못한 것을 버리면 노드가 사라지고 잎 불변식이 깨진다.
+    """
+    out: List[Member] = []
+    for item in members:
+        path = item.head if isinstance(item, Group) else item.path
+        found = (_ROW.match(path[len(table):])
+                 if path.startswith(table) else None)
+        if found is None:
+            out.append(item)
+            continue
+        here = "%s.r%s" % (table, found.group(1))
+        if out and isinstance(out[-1], Group) and out[-1].kind == "row" \
+                and out[-1].head == here:
+            out[-1] = dataclasses.replace(
+                out[-1], members=out[-1].members + (item,))
+        else:
+            out.append(Group(kind="row", head=here, members=(item,)))
+    return out
 
 
 def _pair(seq: List[Member], cells: Dict[str, Tuple[Member, ...]]) -> List[Member]:
@@ -112,7 +150,12 @@ def _pair(seq: List[Member], cells: Dict[str, Tuple[Member, ...]]) -> List[Membe
         # 잡혔다 (`L1_spec02 body[24]` · `L2_complex` · `L2_math`, 3 문서).
         # 글자 수가 같아서 개수 비교로는 보이지 않는다.
         if item.tag == "table":
-            inner.extend(cells.get(item.path, ()))
+            got = tuple(cells.get(item.path, ()))
+            # **`key_value` 는 행을 묶는다** (D-18). 표시는 Materialize 가
+            # 실었고(`row_join`), 여기서는 그 표시만 읽는다 — DLA 의 라벨
+            # 어휘를 다시 읽지 않는다 (경계 원칙 D-05)
+            inner.extend(_rows_of(item.path, got)
+                         if _attr(item, "row_join") else got)
         if mate:
             found = next((n for n in seq if isinstance(n, refined.Node)
                           and n.path == mate), None)

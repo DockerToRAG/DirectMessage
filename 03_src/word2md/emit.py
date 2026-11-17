@@ -326,11 +326,21 @@ def _chart_table(chart: ir0.Chart) -> List[str]:
     return out
 
 
-def _paragraph(node: refined.Node, pen: _Pen, indent: str = "") -> List[str]:
-    """문단 하나. 그림과 글자가 함께면 **두 블록**으로 낸다 (§2-16)."""
+def _paragraph(node: refined.Node, pen: _Pen, indent: str = "",
+               lead: bool = True) -> List[str]:
+    """문단 하나. 그림과 글자가 함께면 **두 블록**으로 낸다 (§2-16).
+
+    `lead=False` 는 **이 블록이 줄 머리에 놓이지 않는다**는 뜻이다. 줄 머리
+    escape 를 건너뛴다 — 행 묶음(D-18)이 뒷칸을 이어 붙일 때 `2026. 01` 이
+    `\2026. 01` 로 나오는 것을 막는다. 부르는 쪽이 자리를 알고, 문단은 자기
+    글자만 본다.
+    """
     para = pen.source.get(node.path)
     if para is None:
         return []
+
+    def _lead(text: str) -> str:
+        return _lead_escape(text) if lead else text
     body = _squeeze(_inline(para.inlines, pen, False))
     shots = _pictures(para)
     alt = _attr(node, "alt")
@@ -366,7 +376,7 @@ def _paragraph(node: refined.Node, pen: _Pen, indent: str = "") -> List[str]:
                     for x in shots)):
         head = " ".join("![%s](%s)" % (alt, pen.image(x.target))
                         for x in shots)
-        return [("%s %s" % (head, _lead_escape(body))).strip()]
+        return [("%s %s" % (head, _lead(body))).strip()]
 
     tagged = _tagged(para, pen)
     if tagged:
@@ -381,13 +391,13 @@ def _paragraph(node: refined.Node, pen: _Pen, indent: str = "") -> List[str]:
     # `anchor = after_text` 면 글자가 먼저다. 그 밖은 IR₀ 순서를 따른다
     if body and pieces:
         if _attr(node, "anchor") == "after_text":
-            blocks.extend([_lead_escape(body)] + pieces)
+            blocks.extend([_lead(body)] + pieces)
         else:
-            blocks.extend(pieces + [_lead_escape(body)])
+            blocks.extend(pieces + [_lead(body)])
     elif pieces:
         blocks.extend(pieces)
     elif body:
-        blocks.append(_lead_escape(body))
+        blocks.append(_lead(body))
     if node.tag == "quote":
         # **인용은 서식이다.** 구조를 바꾸지 않는다 — 줄 머리에 `> ` 를 붙일
         # 뿐이고 블록의 자리는 그대로다. 근거: `L1_spec02:29 · 121` ·
@@ -595,6 +605,17 @@ def _cell_index(table: ir0.Table, cell: ir0.Cell, head: str) -> List[str]:
 def _group(group: tree.Group, pen: _Pen, depth: int = 0) -> List[str]:
     """묶음 하나. **자식의 렌더링 결과를 조합한다.**"""
     out: List[str] = []
+    if group.kind == "row":
+        # **한 행을 한 줄** (D-18). 자식의 렌더링 결과를 한 칸 공백으로 이어
+        # 붙이기만 한다 — 셀의 **내용을 읽지 않는다.** 구분자 셀만 공백을
+        # 달리 붙이는 규칙은 넣지 않는다 (폴드 원칙 D-05). 그래서 우리는
+        # `문서번호 : 값` 이고 정답지는 `문서번호: 값` 이다 (의도적 차이)
+        pieces: List[str] = []
+        for item in group.members:
+            got = (_group(item, pen, depth) if isinstance(item, tree.Group)
+                   else _paragraph(item, pen, lead=not pieces))
+            pieces.extend(piece for piece in got if piece.strip())
+        return [" ".join(pieces)] if pieces else []
     if group.kind == "table":
         head = next((m for m in group.members
                      if isinstance(m, refined.Node) and m.path == group.head),

@@ -813,7 +813,7 @@ sample | body[1].r1c0[0] | artifact | empty | -
 sample | body[1].r1c1[0] | artifact | empty | -
 sample | body[1].r1c2[0] | artifact | empty | -
 sample | body[2] | artifact | empty | -
-sample | body[3] | table | data | cols=3,rows=7
+sample | body[3] | table | key_value | cols=3,rows=7
 sample | body[3].r0c0[0] | text | - | -
 sample | body[3].r0c1[0] | text | - | -
 sample | body[3].r0c2[0] | text | - | -

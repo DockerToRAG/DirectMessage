@@ -263,44 +263,6 @@ def _anchor(nodes: List[refined.Node],
     return out
 
 
-def _header_row(table) -> bool:
-    """바깥 표에 **머리글 행**이라는 근거가 있는가. 신호 (a) 또는 (b).
-
-        (a)  첫 행에 `w:tblHeader` 선언
-        (b)  첫 행의 모든 셀이 굵게 또는 음영 ∧ 나머지 행 중 그런 행이 없음
-
-    신호 (c)(모든 행의 실효 셀 수가 같음)는 **쓰지 않는다** — 31/31 참이라
-    변별력이 없다 (`12_table_block_cells.md`).
-
-    근거가 없으면 첫 행은 그냥 첫 행이고, 그것을 머리글이라 부르는 것은
-    추론이다. 그래서 `col_label` 을 비운다.
-    """
-    rows = table.rows
-    if not rows:
-        return False
-    prop = rows[0].props.get("trPr/tblHeader")
-    if prop is not None and prop.val not in ("0", "false"):
-        return True
-
-    def shaded(cell) -> bool:
-        shd = cell.props.get("tcPr/shd")
-        if shd is None:
-            return False
-        return not (shd.get("fill", "auto") in ("auto", "")
-                    and shd.val in ("clear", "nil", ""))
-
-    def bold(cell) -> bool:
-        paras = [b for b in cell.blocks
-                 if isinstance(b, ir0.Paragraph) and b.text.strip()]
-        return bool(paras) and all(_stats.para_bold(p) for p in paras)
-
-    def heady(row) -> bool:
-        return bool(row.cells) and all(bold(c) or shaded(c)
-                                       for c in row.cells)
-
-    return heady(rows[0]) and not any(heady(r) for r in rows[1:])
-
-
 def _first_text(nodes: Sequence[refined.Node], cell: str) -> str:
     """셀 안의 **첫 글자 있는 노드**의 텍스트."""
     for node in nodes:
@@ -351,7 +313,8 @@ def _extract_nested(nodes: List[refined.Node], tables, tsites,
 
     out = list(nodes)
     for node, outer, row, col, seq in plan:
-        head = _header_row(shape[outer]) if outer in shape else False
+        head = (_stats.header_row(shape[outer])
+                if outer in shape else False)
         # 부모 캡션 번호가 없으면 라벨(`중첩 표 6-1`)을 만들 수 없다.
         # **추측으로 메우지 않고 진단으로 보낸다** — `number` 패턴을 넓히는
         # 것이 대안이지만 넓히면 낱말 목록이 자라고 반증할 오라클이 없다.
@@ -436,6 +399,29 @@ def _serve(nodes: List[refined.Node]) -> List[refined.Node]:
     return out
 
 
+def _rowwise(nodes: List[refined.Node]) -> List[refined.Node]:
+    """M6 — `key_value` 표에 **한 줄 렌더링 표시**를 싣는다 (D-18).
+
+    풀기만 하면 `문서번호` · `:` · `Tech-2026-12121` 이 **블록 셋**이 되어 키와
+    값이 끊긴다. 청킹에서 서로를 잃으므로 한 행을 한 줄로 내야 한다.
+
+    **순서를 바꾸지 않는다** — 표시만 싣는다. 그래서 Move 를 기록하지 않는다.
+    행 묶음을 만드는 것은 IR₁(`ir1/tree.py`)이고, 이어 붙이는 것은
+    Emitter 다. 여기서는 **어느 표가 그 대상인가**만 말한다.
+
+    `attrs` 로 가는 이유는 경계 원칙(D-05)이다 — Emitter 와 IR₁ 이 DLA 의 라벨
+    어휘를 다시 읽지 않게, 판정 결과를 노드에 실어 보낸다.
+    """
+    out = []
+    for node in nodes:
+        if node.tag == "table" and node.detail == "key_value":
+            out.append(dataclasses.replace(
+                node, attrs=tuple(sorted(node.attrs + (("row_join", "1"),)))))
+        else:
+            out.append(node)
+    return out
+
+
 def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
           tsites: Sequence[object] = ()) -> Result:
     """평면 열을 배치한다. **선언적이다** — 최종 순서를 먼저 계산한다.
@@ -455,6 +441,7 @@ def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
     nested: List[str] = []
     notes: List[str] = []
     final = _extract_nested(final, tables, tsites, nested, notes)
+    final = _rowwise(final)
     final = _serve(final)
 
     first = {node.path: index for index, node in enumerate(nodes)}

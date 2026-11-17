@@ -24,7 +24,7 @@
   body[4]                    heading    2        body        style        1  1. 적용 범위
   body[5]                    text       -        body        -            0  본 규격서는 감속비 1:5부터 1:50까지의 단단 및 2단 유성 감속기 
   body[6]                    text       -        body        -            0  하우징 커버, 출력 플랜지, 오일 게이지 등 부속품은 별도 규격을 따르며
-  body[7]                    text       -        body        -            0  ※ 본 규격서와 승인 도면이 상충하는 경우 승인 도면을 우선한다.
+  body[7]                    quote      -        body        heuristic    2  ※ 본 규격서와 승인 도면이 상충하는 경우 승인 도면을 우선한다.
   body[8]                    heading    2        body        style        1  2. 제품 개요
   body[9]                    heading    3        body        style        1  2.1 구성
   body[10]                   text       -        body        -            0  하우징 조립체는 다음 부품으로 구성된다.
@@ -127,7 +127,7 @@
   body[43]                   list       ordered  body        schema       1  내부를 0.05 MPa로 가압한다.
   body[44]                   list       ordered  body        schema       1  3분간 압력을 유지하며 압력 강하를 기록한다.
   body[45]                   list       ordered  body        schema       1  압력 강하가 0.5 kPa 이하이면 합격으로 판정한다.
-  body[46]                   text       -        body        -            0  가압 상태에서는 시험용 마개를 분리하지 않는다. 압력 해제를 확인한 후 
+  body[46]                   quote      -        body        style        1  가압 상태에서는 시험용 마개를 분리하지 않는다. 압력 해제를 확인한 후 
   body[47]                   heading    4        body        schema       1  4.2.1 시험 장비
   body[48]                   figure     -        body        heuristic    2  공기 누설 시험기 (분해능 0.1 kPa 이상)
   body[49]                   text       -        body        -            0  시험 장비는 연 1회 교정하며, 교정 성적서를 품질보증팀에 보관한다.
@@ -207,7 +207,7 @@
       · body[4]                  heading    1. 적용 범위
       · body[5]                  text       본 규격서는 감속비 1:5부터 1:50까지의 단단 및 2단 유성 감속기 하우징에
       · body[6]                  text       하우징 커버, 출력 플랜지, 오일 게이지 등 부속품은 별도 규격을 따르며 본 규
-      · body[7]                  text       ※ 본 규격서와 승인 도면이 상충하는 경우 승인 도면을 우선한다.
+      · body[7]                  quote      ※ 본 규격서와 승인 도면이 상충하는 경우 승인 도면을 우선한다.
     [section] body[8] h2
       · body[8]                  heading    2. 제품 개요
       [section] body[9] h3
@@ -328,7 +328,7 @@
           · body[43]                 list       내부를 0.05 MPa로 가압한다.
           · body[44]                 list       3분간 압력을 유지하며 압력 강하를 기록한다.
           · body[45]                 list       압력 강하가 0.5 kPa 이하이면 합격으로 판정한다.
-        · body[46]                 text       가압 상태에서는 시험용 마개를 분리하지 않는다. 압력 해제를 확인한 후 작업한다
+        · body[46]                 quote      가압 상태에서는 시험용 마개를 분리하지 않는다. 압력 해제를 확인한 후 작업한다
         [section] body[47] h4
           · body[47]                 heading    4.2.1 시험 장비
           · body[48]                 figure     공기 누설 시험기 (분해능 0.1 kPa 이상)

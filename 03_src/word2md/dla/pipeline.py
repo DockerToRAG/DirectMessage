@@ -113,6 +113,14 @@ def _body(sites):
     return tuple(s for s in sites if s.container in ("body", "cell"))
 
 
+# D3 이 **셀 안에서도 제목을 보는** 표 (D-15). `key_value` 는 **넣지 않는다** —
+# 포장이 완전히 사라지는 표만 여기 든다. `key_value` 는 행 컨테이너가 남아
+# 셀이 자유 블록이 되지 않으므로, 셀은 여전히 **키의 값**이다.
+#
+# 실측으로 그래야 했다. 넣으면 `sample body[3]` 의 값 둘이 제목이 됐다 —
+# `2026. 01 ~ 2026. 09` · `2026. 09.30`. 번호 세그먼트로 읽히기 때문이다.
+# **해체 대상이라는 말이 한 가지 뜻이 아니다**: 렌더링에서 표를 벗기는 것과
+# 셀을 본문으로 올리는 것은 다른 일이다.
 _UNWRAP = ("degenerate_row", "degenerate_col", "grid", "abstract")
 
 

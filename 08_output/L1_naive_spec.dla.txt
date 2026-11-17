@@ -149,7 +149,7 @@
   body[59]                   text       -        body        -            0  PWM 듀티는 기본값 50 %로 설정되며, DVFS 활성화 시 부하에 따
   body[60]                   heading    3        body        style        1  4.1 주의 사항
   body[61]                   figure     -        body        heuristic    2  공급 전압이 3.13 V 미만으로 하강한 상태에서 추론을 개시할 경우, 
-  body[62]                   text       -        body        -            0  “모듈은 전원 인가 후 최소 200 ms 동안 초기화 상태를 유지하여야 
+  body[62]                   quote      -        body        heuristic    2  “모듈은 전원 인가 후 최소 200 ms 동안 초기화 상태를 유지하여야 
   body[63]                   text       -        body        -            0  장기 보관 시에는 정전기 차폐 포장을 사용하고, 상대 습도 60 % 이하
   body[64]                   heading    2        body        style        1  5. 참고 문헌
   body[65]                   list       ordered  body        schema       1  ECSS-Q-ST-60C, Space product assurance —
@@ -353,7 +353,7 @@
       [section] body[60] h3
         · body[60]                 heading    4.1 주의 사항
         · body[61]                 figure     공급 전압이 3.13 V 미만으로 하강한 상태에서 추론을 개시할 경우, 부동소수
-        · body[62]                 text       “모듈은 전원 인가 후 최소 200 ms 동안 초기화 상태를 유지하여야 하며, 
+        · body[62]                 quote      “모듈은 전원 인가 후 최소 200 ms 동안 초기화 상태를 유지하여야 하며, 
         · body[63]                 text       장기 보관 시에는 정전기 차폐 포장을 사용하고, 상대 습도 60 % 이하를 유지
     [section] body[64] h2
       · body[64]                 heading    5. 참고 문헌
