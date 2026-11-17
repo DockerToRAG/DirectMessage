@@ -27,6 +27,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from typing import List, Optional
 
@@ -119,6 +120,46 @@ def _fence(prop: Optional[ET.Element], key: str, fallback: str) -> str:
     return FENCE.get(_val(found), ".") or "."
 
 
+def _mathy(char: str, digits: bool = True) -> bool:
+    """**수식 글자**인가 — 대소가 있는 글자(`Lu`·`Ll`)와 수(`Nd`)다.
+
+    `str.isalnum()` 을 쓰면 **한글이 걸린다.** 토큰 쪼개기의 근거는
+    `4ac → 4 a c` 처럼 **붙은 글자가 곱**이라는 것이고, 한글은 곱이 아니다 —
+    쪼개면 `계산` 이 `계 산` 이 된다 (실측 `sample body[34]`).
+
+    범주로 가른다. 글자를 나열하지 않는다.
+    """
+    if not char:
+        return False
+    kind = unicodedata.category(char)
+    return kind in ("Lu", "Ll") or (digits and kind == "Nd")
+
+
+def _words(text: str) -> str:
+    """수식 안의 **글**을 `\\text{}` 로 싼다. 이어진 덩어리마다 한 번.
+
+    근거: `gold_guide.md` §8 — "글 | `\\text{…}` (공백이나 한글이 든 것)".
+    정답지의 수식 안 한글은 **전부** `\\text{}` 안에 있다 (실측 2/2, 맨 한글
+    0 건). 맨 한글은 LaTeX 수식에서 글꼴이 없어 렌더링이 깨진다.
+
+    **대소가 없는 글자**(`Lo` — 한글·한자·가나·타이…)만 고른다. 그리스 문자는
+    `Ll`·`Lu` 이므로 걸리지 않는다 — `\\theta` 는 수식 변수다.
+    """
+    out = []
+    hold = []
+    for char in text:
+        if unicodedata.category(char) == "Lo":
+            hold.append(char)
+            continue
+        if hold:
+            out.append(r"\text{%s}" % "".join(hold))
+            hold = []
+        out.append(char)
+    if hold:
+        out.append(r"\text{%s}" % "".join(hold))
+    return "".join(out)
+
+
 def _text(node: ET.Element, split: bool = True) -> str:
     """`m:t` 하나. 기호를 바꾸고 LaTeX 특수 글자를 피한다.
 
@@ -141,9 +182,9 @@ def _text(node: ET.Element, split: bool = True) -> str:
     for char in body:
         if char.isalnum() and previous == "\\":
             out.append(" ")
-        elif split and char.isalnum() and previous.isalpha():
+        elif split and _mathy(char) and _mathy(previous, digits=False):
             out.append(" ")
-        elif split and char.isalpha() and previous.isalnum():
+        elif split and _mathy(char, digits=False) and _mathy(previous):
             out.append(" ")
         if char in SYMBOL:
             out.append(SYMBOL[char])
@@ -171,8 +212,18 @@ def _run(node: ET.Element) -> str:
     plain = prop is not None and (
         prop.find(M + "nor") is not None or style == "p")
     body = "".join(_text(t, not plain) for t in node.findall(M + "t"))
+    raw = "".join(t.text or "" for t in node.findall(M + "t"))
     if plain and body.strip():
         bare = body.strip()
+        # **글자가 없으면 감싸지 않는다.** `\mathrm` 이 바꾸는 것은 글자의
+        # 기울임뿐이고, 수와 연산자·구두점은 수식에서 이미 정체다. 감싸면
+        # 글자만 늘고 뜻이 같다 — 실측 `sample body[36]` 이
+        # `\mathrm{+}` · `\mathrm{-}` · `\mathrm{.}` · `\mathrm{2}` 를 냈다.
+        # 정답지의 `\mathrm` 29 건은 **전부 글자뿐**이다 (n·max·kN·eq·U·Kr·Ba).
+        # **원문 글자로 판정한다** — 변환된 쪽을 보면 `×`→`\times` 의 글자가
+        # 걸린다
+        if not any(unicodedata.category(c).startswith("L") for c in raw):
+            return bare
         # 정체로 적힌 **함수 이름**은 LaTeX 명령이 있다. 정답지가 `\sin` ·
         # `\log` · `\lim` 으로 적는다 (`L2_math:72 · 76 · 68`).
         # `\mathrm{sin}` 도 같은 모양이지만 글자가 다르고, LaTeX 관례도
@@ -189,7 +240,9 @@ def _run(node: ET.Element) -> str:
     if style == "b" and body.strip():
         # 굵은 수식 글자. 근거: `L2_math:50` 의 `\mathbf{F} \cdot d \mathbf{r}`
         return r"\mathbf{%s}" % body.strip()
-    return body
+    # 선언이 없는 런의 **글**도 `\text{}` 로 싼다 (gold_guide §8). 선언된 런만
+    # 싸면 `sample body[34]` 의 `계` 가 맨 한글로 나온다
+    return _words(body)
 
 
 def _kids(node: ET.Element) -> str:

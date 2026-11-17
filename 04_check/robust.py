@@ -131,6 +131,7 @@ CITED = {
     "레코드 단위 출력": {"sample"},
     "D6b 수동 목록": {"sample"},
     "I3 선언 제목 + 캡션 패턴": {"sample"},
+    "Q6 글 안의 첨자": {"sample"},
     "D8b 구분선": {"L1_naive_spec", "L1_spec02"},
     "Fragment": set(),
     "아이콘": {"L1_naive_spec", "L1_spec02"},
@@ -156,6 +157,14 @@ def _resume(case, doc, out, done):
     if clash:
         hits.append(("I3 선언 제목 + 캡션 패턴",
                      "충돌 %d건 %s" % (len(clash), clash[0].path)))
+
+    # Q6 아래첨자·위첨자 — 글 안의 `vertAlign` 선언. 관례가 없어 버리고 있다
+    marks = [s.path for s in walk.paragraphs(doc)
+             for i in s.para.inlines
+             if isinstance(i, ir0.Run) and "rPr/vertAlign" in i.props]
+    if marks:
+        hits.append(("Q6 글 안의 첨자",
+                     "vertAlign 선언 %d건 %s" % (len(marks), marks[0])))
 
     # D6b — numPr 없는 수동 목록 표지. 제목·꼬리말은 뺀다
     manual = [n for n in out.refined
