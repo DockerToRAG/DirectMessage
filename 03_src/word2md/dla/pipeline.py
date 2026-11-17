@@ -51,7 +51,13 @@ from .walk import (Site, TableSite, paragraphs,
 DEPENDS: Mapping[str, Tuple[str, ...]] = {
     "D0": (),                 # 전역 통계
     "D1": (),                 # 표 분류
-    "D3": ("D0",),            # 제목 판정·수준 추론·Title 판정
+    # 제목 판정·수준 추론·Title 판정.
+    #
+    # **`D1 ≺ D3` 가 진짜 의존이 됐다.** 해체 대상 표의 셀 안에서도 제목을
+    # 판정하므로(B-01 재개) 어느 표가 해체 대상인지 알아야 한다. 명세
+    # `recursion_contract.md` §2-2 가 적어 두고 "대상 0 건이라 구현하지
+    # 않는다" 고 했던 그 의존이다 — 그 측정이 틀렸다 (`DECISIONS.md` D-15).
+    "D3": ("D0", "D1"),
     "D7": (),                 # 캡션 귀속 (선언 경로)
     # 글자 패턴으로 캡션을 찾는다. **D3 에는 의존하지 않는다** — 대상 제외
     # 조건이 `headings.declared_tier`(IR₀ 의 outlineLvl·w:name) 이고 D3 의
@@ -107,8 +113,13 @@ def _body(sites):
     return tuple(s for s in sites if s.container in ("body", "cell"))
 
 
+_UNWRAP = ("degenerate_row", "degenerate_col", "grid", "abstract")
+
+
 def _d3(doc, sites, tsites, out):
-    return _headings.label(_body(sites), out["D0"])
+    layout = frozenset(item.path for item in out["D1"]
+                       if item.kind in _UNWRAP)
+    return _headings.label(_body(sites), out["D0"], layout=layout)
 
 
 def _d7(doc, sites, tsites, out):

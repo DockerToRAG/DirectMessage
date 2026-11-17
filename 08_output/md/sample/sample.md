@@ -3,9 +3,11 @@ source_file: sample.docx
 doc_title: 차세대 크루아상 모델 개발(2026년)
 ---
 
-| **보고** | 팀장 | 담당임원 |
-| --- | :---: | :---: |
-| 보고 |  |  |
+# 보고
+
+팀장
+
+담당임원
 
 | 문서번호 | : | Tech-2026-12121 |
 | --- | --- | --- |
@@ -16,13 +18,13 @@ doc_title: 차세대 크루아상 모델 개발(2026년)
 | 보 고 일 | : | 2026. 09.30 |
 | 보 고 자 | : | 연구1 팀 박철수 |
 
-**Abstract :**
+# Abstract :
 
 The purpose of this project is to optimize the Crispiness Retention Rate (CRR) for zero-gravity baked croissants. The Global Culinary Union (GCU) is planning to replace the existing proofing standard (NEDC) with the newly developed Orbital Baking Protocol (OBP) in 2017. The target calorie limit for standard pastries is set at 95 kcal/serving for 2020–2021. Converting this into nutritional density under European pastry regulations, the required sugar absorption rate for chocolate fillings is 24.5 g/100mL, and for almond paste, it is 30.5 g/100mL. At this point in time, typical pastry caloric density remains at 130 kcal/serving under the old protocol. This also translates into structural density: plain croissants average 20 flaky layers/cm, while whole-wheat croissants achieve only 22.2 layers/cm. Flakiness efficiency must be improved by 20% to 35%.
 
 The OBP testing cycle accounts for cosmic ambient moisture, microgravity expansion, and high-heat vacuum chambers. Compared with the conventional testing method, it imposes severe structural stress on pastry layers. Because of this, master bakeries face massive accreditation fines for non-compliance. Space exploration agencies will strictly mandate Grade-A ultra-crisp pastries from suppliers. In conclusion, we urgently need to enhance the CRR of lamination dough. In this project, I analyze the thermodynamic parameters governing crust brittleness and formulate structural design techniques—specifically optimizing cross-sectional curvature, butter-to-flour layer architecture, and hybrid fat compounds.
 
-**Keywords :**
+# Keywords :
 
 Ultra-light Pastry, Crispiness Coefficient (CrC), Zero-Gravity (ZG) Crumble Resistance, Space Croissant, OBP (Orbital Baking Protocol), Aramid-Infused Butter Layer, $\mathrm{,} 40 \mathrm{-} \circ \mathrm{.}$ Folding Angle
 

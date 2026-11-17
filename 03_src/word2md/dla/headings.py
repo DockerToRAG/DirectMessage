@@ -82,7 +82,8 @@ def declared_tier(site: Site) -> Optional[Tuple[int, str]]:
     return None
 
 
-def is_candidate(site: Site, stat: _stats.Stats, first: str = "") -> bool:
+def is_candidate(site: Site, stat: _stats.Stats, first: str = "",
+                 layout=()) -> bool:
     """추론 후보인가.
 
     **배제는 AND, 인정은 OR** 이다. 배제 관문은 전부 불리언이거나 문서 상대값
@@ -104,8 +105,19 @@ def is_candidate(site: Site, stat: _stats.Stats, first: str = "") -> bool:
         return False
     if para.numbering is not None:
         return False            # 워드 목록. 번호를 워드가 그린다
-    if site.in_table:
-        return False            # 표 셀 안의 제목은 Layer 2 소관
+    if site.in_table and not any(site.path.startswith(p + ".")
+                                 for p in layout):
+        # **해체 대상 표의 셀은 본문 흐름이다.** 그 표는 표로 남지 않으므로
+        # 셀 안의 제목이 판정 대상에서 빠지면 splice 뒤에 라벨 없는 제목이
+        # 남는다 (`recursion_contract.md` §2-2).
+        #
+        # 데이터 표의 셀은 그대로 막는다 — 그 셀은 표의 칸이고 본문 흐름이
+        # 아니다.
+        #
+        # 실측: 해체 대상 표의 셀 문단 17 개 중 후보 **2 개**, 오탐 0.
+        # 굵게가 둘을 고르고 **아래의 길이 관문**이 긴 본문 셋(859·707·178 자,
+        # 중위 36)을 막는다.
+        return False
     if para.style.key in _OTHER_ROLES:
         return False            # 스타일이 다른 역할을 선언했다
     if stat.median_len and len(text) > stat.median_len:
@@ -124,15 +136,28 @@ def is_candidate(site: Site, stat: _stats.Stats, first: str = "") -> bool:
 
 
 def inferred_tier(site: Site) -> Tuple[int, str]:
-    """후보에서 오는 눈금. 번호가 없으면 최상위로 본다."""
+    """후보에서 오는 눈금. 번호가 없으면 **번호 절과 형제**로 본다.
+
+    전에는 최상위(`-1`)로 봤다. 그 가정은 **문서 제목 하나**를 위한 것이었고,
+    측정해 보니 코퍼스 전체에서 **한 번도 쓰이지 않은 분기**였다 — 문서 제목은
+    전부 `heading 1` 스타일로 선언돼 있어 `declared` 경로로 간다.
+
+    해체 대상 표의 셀까지 보게 되자 처음 쓰였고, **쓰이자마자 틀렸다.**
+    `sample` 의 `보고`·`Abstract :`·`Keywords :` 셋이 전부 최상위를 주장해
+    `1. 연구 배경` 이하 번호 절이 한 칸씩 밀렸다. 답안은 셋과 번호 절을
+    **같은 수준**(형제)으로 둔다.
+
+    그래서 번호세그먼트의 최상위(`1.` → 0)와 같은 눈금을 준다.
+    """
     found = _SEGMENT.match(site.text)
     if found:
         return len(found.group(1).split(".")) - 1, "번호세그먼트"
-    return _TOP, "번호없음"
+    return 0, "번호없음"
 
 
 def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
-          declared: bool = True, inferred: bool = True) -> Tuple[Label, ...]:
+          declared: bool = True, inferred: bool = True,
+          layout=()) -> Tuple[Label, ...]:
     """제목 라벨을 문서 순서로 낸다.
 
     `declared`·`inferred` 로 경로를 따로 끌 수 있다. 선언 경로를 끄면 추론만
@@ -146,7 +171,7 @@ def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
         tier = declared_tier(site) if declared else None
         source = "declared"
         if tier is None:
-            if not inferred or not is_candidate(site, stat, first):
+            if not inferred or not is_candidate(site, stat, first, layout):
                 continue
             tier, source = inferred_tier(site), "inferred"
         found.append((site, tier[0], tier[1], source))
