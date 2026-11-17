@@ -5,10 +5,15 @@
 한 것과 아직 모르는 것이 섞여 있으면, 숫자가 내려가도 올라가도 뜻이 없다.
 
 ```text
-결함        고쳐야 한다
-의도적 차이   고치지 않기로 정했다 (`materialize.md` §3-0)
-열린 질문    정답지에 근거가 없다 (`emitter.md` §3)
+결함         분류되지 않았다 — **원인을 모른다**
+알려진 결함    고쳐야 하지만 지금 못 고친다 (근거가 부족하다)
+의도적 차이    고치지 않기로 **정했다** (근거와 비용이 있다)
+열린 질문     정답지에 근거가 없다 (`emitter.md` §3)
 ```
+
+**알려진 결함과 의도적 차이를 가르는 것이 이 표의 핵심**이다. 앞은 정답지가
+옳고 우리가 틀린 것, 뒤는 다르지만 우리 쪽에 근거가 있는 것이다. 섞으면
+"차이 N 건" 이 다시 뜻을 잃는다.
 
 ## 절 경로 정확도
 
@@ -60,8 +65,8 @@ KNOWN = (
      ("tau_{x y}", "overline{A B}", "tau_{xy}", "overline{AB}")),
     ("의도적 차이", "중첩 표 라벨의 열 머리글 (materialize.md §3-0)",
      ("중첩 표 6-1**",)),
-    ("열린 질문", "다중 대상 캡션의 자리 — 정답지는 첫 표 앞, 우리는 둘째 표 앞 "
-                "(materialize.md §6-2)",
+    ("알려진 결함", "다중 대상 캡션 — 정답지는 첫 표 앞, 우리는 둘째 표 앞 "
+                 "(recursion_contract.md §6-2). **의도적 차이가 아니다**",
      ("표 4 및 표 5",)),
 )
 
@@ -172,7 +177,7 @@ def _report(case: str, golden: str, mine: str) -> int:
             flaws += 1
     print("   차이 분류")
     for (kind, why), count in sorted(seen.items()):
-        print("      %-10s %3d줄  %s" % (kind, count, why))
+        print("      %-11s %3d줄  %s" % (kind, count, why))
     if not seen:
         print("      없음")
     return flaws
