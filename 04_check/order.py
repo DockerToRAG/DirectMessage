@@ -38,6 +38,20 @@ def _allowed(order):
     return True
 
 
+def same(doc) -> bool:
+    """문서 하나가 **모든 선형 확장에서 같은 출력**을 내는가.
+
+    `main` 이 하는 일을 한 문서로 좁힌 것이다. `04_check/robust.py` 가
+    정답지 없는 문서에도 같은 질문을 하려고 쓴다 — 순서 무관성은 정답지가
+    필요 없는 성질이다.
+    """
+    good = [o for o in itertools.permutations(tuple(pipeline.ORDER))
+            if _allowed(o)]
+    base = pipeline.dump(pipeline.run(doc, order=good[0]))
+    return all(pipeline.dump(pipeline.run(doc, order=o)) == base
+               for o in good)
+
+
 def _docs():
     found = glob.glob(os.path.join(ROOT, "00_test", "**", "*.docx"),
                       recursive=True)

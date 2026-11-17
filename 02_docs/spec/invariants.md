@@ -257,7 +257,15 @@ PYTHONPATH=03_src python3 04_check/snapshot.py        # IR₀ 전사 동결
 PYTHONPATH=03_src python3 04_check/labels.py          # **Λ 동결 (DLA)**
 PYTHONPATH=03_src python3 04_check/ir1.py            # **IR₁ 순서 동결**
 PYTHONPATH=03_src python3 04_check/emitted.py        # **I8 Emitter 보존**
+PYTHONPATH=03_src python3 04_check/golden.py         # 정답지 대조 (차이 분류)
+PYTHONPATH=03_src python3 04_check/robust.py         # **정답지 없는 문서**
 ```
+
+`robust.py` 는 정답지 없는 문서에 파이프라인 전체를 돌린다. 정답지가 없으면
+"맞았다" 를 말할 수 없고, 말할 수 있는 것은 셋이다 — **무너지지 않았다** ·
+**스스로 모순이 없다** · **보류의 전제가 그대로다**. 세 번째가 핵심이다:
+보류는 "지지 픽스처가 N 건이라 미룬다" 였으므로, 새 문서에서 그 현상이
+관측되면 미룰 근거가 사라진다. 조용히 지나가면 **보류가 영구가 된다.**
 
 `emitted.py` 는 `08_output/md/` 의 출력을 읽는다. 먼저
 `sh 08_output/regen_md.sh` 로 만든다.
