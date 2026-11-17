@@ -13,7 +13,6 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-import zipfile
 
 from . import emit, materialize, parse
 from .dla import pipeline, walk
@@ -27,13 +26,13 @@ def convert(src: str):
                                walk.tables(doc))
     out = emit.render(doc, labels, result)
 
+    # **`parse.part` 로 꺼낸다.** `zipfile` 만 쓰면 풀어놓은 OOXML 트리에서
+    # 미디어가 하나도 안 나온다 — 하네스가 그 모양으로 넘긴다.
     blobs = {}
-    if out.media and zipfile.is_zipfile(src):
-        with zipfile.ZipFile(src) as archive:
-            names = set(archive.namelist())
-            for target, name in out.media:
-                if target in names:
-                    blobs[name] = archive.read(target)
+    for target, name in out.media:
+        blob = parse.part(src, target)
+        if blob is not None:
+            blobs[name] = blob
     return out.markdown, blobs
 
 

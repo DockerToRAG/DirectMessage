@@ -389,6 +389,16 @@ def _section(node: ET.Element) -> ir0.Section:
 # ── 묶음 ────────────────────────────────────────────────────────────────
 
 
+def part(src: str, name: str) -> Optional[bytes]:
+    """패키지 안의 파트 하나를 바이트로. **`.docx` 와 풀어놓은 트리를 다 받는다.**
+
+    `_read` 의 공개 이름이다. 미디어를 꺼내는 쪽(CLI)이 같은 길을 써야 한다 —
+    `zipfile` 만 쓰면 하네스가 넘기는 **풀어놓은 OOXML 트리**에서 미디어가
+    하나도 안 나온다 (실측: 자산 회수 0/6).
+    """
+    return _read(src, name)
+
+
 def _read(src: str, name: str) -> Optional[bytes]:
     if os.path.isdir(src):
         path = os.path.join(src, *name.split("/"))
