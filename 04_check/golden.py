@@ -46,6 +46,15 @@ import unicodedata
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
+# 이미지 참조의 **번호**. 비교 전에 지운다 — 아이콘 하나를 유지하면 뒤
+# 번호가 전부 한 칸씩 밀려 **그림 줄 전체가 차이로 번진다**. 실측:
+# `L1_spec02` 에서 아이콘 1 개 때문에 16 줄이 차이로 집계됐다.
+#
+# 번호를 지워도 숨는 것이 없다 — 어느 그림이 어느 바이트인지는 하네스의
+# **자산 지표**가 본다 (현재 6/6 · 7/7 · 4/4). 정답지와의 차이에서 묻는 것은
+# "그림이 그 자리에 있는가" 이고 번호는 그 답이 아니다.
+_IMAGE_N = re.compile(r"(media/img)\d+(\.\w+)")
+
 _HEAD = re.compile(r"^(#{1,6})\s+(.*)$")
 _MARK = re.compile(r"\*{1,3}|`|~~")
 
@@ -122,8 +131,18 @@ def _classify(hunk: str):
     return "결함", ""
 
 
+def _renumber(text: str) -> str:
+    """이미지 참조의 번호를 지운다. 차이 분류에만 쓴다."""
+    return _IMAGE_N.sub(r"\1#\2", text)
+
+
 def _report(case: str, golden: str, mine: str) -> int:
+    # **유사도는 원문으로 잰다.** 번호를 지우면 수치가 과거와 비교되지 않고,
+    # 번호가 밀린 것도 출력의 사실이다
     ratio = difflib.SequenceMatcher(None, golden, mine).ratio()
+    # **차이 분류는 번호를 지운 글로 한다.** 원인 하나가 줄 여럿으로 번지면
+    # 분류 건수가 원인의 크기를 말하지 못한다
+    golden, mine = _renumber(golden), _renumber(mine)
     hit, miss, wrong = _section_score(golden, mine)
     total = hit + miss
     print("══ %s" % case)
