@@ -31,26 +31,11 @@
 `harness/` 는 **수정 금지**이므로(AGENTS.md §2-4) 이 규칙에 맞춰 두는 쪽이
 맞다.
 
-### 손으로 더해야 하는 곳이 하나 있다
-
-`04_check/roundtrip.py` 의 `DOCS` 는 **하드코딩 목록**이다. 여기 더하지 않으면
-그 문서의 **전사 손실을 아무도 보지 않는다.**
-
-> 왜 하드코딩인가: 차트 픽스처를 넣지 않았을 때 **27 개 차트가 빈 `Drawing`
-> 이 돼도 개수는 맞아서** 검사가 통과했다. 그 뒤로 목록을 눈에 보이게 뒀다.
-
-```python
-# 04_check/roundtrip.py
-DOCS = ["00_test/L1_naive_spec.docx", …,
-        "00_test/Chart/05_차트_엣지케이스_모음.docx"]   # ← 여기에 더한다
-```
-
-### 나머지 검사기의 발견 규칙
+### 검사기의 발견 규칙
 
 | 검사기 | 무엇을 보고 문서를 찾는가 |
 |---|---|
-| `snapshot` `labels` `ir1` `order` `emitted` `invariants` `output` `robust` | `00_test/**/*.docx` — **자동** |
-| `roundtrip` | **하드코딩 `DOCS`** |
+| `roundtrip` `snapshot` `labels` `ir1` `order` `emitted` `invariants` `output` `robust` | `00_test/**/*.docx` — **자동** |
 | `headings` `numbering` | `00_test/*.golden.md` |
 | `tables` `captions` `rels` | `00_test/*.golden.md` + `sample` 을 따로 본다 |
 | `golden` | `00_test/*.golden.md` |
@@ -232,6 +217,15 @@ rm -rf 00_test/_out/word2md && python3 -m harness -c <이름> -e word2md
 평가 집합이 **셋뿐**이고 정답지가 없다. 그래서 이 셋에 대해 말할 수 있는
 것은 "무너지지 않았다 · 스스로 모순이 없다" 까지다.
 
+> **단서 (D-24)**: 이 셋은 **직접 인용이 0 회이나 집계 측정에는 들어갔다** —
+> D6b 후보 수, 표 분류 측정, 캡션 방향 관례 같은 코퍼스 전체 측정이 이 셋을
+> 포함해서 세어졌고, 그 수치가 결정을 뒷받침했다. 그래서 **간접 영향이
+> 있다.** 이 집합의 점수는 **약하게 오염된 평가**로 해석한다 — 완전한 보류
+> 집합이 아니다.
+>
+> 완전히 깨끗한 평가를 원하면 **아직 아무 측정에도 들어가지 않은 새 문서**가
+> 필요하다. 그것이 이 절차서가 있는 이유다.
+
 ### 새 문서를 어느 집합에 넣는가
 
 ```text
@@ -268,8 +262,7 @@ rm -rf 00_test/_out/word2md && python3 -m harness -c <이름> -e word2md
 
 ```text
 □  문서를 자리에 뒀다 (하네스가 봐야 하면 00_test/ 바로 아래)
-□  04_check/roundtrip.py 의 DOCS 에 더했다
-□  검사기 16종을 돌렸다
+□  검사기 16종을 돌렸다 — 문서 수가 늘었는지 확인했다 (roundtrip 이 센다)
 □  스냅샷 셋을 --update 했고 **생김만** 있는지 확인했다
 □  08_output 을 다시 만들었다 (regen.sh · regen_md.sh)
 □  robust.py 의 ④ 구역에서 `**새**` 가 있는지 봤다

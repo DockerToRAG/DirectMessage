@@ -9,13 +9,16 @@
 from __future__ import annotations
 
 import collections
+import glob
 import os
 import re
 import sys
+import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "03_src"))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import ir0, parse          # noqa: E402
 
@@ -24,17 +27,24 @@ M = parse.M
 A = parse.A
 C = parse.C
 
-DOCS = ["00_test/L1_naive_spec.docx", "00_test/L1_spec02.docx",
-        "00_test/L2_complex_spec.docx", "00_test/L2_math_spec.docx",
-        "00_test/sample/sample.docx",
-        # 차트 픽스처. 넣지 않으면 차트 손실을 **아무도 보지 않는다** —
-        # 실측으로 겪었다: 27개 차트가 빈 `Drawing` 이 돼도 `Drawing` 개수는
-        # 맞아서 이 검사가 통과했다.
-        "00_test/Chart/01_상반기_생산실적_보고서.docx",
-        "00_test/Chart/02_품질불량_분석보고서.docx",
-        "00_test/Chart/03_설비가동_모니터링_리포트.docx",
-        "00_test/Chart/04_원가_에너지_분석.docx",
-        "00_test/Chart/05_차트_엣지케이스_모음.docx"]
+def _docs():
+    """`00_test/` 전체에서 **자동으로** 찾는다. 다른 검사기와 같은 규칙이다.
+
+    **손으로 적는 목록이었다.** 그 목록은 사람이 기억해야만 자라고, 기억하지
+    못하면 **새 문서의 전사 손실을 아무도 보지 않는다.**
+
+    그 위험이 실측으로 드러난 적이 있다 — 차트 픽스처를 목록에 넣지 않았을
+    때 **27 개 차트가 빈 `Drawing` 이 돼도 `Drawing` 개수는 맞아서** 이 검사가
+    통과했다. 그때는 목록에 더해 막았지만, 막은 것은 그 문서 하나였고 다음
+    문서는 다시 기억에 달려 있었다.
+
+    **자동 발견이 그 기억을 대신한다.** 투입 절차에서 사람이 할 일이 하나
+    줄고, 줄어든 그 자리가 빠질 수 있는 자리였다.
+    """
+    found = glob.glob(os.path.join(ROOT, "00_test", "**", "*.docx"),
+                      recursive=True)
+    return sorted(p for p in found
+                  if not os.path.basename(p).startswith("~$"))
 
 
 def walk(blocks):
@@ -157,9 +167,10 @@ def main():
     bad = 0
     print("%-22s %-8s %8s %8s  %s" % ("문서", "항목", "원문", "IR0", ""))
     print("-" * 62)
-    for path in DOCS:
+    found = _docs()
+    for path in found:
         got, want = tally(parse.parse(path)), source(path)
-        stem = os.path.basename(path)[:-5]
+        stem = unicodedata.normalize("NFC", os.path.basename(path))[:-5]
         for key in ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열",
                     "차트점", "Math", "Sdt"):
             # oMath 가 oMathPara 안에 중첩되면 원문 집계가 두 번 센다
@@ -170,7 +181,7 @@ def main():
                   % (stem, key, want[key], got[key], "" if ok else "<<< 손실"))
         print("%-22s %-8s %8s %8d" % ("", "속성", "-", got["속성"]))
         print()
-    print("손실 %d건" % bad)
+    print("문서 %d개 · 손실 %d건" % (len(found), bad))
     return 1 if bad else 0
 
 
