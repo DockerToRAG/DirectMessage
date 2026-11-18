@@ -1,0 +1,3951 @@
+[
+ {
+  "case": "0_level_headers",
+  "engine": "pandoc",
+  "wall": 0.18,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 3,
+    "actual": 3
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 14
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 14
+    }
+   },
+   "text_blocks_compared": 14,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "adjacent_codeblocks",
+  "engine": "pandoc",
+  "wall": 0.15,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 8
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 8
+    }
+   },
+   "text_blocks_compared": 8,
+   "unsupported_constructs": [
+    "4칸 들여쓰기 코드 블록 — 문단으로 취급될 수 있음"
+   ],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "already_auto_ident",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "alternate_document_path",
+  "engine": "pandoc",
+  "wall": 0.09,
+  "error": "종료코드 1 · __.py\", line 1639, in open\n    zinfo = self.getinfo(name)\n  File \"/opt/anaconda3/lib/python3.13/zipfile/__init__.py\", line 1567, in getinfo\n    raise KeyError(\n        'There is no item named %r in the archive' % name)\nKeyError: \"There is no item named 'word/_rels/document.xml.rels' in the archive\""
+ },
+ {
+  "case": "anchor_header_after_anchor",
+  "engine": "pandoc",
+  "wall": 0.15,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 5
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 5
+    }
+   },
+   "text_blocks_compared": 5,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "block_quotes",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 0.94,
+   "overall_3layer": 0.93,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 3,
+     "code": 0,
+     "kinds": 8
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 2,
+     "code": 0,
+     "kinds": 8
+    }
+   },
+   "text_blocks_compared": 8,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "char_styles",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "codeblock",
+  "engine": "pandoc",
+  "wall": 0.25,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "comments",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 0.8341,
+   "overall_3layer": 0.7927,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.1707,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "compact-style-removal",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "cross_reference",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "custom_xml",
+  "engine": "pandoc",
+  "wall": 0.08,
+  "error": "종료코드 1 · __.py\", line 1639, in open\n    zinfo = self.getinfo(name)\n  File \"/opt/anaconda3/lib/python3.13/zipfile/__init__.py\", line 1567, in getinfo\n    raise KeyError(\n        'There is no item named %r in the archive' % name)\nKeyError: \"There is no item named 'word/_rels/document.xml.rels' in the archive\""
+ },
+ {
+  "case": "deep_normalize",
+  "engine": "pandoc",
+  "wall": 0.15,
+  "error": null,
+  "scores": {
+   "overall": 0.9412,
+   "overall_3layer": 0.9265,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.7062,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "definition_list",
+  "engine": "pandoc",
+  "wall": 0.15,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "diagram",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 0.9,
+   "overall_3layer": 0.875,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.5,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "double_strikeout",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "drop_cap",
+  "engine": "pandoc",
+  "wall": 0.12,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "dummy_item_after_list_item",
+  "engine": "pandoc",
+  "wall": 0.15,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "dummy_item_after_paragraph",
+  "engine": "pandoc",
+  "wall": 0.15,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "empty_field",
+  "engine": "pandoc",
+  "wall": 0.16,
+  "error": null,
+  "scores": {
+   "overall": 0.9879,
+   "overall_3layer": 0.9848,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.9393,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "enumerated_headings",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 3,
+    "actual": 3
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "field_no_instrText",
+  "engine": "pandoc",
+  "wall": 0.18,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "field_no_instrText_codeblock",
+  "engine": "pandoc",
+  "wall": 0.17,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "field_tracked_instrText",
+  "engine": "pandoc",
+  "wall": 0.15,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "german_styled_lists",
+  "engine": "pandoc",
+  "wall": 0.16,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "hanging_indent",
+  "engine": "pandoc",
+  "wall": 0.15,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "headers",
+  "engine": "pandoc",
+  "wall": 0.31,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 6,
+    "actual": 6
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 13
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 13
+    }
+   },
+   "text_blocks_compared": 13,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "i18n_blocks",
+  "engine": "pandoc",
+  "wall": 0.18,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 2,
+    "actual": 2
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "image_vml",
+  "engine": "pandoc",
+  "wall": 0.26,
+  "error": null,
+  "scores": {
+   "overall": 0.84,
+   "overall_3layer": 0.805,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.5,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 1,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 1,
+    "decorative_emitted": 0,
+    "files_found": 1,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "image_vml_as_object",
+  "engine": "pandoc",
+  "wall": 0.2,
+  "error": null,
+  "scores": {
+   "overall": 0.84,
+   "overall_3layer": 0.805,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.5,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 1,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "inline_code",
+  "engine": "pandoc",
+  "wall": 0.19,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "inline_formatting",
+  "engine": "pandoc",
+  "wall": 0.2,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 5
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 5
+    }
+   },
+   "text_blocks_compared": 5,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "inline_images",
+  "engine": "pandoc",
+  "wall": 0.16,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 2,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 2,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 2,
+    "recovered": 2,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 2,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "instrText_hyperlink",
+  "engine": "pandoc",
+  "wall": 0.16,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "link_in_notes",
+  "engine": "pandoc",
+  "wall": 0.17,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "link_tooltips",
+  "engine": "pandoc",
+  "wall": 0.19,
+  "error": null,
+  "scores": {
+   "overall": 0.9829,
+   "overall_3layer": 0.9787,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.9146,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    }
+   },
+   "text_blocks_compared": 7,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "links",
+  "engine": "pandoc",
+  "wall": 0.2,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 2,
+    "actual": 2
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    }
+   },
+   "text_blocks_compared": 7,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "lists-compact",
+  "engine": "pandoc",
+  "wall": 0.18,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "lists",
+  "engine": "pandoc",
+  "wall": 0.8,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "lists_continuing",
+  "engine": "pandoc",
+  "wall": 0.18,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 2,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 2,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "lists_level_override",
+  "engine": "pandoc",
+  "wall": 0.22,
+  "error": null,
+  "scores": {
+   "overall": 0.8979,
+   "overall_3layer": 0.8774,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.7895,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 6,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 19
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 6,
+     "quotes": 6,
+     "code": 0,
+     "kinds": 15
+    }
+   },
+   "text_blocks_compared": 19,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "lists_restart_8367",
+  "engine": "pandoc",
+  "wall": 0.16,
+  "error": null,
+  "scores": {
+   "overall": 0.9327,
+   "overall_3layer": 0.9192,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8667,
+   "text": 0.8636,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 2,
+    "actual": 2
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 2,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 6
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 3,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 8
+    }
+   },
+   "text_blocks_compared": 6,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "lists_restarting",
+  "engine": "pandoc",
+  "wall": 0.15,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 2,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 2,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "lists_sublist_reset",
+  "engine": "pandoc",
+  "wall": 0.16,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "metadata",
+  "engine": "pandoc",
+  "wall": 0.29,
+  "error": null,
+  "scores": {
+   "overall": 0.8191,
+   "overall_3layer": 0.7739,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.0956,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "metadata_after_normal",
+  "engine": "pandoc",
+  "wall": 0.17,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 6
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 6
+    }
+   },
+   "text_blocks_compared": 6,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "nested_anchors_in_header",
+  "engine": "pandoc",
+  "wall": 0.18,
+  "error": null,
+  "scores": {
+   "overall": 0.9722,
+   "overall_3layer": 0.9652,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.8608,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 5,
+    "actual": 5
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 15
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 15
+    }
+   },
+   "text_blocks_compared": 15,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "nested_instrText",
+  "engine": "pandoc",
+  "wall": 0.19,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "nested_sdt",
+  "engine": "pandoc",
+  "wall": 0.2,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "nested_smart_tags",
+  "engine": "pandoc",
+  "wall": 0.19,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    }
+   },
+   "text_blocks_compared": 7,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "normalize",
+  "engine": "pandoc",
+  "wall": 0.22,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "notes",
+  "engine": "pandoc",
+  "wall": 0.24,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "numbered_header",
+  "engine": "pandoc",
+  "wall": 0.19,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "overlapping_targets",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "pageref",
+  "engine": "pandoc",
+  "wall": 0.17,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 2,
+    "actual": 2
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "relative_indentation_blockquotes",
+  "engine": "pandoc",
+  "wall": 0.16,
+  "error": null,
+  "scores": {
+   "overall": 0.9497,
+   "overall_3layer": 0.9372,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.7487,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 6
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 5
+    }
+   },
+   "text_blocks_compared": 6,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "sdt_elements",
+  "engine": "pandoc",
+  "wall": 0.18,
+  "error": null,
+  "scores": {
+   "overall": 0.9193,
+   "overall_3layer": 0.9041,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.8966,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "sdt_in_footnote",
+  "engine": "pandoc",
+  "wall": 0.17,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "special_punctuation",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_captions_no_field",
+  "engine": "pandoc",
+  "wall": 0.16,
+  "error": null,
+  "scores": {
+   "overall": 0.95,
+   "overall_3layer": 0.9375,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.75,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_captions_with_field",
+  "engine": "pandoc",
+  "wall": 0.17,
+  "error": null,
+  "scores": {
+   "overall": 0.9067,
+   "overall_3layer": 0.8859,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.9,
+   "text": 0.6837,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 2,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    },
+    "actual": {
+     "tables": 2,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    }
+   },
+   "text_blocks_compared": 7,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_gridbefore",
+  "engine": "pandoc",
+  "wall": 0.3,
+  "error": null,
+  "scores": {
+   "overall": 0.9287,
+   "overall_3layer": 0.9159,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.9435,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_header_rowspan",
+  "engine": "pandoc",
+  "wall": 0.23,
+  "error": null,
+  "scores": {
+   "overall": 0.9371,
+   "overall_3layer": 0.9264,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.9854,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_one_header_row",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 0.8708,
+   "overall_3layer": 0.8434,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.6538,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_one_row",
+  "engine": "pandoc",
+  "wall": 0.13,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_variable_width",
+  "engine": "pandoc",
+  "wall": 0.17,
+  "error": null,
+  "scores": {
+   "overall": 0.9127,
+   "overall_3layer": 0.8959,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.8636,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_with_list_cell",
+  "engine": "pandoc",
+  "wall": 0.17,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [
+    "raw HTML 블록(blockquote/list/heading) — 문단으로 취급됨"
+   ],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "tables",
+  "engine": "pandoc",
+  "wall": 0.21,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 3,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 3,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "tabs",
+  "engine": "pandoc",
+  "wall": 0.15,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "task_list",
+  "engine": "pandoc",
+  "wall": 0.19,
+  "error": null,
+  "scores": {
+   "overall": 0.8728,
+   "overall_3layer": 0.844,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.88,
+   "text": 0.5442,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 3,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 5,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 8
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "text_in_shape_format",
+  "engine": "pandoc",
+  "wall": 0.19,
+  "error": null,
+  "scores": {
+   "overall": 0.8,
+   "overall_3layer": 0.75,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 0
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "textbox_image",
+  "engine": "pandoc",
+  "wall": 0.22,
+  "error": null,
+  "scores": {
+   "overall": 0.7233,
+   "overall_3layer": 0.8467,
+   "assets": 0.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.6667,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 1,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 2,
+    "recovered": 0,
+    "missing": [
+     "image1.png",
+     "장식 이미지 #2"
+    ],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 0.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "textbox_image_duplicate_encoding",
+  "engine": "pandoc",
+  "wall": 0.15,
+  "error": null,
+  "scores": {
+   "overall": 0.7233,
+   "overall_3layer": 0.8467,
+   "assets": 0.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.6667,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 1,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 2,
+    "recovered": 0,
+    "missing": [
+     "image1.png",
+     "장식 이미지 #2"
+    ],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 0.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "track_changes_scrubbed_metadata",
+  "engine": "pandoc",
+  "wall": 0.16,
+  "error": null,
+  "scores": {
+   "overall": 0.8191,
+   "overall_3layer": 0.7739,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.0956,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "trailing_spaces_in_formatting",
+  "engine": "pandoc",
+  "wall": 0.16,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "trim_last_inline",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "unicode",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "unused_anchors",
+  "engine": "pandoc",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "verbatim_subsuper",
+  "engine": "pandoc",
+  "wall": 0.15,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 8
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 8
+    }
+   },
+   "text_blocks_compared": 8,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ }
+]

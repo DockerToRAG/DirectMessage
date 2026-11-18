@@ -1,0 +1,311 @@
+[
+ {
+  "id": "academic_008",
+  "domain": "academic",
+  "gt": [],
+  "state": "ok",
+  "md_chars": 4152,
+  "media": 0,
+  "headings_emitted": 6,
+  "tables_emitted": 0
+ },
+ {
+  "id": "finance_019",
+  "domain": "finance",
+  "gt": [
+   "tables"
+  ],
+  "state": "ok",
+  "md_chars": 135649,
+  "media": 4,
+  "headings_emitted": 82,
+  "tables_emitted": 16,
+  "tables": [
+   {
+    "table_id": "1",
+    "cell_f1": 1.0,
+    "match": 0,
+    "cols_gold": 2,
+    "cols_got": 2,
+    "rows_gold": 41,
+    "rows_got": 51,
+    "caption_gold": null,
+    "shared": true
+   },
+   {
+    "table_id": "2",
+    "cell_f1": 0.8812,
+    "match": 3,
+    "cols_gold": 7,
+    "cols_got": 9,
+    "rows_gold": 13,
+    "rows_got": 13,
+    "caption_gold": null,
+    "shared": false
+   },
+   {
+    "table_id": "3",
+    "cell_f1": 0.9688,
+    "match": 4,
+    "cols_gold": 4,
+    "cols_got": 4,
+    "rows_gold": 8,
+    "rows_got": 8,
+    "caption_gold": null,
+    "shared": false
+   },
+   {
+    "table_id": "4",
+    "cell_f1": 1.0,
+    "match": 5,
+    "cols_gold": 2,
+    "cols_got": 2,
+    "rows_gold": 11,
+    "rows_got": 11,
+    "caption_gold": null,
+    "shared": false
+   },
+   {
+    "table_id": "5",
+    "cell_f1": 1.0,
+    "match": 6,
+    "cols_gold": 4,
+    "cols_got": 4,
+    "rows_gold": 11,
+    "rows_got": 11,
+    "caption_gold": null,
+    "shared": false
+   },
+   {
+    "table_id": "6",
+    "cell_f1": 1.0,
+    "match": 7,
+    "cols_gold": 4,
+    "cols_got": 4,
+    "rows_gold": 5,
+    "rows_got": 5,
+    "caption_gold": null,
+    "shared": false
+   },
+   {
+    "table_id": "7",
+    "cell_f1": 1.0,
+    "match": 8,
+    "cols_gold": 4,
+    "cols_got": 4,
+    "rows_gold": 9,
+    "rows_got": 9,
+    "caption_gold": null,
+    "shared": false
+   },
+   {
+    "table_id": "8",
+    "cell_f1": 1.0,
+    "match": 9,
+    "cols_gold": 4,
+    "cols_got": 4,
+    "rows_gold": 9,
+    "rows_got": 9,
+    "caption_gold": null,
+    "shared": false
+   },
+   {
+    "table_id": "9",
+    "cell_f1": 0.0217,
+    "match": 0,
+    "cols_gold": 2,
+    "cols_got": 2,
+    "rows_gold": 5,
+    "rows_got": 51,
+    "caption_gold": null,
+    "shared": true
+   },
+   {
+    "table_id": "10",
+    "cell_f1": 1.0,
+    "match": 10,
+    "cols_gold": 6,
+    "cols_got": 6,
+    "rows_gold": 18,
+    "rows_got": 19,
+    "caption_gold": null,
+    "shared": false
+   },
+   {
+    "table_id": "11",
+    "cell_f1": 0.0606,
+    "match": 11,
+    "cols_gold": 3,
+    "cols_got": 6,
+    "rows_gold": 2,
+    "rows_got": 10,
+    "caption_gold": null,
+    "shared": true
+   },
+   {
+    "table_id": "12",
+    "cell_f1": 0.0227,
+    "match": 14,
+    "cols_gold": 3,
+    "cols_got": 2,
+    "rows_gold": 5,
+    "rows_got": 37,
+    "caption_gold": null,
+    "shared": true
+   },
+   {
+    "table_id": "13",
+    "cell_f1": 0.9833,
+    "match": 11,
+    "cols_gold": 6,
+    "cols_got": 6,
+    "rows_gold": 10,
+    "rows_got": 10,
+    "caption_gold": null,
+    "shared": true
+   },
+   {
+    "table_id": "14",
+    "cell_f1": 1.0,
+    "match": 12,
+    "cols_gold": 6,
+    "cols_got": 6,
+    "rows_gold": 9,
+    "rows_got": 9,
+    "caption_gold": null,
+    "shared": false
+   },
+   {
+    "table_id": "15",
+    "cell_f1": 0.9714,
+    "match": 13,
+    "cols_gold": 3,
+    "cols_got": 3,
+    "rows_gold": 7,
+    "rows_got": 7,
+    "caption_gold": null,
+    "shared": false
+   },
+   {
+    "table_id": "16",
+    "cell_f1": 1.0,
+    "match": 14,
+    "cols_gold": 2,
+    "cols_got": 2,
+    "rows_gold": 37,
+    "rows_got": 37,
+    "caption_gold": null,
+    "shared": true
+   },
+   {
+    "table_id": "17",
+    "cell_f1": 0.6468,
+    "match": 15,
+    "cols_gold": 4,
+    "cols_got": 4,
+    "rows_gold": 32,
+    "rows_got": 32,
+    "caption_gold": null,
+    "shared": false
+   }
+  ]
+ },
+ {
+  "id": "legal_007",
+  "domain": "legal",
+  "gt": [
+   "qa"
+  ],
+  "state": "ok",
+  "md_chars": 27899,
+  "media": 0,
+  "headings_emitted": 9,
+  "tables_emitted": 0
+ },
+ {
+  "id": "legal_019",
+  "domain": "legal",
+  "gt": [],
+  "state": "ok",
+  "md_chars": 46516,
+  "media": 0,
+  "headings_emitted": 22,
+  "tables_emitted": 0
+ },
+ {
+  "id": "legal_021",
+  "domain": "legal",
+  "gt": [],
+  "state": "ok",
+  "md_chars": 63942,
+  "media": 0,
+  "headings_emitted": 116,
+  "tables_emitted": 0
+ },
+ {
+  "id": "policy_001",
+  "domain": "policy",
+  "gt": [
+   "tables"
+  ],
+  "state": "ok",
+  "md_chars": 7120,
+  "media": 0,
+  "headings_emitted": 1,
+  "tables_emitted": 1,
+  "tables": [
+   {
+    "table_id": "1",
+    "cell_f1": 0.75,
+    "match": 0,
+    "cols_gold": 4,
+    "cols_got": 4,
+    "rows_gold": 4,
+    "rows_got": 4,
+    "caption_gold": null,
+    "shared": false
+   }
+  ]
+ },
+ {
+  "id": "policy_002",
+  "domain": "policy",
+  "gt": [
+   "tables",
+   "qa"
+  ],
+  "state": "받지 못함"
+ },
+ {
+  "id": "technical_006",
+  "domain": "technical",
+  "gt": [
+   "headings"
+  ],
+  "state": "ok",
+  "md_chars": 11736,
+  "media": 0,
+  "headings_emitted": 78,
+  "tables_emitted": 1,
+  "headings": {
+   "번호 지움": {
+    "recall": 0.8889,
+    "depth_agree": 1.0,
+    "n": 18,
+    "found": 16
+   },
+   "번호 그대로": {
+    "recall": 0.0,
+    "depth_agree": null,
+    "n": 18,
+    "found": 0
+   }
+  }
+ },
+ {
+  "id": "technical_007",
+  "domain": "technical",
+  "gt": [],
+  "state": "받지 못함"
+ }
+]
