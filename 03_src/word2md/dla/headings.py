@@ -91,16 +91,15 @@ def declared_tier(site: Site) -> Optional[Tuple[int, str]]:
     return None
 
 
-def is_candidate(site: Site, stat: _stats.Stats, first: str = "",
-                 layout=()) -> bool:
+def is_candidate(site: Site, stat: _stats.Stats, layout=()) -> bool:
     """추론 후보인가.
 
     **배제는 AND, 인정은 OR** 이다. 배제 관문은 전부 불리언이거나 문서 상대값
     (`median_len`) 이고, 인정 신호도 전부 불리언이거나 문서 내 서열이다.
     상수가 없다.
 
-    인정 신호가 여섯인 이유는 **문서마다 살아 있는 신호가 다르기 때문**이다.
-    실측:
+    인정 신호가 **다섯**인 이유는 **문서마다 살아 있는 신호가 다르기
+    때문**이다. 실측:
 
         L1_spec02        keepNext 12건이 떠받친다. 간격은 전 문서가 None
         L1_naive_spec    keepNext·굵게·크기 **전부 0**. 간격 서열만 남는다
@@ -108,6 +107,21 @@ def is_candidate(site: Site, stat: _stats.Stats, first: str = "",
 
     `L1_naive_spec` 은 서식을 깨진 `Heading N` 스타일에만 맡겨서 문단에
     직접 선언한 것이 하나도 없다. 신호를 하나로 줄이면 이 문서가 0 이 된다.
+
+    **`첫 문단` 신호를 뺐다 (D-30).** 전에는 여섯째 신호로
+    `site.path == first` 가 있었다. 다른 다섯은 문단이 **스스로 내는
+    신호**인데 그것은 **자리**뿐이어서, 글자가 무엇이든 인정했다 —
+    조건식 안에 반증할 조건이 없었다.
+
+    관문을 붙여 남기는 길을 먼저 시험했다. 채택 기준을 측정 전에 적고
+    (`05_external/D12_CRITERION.md`) 관문 7종을 쟀고 **일곱 모두
+    미달**이다. 이 신호에 도달한 문단은 **정의상 스타일 선언이 없는
+    문단**이므로(있으면 `declared_tier` 가 먼저 잡는다) 스타일로 가르려는
+    관문이 작동하지 않는다.
+
+    비용: 외부 70문서에서 제목 68개가 사라지고 그중 실문서 18건은
+    **진짜 제목**이다. 우리 코퍼스 10문서는 **출력이 바뀌지 않는다** —
+    이 신호 하나만으로 생긴 제목이 0건이었다.
     """
     para, text = site.para, site.text.strip()
     if not text:
@@ -140,8 +154,7 @@ def is_candidate(site: Site, stat: _stats.Stats, first: str = "",
         or _stats.para_bold(para)                               # 전체가 굵음
         or bigger                                               # 본문보다 큼
         or stat.space_tier(_stats.space_before(para)) == 0      # 간격 최상위 서열
-        or _SEGMENT.match(site.text)                            # 번호 세그먼트
-        or site.path == first)                                  # 문서의 첫 문단
+        or _SEGMENT.match(site.text))                           # 번호 세그먼트
 
 
 def inferred_tier(site: Site) -> Tuple[int, str]:
@@ -173,14 +186,12 @@ def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
     남으므로, **같은 정답지로 추론 경로를 채점**할 수 있다 — 추론이 필요한
     제목이 정답지에 0건이라는 측정 결과를 우회하는 유일한 길이다.
     """
-    first = next((s.path for s in sites
-                  if not s.in_table and s.text.strip()), "")
     found = []
     for site in sites:
         tier = declared_tier(site) if declared else None
         source = "declared"
         if tier is None:
-            if not inferred or not is_candidate(site, stat, first, layout):
+            if not inferred or not is_candidate(site, stat, layout):
                 continue
             tier, source = inferred_tier(site), "inferred"
         found.append((site, tier[0], tier[1], source))
