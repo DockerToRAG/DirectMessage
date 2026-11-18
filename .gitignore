@@ -3,3 +3,10 @@ __pycache__/
 *.pyc
 .DS_Store
 ~$*
+
+# 검토용 산출물 (D-26). 로컬에는 두고 저장소에는 올리지 않는다 —
+# 기밀 표시가 있는 픽스처의 전문이 Markdown·PNG 로 공개되는 것을 막는다.
+# 어떤 검사도 이것을 입력으로 쓰지 않는다 (D-23). `sh 08_output/regen.sh`
+# 와 `regen_md.sh` 로 언제든 다시 만든다.
+08_output/md/
+08_output/*.dla.txt

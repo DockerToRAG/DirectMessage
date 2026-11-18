@@ -1,5 +1,18 @@
 # L1_naive 기준 변환 엔진 문제점 분석
 
+> **기록 문서 — 재현 명령이 사라졌다.**
+>
+> 이 문서의 `./05_run_tests.sh` 는 다시 쓰기에서 **없어졌다.** 지금의 대응은
+> 이것이다.
+>
+> ```bash
+> rm -rf 00_test/_out/word2md && python3 -m harness -c <케이스> -e word2md
+> ```
+>
+> 요구사항·픽스처 명세는 그대로 유효하고, **구조와 점수 기준선은 옮겨졌다** —
+> 구조는 `02_docs/spec/`, 기준선은 `DECISIONS.md` 의 "현재 수치" 와 태그
+> `baseline-v1` 이 가진다.
+
 대상: `00_test/L1_naive_spec.docx` (피처 35종, 정답 `L1_naive_spec.golden.md`)
 작성: 2026-09-19 / 재현: `./05_run_tests.sh --reuse`
 

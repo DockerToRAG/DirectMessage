@@ -1,199 +1,191 @@
-"""스타일 해석.
+# -*- coding: utf-8 -*-
+"""`styles.xml` 조회.
 
-`styles.xml` 조회만 한다. 판정은 하지 않는다 — 헤딩 수준 결정은
-`normalize.detect_headings` 패스 소관이다 (AGENTS.md 4).
+**조회만 한다. 판단하지 않는다.** `heading 2` 라는 이름을 돌려줄 뿐, 그것이
+헤딩인지는 뒤 단계가 정한다.
 
-답하는 것은 세 가지다.
+## 왜 필요한가
 
-  - 스타일의 이름(`w:name`)은 무엇인가
-  - 스타일의 개요 수준(`w:outlineLvl`)은 무엇인가
-  - 런의 굵게·기울임·등폭이 결국 켜져 있는가
+`document.xml` 에는 `styleId` 밖에 없고, 그 ID 는 문서마다 흩어진다. 실측:
 
-이 픽스처의 `styles.xml` 에는 `Normal` 이 정의되지 않았는데 모든 문단 스타일이
-그것을 `basedOn` 으로 가리킨다. `Hyperlink` 가 가리키는 `DefaultParagraphFont`
-도 없다. 끊어진 참조에서 예외를 던지거나 체인을 포기하면 헤딩 전체를 잃는다 —
-기존 엔진 3종이 구조 점수 0점을 받은 경로다.
+    w:name 'heading 1'       →  styleId  '1' · '10' · 'Heading1'
+    w:name 'heading 2'       →  styleId  '11' · '2' · 'Heading2'
+    w:name 'caption'         →  styleId  '40' · 'Caption'
+    w:name 'list paragraph'  →  styleId  '50' · 'ListParagraph' · 'a0'
 
-색상과 글꼴 크기는 해석하지 않는다. 규약상 버리는 값이다 (RQ-STY-05).
+반대 방향(같은 ID 가 문서마다 다른 뜻)은 **0건**이다. 그래서 `styleId` 를
+분기 조건으로 쓰면 문서마다 깨지고, `w:name` 으로만 판단해야 한다.
+
+## 건지는 것은 셋뿐이다
+
+다섯 문서를 전수 조사한 결과, 스타일에만 있고 문단에는 없는 정보는 셋이다.
+
+    w:name        역할 판정의 주 근거. 대체 불가
+    outlineLvl    비표준 이름의 유일한 근거. 실측: L1_spec02 의 `세부항목`
+    keepNext      캡션·헤딩 보조 단서. 12건 전부 스타일에만 있다
+
+`b`·`color`·`spacing` 은 **문단이 직접 선언하는 것과 겹친다** — 실문서
+`sample` 은 `rPr/sz` 44건을 문단에 직접 쓴다. 그래서 그 셋은 합성하지 않는다.
+필요한 단계가 생기면 그때 한다.
+
+**`sz`·`b`·`spacing/before` 를 합성한다.** 소비자가 생겼기 때문이다 — `dla/stats.py` 의
+`size_tiers` 가 다섯 문서 전부 빈 튜플이었고, 원인이 이 합성의 부재였다.
+합성 뒤 실측:
+
+    L1_naive_spec    tiers=()  →  (40,0) (30,1) (25,2) (22,3)
+    L1_spec02        tiers=()  →  (36,0) (28,1) (24,2)
+    L2_complex_spec  tiers=()  →  (36,0) (28,1) (24,2) (22,3)
+    L2_math_spec     tiers=()  →  (36,0) (28,1)
+    sample           tiers=()  →  변화 없음 (docDefaults 가 없다)
+
+`L1_naive_spec` 에서 합성 크기가 정답 수준과 **1:1** 이다 — 40→h1 · 30→h2 ·
+25→h3 · 22→h4. `w:name` 과 무관한 두 번째 수준 경로다.
+
+## basedOn 체인은 얕고 자주 끊긴다
+
+    L1_naive_spec    16개 스타일이 'Normal'·'DefaultParagraphFont' 를 가리킴 → 전부 끊김
+    L1_spec02        7개가 'a' 를 가리킴 → 끊김
+    L2_complex_spec  7개가 'a' 를 가리킴 → 끊김
+    L2_math_spec     7개가 'a' 를 가리킴 → 끊김
+    sample           끊김 0건
+
+**다섯 중 넷에서 한 칸 만에 끊긴다.** 끊기면 `docDefaults` 로 떨어뜨리고,
+끊겼다는 사실을 `broken` 으로 남긴다 — 기존 엔진 3종이 구조 0점을 받은
+자리이고, 표시가 없으면 다음 사람도 조용히 같은 데서 넘어진다.
 """
 
 from __future__ import annotations
 
 import dataclasses
 import xml.etree.ElementTree as ET
-from typing import Dict, Iterator, List, Optional
+from typing import Dict, Optional
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
-# 등폭 글꼴 런은 인라인 코드가 된다 (F06). 규약이 명시한 것만 넣는다.
-MONO_FONTS = frozenset({"consolas", "courier", "courier new"})
-
-# `<w:b w:val="...">` 에서 끔으로 읽는 값들.
-_OFF = frozenset({"0", "false", "off"})
+_MAX_CHAIN = 16        # 순환 선언 방어. 실측 최대 깊이는 4
 
 
 @dataclasses.dataclass(frozen=True)
-class RunFormat:
-    """런에 최종 적용된 서식. 색상·글꼴 크기는 담지 않는다."""
+class Style:
+    ident: str = ""
+    name: str = ""
+    based: str = ""
+    outline: Optional[int] = None
+    keep_next: bool = False
+    size: Optional[int] = None  # w:rPr/w:sz (half-point). 없으면 docDefaults
+    bold: Optional[bool] = None   # w:rPr/w:b
+    space_before: Optional[int] = None   # w:pPr/w:spacing/@w:before (twip)
+    broken: bool = False       # basedOn 이 가리키는 스타일이 없다
 
-    bold: bool = False
-    italic: bool = False
-    mono: bool = False
+
+def _bold(node: ET.Element) -> Optional[bool]:
+    """스타일이 **직접** 선언한 굵게. `val="0"`·`"false"` 는 끈 것이다."""
+    found = node.find(W + "rPr/" + W + "b")
+    if found is None:
+        return None
+    return found.get(W + "val") not in ("0", "false")
 
 
-def _int(value) -> Optional[int]:
+def _before(node: ET.Element) -> Optional[str]:
+    """스타일이 직접 선언한 문단 앞 간격."""
+    found = node.find(W + "pPr/" + W + "spacing")
+    return found.get(W + "before") if found is not None else None
+
+
+def _sz(node: ET.Element) -> Optional[str]:
+    """스타일이 **직접** 선언한 글자 크기.
+
+    실측: 제목 스타일이 `sz` 를 직접 적는다 (`L1_naive_spec` 의 `Title` 40 ·
+    `Heading1` 30 · `Heading2` 25 · `Heading3` 22). 그래서 `basedOn` 체인이
+    다섯 중 넷에서 끊겨도 크기는 풀린다.
+    """
+    found = node.find(W + "rPr/" + W + "sz")
+    return found.get(W + "val") if found is not None else None
+
+
+def _int(text: Optional[str]) -> Optional[int]:
     try:
-        return int(value)
+        return int(text)
     except (TypeError, ValueError):
         return None
 
 
-def _toggle(rpr: Optional[ET.Element], tag: str) -> Optional[bool]:
-    """`<w:b/>` 는 켬, `<w:b w:val="0"/>` 은 끔, 없으면 지정 없음(None)."""
-    node = None if rpr is None else rpr.find(W + tag)
-    if node is None:
-        return None
-    value = node.get(W + "val")
-    return True if value is None else value not in _OFF
-
-
-def _mono(rpr: Optional[ET.Element]) -> Optional[bool]:
-    """등폭 여부. 글꼴을 지정했는데 등폭이 아니면 상속된 등폭을 끈다."""
-    node = None if rpr is None else rpr.find(W + "rFonts")
-    if node is None:
-        return None
-    return (node.get(W + "ascii") or "").strip().lower() in MONO_FONTS
-
-
-def _props(rpr: Optional[ET.Element]) -> Dict[str, Optional[bool]]:
-    return {"bold": _toggle(rpr, "b"), "italic": _toggle(rpr, "i"),
-            "mono": _mono(rpr)}
-
-
-def _merge(base: Dict[str, Optional[bool]],
-           props: Dict[str, Optional[bool]]) -> None:
-    """지정된 값만 덮어쓴다. None 은 '건드리지 않음'이다."""
-    for key, value in props.items():
-        if value is not None:
-            base[key] = value
-
-
 class Styles:
-    """`styles.xml` 해석기. 파트가 없는 묶음도 받는다."""
+    """`styles.xml` 한 벌. `resolve` 로 체인을 한 번만 걷는다."""
 
-    def __init__(self, data: Optional[bytes]):
-        self._rpr: Dict[str, ET.Element] = {}
-        self._ppr: Dict[str, ET.Element] = {}
-        self._names: Dict[str, str] = {}
-        self._based_on: Dict[str, str] = {}
-        self._tbl_borders: Dict[str, ET.Element] = {}
-        self._known: set = set()
-        self._defaults: Dict[str, Optional[bool]] = _props(None)
-        if data is None:
+    def __init__(self, data: Optional[bytes]) -> None:
+        self._raw: Dict[str, Style] = {}
+        self._cache: Dict[str, Style] = {}
+        self.default_size: Optional[int] = None   # docDefaults 의 w:sz
+        if not data:
             return
-        root = ET.fromstring(data)
-        doc_defaults = root.find(W + "docDefaults")
-        if doc_defaults is not None:
-            self._defaults = _props(doc_defaults.find(".//" + W + "rPr"))
-        for style in root.findall(W + "style"):
-            style_id = style.get(W + "styleId")
-            if not style_id:
-                continue
-            self._known.add(style_id)
-            name = style.find(W + "name")
-            if name is not None and name.get(W + "val"):
-                self._names[style_id] = name.get(W + "val")
-            rpr = style.find(W + "rPr")
-            if rpr is not None:
-                self._rpr[style_id] = rpr
-            borders = style.find(W + "tblPr/" + W + "tblBorders")
-            if borders is not None:
-                self._tbl_borders[style_id] = borders
-            ppr = style.find(W + "pPr")
-            if ppr is not None:
-                self._ppr[style_id] = ppr
-            parent = style.find(W + "basedOn")
-            if parent is not None and parent.get(W + "val"):
-                self._based_on[style_id] = parent.get(W + "val")
+        try:
+            root = ET.fromstring(data)
+        except ET.ParseError:
+            return
+        defaults = root.find(W + "docDefaults")
+        if defaults is not None:
+            found = defaults.find(".//" + W + "sz")
+            if found is not None:
+                self.default_size = _int(found.get(W + "val"))
 
-    def table_borders(self, style_id: str) -> Optional[ET.Element]:
-        """표 스타일의 `tblBorders`. 체인에서 가장 가까운 선언을 돌려준다.
+        for node in root.findall(W + "style"):
+            ident = node.get(W + "styleId") or ""
+            name = node.find(W + "name")
+            based = node.find(W + "basedOn")
+            outline = node.find(W + "pPr/" + W + "outlineLvl")
+            self._raw[ident] = Style(
+                ident=ident,
+                name=(name.get(W + "val", "") if name is not None else ""),
+                based=(based.get(W + "val", "") if based is not None else ""),
+                outline=_int(outline.get(W + "val")
+                             if outline is not None else None),
+                keep_next=node.find(W + "pPr/" + W + "keepNext") is not None,
+                size=_int(_sz(node)), bold=_bold(node),
+                space_before=_int(_before(node)))
 
-        `AGENTS.md` §4 가 배치용 표 판별 근거로 테이블 스타일 상속을 든다. 표
-        자체에 테두리 속성이 없고 스타일만 지우는 문서가 실제로 있다.
+    def resolve(self, ident: str) -> Style:
+        """체인을 걷어 `name`·`outline`·`keepNext` 를 채운다.
 
-        조회만 한다 — "그래서 배치용인가"는 판단이므로 여기서 하지 않는다.
+        가장 가까운 선언이 이긴다. 끊기면 거기서 멈추고 `broken=True` 를 단다.
         """
-        found = None
-        for ancestor in self._ancestry(style_id):
-            borders = self._tbl_borders.get(ancestor)
-            if borders is not None:
-                found = borders
-        return found
-
-    def style_name(self, style_id: str) -> str:
-        """스타일의 `w:name`. 정의에 없으면 빈 문자열.
-
-        워드는 UI 언어와 무관하게 영어 정식 이름(`"heading 1"`)을 적으므로
-        `styleId` 보다 안정적이다. 이 픽스처는 `"Heading 1"` 을 적는다.
-        """
-        return self._names.get(style_id or "", "")
-
-    def outline_level(self, style_id: str) -> int:
-        """스타일의 `w:outlineLvl`. 지정이 없으면 -1.
-
-        0~8 은 헤딩 1~9 수준이고 9 는 OOXML 이 정의한 '본문 텍스트'다. 0 이
-        유효한 값이므로 '없음'을 -1 로 구별한다.
-
-        `basedOn` 체인을 따라가며 자식이 조상을 덮는다. 사용자 정의 스타일이
-        `Heading1` 을 상속하는 흔한 모양을 잡기 위한 것이다.
-        """
-        level = -1
-        for ancestor in self._ancestry(style_id):
-            ppr = self._ppr.get(ancestor)
-            node = None if ppr is None else ppr.find(W + "outlineLvl")
-            if node is not None:
-                value = _int(node.get(W + "val"))
-                if value is not None:
-                    level = value
-        return level
-
-    def run_format(self, *, para_style: str = "", char_style: str = "",
-                   direct: Optional[ET.Element] = None) -> RunFormat:
-        """런에 최종 적용되는 서식.
-
-        우선순위는 뒤로 갈수록 높다 — `docDefaults`, 문단 스타일(상속 체인),
-        문자 스타일, 직접 서식. 끄는 지정도 같은 우선순위를 따르므로 스타일이
-        켠 굵게를 `<w:b w:val="0"/>` 로 뒤집을 수 있다 (RQ-STY-04).
-        """
-        merged = dict(self._defaults)
-        for style_id in (para_style, char_style):
-            for props in self._chain(style_id):
-                _merge(merged, props)
-        if direct is not None:
-            _merge(merged, _props(direct))
-        return RunFormat(bold=bool(merged["bold"]),
-                         italic=bool(merged["italic"]),
-                         mono=bool(merged["mono"]))
-
-    def _ancestry(self, style_id: str) -> List[str]:
-        """스타일과 조상들을 **조상부터** 순서대로 돌려준다.
-
-        `basedOn` 이 정의되지 않은 이름을 가리키면 거기서 멈춘다. 순환 참조는
-        방문 기록으로 끊는다 — 조작된 문서에서 멈춤 장애가 되기 때문이다.
-        """
-        order, seen = [], set()
-        current = style_id
-        while current and current in self._known and current not in seen:
-            seen.add(current)
-            order.append(current)
-            current = self._based_on.get(current, "")
-        order.reverse()
-        return order
-
-    def _chain(self, style_id: str) -> Iterator[Dict[str, Optional[bool]]]:
-        """스타일과 조상들의 런 서식을 조상부터 순서대로 돌려준다."""
-        for ancestor in self._ancestry(style_id):
-            rpr = self._rpr.get(ancestor)
-            if rpr is not None:
-                yield _props(rpr)
+        if not ident:
+            return Style()
+        if ident in self._cache:
+            return self._cache[ident]
+        node = self._raw.get(ident)
+        if node is None:
+            # 문단이 없는 스타일을 가리킨다. 실측상 다섯 문서 모두 0건이지만
+            # 방어한다 — 조용히 빈 값을 주면 원인을 못 찾는다.
+            out = Style(ident=ident, broken=True)
+            self._cache[ident] = out
+            return out
+        name, outline, keep = node.name, node.outline, node.keep_next
+        size, bold, before = node.size, node.bold, node.space_before
+        broken = False
+        cur, seen = node.based, {ident}
+        for _ in range(_MAX_CHAIN):
+            if not cur:
+                break
+            if cur in seen or cur not in self._raw:
+                broken = bool(cur)
+                break
+            seen.add(cur)
+            parent = self._raw[cur]
+            name = name or parent.name
+            if outline is None:
+                outline = parent.outline
+            keep = keep or parent.keep_next
+            if size is None:
+                size = parent.size
+            if bold is None:
+                bold = parent.bold
+            if before is None:
+                before = parent.space_before
+            cur = parent.based
+        out = Style(ident=ident, name=name, based=node.based, outline=outline,
+                    keep_next=keep,
+                    size=size, bold=bold, space_before=before,
+                    broken=broken)
+        self._cache[ident] = out
+        return out

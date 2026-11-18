@@ -1,0 +1,2771 @@
+{
+ "_": "Document",
+ "body": [
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "품질 불량 원인 분석 보고서 (2026년 9월)"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Title"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "Title",
+    "keep_next": false,
+    "name": "Title",
+    "outline": null,
+    "size": 52,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Table",
+   "grid": [
+    {
+     "_": "Length",
+     "unit": "twip",
+     "value": 4320
+    },
+    {
+     "_": "Length",
+     "unit": "twip",
+     "value": 4320
+    }
+   ],
+   "props": {
+    "tblPr/tblLook": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "firstColumn",
+       "1"
+      ],
+      [
+       "firstRow",
+       "1"
+      ],
+      [
+       "lastColumn",
+       "0"
+      ],
+      [
+       "lastRow",
+       "0"
+      ],
+      [
+       "noHBand",
+       "0"
+      ],
+      [
+       "noVBand",
+       "1"
+      ],
+      [
+       "val",
+       "04A0"
+      ]
+     ],
+     "children": []
+    },
+    "tblPr/tblStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "TableGrid"
+      ]
+     ],
+     "children": []
+    },
+    "tblPr/tblW": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "type",
+       "auto"
+      ],
+      [
+       "w",
+       "0"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "rows": [
+    {
+     "_": "Row",
+     "binding": [],
+     "cells": [
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {},
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "문서번호"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "4320"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      },
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {},
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "QA-ANL-2609-012"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "4320"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      }
+     ],
+     "props": {}
+    },
+    {
+     "_": "Row",
+     "binding": [],
+     "cells": [
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {},
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "대상 품목"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "4320"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      },
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {},
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "EV 배터리 모듈 하우징 (P/N HX-4420)"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "4320"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      }
+     ],
+     "props": {}
+    },
+    {
+     "_": "Row",
+     "binding": [],
+     "cells": [
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {},
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "작성"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "4320"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      },
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {},
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "품질보증팀"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "4320"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      }
+     ],
+     "props": {}
+    },
+    {
+     "_": "Row",
+     "binding": [],
+     "cells": [
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {},
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "승인"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "4320"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      },
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {},
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "품질보증팀장"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "4320"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      }
+     ],
+     "props": {}
+    }
+   ],
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "TableGrid",
+    "keep_next": false,
+    "name": "Table Grid",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "1. 불량 유형 분포"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Heading1"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Heading1",
+    "keep_next": true,
+    "name": "heading 1",
+    "outline": 0,
+    "size": 28,
+    "space_before": 480
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "9월 출하검사에서 검출된 총 1,284건의 불량을 유형별로 분류하였다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Chart",
+     "anchored": false,
+     "axes": [],
+     "height": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 3240000
+     },
+     "kinds": [
+      "pieChart"
+     ],
+     "name": "차트 1",
+     "part": "word/charts/chart1.xml",
+     "rid": "rId9",
+     "series": [
+      {
+       "_": "Series",
+       "cat": {
+        "_": "Cache",
+        "count": 6,
+        "format": "",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "치수 불량"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "외관 스크래치"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "용접 기공"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "도장 박리"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "이물 혼입"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "기타"
+          }
+         ]
+        ]
+       },
+       "name": "불량 건수",
+       "size": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "val": {
+        "_": "Cache",
+        "count": 6,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "412"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "305"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "228"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "164"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "98"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "77"
+          }
+         ]
+        ]
+       },
+       "x": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "y": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       }
+      }
+     ],
+     "title": "불량 유형별 비율",
+     "width": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 5400000
+     }
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/keepNext": {
+     "_": "Prop",
+     "attrs": [],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "[그림 1] 불량 유형별 비율 (n=1,284)"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Caption"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Caption",
+    "keep_next": false,
+    "name": "caption",
+    "outline": null,
+    "size": 18,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "2. 파레토 분석"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Heading1"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Heading1",
+    "keep_next": true,
+    "name": "heading 1",
+    "outline": 0,
+    "size": 28,
+    "space_before": 480
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Chart",
+     "anchored": false,
+     "axes": [
+      {
+       "_": "Axis",
+       "kind": "catAx",
+       "pos": "l",
+       "title": ""
+      },
+      {
+       "_": "Axis",
+       "kind": "valAx",
+       "pos": "b",
+       "title": ""
+      }
+     ],
+     "height": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 3600000
+     },
+     "kinds": [
+      "barChart"
+     ],
+     "name": "차트 2",
+     "part": "word/charts/chart2.xml",
+     "rid": "rId10",
+     "series": [
+      {
+       "_": "Series",
+       "cat": {
+        "_": "Cache",
+        "count": 10,
+        "format": "",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "기타"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "온습도"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "검사 기준 모호"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "포장 취급"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "도장 전처리 부족"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "소재 로트 편차"
+          },
+          {
+           "_": "Point",
+           "idx": 6,
+           "value": "작업자 숙련도"
+          },
+          {
+           "_": "Point",
+           "idx": 7,
+           "value": "용접 전류 변동"
+          },
+          {
+           "_": "Point",
+           "idx": 8,
+           "value": "지그 위치 편차"
+          },
+          {
+           "_": "Point",
+           "idx": 9,
+           "value": "금형 마모"
+          }
+         ]
+        ]
+       },
+       "name": "건수",
+       "size": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "val": {
+        "_": "Cache",
+        "count": 10,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "46"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "58"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "70"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "84"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "96"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "118"
+          },
+          {
+           "_": "Point",
+           "idx": 6,
+           "value": "132"
+          },
+          {
+           "_": "Point",
+           "idx": 7,
+           "value": "180"
+          },
+          {
+           "_": "Point",
+           "idx": 8,
+           "value": "214"
+          },
+          {
+           "_": "Point",
+           "idx": 9,
+           "value": "286"
+          }
+         ]
+        ]
+       },
+       "x": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "y": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       }
+      }
+     ],
+     "title": "불량 원인 Top 10",
+     "width": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 5400000
+     }
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/keepNext": {
+     "_": "Prop",
+     "attrs": [],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "[그림 2] 불량 원인별 발생 건수 (가로 막대)"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Caption"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Caption",
+    "keep_next": false,
+    "name": "caption",
+    "outline": null,
+    "size": 18,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "상위 3개 원인(금형 마모, 지그 위치 편차, 용접 전류 변동)이 전체의 52.6%를 차지한다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "3. 공정별 불량 기여도"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Heading1"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Heading1",
+    "keep_next": true,
+    "name": "heading 1",
+    "outline": 0,
+    "size": 28,
+    "space_before": 480
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Chart",
+     "anchored": false,
+     "axes": [],
+     "height": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 2880000
+     },
+     "kinds": [
+      "doughnutChart"
+     ],
+     "name": "차트 3",
+     "part": "word/charts/chart3.xml",
+     "rid": "rId11",
+     "series": [
+      {
+       "_": "Series",
+       "cat": {
+        "_": "Cache",
+        "count": 5,
+        "format": "",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "프레스"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "용접"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "도장"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "조립"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "검사/포장"
+          }
+         ]
+        ]
+       },
+       "name": "기여도",
+       "size": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "val": {
+        "_": "Cache",
+        "count": 5,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "38.5"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "24.1"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "17.2"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "13.9"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "6.3"
+          }
+         ]
+        ]
+       },
+       "x": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "y": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       }
+      }
+     ],
+     "title": "공정별 불량 기여도(%)",
+     "width": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 3960000
+     }
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/keepNext": {
+     "_": "Prop",
+     "attrs": [],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "[그림 3] 공정별 불량 기여도"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Caption"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Caption",
+    "keep_next": false,
+    "name": "caption",
+    "outline": null,
+    "size": 18,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "4. 전월 대비 증감"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Heading1"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Heading1",
+    "keep_next": true,
+    "name": "heading 1",
+    "outline": 0,
+    "size": 28,
+    "space_before": 480
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "양수는 증가, 음수는 감소를 의미한다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Chart",
+     "anchored": false,
+     "axes": [
+      {
+       "_": "Axis",
+       "kind": "catAx",
+       "pos": "b",
+       "title": ""
+      },
+      {
+       "_": "Axis",
+       "kind": "valAx",
+       "pos": "l",
+       "title": "건"
+      }
+     ],
+     "height": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 3240000
+     },
+     "kinds": [
+      "barChart"
+     ],
+     "name": "차트 4",
+     "part": "word/charts/chart4.xml",
+     "rid": "rId12",
+     "series": [
+      {
+       "_": "Series",
+       "cat": {
+        "_": "Cache",
+        "count": 6,
+        "format": "",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "치수 불량"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "외관 스크래치"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "용접 기공"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "도장 박리"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "이물 혼입"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "기타"
+          }
+         ]
+        ]
+       },
+       "name": "8월 대비 증감(건)",
+       "size": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "val": {
+        "_": "Cache",
+        "count": 6,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "37"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "-42"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "15"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "-8"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "21"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "-12"
+          }
+         ]
+        ]
+       },
+       "x": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "y": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       }
+      },
+      {
+       "_": "Series",
+       "cat": {
+        "_": "Cache",
+        "count": 6,
+        "format": "",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "치수 불량"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "외관 스크래치"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "용접 기공"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "도장 박리"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "이물 혼입"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "기타"
+          }
+         ]
+        ]
+       },
+       "name": "7월 대비 증감(건)",
+       "size": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "val": {
+        "_": "Cache",
+        "count": 6,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "55"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "-60"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "4"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "-19"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "30"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "3"
+          }
+         ]
+        ]
+       },
+       "x": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "y": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       }
+      }
+     ],
+     "title": "유형별 불량 건수 증감",
+     "width": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 5400000
+     }
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/keepNext": {
+     "_": "Prop",
+     "attrs": [],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "[그림 4] 전월·전전월 대비 불량 증감 (음수 포함)"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Caption"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Caption",
+    "keep_next": false,
+    "name": "caption",
+    "outline": null,
+    "size": 18,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "5. 참고: 일별 검출 건수"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Heading1"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Heading1",
+    "keep_next": true,
+    "name": "heading 1",
+    "outline": 0,
+    "size": 28,
+    "space_before": 480
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Chart",
+     "anchored": false,
+     "axes": [
+      {
+       "_": "Axis",
+       "kind": "catAx",
+       "pos": "b",
+       "title": ""
+      },
+      {
+       "_": "Axis",
+       "kind": "valAx",
+       "pos": "l",
+       "title": ""
+      }
+     ],
+     "height": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 2160000
+     },
+     "kinds": [
+      "lineChart"
+     ],
+     "name": "차트 5",
+     "part": "word/charts/chart5.xml",
+     "rid": "rId13",
+     "series": [
+      {
+       "_": "Series",
+       "cat": {
+        "_": "Cache",
+        "count": 30,
+        "format": "",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "9/1"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "9/2"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "9/3"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "9/4"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "9/5"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "9/6"
+          },
+          {
+           "_": "Point",
+           "idx": 6,
+           "value": "9/7"
+          },
+          {
+           "_": "Point",
+           "idx": 7,
+           "value": "9/8"
+          },
+          {
+           "_": "Point",
+           "idx": 8,
+           "value": "9/9"
+          },
+          {
+           "_": "Point",
+           "idx": 9,
+           "value": "9/10"
+          },
+          {
+           "_": "Point",
+           "idx": 10,
+           "value": "9/11"
+          },
+          {
+           "_": "Point",
+           "idx": 11,
+           "value": "9/12"
+          },
+          {
+           "_": "Point",
+           "idx": 12,
+           "value": "9/13"
+          },
+          {
+           "_": "Point",
+           "idx": 13,
+           "value": "9/14"
+          },
+          {
+           "_": "Point",
+           "idx": 14,
+           "value": "9/15"
+          },
+          {
+           "_": "Point",
+           "idx": 15,
+           "value": "9/16"
+          },
+          {
+           "_": "Point",
+           "idx": 16,
+           "value": "9/17"
+          },
+          {
+           "_": "Point",
+           "idx": 17,
+           "value": "9/18"
+          },
+          {
+           "_": "Point",
+           "idx": 18,
+           "value": "9/19"
+          },
+          {
+           "_": "Point",
+           "idx": 19,
+           "value": "9/20"
+          },
+          {
+           "_": "Point",
+           "idx": 20,
+           "value": "9/21"
+          },
+          {
+           "_": "Point",
+           "idx": 21,
+           "value": "9/22"
+          },
+          {
+           "_": "Point",
+           "idx": 22,
+           "value": "9/23"
+          },
+          {
+           "_": "Point",
+           "idx": 23,
+           "value": "9/24"
+          },
+          {
+           "_": "Point",
+           "idx": 24,
+           "value": "9/25"
+          },
+          {
+           "_": "Point",
+           "idx": 25,
+           "value": "9/26"
+          },
+          {
+           "_": "Point",
+           "idx": 26,
+           "value": "9/27"
+          },
+          {
+           "_": "Point",
+           "idx": 27,
+           "value": "9/28"
+          },
+          {
+           "_": "Point",
+           "idx": 28,
+           "value": "9/29"
+          },
+          {
+           "_": "Point",
+           "idx": 29,
+           "value": "9/30"
+          }
+         ]
+        ]
+       },
+       "name": "검출 건수",
+       "size": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "val": {
+        "_": "Cache",
+        "count": 30,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "32"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "26"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "42"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "40"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "39"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "33"
+          },
+          {
+           "_": "Point",
+           "idx": 6,
+           "value": "31"
+          },
+          {
+           "_": "Point",
+           "idx": 7,
+           "value": "59"
+          },
+          {
+           "_": "Point",
+           "idx": 8,
+           "value": "30"
+          },
+          {
+           "_": "Point",
+           "idx": 9,
+           "value": "62"
+          },
+          {
+           "_": "Point",
+           "idx": 10,
+           "value": "52"
+          },
+          {
+           "_": "Point",
+           "idx": 11,
+           "value": "27"
+          },
+          {
+           "_": "Point",
+           "idx": 12,
+           "value": "26"
+          },
+          {
+           "_": "Point",
+           "idx": 13,
+           "value": "30"
+          },
+          {
+           "_": "Point",
+           "idx": 14,
+           "value": "38"
+          },
+          {
+           "_": "Point",
+           "idx": 15,
+           "value": "39"
+          },
+          {
+           "_": "Point",
+           "idx": 16,
+           "value": "57"
+          },
+          {
+           "_": "Point",
+           "idx": 17,
+           "value": "26"
+          },
+          {
+           "_": "Point",
+           "idx": 18,
+           "value": "60"
+          },
+          {
+           "_": "Point",
+           "idx": 19,
+           "value": "37"
+          },
+          {
+           "_": "Point",
+           "idx": 20,
+           "value": "59"
+          },
+          {
+           "_": "Point",
+           "idx": 21,
+           "value": "51"
+          },
+          {
+           "_": "Point",
+           "idx": 22,
+           "value": "39"
+          },
+          {
+           "_": "Point",
+           "idx": 23,
+           "value": "53"
+          },
+          {
+           "_": "Point",
+           "idx": 24,
+           "value": "62"
+          },
+          {
+           "_": "Point",
+           "idx": 25,
+           "value": "42"
+          },
+          {
+           "_": "Point",
+           "idx": 26,
+           "value": "25"
+          },
+          {
+           "_": "Point",
+           "idx": 27,
+           "value": "35"
+          },
+          {
+           "_": "Point",
+           "idx": 28,
+           "value": "52"
+          },
+          {
+           "_": "Point",
+           "idx": 29,
+           "value": "46"
+          }
+         ]
+        ]
+       },
+       "x": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "y": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       }
+      }
+     ],
+     "title": "",
+     "width": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 5400000
+     }
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/keepNext": {
+     "_": "Prop",
+     "attrs": [],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "※ 위 차트는 제목과 범례가 없는 차트이다(전처리 엣지 케이스)."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  }
+ ],
+ "default_size": 22,
+ "parts": [],
+ "props": {
+  "app/AppVersion": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "14.0000"
+    ]
+   ],
+   "children": []
+  },
+  "app/Application": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "Microsoft Macintosh Word"
+    ]
+   ],
+   "children": []
+  },
+  "app/Characters": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "0"
+    ]
+   ],
+   "children": []
+  },
+  "app/CharactersWithSpaces": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "0"
+    ]
+   ],
+   "children": []
+  },
+  "app/DocSecurity": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "0"
+    ]
+   ],
+   "children": []
+  },
+  "app/HyperlinksChanged": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "false"
+    ]
+   ],
+   "children": []
+  },
+  "app/Lines": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "0"
+    ]
+   ],
+   "children": []
+  },
+  "app/LinksUpToDate": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "false"
+    ]
+   ],
+   "children": []
+  },
+  "app/Pages": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "1"
+    ]
+   ],
+   "children": []
+  },
+  "app/Paragraphs": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "0"
+    ]
+   ],
+   "children": []
+  },
+  "app/ScaleCrop": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "false"
+    ]
+   ],
+   "children": []
+  },
+  "app/SharedDoc": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "false"
+    ]
+   ],
+   "children": []
+  },
+  "app/Template": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "Normal.dotm"
+    ]
+   ],
+   "children": []
+  },
+  "app/TotalTime": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "0"
+    ]
+   ],
+   "children": []
+  },
+  "app/Words": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "0"
+    ]
+   ],
+   "children": []
+  },
+  "app/i4": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "1"
+    ]
+   ],
+   "children": []
+  },
+  "app/lpstr": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "Title"
+    ]
+   ],
+   "children": []
+  },
+  "core/created": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "2013-12-23T23:15:00Z"
+    ]
+   ],
+   "children": []
+  },
+  "core/creator": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "python-docx"
+    ]
+   ],
+   "children": []
+  },
+  "core/description": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "generated by python-docx"
+    ]
+   ],
+   "children": []
+  },
+  "core/modified": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "2013-12-23T23:15:00Z"
+    ]
+   ],
+   "children": []
+  },
+  "core/revision": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "1"
+    ]
+   ],
+   "children": []
+  }
+ },
+ "sections": [
+  {
+   "_": "Section",
+   "footer_refs": [],
+   "header_refs": [],
+   "margins": {
+    "bottom": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "bottom",
+       "1440"
+      ]
+     ],
+     "children": []
+    },
+    "footer": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "footer",
+       "720"
+      ]
+     ],
+     "children": []
+    },
+    "gutter": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "gutter",
+       "0"
+      ]
+     ],
+     "children": []
+    },
+    "header": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "header",
+       "720"
+      ]
+     ],
+     "children": []
+    },
+    "left": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "left",
+       "1800"
+      ]
+     ],
+     "children": []
+    },
+    "right": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "right",
+       "1800"
+      ]
+     ],
+     "children": []
+    },
+    "top": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "top",
+       "1440"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "page": [
+    {
+     "_": "Length",
+     "unit": "twip",
+     "value": 12240
+    },
+    {
+     "_": "Length",
+     "unit": "twip",
+     "value": 15840
+    }
+   ]
+  }
+ ],
+ "source": "02_품질불량_분석보고서.docx"
+}

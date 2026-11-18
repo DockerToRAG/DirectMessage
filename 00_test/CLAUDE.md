@@ -4,8 +4,45 @@
 
 세션 시작 시
 AGENTS.md 8절(진행 단계)과 9절(완료 기준)을 확인한다.
-단위 테스트와 harness를 한 번 실행하여 현재 상태와 기준선이 일치하는지 확인한다.
+`02_docs/DECISIONS.md` 를 읽는다 — 이미 기각된 대안을 다시 제안하지 않는다.
+검사기 전체와 harness를 한 번 실행하여 현재 상태와 기준선이 일치하는지 확인한다.
 불일치하면 작업을 시작하지 말고 먼저 보고한다.
+
+```bash
+# 검사기 16종 (불변식 + 정답지 대조 + 개략 기준 + 산출물 최신성)
+for c in roundtrip headings tables numbering rels order captions \
+         invariants snapshot labels ir1 emitted output golden coarse \
+         robust; do
+  PYTHONPATH=03_src python3 04_check/$c.py >/dev/null || echo "$c 실패"
+done
+
+# 프로젝트 하네스 — 케이스마다 출력을 비우고 단독 실행한다 (AGENTS.md §7)
+for c in L1_naive_spec L1_spec02 L2_complex_spec L2_math_spec; do
+  rm -rf 00_test/_out/word2md
+  python3 -m harness -c $c -e word2md
+done
+```
+결정 기록
+
+`02_docs/DECISIONS.md` 가 이 프로젝트의 결정 기록이다. 구현을 보면 **무엇을**
+하는지는 알 수 있지만 **왜 다른 길을 버렸는지**는 알 수 없다. 되짚을 수 없는
+결정은 다음 사람이 같은 자리에서 같은 고민을 다시 하고, 종종 버린 쪽을 고른다.
+
+- **새 결정은 이 문서에 추가한 뒤 구현한다.** 순서를 지킨다 — 구현하고 나서
+  적으면 "왜" 가 구현을 정당화하는 글이 되고 기각한 대안이 사라진다.
+- 항목마다 `번호 · 결정 · 근거(측정값 포함) · 대안과 기각 사유 ·
+  관련 커밋/태그`, 보류면 `재개 조건` 까지 적는다.
+- **측정값 없는 결정은 적지 않는다.** 적을 측정이 없으면 아직 결정이 아니다.
+- 작업을 시작할 때 이 문서를 읽는다. 이미 기각된 대안을 다시 제안하지 않기
+  위해서다.
+
+새 문서를 받았을 때
+
+`02_docs/ONBOARDING_DOCS.md` 를 따른다. 두는 자리 · 정답지 없이 돌릴 것 ·
+`robust.py` 출력 읽는 법 · 정답지를 붙이는 방법 · **학습 집합과 평가 집합의
+구분**이 거기 있다. 규칙은 **새 문서에서 관측된 현상이 있을 때만** 고친다
+(`baseline-v1` 이후).
+
 작업 방식
 계획: 다음 작업은 계획 모드로 계획을 먼저 제시하고 승인을 받는다.
 아키텍처 변경

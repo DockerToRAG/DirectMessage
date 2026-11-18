@@ -1,0 +1,2537 @@
+{
+ "_": "Document",
+ "body": [
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "2026년 3분기 원가 및 에너지 사용 분석"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Title"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "Title",
+    "keep_next": false,
+    "name": "Title",
+    "outline": null,
+    "size": 52,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "1. 분기 요약"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Heading1"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Heading1",
+    "keep_next": true,
+    "name": "heading 1",
+    "outline": 0,
+    "size": 28,
+    "space_before": 480
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "아래 표의 각 셀에 차트가 삽입되어 있다. 좌측은 원가 구성, 우측은 에너지원별 사용량이다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Table",
+   "grid": [
+    {
+     "_": "Length",
+     "unit": "twip",
+     "value": 4320
+    },
+    {
+     "_": "Length",
+     "unit": "twip",
+     "value": 4320
+    }
+   ],
+   "props": {
+    "tblPr/tblLook": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "firstColumn",
+       "1"
+      ],
+      [
+       "firstRow",
+       "1"
+      ],
+      [
+       "lastColumn",
+       "0"
+      ],
+      [
+       "lastRow",
+       "0"
+      ],
+      [
+       "noHBand",
+       "0"
+      ],
+      [
+       "noVBand",
+       "1"
+      ],
+      [
+       "val",
+       "04A0"
+      ]
+     ],
+     "children": []
+    },
+    "tblPr/tblStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "TableGrid"
+      ]
+     ],
+     "children": []
+    },
+    "tblPr/tblW": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "type",
+       "auto"
+      ],
+      [
+       "w",
+       "0"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "rows": [
+    {
+     "_": "Row",
+     "binding": [],
+     "cells": [
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {},
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "원가 구성(백만원)"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "4320"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      },
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Run",
+           "props": {},
+           "style": {
+            "_": "StyleRef",
+            "bold": null,
+            "broken": false,
+            "ident": "",
+            "keep_next": false,
+            "name": "",
+            "outline": null,
+            "size": null,
+            "space_before": null
+           },
+           "text": "에너지원별 사용량(TOE)"
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {},
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "4320"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      }
+     ],
+     "props": {}
+    },
+    {
+     "_": "Row",
+     "binding": [],
+     "cells": [
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Chart",
+           "anchored": false,
+           "axes": [],
+           "height": {
+            "_": "Length",
+            "unit": "emu",
+            "value": 2340000
+           },
+           "kinds": [
+            "pieChart"
+           ],
+           "name": "차트 1",
+           "part": "word/charts/chart1.xml",
+           "rid": "rId9",
+           "series": [
+            {
+             "_": "Series",
+             "cat": {
+              "_": "Cache",
+              "count": 4,
+              "format": "",
+              "levels": [
+               [
+                {
+                 "_": "Point",
+                 "idx": 0,
+                 "value": "재료비"
+                },
+                {
+                 "_": "Point",
+                 "idx": 1,
+                 "value": "노무비"
+                },
+                {
+                 "_": "Point",
+                 "idx": 2,
+                 "value": "경비"
+                },
+                {
+                 "_": "Point",
+                 "idx": 3,
+                 "value": "외주가공비"
+                }
+               ]
+              ]
+             },
+             "name": "원가",
+             "size": {
+              "_": "Cache",
+              "count": 0,
+              "format": "",
+              "levels": []
+             },
+             "val": {
+              "_": "Cache",
+              "count": 4,
+              "format": "General",
+              "levels": [
+               [
+                {
+                 "_": "Point",
+                 "idx": 0,
+                 "value": "4820"
+                },
+                {
+                 "_": "Point",
+                 "idx": 1,
+                 "value": "1650"
+                },
+                {
+                 "_": "Point",
+                 "idx": 2,
+                 "value": "980"
+                },
+                {
+                 "_": "Point",
+                 "idx": 3,
+                 "value": "730"
+                }
+               ]
+              ]
+             },
+             "x": {
+              "_": "Cache",
+              "count": 0,
+              "format": "",
+              "levels": []
+             },
+             "y": {
+              "_": "Cache",
+              "count": 0,
+              "format": "",
+              "levels": []
+             }
+            }
+           ],
+           "title": "원가 구성",
+           "width": {
+            "_": "Length",
+            "unit": "emu",
+            "value": 2700000
+           }
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {
+          "pPr/jc": {
+           "_": "Prop",
+           "attrs": [
+            [
+             "val",
+             "center"
+            ]
+           ],
+           "children": []
+          },
+          "pPr/keepNext": {
+           "_": "Prop",
+           "attrs": [],
+           "children": []
+          }
+         },
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "4320"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      },
+      {
+       "_": "Cell",
+       "binding": [],
+       "blocks": [
+        {
+         "_": "Paragraph",
+         "inlines": [
+          {
+           "_": "Chart",
+           "anchored": false,
+           "axes": [
+            {
+             "_": "Axis",
+             "kind": "catAx",
+             "pos": "b",
+             "title": ""
+            },
+            {
+             "_": "Axis",
+             "kind": "valAx",
+             "pos": "l",
+             "title": ""
+            }
+           ],
+           "height": {
+            "_": "Length",
+            "unit": "emu",
+            "value": 2340000
+           },
+           "kinds": [
+            "barChart"
+           ],
+           "name": "차트 2",
+           "part": "word/charts/chart2.xml",
+           "rid": "rId10",
+           "series": [
+            {
+             "_": "Series",
+             "cat": {
+              "_": "Cache",
+              "count": 3,
+              "format": "",
+              "levels": [
+               [
+                {
+                 "_": "Point",
+                 "idx": 0,
+                 "value": "7월"
+                },
+                {
+                 "_": "Point",
+                 "idx": 1,
+                 "value": "8월"
+                },
+                {
+                 "_": "Point",
+                 "idx": 2,
+                 "value": "9월"
+                }
+               ]
+              ]
+             },
+             "name": "전력",
+             "size": {
+              "_": "Cache",
+              "count": 0,
+              "format": "",
+              "levels": []
+             },
+             "val": {
+              "_": "Cache",
+              "count": 3,
+              "format": "General",
+              "levels": [
+               [
+                {
+                 "_": "Point",
+                 "idx": 0,
+                 "value": "412"
+                },
+                {
+                 "_": "Point",
+                 "idx": 1,
+                 "value": "455"
+                },
+                {
+                 "_": "Point",
+                 "idx": 2,
+                 "value": "398"
+                }
+               ]
+              ]
+             },
+             "x": {
+              "_": "Cache",
+              "count": 0,
+              "format": "",
+              "levels": []
+             },
+             "y": {
+              "_": "Cache",
+              "count": 0,
+              "format": "",
+              "levels": []
+             }
+            },
+            {
+             "_": "Series",
+             "cat": {
+              "_": "Cache",
+              "count": 3,
+              "format": "",
+              "levels": [
+               [
+                {
+                 "_": "Point",
+                 "idx": 0,
+                 "value": "7월"
+                },
+                {
+                 "_": "Point",
+                 "idx": 1,
+                 "value": "8월"
+                },
+                {
+                 "_": "Point",
+                 "idx": 2,
+                 "value": "9월"
+                }
+               ]
+              ]
+             },
+             "name": "LNG",
+             "size": {
+              "_": "Cache",
+              "count": 0,
+              "format": "",
+              "levels": []
+             },
+             "val": {
+              "_": "Cache",
+              "count": 3,
+              "format": "General",
+              "levels": [
+               [
+                {
+                 "_": "Point",
+                 "idx": 0,
+                 "value": "120"
+                },
+                {
+                 "_": "Point",
+                 "idx": 1,
+                 "value": "98"
+                },
+                {
+                 "_": "Point",
+                 "idx": 2,
+                 "value": "131"
+                }
+               ]
+              ]
+             },
+             "x": {
+              "_": "Cache",
+              "count": 0,
+              "format": "",
+              "levels": []
+             },
+             "y": {
+              "_": "Cache",
+              "count": 0,
+              "format": "",
+              "levels": []
+             }
+            },
+            {
+             "_": "Series",
+             "cat": {
+              "_": "Cache",
+              "count": 3,
+              "format": "",
+              "levels": [
+               [
+                {
+                 "_": "Point",
+                 "idx": 0,
+                 "value": "7월"
+                },
+                {
+                 "_": "Point",
+                 "idx": 1,
+                 "value": "8월"
+                },
+                {
+                 "_": "Point",
+                 "idx": 2,
+                 "value": "9월"
+                }
+               ]
+              ]
+             },
+             "name": "스팀",
+             "size": {
+              "_": "Cache",
+              "count": 0,
+              "format": "",
+              "levels": []
+             },
+             "val": {
+              "_": "Cache",
+              "count": 3,
+              "format": "General",
+              "levels": [
+               [
+                {
+                 "_": "Point",
+                 "idx": 0,
+                 "value": "64"
+                },
+                {
+                 "_": "Point",
+                 "idx": 1,
+                 "value": "60"
+                },
+                {
+                 "_": "Point",
+                 "idx": 2,
+                 "value": "70"
+                }
+               ]
+              ]
+             },
+             "x": {
+              "_": "Cache",
+              "count": 0,
+              "format": "",
+              "levels": []
+             },
+             "y": {
+              "_": "Cache",
+              "count": 0,
+              "format": "",
+              "levels": []
+             }
+            }
+           ],
+           "title": "에너지원별 사용량",
+           "width": {
+            "_": "Length",
+            "unit": "emu",
+            "value": 2700000
+           }
+          }
+         ],
+         "numbering": null,
+         "outline": null,
+         "props": {
+          "pPr/jc": {
+           "_": "Prop",
+           "attrs": [
+            [
+             "val",
+             "center"
+            ]
+           ],
+           "children": []
+          },
+          "pPr/keepNext": {
+           "_": "Prop",
+           "attrs": [],
+           "children": []
+          }
+         },
+         "style": {
+          "_": "StyleRef",
+          "bold": null,
+          "broken": false,
+          "ident": "",
+          "keep_next": false,
+          "name": "",
+          "outline": null,
+          "size": null,
+          "space_before": null
+         }
+        }
+       ],
+       "grid_span": 1,
+       "props": {
+        "tcPr/tcW": {
+         "_": "Prop",
+         "attrs": [
+          [
+           "type",
+           "dxa"
+          ],
+          [
+           "w",
+           "4320"
+          ]
+         ],
+         "children": []
+        }
+       },
+       "v_merge": ""
+      }
+     ],
+     "props": {}
+    }
+   ],
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "TableGrid",
+    "keep_next": false,
+    "name": "Table Grid",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "2. 제품군별 단가 분석"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Heading1"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Heading1",
+    "keep_next": true,
+    "name": "heading 1",
+    "outline": 0,
+    "size": 28,
+    "space_before": 480
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "버블 크기는 분기 판매량(천 EA)을 나타낸다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Chart",
+     "anchored": false,
+     "axes": [
+      {
+       "_": "Axis",
+       "kind": "valAx",
+       "pos": "b",
+       "title": "단위원가(원)"
+      },
+      {
+       "_": "Axis",
+       "kind": "valAx",
+       "pos": "l",
+       "title": "영업이익률(%)"
+      }
+     ],
+     "height": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 3240000
+     },
+     "kinds": [
+      "bubbleChart"
+     ],
+     "name": "차트 3",
+     "part": "word/charts/chart3.xml",
+     "rid": "rId11",
+     "series": [
+      {
+       "_": "Series",
+       "cat": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "name": "구동부품",
+       "size": {
+        "_": "Cache",
+        "count": 3,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "42"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "30"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "55"
+          }
+         ]
+        ]
+       },
+       "val": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "x": {
+        "_": "Cache",
+        "count": 3,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "1250"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "1480"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "990"
+          }
+         ]
+        ]
+       },
+       "y": {
+        "_": "Cache",
+        "count": 3,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "18.2"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "21.5"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "15.1"
+          }
+         ]
+        ]
+       }
+      },
+      {
+       "_": "Series",
+       "cat": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "name": "전장부품",
+       "size": {
+        "_": "Cache",
+        "count": 2,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "18"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "12"
+          }
+         ]
+        ]
+       },
+       "val": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "x": {
+        "_": "Cache",
+        "count": 2,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "2310"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "2780"
+          }
+         ]
+        ]
+       },
+       "y": {
+        "_": "Cache",
+        "count": 2,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "24.8"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "27.3"
+          }
+         ]
+        ]
+       }
+      },
+      {
+       "_": "Series",
+       "cat": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "name": "차체부품",
+       "size": {
+        "_": "Cache",
+        "count": 3,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "80"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "66"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "95"
+          }
+         ]
+        ]
+       },
+       "val": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "x": {
+        "_": "Cache",
+        "count": 3,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "640"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "720"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "580"
+          }
+         ]
+        ]
+       },
+       "y": {
+        "_": "Cache",
+        "count": 3,
+        "format": "General",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "9.8"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "11.4"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "8.7"
+          }
+         ]
+        ]
+       }
+      }
+     ],
+     "title": "제품군별 단위원가 대비 영업이익률",
+     "width": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 5400000
+     }
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/keepNext": {
+     "_": "Prop",
+     "attrs": [],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "[그림 1] 제품군별 원가-이익률 버블 차트"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Caption"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Caption",
+    "keep_next": false,
+    "name": "caption",
+    "outline": null,
+    "size": 18,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "3. 공장·라인별 전력 사용량"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Heading1"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Heading1",
+    "keep_next": true,
+    "name": "heading 1",
+    "outline": 0,
+    "size": 28,
+    "space_before": 480
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "다단계(계층형) 범주 축을 사용하는 차트이다."
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {},
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Chart",
+     "anchored": false,
+     "axes": [
+      {
+       "_": "Axis",
+       "kind": "catAx",
+       "pos": "b",
+       "title": ""
+      },
+      {
+       "_": "Axis",
+       "kind": "valAx",
+       "pos": "l",
+       "title": "MWh"
+      }
+     ],
+     "height": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 3240000
+     },
+     "kinds": [
+      "barChart"
+     ],
+     "name": "차트 4",
+     "part": "word/charts/chart4.xml",
+     "rid": "rId12",
+     "series": [
+      {
+       "_": "Series",
+       "cat": {
+        "_": "Cache",
+        "count": 8,
+        "format": "",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "A라인"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "B라인"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "C라인"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "P1"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "P2"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "M1"
+          },
+          {
+           "_": "Point",
+           "idx": 6,
+           "value": "M2"
+          },
+          {
+           "_": "Point",
+           "idx": 7,
+           "value": "M3"
+          }
+         ],
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "천안공장"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "아산공장"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "평택공장"
+          }
+         ]
+        ]
+       },
+       "name": "7월(MWh)",
+       "size": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "val": {
+        "_": "Cache",
+        "count": 8,
+        "format": "#,##0",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "312"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "280"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "355"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "198"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "210"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "145"
+          },
+          {
+           "_": "Point",
+           "idx": 6,
+           "value": "160"
+          },
+          {
+           "_": "Point",
+           "idx": 7,
+           "value": "172"
+          }
+         ]
+        ]
+       },
+       "x": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "y": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       }
+      },
+      {
+       "_": "Series",
+       "cat": {
+        "_": "Cache",
+        "count": 8,
+        "format": "",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "A라인"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "B라인"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "C라인"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "P1"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "P2"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "M1"
+          },
+          {
+           "_": "Point",
+           "idx": 6,
+           "value": "M2"
+          },
+          {
+           "_": "Point",
+           "idx": 7,
+           "value": "M3"
+          }
+         ],
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "천안공장"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "아산공장"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "평택공장"
+          }
+         ]
+        ]
+       },
+       "name": "8월(MWh)",
+       "size": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "val": {
+        "_": "Cache",
+        "count": 8,
+        "format": "#,##0",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "340"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "301"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "372"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "215"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "222"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "150"
+          },
+          {
+           "_": "Point",
+           "idx": 6,
+           "value": "171"
+          },
+          {
+           "_": "Point",
+           "idx": 7,
+           "value": "180"
+          }
+         ]
+        ]
+       },
+       "x": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "y": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       }
+      },
+      {
+       "_": "Series",
+       "cat": {
+        "_": "Cache",
+        "count": 8,
+        "format": "",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "A라인"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "B라인"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "C라인"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "P1"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "P2"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "M1"
+          },
+          {
+           "_": "Point",
+           "idx": 6,
+           "value": "M2"
+          },
+          {
+           "_": "Point",
+           "idx": 7,
+           "value": "M3"
+          }
+         ],
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "천안공장"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "아산공장"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "평택공장"
+          }
+         ]
+        ]
+       },
+       "name": "9월(MWh)",
+       "size": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "val": {
+        "_": "Cache",
+        "count": 8,
+        "format": "#,##0",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "298"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "275"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "341"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "190"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "205"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "139"
+          },
+          {
+           "_": "Point",
+           "idx": 6,
+           "value": "158"
+          },
+          {
+           "_": "Point",
+           "idx": 7,
+           "value": "166"
+          }
+         ]
+        ]
+       },
+       "x": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "y": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       }
+      }
+     ],
+     "title": "공장·라인별 월간 전력 사용량",
+     "width": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 5400000
+     }
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/keepNext": {
+     "_": "Prop",
+     "attrs": [],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "[그림 2] 공장 > 라인 계층 범주 차트"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Caption"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Caption",
+    "keep_next": false,
+    "name": "caption",
+    "outline": null,
+    "size": 18,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "4. 월별 원가 추이"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Heading1"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Heading1",
+    "keep_next": true,
+    "name": "heading 1",
+    "outline": 0,
+    "size": 28,
+    "space_before": 480
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Chart",
+     "anchored": false,
+     "axes": [
+      {
+       "_": "Axis",
+       "kind": "catAx",
+       "pos": "b",
+       "title": ""
+      },
+      {
+       "_": "Axis",
+       "kind": "valAx",
+       "pos": "l",
+       "title": ""
+      }
+     ],
+     "height": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 3240000
+     },
+     "kinds": [
+      "areaChart"
+     ],
+     "name": "차트 5",
+     "part": "word/charts/chart5.xml",
+     "rid": "rId13",
+     "series": [
+      {
+       "_": "Series",
+       "cat": {
+        "_": "Cache",
+        "count": 9,
+        "format": "",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "1월"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "2월"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "3월"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "4월"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "5월"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "6월"
+          },
+          {
+           "_": "Point",
+           "idx": 6,
+           "value": "7월"
+          },
+          {
+           "_": "Point",
+           "idx": 7,
+           "value": "8월"
+          },
+          {
+           "_": "Point",
+           "idx": 8,
+           "value": "9월"
+          }
+         ]
+        ]
+       },
+       "name": "총원가(백만원)",
+       "size": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "val": {
+        "_": "Cache",
+        "count": 9,
+        "format": "#,##0",
+        "levels": [
+         [
+          {
+           "_": "Point",
+           "idx": 0,
+           "value": "7800"
+          },
+          {
+           "_": "Point",
+           "idx": 1,
+           "value": "7650"
+          },
+          {
+           "_": "Point",
+           "idx": 2,
+           "value": "8120"
+          },
+          {
+           "_": "Point",
+           "idx": 3,
+           "value": "8240"
+          },
+          {
+           "_": "Point",
+           "idx": 4,
+           "value": "8010"
+          },
+          {
+           "_": "Point",
+           "idx": 5,
+           "value": "8300"
+          },
+          {
+           "_": "Point",
+           "idx": 6,
+           "value": "8150"
+          },
+          {
+           "_": "Point",
+           "idx": 7,
+           "value": "8420"
+          },
+          {
+           "_": "Point",
+           "idx": 8,
+           "value": "8180"
+          }
+         ]
+        ]
+       },
+       "x": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       },
+       "y": {
+        "_": "Cache",
+        "count": 0,
+        "format": "",
+        "levels": []
+       }
+      }
+     ],
+     "title": "월별 총원가 추이",
+     "width": {
+      "_": "Length",
+      "unit": "emu",
+      "value": 5400000
+     }
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/keepNext": {
+     "_": "Prop",
+     "attrs": [],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": null,
+    "broken": false,
+    "ident": "",
+    "keep_next": false,
+    "name": "",
+    "outline": null,
+    "size": null,
+    "space_before": null
+   }
+  },
+  {
+   "_": "Paragraph",
+   "inlines": [
+    {
+     "_": "Run",
+     "props": {},
+     "style": {
+      "_": "StyleRef",
+      "bold": null,
+      "broken": false,
+      "ident": "",
+      "keep_next": false,
+      "name": "",
+      "outline": null,
+      "size": null,
+      "space_before": null
+     },
+     "text": "[그림 3] 1~9월 총원가 영역 차트"
+    }
+   ],
+   "numbering": null,
+   "outline": null,
+   "props": {
+    "pPr/jc": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "center"
+      ]
+     ],
+     "children": []
+    },
+    "pPr/pStyle": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "val",
+       "Caption"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "style": {
+    "_": "StyleRef",
+    "bold": true,
+    "broken": false,
+    "ident": "Caption",
+    "keep_next": false,
+    "name": "caption",
+    "outline": null,
+    "size": 18,
+    "space_before": null
+   }
+  }
+ ],
+ "default_size": 22,
+ "parts": [],
+ "props": {
+  "app/AppVersion": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "14.0000"
+    ]
+   ],
+   "children": []
+  },
+  "app/Application": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "Microsoft Macintosh Word"
+    ]
+   ],
+   "children": []
+  },
+  "app/Characters": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "0"
+    ]
+   ],
+   "children": []
+  },
+  "app/CharactersWithSpaces": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "0"
+    ]
+   ],
+   "children": []
+  },
+  "app/DocSecurity": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "0"
+    ]
+   ],
+   "children": []
+  },
+  "app/HyperlinksChanged": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "false"
+    ]
+   ],
+   "children": []
+  },
+  "app/Lines": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "0"
+    ]
+   ],
+   "children": []
+  },
+  "app/LinksUpToDate": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "false"
+    ]
+   ],
+   "children": []
+  },
+  "app/Pages": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "1"
+    ]
+   ],
+   "children": []
+  },
+  "app/Paragraphs": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "0"
+    ]
+   ],
+   "children": []
+  },
+  "app/ScaleCrop": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "false"
+    ]
+   ],
+   "children": []
+  },
+  "app/SharedDoc": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "false"
+    ]
+   ],
+   "children": []
+  },
+  "app/Template": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "Normal.dotm"
+    ]
+   ],
+   "children": []
+  },
+  "app/TotalTime": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "0"
+    ]
+   ],
+   "children": []
+  },
+  "app/Words": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "0"
+    ]
+   ],
+   "children": []
+  },
+  "app/i4": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "1"
+    ]
+   ],
+   "children": []
+  },
+  "app/lpstr": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "Title"
+    ]
+   ],
+   "children": []
+  },
+  "core/created": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "2013-12-23T23:15:00Z"
+    ]
+   ],
+   "children": []
+  },
+  "core/creator": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "python-docx"
+    ]
+   ],
+   "children": []
+  },
+  "core/description": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "generated by python-docx"
+    ]
+   ],
+   "children": []
+  },
+  "core/modified": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "2013-12-23T23:15:00Z"
+    ]
+   ],
+   "children": []
+  },
+  "core/revision": {
+   "_": "Prop",
+   "attrs": [
+    [
+     "value",
+     "1"
+    ]
+   ],
+   "children": []
+  }
+ },
+ "sections": [
+  {
+   "_": "Section",
+   "footer_refs": [],
+   "header_refs": [],
+   "margins": {
+    "bottom": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "bottom",
+       "1440"
+      ]
+     ],
+     "children": []
+    },
+    "footer": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "footer",
+       "720"
+      ]
+     ],
+     "children": []
+    },
+    "gutter": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "gutter",
+       "0"
+      ]
+     ],
+     "children": []
+    },
+    "header": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "header",
+       "720"
+      ]
+     ],
+     "children": []
+    },
+    "left": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "left",
+       "1800"
+      ]
+     ],
+     "children": []
+    },
+    "right": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "right",
+       "1800"
+      ]
+     ],
+     "children": []
+    },
+    "top": {
+     "_": "Prop",
+     "attrs": [
+      [
+       "top",
+       "1440"
+      ]
+     ],
+     "children": []
+    }
+   },
+   "page": [
+    {
+     "_": "Length",
+     "unit": "twip",
+     "value": 12240
+    },
+    {
+     "_": "Length",
+     "unit": "twip",
+     "value": 15840
+    }
+   ]
+  }
+ ],
+ "source": "04_원가_에너지_분석.docx"
+}

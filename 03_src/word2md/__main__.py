@@ -1,60 +1,68 @@
-"""word2md 명령행 진입점 (최소형).
+# -*- coding: utf-8 -*-
+"""CLI — `.docx` → Markdown.
 
-전체 명령행 요구사항(RQ-CLI-01~05)은 8단계 소관이다. 여기서는 하네스에 붙여
-점수를 측정할 수 있을 만큼만 둔다.
+    PYTHONPATH=03_src python3 -m word2md 00_test/L1_naive_spec.docx \\
+        -o out.md --media out_media
 
-파이프라인 배선은 여기 한 곳에 있다:
-
-    read → IR → pass 0..10 → media → meta → write
-
-media 와 meta 는 패스가 아니다 — 묶음 바이트와 입력 파일명이 필요한데 패스는
-IR 만 본다 (AGENTS.md 4). 패스 뒤에 두는 이유는 각 모듈 docstring 에 적었다.
+출력 인코딩은 UTF-8, 줄바꿈은 `\\n` 으로 고정한다 (AGENTS.md §2-3). 같은 입력
+이면 출력이 바이트 단위로 같다.
 """
 
 from __future__ import annotations
 
 import argparse
-import io
 import os
 import sys
-from typing import List, Optional
 
-from . import media, meta, normalize, package, reader, writer
+from . import emit, materialize, parse
+from .dla import pipeline, walk
 
 
-def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(
-        prog="word2md", description="DOCX(OOXML) → RAG 전처리용 마크다운")
-    parser.add_argument("source", help="docx 파일 또는 풀어놓은 OOXML 디렉터리")
-    parser.add_argument("-o", "--out", default="-",
-                        help="출력 마크다운 경로. `-` 는 표준 출력")
-    parser.add_argument("--media", default="",
-                        help="이미지 바이트를 떨굴 디렉터리. 비우면 쓰지 않는다")
-    args = parser.parse_args(argv)
+def convert(src: str):
+    """한 문서를 변환한다. `(markdown, {내보낼 이름: 바이트})`."""
+    doc = parse.parse(src)
+    labels = pipeline.run(doc)
+    result = materialize.apply(labels.refined, labels.tables,
+                               walk.tables(doc))
+    out = emit.render(doc, labels, result)
 
-    try:
-        package.validate(args.source)
-        pkg = package.Package(args.source)
-        document = normalize.apply(reader.read(args.source))
-        document, plan = media.assign(document, pkg.rels("word/document.xml"))
-        document = meta.collect(document, pkg, args.source)
-        if args.media:
-            media.extract(pkg, plan, args.media)
-    except (ValueError, OSError) as error:
-        print("변환 실패: %s" % error, file=sys.stderr)
-        return 1
+    # **`parse.part` 로 꺼낸다.** `zipfile` 만 쓰면 풀어놓은 OOXML 트리에서
+    # 미디어가 하나도 안 나온다 — 하네스가 그 모양으로 넘긴다.
+    blobs = {}
+    for target, name in out.media:
+        blob = parse.part(src, target)
+        if blob is not None:
+            blobs[name] = blob
+    return out.markdown, blobs
 
-    text = writer.write(document)
-    if args.out == "-":
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="word2md",
+                                 description=".docx → Markdown")
+    ap.add_argument("src", help="입력 .docx")
+    ap.add_argument("-o", "--out", help="출력 .md (없으면 표준출력)")
+    ap.add_argument("--media", help="이미지를 쓸 디렉터리")
+    args = ap.parse_args(argv)
+
+    text, blobs = convert(args.src)
+
+    if args.out:
+        folder = os.path.dirname(os.path.abspath(args.out))
+        if folder:
+            os.makedirs(folder, exist_ok=True)
+        with open(args.out, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+    else:
         sys.stdout.write(text)
-        return 0
-    parent = os.path.dirname(os.path.abspath(args.out))
-    if parent:
-        os.makedirs(parent, exist_ok=True)
-    with io.open(args.out, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(text)
+
+    if args.media and blobs:
+        for name, blob in sorted(blobs.items()):
+            where = os.path.join(args.media, os.path.basename(name))
+            os.makedirs(os.path.dirname(where) or ".", exist_ok=True)
+            with open(where, "wb") as handle:
+                handle.write(blob)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

@@ -1,5 +1,15 @@
 # 03. 중간 표현(IR) — `model.py`
 
+> **기록 문서 — 다시 쓰기 전 엔진을 적은 것이다.**
+>
+> 이 문서는 `reader → 패스 1…15 → writer` 구조와 `04_tests/` · `06_mutate/` ·
+> `05_run_tests.sh` 를 전제로 쓰였다. **그 구조와 그 파일들은 지금 없다.**
+> 현재 구조는 `IR₀ → DLA → IR₁ → Materialize → Emitter` 이고
+> 검사는 `04_check/` 16 종이다.
+>
+> 지우지 않는 이유: 왜 그 구조를 버렸는지가 여기 적혀 있다. 지금 상태를 알고
+> 싶으면 `02_docs/spec/` 과 `02_docs/DECISIONS.md` 를 본다.
+
 > **한 줄**: 리더가 만들고, 패스가 바꾸고, 작성기가 읽는 **공용어**. 순수
 > 자료구조이고 파일을 읽지도 정책을 판단하지도 않는다.
 
@@ -37,7 +47,7 @@ class Paragraph:
 assert normalize.apply(normalize.apply(doc)) == normalize.apply(doc)
 ```
 
-이게 실제로 결함을 잡았다. 블록 13종을 길이 2~4 로 전수 조합한 **30,927개**
+이게 실제로 결함을 잡았다. 블록 14종을 길이 2~4 로 전수 조합한 **41,356개**
 입력에서 멱등성 위반 **232건**이 나왔고, 세 가지 원인이 드러났다.
 
 | 원인 | 고친 방법 |
@@ -59,8 +69,8 @@ assert normalize.apply(normalize.apply(doc)) == normalize.apply(doc)
 
 | 종류 | 누가 쓰나 | 뜻 | 예 |
 |---|---|---|---|
-| **E** (Evidence) | 리더 | 원본에서 **추출**한 사실 | `style`, `style_name`, `outline_level`, `colspan`, `merged`, `omml`, `indent` |
-| **V** (Verdict) | 패스 | 증거로 **내린 판정** | `level`, `quote`, `caption`, `alt`, `src` |
+| **E** (Evidence) | 리더 | 원본에서 **추출**한 사실 | `style`, `style_name`, `outline_level`, `colspan`, `merged`, `omml`, `indent`, `borderless`, `floating` |
+| **V** (Verdict) | 패스 | 증거로 **내린 판정** | `level`, `quote`, `caption`, `alt`, `src`, `layout` |
 | **T** (Transcription) | 리더 | 그대로 옮긴 내용 | `text`, `bold`, `italic`, `mono`, `link` |
 
 ### 왜 나누나
@@ -88,6 +98,24 @@ level: int = 0             # V — 헤딩 수준. 패스 0 이 채운다
 맞추고 `outlineLvl=2` 로만 알 수 있다.
 
 증거를 다 담아 두면 **판정이 틀렸을 때 근거를 되짚을 수 있다.** 섞으면 못 한다.
+
+### 표에도 같은 분리가 있다
+
+```python
+borderless: bool = False   # E — tblBorders 가 전부 none. 리더가 세 근거를 합성
+layout: str = ""           # V — ""|"grid"|"keyvalue". 패스 17 이 채운다
+```
+
+`borderless` 하나로는 부족하다는 것이 측정으로 드러났다. 테두리만 보면 **테두리 없는
+데이터 표가 해체된다** — AGENTS.md §4 가 기록한 사고다. 그래서 패스 17 이 격자를
+렌더링해 배치 증거를 함께 보고 판정을 내린다.
+
+반대 방향도 실재한다. 테두리를 관문에서 빼면 **전폭 제목 행·전폭 소계 행·셀 안의
+사진**을 가진 테두리 데이터 표가 해체된다 (적대적 입력 3종으로 확인). 두 오류의
+우선은 AGENTS.md §4 가 정한다 — "표가 사라지는 것보다 나쁘다. 의미가 뒤섞인다."
+
+`Image.floating` 도 같은 꼴이다. `wp:anchor`(떠 있음)와 `wp:inline`(글 흐름 안)을
+문서가 구별해 **선언**하고, 그것을 어디에 놓을지는 패스 16 이 정한다.
 
 ### 수명 — 소비하고 비운다
 
@@ -158,10 +186,13 @@ Inline     ::= Run | Image
 Run        ::= text:Str  bold:Bool  italic:Bool  mono:Bool  link:Str
                break_page:Bool  omml:Str
 Image      ::= rid:Str  width:Length  height:Length  alt:Str  src:Str
+               floating:Bool                          ← 증거 (wp:anchor)
 
-Table      ::= Row*  borderless:Bool
+Table      ::= Row*  Evidence  Verdict
+Evidence   ::= borderless:Bool                         ← 리더가 합성한 실효 테두리
+Verdict    ::= layout:("" | "grid" | "keyvalue")       ← 패스 17 이 채운다
 Row        ::= Cell+
-Cell       ::= Block*  colspan:Int  merged:Bool
+Cell       ::= Block*  colspan:Int  merged:Bool        ← 둘 다 증거
 
 Meta       ::= source_file:Str  doc_title:Str  doc_id:Str
                revision:Str  issued:Str  classification:Str

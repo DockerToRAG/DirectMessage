@@ -1,0 +1,310 @@
+# -*- coding: utf-8 -*-
+"""태그 열을 **재귀 묶어** 논리 트리를 만든다.
+
+입력은 `dla.refined.build` 가 낸 평면 열이다 — 문서 순서이고 노드마다 태그가
+하나다. 그래서 이 모듈은 조인을 하지 않고 **묶기만** 한다.
+
+## 규칙 — 태그와 인접성만 본다
+
+    그림·차트·표 + 인접 캡션      →  figure | table 묶음
+    연속한 같은 갈래 목록 항목      →  list 묶음
+    제목(수준 n) + 뒤따르는 것     →  section 묶음 (수준 n 이하 제목에서 닫힘)
+
+글자를 읽지 않고 임계값도 없다.
+
+## 재귀가 두 방향이다
+
+**세로** — section 안에 section 이 들어간다 (수준 비교).
+**가로** — 표의 셀 안에서 같은 묶음을 다시 돈다. 노드의 `parent` 가 컨테이너
+경로이므로 컨테이너별로 나눠 돌리면 된다. 실측: 선언된 캡션 20 개 중 5 개가
+셀 안이다.
+
+## 순서
+
+캡션·목록 묶음이 **제목 묶음보다 먼저**다. 제목이 뒤따르는 것을 쓸어 담으므로,
+그림과 캡션이 먼저 한 덩어리가 되어야 절 안에서 쪼개지지 않는다.
+
+## 불변식
+
+`refined` 의 모든 노드가 트리에 **정확히 한 번** 나타난다. 묶음은 순서를 바꾸지
+않는다 — 문서 순서가 보존되고 깊이만 생긴다.
+"""
+
+from __future__ import annotations
+
+import collections
+import dataclasses
+import re
+from typing import Dict, List, Tuple, Union
+
+from ..dla import refined
+
+Member = Union[refined.Node, "Group"]
+
+_PICTURE = ("figure", "chart")
+
+# 절 계층을 세우지 않는 컨테이너. 명세 §2-4 — 평탄한 시퀀스로 둔다.
+_PART_CONTAINERS = ("header", "footer", "footnotes", "endnotes", "comments")
+
+
+@dataclasses.dataclass(frozen=True)
+class Group:
+    """묶음 하나. `head` 는 앵커이고 담는 자리는 `members` 뿐이다."""
+
+    kind: str                       # root | section | figure | table | list
+                                    # | part | row
+    head: str = ""
+    level: int = 0
+    detail: str = ""
+    members: Tuple[Member, ...] = ()
+
+    def walk(self):
+        yield self
+        for item in self.members:
+            if isinstance(item, Group):
+                yield from item.walk()
+
+    def nodes(self):
+        """잎 노드를 문서 순서로."""
+        for item in self.members:
+            if isinstance(item, Group):
+                yield from item.nodes()
+            else:
+                yield item
+
+
+_ROW = re.compile(r"\.r(\d+)c\d+")
+
+
+def _attr(node: refined.Node, name: str) -> str:
+    for key, value in node.attrs:
+        if key == name:
+            return value
+    return ""
+
+
+def _rows_of(table: str, members: Tuple[Member, ...]) -> List[Member]:
+    """셀 members 를 **`w:tr` 단위 묶음**으로 모은다 (D-18).
+
+    `row_join` 이 실린 표에서만 부른다. 행은 `w:tr` 로 IR₀ 에 **있는** 요소
+    이므로 합성 노드가 아니고, 묶음은 **순서를 바꾸지 않는다** — 깊이만 생긴다.
+
+    행을 알 수 없는 member(경로가 이 표의 격자 모양이 아닌 것)는 **그대로
+    둔다.** 묶지 못한 것을 버리면 노드가 사라지고 잎 불변식이 깨진다.
+    """
+    out: List[Member] = []
+    for item in members:
+        path = item.head if isinstance(item, Group) else item.path
+        found = (_ROW.match(path[len(table):])
+                 if path.startswith(table) else None)
+        if found is None:
+            out.append(item)
+            continue
+        here = "%s.r%s" % (table, found.group(1))
+        if out and isinstance(out[-1], Group) and out[-1].kind == "row" \
+                and out[-1].head == here:
+            out[-1] = dataclasses.replace(
+                out[-1], members=out[-1].members + (item,))
+        else:
+            out.append(Group(kind="row", head=here, members=(item,)))
+    return out
+
+
+def _pair(seq: List[Member], cells: Dict[str, Tuple[Member, ...]]) -> List[Member]:
+    """표·그림·차트를 묶는다.
+
+    **표는 캡션이 없어도 묶음이 된다** — 셀 내용을 담을 자리가 필요하기
+    때문이다. 그림·차트는 캡션이 있을 때만 묶는다 (담을 것이 없으면 묶음이
+    빈 껍데기다).
+
+    **대상이 이 시퀀스 안에 있을 때만 묶는다.** 밖을 가리키는 캡션은 제자리에
+    둔다 — 다른 컨테이너로 옮기는 것은 구조 변경이고, 묶음은 순서를 바꾸지
+    않는다.
+
+    이 조건이 없으면 **캡션이 통째로 사라진다.** 실측: D7b 가 격자의 같은 열
+    위 셀까지 보게 되자 `body[44].r1c0[0]` 의 대상이 다른 셀의
+    `body[44].r0c0[0]` 이 됐다. 캡션은 "짝지은 쪽에서 담는다" 며 자기
+    시퀀스에서 빠지는데, 대상 쪽 시퀀스는 그 캡션을 모르므로 아무도 담지
+    않는다. I1·I2·I4 가 동시에 잡았다.
+    """
+    here = {item.path for item in seq if isinstance(item, refined.Node)}
+    partner: Dict[str, str] = {}
+    for item in seq:
+        if isinstance(item, refined.Node) and item.tag == "caption" \
+                and item.target in here:
+            partner[item.target] = item.path
+    paired = set(partner.values())
+
+    out: List[Member] = []
+    for item in seq:
+        if isinstance(item, Group):
+            out.append(item)
+            continue
+        if item.tag == "caption" and item.path in paired:
+            continue                       # 짝지은 쪽에서 담는다
+        mate = partner.get(item.path)
+        inner: List[Member] = [item]
+        # **셀을 먼저 붙인다.** 뒤에 붙이면 표 아래에 있던 캡션이 셀보다
+        # 앞으로 끼어들어 읽기 순서가 뒤집힌다 — 실측으로 겪었고
+        # [I1](../../02_docs/spec/invariants.md#i1)이 트리를 보게 된 뒤에야
+        # 잡혔다 (`L1_spec02 body[24]` · `L2_complex` · `L2_math`, 3 문서).
+        # 글자 수가 같아서 개수 비교로는 보이지 않는다.
+        if item.tag == "table":
+            got = tuple(cells.get(item.path, ()))
+            # **`key_value` 는 행을 묶는다** (D-18). 표시는 Materialize 가
+            # 실었고(`row_join`), 여기서는 그 표시만 읽는다 — DLA 의 라벨
+            # 어휘를 다시 읽지 않는다 (경계 원칙 D-05)
+            inner.extend(_rows_of(item.path, got)
+                         if _attr(item, "row_join") else got)
+        if mate:
+            found = next((n for n in seq if isinstance(n, refined.Node)
+                          and n.path == mate), None)
+            if found is not None:
+                # 캡션이 앞에 있었으면 앞에, 뒤에 있었으면 뒤에 — 문서 순서다.
+                # 표 위로 올리는 것은 **정규화 소관**이지 묶음의 일이 아니다.
+                if seq.index(found) < seq.index(item):
+                    inner.insert(0, found)
+                else:
+                    inner.append(found)
+        if item.tag == "table":
+            out.append(Group(kind="table", head=item.path,
+                             detail=item.detail, members=tuple(inner)))
+        elif item.tag in _PICTURE and mate:
+            out.append(Group(kind="figure", head=item.path,
+                             detail=item.tag, members=tuple(inner)))
+        else:
+            out.extend(inner)
+    return out
+
+
+def _attr(node: refined.Node, name: str, fallback: str = "") -> str:
+    for key, value in node.attrs:
+        if key == name:
+            return value
+    return fallback
+
+
+def _nest_list(items: List[refined.Node]) -> Group:
+    """한 목록을 `ilvl` 로 중첩한다. 스택 하나다.
+
+    **깊이가 깊어지면 마지막 항목 아래로 들어간다.** 얕아지면 그 깊이까지
+    닫는다. 실측: `L2_complex` 의 `numId=3` 이 `lvl 0→1→2→0→1` 로 3 단이다.
+    """
+    root: List[Member] = []
+    stack: List[Tuple[int, List[Member], refined.Node]] = []
+
+    def close(level: int) -> None:
+        while stack and stack[-1][0] >= level:
+            got, members, head = stack.pop()
+            group = Group(kind="list", head=head.path, level=got,
+                          detail=head.detail, members=tuple(members))
+            (stack[-1][1] if stack else root).append(group)
+
+    for item in items:
+        level = int(_attr(item, "lvl", "0") or 0)
+        if not stack:
+            stack.append((level, [item], item))
+            continue
+        if level > stack[-1][0]:
+            stack.append((level, [item], item))
+        else:
+            close(level + 1)
+            if stack and stack[-1][0] == level:
+                stack[-1][1].append(item)
+            else:
+                stack.append((level, [item], item))
+    close(0)
+    if len(root) == 1 and isinstance(root[0], Group):
+        return root[0]
+    return Group(kind="list", head=items[0].path, detail=items[0].detail,
+                 members=tuple(root))
+
+
+def _runs(seq: List[Member]) -> List[Member]:
+    """연속한 목록 항목을 묶는다. **`numId` 가 경계다.**
+
+    `numId` 가 바뀌면 다른 목록이다. 같으면 `ilvl` 이 달라도 같은 목록 안의
+    **중첩**이다 — 갈래(bullet/ordered)로만 가르면 둘 다 잃는다. 실측:
+    `L1_naive` 는 `numId` 2·3·4·5 가 이어져 네 목록이고, `L2_complex` 는
+    `numId=3` 하나가 3 단 중첩이다.
+    """
+    out: List[Member] = []
+    run: List[refined.Node] = []
+
+    def flush():
+        if run:
+            out.append(_nest_list(list(run)))
+            run.clear()
+
+    for item in seq:
+        if isinstance(item, refined.Node) and item.tag == "list":
+            if run and _attr(run[0], "num_id") != _attr(item, "num_id"):
+                flush()
+            run.append(item)
+            continue
+        flush()
+        out.append(item)
+    flush()
+    return out
+
+
+def _nest(seq: List[Member]) -> Tuple[Member, ...]:
+    """제목으로 절을 세운다. 수준이 같거나 얕은 제목에서 닫힌다."""
+    root: List[Member] = []
+    stack: List[Tuple[int, List[Member], str]] = []
+
+    def close(level: int) -> None:
+        while stack and stack[-1][0] >= level:
+            got, members, head = stack.pop()
+            group = Group(kind="section", head=head, level=got,
+                          members=tuple(members))
+            (stack[-1][1] if stack else root).append(group)
+
+    for item in seq:
+        if isinstance(item, refined.Node) and item.tag == "heading":
+            try:
+                level = int(item.detail or 0)
+            except ValueError:
+                level = 0
+            close(level)
+            stack.append((level, [item], item.path))
+            continue
+        (stack[-1][1] if stack else root).append(item)
+    close(0)
+    return tuple(root)
+
+
+def build(nodes: Tuple[refined.Node, ...]) -> Group:
+    """정제된 태그 열을 논리 트리로. 깊은 컨테이너부터 묶어 올라온다."""
+    by_parent: Dict[str, List[refined.Node]] = collections.defaultdict(list)
+    for node in nodes:
+        by_parent[node.parent].append(node)
+    seen = set()
+
+    # 셀 컨테이너(`body[1].r0c0`)를 먼저 묶고, 그 결과를 표 경로로 모은다.
+    # 깊은 것부터 돌아야 중첩 표의 셀이 한 번에 올라온다.
+    cells: Dict[str, List[Member]] = collections.defaultdict(list)
+    for parent in sorted(by_parent, key=lambda p: -p.count(".r")):
+        if not parent.count(".r"):
+            continue
+        seq = _pair(list(by_parent[parent]), cells)
+        seq = _runs(seq)
+        # **마지막** `.r` 에서 끊는다. 첫 `.r` 에서 끊으면
+        # `body[75].r1c1[1].r0c0` 의 소유자가 안쪽 표가 아니라 바깥 표
+        # `body[75]` 가 되어, 중첩 표의 셀이 바깥 표의 셀 앞으로 올라간다 —
+        # 실측 `L2_complex body[75]`, I1 이 트리를 보게 된 뒤에 잡혔다.
+        owner = parent.rsplit(".r", 1)[0]
+        cells[owner].extend(_nest(seq))
+
+    body = _nest(_runs(_pair(list(by_parent.get("body", [])), cells)))
+
+    # **파트는 평탄한 시퀀스로 둔다** (명세 §2-4). 절 계층이 없는 자리이고,
+    # 트리에서 빼면 노드를 잃는다 — 실측으로 겪었고 잎 불변식이 잡았다.
+    parts = []
+    for node in nodes:
+        if node.container in _PART_CONTAINERS and node.parent not in seen:
+            seen.add(node.parent)
+            members = tuple(n for n in nodes if n.parent == node.parent)
+            parts.append(Group(kind="part", head=node.parent,
+                               detail=node.container, members=members))
+    return Group(kind="root", members=body + tuple(parts))
