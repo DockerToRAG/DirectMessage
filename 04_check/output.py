@@ -16,6 +16,16 @@ emitted.py  I8 을 본다            — 그 자리에서 다시 만들어 쓴�
 낡으면 채점이 **낡은 출력을 채점**하고, 그래도 통과한다. 검토용 산출물과
 검사 입력이 같은 자리에 있으면 이 사각지대가 생긴다.
 
+## 저장소에는 없다 (D-26)
+
+이 산출물은 **추적하지 않는다.** 기밀 표시가 있는 픽스처의 전문이 Markdown
+과 PNG 로 공개되는 것을 막기 위해서다. 그래서 이 검사는 **산출물이 하나도
+없으면 통과**한다 — 복제한 사람에게는 검사할 대상이 없고, 없는 것이 정상이기
+때문이다.
+
+하나라도 있으면 전부 대조한다. 반쯤 만들다 만 상태는 **낡은 것과 같으므로**
+그대로 실패시킨다.
+
 ## 어떻게 보는가
 
 생성 함수를 **직접 불러** 그 자리에서 만든 것과 커밋된 파일을 바이트로
@@ -98,6 +108,7 @@ def main(argv=()) -> int:
     docs = _docs()
     stale = []
     seen = set()
+    present = 0
 
     print("%-28s %-10s %-10s %s" % ("문서", "dla.txt", "md", "media"))
     for case, path in docs:
@@ -111,9 +122,11 @@ def main(argv=()) -> int:
             marks.append("없음")
             stale.append("%s.dla.txt 가 없다" % case)
         elif got != want:
+            present += 1
             marks.append("**다름**")
             stale.append("%s.dla.txt 가 지금 코드의 출력과 다르다" % case)
         else:
+            present += 1
             marks.append("같음")
 
         text, blobs = convert(path)
@@ -124,10 +137,12 @@ def main(argv=()) -> int:
             marks.append("없음")
             stale.append("md/%s/%s.md 가 없다" % (case, case))
         elif got != text:
+            present += 1
             marks.append("**다름**")
             stale.append("md/%s/%s.md 가 지금 코드의 출력과 다르다"
                          % (case, case))
         else:
+            present += 1
             marks.append("같음")
 
         bad = 0
@@ -156,6 +171,11 @@ def main(argv=()) -> int:
                      % os.path.relpath(path, ROOT))
 
     print()
+    if not present:
+        # **하나도 없다.** 저장소에 두지 않기로 했으므로(D-26) 이것이 정상이다
+        print("산출물이 없다 — 저장소에 두지 않는다 (D-26).")
+        print("검토하려면 `sh 08_output/regen.sh && sh 08_output/regen_md.sh`")
+        return 0
     if not stale:
         print("산출물 %d문서 · 낡은 자리 0" % len(docs))
         return 0

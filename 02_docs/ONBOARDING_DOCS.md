@@ -68,7 +68,7 @@ PYTHONPATH=03_src python3 04_check/robust.py
 | `snapshot` | IR₀ 전사 해시에 줄이 생긴다 | `--update` |
 | `labels` | Λ 전문에 줄이 생긴다 | `--update` |
 | `ir1` | IR₁ 순서 전문에 줄이 생긴다 | `--update` |
-| `output` | 산출물이 아직 없다 | `sh 08_output/regen.sh && sh 08_output/regen_md.sh` |
+| `output` | 산출물을 다시 만들어야 본다 (없으면 통과 — D-26) | `sh 08_output/regen.sh && sh 08_output/regen_md.sh` |
 
 **"생김" 과 "변경" 은 다른 일이다.** 동결 규칙(D-10)이 막는 것은 **기존 문서의
 라벨이 조용히 바뀌는 것**이고, 새 문서의 줄이 생기는 것은 그것이 아니다.
