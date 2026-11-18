@@ -836,11 +836,11 @@ sample | body[3].r6c0[0] | text | - | -
 sample | body[3].r6c1[0] | text | - | -
 sample | body[3].r6c2[0] | text | - | -
 sample | body[4] | figure | - | anchored=1
-sample | body[5] | table | abstract | cols=2,rows=4
-sample | body[5].r0c0[0] | heading | 1 | -
+sample | body[5] | table | data | cols=2,rows=4
+sample | body[5].r0c0[0] | text | - | -
 sample | body[5].r1c0[0] | text | - | -
 sample | body[5].r1c0[1] | text | - | -
-sample | body[5].r2c0[0] | heading | 1 | -
+sample | body[5].r2c0[0] | text | - | -
 sample | body[5].r2c1[0] | math | inline | -
 sample | body[5].r3c0[0] | artifact | empty | -
 sample | body[5].r3c1[0] | artifact | empty | -

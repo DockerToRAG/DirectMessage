@@ -1043,12 +1043,10 @@ sample | 2 | node | body[3].r6c2[0] | -
 sample | 0 | node | body[4] | -
 sample | 0 | [table] | body[5] | -
 sample | 1 | node | body[5] | -
-sample | 1 | [section] | body[5].r0c0[0] | -
-sample | 2 | node | body[5].r0c0[0] | -
+sample | 1 | node | body[5].r0c0[0] | -
 sample | 1 | node | body[5].r1c0[0] | -
 sample | 1 | node | body[5].r1c0[1] | -
-sample | 1 | [section] | body[5].r2c0[0] | -
-sample | 2 | node | body[5].r2c0[0] | -
+sample | 1 | node | body[5].r2c0[0] | -
 sample | 1 | node | body[5].r2c1[0] | -
 sample | 1 | node | body[5].r3c0[0] | -
 sample | 1 | node | body[5].r3c1[0] | -

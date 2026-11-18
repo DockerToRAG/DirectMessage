@@ -22,7 +22,7 @@
 
 명세가 `D1 ≺ D3` 을 둔 이유("레이아웃 표를 풀어야 안에 숨은 제목이 보인다")는
 **구조를 바꾸는 D1** 을 전제한다. 우리 D1 은 라벨만 내므로 그 의존이 아직
-생기지 않았다. `D3` 이 `degenerate`·`grid`·`abstract` 셀의 문단을 본문으로
+생기지 않았다. `D3` 이 `degenerate`·`grid` 셀의 문단을 본문으로
 취급하기 시작하면 그때 `DEPENDS` 에 적는다.
 
 ## 끄고 켤 수 있다
@@ -122,7 +122,7 @@ def _body(sites):
 #
 # 실측으로 갈라야 했다. `key_value` 를 여기 넣으면 `sample body[3]` 의 값
 # 둘(`2026. 01 ~ 2026. 09` · `2026. 09.30`)이 번호 세그먼트로 읽혀 제목이 됐다.
-_PROMOTE = ("degenerate_row", "degenerate_col", "grid", "abstract")
+_PROMOTE = ("degenerate_row", "degenerate_col", "grid")
 
 
 def _d3(doc, sites, tsites, out):

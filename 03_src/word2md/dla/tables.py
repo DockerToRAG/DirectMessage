@@ -6,9 +6,20 @@
     R_eff = 1                      →  degenerate_row   퇴화. 구조에서 바로 나옴
     C_eff = 1 ∧ R_eff ≥ 2          →  degenerate_col   퇴화
     모든 열에 그림 또는 차트            →  grid             배치용 격자
-    최대 셀 > 나머지 합 ∧ 문단 2+      →  abstract         격자가 한 절을 포장
     구분자 열 ∧ 관계 신호 없음          →  key_value        키-값 정렬 표
     그 외                           →  data             표로 남는다
+
+## `abstract` 판정을 없앴다 (D-28)
+
+선언된 목적은 **"격자가 한 절을 포장"** 이었다. 그런데 이 분기는
+`rows ≥ 2 ∧ cols ≥ 2` 일 때만 닿는다 — 한 절을 포장한 격자는 셀이
+사실상 하나이므로 **앞 분기(1행·1열)에서 걸리고 여기까지 오지 않는다.**
+구조적으로 목적에 닿을 수 없었다.
+
+외부 299문서에서 41건 발화했고 **한 절 포장은 0건**, 키-값 표가 15건이다.
+규칙의 근거는 우리 코퍼스의 표 하나(`sample body[5]`)였고 **그 표가 자기
+자신이 키-값 표**다 (`Abstract :` → 산문, `Keywords :` → 목록). 규칙
+이름이 `abstract` 인 것은 그 표에 그 낱말이 있었기 때문이다.
 
 ## `글자 있는 행=1` 규칙을 뺐다 (D-27)
 
@@ -84,7 +95,7 @@ class TableLabel:
     """표 하나에 붙은 분류 라벨."""
 
     path: str
-    kind: str          # degenerate_row | degenerate_col | grid | abstract | data
+    kind: str          # degenerate_row | degenerate_col | grid | key_value | data
     source: str        # structural | inferred
     evidence: str
     rows: int = 0      # R_eff
@@ -121,12 +132,6 @@ def _has_picture(blocks) -> bool:
             if _has_picture(block.blocks):
                 return True
     return False
-
-
-def _paragraphs(cell: ir0.Cell) -> int:
-    """셀에 **직접** 담긴 글자 있는 문단의 수."""
-    return sum(1 for block in cell.blocks
-               if isinstance(block, ir0.Paragraph) and block.text.strip())
 
 
 def dimensions(table: ir0.Table) -> Tuple[int, int]:
@@ -242,20 +247,6 @@ def _all_columns_have_picture(table: ir0.Table) -> bool:
     return True
 
 
-def _one_cell_outweighs_rest(table: ir0.Table) -> bool:
-    cells = [cell for row in table.rows for cell in row.cells]
-    lengths = sorted((len(_text(cell.blocks).strip()) for cell in cells),
-                     reverse=True)
-    if len(lengths) < 2:
-        return False                 # 셀이 하나면 비교할 나머지가 없다
-    return lengths[0] > sum(lengths[1:])
-
-
-def _holds_a_section(table: ir0.Table) -> bool:
-    return any(_paragraphs(cell) >= 2
-               for row in table.rows for cell in row.cells)
-
-
 def classify(sites: Tuple[TableSite, ...]) -> Tuple[TableLabel, ...]:
     """표 라벨을 문서 순서로 낸다. 전역 통계를 쓰지 않는다 — 증거가 표 안에 있다."""
     found = []
@@ -268,8 +259,6 @@ def classify(sites: Tuple[TableSite, ...]) -> Tuple[TableLabel, ...]:
             kind, source, why = "degenerate_col", "structural", "C_eff=1"
         elif _all_columns_have_picture(table):
             kind, source, why = "grid", "inferred", "모든 열에 그림 또는 차트"
-        elif _one_cell_outweighs_rest(table) and _holds_a_section(table):
-            kind, source, why = "abstract", "inferred", "최대 셀>나머지 합 ∧ 문단2+"
         elif separator_column(table) is not None:
             kind, source, why = ("key_value", "inferred",
                                  "구분자 열 c%d" % separator_column(table))
