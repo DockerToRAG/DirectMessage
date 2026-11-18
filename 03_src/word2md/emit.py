@@ -376,7 +376,11 @@ def _paragraph(node: refined.Node, pen: _Pen, indent: str = "",
                     for x in shots)):
         head = " ".join("![%s](%s)" % (alt, pen.image(x.target))
                         for x in shots)
-        return [("%s %s" % (head, _lead(body))).strip()]
+        # **줄 머리 escape 를 걸지 않는다.** 글자가 그림 뒤에 오므로 줄
+        # 머리가 아니다 — 목록 표지로 읽힐 자리가 아닌데 피하면 `\1. ` 이
+        # 출력에 남는다 (D-05 의 위치 문맥). 코퍼스에서 이 분기는 아직
+        # 실행되지 않았고, 그래서 **고쳐도 출력이 바뀌지 않는다** (실측)
+        return [("%s %s" % (head, body)).strip()]
 
     tagged = _tagged(para, pen)
     if tagged:

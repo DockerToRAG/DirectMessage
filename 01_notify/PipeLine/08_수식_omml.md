@@ -1,5 +1,15 @@
 # 08. 수식 — `omml.py` + 패스 13 (`normalize/math.py`)
 
+> **기록 문서 — 다시 쓰기 전 엔진을 적은 것이다.**
+>
+> 이 문서는 `reader → 패스 1…15 → writer` 구조와 `04_tests/` · `06_mutate/` ·
+> `05_run_tests.sh` 를 전제로 쓰였다. **그 구조와 그 파일들은 지금 없다.**
+> 현재 구조는 `IR₀ → DLA → IR₁ → Materialize → Emitter` 이고
+> 검사는 `04_check/` 16 종이다.
+>
+> 지우지 않는 이유: 왜 그 구조를 버렸는지가 여기 적혀 있다. 지금 상태를 알고
+> 싶으면 `02_docs/spec/` 과 `02_docs/DECISIONS.md` 를 본다.
+
 > **한 줄**: 리더가 OMML 원문을 증거로 담고, 패스 13 이 LaTeX 로 번역한다.
 > 번역기(`omml.py`)는 IR 을 모르고, 패스는 XML 파싱을 모른다.
 
