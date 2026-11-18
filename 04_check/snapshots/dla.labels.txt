@@ -805,8 +805,8 @@ L2_math_spec | body[79].r3c0[0] | text | - | -
 L2_math_spec | body[79].r3c1[0] | math | inline | -
 L2_math_spec | body[80] | caption | table | number=1
 sample | body[0] | artifact | empty | -
-sample | body[1] | table | degenerate_row | cols=3,rows=2
-sample | body[1].r0c0[0] | heading | 1 | -
+sample | body[1] | table | data | cols=3,rows=2
+sample | body[1].r0c0[0] | text | - | -
 sample | body[1].r0c1[0] | text | - | -
 sample | body[1].r0c2[0] | text | - | -
 sample | body[1].r1c0[0] | artifact | empty | -

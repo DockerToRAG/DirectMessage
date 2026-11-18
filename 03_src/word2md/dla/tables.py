@@ -4,12 +4,22 @@
 ## 판정 순서
 
     R_eff = 1                      →  degenerate_row   퇴화. 구조에서 바로 나옴
-    글자 있는 행 = 1                 →  degenerate_row   퇴화. 빈 행은 상대가 아니다
     C_eff = 1 ∧ R_eff ≥ 2          →  degenerate_col   퇴화
     모든 열에 그림 또는 차트            →  grid             배치용 격자
     최대 셀 > 나머지 합 ∧ 문단 2+      →  abstract         격자가 한 절을 포장
     구분자 열 ∧ 관계 신호 없음          →  key_value        키-값 정렬 표
     그 외                           →  data             표로 남는다
+
+## `글자 있는 행=1` 규칙을 뺐다 (D-27)
+
+전에는 규칙이 셋이었고 그중 하나가 **셀 글자를 읽었다.** 명세
+(`02_docs/spec/ir1_schema.md` §퇴화)는 규칙을 둘만 적고 "이 판정은 셀
+글자를 읽지 않고 테두리도 보지 않는다" 고 못 박았다 — **명세를 지키는
+쪽으로 정했다.**
+
+외부 300문서에서 그 규칙 **하나만으로** 퇴화가 된 표가 13건이고
+**13/13 이 전부 빈 양식 표**였다 (머리글 행에 열 라벨, 본문 행은 빔).
+해체하면 열 라벨이 문단으로 흩어져 격자 관계가 사라진다.
 
 퇴화를 먼저 보는 이유는 **그 분기에서는 판정이 필요 없기 때문**이다. 행이
 하나거나 열이 하나면 행·열 관계가 없으므로 포장을 벗겨도 잃는 정보가 없다.
@@ -133,35 +143,10 @@ def dimensions(table: ir0.Table) -> Tuple[int, int]:
     return rows, cols
 
 
-def filled_rows(table: ir0.Table) -> int:
-    """**내용이 있는 행**의 수. 글자 **또는 그림·차트**다.
-
-    빈 행은 관계를 맺을 상대가 아니다. 격자의 행 수가 2 여도 글자가 한 행에만
-    있으면 행·열 관계가 없고, `R_eff = 1` 과 **같은 처지**다.
-
-    실측: 이 조건에 걸리는 7 건 중 **6 건이 이미 해체 대상**이고(`grid` 2 ·
-    `degenerate` 4) 새로 걸리는 것은 `sample body[1]`(결재란 2×3, 둘째 행이
-    전부 빔) 하나다. 오탐 0.
-
-    임계값이 아니다 — 세는 것뿐이다. "빈칸 비율 40% 미만" 같은 수치를 쓰지
-    않는 이유가 그것이다.
-
-    **글자만 세면 회귀한다.** 그림만 든 행은 글자가 없어 "빈 행" 으로 세어지고,
-    2×2 이미지·차트 격자가 `grid` 대신 `degenerate_row` 가 된다. 그러면 D7b 의
-    격자 규칙(`table/grid` 안에서만 같은 열 위 셀을 본다)이 걸리지 않아
-    **캡션 귀속 2 건이 깨졌다** — 실측 `caption_of` 9/9 → 7/7.
-    """
-    return sum(1 for row in table.rows
-               if any(_text(cell.blocks).strip() or _has_picture(cell.blocks)
-                      for cell in row.cells))
-
-
 # 이 규칙이 **어느 픽스처를 보고 만들어졌는가.** `captions.TUNED_ON` 과 같은
 # 뜻이고, `04_check/labels.py` 가 세 모듈의 것을 한자리에 모아 출력한다 —
 # 한 픽스처가 여러 규칙의 근거로 올라오면 그것이 **보여야** 한다.
 TUNED_ON = {
-    # 글자 없는 행이 있는 표. 새로 걸리는 것은 결재란 하나다 (D-14)
-    "filled_rows": ("sample body[1]",),
     # 구분자 열이 있는 표제부. 코퍼스 전체 1 건 (D-17)
     "separator_column": ("sample body[3]",),
 }
@@ -277,12 +262,8 @@ def classify(sites: Tuple[TableSite, ...]) -> Tuple[TableLabel, ...]:
     for site in sites:
         table = site.table
         rows, cols = dimensions(table)
-        filled = filled_rows(table)
         if rows == 1:
             kind, source, why = "degenerate_row", "structural", "R_eff=1"
-        elif filled == 1:
-            kind, source, why = ("degenerate_row", "structural",
-                                 "글자 있는 행=1")
         elif cols == 1 and rows >= 2:
             kind, source, why = "degenerate_col", "structural", "C_eff=1"
         elif _all_columns_have_picture(table):
