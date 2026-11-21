@@ -144,14 +144,17 @@ def measure(sites: Tuple[Site, ...],
     # 본문 글자 크기 = 글자 수로 가중한 최빈값. 동점이면 작은 크기가 이긴다
     weight = {}
     for site in body:
-        for run in site.para.inlines:
-            if not isinstance(run, ir0.Run):
-                continue
+        runs = [r for r in site.para.inlines if isinstance(r, ir0.Run)]
+        for run in runs:
             size = _run_size(run, site.para)
             if size is None:
                 size = default_size          # 마지막 수단
             if size is not None:
                 weight[size] = weight.get(size, 0) + len(run.text)
+        if not runs and site.para.style.size is not None:
+            # 런이 없는 문단. 글자가 0 이라 본문 크기 경쟁에는 끼우지 않되
+            # (가중 0) 크기 자체는 등록한다
+            weight.setdefault(site.para.style.size, 0)
     body_size = None
     if weight:
         body_size = sorted(weight.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
