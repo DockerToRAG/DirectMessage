@@ -38,6 +38,7 @@ from typing import Dict, Mapping, Optional, Sequence, Tuple
 
 from .. import ir0
 from . import blocks as _blocks
+from . import heights as _heights
 from . import pages as _pages
 from . import refined as _refined
 from . import captions as _captions
@@ -87,11 +88,16 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
     # 속성으로 싣는다. 그래서 간선이 늘지 않고 I5′ 의 검증력이 유지된다 —
     # `04_check/order.py` 가 이 전제를 `DEPENDS` 로 확인한다 (D-37).
     "P0": (),
+    # 추론. `P₀` 의 경계를 입력으로 받고(`I3-P` 가 **더하기만** 하도록
+    # 묶는다), `D0` 에서 글자 크기의 폴백(`body_size`)을 받는다.
+    #
+    # `DR` 도 이 둘을 읽지 않는다 — `order.py` 가 그 전제를 확인한다 (D-37).
+    "P1": ("P0", "D0"),
 }
 
 # `DEPENDS` 를 만족하는 한 가지 선형화. 바꿔도 출력이 같아야 한다
-ORDER: Tuple[str, ...] = ("D0", "P0", "D1", "D3", "D7", "D7b", "DB",
-                          "DQ", "DR")
+ORDER: Tuple[str, ...] = ("D0", "P0", "P1", "D1", "D3", "D7", "D7b",
+                          "DB", "DQ", "DR")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -112,6 +118,10 @@ class Labels:
     # `I3-P`(`B₀ ⊆ B₁`)가 `bounds` 로 비교한다 (D-36).
     pages0: Tuple[_pages.PageLabel, ...] = ()
     bounds0: Tuple[_pages.Boundary, ...] = ()
+    # `P₁` — 추론을 더한 뒤. `I3-P`: `bounds0 ⊆ bounds1` (D-36)
+    pages1: Tuple[_pages.PageLabel, ...] = ()
+    bounds1: Tuple[_pages.Boundary, ...] = ()
+    verdict: Optional[_pages.Verdict] = None
 
 
 def _d0(doc, sites, tsites, out):
@@ -124,6 +134,11 @@ def _d1(doc, sites, tsites, out):
 
 def _p0(doc, sites, tsites, out):
     return _pages.label(doc)
+
+
+def _p1(doc, sites, tsites, out):
+    scale = _heights.Scale(stat=out["D0"], default_size=doc.default_size)
+    return _pages.refine(doc, out["P0"][1], scale)
 
 
 def _body(sites):
@@ -177,7 +192,7 @@ def _db(doc, sites, tsites, out):
 
 
 _RUN = {"D0": _d0, "D1": _d1, "D3": _d3, "D7": _d7, "D7b": _d7b,
-        "DB": _db, "DQ": _dq, "DR": _dr, "P0": _p0}
+        "DB": _db, "DQ": _dq, "DR": _dr, "P0": _p0, "P1": _p1}
 
 
 def run(doc: ir0.Document, order: Sequence[str] = ORDER,
@@ -211,7 +226,10 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
                   quotes=tuple(out.get("DQ") or ()),
                   refined=tuple(out.get("DR") or ()),
                   pages0=tuple((out.get("P0") or ((), ()))[0]),
-                  bounds0=tuple((out.get("P0") or ((), ()))[1]))
+                  bounds0=tuple((out.get("P0") or ((), ()))[1]),
+                  pages1=tuple((out.get("P1") or ((), (), None))[0]),
+                  bounds1=tuple((out.get("P1") or ((), (), None))[1]),
+                  verdict=(out.get("P1") or ((), (), None))[2])
 
 
 def dump(labels: Labels) -> str:
@@ -249,6 +267,16 @@ def dump(labels: Labels) -> str:
                         item.source))
     for item in labels.bounds0:
         lines.append("P0b %-24s in%-3d p%-4d %-7s %s"
+                     % (item.block, item.inside, item.page, item.source,
+                        item.evidence))
+    told = labels.verdict
+    if told is not None:
+        lines.append("P1 %-10s ce=%.4f tau=%.4f rate=%.4f cached=%d "
+                     "added=%d pages=%d"
+                     % (told.provenance, told.ce, told.tau, told.rate,
+                        told.cached, told.added, told.pages))
+    for item in labels.bounds1:
+        lines.append("P1b %-24s in%-3d p%-4d %-9s %s"
                      % (item.block, item.inside, item.page, item.source,
                         item.evidence))
     for node in labels.refined:

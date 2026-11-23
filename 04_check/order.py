@@ -112,11 +112,22 @@ def split(good, canonical):
     덮는다.**
     """
     base = tuple(n for n in canonical if n not in PAGE)
+    pages = tuple(n for n in canonical if n in PAGE)
     bare = lambda o: tuple(n for n in o if n not in PAGE)   # noqa: E731
-    page_at = lambda o: tuple(i for i, n in enumerate(o)    # noqa: E731
-                              if n in PAGE)
-    anchor = page_at(canonical)
-    one = [o for o in good if page_at(o) == anchor]
+
+    # ① 기존 패스 전수. 쪽 패스를 **`D0` 바로 뒤에** 끼운다 — `P₀` 는
+    #    의존이 없고 `P₁` 은 `P₀`·`D0` 만 보므로 언제나 허용된다.
+    #
+    #    **절대 자리로 걸러서는 안 된다.** `ORDER` 의 자리를 고정하면 다른
+    #    패스의 순서까지 묶여 16 이 아니라 5 가 나온다 — 실측으로 겪었다
+    one = []
+    for item in sorted({bare(o) for o in good}):
+        at = item.index("D0") + 1 if "D0" in item else 0
+        order = tuple(item[:at]) + pages + tuple(item[at:])
+        if _allowed(order):
+            one.append(order)
+
+    # ② `ORDER` 고정에 쪽 패스만 움직인다
     two = [o for o in good if bare(o) == base]
     seen, out = set(), []
     for order in one + two:

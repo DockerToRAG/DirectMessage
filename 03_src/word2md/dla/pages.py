@@ -203,3 +203,144 @@ def label(doc: ir0.Document):
         marks.append(PageLabel(path=path, page=start, span=(start, page),
                                source=page_source))
     return tuple(marks), tuple(bounds)
+
+
+# ── `P₁` — 추론을 더한다 (D-35·D-36) ───────────────────────────────────
+
+
+@dataclasses.dataclass(frozen=True)
+class Verdict:
+    """문서 단위 신뢰도. `PAGE_CRITERION.md` §5·§6."""
+
+    provenance: str       # cached | cached_low | estimated
+    ce: float = 0.0       # 크로스 엔트로피
+    tau: float = 0.0      # H_b(p̄) — 상수 예측기의 CE
+    rate: float = 0.0     # p̄ — 그 문서의 경계당 쪽 나눔 비율
+    cached: int = 0       # 캐시 경계 수
+    added: int = 0        # P₁ 이 **더한** 경계 수
+    pages: int = 1        # 추정 쪽 수
+
+
+def _cached_heads(bounds) -> Dict[int, bool]:
+    """block 번호 → 그 block 머리에 **캐시** 경계가 있는가.
+
+    `y_j` 다. 기준 문서 §5 가 "`y_j` 는 캐시의 쪽 나눔 여부" 라고 정의한다 —
+    선언 경계는 추정기가 맞혀야 할 대상이 아니므로 넣지 않는다.
+    """
+    out: Dict[int, bool] = {}
+    for item in bounds:
+        if item.inside != 0 or item.source != "cached":
+            continue
+        out[int(item.block[len("body["):-1])] = True
+    return out
+
+
+def refine(doc: ir0.Document, bounds, scale):
+    """`(pages1, bounds1, Verdict)`.
+
+    ## 더하기만 한다 (`I3-P`)
+
+    `B₀ ⊆ B₁` 다 — `P₀` 의 경계를 **옮기거나 지우지 않는다** (D-36). 그래서
+    `CE ≥ τ` 여도 캐시가 남고 `cached_low` 표시만 붙는다. 추정기가 캐시를
+    덮을 수 없는 것이 코드로 보장된다.
+
+    ## 캐시가 있으면 더하지 않는다
+
+    보충안(빠진 경계 메우기)은 **아직 채택하지 않았다** (기준 문서 §6).
+    그래서 캐시가 있는 문서에서는 `B₁ = B₀` 다. 추정기가 실제로 값을 내는
+    자리는 **캐시가 없는 문서**이고 외부 코퍼스의 54.6% 가 그렇다.
+    """
+    from . import heights as _heights
+
+    tall = _heights.heights(doc, scale)
+    box = _heights.frames(doc)
+    step = _heights.line_scale(doc, scale)
+    truth = _cached_heads(bounds)
+    head = {int(b.block[len("body["):-1]) for b in bounds if b.inside == 0}
+
+    # ── 경계 확률. 누적 높이는 **선언·캐시 경계에서 0 으로 돌아간다** ──
+    probs: List[float] = []
+    marks: List[bool] = []
+    cumulative = 0
+    for index in range(1, len(doc.body)):
+        page = box.get(index, _heights.Frame(height=1, width=1)).height
+        cumulative += tall[index - 1]
+        if index in head:
+            probs.append(_heights.probability(cumulative, page, step))
+            marks.append(bool(truth.get(index)))
+            cumulative = 0
+        else:
+            probs.append(_heights.probability(cumulative, page, step))
+            marks.append(False)
+
+    count = sum(1 for m in marks if m)
+    rate = count / len(marks) if marks else 0.0
+    ce = _heights.cross_entropy(probs, marks)
+    tau = _heights.binary_entropy(rate)
+
+    if count:
+        kind = "cached" if ce < tau else "cached_low"
+    else:
+        kind = "estimated"
+
+    # ── 추정 경계. **캐시가 없는 문서에서만 더한다** ──
+    extra: List[Boundary] = []
+    if kind == "estimated":
+        page_no = 1
+        filled = 0
+        for index in range(len(doc.body)):
+            limit = box.get(index, _heights.Frame(height=1,
+                                                  width=1)).height
+            if index in head:
+                filled = 0
+                page_no = max(page_no,
+                              next(b.page for b in bounds
+                                   if b.inside == 0
+                                   and b.block == "body[%d]" % index))
+            elif filled and filled + tall[index] > limit:
+                # **블록은 시작한 쪽에 속한다** — 넘치면 다음 쪽으로 민다
+                page_no += 1
+                extra.append(Boundary(
+                    block="body[%d]" % index, inside=0, page=page_no,
+                    source="estimated",
+                    evidence="height %d+%d>%d" % (filled, tall[index],
+                                                  limit)))
+                filled = 0
+            filled += tall[index]
+            # 한 블록이 쪽 높이를 넘으면 그 블록이 여러 쪽에 걸친다
+            while filled > limit:
+                filled -= limit
+                page_no += 1
+
+    merged = tuple(sorted(
+        tuple(bounds) + tuple(extra),
+        key=lambda b: (int(b.block[len("body["):-1]), b.inside)))
+    # 쪽 번호를 다시 매긴다 — 더한 경계가 끼어들었다
+    page_no = 1
+    renumber: List[Boundary] = []
+    for item in merged:
+        page_no = _advance(page_no, _kind_of([(item.source, item.evidence)]))
+        renumber.append(dataclasses.replace(item, page=page_no))
+    opened = {b.block: b for b in renumber if b.inside == 0}
+
+    pages1: List[PageLabel] = []
+    page_no = 1
+    for index in range(len(doc.body)):
+        path = "body[%d]" % index
+        if path in opened:
+            page_no = opened[path].page
+            source = opened[path].source
+        elif pages1:
+            source = pages1[-1].source
+        else:
+            source = "schema"
+        inside = [b for b in renumber if b.block == path and b.inside]
+        end = inside[-1].page if inside else page_no
+        pages1.append(PageLabel(path=path, page=page_no, span=(page_no, end),
+                                source=source))
+        page_no = end
+
+    told = Verdict(provenance=kind, ce=ce, tau=tau, rate=rate,
+                   cached=count, added=len(extra),
+                   pages=max((m.span[1] for m in pages1), default=1))
+    return tuple(pages1), tuple(renumber), told

@@ -11,8 +11,9 @@
 
     ① 마지막 절 제외   `Section.at == -1` 이 만든 경계 수 == 0
     ② 경계를 만든 절    열거값별로 원문과 대조
-    ③ 쪽 단조성        문서 순서로 π 가 감소하지 않는다
-    ④ I3-P            B₀ ⊆ B₁
+    ③ 쪽 단조성        문서 순서로 π₀·π₁ 이 감소하지 않는다
+    ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
+    ⑤ 판정            provenance 가 세 갈래뿐이고 캐시 유무와 맞는가
 
 ### ① 이 왜 필요한가 — 실측
 
@@ -121,27 +122,47 @@ def check(case: str, path: str, bad: list) -> None:
             bad.append("%s — 절 `%s` 경계 원문 %d / P₀ %d"
                        % (case, key, expect, got))
 
-    # ③ 쪽 단조성
-    prev = 0
-    for item in marks:
-        if item.page < prev:
-            bad.append("%s — π 가 줄어든다 %s 에서 %d → %d"
-                       % (case, item.path, prev, item.page))
-        prev = item.page
+    # ③ 쪽 단조성 — **π₀ 와 π₁ 둘 다** 본다
+    for tag, stream in (("π₀", marks),
+                        ("π₁", tuple(getattr(labels, "pages1", ()) or ()))):
+        prev = 0
+        for item in stream:
+            if item.page < prev:
+                bad.append("%s — %s 가 줄어든다 %s 에서 %d → %d"
+                           % (case, tag, item.path, prev, item.page))
+            if item.span[0] > item.span[1]:
+                bad.append("%s — %s 의 span 이 거꾸로다 %s %s"
+                           % (case, tag, item.path, item.span))
+            prev = item.page
 
-    # ④ I3-P — 커밋 3 에서는 B₁ 이 없으므로 B₀ = B₁ 로 자명하다
-    later = tuple(getattr(labels, "bounds1", ()) or ()) or bounds
+    # ④ I3-P — `B₀ ⊆ B₁`. **추론은 더하기만 한다** (D-36)
+    later = tuple(getattr(labels, "bounds1", ()) or ())
     key0 = {(b.block, b.inside) for b in bounds}
     key1 = {(b.block, b.inside) for b in later}
-    if not key0 <= key1:
+    if not later:
+        bad.append("%s — `bounds1` 이 비었다. `P₁` 이 돌지 않았다" % case)
+    elif not key0 <= key1:
         bad.append("%s — **I3-P 위반** B₀ ⊄ B₁ · 사라진 경계 %s"
                    % (case, sorted(key0 - key1)[:3]))
 
-    print("%-28s 경계 %3d (절 %2d · 캐시 %2d · br %2d · before %2d)"
-          "  쪽 %3d  문단라벨 %4d"
-          % (case[:28], len(bounds), want["절경계"], want["캐시"],
-             want["br"], want["before"],
-             max((m.page for m in marks), default=0), len(marks)))
+    # ⑤ 판정은 세 갈래뿐이다
+    told = getattr(labels, "verdict", None)
+    if told is None:
+        bad.append("%s — `verdict` 가 없다" % case)
+    elif told.provenance not in ("cached", "cached_low", "estimated"):
+        bad.append("%s — 모르는 provenance `%s`" % (case, told.provenance))
+    elif bool(told.cached) != (told.provenance != "estimated"):
+        bad.append("%s — provenance `%s` 인데 캐시 경계가 %d개다"
+                   % (case, told.provenance, told.cached))
+
+    print("%-24s 경계 %3d→%3d (절 %d · 캐시 %2d · br %d)  쪽 %2d→%2d  "
+          "%-10s ce=%.3f tau=%.3f"
+          % (case[:24], len(bounds), len(later), want["절경계"],
+             want["캐시"], want["br"],
+             max((m.page for m in marks), default=0),
+             told.pages if told else 0,
+             told.provenance if told else "-",
+             told.ce if told else 0.0, told.tau if told else 0.0))
 
 
 def main(argv=()) -> int:
