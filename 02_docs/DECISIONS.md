@@ -555,6 +555,85 @@ Word 의 저장 횟수(`1`·`16`)이고 정답지의 `revision` 은 `"1.2"`·`"2
 
 ---
 
+## D-33 · page break 증거를 **문단 속성**으로 전사한다 — inline node 로 두지 않는다
+
+| | |
+|---|---|
+| **결정** | `w:lastRenderedPageBreak`(이하 **캐시**)를 `ir0.Paragraph.page_marks: Tuple[int, ...]` 로 담는다. 값은 **`para.text` 기준 글자 offset** 이다. `inlines` 에 node 를 넣지 않는다. 함께 `ir0.Section` 에 `kind`(`w:type/@val`)와 `at`(붙은 block 번호)을 더한다 |
+| **왜 필요했나** | 캐시는 쪽 번호 `[Page_n]`(`05_external/PAGE_CRITERION.md`)의 1차 근거인데 지금 `parse._run` 이 **버린다.** 3단계의 height estimator 와 크로스 엔트로피 판정은 이 값 없이 돌릴 수 없다 |
+| **`sectPr` 은 대부분 이미 있었다** | `parse._props` 가 `w:pPr` 을 `_GROUPS` 로 거두고 `_prop` 이 자식을 재귀로 담으므로, **문단에 붙은 `sectPr` 은 `w:type` 까지 이미 `props["pPr/sectPr"]` 에 있다** — 실측 `L2_complex_spec body[89]` → `type val=continuous`. 남은 것은 **본문 끝 `sectPr`**(어느 문단에도 붙지 않는다)과, 3단계가 절마다 다른 `H`·`W` 를 block 에 배분할 때 쓸 **절 경계**뿐이다 |
+
+### 기각한 대안 1 — inline node (`ir0.PageMark`)
+
+`Paragraph.inlines` 를 **순회 · 개수 · 첫 원소 · 빈 여부**로 보는 자리를
+전수로 열었다 (**24곳**). 속성은 그 전부에 무영향이고, node 는 네 곳이
+깨진다. 실측이다.
+
+| 코드 | 깨지는 결과 | 실측 |
+|---|---|---|
+| `dla/blocks.py:148` `if not para.inlines:` | `artifact/empty` → `text` | **6문단 · 6문서** |
+| `dla/captions.py:302` `if site.para.inlines:` | 빈 문단 건너뛰기가 멈춘다 → 캡션 귀속 | 같은 6개 |
+| `dla/blocks.py:107` `all(isinstance(i, Break) …)` | `artifact/page_break` 상실 | **2문단 · 2문서** |
+| `emit.py:435` `return ""` (모르는 타입) | `$$…\tag{N}$$` 이 사라진다 | **오늘 0건 — 잠복** |
+
+`emit.py:435` 가 가장 나쁘다. 모르는 inline 이 **하나라도** 섞이면 즉시
+포기하는데, 수식과 쪽 경계가 같은 문단에 있는 문서가 지금 코퍼스에
+0건이라 **검사로 잡히지 않는다.**
+
+나머지 20곳은 `isinstance` 로 원하는 타입만 골라내므로 안전하다.
+`emit.py:253` 의 `_inline` 은 if/elif 사슬이고 `else` 가 없다.
+**Materialize `_anchor` 의 `[Drawing, Run]` 전제는 docstring 설명**이고
+코드(`materialize.py:256`)는 `attrs["anchored"]` 와 `node.text` 만 읽어
+무영향이다.
+
+### 기각한 대안 2 — `doc.body` 열에 `PageBoundary` node
+
+가장 직관적이고 `[Page_n]` 과 1:1 이다. 그런데 캐시 2,523개 중
+**857개(34.0%)** 가 최상위 block 경계와 일치하지 않는다 (문단 중간 286 ·
+표 중간 571). **끼울 자리가 없다.** 끼우려면 block 을 쪼개야 하는데,
+그것은 `PAGE_CRITERION.md` §7 의 블록 귀속 규칙("쪼개지 않는다")과
+I2(`IR₀ 에 없는 경로`)·I4(추적성)를 동시에 어긴다 — `materialize.py` 가
+같은 이유로 노드 쪼개기를 이미 거부해 뒀다. `body[N]` 경로가 전부 밀려
+Λ·IR₁ 스냅샷과 골든도 흔들린다.
+
+### 기각한 대안 3 — `Document` 수준의 별도 열
+
+`kind` 4종(`rendered`·`explicit`·`before`·`section`)을 한 자리에 모을 수
+있다. 기각 사유: block 을 가리킬 **좌표를 IR₀ 가 들어야** 하는데 캐시
+**604개가 표 셀 안**이라 단일 index 로 안 되고, 경로를 들이면
+`dla/walk.py` 와 **두 벌이 된다.** 쪽 단위는 경로가 이미 있는
+Materialize 층에 둔다 (아래).
+
+### 비용 — 셋 다 적는다
+
+1. **글자를 세는 경로가 둘이 될 위험.** 완화: `_run` 이 글자를 모으는
+   **그 버퍼로** offset 을 세고 `_inlines` 가 run 사이로 누적값을 넘긴다.
+   XML 을 다시 순회하지 않으므로 경로는 하나다
+2. **`w:sdt` 안의 캐시 1건**(1문서)은 중첩 문단의 `page_marks` 에 담는다.
+   겉 문단 offset 으로 환산하지 않는다 — 환산하면 `.text` 의 Sdt 평탄화
+   규칙을 복제해야 한다. `w:hyperlink` 안은 **0건**이라 문제가 없다
+3. **대신 불변식이 생긴다**: `0 ≤ off ≤ len(para.text)` 이고 **단조
+   증가**. `04_check/roundtrip.py` 가 본다. inline node 에는 이런 것이
+   없다
+
+### 4단계에 놓일 모양 — 범위형 `Page` (사용자 결정)
+
+이 단계가 담는 offset 은 **증거**이고, 쪽이라는 **단위**는 4단계에서
+Materialize 층에 만든다. 쪽 번호 자체가 범위다 —
+`Page(n_from, n_to, start, end, provenance)`. 근거: 한 block 이 걸친
+쪽 수가 최대 **211쪽**(248행 표 하나)이라, 단일값이면 그 표 하나가
+레코드 210개를 만들고 전부 표 안쪽을 가리킨다. 범위로 흡수하면 anchor 가
+**항상 block 경계**에만 놓여 Page 층에 글자 offset 좌표가 필요 없다.
+자세한 것은 `PAGE_CRITERION.md` §7.
+
+| | |
+|---|---|
+| **범위** | IR₀ 전사까지다. 출력은 바뀌지 않아야 한다 (골든 변경 0) |
+| **승인** | 사용자 승인 2026-11-23 (계획 모드) |
+| **커밋** | 아래 구현 커밋 둘 |
+
+---
+
 ## D-32 · 글자 폭에 **외부 표준 근거 상수**를 쓴다 — UAX #11
 
 | | |
