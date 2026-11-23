@@ -45,7 +45,8 @@ C = parse.C
 
 # 원문과 대조하는 key. 순서대로 출력한다
 CHECK = ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열", "차트점",
-         "Math", "Sdt", "Hyperlink", "Break", "FootnoteRef", "PageMark")
+         "Math", "Sdt", "Hyperlink", "Break", "FootnoteRef", "PageMark",
+         "절", "절-붙은곳")
 
 # 대조하지 않는 key. **사유 없이 넣지 않는다.**
 ALLOW = {
@@ -145,6 +146,13 @@ def tally(doc):
                 out["Sdt"] += 1
                 out.update(tally_blocks(block.blocks))
 
+    # 절. `kind` 는 **쪽을 나누는지**를 가르는 값이다 — `continuous` 는
+    # 나누지 않는다. `at` 은 그 절이 어느 block 에서 끝나는가다
+    for section in doc.sections:
+        out["절"] += 1
+        out["절-%s" % section.kind] += 1
+        if section.at != -1:
+            out["절-붙은곳"] += 1
     return out
 
 
@@ -208,6 +216,18 @@ def source(path):
                                                   + "lastRenderedPageBreak")))
             for t in body.iter(W + "t"):
                 out["글자"] += len(t.text or "")
+            if name.endswith("document.xml"):
+                # 절은 본문에만 있다. 머리말·꼬리말 파트에서 세면 두 번 센다
+                for node in body.iter(W + "sectPr"):
+                    out["절"] += 1
+                    found = node.find(W + "type")
+                    out["절-%s" % (found.get(W + "val", "nextPage")
+                                   if found is not None else "nextPage")] += 1
+                for para in body.iter(W + "p"):
+                    props = para.find(W + "pPr")
+                    if (props is not None
+                            and props.find(W + "sectPr") is not None):
+                        out["절-붙은곳"] += 1
 
         for name in sorted(z.namelist()):
             if not (name.startswith("word/charts/chart")
@@ -238,7 +258,11 @@ def main():
         got, want = tally(doc), source(path)
         stem = unicodedata.normalize("NFC", os.path.basename(path))[:-5]
 
-        for key in CHECK:
+        # `절-<kind>` 는 문서마다 다르므로 고정 목록에 못 적는다. 양쪽에
+        # 나타난 것을 전부 본다
+        dynamic = sorted(k for k in set(got) | set(want)
+                         if k.startswith("절-") and k != "절-붙은곳")
+        for key in tuple(CHECK) + tuple(dynamic):
             # oMath 가 oMathPara 안에 중첩되면 원문 집계가 두 번 센다
             ok = got[key] == want[key]
             if not ok:
@@ -250,7 +274,7 @@ def main():
         # **처분하지 않은 key.** 비교 목록에도 없고 허용 목록에도 없으면
         # 전사가 조용히 검사 밖으로 나간다
         for key in got:
-            if key in CHECK or key in ALLOW:
+            if key in CHECK or key in ALLOW or key in dynamic:
                 continue
             loose.setdefault(key, []).append(stem)
 

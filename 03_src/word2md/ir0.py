@@ -498,6 +498,18 @@ class Section:
     margins: Props = dataclasses.field(default_factory=dict)
     header_refs: Tuple[Tuple[str, str], ...] = ()   # (type, rid)
     footer_refs: Tuple[Tuple[str, str], ...] = ()
+    # `w:type/@val`. 선언이 없을 때의 ECMA-376 기본값이 `nextPage` 다.
+    #
+    # **쪽을 나누는지 가르는 값이다.** `continuous` 는 나누지 않는다 — 이
+    # 구분이 없으면 `L2_complex_spec` 의 절 2 개가 쪽 나눔으로 읽힌다.
+    kind: str = "nextPage"
+    # 이 절이 **끝나는** block 의 번호 (`doc.body` 기준). 본문 끝
+    # `sectPr` 은 어느 문단에도 붙지 않으므로 `-1` 이다.
+    #
+    # 자리를 담는 이유: 절마다 `pgSz`·`pgMar` 가 다를 수 있고, 쪽 높이를
+    # block 에 배분하려면 절의 경계를 알아야 한다. 전에는
+    # `root.iter(sectPr)` 로 평평하게 모아 **자리를 잃었다.**
+    at: int = -1
 
 
 @dataclasses.dataclass(frozen=True)

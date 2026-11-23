@@ -413,10 +413,16 @@ def _blocks_of(child: ET.Element) -> List[ir0.Block]:
         return [_sdt(child)]
     return []
 
-def _section(node: ET.Element) -> ir0.Section:
+def _section(node: ET.Element, at: int = -1) -> ir0.Section:
+    kind = node.find(W + "type")
     size = node.find(W + "pgSz")
     margin = node.find(W + "pgMar")
     return ir0.Section(
+        at=at,
+        # 선언이 없으면 `nextPage` — ECMA-376 의 기본값이다. 우리가 고른
+        # 값이 아니므로 상수로 세지 않는다
+        kind=(kind.get(W + "val", "nextPage") if kind is not None
+              else "nextPage"),
         page=(_twip(size, "w"), _twip(size, "h")),
         margins=({_local(k): ir0.Prop(attrs=((_local(k), v),))
                   for k, v in margin.attrib.items()} if margin is not None
@@ -425,6 +431,33 @@ def _section(node: ET.Element) -> ir0.Section:
                           for h in node.findall(W + "headerReference")),
         footer_refs=tuple((f.get(W + "type", ""), f.get(R + "id", ""))
                           for f in node.findall(W + "footerReference")))
+
+
+def _sections(body: ET.Element) -> Tuple[ir0.Section, ...]:
+    """`w:sectPr` 을 **본문 순서**로 거두고 `at` 에 자리를 적는다.
+
+    전에는 `root.iter(W + "sectPr")` 로 평평하게 모아 **어느 block 에 붙은
+    것인지를 잃었다.** block 번호는 `_blocks` 과 같은 규칙으로 센다
+    (`w:p`·`w:tbl`·`w:sdt` 만 block 이다).
+
+    `w:sectPr` 은 두 자리에 온다.
+
+        문단의 `w:pPr` 안      그 문단에서 절이 끝난다  →  at = 그 block 번호
+        `w:body` 직속 (마지막)  문서 끝                  →  at = -1
+
+    `.iter()` 로 block 안쪽까지 보는 이유: 표 셀이나 `w:sdt` 안의 문단에도
+    붙을 수 있고, 놓치면 `04_check/roundtrip.py` 의 `절` 수가 어긋난다.
+    """
+    out: List[ir0.Section] = []
+    index = 0
+    for child in body:
+        if child.tag in (W + "p", W + "tbl", W + "sdt"):
+            for node in child.iter(W + "sectPr"):
+                out.append(_section(node, at=index))
+            index += 1
+        elif child.tag == W + "sectPr":
+            out.append(_section(node=child, at=-1))
+    return tuple(out)
 
 
 # ── 묶음 ────────────────────────────────────────────────────────────────
@@ -524,7 +557,7 @@ def parse(src: str) -> ir0.Document:
     if body is None:
         raise ValueError("w:body 가 없다: %s" % src)
 
-    sections = tuple(_section(s) for s in root.iter(W + "sectPr"))
+    sections = _sections(body)
     # 파트를 **관계로** 찾는다. 이름 정규식은 쓰지 않는다 — `_PART_KINDS` 주석
     # 참조. `rId` 순서가 아니라 경로 순서로 담아 결정성을 고정한다.
     parts = []
