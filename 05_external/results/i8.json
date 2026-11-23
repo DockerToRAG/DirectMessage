@@ -1,128 +1,10 @@
 [
  {
-  "src": "20b336afb741a720701a2dc38546c8cae4ef218ac640159cc098bb27b7f27746.docx",
-  "leaves": 22,
+  "src": "c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx",
+  "leaves": 84,
   "old": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "new": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "fix": {
    "absent": 0,
    "disorder": 0
-  },
-  "absent_examples": [],
-  "disorder_examples": []
- },
- {
-  "src": "385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx",
-  "leaves": 215,
-  "old": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "new": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "fix": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "absent_examples": [
-   [
-    "word/footnotes.xml[5]",
-    "NationalDisabilityInsuranceScheme—RulesfortheSchemeActuary2013,rule9,2"
-   ]
-  ],
-  "disorder_examples": []
- },
- {
-  "src": "3d162528b5d96053e4bc67db77b43097d10c9e14eb1720bcf959043c4a0fa09d.docx",
-  "leaves": 190,
-  "old": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "new": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "fix": {
-   "absent": 0,
-   "disorder": 0
-  },
-  "absent_examples": [],
-  "disorder_examples": []
- },
- {
-  "src": "55a8de2508e3b539a9be7edce34ce053aaad42d08c8222b0dcf65b5ef17bc85f.docx",
-  "leaves": 1653,
-  "old": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "new": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "fix": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "absent_examples": [
-   [
-    "word/footnotes.xml[14]",
-    "AdministrativeDecisions(JudicialReview)Act1977Error!Notextofspecifieds"
-   ]
-  ],
-  "disorder_examples": []
- },
- {
-  "src": "6d3479dd57da1e7cf32ba558df59721fcc4b6d941b6f10f24700c4992c3e2b95.docx",
-  "leaves": 1809,
-  "old": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "new": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "fix": {
-   "absent": 0,
-   "disorder": 0
-  },
-  "absent_examples": [],
-  "disorder_examples": []
- },
- {
-  "src": "6fdbcb0e5df376235093094c63d511e889976c9fb5fbd92bae79bf142e892a2b.docx",
-  "leaves": 118,
-  "old": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "new": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "fix": {
-   "absent": 0,
-   "disorder": 0
-  },
-  "absent_examples": [],
-  "disorder_examples": []
- },
- {
-  "src": "88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx",
-  "leaves": 694,
-  "old": {
-   "absent": 1,
-   "disorder": 6
   },
   "new": {
    "absent": 0,
@@ -136,269 +18,52 @@
   "disorder_examples": []
  },
  {
-  "src": "a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx",
-  "leaves": 542,
+  "src": "cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx",
+  "leaves": 501,
   "old": {
-   "absent": 1,
+   "absent": 33,
    "disorder": 0
   },
   "new": {
-   "absent": 1,
+   "absent": 33,
    "disorder": 0
   },
   "fix": {
-   "absent": 1,
+   "absent": 32,
    "disorder": 0
   },
   "absent_examples": [
    [
-    "word/footnotes.xml[3]",
-    "Учредители–этофизическиеилиюридическиелица,принявшиерешениеосозданиине"
-   ]
-  ],
-  "disorder_examples": []
- },
- {
-  "src": "b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx",
-  "leaves": 321,
-  "old": {
-   "absent": 5,
-   "disorder": 0
-  },
-  "new": {
-   "absent": 5,
-   "disorder": 0
-  },
-  "fix": {
-   "absent": 0,
-   "disorder": 0
-  },
-  "absent_examples": [],
-  "disorder_examples": []
- },
- {
-  "src": "bb62067c9f5cf121cad86b85ad09141d7d98e062b0e6495471527b6e7a8b2505.docx",
-  "leaves": 36,
-  "old": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "new": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "fix": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "absent_examples": [
-   [
-    "word/footnotes.xml[3]",
-    "Aristotle.BookIV,Chapters10–14.In:Aristotle.Physics,BooksIIIandIV.Tran"
-   ]
-  ],
-  "disorder_examples": []
- },
- {
-  "src": "d70ca03f952bfc5c32f6306502f9b1853d1e9ad1a37f8f716af158166e4df5fc.docx",
-  "leaves": 184,
-  "old": {
-   "absent": 8,
-   "disorder": 0
-  },
-  "new": {
-   "absent": 8,
-   "disorder": 0
-  },
-  "fix": {
-   "absent": 0,
-   "disorder": 0
-  },
-  "absent_examples": [],
-  "disorder_examples": []
- },
- {
-  "src": "finance_019.docx",
-  "leaves": 1437,
-  "old": {
-   "absent": 46,
-   "disorder": 944
-  },
-  "new": {
-   "absent": 2,
-   "disorder": 0
-  },
-  "fix": {
-   "absent": 2,
-   "disorder": 0
-  },
-  "absent_examples": [
-   [
-    "word/footnotes.xml[3]",
-    "TEQreportstotheHonourableStirlingHinchliffeMP,MinisterforTourism,Innov"
+    "body[21]",
+    "1단계)절차에대해알아보기(p.7)"
    ],
    [
-    "word/footnotes.xml[54]",
-    "Reportavailableathttps://www.qao.qld.gov.au/sites/default/files/2023-0"
-   ]
-  ],
-  "disorder_examples": []
- },
- {
-  "src": "legal_019.docx",
-  "leaves": 209,
-  "old": {
-   "absent": 7,
-   "disorder": 0
-  },
-  "new": {
-   "absent": 7,
-   "disorder": 0
-  },
-  "fix": {
-   "absent": 7,
-   "disorder": 0
-  },
-  "absent_examples": [
-   [
-    "word/footnotes.xml[1]",
-    "(Continuedfrompreviouspage)"
+    "body[25]",
+    "2단계)근거자료모으기(p.15)"
    ],
    [
-    "word/footnotes.xml[2]",
-    "(continued….)"
+    "body[26]",
+    "기존지원책모아보기(p.17)"
    ],
    [
-    "word/footnotes.xml[43]",
-    "See,e.g.,UniversalServiceContributionMethodology;Federal-StateJointBoa"
+    "body[27]",
+    "장애물식별하기(p.19)"
    ],
    [
-    "word/footnotes.xml[44]",
-    "Id.TotheextentAdirondack'sfinancialsituationmakesitdifficulttopaythein"
+    "body[28]",
+    "조정에대해생각하기(p.21)"
    ],
    [
-    "word/footnotes.xml[45]",
-    "47CFR§54.721.See,e.g.,UniversalServiceContributionMethodology,Requestf"
+    "body[29]",
+    "근거자료수집하기(p.24)"
    ],
    [
-    "word/footnotes.xml[46]",
-    "HughesNetworkSystems,LLCtimelyuploadedits2023testingdataintothePerform"
+    "body[30]",
+    "3단계)면담예약하기(p.26)"
    ],
    [
-    "word/footnotes.xml[48]",
-    "NorthernArapahoTribalIndustries,Inc.d/b/aWindRiver(NATI)didnottimelyup"
-   ]
-  ],
-  "disorder_examples": []
- },
- {
-  "src": "comments.docx",
-  "leaves": 10,
-  "old": {
-   "absent": 6,
-   "disorder": 0
-  },
-  "new": {
-   "absent": 6,
-   "disorder": 0
-  },
-  "fix": {
-   "absent": 6,
-   "disorder": 0
-  },
-  "absent_examples": [
-   [
-    "word/comments.xml[0]",
-    "Ileftacomment."
-   ],
-   [
-    "word/comments.xml[1]",
-    "Acommentacrossparagraphs."
-   ],
-   [
-    "word/comments.xml[2]",
-    "Thisonehasmultipleparagraphs."
-   ],
-   [
-    "word/comments.xml[4]",
-    "See?"
-   ],
-   [
-    "word/comments.xml[5]",
-    "Dosomething."
-   ],
-   [
-    "word/comments.xml[6]",
-    "Dosomethingelse."
-   ]
-  ],
-  "disorder_examples": []
- },
- {
-  "src": "comments_warning.docx",
-  "leaves": 2,
-  "old": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "new": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "fix": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "absent_examples": [
-   [
-    "word/comments.xml[0]",
-    "Hereisatable:"
-   ]
-  ],
-  "disorder_examples": []
- },
- {
-  "src": "notes.docx",
-  "leaves": 4,
-  "old": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "new": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "fix": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "absent_examples": [
-   [
-    "word/endnotes.xml[2]",
-    "Thisisanendnoteattheendofthedocument."
-   ]
-  ],
-  "disorder_examples": []
- },
- {
-  "src": "track_changes_scrubbed_metadata.docx",
-  "leaves": 2,
-  "old": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "new": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "fix": {
-   "absent": 1,
-   "disorder": 0
-  },
-  "absent_examples": [
-   [
-    "word/comments.xml[0]",
-    "Withacomment!"
+    "body[32]",
+    "4단계)면담준비하기(p.27)"
    ]
   ],
   "disorder_examples": []

@@ -16,10 +16,10 @@
    "tables"
   ],
   "state": "ok",
-  "md_chars": 135649,
+  "md_chars": 137753,
   "media": 4,
-  "headings_emitted": 82,
-  "tables_emitted": 16,
+  "headings_emitted": 80,
+  "tables_emitted": 19,
   "tables": [
    {
     "table_id": "1",
@@ -30,7 +30,7 @@
     "rows_gold": 41,
     "rows_got": 51,
     "caption_gold": null,
-    "shared": true
+    "shared": false
    },
    {
     "table_id": "2",
@@ -111,19 +111,19 @@
    },
    {
     "table_id": "9",
-    "cell_f1": 0.0217,
-    "match": 0,
+    "cell_f1": 0.8,
+    "match": 10,
     "cols_gold": 2,
     "cols_got": 2,
     "rows_gold": 5,
-    "rows_got": 51,
+    "rows_got": 5,
     "caption_gold": null,
-    "shared": true
+    "shared": false
    },
    {
     "table_id": "10",
     "cell_f1": 1.0,
-    "match": 10,
+    "match": 11,
     "cols_gold": 6,
     "cols_got": 6,
     "rows_gold": 18,
@@ -133,41 +133,41 @@
    },
    {
     "table_id": "11",
-    "cell_f1": 0.0606,
-    "match": 11,
+    "cell_f1": 1.0,
+    "match": 12,
     "cols_gold": 3,
-    "cols_got": 6,
+    "cols_got": 3,
     "rows_gold": 2,
-    "rows_got": 10,
+    "rows_got": 2,
     "caption_gold": null,
-    "shared": true
+    "shared": false
    },
    {
     "table_id": "12",
-    "cell_f1": 0.0227,
-    "match": 14,
+    "cell_f1": 0.8571,
+    "match": 13,
     "cols_gold": 3,
-    "cols_got": 2,
+    "cols_got": 3,
     "rows_gold": 5,
-    "rows_got": 37,
+    "rows_got": 5,
     "caption_gold": null,
-    "shared": true
+    "shared": false
    },
    {
     "table_id": "13",
     "cell_f1": 0.9833,
-    "match": 11,
+    "match": 14,
     "cols_gold": 6,
     "cols_got": 6,
     "rows_gold": 10,
     "rows_got": 10,
     "caption_gold": null,
-    "shared": true
+    "shared": false
    },
    {
     "table_id": "14",
     "cell_f1": 1.0,
-    "match": 12,
+    "match": 15,
     "cols_gold": 6,
     "cols_got": 6,
     "rows_gold": 9,
@@ -178,7 +178,7 @@
    {
     "table_id": "15",
     "cell_f1": 0.9714,
-    "match": 13,
+    "match": 16,
     "cols_gold": 3,
     "cols_got": 3,
     "rows_gold": 7,
@@ -189,18 +189,18 @@
    {
     "table_id": "16",
     "cell_f1": 1.0,
-    "match": 14,
+    "match": 17,
     "cols_gold": 2,
     "cols_got": 2,
     "rows_gold": 37,
     "rows_got": 37,
     "caption_gold": null,
-    "shared": true
+    "shared": false
    },
    {
     "table_id": "17",
     "cell_f1": 0.6468,
-    "match": 15,
+    "match": 18,
     "cols_gold": 4,
     "cols_got": 4,
     "rows_gold": 32,
@@ -237,10 +237,10 @@
   "domain": "legal",
   "gt": [],
   "state": "ok",
-  "md_chars": 63942,
+  "md_chars": 64077,
   "media": 0,
   "headings_emitted": 116,
-  "tables_emitted": 0
+  "tables_emitted": 1
  },
  {
   "id": "policy_001",
@@ -249,9 +249,9 @@
    "tables"
   ],
   "state": "ok",
-  "md_chars": 7120,
+  "md_chars": 6985,
   "media": 0,
-  "headings_emitted": 1,
+  "headings_emitted": 0,
   "tables_emitted": 1,
   "tables": [
    {
