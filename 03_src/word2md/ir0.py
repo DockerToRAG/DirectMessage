@@ -374,6 +374,16 @@ class Paragraph:
     outline: Optional[int] = None  # 문단이 **직접** 쓴 w:outlineLvl
     numbering: Optional[NumRef] = None
     props: Props = dataclasses.field(default_factory=dict)
+    # `w:lastRenderedPageBreak` 의 자리. **`text` 기준 글자 offset** 이다.
+    #
+    # 인라인 노드로 두지 않는 이유는 `DECISIONS.md` D-33 에 있다 — `inlines`
+    # 를 **빈 여부·개수·전 원소**로 보는 자리 네 곳이 깨진다. 특히
+    # `dla/blocks.py:148` 의 `not para.inlines` 와 `emit.py` 의 `_tagged` 다.
+    #
+    # 쪽 경계가 문단 **중간**에 오는 경우가 외부 코퍼스에서 472 건이므로
+    # 자리를 버릴 수 없다. offset 이 그 자리를 담는다 — `0` 이면 문단 머리,
+    # `len(text)` 면 문단 끝이다.
+    page_marks: Tuple[int, ...] = ()
 
     @property
     def text(self) -> str:
@@ -384,17 +394,7 @@ class Paragraph:
         빈 문자열이 되고 **문서 제목이 사라진다**
         (`차세대 크루아상 모델 개발(2026년)`).
         """
-        out = []
-        for item in self.inlines:
-            if isinstance(item, Run):
-                out.append(item.text)
-            elif isinstance(item, Hyperlink):
-                out.extend(r.text for r in item.children
-                           if isinstance(r, Run))
-            elif isinstance(item, Sdt):
-                out.extend(block.text for block in item.blocks
-                           if isinstance(block, Paragraph))
-        return "".join(out)
+        return "".join(text_of(item) for item in self.inlines)
 
     @property
     def anchored(self) -> bool:
@@ -461,6 +461,26 @@ class Sdt:
 
 
 Block = Union[Paragraph, Table, Sdt]
+
+
+def text_of(item: Inline) -> str:
+    """인라인 하나의 평문. **`Paragraph.text` 와 offset 계산의 단일 출처다.**
+
+    `Paragraph.page_marks` 는 `text` 기준 offset 이므로, 글자를 세는 규칙이
+    두 곳에 있으면 어긋난다 (`DECISIONS.md` D-33 비용 1). 그래서 `text`
+    property 와 `parse._inlines` 가 **둘 다 이 함수만** 쓴다.
+
+    `Math`·`Drawing`·`Chart`·`Break`·`Tab`·`FootnoteRef` 는 글자가 없다 —
+    `text` 가 세지 않으므로 여기서도 `""` 다.
+    """
+    if isinstance(item, Run):
+        return item.text
+    if isinstance(item, Hyperlink):
+        return "".join(r.text for r in item.children if isinstance(r, Run))
+    if isinstance(item, Sdt):
+        return "".join(block.text for block in item.blocks
+                       if isinstance(block, Paragraph))
+    return ""
 
 
 # ── 문서 ────────────────────────────────────────────────────────────────

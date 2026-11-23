@@ -4,6 +4,22 @@
 단위 테스트가 아니라 **왕복 검사**다. 파서는 전사만 하므로, 원문에 있는
 글자·그림·수식·속성이 IR0 에도 그대로 있어야 한다. 하나라도 줄면 전사가
 아니라 해석을 한 것이다.
+
+## 비교 목록에 없는 key 가 있으면 실패한다
+
+`tally()` 는 IR0 를 돌며 `out[type(item).__name__] += 1` 로 key 를
+**자동 생성한다.** 그런데 비교 목록이 고정 tuple 이어서, 목록에 없는 key 는
+**조용히 무시됐다.** 실측으로 `Run`·`Break`·`FootnoteRef`·`Hyperlink`·
+`속성` 다섯이 그 상태였다 — 그중 `Hyperlink` 는 양쪽이 이미 세고 값도
+맞는데 목록에만 없었다.
+
+그래서 두 집합으로 가른다.
+
+    CHECK   원문과 대조한다
+    ALLOW   대조하지 않는다 — key 마다 **사유를 적는다**
+
+`set(tally) - CHECK - ALLOW` 가 비지 않으면 실패한다. 새 전사가 들어올
+때 **처분을 미룰 수 없게** 하는 것이 목적이다.
 """
 
 from __future__ import annotations
@@ -26,6 +42,18 @@ W = parse.W
 M = parse.M
 A = parse.A
 C = parse.C
+
+# 원문과 대조하는 key. 순서대로 출력한다
+CHECK = ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열", "차트점",
+         "Math", "Sdt", "Hyperlink", "Break", "FootnoteRef", "PageMark")
+
+# 대조하지 않는 key. **사유 없이 넣지 않는다.**
+ALLOW = {
+    "Run": "`_run` 이 한 `w:r` 을 여러 인라인으로 쪼갠다 (글자·그림·탭·br)"
+           " — 원문 `w:r` 수와 분모가 다르다. 글자는 `글자` 가 센다",
+    "속성": "`_props` 의 `pPr/rPr` 평탄화 규칙을 원문 쪽에서 복제해야"
+            " 한다. 선언 수는 `속성` 으로 출력만 한다",
+}
 
 def _docs():
     """`00_test/` 전체에서 **자동으로** 찾는다. 다른 검사기와 같은 규칙이다.
@@ -84,6 +112,9 @@ def tally(doc):
         for block in walk(part):
             if isinstance(block, ir0.Paragraph):
                 out["문단"] += 1
+                # **속성이라 `type().__name__` 으로 자동 생성되지 않는다.**
+                # 명시적으로 세지 않으면 전사가 틀려도 이 검사가 통과한다
+                out["PageMark"] += len(block.page_marks)
                 for item in inlines(block):
                     out[type(item).__name__] += 1
                     if isinstance(item, ir0.Sdt):
@@ -113,7 +144,33 @@ def tally(doc):
             elif isinstance(block, ir0.Sdt):
                 out["Sdt"] += 1
                 out.update(tally_blocks(block.blocks))
+
     return out
+
+
+def offsets(doc):
+    """`page_marks` 의 불변식 — `0 ≤ off ≤ len(para.text)` · 단조 증가.
+
+    속성으로 담는 대신 치르는 값이 이것이다 (`DECISIONS.md` D-33 비용 3).
+    글자를 세는 경로가 둘이 되면 어긋나는데, 어긋나면 여기서 잡힌다.
+    """
+    bad = []
+    for part in (doc.body,) + tuple(p.blocks for p in doc.parts):
+        for block in walk(part):
+            if not isinstance(block, ir0.Paragraph):
+                continue
+            marks = block.page_marks
+            if not marks:
+                continue
+            limit = len(block.text)
+            for index, off in enumerate(marks):
+                if not 0 <= off <= limit:
+                    bad.append("off=%d 가 [0, %d] 밖이다 (%r)"
+                               % (off, limit, block.text[:24]))
+                if index and off < marks[index - 1]:
+                    bad.append("off 가 줄어든다 %s (%r)"
+                               % (list(marks), block.text[:24]))
+    return bad
 
 
 def source(path):
@@ -143,6 +200,12 @@ def source(path):
                             - nested)
             out["Hyperlink"] += len(list(body.iter(W + "hyperlink")))
             out["Sdt"] += len(list(body.iter(W + "sdt")))
+            # `w:br` 은 종류를 가리지 않고 센다 — IR0 의 `Break` 가 그렇다
+            out["Break"] += len(list(body.iter(W + "br")))
+            out["FootnoteRef"] += len(list(body.iter(W
+                                                     + "footnoteReference")))
+            out["PageMark"] += len(list(body.iter(W
+                                                  + "lastRenderedPageBreak")))
             for t in body.iter(W + "t"):
                 out["글자"] += len(t.text or "")
 
@@ -165,24 +228,52 @@ def source(path):
 
 def main():
     bad = 0
-    print("%-22s %-8s %8s %8s  %s" % ("문서", "항목", "원문", "IR0", ""))
-    print("-" * 62)
+    loose = {}
+    broken = []
+    print("%-22s %-12s %8s %8s  %s" % ("문서", "항목", "원문", "IR0", ""))
+    print("-" * 66)
     found = _docs()
     for path in found:
-        got, want = tally(parse.parse(path)), source(path)
+        doc = parse.parse(path)
+        got, want = tally(doc), source(path)
         stem = unicodedata.normalize("NFC", os.path.basename(path))[:-5]
-        for key in ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열",
-                    "차트점", "Math", "Sdt"):
+
+        for key in CHECK:
             # oMath 가 oMathPara 안에 중첩되면 원문 집계가 두 번 센다
             ok = got[key] == want[key]
             if not ok:
                 bad += 1
-            print("%-22s %-8s %8d %8d  %s"
+            print("%-22s %-12s %8d %8d  %s"
                   % (stem, key, want[key], got[key], "" if ok else "<<< 손실"))
-        print("%-22s %-8s %8s %8d" % ("", "속성", "-", got["속성"]))
+        print("%-22s %-12s %8s %8d" % ("", "속성", "-", got["속성"]))
+
+        # **처분하지 않은 key.** 비교 목록에도 없고 허용 목록에도 없으면
+        # 전사가 조용히 검사 밖으로 나간다
+        for key in got:
+            if key in CHECK or key in ALLOW:
+                continue
+            loose.setdefault(key, []).append(stem)
+
+        broken.extend("%s — %s" % (stem, line) for line in offsets(doc))
         print()
+
     print("문서 %d개 · 손실 %d건" % (len(found), bad))
-    return 1 if bad else 0
+    print()
+    print("── 대조하지 않는 key (사유 있음) ──")
+    for key in sorted(ALLOW):
+        print("   %-8s %s" % (key, ALLOW[key]))
+    if loose:
+        print()
+        print("── **처분하지 않은 key** ──")
+        for key in sorted(loose):
+            print("   %-14s %d문서 — `CHECK` 에 넣거나 `ALLOW` 에 사유를"
+                  " 적어야 한다" % (key, len(loose[key])))
+    if broken:
+        print()
+        print("── **`page_marks` 불변식 위반** ──")
+        for line in broken[:12]:
+            print("   %s" % line)
+    return 1 if (bad or loose or broken) else 0
 
 
 if __name__ == "__main__":

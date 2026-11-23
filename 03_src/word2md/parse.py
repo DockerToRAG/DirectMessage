@@ -137,19 +137,36 @@ def _drawing(node: ET.Element):
         anchored=anchor is not None, name=name)
 
 
-def _run(node: ET.Element) -> List[ir0.Inline]:
-    """`w:r` 하나. 한 런이 여러 인라인을 낼 수 있다 (글자 + 그림 + 탭)."""
+def _run(node: ET.Element) -> Tuple[List[ir0.Inline], Tuple[int, ...]]:
+    """`w:r` 하나. 한 런이 여러 인라인을 낼 수 있다 (글자 + 그림 + 탭).
+
+    둘째 값은 **이 런 안에서** 본 `w:lastRenderedPageBreak` 의 글자
+    offset 이다. `_inlines` 가 앞선 인라인의 글자 수를 더해 문단 기준으로
+    올린다.
+
+    **글자를 세는 버퍼가 하나다.** `text` 에 담는 그 자리에서 세므로
+    `Paragraph.text` 와 어긋날 수 없다 (`DECISIONS.md` D-33 비용 1).
+    """
     out: List[ir0.Inline] = []
     props = _props(node)
     style = node.find(W + "rPr/" + W + "rStyle")
     ref = _ref(style.get(W + "val", "") if style is not None else "")
     text: List[str] = []
+    marks: List[int] = []
+    count = 0                      # 이 런이 지금까지 낸 글자 수
     for child in node:
         tag = _local(child.tag)
         if child.tag == W + "t":
-            text.append(child.text or "")
+            body = child.text or ""
+            text.append(body)
+            count += len(body)
         elif child.tag == W + "tab":
             text.append("\t")
+            count += 1
+        elif child.tag == W + "lastRenderedPageBreak":
+            # **캐시다 — 선언이 아니다.** Word 가 마지막으로 렌더한 자리고,
+            # 글자를 담지 않으므로 인라인을 만들지 않는다
+            marks.append(count)
         elif child.tag == W + "br":
             if text:
                 out.append(ir0.Run(text="".join(text), style=ref, props=props))
@@ -174,22 +191,37 @@ def _run(node: ET.Element) -> List[ir0.Inline]:
             out.append(ir0.Math(xml=ET.tostring(child, encoding="unicode")))
     if text:
         out.append(ir0.Run(text="".join(text), style=ref, props=props))
-    return out
+    return out, tuple(marks)
 
 
-def _inlines(owner: ET.Element) -> Tuple[ir0.Inline, ...]:
-    """문단의 자식을 순서대로. **수식과 링크는 런과 같은 층에 있다.**"""
+def _inlines(owner: ET.Element) -> Tuple[Tuple[ir0.Inline, ...],
+                                         Tuple[int, ...]]:
+    """문단의 자식을 순서대로. **수식과 링크는 런과 같은 층에 있다.**
+
+    둘째 값은 `w:lastRenderedPageBreak` 의 **문단 기준** 글자 offset 이다.
+    `ir0.text_of` 로 앞선 인라인의 글자 수를 누적한다 — `Paragraph.text` 와
+    같은 함수이므로 두 값이 어긋날 수 없다.
+    """
     out: List[ir0.Inline] = []
+    marks: List[int] = []
+    base = 0                       # 앞선 인라인이 낸 글자 수
     for child in owner:
         if child.tag == W + "r":
-            out.extend(_run(child))
+            got, local = _run(child)
+            marks.extend(base + off for off in local)
+            out.extend(got)
+            base += sum(len(ir0.text_of(item)) for item in got)
         elif child.tag == W + "hyperlink":
             rid = child.get(R + "id", "")
             found = _RELS.target(rid)
-            out.append(ir0.Hyperlink(
+            inner, inner_marks = _inlines(child)
+            link = ir0.Hyperlink(
                 rid=rid, anchor=child.get(W + "anchor", ""),
                 url=found.url or found.path,
-                children=_inlines(child)))
+                children=inner)
+            marks.extend(base + off for off in inner_marks)
+            out.append(link)
+            base += len(ir0.text_of(link))
         elif child.tag == M + "oMathPara":
             out.append(ir0.Math(xml=ET.tostring(child, encoding="unicode"),
                                 display=True))
@@ -199,8 +231,15 @@ def _inlines(owner: ET.Element) -> Tuple[ir0.Inline, ...]:
             # 인라인 자리의 콘텐츠 컨트롤. 내용을 펼치기만 하면 "이 글자가
             # docProps 에 결속돼 있다"는 사실이 사라진다. 실측: sample 의
             # 제목·주제·회사 3건이 이 꼴이고, 결속된 값은 전부 정확했다.
-            out.append(_sdt_inline(child))
-    return tuple(out)
+            #
+            # **안쪽의 캐시는 올리지 않는다.** `_sdt_inline` 이 내용을 문단
+            # 하나로 감싸므로 그 문단의 `page_marks` 로 들어간다 — 겉 문단
+            # offset 으로 환산하려면 `text` 의 Sdt 평탄화 규칙을 복제해야
+            # 한다 (`DECISIONS.md` D-33 비용 2). 외부 코퍼스에서 1 건이다
+            item = _sdt_inline(child)
+            out.append(item)
+            base += len(ir0.text_of(item))
+    return tuple(out), tuple(marks)
 
 
 def _sdt_inline(node: ET.Element) -> ir0.Sdt:
@@ -209,11 +248,12 @@ def _sdt_inline(node: ET.Element) -> ir0.Sdt:
     alias = pr.find(W + "alias") if pr is not None else None
     bind = pr.find(W + "dataBinding") if pr is not None else None
     content = node.find(W + "sdtContent")
-    inner = _inlines(content) if content is not None else ()
+    inner, marks = (_inlines(content) if content is not None else ((), ()))
     return ir0.Sdt(
         alias=(alias.get(W + "val", "") if alias is not None else ""),
         xpath=(bind.get(W + "xpath", "") if bind is not None else ""),
-        blocks=(ir0.Paragraph(inlines=inner),) if inner else ())
+        blocks=((ir0.Paragraph(inlines=inner, page_marks=marks),)
+                if inner else ()))
 
 
 # ── 블록 ────────────────────────────────────────────────────────────────
@@ -250,8 +290,9 @@ def _paragraph(node: ET.Element) -> ir0.Paragraph:
         found = _NUMBERING.level(num_id, index)
         numbering = ir0.NumRef(num_id=num_id, level=index,
                                fmt=found.fmt, lvl_text=found.text)
+    inlines, marks = _inlines(node)
     return ir0.Paragraph(
-        inlines=_inlines(node),
+        inlines=inlines, page_marks=marks,
         style=_ref(style.get(W + "val", "") if style is not None else ""),
         outline=_int(outline.get(W + "val") if outline is not None else None),
         numbering=numbering, props=props)
