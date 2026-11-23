@@ -38,6 +38,7 @@ from typing import Dict, Mapping, Optional, Sequence, Tuple
 
 from .. import ir0
 from . import blocks as _blocks
+from . import pages as _pages
 from . import refined as _refined
 from . import captions as _captions
 from . import headings as _headings
@@ -78,11 +79,19 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
     # 태그를 **한 열로 합친다.** IR₁ 파서가 경로로 조인하지 않게 하는 것이
     # 목적이고, 묶는 것은 IR₁ 층(`word2md.ir1.tree`)의 일이다.
     "DR": ("D1", "D3", "D7", "D7b", "DB", "DQ"),
+    # 쪽 영역. **IR₀ 만 본다** — 다른 DLA 라벨을 읽지 않는다 (D-35).
+    # 쪽은 원본 렌더링에 관한 사실이므로 변환 결과(표 해체·제목 판정)에
+    # 의존하면 안 된다.
+    #
+    # **`DR` 은 이 둘을 읽지 않는다.** 쪽 라벨은 Materialize 가 노드
+    # 속성으로 싣는다. 그래서 간선이 늘지 않고 I5′ 의 검증력이 유지된다 —
+    # `04_check/order.py` 가 이 전제를 `DEPENDS` 로 확인한다 (D-37).
+    "P0": (),
 }
 
 # `DEPENDS` 를 만족하는 한 가지 선형화. 바꿔도 출력이 같아야 한다
-ORDER: Tuple[str, ...] = ("D0", "D1", "D3", "D7", "D7b", "DB", "DQ",
-                          "DR")
+ORDER: Tuple[str, ...] = ("D0", "P0", "D1", "D3", "D7", "D7b", "DB",
+                          "DQ", "DR")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -99,6 +108,10 @@ class Labels:
     quotes: Tuple[_quotes.QuoteLabel, ...] = ()
     # DLA 의 최종 산출물 — 문서 순서의 평면 태그 열. IR₁ 파서의 입력이다.
     refined: Tuple[_refined.Node, ...] = ()
+    # 쪽. `pages0` 은 블록마다의 쪽, `bounds0` 은 경계 집합이다 —
+    # `I3-P`(`B₀ ⊆ B₁`)가 `bounds` 로 비교한다 (D-36).
+    pages0: Tuple[_pages.PageLabel, ...] = ()
+    bounds0: Tuple[_pages.Boundary, ...] = ()
 
 
 def _d0(doc, sites, tsites, out):
@@ -107,6 +120,10 @@ def _d0(doc, sites, tsites, out):
 
 def _d1(doc, sites, tsites, out):
     return _tables.classify(tsites)
+
+
+def _p0(doc, sites, tsites, out):
+    return _pages.label(doc)
 
 
 def _body(sites):
@@ -160,7 +177,7 @@ def _db(doc, sites, tsites, out):
 
 
 _RUN = {"D0": _d0, "D1": _d1, "D3": _d3, "D7": _d7, "D7b": _d7b,
-        "DB": _db, "DQ": _dq, "DR": _dr}
+        "DB": _db, "DQ": _dq, "DR": _dr, "P0": _p0}
 
 
 def run(doc: ir0.Document, order: Sequence[str] = ORDER,
@@ -192,7 +209,9 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
                             + tuple(out.get("D7b") or ())),
                   blocks=tuple(out.get("DB") or ()),
                   quotes=tuple(out.get("DQ") or ()),
-                  refined=tuple(out.get("DR") or ()))
+                  refined=tuple(out.get("DR") or ()),
+                  pages0=tuple((out.get("P0") or ((), ()))[0]),
+                  bounds0=tuple((out.get("P0") or ((), ()))[1]))
 
 
 def dump(labels: Labels) -> str:
@@ -222,6 +241,16 @@ def dump(labels: Labels) -> str:
     for item in labels.quotes:
         lines.append("DQ %-24s %-9s %s"
                      % (item.path, item.source, item.evidence))
+    # **`order.py` 가 이 글자를 견준다.** 적지 않으면 쪽 패스의 순서
+    # 무관성이 검사되지 않는다 (D-37)
+    for item in labels.pages0:
+        lines.append("P0 %-24s p%-4d span=%d-%d %s"
+                     % (item.path, item.page, item.span[0], item.span[1],
+                        item.source))
+    for item in labels.bounds0:
+        lines.append("P0b %-24s in%-3d p%-4d %-7s %s"
+                     % (item.block, item.inside, item.page, item.source,
+                        item.evidence))
     for node in labels.refined:
         lines.append("DR %-24s %-10s %-7s d%-2d %-20s %-26s %s"
                      % (node.path, node.tag, node.detail or "-", node.depth,
