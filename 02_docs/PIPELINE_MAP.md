@@ -109,6 +109,18 @@ _prop(node) = (attrs 정렬, 자식 재귀)            # parse.py:57 — 손실 
 | 텍스트 상자 | 통과 못 함 | 11,790자 | Layer 2·3 유보 |
 | 변경 추적 | 통과 못 함 | 573자 | Layer 3 유보 |
 
+**메운 것 (D-33 · 2026-11-23)**
+
+| 원소 | 지금 | 규모 |
+|---|---|---|
+| `w:lastRenderedPageBreak` | **`Paragraph.page_marks`** 로 담는다 — `text` 기준 글자 offset (`parse.py:_run`) | 외부 2,522 · 우리 2 |
+| `w:sectPr/w:type` | **`Section.kind`** (`parse.py:_section`) | `continuous` 2 (`L2_complex_spec`) |
+| `w:sectPr` 이 붙은 자리 | **`Section.at`** — block 번호. `-1` 이면 본문 끝 (`parse.py:_sections`) | 문단에 붙은 것 178 · 35문서 |
+
+`sectPr` 의 나머지(`pgSz`·`pgMar`·`cols`·머리말/꼬리말 참조)는 **문단에
+붙은 경우 `props["pPr/sectPr"]` 에 이미 통째로 들어 있었다** — `_props`
+가 `w:pPr` 을 재귀로 담기 때문이다. 구멍은 본문 끝 `sectPr` 과 자리뿐이었다.
+
 ---
 
 ## 3. 단계 2 — DLA 8패스

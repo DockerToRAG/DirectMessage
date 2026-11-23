@@ -380,8 +380,21 @@ class Page:
 | `w:sectPr` 이 **어느 문단에 붙었나** | **버린다** — `root.iter(sectPr)` 로 평평하게 모은다 | `parse.py:486` |
 | `pgSz` · `pgMar` | 보존 | `parse.py:376-382` |
 
-2 단계는 이 중 **아래 세 줄**을 메운다. `kind` 는 지시대로
-`explicit | before | section | rendered` 로 가른다.
+**2 단계에서 메웠다 (D-33 · 커밋 `61936f8` · `5b07e2d`).**
+
+| 요소 | 지금 |
+|---|---|
+| `w:lastRenderedPageBreak` | `Paragraph.page_marks` — `text` 기준 글자 offset |
+| `w:sectPr/w:type` | `Section.kind` (없으면 `nextPage`) |
+| `w:sectPr` 이 붙은 자리 | `Section.at` — block 번호. `-1` 이면 본문 끝 |
+
+`kind` 를 `explicit | before | section | rendered` 네 갈래로 **IR₀ 에
+두지 않았다.** 네 갈래는 이미 서로 다른 자리에 **있다** — `rendered` 는
+`page_marks`, `explicit` 은 `ir0.Break(kind="page")`, `before` 는
+`props["pPr/pageBreakBefore"]`, `section` 은 `Section.kind` 다. 한 열로
+모으려면 block 을 가리킬 좌표가 필요하고 그것은 `dla/walk.py` 의 경로와
+두 벌이 된다 (`DECISIONS.md` D-33 의 기각한 대안 3). **네 갈래를 한
+자리에 모으는 것은 4 단계의 `Page.provenance` 가 한다.**
 
 ---
 
