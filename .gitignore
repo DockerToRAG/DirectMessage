@@ -19,3 +19,8 @@ __pycache__/
 05_external/data/
 05_external/results/_out_*/
 05_external/results/*_out/
+
+# 외부 테스트셋 변환 결과 (08_output/external/). 받은 원본과 그 변환
+# 결과를 문서마다 한 폴더에 모은 것이다 — 검토용뿐이고(D-23) 저장소에
+# 두지 않는다(D-26 과 같은 이유). `sh 08_output/regen_external.sh` 로 만든다
+08_output/external/
