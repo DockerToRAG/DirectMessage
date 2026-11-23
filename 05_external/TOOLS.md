@@ -149,3 +149,40 @@
 으로 사라져 둘이 깨졌다. 수치를 바꾸는 수정이 아니다 — 호출 모양만
 맞췄고, 두 도구가 내던 과거 수치는 `DEFECTS.md` 와 두 기준 문서에 있다.
 
+### 2026-11-23 · `abstract_regrade.py` · `abstract_reconcile.py` 추가
+
+| 파일 | 줄 | sha256 |
+|---|---:|---|
+| `abstract_regrade.py` | 215 | `d6f45e2cd687bc321ab649cab3595955e4bee64d26e191ca862e54071d14e03c` |
+| `abstract_reconcile.py` | 120 | `14a58be692b3f98b2734252edcab2cf9e7a71a8881f51e955f2e4072f93abd3b` |
+
+**왜 더했나**: `D-28` 의 근거였던 "41건 중 진짜 요약 박스 0건" 이 **눈으로
+가른 값**이었다. 그 기준을 `sample body[5]` 에 적용하면 키-값 표가 되는데,
+문서와 함께 들어온 답안은 그것을 `## Abstract` + 본문이라고 적는다. 기준이
+답안 있는 유일한 표를 틀리게 가르므로 **0 이 기준의 산물인지** 가렸다.
+
+기준은 `05_external/ABSTRACT_CRITERION.md` 에 **측정 전에** 적었고 결과를
+그 문서에 덧붙였다.
+
+`abstract_reconcile.py` 는 `41` 과 `43` 의 차이만 설명한다 — 측정 커밋
+`f834e27` 이 D-27 **앞**이어서 `filled == 1` 분기가 표 2개를 먼저
+집어갔기 때문이다. **D-28 의 `41 · 20문서 · 0/15/26` 이 한 자리도
+틀리지 않고 재현된다.**
+
+**기존 수치에 영향 없음.** `tools-v1` 의 값은 하나도 바뀌지 않았다.
+삭제된 세 함수(`_paragraphs` · `_one_cell_outweighs_rest` ·
+`_holds_a_section` · `filled_rows`)는 `91db7a2^` 과 `f834e27` 에서 그대로
+옮겨 적었고, 살아 있는 함수는 `dla/tables.py` 에서 불러 썼다.
+
+### 2026-11-23 · `page_census.py` 추가
+
+| 파일 | 줄 | sha256 |
+|---|---:|---|
+| `page_census.py` | 290 | `22595d6c3e47cc92b4d006e1f1b775b3779b6bf9c3ae27e36528db0d2312989d` |
+
+**왜 더했나**: 쪽 번호 `[Page_n]` 작업의 0 단계 측정이다. 세려는 것의
+일부(`w:lastRenderedPageBreak` · `sectPr` 의 자리)를 지금 `parse.py` 가
+버리므로 **원문 OOXML 을 직접** 읽는다. 결과는
+`05_external/PAGE_CENSUS.md`, 기준은 `05_external/PAGE_CRITERION.md`.
+
+**기존 수치에 영향 없음.** 새 측정만 낸다.
