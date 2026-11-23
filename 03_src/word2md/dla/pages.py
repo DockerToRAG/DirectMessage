@@ -219,6 +219,8 @@ class Verdict:
     cached: int = 0       # 캐시 경계 수
     added: int = 0        # P₁ 이 **더한** 경계 수
     pages: int = 1        # 추정 쪽 수
+    # 쪽 기하(`pgSz`)가 쓸 수 있는가. 거짓이면 **추정하지 않는다**
+    geometry: bool = True
 
 
 def _cached_heads(bounds) -> Dict[int, bool]:
@@ -283,9 +285,14 @@ def refine(doc: ir0.Document, bounds, scale):
     else:
         kind = "estimated"
 
-    # ── 추정 경계. **캐시가 없는 문서에서만 더한다** ──
+    # ── 추정 경계. **캐시가 없고 기하가 있는 문서에서만 더한다** ──
+    #
+    # `pgSz` 가 없으면 `H` 가 1 twip 이 되어 블록마다 경계가 생긴다 —
+    # 실측으로 `task_list.docx` 의 목록 7 항목이 7 쪽이 됐다. 기하 없이
+    # 추정하는 것은 추정이 아니라 잡음이다
+    usable = all(f.usable for f in box.values()) if box else False
     extra: List[Boundary] = []
-    if kind == "estimated":
+    if kind == "estimated" and usable:
         page_no = 1
         filled = 0
         for index in range(len(doc.body)):
@@ -342,5 +349,6 @@ def refine(doc: ir0.Document, bounds, scale):
 
     told = Verdict(provenance=kind, ce=ce, tau=tau, rate=rate,
                    cached=count, added=len(extra),
-                   pages=max((m.span[1] for m in pages1), default=1))
+                   pages=max((m.span[1] for m in pages1), default=1),
+                   geometry=usable)
     return tuple(pages1), tuple(renumber), told

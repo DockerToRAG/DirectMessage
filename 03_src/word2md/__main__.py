@@ -23,7 +23,8 @@ def convert(src: str):
     doc = parse.parse(src)
     labels = pipeline.run(doc)
     result = materialize.apply(labels.refined, labels.tables,
-                               walk.tables(doc))
+                               walk.tables(doc),
+                               pages=labels.pages1)
     out = emit.render(doc, labels, result)
 
     # **`parse.part` 로 꺼낸다.** `zipfile` 만 쓰면 풀어놓은 OOXML 트리에서

@@ -10,12 +10,19 @@
     python3 05_external/tools/convert_hashes.py <출력.txt> <경로...>
 
 두 번 떠서 `diff` 로 견준다. 같으면 출력이 안 바뀐 것이다.
+
+## `--strip-pages`
+
+쪽 표식 `[Page_n]` 줄과 그 뒤 빈 줄을 **지운 뒤** 해시를 뜬다. 표식을
+들이는 커밋에서 "표식 말고는 아무것도 안 바뀌었다" 를 코퍼스 전체로
+확인하는 데 쓴다 — 골든 관문과 같은 조건을 315 문서로 넓힌 것이다.
 """
 
 from __future__ import annotations
 
 import hashlib
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,11 +31,29 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md.__main__ import convert                    # noqa: E402
 
+MARK = re.compile(r"^\[Page_\d+\]$")
+
+
+def strip_pages(text: str) -> str:
+    """`[Page_n]` 줄과 **그 뒤 빈 줄**을 지운다. 블록 하나가 그 모양이다."""
+    out, lines, index = [], text.split("\n"), 0
+    while index < len(lines):
+        if MARK.match(lines[index]):
+            index += 1
+            if index < len(lines) and not lines[index].strip():
+                index += 1
+            continue
+        out.append(lines[index])
+        index += 1
+    return "\n".join(out)
+
 
 def main(argv) -> int:
     if len(argv) < 2:
         print("사용: convert_hashes.py <출력.txt> <경로...>")
         return 2
+    strip = "--strip-pages" in argv
+    argv = [x for x in argv if x != "--strip-pages"]
     out, paths = argv[0], sorted(argv[1:])
     lines, bad = [], 0
     for index, path in enumerate(paths, 1):
@@ -39,6 +64,8 @@ def main(argv) -> int:
             bad += 1
             lines.append("%-64s ERROR %s" % (name, type(exc).__name__))
             continue
+        if strip:
+            text = strip_pages(text)
         digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
         media = hashlib.sha256(
             b"".join(k.encode("utf-8") + v

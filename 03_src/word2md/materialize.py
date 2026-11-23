@@ -422,8 +422,44 @@ def _rowwise(nodes: List[refined.Node]) -> List[refined.Node]:
     return out
 
 
+def _carry_pages(nodes, pages):
+    """쪽 라벨을 **노드 속성으로 싣는다** (D-35). 쪽을 바꾸지 않는다.
+
+    `page` 는 **쪽을 여는 블록에만** 붙인다 — 모든 노드에 붙이면 `attrs` 가
+    무거워지고 Emit 이 이웃을 견줘야 한다. 여는 자리에만 있으면 Emit 은
+    "속성이 있으면 표식을 낸다" 로 끝난다 (D-05 폴드 원칙).
+
+    `page_span` 은 **두 쪽 이상 걸친 블록에만** 붙인다. 실측으로 402 개다.
+
+    **자리를 옮긴 노드는 원래 위치의 쪽을 유지한다** — 여기서 싣는 값이
+    `P₁` 이 준 그대로이고, `_arrange`·`_anchor` 가 옮겨도 속성은 따라간다.
+    """
+    if not pages:
+        return nodes
+    opens: Dict[str, Tuple[str, str]] = {}
+    previous = 0
+    for label in pages:
+        extra = []
+        if label.page > previous:
+            extra.append(("page", str(label.page)))
+        if label.span[1] > label.span[0]:
+            extra.append(("page_span", "%d-%d" % label.span))
+        if extra:
+            opens[label.path] = tuple(extra)
+        previous = max(previous, label.span[1])
+    out = []
+    for node in nodes:
+        extra = opens.get(node.path)
+        if extra:
+            node = dataclasses.replace(
+                node, attrs=tuple(sorted(node.attrs + extra)))
+        out.append(node)
+    return tuple(out)
+
+
 def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
-          tsites: Sequence[object] = ()) -> Result:
+          tsites: Sequence[object] = (),
+          pages: Sequence[object] = ()) -> Result:
     """평면 열을 배치한다. **선언적이다** — 최종 순서를 먼저 계산한다.
 
     σ 는 원문 순서와 최종 순서의 차이에서 도출한다. 기록하는 것은 **규칙이
@@ -433,6 +469,7 @@ def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
     그래서 기록은 `before == after` 일 수 있다. "규칙이 여기 놓았고 자리는
     그대로" 라는 뜻이다. 규칙이 바뀌면 움직일 자리이므로 적어 둔다.
     """
+    nodes = _carry_pages(nodes, pages)
     pairs = _pairs(nodes)
     moved: List[str] = []
     final = _arrange(nodes, pairs, moved)

@@ -327,7 +327,23 @@ def _chart_table(chart: ir0.Chart) -> List[str]:
 
 
 def _paragraph(node: refined.Node, pen: _Pen, indent: str = "",
-               lead: bool = True) -> List[str]:
+               lead: bool = True, mark: bool = True) -> List[str]:
+    """문단 하나 — **쪽 표식을 앞에 붙인다.**
+
+    표식을 여기 한 자리에서 내는 이유: `_emit_paragraph` 에 `return` 이
+    여럿이라 각각에 붙이면 하나를 빠뜨린다 (실측으로 겪었다). 얇은
+    감싸개가 그 실수를 없앤다.
+
+    `mark=False` 면 **내지 않는다** — 목록 항목이나 행 묶음 **안**이라서
+    표식이 그 항목의 글자 자리를 차지한다. 실측으로 `- [Page_1]\n
+    Unchecked` 가 나왔다. 그 두 자리는 묶음 쪽에서 미리 낸다.
+    """
+    ahead = _page_mark(node) if mark and lead and not indent else []
+    return ahead + _emit_paragraph(node, pen, indent, lead)
+
+
+def _emit_paragraph(node: refined.Node, pen: _Pen, indent: str = "",
+                    lead: bool = True) -> List[str]:
     """문단 하나. 그림과 글자가 함께면 **두 블록**으로 낸다 (§2-16).
 
     `lead=False` 는 **이 블록이 줄 머리에 놓이지 않는다**는 뜻이다. 줄 머리
@@ -471,6 +487,21 @@ def _cell_text(paths, pen: _Pen) -> str:
         if body:
             out.append(body)
     return "<br>".join(out)
+
+
+def _page_mark(node) -> List[str]:
+    """`[Page_n]` 한 블록. **노드 자신의 속성만 본다.**
+
+    `page` 속성은 Materialize 가 **쪽을 여는 블록에만** 실었다 (D-35).
+    그래서 "속성이 있으면 낸다" 로 끝나고 이웃 노드를 견주지 않는다 —
+    D-05 의 폴드 원칙이다.
+
+    블록 하나로 내므로 `render` 가 앞뒤에 빈 줄을 넣는다. 셀 안 문단에는
+    이 속성이 붙지 않으므로(경로가 `body[N]` 뿐이다) 표 안에서는 나오지
+    않는다.
+    """
+    page = _attr(node, "page") if node is not None else ""
+    return ["[Page_%s]" % page] if page else []
 
 
 def _grid(table: ir0.Table):
@@ -617,13 +648,16 @@ def _group(group: tree.Group, pen: _Pen, depth: int = 0) -> List[str]:
         pieces: List[str] = []
         for item in group.members:
             got = (_group(item, pen, depth) if isinstance(item, tree.Group)
-                   else _paragraph(item, pen, lead=not pieces))
+                   else _paragraph(item, pen, lead=not pieces,
+                                  mark=False))
             pieces.extend(piece for piece in got if piece.strip())
         return [" ".join(pieces)] if pieces else []
     if group.kind == "table":
         head = next((m for m in group.members
                      if isinstance(m, refined.Node) and m.path == group.head),
                     None)
+        # 표 노드는 `_paragraph` 를 거치지 않으므로 여기서 낸다
+        out.extend(_page_mark(pen.node.get(group.head)))
         detail = head.detail if head is not None else group.detail
         # **데이터 표만 캡션을 앞뒤로 가른다.** 표가 한 블록이라 그 바깥에
         # 둘 자리가 앞 또는 뒤뿐이기 때문이다. 격자와 퇴화 표는 풀어서 블록이
@@ -659,7 +693,9 @@ def _group(group: tree.Group, pen: _Pen, depth: int = 0) -> List[str]:
         return out
 
     if group.kind == "list":
-        return _list(group, pen, depth)
+        # 목록 **앞**에서 낸다. 항목 안에서 내면 표식이 항목의 글자 자리를
+        # 차지한다 (`_paragraph` 의 `mark` 참조)
+        return _page_mark(pen.node.get(group.head)) + _list(group, pen, depth)
 
     for item in group.members:
         if isinstance(item, tree.Group):
@@ -712,7 +748,7 @@ def _list(group: tree.Group, pen: _Pen, depth: int,
                        if item.kind == "list" else
                        _group(item, pen, depth + 1))
             continue
-        body = _paragraph(item, pen)
+        body = _paragraph(item, pen, mark=False)
         if not body:
             continue
         count += 1

@@ -60,11 +60,18 @@ def em_ratio(ch: str, ambiguous: float = 0.5) -> float:
 
 @dataclasses.dataclass(frozen=True)
 class Frame:
-    """한 절의 쪽 기하."""
+    """한 절의 쪽 기하.
+
+    `usable` 이 거짓이면 **추정하지 않는다.** `pgSz` 가 없거나 0 인 문서가
+    실측 18 개(절 없음 7 · `pgSz` 0 인 11)인데, 그대로 추정하면 `H` 가 1
+    twip 이 되어 **블록마다 경계가 생긴다** — 실측으로 `task_list.docx` 의
+    목록 7 항목이 7 쪽이 됐다.
+    """
 
     height: int = 0           # H
     width: int = 0            # 단 폭
     columns: int = 1
+    usable: bool = False
 
 
 def _attr(prop: Optional[ir0.Prop], name: str) -> Optional[str]:
@@ -98,7 +105,8 @@ def frame(section: ir0.Section) -> Frame:
     body = page_w.value - _margin(section, "left") - _margin(section, "right")
     columns = max(section.columns, 1)
     width = (body - section.gutter * (columns - 1)) // columns
-    return Frame(height=max(height, 1), width=max(width, 1), columns=columns)
+    return Frame(height=max(height, 1), width=max(width, 1), columns=columns,
+                 usable=page_h.value > 0 and height > 0 and width > 0)
 
 
 def frames(doc: ir0.Document) -> Dict[int, Frame]:
