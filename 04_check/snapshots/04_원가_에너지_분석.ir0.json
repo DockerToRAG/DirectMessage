@@ -2465,7 +2465,9 @@
   {
    "_": "Section",
    "at": -1,
+   "columns": 1,
    "footer_refs": [],
+   "gutter": 720,
    "header_refs": [],
    "kind": "nextPage",
    "margins": {

@@ -510,6 +510,19 @@ class Section:
     # block 에 배분하려면 절의 경계를 알아야 한다. 전에는
     # `root.iter(sectPr)` 로 평평하게 모아 **자리를 잃었다.**
     at: int = -1
+    # `w:cols/@num` 과 `@space`. **본문 폭을 바꾼다** (D-34).
+    #
+    #     단 폭 = (pgSz.w − left − right − gutter×(columns−1)) / columns
+    #
+    # 줄 수가 `ceil(글자 폭 합 ÷ 단 폭)` 이므로 이 값을 잃으면 다단 구역의
+    # 줄 수가 틀린다 — 실측 `L2_complex_spec` 의 `7. 용어` 절에서
+    # **7 줄 → 10 줄 (+43%)**.
+    #
+    # 추론으로 메울 수 없다. 표·그림 폭으로 역산하면 다단 39 구역 중
+    # **3 개(7.7%)** 에서만 맞는다 — 34 구역이 산문뿐이고, 표는 단 폭의
+    # 상한도 하한도 아니다 (실측 `2.24×` — 표가 단을 넘쳐 흐른다).
+    columns: int = 1
+    gutter: int = 0
 
 
 @dataclasses.dataclass(frozen=True)

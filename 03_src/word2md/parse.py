@@ -438,12 +438,26 @@ def _blocks_of(child: ET.Element) -> List[ir0.Block]:
         return [_sdt(child)]
     return []
 
+def _int_attr(node: Optional[ET.Element], name: str, fallback: int) -> int:
+    """`node/@name` 을 정수로. 없거나 숫자가 아니면 `fallback`."""
+    if node is None:
+        return fallback
+    try:
+        return int(node.get(W + name, "") or fallback)
+    except ValueError:
+        return fallback
+
+
 def _section(node: ET.Element, at: int = -1) -> ir0.Section:
     kind = node.find(W + "type")
     size = node.find(W + "pgSz")
     margin = node.find(W + "pgMar")
+    cols = node.find(W + "cols")
     return ir0.Section(
         at=at,
+        # 선언이 없으면 1 단 · 간격 0 이다 (D-34)
+        columns=_int_attr(cols, "num", 1),
+        gutter=_int_attr(cols, "space", 0),
         # 선언이 없으면 `nextPage` — ECMA-376 의 기본값이다. 우리가 고른
         # 값이 아니므로 상수로 세지 않는다
         kind=(kind.get(W + "val", "nextPage") if kind is not None
