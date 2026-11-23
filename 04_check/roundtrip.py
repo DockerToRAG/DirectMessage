@@ -103,6 +103,25 @@ def inlines(para):
                     yield from inlines(block)
 
 
+def with_marks(para):
+    """문단과 **그 안의 인라인 `Sdt` 가 감싼 문단**들.
+
+    `_sdt_inline` 이 인라인 `w:sdt` 의 내용을 문단 하나로 감싸므로, 그
+    문단은 `doc.body` 의 block 이 **아니다.** `walk()` 로는 닿지 않아
+    `page_marks` 가 집계에서 빠진다 — 그러면 파서가 제대로 담았는데도
+    이 검사가 손실로 읽는다 (실측 합성 입력에서 원문 1 / IR0 0).
+
+    `D-33` 비용 2 가 "인라인 `w:sdt` 안의 캐시는 그 안쪽 문단에 담는다" 고
+    정했으므로, 집계도 거기까지 내려가야 설계와 맞는다.
+    """
+    yield para
+    for item in para.inlines:
+        if isinstance(item, ir0.Sdt):
+            for block in walk(item.blocks):
+                if isinstance(block, ir0.Paragraph):
+                    yield from with_marks(block)
+
+
 def tally_blocks(blocks):
     return collections.Counter()
 
@@ -115,7 +134,8 @@ def tally(doc):
                 out["문단"] += 1
                 # **속성이라 `type().__name__` 으로 자동 생성되지 않는다.**
                 # 명시적으로 세지 않으면 전사가 틀려도 이 검사가 통과한다
-                out["PageMark"] += len(block.page_marks)
+                out["PageMark"] += sum(len(p.page_marks)
+                                       for p in with_marks(block))
                 for item in inlines(block):
                     out[type(item).__name__] += 1
                     if isinstance(item, ir0.Sdt):
@@ -167,17 +187,18 @@ def offsets(doc):
         for block in walk(part):
             if not isinstance(block, ir0.Paragraph):
                 continue
-            marks = block.page_marks
-            if not marks:
-                continue
-            limit = len(block.text)
-            for index, off in enumerate(marks):
-                if not 0 <= off <= limit:
-                    bad.append("off=%d 가 [0, %d] 밖이다 (%r)"
-                               % (off, limit, block.text[:24]))
-                if index and off < marks[index - 1]:
-                    bad.append("off 가 줄어든다 %s (%r)"
-                               % (list(marks), block.text[:24]))
+            for para in with_marks(block):
+                marks = para.page_marks
+                if not marks:
+                    continue
+                limit = len(para.text)
+                for index, off in enumerate(marks):
+                    if not 0 <= off <= limit:
+                        bad.append("off=%d 가 [0, %d] 밖이다 (%r)"
+                                   % (off, limit, para.text[:24]))
+                    if index and off < marks[index - 1]:
+                        bad.append("off 가 줄어든다 %s (%r)"
+                                   % (list(marks), para.text[:24]))
     return bad
 
 

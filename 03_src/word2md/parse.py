@@ -194,34 +194,58 @@ def _run(node: ET.Element) -> Tuple[List[ir0.Inline], Tuple[int, ...]]:
     return out, tuple(marks)
 
 
-def _inlines(owner: ET.Element) -> Tuple[Tuple[ir0.Inline, ...],
-                                         Tuple[int, ...]]:
+def _inlines(owner: ET.Element, inside_link: bool = False
+             ) -> Tuple[Tuple[ir0.Inline, ...], Tuple[int, ...]]:
     """문단의 자식을 순서대로. **수식과 링크는 런과 같은 층에 있다.**
 
-    둘째 값은 `w:lastRenderedPageBreak` 의 **문단 기준** 글자 offset 이다.
-    `ir0.text_of` 로 앞선 인라인의 글자 수를 누적한다 — `Paragraph.text` 와
-    같은 함수이므로 두 값이 어긋날 수 없다.
+    둘째 값은 `w:lastRenderedPageBreak` 의 글자 offset 이고, **감싼 쪽의
+    `ir0.text_of` 가 세는 글자**를 기준으로 한다.
+
+    ## `inside_link` 가 필요한 이유
+
+    `text_of` 가 컨테이너마다 다르게 센다.
+
+        text_of(Paragraph 의 자식)  Run · Hyperlink · Sdt 를 전부 센다
+        text_of(Hyperlink)         **직속 `Run` 만** 센다
+
+    그래서 하이퍼링크 **안**에서 글자를 누적할 때는 직속 런만 세야 한다.
+    섞으면 offset 이 `len(para.text)` 를 넘는다 — 실측 반례:
+
+        <w:hyperlink><w:sdt>…1234…</w:sdt><w:r>AB<캐시/></w:r></w:hyperlink>
+        text='AB' (len 2) 인데 offset 이 6 이 됐다
+
+    하이퍼링크 안의 `w:sdt`·중첩 `w:hyperlink` 는 글자가 `para.text` 에
+    **아예 들어가지 않으므로**, 그 안의 캐시는 가리킬 자리가 없다. 그
+    컨테이너가 **시작하는 자리**로 접는다 — 개수를 잃지 않고 불변식을
+    지키는 유일한 선택이다.
+
+    외부 코퍼스에서 하이퍼링크 안의 캐시는 0 건이다. 합성 입력으로만
+    재현된다.
     """
     out: List[ir0.Inline] = []
     marks: List[int] = []
-    base = 0                       # 앞선 인라인이 낸 글자 수
+    base = 0                       # 앞선 인라인이 **감싼 쪽 기준으로** 낸 글자
     for child in owner:
         if child.tag == W + "r":
             got, local = _run(child)
             marks.extend(base + off for off in local)
             out.extend(got)
-            base += sum(len(ir0.text_of(item)) for item in got)
+            # 런은 두 컨테이너가 똑같이 센다 — `text_of(Run) == run.text`
+            base += sum(len(item.text) for item in got
+                        if isinstance(item, ir0.Run))
         elif child.tag == W + "hyperlink":
             rid = child.get(R + "id", "")
             found = _RELS.target(rid)
-            inner, inner_marks = _inlines(child)
+            inner, inner_marks = _inlines(child, inside_link=True)
             link = ir0.Hyperlink(
                 rid=rid, anchor=child.get(W + "anchor", ""),
                 url=found.url or found.path,
                 children=inner)
-            marks.extend(base + off for off in inner_marks)
+            step = len(ir0.text_of(link))
+            marks.extend(base + min(off, step) for off in inner_marks)
             out.append(link)
-            base += len(ir0.text_of(link))
+            # 하이퍼링크 안에서는 중첩 하이퍼링크의 글자를 세지 않는다
+            base += 0 if inside_link else step
         elif child.tag == M + "oMathPara":
             out.append(ir0.Math(xml=ET.tostring(child, encoding="unicode"),
                                 display=True))
@@ -238,7 +262,8 @@ def _inlines(owner: ET.Element) -> Tuple[Tuple[ir0.Inline, ...],
             # 한다 (`DECISIONS.md` D-33 비용 2). 외부 코퍼스에서 1 건이다
             item = _sdt_inline(child)
             out.append(item)
-            base += len(ir0.text_of(item))
+            # 하이퍼링크 안에서는 `Sdt` 글자가 부모 `text` 에 안 들어간다
+            base += 0 if inside_link else len(ir0.text_of(item))
     return tuple(out), tuple(marks)
 
 
