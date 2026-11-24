@@ -35,6 +35,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import glob
 import os
 import sys
@@ -139,8 +140,9 @@ def check(case: str, path: str, bad: list) -> None:
     later = tuple(getattr(labels, "bounds1", ()) or ())
     key0 = {(b.block, b.inside) for b in bounds}
     key1 = {(b.block, b.inside) for b in later}
-    if not later:
-        bad.append("%s — `bounds1` 이 비었다. `P₁` 이 돌지 않았다" % case)
+    if not ran(labels):
+        bad.append("%s — `P₁` 이 돌지 않았다 (`dump` 에 `P1 ` 줄이 없다)"
+                   % case)
     elif not key0 <= key1:
         bad.append("%s — **I3-P 위반** B₀ ⊄ B₁ · 사라진 경계 %s"
                    % (case, sorted(key0 - key1)[:3]))
@@ -165,11 +167,53 @@ def check(case: str, path: str, bad: list) -> None:
              told.ce if told else 0.0, told.tau if told else 0.0))
 
 
+def ran(labels) -> bool:
+    """`P₁` 이 돌았는가. **명시적 신호**로 본다 — `dump` 의 `P1 ` 줄이다.
+
+    전에는 `bounds1` 이 비었는지로 봤다. 그것은 **대리 신호였고 틀렸다**
+    (`05_external/DEFECTS.md` **F-24**) — 쪽이 하나인 문서는 경계가 0개이고
+    `B₁ = ∅` 이 **정답**이다. `I3-P`(∅ ⊆ ∅)도 성립한다. 실측:
+    `이력서_작성본.docx` 가 이 대리 신호로 실패했다.
+
+    `dump` 는 `verdict` 가 있을 때만 `P1 ` 줄을 쓴다 (`pipeline.py:272-277`).
+    그래서 이 신호는 **산출물의 유무**를 보지 않고 **패스의 실행**을 본다.
+    """
+    for line in pipeline.dump(labels).split("\n"):
+        if line.startswith("P1 "):
+            return True
+    return False
+
+
+def probe(bad: list) -> None:
+    """`ran()` 이 **꺼진 `P₁` 을 실제로 잡는가.**
+
+    대리 신호를 고치면서 "이제 뭘 봐도 통과" 가 되지 않았음을 보여야 한다
+    (AGENTS.md §6.5 — 기대값 완화 금지). `verdict` 를 지운 라벨을 만들어
+    `ran()` 이 거짓을 내는지 본다.
+    """
+    path = os.path.join(ROOT, "00_test", "L2_math_spec.docx")
+    if not os.path.exists(path):
+        bad.append("탐침 — `L2_math_spec.docx` 가 없다")
+        return
+    labels = pipeline.run(parse.parse(path))
+    if not ran(labels):
+        bad.append("탐침 — `P₁` 이 돌았는데 `ran()` 이 거짓이다")
+    off = dataclasses.replace(labels, verdict=None)
+    if ran(off):
+        bad.append("탐침 — `P₁` 을 끈 라벨인데 `ran()` 이 참이다")
+    # 경계가 0개인 것만으로는 실패하지 않아야 한다 (F-24)
+    empty = dataclasses.replace(labels, bounds1=(), pages1=())
+    if not ran(empty):
+        bad.append("탐침 — `bounds1` 이 비었다고 `ran()` 이 거짓이 된다"
+                   " (F-24 가 되살아났다)")
+
+
 def main(argv=()) -> int:
     bad: list = []
     print("%-28s %s" % ("문서", "경계 구성"))
     print("-" * 92)
     found = _docs()
+    probe(bad)
     for path in found:
         case = unicodedata.normalize("NFC",
                                      os.path.basename(path))[:-len(".docx")]

@@ -315,9 +315,14 @@ def main():
     print(json.dumps(got, ensure_ascii=False))
 
 
-try:
-    main()
-except BaseException as exc:                  # noqa: BLE001
-    print(json.dumps({"src": os.path.basename(sys.argv[1]),
-                      "error": "%s: %s" % (type(exc).__name__, exc)},
-                     ensure_ascii=False))
+if __name__ == "__main__":
+    # **`import` 로 들어올 때 돌지 않게 가둔다.** 가두지 않으면 이 파일을
+    # 도우미로 `import` 하는 쪽(`table_stage1_sketch.py` ·
+    # `table_stage2_probe.py`)에서 `main()` 이 남의 `sys.argv` 로 돌아
+    # 엉뚱한 JSON 을 뱉는다. 측정값은 바뀌지 않는다.
+    try:
+        main()
+    except BaseException as exc:              # noqa: BLE001
+        print(json.dumps({"src": os.path.basename(sys.argv[1]),
+                          "error": "%s: %s" % (type(exc).__name__, exc)},
+                         ensure_ascii=False))
