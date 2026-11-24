@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import ir0
 
@@ -51,19 +51,29 @@ def spans(table: ir0.Table) -> Tuple[Tuple[Span, ...], ...]:
     return tuple(out)
 
 
-def columns(table: ir0.Table) -> Tuple[int, ...]:
-    """논리 열 경계. **정렬해서** 낸다 — `set` 순회를 출력에 쓰지 않는다."""
+def columns(table: ir0.Table,
+            rows: Optional[Sequence[int]] = None) -> Tuple[int, ...]:
+    """논리 열 경계. **정렬해서** 낸다 — `set` 순회를 출력에 쓰지 않는다.
+
+    `rows` 를 주면 **그 행들만** 본다. 조각(전폭 행 사이 구간)마다 다시
+    부르는 자리가 그것이다 (D-42 규칙 5) — 표 전체로 보면 모든 경계가
+    쓰이지만 조각 안에서는 안 쓰이는 경계가 있다. 실측
+    `이력서_작성본 body[0]`: 표 전체 8열 · 조각별 5·5·5·4·2열.
+    """
     marks = set()
-    for row in spans(table):
-        for start, end, _ in row:
+    every = spans(table)
+    want = range(len(every)) if rows is None else rows
+    for index in want:
+        for start, end, _ in every[index]:
             marks.add(start)
             marks.add(end)
     return tuple(sorted(marks))
 
 
-def width(table: ir0.Table) -> int:
+def width(table: ir0.Table,
+          rows: Optional[Sequence[int]] = None) -> int:
     """논리 열 수."""
-    return max(0, len(columns(table)) - 1)
+    return max(0, len(columns(table, rows)) - 1)
 
 
 def _has_picture(cell: ir0.Cell) -> bool:
@@ -75,7 +85,8 @@ def _has_picture(cell: ir0.Cell) -> bool:
     return False
 
 
-def layout(table: ir0.Table) -> Tuple[Tuple[Optional[ir0.Cell], ...], ...]:
+def layout(table: ir0.Table, rows: Optional[Sequence[int]] = None
+           ) -> Tuple[Tuple[Optional[ir0.Cell], ...], ...]:
     """논리 열 격자. 셀을 **논리 폭만큼** 채운다 (D-39).
 
     세로 병합(`vMerge=continue`)은 위 칸을 끌어내린다. 다만 **그림이 든 칸은
@@ -84,15 +95,24 @@ def layout(table: ir0.Table) -> Tuple[Tuple[Optional[ir0.Cell], ...], ...]:
 
     첫 행의 `continue` 는 끌어올 위가 없으므로 **그 칸을 그대로 둔다** (전과
     같다 — `_grid` 도 `out` 이 비면 셀 자신을 넣었다).
+
+    `rows` 를 주면 그 행들만, **준 순서대로** 낸다. 세로 병합은 그 안에서의
+    바로 위 행을 본다 — 조각 밖의 행은 보지 않는다.
     """
-    marks = columns(table)
+    marks = columns(table, rows)
     index: Dict[int, int] = {mark: n for n, mark in enumerate(marks)}
     span = max(0, len(marks) - 1)
+    every = spans(table)
+    want = list(range(len(every))) if rows is None else list(rows)
     out: List[List[Optional[ir0.Cell]]] = []
-    for row in spans(table):
+    for place in want:
         line: List[Optional[ir0.Cell]] = [None] * span
-        for start, end, cell in row:
-            for column in range(index[start], min(index[end], span)):
+        for start, end, cell in every[place]:
+            lo = index.get(start)
+            hi = index.get(end)
+            if lo is None or hi is None:
+                continue              # `rows` 밖의 경계. 조각에 속하지 않는다
+            for column in range(lo, min(hi, span)):
                 line[column] = cell
         out.append(line)
 

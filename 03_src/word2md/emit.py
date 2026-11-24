@@ -583,34 +583,127 @@ def _cell_paths(members, owner: str) -> Dict[str, List[str]]:
     return found
 
 
-def _data_table(group: tree.Group, pen: _Pen) -> List[str]:
-    table = pen.tables.get(group.head)
-    if table is None:
+def _r1(node) -> Dict[str, str]:
+    """표 노드가 실은 R1 조각 계획 (D-42). **Materialize 가 만든 맥락이다.**
+
+    Emit 은 이웃을 보지 않는다 — 자기 노드의 `attrs` 만 읽는다 (D-05).
+    """
+    if node is None:
+        return {}
+    return {key: value for key, value in node.attrs
+            if key.startswith("r1_")}
+
+
+def _marks(plan: Dict[str, str], key: str) -> List[int]:
+    got = plan.get(key, "")
+    return [int(x) for x in got.split(",") if x]
+
+
+def _segment(table: ir0.Table, rows: List[int], head: List[int],
+             once: set, pen: _Pen, owner: str) -> List[str]:
+    """행 부분집합을 GFM 표 하나로. `head` 는 **앞에 붙일** 행이다.
+
+    논리 열을 **이 조각만으로** 다시 잡는다 (D-42 규칙 5). 붙일 머리 행도
+    같이 넘겨 경계가 `𝔅` 에 들어가게 한다 — 안 넘기면 머리 칸이 조각의
+    열에 놓이지 않는다.
+    """
+    order = list(head) + list(rows)
+    if not order:
         return []
-    grid = _grid(table)
-    if not grid:
+    shape = grid.layout(table, order)
+    if not shape or not shape[0]:
         return []
-    width = len(grid[0])
+    width = len(shape[0])
     lines = []
-    for index, row in enumerate(grid):
+    for place, line in zip(order, shape):
         cells = []
         for column in range(width):
-            cell = row[column] if column < len(row) else None
-            paths = []
-            if cell is not None:
-                paths = [b for b in _cell_index(table, cell, group.head)]
+            cell = line[column] if column < len(line) else None
+            paths = (_cell_index(table, cell, owner)
+                     if cell is not None else [])
             cells.append(_cell_text(paths, pen) if paths else "")
+        if place in once:
+            # 자르지 않은 전폭 행 — **글자를 한 번만** 낸다 (규칙 3 · F-21)
+            cells = [cells[0]] + ["" for _ in cells[1:]]
         lines.append(cells)
-    if not lines:
-        return []
     _plain(lines, width)
     out = ["| %s |" % " | ".join(lines[0])]
     out.append("| %s |" % " | ".join(
-        ":---:" if _centered(table, c, grid) else "---"
+        ":---:" if _centered(table, c, shape) else "---"
         for c in range(width)))
     out.extend("| %s |" % " | ".join(row) for row in lines[1:])
     # **한 블록이다.** 줄 사이에 빈 줄이 들어가면 GFM 표가 끊긴다
     return ["\n".join(out)]
+
+
+def _one_line(table: ir0.Table, rows: List[int], pen: _Pen,
+              owner: str) -> List[str]:
+    """살아 있는 행이 하나뿐인 조각 — **한 줄로** 낸다 (규칙 4).
+
+    이음말은 공백이다. 새로 정하지 않았다 — `key_value` 표의 행 묶음을
+    `_group` 의 `row` 가지가 이미 공백으로 잇는다.
+    """
+    pieces = []
+    for place in rows:
+        for column in range(len(table.rows[place].cells)):
+            cell = table.rows[place].cells[column]
+            got = _cell_text(_cell_index(table, cell, owner), pen)
+            if got.strip():
+                pieces.append(got.strip())
+    return [" ".join(pieces)] if pieces else []
+
+
+def _data_table(group: tree.Group, pen: _Pen) -> List[str]:
+    table = pen.tables.get(group.head)
+    if table is None:
+        return []
+    plan = _r1(pen.node.get(group.head))
+    if not plan:
+        return _segment(table, list(range(len(table.rows))), [], set(),
+                        pen, group.head)
+
+    cut = _marks(plan, "r1_cut")
+    drop = _marks(plan, "r1_drop")
+    once = set(_marks(plan, "r1_keep"))
+    line = set(_marks(plan, "r1_line"))
+    heads = [[int(x) for x in part.split(",") if x]
+             for part in plan.get("r1_head", "").split("|")] \
+        if plan.get("r1_head") else []
+    stop = set(cut) | set(drop)
+
+    out: List[str] = []
+    run: List[int] = []
+    place = 0
+
+    def flush():
+        nonlocal run, place
+        if not run:
+            return
+        head = heads[place] if place < len(heads) else []
+        if place in line:
+            out.extend(_one_line(table, run, pen, group.head))
+        else:
+            out.extend(_segment(table, run, head, once, pen, group.head))
+        place += 1
+        run = []
+
+    for index in range(len(table.rows)):
+        if index not in stop:
+            run.append(index)
+            continue
+        flush()
+        if index in drop:
+            continue
+        # 꺼낸 전폭 행 — **평문으로** 낸다 (규칙 6). 셀 글자 렌더링을 그대로
+        # 쓰므로 글자가 바이트로 같고 자리만 표 밖이다
+        cell = table.rows[index].cells[0] if table.rows[index].cells else None
+        if cell is None:
+            continue
+        got = _cell_text(_cell_index(table, cell, group.head), pen)
+        if got.strip():
+            out.append(got.strip())
+    flush()
+    return out
 
 
 _INDEX: Dict[int, List[str]] = {}

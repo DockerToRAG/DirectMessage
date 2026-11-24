@@ -172,6 +172,75 @@ def measure(sites: Tuple[Site, ...],
                  size_tiers=_rank(sizes), space_tiers=_rank(befores))
 
 
+def _shaded(cell) -> bool:
+    shd = cell.props.get("tcPr/shd")
+    if shd is None:
+        return False
+    return not (shd.get("fill", "auto") in ("auto", "")
+                and shd.val in ("clear", "nil", ""))
+
+
+def _bold_cell(cell) -> bool:
+    paras = [b for b in cell.blocks
+             if isinstance(b, ir0.Paragraph) and b.text.strip()]
+    return bool(paras) and all(para_bold(p) for p in paras)
+
+
+def heady_row(row) -> bool:
+    """행 하나가 **머리꼴**인가. `w:tblHeader` 선언 또는 서식이다.
+
+        (a)  `trPr/tblHeader` 선언
+        (b)  **내용이 있는 칸이 모두** 굵게 또는 음영
+
+    ## `header_row` 와 다른 술어다. 합치지 않는다
+
+    | | `header_row` | `heady_row` |
+    |---|---|---|
+    | 대상 칸 | **모든 칸** (빈 칸 포함) | **내용이 있는 칸만** |
+    | 뒤 행 조건 | 나머지 행에 머리꼴이 없어야 참 | 없음 — 행 하나만 본다 |
+
+    합치면 `header_row` 의 동작이 바뀌어 `col_label`(Materialize)과
+    `separator_column`(DLA)의 판정이 움직인다. 둘은 **다른 질문**이다 —
+    `header_row` 는 "이 표에 머리글이 있는가", `heady_row` 는 "이 행이
+    머리꼴인가" 다.
+
+    음영은 `tcPr/shd` **직접 선언**만 본다. `styles.py` 가 `tblStylePr`
+    (표 스타일의 `firstRow` 조건부 서식)을 읽지 않으므로 이 판정은
+    **하한**이다 — 실측 최대 +14표 (`TABLE_STAGE1_CRITERION.md` §15-3).
+    """
+    prop = row.props.get("trPr/tblHeader")
+    if prop is not None and prop.val not in ("0", "false"):
+        return True
+    filled = [c for c in row.cells
+              if _text_of(c).strip() or _pictured(c)]
+    return bool(filled) and all(_bold_cell(c) or _shaded(c) for c in filled)
+
+
+def _text_of(cell) -> str:
+    out = []
+    for block in cell.blocks:
+        if isinstance(block, ir0.Paragraph):
+            out.append(block.text)
+        elif isinstance(block, ir0.Table):
+            for row in block.rows:
+                for inner in row.cells:
+                    out.append(_text_of(inner))
+        elif isinstance(block, ir0.Sdt):
+            for inner in block.blocks:
+                if isinstance(inner, ir0.Paragraph):
+                    out.append(inner.text)
+    return "".join(out)
+
+
+def _pictured(cell) -> bool:
+    for block in cell.blocks:
+        if isinstance(block, ir0.Paragraph):
+            if any(isinstance(i, (ir0.Drawing, ir0.Chart))
+                   for i in block.inlines):
+                return True
+    return False
+
+
 def header_row(table) -> bool:
     """바깥 표에 **머리글 행**이라는 근거가 있는가. 신호 (a) 또는 (b).
 

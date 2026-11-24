@@ -85,7 +85,7 @@ import dataclasses
 import unicodedata
 from typing import Optional, Tuple
 
-from .. import ir0
+from .. import grid, ir0
 from .stats import header_row
 from .walk import TableSite
 
@@ -100,6 +100,12 @@ class TableLabel:
     evidence: str
     rows: int = 0      # R_eff
     cols: int = 0      # C_eff
+    # 행마다의 역할. `w:tr` 수와 길이가 같다 (D-42)
+    #   full   전폭 행이고 내용이 있다
+    #   void   전폭 행이고 비었다
+    #   blank  전폭이 아니고 비었다
+    #   body   그 밖
+    roles: Tuple[str, ...] = ()
 
 
 def _text(blocks) -> str:
@@ -247,6 +253,40 @@ def _all_columns_have_picture(table: ir0.Table) -> bool:
     return True
 
 
+def _empty_cell(cell: ir0.Cell) -> bool:
+    """글자·그림·중첩 표가 **하나도** 없는 칸."""
+    if _text(cell.blocks).strip():
+        return False
+    if _has_picture(cell.blocks):
+        return False
+    return not any(isinstance(block, ir0.Table) for block in cell.blocks)
+
+
+def roles(table: ir0.Table) -> Tuple[str, ...]:
+    """행마다의 역할. **구조만 본다** — 글자의 뜻을 읽지 않는다 (D-42).
+
+    전폭 행은 `grid.spans` 의 좌표로 판정한다 — 셀이 하나이고 `0` 에서
+    시작해 격자 끝에서 끝난다. `gridBefore` 를 쓰지 않는 규약은 `grid.py`
+    docstring 에 있다 (F-25).
+
+    **왜 DLA 가 내는가**: 조각 나누기는 "표를 어디서 끊는가" 라는 정책의
+    입력이고, 그 판정은 라벨이 할 일이다. Materialize 는 이 라벨로 맥락을
+    만들고, Emit 은 그 맥락만 읽는다 (D-05).
+    """
+    every = grid.spans(table)
+    width = max((row[-1][1] for row in every if row), default=0)
+    out = []
+    for row, cells in zip(table.rows, every):
+        void = all(_empty_cell(cell) for cell in row.cells)
+        full = (len(cells) == 1 and cells[0][0] == 0
+                and cells[0][1] == width and width > 0)
+        if full:
+            out.append("void" if void else "full")
+        else:
+            out.append("blank" if void else "body")
+    return tuple(out)
+
+
 def classify(sites: Tuple[TableSite, ...]) -> Tuple[TableLabel, ...]:
     """표 라벨을 문서 순서로 낸다. 전역 통계를 쓰지 않는다 — 증거가 표 안에 있다."""
     found = []
@@ -265,5 +305,6 @@ def classify(sites: Tuple[TableSite, ...]) -> Tuple[TableLabel, ...]:
         else:
             kind, source, why = "data", "inferred", "증거 없음"
         found.append(TableLabel(path=site.path, kind=kind, source=source,
-                                evidence=why, rows=rows, cols=cols))
+                                evidence=why, rows=rows, cols=cols,
+                                roles=roles(table)))
     return tuple(found)

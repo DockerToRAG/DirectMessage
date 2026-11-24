@@ -422,6 +422,150 @@ def _rowwise(nodes: List[refined.Node]) -> List[refined.Node]:
     return out
 
 
+def _plan(table, roles, heady, reasons=None) -> Dict[str, str]:
+    """R1 의 조각 계획. **Materialize 가 맥락을 만들고 Emit 은 그것만 읽는다.**
+
+    규칙은 `02_docs/DECISIONS.md` **D-42** 다. 왼쪽에서 오른쪽으로 한 번에
+    정한다 — 자르지 않은 전폭 행은 조각을 **합치므로** "앞 조각" 이 결정에
+    따라 자란다. 그래서 뒤에서 앞을 되짚지 않는다.
+
+    싣는 것 다섯.
+
+        r1_cut    문단으로 꺼낼 행 (전폭 · 내용 있음)
+        r1_drop   버릴 행 (전폭 · 빈 행)
+        r1_keep   표 안에 남기고 **글자를 한 번만** 낼 전폭 행
+        r1_head   조각마다 앞에 붙일 머리 행 (물려받기. 빈 칸은 안 붙임)
+        r1_line   한 줄로 낼 조각의 번호
+
+    `reasons` 를 주면 `(행, 사유)` 를 담는다. `edge`·`thin`·`own`·`carry`·
+    `keep` 다섯이고 **측정용**이다 — 출력에 싣지 않는다.
+    """
+    body = [i for i, role in enumerate(roles) if role == "body"]
+
+    def live(rows):
+        return [i for i in rows if roles[i] == "body"]
+
+    def own_head(rows):
+        count = 0
+        for i in live(rows):
+            if heady[i]:
+                count += 1
+            else:
+                break
+        return count
+
+    def tau(rows, skip=0):
+        got = [len(table.rows[i].cells) for i in live(rows)[skip:]]
+        if not got:
+            return None
+        best = max(collections.Counter(got).values())
+        for value in got:                      # 동점은 먼저 나온 것
+            if got.count(value) == best:
+                return value
+        return None
+
+    marks = [i for i, role in enumerate(roles) if role in ("full", "void")]
+    first_body = body[0] if body else len(roles)
+    last_body = body[-1] if body else -1
+
+    def head_rows(rows):
+        return live(rows)[:own_head(rows)]
+
+    cut, drop, keep, heads, lines = [], [], [], [], []
+    current: List[int] = []
+    # `context` — 지금 조각의 **실효 머리** (자기 것이거나 물려받은 것).
+    # 규칙 2(c) 가 이것을 본다. `prepend` — Emit 이 **앞에 붙일** 행이고
+    # 물려받았을 때만 비지 않는다 (자기 머리는 이미 조각 안에 있다).
+    context: List[int] = []
+    prepend: List[int] = []
+
+    def flush():
+        if not current:
+            return
+        heads.append(",".join(str(i) for i in prepend))
+        if len(live(current)) == 1:
+            lines.append(len(heads) - 1)
+        current.clear()
+
+    for index, role in enumerate(roles):
+        if role not in ("full", "void"):
+            current.append(index)
+            continue
+        following = [i for i in marks if i > index]
+        stop = following[0] if following else len(roles)
+        after = list(range(index + 1, stop))
+
+        if index < first_body or index > last_body:
+            take = "edge"                                   # 규칙 1
+        elif len(live(after)) <= 1:
+            take = "thin"                                   # 규칙 2 (a)
+        elif own_head(after):
+            take = "own"                                    # 규칙 2 (b)
+        elif context and tau(after) is not None \
+                and tau(after) == tau(current, len(context)):
+            take = "carry"                                  # 규칙 2 (c)
+        else:
+            take = ""
+
+        if reasons is not None:
+            reasons.append((index, take or "keep"))
+        if not take:
+            keep.append(index)                              # 규칙 3
+            current.append(index)
+            continue
+        inherit = list(context) if take == "carry" else []
+        flush()
+        (drop if role == "void" else cut).append(index)
+        prepend = inherit
+        context = inherit or head_rows(after)
+    flush()
+
+    out = {}
+    if cut:
+        out["r1_cut"] = ",".join(str(i) for i in cut)
+    if drop:
+        out["r1_drop"] = ",".join(str(i) for i in drop)
+    if keep:
+        out["r1_keep"] = ",".join(str(i) for i in keep)
+    if any(heads):
+        out["r1_head"] = "|".join(heads)
+    if lines:
+        out["r1_line"] = ",".join(str(i) for i in lines)
+    return out
+
+
+def _split_full(nodes: List[refined.Node], tables, tsites
+                ) -> List[refined.Node]:
+    """`data` 표에 R1 의 조각 계획을 싣는다 (D-42). **순서를 바꾸지 않는다.**"""
+    sites = {getattr(site, "path", ""): getattr(site, "table", None)
+             for site in tsites}
+    want = {}
+    for label in tables:
+        if getattr(label, "kind", "") != "data":
+            continue
+        table = sites.get(label.path)
+        roles = tuple(getattr(label, "roles", ()) or ())
+        if table is None or len(roles) != len(table.rows):
+            continue
+        if not any(role in ("full", "void") for role in roles):
+            continue
+        heady = [_stats.heady_row(row) for row in table.rows]
+        got = _plan(table, roles, heady)
+        if got:
+            want[label.path] = got
+    if not want:
+        return nodes
+    out = []
+    for node in nodes:
+        got = want.get(node.path)
+        if got is None or node.tag != "table":
+            out.append(node)
+            continue
+        out.append(dataclasses.replace(
+            node, attrs=tuple(sorted(node.attrs + tuple(got.items())))))
+    return out
+
+
 def _carry_pages(nodes, pages):
     """쪽 라벨을 **노드 속성으로 싣는다** (D-35). 쪽을 바꾸지 않는다.
 
@@ -479,6 +623,7 @@ def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
     notes: List[str] = []
     final = _extract_nested(final, tables, tsites, nested, notes)
     final = _rowwise(final)
+    final = _split_full(final, tables, tsites)
     final = _serve(final)
 
     first = {node.path: index for index, node in enumerate(nodes)}
