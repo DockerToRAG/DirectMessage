@@ -34,7 +34,7 @@ import os
 import re
 from typing import Dict, List, Optional, Tuple
 
-from . import ir0, omml
+from . import grid, ir0, omml
 from .dla import refined
 from .ir1 import tree
 
@@ -512,26 +512,13 @@ def _page_mark(node) -> List[str]:
 
 
 def _grid(table: ir0.Table):
-    """병합을 푼 격자. **값을 반복한다** (`emitter.md` §2-6)."""
-    width = 0
-    for row in table.rows:
-        width = max(width, sum(cell.grid_span for cell in row.cells))
-    out = []
-    for index, row in enumerate(table.rows):
-        line: List[Optional[ir0.Cell]] = []
-        for cell in row.cells:
-            if cell.v_merge == "continue" and out:
-                here = len(line)
-                above = out[-1][here] if here < len(out[-1]) else None
-                for _ in range(cell.grid_span):
-                    line.append(above)
-            else:
-                for _ in range(cell.grid_span):
-                    line.append(cell)
-        while len(line) < width:
-            line.append(None)
-        out.append(line[:width])
-    return out
+    """병합을 푼 격자. **논리 열 기준으로** 값을 반복한다 (D-39).
+
+    폭과 되풀이 횟수를 `grid.layout` 하나에서 받는다. 전에는 격자 열 수
+    (`max_r(Σ gridSpan)`)로 잡아, 다른 행이 격자를 쪼개서 생긴 `gridSpan`
+    까지 병합으로 읽었다 (**F-23** · 1,789셀 중 180셀 · 6,919자).
+    """
+    return [list(line) for line in grid.layout(table)]
 
 
 def _centered(table: ir0.Table, column: int, grid) -> bool:
