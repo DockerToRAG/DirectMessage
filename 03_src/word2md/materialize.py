@@ -454,8 +454,7 @@ def _plan(table, roles, heady, reasons=None) -> Dict[str, str]:
                 break
         return count
 
-    def tau(rows, skip=0):
-        got = [len(table.rows[i].cells) for i in live(rows)[skip:]]
+    def _mode(got):
         if not got:
             return None
         best = max(collections.Counter(got).values())
@@ -463,6 +462,19 @@ def _plan(table, roles, heady, reasons=None) -> Dict[str, str]:
             if got.count(value) == best:
                 return value
         return None
+
+    def tau(rows, skip=0):
+        """조각의 **본문 셀 수 서명.**
+
+        본문이 없으면 **머리 행의 셀 수**로 비교한다 (A-3). 그러지 않으면
+        머리만 있는 조각의 τ 가 `None` 이 되어 "다르다" 로 떨어지고, 구조가
+        같은 행이 표 밖으로 풀린다.
+        """
+        want = live(rows)
+        got = _mode([len(table.rows[i].cells) for i in want[skip:]])
+        if got is not None:
+            return got
+        return _mode([len(table.rows[i].cells) for i in want[:skip]])
 
     marks = [i for i, role in enumerate(roles) if role in ("full", "void")]
     first_body = body[0] if body else len(roles)
@@ -473,18 +485,33 @@ def _plan(table, roles, heady, reasons=None) -> Dict[str, str]:
 
     cut, drop, keep, heads, lines = [], [], [], [], []
     current: List[int] = []
-    # `context` — 지금 조각의 **실효 머리** (자기 것이거나 물려받은 것).
-    # 규칙 2(c) 가 이것을 본다. `prepend` — Emit 이 **앞에 붙일** 행이고
-    # 물려받았을 때만 비지 않는다 (자기 머리는 이미 조각 안에 있다).
-    context: List[int] = []
+    # `prepend` — Emit 이 **앞에 붙일** 행. 물려받았을 때만 비지 않는다
+    # (자기 머리는 이미 조각 안에 있다).
     prepend: List[int] = []
+
+    def context():
+        """지금 조각의 **실효 머리.** 물려받은 것이 있으면 그것, 없으면
+        자기 머리다.
+
+        상태로 들고 다니지 않는다 — 들고 다녔더니 **첫 조각의 머리가 한
+        번도 들어가지 않아** `carry` 가 코퍼스 전체에서 0 건이었다. 조각은
+        결정을 하면서 자라므로 그때그때 세는 것이 맞다.
+        """
+        return list(prepend) if prepend else head_rows(current)
+
+    seen_tau: List[object] = [None]        # 직전에 낸 조각의 τ
 
     def flush():
         if not current:
             return
         heads.append(",".join(str(i) for i in prepend))
-        if len(live(current)) == 1:
+        here = tau(current, len(context()))
+        # **한 줄로 내는 조건 셋** (A-3 규칙 3). 앞 조각과 셀 구조가 같은
+        # 행은 표 밖으로 풀지 않는다 — 물려받은 머리가 있으면 표로 낸다
+        if len(live(current)) == 1 and not prepend \
+                and here != seen_tau[0]:
             lines.append(len(heads) - 1)
+        seen_tau[0] = here
         current.clear()
 
     for index, role in enumerate(roles):
@@ -495,15 +522,21 @@ def _plan(table, roles, heady, reasons=None) -> Dict[str, str]:
         stop = following[0] if following else len(roles)
         after = list(range(index + 1, stop))
 
+        ctx = context()
+        before = tau(current, len(ctx))
         if index < first_body or index > last_body:
             take = "edge"                                   # 규칙 1
-        elif len(live(after)) <= 1:
-            take = "thin"                                   # 규칙 2 (a)
+        elif role == "void":
+            # **빈 행은 뒤 조각에 자기 머리가 있을 때만 자른다** (A-3 규칙 1).
+            # 그 밖에는 표 안의 빈 행으로 둔다 — 버리지도 않는다
+            take = "own" if own_head(after) else ""
         elif own_head(after):
-            take = "own"                                    # 규칙 2 (b)
-        elif context and tau(after) is not None \
-                and tau(after) == tau(current, len(context)):
-            take = "carry"                                  # 규칙 2 (c)
+            take = "own"                                    # A-3 규칙 2 own
+        elif ctx and tau(after) is not None \
+                and tau(after) == before:
+            take = "carry"                                  # A-3 규칙 2 carry
+        elif len(live(after)) <= 1 and tau(after) != before:
+            take = "thin"                                   # A-3 규칙 2 thin
         else:
             take = ""
 
@@ -513,11 +546,10 @@ def _plan(table, roles, heady, reasons=None) -> Dict[str, str]:
             keep.append(index)                              # 규칙 3
             current.append(index)
             continue
-        inherit = list(context) if take == "carry" else []
+        inherit = list(ctx) if take == "carry" else []
         flush()
         (drop if role == "void" else cut).append(index)
         prepend = inherit
-        context = inherit or head_rows(after)
     flush()
 
     out = {}
