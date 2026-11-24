@@ -92,7 +92,9 @@ class Output:
 class _Pen:
     """렌더링 상태. **세는 것**만 담는다."""
 
-    def __init__(self, source, tables, footnotes, nodes=()):
+    def __init__(self, source, tables, footnotes, nodes=(),
+                 prefix: str = "media"):
+        self.prefix = prefix            # 이미지 링크 접두사 (D-38)
         self.source = source            # path → ir0.Paragraph
         self.node = {n.path: n for n in nodes}   # path → refined.Node
         self.tables = tables            # path → ir0.Table
@@ -110,10 +112,15 @@ class _Pen:
         return out
 
     def image(self, target: str) -> str:
-        """미디어 이름을 **내보낸 순서로** 준다. 같은 그림은 같은 이름이다."""
+        """미디어 이름을 **내보낸 순서로** 준다. 같은 그림은 같은 이름이다.
+
+        접두사는 `render(prefix=...)` 가 준다 — `--media` 가 가리키는 자리를
+        출력 `.md` 기준 상대 경로로 받는다 (D-38). 못박아 두면 `--media` 에
+        다른 이름을 줬을 때 **링크가 깨진다.**
+        """
         if target not in self._seen:
             ext = os.path.splitext(target)[1] or ".png"
-            name = "media/img%03d%s" % (len(self._seen) + 1, ext)
+            name = "%s/img%03d%s" % (self.prefix, len(self._seen) + 1, ext)
             self._seen[target] = name
             self.media.append((target, name))
         return self._seen[target]
@@ -782,8 +789,13 @@ def _front(doc: ir0.Document, nodes) -> List[str]:
     return out
 
 
-def render(doc: ir0.Document, labels, result) -> Output:
-    """IR₁ 트리를 Markdown 으로. 블록 사이는 빈 줄 하나다."""
+def render(doc: ir0.Document, labels, result,
+           prefix: str = "media") -> Output:
+    """IR₁ 트리를 Markdown 으로. 블록 사이는 빈 줄 하나다.
+
+    `prefix` 는 이미지 링크의 접두사다 (D-38). 기본값이 `media` 이므로
+    `render(doc, labels, result)` 를 그대로 부르는 쪽은 전과 같다.
+    """
     _INDEX.clear()
     source: Dict[str, ir0.Paragraph] = {}
     for site in _sites(doc):
@@ -803,7 +815,7 @@ def render(doc: ir0.Document, labels, result) -> Output:
         marks[str(index)] = (str(index), body)
     # `w:footnoteReference` 의 id 는 1 부터다. 분리선 각주(-1·0)는 글자가 없어
     # 위에서 이미 빠졌다
-    pen = _Pen(source, tables, marks, result.nodes)
+    pen = _Pen(source, tables, marks, result.nodes, prefix=prefix)
 
     root = tree.build(result.nodes)
     body: List[str] = []

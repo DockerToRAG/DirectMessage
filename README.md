@@ -43,14 +43,15 @@ PYTHONPATH=03_src python3 -m word2md 보고서.docx -o 보고서.md --media medi
 | `-o` · `--out` | 출력 `.md`. 없으면 표준출력 |
 | `--media` | 이미지를 쓸 디렉터리. 없으면 이미지를 쓰지 않고 링크만 남는다 |
 
-> ⚠ **`--media` 는 `media` 로 두는 것이 안전하다.** Markdown 링크는 항상
-> `media/imgNNN.png` 로 나가는데 `--media` 는 **그 디렉터리에 파일 이름만**
->쓴다. 다른 이름을 주면 링크가 깨진다.
->
-> ```bash
-> --media media        # ![](media/img001.png)  →  media/img001.png   ✔
-> --media out_media    # ![](media/img001.png)  →  out_media/img001.png  ✘
-> ```
+**링크 접두사는 `--media` 를 따라간다.** 출력 `.md` 기준 상대 경로다.
+
+```bash
+--media media        # ![](media/img001.png)
+--media out_media    # ![](out_media/img001.png)
+--media ../shared    # ![](../shared/img001.png)
+```
+
+`--media` 를 주지 않으면 이미지를 쓰지 않고 링크만 `media/…` 로 남는다.
 
 `PYTHONPATH=03_src` 가 필요한 이유: 디렉터리 이름이 숫자로 시작해
 `import 03_src` 를 쓸 수 없다. 경로 항목으로만 쓴다.
