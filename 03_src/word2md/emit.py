@@ -636,24 +636,12 @@ def _segment(table: ir0.Table, rows: List[int], head: List[int],
     return ["\n".join(out)]
 
 
-def _one_line(table: ir0.Table, rows: List[int], pen: _Pen,
-              owner: str) -> List[str]:
-    """살아 있는 행이 하나뿐인 조각 — **한 줄로** 낸다 (규칙 4).
-
-    이음말은 공백이다. 새로 정하지 않았다 — `key_value` 표의 행 묶음을
-    `_group` 의 `row` 가지가 이미 공백으로 잇는다.
-    """
-    pieces = []
-    for place in rows:
-        for column in range(len(table.rows[place].cells)):
-            cell = table.rows[place].cells[column]
-            got = _cell_text(_cell_index(table, cell, owner), pen)
-            if got.strip():
-                pieces.append(got.strip())
-    return [" ".join(pieces)] if pieces else []
-
-
 def _data_table(group: tree.Group, pen: _Pen) -> List[str]:
+    """데이터 표. **맨 앞·맨 뒤의 전폭 행만 문단으로 꺼낸다** (D-48).
+
+    사이에서는 자르지 않으므로 표가 **하나로** 남는다. 조각 단위 계산도
+    사라져 논리 열은 다시 표 단위다 (A-1 · D-39).
+    """
     table = pen.tables.get(group.head)
     if table is None:
         return []
@@ -662,47 +650,31 @@ def _data_table(group: tree.Group, pen: _Pen) -> List[str]:
         return _segment(table, list(range(len(table.rows))), [], set(),
                         pen, group.head)
 
-    cut = _marks(plan, "r1_cut")
-    drop = _marks(plan, "r1_drop")
     once = set(_marks(plan, "r1_keep"))
-    line = set(_marks(plan, "r1_line"))
-    heads = [[int(x) for x in part.split(",") if x]
-             for part in plan.get("r1_head", "").split("|")] \
-        if plan.get("r1_head") else []
-    stop = set(cut) | set(drop)
+    stop = set(_marks(plan, "r1_cut")) | set(_marks(plan, "r1_drop"))
+    drop = set(_marks(plan, "r1_drop"))
 
     out: List[str] = []
     run: List[int] = []
-    place = 0
-
-    def flush():
-        nonlocal run, place
-        if not run:
-            return
-        head = heads[place] if place < len(heads) else []
-        if place in line:
-            out.extend(_one_line(table, run, pen, group.head))
-        else:
-            out.extend(_segment(table, run, head, once, pen, group.head))
-        place += 1
-        run = []
-
     for index in range(len(table.rows)):
         if index not in stop:
             run.append(index)
             continue
-        flush()
+        if run:
+            out.extend(_segment(table, run, [], once, pen, group.head))
+            run = []
         if index in drop:
             continue
-        # 꺼낸 전폭 행 — **평문으로** 낸다 (규칙 6). 셀 글자 렌더링을 그대로
-        # 쓰므로 글자가 바이트로 같고 자리만 표 밖이다
+        # 꺼낸 전폭 행 — **평문으로** 낸다. 셀 글자 렌더링을 그대로 쓰므로
+        # 글자가 바이트로 같고 자리만 표 밖이다
         cell = table.rows[index].cells[0] if table.rows[index].cells else None
         if cell is None:
             continue
         got = _cell_text(_cell_index(table, cell, group.head), pen)
         if got.strip():
             out.append(got.strip())
-    flush()
+    if run:
+        out.extend(_segment(table, run, [], once, pen, group.head))
     return out
 
 

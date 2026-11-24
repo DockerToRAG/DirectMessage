@@ -36,7 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import ir0, materialize, numbering, parse  # noqa: E402
-from word2md.dla import pipeline, stats
+from word2md.dla import pipeline
 from word2md.dla import tables as _tables, walk                 # noqa: E402
 from word2md.ir1 import tree                           # noqa: E402
 
@@ -313,13 +313,12 @@ def _d_fields(doc, out) -> str:
 # 블록`, `두 번` 은 I2 의 `라벨 둘 이상`, `정제 열에 없는 경로` 는 I2 의
 # `IR₀ 에 없는 경로` 다. 변이 실험으로 확인했다: `tree.build` 가 파트를
 # 버리게 바꾸니 I1·I2·I4 가 3 문서에서 동시에 걸렸다.
-def _fake(rows, bold=()):
+def _fake(rows):
     """합성 표. `rows` 는 행마다 `(셀 수, gridSpan 합)` 이다.
 
-    **왜 합성이 필요한가**: `r1_line` 의 τ 조건과 `carry`(머리 물려받기)는
-    `00_test` 11문서에서 **발화하지 않는다** (외부 `c3bc6a14 body[39]` 에
-    위반 증인이 3건 있으나 그 문서는 저장소에 없다). 실패를 확인하지 못한
-    검사는 유효하지 않으므로 (AGENTS.md §6-1) 증인을 여기서 만든다.
+    **왜 합성인가**: "사이의 전폭 행을 자르지 않는다" 를 어기는 문서가
+    `00_test` 에 **없다** (어겨야 생기는 일이므로 당연하다). 실패를 확인
+    하지 못한 검사는 유효하지 않으므로 (AGENTS.md §6-1) 증인을 만든다.
     """
     made = []
     for place, (count, total) in enumerate(rows):
@@ -327,55 +326,49 @@ def _fake(rows, bold=()):
         span[-1] += total - count
         cells = []
         for index, width in enumerate(span):
-            mark = {"rPr/b": ir0.Prop(attrs=(("val", "1"),))} \
-                if place in bold else {}
-            runs = (ir0.Run(text="r%dc%d" % (place, index), props=mark),)
-            cells.append(ir0.Cell(
-                blocks=(ir0.Paragraph(inlines=runs),), grid_span=width))
+            runs = (ir0.Run(text="r%dc%d" % (place, index)),)
+            cells.append(ir0.Cell(blocks=(ir0.Paragraph(inlines=runs),),
+                                  grid_span=width))
         made.append(ir0.Row(cells=tuple(cells)))
     return ir0.Table(rows=tuple(made))
 
 
 def probe() -> List[str]:
-    """합성 증인 둘. `_r1_line` 과 `carry` 가 **실제로 발화하는지** 본다."""
+    """합성 증인. **사이의 전폭 행이 잘리지 않고, 양 끝은 잘리는가.**"""
     bad = []
-
-    def plan(table):
-        roles = _tables.roles(table)
-        return _tables, roles, materialize._plan(
-            table, roles, [stats.heady_row(r) for r in table.rows])
-
-    # ① carry — 앞 조각에 머리가 있고 뒤 조각의 τ 가 같다
-    table = _fake([(2, 2), (2, 2), (1, 2), (2, 2)], bold={0})
-    _, roles, got = plan(table)
-    if roles != ("body", "body", "full", "body"):
-        bad.append("합성① 역할이 %s 다" % (roles,))
-    heads = got.get("r1_head", "").split("|")
-    if len(heads) < 2 or not heads[1]:
-        bad.append("합성① `carry` 가 발화하지 않는다 — r1_head=%r"
-                   % got.get("r1_head", ""))
-    if "1" in got.get("r1_line", "").split(","):
-        bad.append("합성① τ 가 같은데 조각1 이 한 줄이다 (A-3 위반)")
-
-    # ② thin — τ 가 다르면 한 줄이 맞다
-    table = _fake([(2, 2), (2, 2), (1, 2), (1, 1)], bold={0})
-    _, _, got = plan(table)
-    if "1" not in got.get("r1_line", "").split(","):
-        bad.append("합성② τ 가 다른 1행 조각이 한 줄이 아니다 — r1_line=%r"
-                   % got.get("r1_line", ""))
+    # 전폭(0) · 본문(1) · 전폭(2) · 본문(3) · 전폭(4)
+    table = _fake([(1, 2), (2, 2), (1, 2), (2, 2), (1, 2)])
+    roles = _tables.roles(table)
+    if roles != ("full", "body", "full", "body", "full"):
+        bad.append("합성 역할이 %s 다" % (roles,))
+        return bad
+    got = materialize._plan(table, roles)
+    cut = {int(x) for x in got.get("r1_cut", "").split(",") if x}
+    keep = {int(x) for x in got.get("r1_keep", "").split(",") if x}
+    if cut != {0, 4}:
+        bad.append("합성 — 맨 앞·맨 뒤가 안 잘린다. r1_cut=%s" % sorted(cut))
+    if keep != {2}:
+        bad.append("합성 — 사이의 전폭 행이 표 안에 남지 않는다. r1_keep=%s"
+                   % sorted(keep))
+    for key in ("r1_head", "r1_line"):
+        if key in got:
+            bad.append("합성 — 없애야 할 `%s` 가 아직 실린다 (D-48)" % key)
     return bad
 
 
-def _r1_line(doc, out) -> str:
-    """**앞 조각과 셀 구조(τ)가 같은 행은 표 밖 줄로 풀지 않는다** (D-42 A-3).
+def _r1_middle(doc, out) -> str:
+    """**사이의 전폭 행은 자르지 않는다** (D-48).
 
-    `r1_line` 이 붙은 조각의 τ 가 **앞 조각의 τ 와 같으면 실패**다. A-3 의
-    보정이 노린 것이 그것이고, 조건을 되돌리면 이 검사가 먼저 깨진다.
+    `r1_cut`·`r1_drop` 에 **본문 행 사이의** 행이 들어 있으면 실패다.
+    `r1_head`·`r1_line` 이 실려 있으면 그것도 실패다 — A-4 가 없앤 것이다.
 
-    τ 는 Materialize 의 것을 쓰지 않고 **여기서 다시 센다** — 제품 코드에서
-    기댓값을 유도하면 상수를 바꿔도 기대가 같이 바뀐다 (AGENTS.md §6.5).
+    ## 전임 검사를 무엇이 대신하는가
+
+    A-3 의 `R1 줄 조건`(한 줄 조각의 τ 가 앞 조각과 같으면 실패)을 지운
+    자리다. 그 검사가 지킨 대상(`r1_line`)이 **사라졌으므로** 흡수가 아니라
+    **대상의 소멸**이다. 대신 이 검사가 더 센 것을 지킨다 — 사이에서 아예
+    자르지 않으므로 "한 줄 조각" 이 생기지 않는다.
     """
-    sites = {site.path: site.table for site in walk.tables(doc)}
     roles = {label.path: tuple(label.roles or ()) for label in out.tables}
     done = materialize.apply(out.refined, out.tables, walk.tables(doc))
     bad = []
@@ -384,51 +377,28 @@ def _r1_line(doc, out) -> str:
             continue
         plan = {key: value for key, value in node.attrs
                 if key.startswith("r1_")}
-        want = {int(x) for x in plan.get("r1_line", "").split(",") if x}
-        if not want:
+        if not plan:
             continue
-        table = sites.get(node.path)
+        for key in ("r1_head", "r1_line"):
+            if key in plan:
+                bad.append("%s 에 `%s` 가 실렸다 (D-48 이 없앴다)"
+                           % (node.path, key))
         role = roles.get(node.path, ())
-        if table is None or len(role) != len(table.rows):
+        body = [i for i, r in enumerate(role) if r == "body"]
+        if not body:
             continue
-        stop = set()
+        inner = set(range(body[0] + 1, body[-1]))
         for key in ("r1_cut", "r1_drop"):
-            stop |= {int(x) for x in plan.get(key, "").split(",") if x}
-        groups, run = [], []
-        for index in range(len(table.rows)):
-            if index in stop:
-                if run:
-                    groups.append(run)
-                run = []
-            else:
-                run.append(index)
-        if run:
-            groups.append(run)
-
-        def tau(rows):
-            got = [len(table.rows[i].cells) for i in rows
-                   if role[i] == "body"]
-            if not got:
-                return None
-            best = max(collections.Counter(got).values())
-            for value in got:
-                if got.count(value) == best:
-                    return value
-            return None
-
-        for place, rows in enumerate(groups):
-            if place not in want or place == 0:
-                continue
-            here, prev = tau(rows), tau(groups[place - 1])
-            if here is not None and here == prev:
-                bad.append("%s 조각%d τ=%s 가 앞 조각과 같은데 한 줄이다"
-                           % (node.path, place, here))
+            for mark in (int(x) for x in plan.get(key, "").split(",") if x):
+                if mark in inner:
+                    bad.append("%s 의 사이 전폭 행 r%d 이 `%s` 에 있다"
+                               % (node.path, mark, key))
     return " · ".join(bad[:3])
 
 
 _INVARIANTS = (("I1\u2032 텍스트 보존 + σ", _i1), ("I2 라벨 하나", _i2),
                ("I3 선언 불변", _i3), ("I4 추적성", _i4),
-               ("I6 트리 적형성", _i6), ("R1 줄 조건", _r1_line))
+               ("I6 트리 적형성", _i6), ("R1 사이 자르기 없음", _r1_middle))
 
 def _d_list_boundary(doc, out) -> str:
     """목록 런 안의 `numId` 변경 + `abstractNumId` 공유.
@@ -568,7 +538,7 @@ def main() -> int:
         for line in note:
             print("   %s" % line)
         return 1
-    print("합성 증인 2건 통과 — `carry` 발화 · τ 같은 1행 조각은 줄로 안 낸다")
+    print("합성 증인 통과 — 사이의 전폭 행은 표 안에 남고 양 끝만 꺼낸다")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

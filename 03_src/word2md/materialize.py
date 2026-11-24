@@ -422,135 +422,42 @@ def _rowwise(nodes: List[refined.Node]) -> List[refined.Node]:
     return out
 
 
-def _plan(table, roles, heady, reasons=None) -> Dict[str, str]:
-    """R1 의 조각 계획. **Materialize 가 맥락을 만들고 Emit 은 그것만 읽는다.**
+def _plan(table, roles, reasons=None) -> Dict[str, str]:
+    """R1 의 계획. **사이의 전폭 행에서는 자르지 않는다** (D-48).
 
-    규칙은 `02_docs/DECISIONS.md` **D-42** 다. 왼쪽에서 오른쪽으로 한 번에
-    정한다 — 자르지 않은 전폭 행은 조각을 **합치므로** "앞 조각" 이 결정에
-    따라 자란다. 그래서 뒤에서 앞을 되짚지 않는다.
+    자르려면 뒤 조각의 **머리**를 알아야 하고, 머리 판정이 불안정한 한
+    자르기는 추론을 늘린다. 실측으로 겪은 네 갈래가 전부 "사이에서 자른다"
+    에서 나왔다 (`DECISIONS.md` D-48 의 A~D).
 
-    싣는 것 다섯.
+    싣는 것 셋. `own`·`carry`·`thin`·`r1_head`·`r1_line` 은 **없다.**
 
-        r1_cut    문단으로 꺼낼 행 (전폭 · 내용 있음)
-        r1_drop   버릴 행 (전폭 · 빈 행)
-        r1_keep   표 안에 남기고 **글자를 한 번만** 낼 전폭 행
-        r1_head   조각마다 앞에 붙일 머리 행 (물려받기. 빈 칸은 안 붙임)
-        r1_line   한 줄로 낼 조각의 번호
+        r1_cut    문단으로 꺼낼 행 — 맨 앞·맨 뒤의 전폭 행 (내용 있음)
+        r1_drop   버릴 행 — 맨 앞·맨 뒤의 전폭 행 (빈 행)
+        r1_keep   표 안에 남기고 **글자를 한 번만** 낼 전폭 행 (사이의 전부)
 
-    `reasons` 를 주면 `(행, 사유)` 를 담는다. `edge`·`thin`·`own`·`carry`·
-    `keep` 다섯이고 **측정용**이다 — 출력에 싣지 않는다.
+    사이의 **빈** 전폭 행은 아무 표시도 하지 않는다 — 표 안의 빈 행으로
+    그대로 둔다. 되풀이해도 전부 빈 칸이라 출력이 같다.
+
+    `reasons` 를 주면 `(행, 사유)` 를 담는다. `edge`·`keep` **둘**이고
+    측정용이다.
     """
-    body = [i for i, role in enumerate(roles) if role == "body"]
+    body = [index for index, role in enumerate(roles) if role == "body"]
+    first = body[0] if body else len(roles)
+    last = body[-1] if body else -1
 
-    def live(rows):
-        return [i for i in rows if roles[i] == "body"]
-
-    def own_head(rows):
-        count = 0
-        for i in live(rows):
-            if heady[i]:
-                count += 1
-            else:
-                break
-        return count
-
-    def _mode(got):
-        if not got:
-            return None
-        best = max(collections.Counter(got).values())
-        for value in got:                      # 동점은 먼저 나온 것
-            if got.count(value) == best:
-                return value
-        return None
-
-    def tau(rows, skip=0):
-        """조각의 **본문 셀 수 서명.**
-
-        본문이 없으면 **머리 행의 셀 수**로 비교한다 (A-3). 그러지 않으면
-        머리만 있는 조각의 τ 가 `None` 이 되어 "다르다" 로 떨어지고, 구조가
-        같은 행이 표 밖으로 풀린다.
-        """
-        want = live(rows)
-        got = _mode([len(table.rows[i].cells) for i in want[skip:]])
-        if got is not None:
-            return got
-        return _mode([len(table.rows[i].cells) for i in want[:skip]])
-
-    marks = [i for i, role in enumerate(roles) if role in ("full", "void")]
-    first_body = body[0] if body else len(roles)
-    last_body = body[-1] if body else -1
-
-    def head_rows(rows):
-        return live(rows)[:own_head(rows)]
-
-    cut, drop, keep, heads, lines = [], [], [], [], []
-    current: List[int] = []
-    # `prepend` — Emit 이 **앞에 붙일** 행. 물려받았을 때만 비지 않는다
-    # (자기 머리는 이미 조각 안에 있다).
-    prepend: List[int] = []
-
-    def context():
-        """지금 조각의 **실효 머리.** 물려받은 것이 있으면 그것, 없으면
-        자기 머리다.
-
-        상태로 들고 다니지 않는다 — 들고 다녔더니 **첫 조각의 머리가 한
-        번도 들어가지 않아** `carry` 가 코퍼스 전체에서 0 건이었다. 조각은
-        결정을 하면서 자라므로 그때그때 세는 것이 맞다.
-        """
-        return list(prepend) if prepend else head_rows(current)
-
-    seen_tau: List[object] = [None]        # 직전에 낸 조각의 τ
-
-    def flush():
-        if not current:
-            return
-        heads.append(",".join(str(i) for i in prepend))
-        here = tau(current, len(context()))
-        # **한 줄로 내는 조건 셋** (A-3 규칙 3). 앞 조각과 셀 구조가 같은
-        # 행은 표 밖으로 풀지 않는다 — 물려받은 머리가 있으면 표로 낸다
-        if len(live(current)) == 1 and not prepend \
-                and here != seen_tau[0]:
-            lines.append(len(heads) - 1)
-        seen_tau[0] = here
-        current.clear()
-
+    cut, drop, keep = [], [], []
     for index, role in enumerate(roles):
         if role not in ("full", "void"):
-            current.append(index)
             continue
-        following = [i for i in marks if i > index]
-        stop = following[0] if following else len(roles)
-        after = list(range(index + 1, stop))
-
-        ctx = context()
-        before = tau(current, len(ctx))
-        if index < first_body or index > last_body:
-            take = "edge"                                   # 규칙 1
-        elif role == "void":
-            # **빈 행은 뒤 조각에 자기 머리가 있을 때만 자른다** (A-3 규칙 1).
-            # 그 밖에는 표 안의 빈 행으로 둔다 — 버리지도 않는다
-            take = "own" if own_head(after) else ""
-        elif own_head(after):
-            take = "own"                                    # A-3 규칙 2 own
-        elif ctx and tau(after) is not None \
-                and tau(after) == before:
-            take = "carry"                                  # A-3 규칙 2 carry
-        elif len(live(after)) <= 1 and tau(after) != before:
-            take = "thin"                                   # A-3 규칙 2 thin
-        else:
-            take = ""
-
-        if reasons is not None:
-            reasons.append((index, take or "keep"))
-        if not take:
-            keep.append(index)                              # 규칙 3
-            current.append(index)
+        if index < first or index > last:                   # 규칙 1
+            (drop if role == "void" else cut).append(index)
+            if reasons is not None:
+                reasons.append((index, "edge"))
             continue
-        inherit = list(ctx) if take == "carry" else []
-        flush()
-        (drop if role == "void" else cut).append(index)
-        prepend = inherit
-    flush()
+        if reasons is not None:                             # 규칙 2
+            reasons.append((index, "keep"))
+        if role == "full":
+            keep.append(index)                              # 규칙 3 · F-21
 
     out = {}
     if cut:
@@ -559,10 +466,6 @@ def _plan(table, roles, heady, reasons=None) -> Dict[str, str]:
         out["r1_drop"] = ",".join(str(i) for i in drop)
     if keep:
         out["r1_keep"] = ",".join(str(i) for i in keep)
-    if any(heads):
-        out["r1_head"] = "|".join(heads)
-    if lines:
-        out["r1_line"] = ",".join(str(i) for i in lines)
     return out
 
 
@@ -581,8 +484,7 @@ def _split_full(nodes: List[refined.Node], tables, tsites
             continue
         if not any(role in ("full", "void") for role in roles):
             continue
-        heady = [_stats.heady_row(row) for row in table.rows]
-        got = _plan(table, roles, heady)
+        got = _plan(table, roles)
         if got:
             want[label.path] = got
     if not want:
