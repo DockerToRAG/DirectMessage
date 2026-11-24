@@ -3,6 +3,8 @@ source_file: L2_math_spec.docx
 doc_title: 수식 변환 시험 문서
 ---
 
+[Page_1]
+
 # 수식 변환 시험 문서
 
 본 문서는 Word 수식(OMML)을 LaTeX로 변환하는 기능을 시험하기 위한 문서이다.
@@ -132,6 +134,8 @@ $$\overline{AB} = \sqrt{\left( x_{B} - x_{A} \right)^{2} + \left( y_{B} - y_{A} 
 ## 8. 종합
 
 테일러 급수는 다음과 같다.
+
+[Page_2]
 
 $$f(x) = \sum_{n=0}^{\infty} \frac{f^{(n)}(a)}{n!} \left( x - a \right)^{n}$$
 
