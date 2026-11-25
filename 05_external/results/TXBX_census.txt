@@ -1,0 +1,785 @@
+경로 316 · 잰 것 315 · 실패 1
+
+## X1-1. 재고
+   텍스트 상자 계열이 있는 문서 **55 / 315**
+   항목                           합계       문서
+   txbxContent Choice          295       36
+   txbxContent Fallback        295       36
+   txbxContent 단독                6        5
+   framePr 문단                   30       15
+   linkedTxbx                    0        0
+   묶음                           11        5
+   묶음 안 상자                       0        0
+   연결선 든 묶음                      3        1
+   상자 안 w:tbl                    2        1
+
+   파트별 합계
+   파트           txbxConten txbxConten txbxConten framePr 문단 linkedTxbx         묶음    묶음 안 상자   연결선 든 묶음 상자 안 w:tbl
+   document            130        130          4          9          0          9          0          3          2
+   header              109        109          0          1          0          1          0          0          0
+   footer               56         56          2         20          0          1          0          0          0
+   footnotes             0          0          0          0          0          0          0          0          0
+   endnotes              0          0          0          0          0          0          0          0          0
+
+   문서별 (상자가 있는 문서만 · 상위 20)
+   문서                                       txbxCont txbxCont txbxCont framePr  linkedTx       묶음  묶음 안 상자 연결선 든 묶음 상자 안 w:t
+   57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9d      139      139        0        0        0        4        0        0        0
+   b718caa5122a1b4dbe4fa4f43f098c71e4255bb9       58       58        0        0        0        0        0        0        0
+   finance_019.docx                               22       22        0        0        0        0        0        0        0
+   37fe3a2b2278f1ecdb74ad0500a38d62c997031a        8        8        0        0        0        3        0        3        0
+   db822096314e52bdad631dad5d2105564740bcb7       10       10        0        1        0        0        0        0        0
+   7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c        7        7        0        0        0        0        0        0        0
+   528b6aebd096705347eaf972160ccc2fbb49e7d8        4        4        0        0        0        0        0        0        0
+   88556f1dbf9bbb826ddad180f8b6aa8a73a85d36        4        4        0        0        0        0        0        0        0
+   f75e766484ce5d8f9fbb118860eefa84cfe9ee81        4        4        0        0        0        0        0        0        0
+   80cf667e8f9fc57a2fc331fcbf9849f912031a15        0        0        0        7        0        0        0        0        0
+   3db55962180e98aa0004b1a1b9e671b606b0a1cd        3        3        0        0        0        0        0        0        0
+   6846163b6465e4d72c3052a54bf987d5b506a003        3        3        0        0        0        0        0        0        0
+   9b699ede8725000b25cc7af550ee26dc013bf693        1        1        0        4        0        0        0        0        0
+   legal_019.docx                                  2        2        0        1        0        0        0        0        0
+   20b336afb741a720701a2dc38546c8cae4ef218a        1        1        0        0        0        1        0        0        2
+   technical_006.docx                              2        2        0        0        0        0        0        0        0
+   2f9a53cc769b978f00774ebb1d9f2f72d81b2f54        2        2        0        0        0        0        0        0        0
+   3256166d0e927547d3d5281dff0a099d11931aaa        2        2        0        0        0        0        0        0        0
+   3384737a1126d68d1f18b79a8e2636d4e510a9ba        2        2        0        0        0        0        0        0        0
+   3755da88e5d8965b5fc35c159b5cee545e76d75f        2        2        0        0        0        0        0        0        0
+
+## X1-2. 배치 방식 — 대상 상자 301개
+   frame     wrap             behind  relH         relV             상자
+   anchor    wrapNone         1       page         page            141
+   anchor    wrapNone         0       column       paragraph       110
+   anchor    wrapNone         0       margin       paragraph        20
+   VML/없음    -                -       -            -                 7
+   anchor    wrapSquare       0       column       paragraph         5
+   anchor    wrapNone         0       page         page              4
+   anchor    wrapNone         0       column       margin            2
+   anchor    wrapNone         0       column       page              2
+   anchor    wrapSquare       1       column       margin            2
+   anchor    wrapSquare       1       column       page              2
+   anchor    wrapSquare       1       leftMargin   margin            2
+   anchor    wrapSquare       0       margin       paragraph         1
+   anchor    wrapTopAndBottom 0       column       paragraph         1
+   anchor    wrapTopAndBottom 0       page         paragraph         1
+   inline    -                -       -            -                 1
+
+## X1-3. 현재 출력에서의 처리
+   같음     64상자
+   적음     206상자
+   많음     31상자
+   그중 **출력 0회** 169상자
+   IR₀ 에서 글자를 찾지 못한 상자 **171개**
+
+   ### 적음 전수 (206상자)
+   finance_019.docx                   document.xml           블록 549   기대 5   출력 4  
+      Corporate and Industry
+      IR₀ ['body[534]|list|schema', 'body[615]|text|']
+   finance_019.docx                   document.xml           블록 549   기대 2   출력 1  
+      Events and Experiences
+      IR₀ ['body[536]|list|schema']
+   finance_019.docx                   document.xml           블록 549   기대 8   출력 6  
+      Marketing
+      IR₀ ['body[110]|text|', 'body[506]|list|schema']
+   finance_019.docx                   document.xml           블록 551   기대 1   출력 0  
+      Strategy and Operations
+      IR₀ (없음)
+   finance_019.docx                   document.xml           블록 551   기대 1   출력 0  
+      Strategy, Value and Growth
+      IR₀ (없음)
+   finance_019.docx                   document.xml           블록 552   기대 1   출력 0  
+      Creative and Content
+      IR₀ (없음)
+   finance_019.docx                   document.xml           블록 552   기대 1   출력 0  
+      Strategic Partnerships
+      IR₀ (없음)
+   finance_019.docx                   document.xml           블록 553   기대 1   출력 0  
+      Experience Design and Development
+      IR₀ (없음)
+   finance_019.docx                   document.xml           블록 554   기대 1   출력 0  
+      Platforms and Media Partnerships
+      IR₀ (없음)
+   finance_019.docx                   document.xml           블록 554   기대 1   출력 0  
+      Consumer Marketing Program Delivery
+      IR₀ (없음)
+   finance_019.docx                   document.xml           블록 554   기대 1   출력 0  
+      Ministerial and Government Relations
+      IR₀ (없음)
+   finance_019.docx                   document.xml           블록 556   기대 3   출력 2  
+      Business Events
+      IR₀ ['body[446]|list|schema', 'body[447]|list|schema']
+   finance_019.docx                   document.xml           블록 556   기대 1   출력 0  
+      Trade Engagement and Distribution Development
+      IR₀ (없음)
+   finance_019.docx                   document.xml           블록 556   기대 1   출력 0  
+      Finance, Planning and Legal
+      IR₀ (없음)
+   finance_019.docx                   document.xml           블록 558   기대 1   출력 0  
+      Information Technology Services
+      IR₀ (없음)
+   finance_019.docx                   document.xml           블록 560   기대 1   출력 0  
+      Strategic Development and Research
+      IR₀ (없음)
+   finance_019.docx                   document.xml           블록 562   기대 1   출력 0  
+      People and Leadership
+      IR₀ (없음)
+   technical_006.docx                 header2.xml            블록 -1    기대 1   출력 0  
+      This publication is available free of charge from: https://doi.org/10.6028/NIST.
+      IR₀ (없음)
+   03cd29dc2f67a29e0fb011b58e6c07ab37 document.xml           블록 75    기대 1   출력 0  
+      별첨 참고
+      IR₀ (없음)
+   18396e5dd0a7c4ea7d7badfec8fa22a559 document.xml           블록 21    기대 1   출력 0  
+      17
+      IR₀ (없음)
+   2f9a53cc769b978f00774ebb1d9f2f72d8 header1.xml            블록 -1    기대 2   출력 1  
+      zenon 소프트웨어 플랫폼
+      IR₀ ['body[8]|text|']
+   3384737a1126d68d1f18b79a8e2636d4e5 header1.xml            블록 -1    기대 1   출력 0  
+      COPA-DATA 회사 정보
+      IR₀ (없음)
+   37fe3a2b2278f1ecdb74ad0500a38d62c9 document.xml           블록 1     기대 2   출력 0  
+      p < 0.01
+      IR₀ (없음)
+   37fe3a2b2278f1ecdb74ad0500a38d62c9 document.xml           블록 10    기대 2   출력 0  
+      p < 0.01
+      IR₀ (없음)
+   37fe3a2b2278f1ecdb74ad0500a38d62c9 document.xml           블록 10    기대 1   출력 0  
+      5B.
+      IR₀ (없음)
+   37fe3a2b2278f1ecdb74ad0500a38d62c9 document.xml           블록 10    기대 2   출력 0  
+      p > 0.05
+      IR₀ (없음)
+   37fe3a2b2278f1ecdb74ad0500a38d62c9 document.xml           블록 10    기대 2   출력 0  
+      5A.
+      IR₀ (없음)
+   3db55962180e98aa0004b1a1b9e671b606 document.xml           블록 0     기대 1   출력 0  
+      Август 2018
+      IR₀ (없음)
+   3db55962180e98aa0004b1a1b9e671b606 document.xml           블록 0     기대 1   출력 0  
+      В профсоюзный уголок
+      IR₀ (없음)
+   3db55962180e98aa0004b1a1b9e671b606 document.xml           블록 1     기대 1   출력 0  
+      Твой профсоюзный калькулятор
+      IR₀ (없음)
+   528b6aebd096705347eaf972160ccc2fbb document.xml           블록 0     기대 5   출력 1  
+      인감
+      IR₀ ['body[0].r10c0[8]|text|']
+   528b6aebd096705347eaf972160ccc2fbb document.xml           블록 0     기대 5   출력 1  
+      인감
+      IR₀ ['body[0].r10c0[8]|text|']
+   528b6aebd096705347eaf972160ccc2fbb document.xml           블록 0     기대 5   출력 1  
+      인감
+      IR₀ ['body[0].r10c0[8]|text|']
+   528b6aebd096705347eaf972160ccc2fbb document.xml           블록 0     기대 5   출력 1  
+      인감
+      IR₀ ['body[0].r10c0[8]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer1.xml            블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer10.xml           블록 -1    기대 1   출력 0  
+      Page 11 of 13
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer11.xml           블록 -1    기대 1   출력 0  
+      Page 12 of 13
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer12.xml           블록 -1    기대 1   출력 0  
+      Page 13 of 13
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer13.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer14.xml           블록 -1    기대 3   출력 0  
+      Page 1 of 3
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer15.xml           블록 -1    기대 3   출력 0  
+      Page 2 of 3
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer16.xml           블록 -1    기대 6   출력 0  
+      Page 1 of 2
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer17.xml           블록 -1    기대 6   출력 0  
+      Page 1 of 2
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer18.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer19.xml           블록 -1    기대 3   출력 0  
+      Page 1 of 3
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer2.xml            블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer20.xml           블록 -1    기대 3   출력 0  
+      Page 2 of 3
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer21.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer22.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer23.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer24.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer25.xml           블록 -1    기대 3   출력 0  
+      Page 1 of 3
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer26.xml           블록 -1    기대 3   출력 0  
+      Page 2 of 3
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer27.xml           블록 -1    기대 1   출력 0  
+      Page 3 of 3
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer28.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer29.xml           블록 -1    기대 6   출력 0  
+      Page 1 of 2
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer3.xml            블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer30.xml           블록 -1    기대 4   출력 0  
+      Page 2 of 2
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer31.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer32.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer33.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer34.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer35.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer36.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer37.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer38.xml           블록 -1    기대 6   출력 0  
+      Page 1 of 2
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer39.xml           블록 -1    기대 4   출력 0  
+      Page 2 of 2
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer4.xml            블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer40.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer41.xml           블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer42.xml           블록 -1    기대 6   출력 0  
+      Page 1 of 2
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer43.xml           블록 -1    기대 4   출력 0  
+      Page 2 of 2
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer44.xml           블록 -1    기대 6   출력 0  
+      Page 1 of 2
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer45.xml           블록 -1    기대 4   출력 0  
+      Page 2 of 2
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer6.xml            블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer7.xml            블록 -1    기대 23  출력 0  
+      Page 1 of 1
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer8.xml            블록 -1    기대 1   출력 0  
+      Page 1 of 13
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e footer9.xml            블록 -1    기대 1   출력 0  
+      Page 10 of 13
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header1.xml            블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header1.xml            블록 -1    기대 17  출력 6  
+      02.1
+      IR₀ ['body[4]|text|', 'body[5]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header10.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header10.xml           블록 -1    기대 6   출력 2  
+      Evaluation of the Superintendent
+      IR₀ ['body[7]|text|', 'body[188]|heading|style']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header10.xml           블록 -1    기대 1   출력 0  
+      GOAL 1:
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header11.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header11.xml           블록 -1    기대 6   출력 2  
+      Evaluation of the Superintendent
+      IR₀ ['body[7]|text|', 'body[188]|heading|style']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header11.xml           블록 -1    기대 1   출력 0  
+      GOAL 2:
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header12.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header12.xml           블록 -1    기대 6   출력 2  
+      Evaluation of the Superintendent
+      IR₀ ['body[7]|text|', 'body[188]|heading|style']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header12.xml           블록 -1    기대 1   출력 0  
+      GOAL 3:
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header13.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header13.xml           블록 -1    기대 8   출력 5  
+      02.3
+      IR₀ ['body[8]|heading|heuristic', 'body[9]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header14.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header14.xml           블록 -1    기대 6   출력 3  
+      02.31
+      IR₀ ['body[9]|text|', 'body[10]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header15.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header15.xml           블록 -1    기대 7   출력 6  
+      School Resource Officers (SROs)
+      IR₀ ['body[9]|text|', 'body[10]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header16.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header16.xml           블록 -1    기대 2   출력 1  
+      02.31 AP.1
+      IR₀ ['body[10]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header17.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header17.xml           블록 -1    기대 2   출력 1  
+      02.413
+      IR₀ ['body[11]|heading|heuristic']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header18.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header18.xml           블록 -1    기대 2   출력 1  
+      02.414
+      IR₀ ['body[12]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header19.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header19.xml           블록 -1    기대 5   출력 3  
+      02.421
+      IR₀ ['body[13]|text|', 'body[540]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header2.xml            블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header2.xml            블록 -1    기대 1   출력 0  
+      02.11
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header20.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header20.xml           블록 -1    기대 3   출력 2  
+      Election of School Council Members (SBDM)
+      IR₀ ['body[13]|text|', 'body[568]|heading|style']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header21.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header21.xml           블록 -1    기대 3   출력 2  
+      02.422
+      IR₀ ['body[14]|text|', 'body[740]|quote|heuristic']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header22.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header22.xml           블록 -1    기대 7   출력 4  
+      02.423
+      IR₀ ['body[15]|text|', 'body[16]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header23.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header23.xml           블록 -1    기대 2   출력 1  
+      02.423 AP.1
+      IR₀ ['body[16]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header24.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header24.xml           블록 -1    기대 3   출력 2  
+      02.4231
+      IR₀ ['body[17]|text|', 'body[740]|quote|heuristic']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header25.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header25.xml           블록 -1    기대 10  출력 6  
+      02.4241
+      IR₀ ['body[17]|text|', 'body[18]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header26.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header26.xml           블록 -1    기대 10  출력 6  
+      02.4241
+      IR₀ ['body[17]|text|', 'body[18]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header27.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header27.xml           블록 -1    기대 10  출력 6  
+      02.4241
+      IR₀ ['body[17]|text|', 'body[18]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header28.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header28.xml           블록 -1    기대 2   출력 1  
+      02.42411
+      IR₀ ['body[18]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header29.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header29.xml           블록 -1    기대 6   출력 3  
+      02.4242
+      IR₀ ['body[19]|text|', 'body[20]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header3.xml            블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header3.xml            블록 -1    기대 1   출력 0  
+      02.12
+      IR₀ (없음)
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header30.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header30.xml           블록 -1    기대 6   출력 3  
+      02.4242
+      IR₀ ['body[19]|text|', 'body[20]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header31.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header31.xml           블록 -1    기대 2   출력 1  
+      02.4242 AP.21
+      IR₀ ['body[20]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header32.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header32.xml           블록 -1    기대 5   출력 3  
+      02.4244
+      IR₀ ['body[20]|text|', 'body[21]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header33.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header33.xml           블록 -1    기대 2   출력 1  
+      02.4244 AP.2
+      IR₀ ['body[21]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header34.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header34.xml           블록 -1    기대 2   출력 1  
+      02.431
+      IR₀ ['body[22]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header35.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header35.xml           블록 -1    기대 5   출력 3  
+      02.432
+      IR₀ ['body[23]|text|', 'body[24]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header36.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header36.xml           블록 -1    기대 2   출력 1  
+      02.432 AP.2
+      IR₀ ['body[24]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header37.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header37.xml           블록 -1    기대 5   출력 2  
+      02.433
+      IR₀ ['body[25]|text|', 'body[26]|heading|heuristic']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header38.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header38.xml           블록 -1    기대 3   출력 1  
+      02.4331
+      IR₀ ['body[26]|heading|heuristic']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header39.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header39.xml           블록 -1    기대 3   출력 1  
+      02.4331
+      IR₀ ['body[26]|heading|heuristic']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header4.xml            블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header4.xml            블록 -1    기대 6   출력 3  
+      02.131
+      IR₀ ['body[4]|text|', 'body[5]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header40.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header40.xml           블록 -1    기대 15  출력 10 
+      02.44
+      IR₀ ['body[27]|heading|heuristic', 'body[28]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header41.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header41.xml           블록 -1    기대 2   출력 1  
+      02.441
+      IR₀ ['body[28]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header42.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header42.xml           블록 -1    기대 9   출력 6  
+      02.442
+      IR₀ ['body[29]|text|', 'body[30]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header43.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header43.xml           블록 -1    기대 9   출력 6  
+      02.442
+      IR₀ ['body[29]|text|', 'body[30]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header44.xml           블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header44.xml           블록 -1    기대 3   출력 2  
+      02.442 AP.21
+      IR₀ ['body[30]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header5.xml            블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header5.xml            블록 -1    기대 2   출력 1  
+      02.1311
+      IR₀ ['body[5]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header6.xml            블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header6.xml            블록 -1    기대 2   출력 1  
+      02.1314
+      IR₀ ['body[5]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header8.xml            블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header8.xml            블록 -1    기대 6   출력 1  
+      02.14 AP.2
+      IR₀ ['body[7]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header9.xml            블록 -1    기대 45  출력 2  
+      ADMINISTRATION
+      IR₀ ['body[166]|text|', 'body[1089]|text|']
+   57ba29f01d0c3931e0f5ff9e1c79850e5e header9.xml            블록 -1    기대 6   출력 2  
+      Evaluation of the Superintendent
+      IR₀ ['body[7]|text|', 'body[188]|heading|style']
+   6846163b6465e4d72c3052a54bf987d5b5 document.xml           블록 0     기대 1   출력 0  
+      LG CNS AI Genius 대학생 서포터즈 모집 지원서
+      IR₀ (없음)
+   6846163b6465e4d72c3052a54bf987d5b5 document.xml           블록 3     기대 1   출력 0  
+      *개인 온라인 채널은 선택 기재 (필수 기재 사항 아님)
+      IR₀ (없음)
+   6846163b6465e4d72c3052a54bf987d5b5 document.xml           블록 6     기대 1   출력 0  
+      *SW 및 멀티미디어 활용 능력은 선택 기재 (필수 기재 사항 아님)
+      IR₀ (없음)
+   7eddd8e4884fe1954f2cbdf0b5d40276fe footer2.xml            블록 -1    기대 7   출력 0  
+      Publisher UPT Mataram University Press
+      IR₀ (없음)
+   7eddd8e4884fe1954f2cbdf0b5d40276fe footer2.xml            블록 -1    기대 7   출력 0  
+      Publisher UPT Mataram University Press
+      IR₀ (없음)
+   7eddd8e4884fe1954f2cbdf0b5d40276fe footer2.xml            블록 -1    기대 7   출력 0  
+      Publisher UPT Mataram University Press
+      IR₀ (없음)
+   7eddd8e4884fe1954f2cbdf0b5d40276fe footer2.xml            블록 -1    기대 7   출력 0  
+      Publisher UPT Mataram University Press
+      IR₀ (없음)
+   7eddd8e4884fe1954f2cbdf0b5d40276fe footer2.xml            블록 -1    기대 7   출력 0  
+      Publisher UPT Mataram University Press
+      IR₀ (없음)
+   7eddd8e4884fe1954f2cbdf0b5d40276fe footer2.xml            블록 -1    기대 7   출력 0  
+      Publisher UPT Mataram University Press
+      IR₀ (없음)
+   7eddd8e4884fe1954f2cbdf0b5d40276fe footer2.xml            블록 -1    기대 7   출력 0  
+      Publisher UPT Mataram University Press
+      IR₀ (없음)
+   88556f1dbf9bbb826ddad180f8b6aa8a73 header1.xml            블록 -1    기대 4   출력 0  
+      This publication is available free of charge from: https://doi.org/10.6028/NIST.
+      IR₀ (없음)
+   88556f1dbf9bbb826ddad180f8b6aa8a73 header2.xml            블록 -1    기대 4   출력 0  
+      This publication is available free of charge from: https://doi.org/10.6028/NIST.
+      IR₀ (없음)
+   88556f1dbf9bbb826ddad180f8b6aa8a73 header3.xml            블록 -1    기대 4   출력 0  
+      This publication is available free of charge from: https://doi.org/10.6028/NIST.
+      IR₀ (없음)
+   88556f1dbf9bbb826ddad180f8b6aa8a73 header4.xml            블록 -1    기대 4   출력 0  
+      This publication is available free of charge from: https://doi.org/10.6028/NIST.
+      IR₀ (없음)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 153   기대 1   출력 0  
+      사이트관리자 기능
+      IR₀ (없음)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 162   기대 7   출력 4  
+      관리자 메뉴
+      IR₀ ['body[44]|text|', 'body[153]|heading|style']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 170   기대 7   출력 4  
+      관리자 메뉴
+      IR₀ ['body[44]|text|', 'body[153]|heading|style']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 183   기대 1   출력 0  
+      페이지 관리 이동 사이트 정보 및 내 사이트 간 이동 관리자 메뉴 검색 페이지 > 페이지 관리로 이동
+      IR₀ (없음)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 189   기대 1   출력 0  
+      현재 지정된 테마 디자인
+      IR₀ (없음)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 189   기대 1   출력 0  
+      로고 : 홈페이지 개별 로고 등록 관리
+      IR₀ (없음)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 189   기대 1   출력 0  
+      퍼블릭 페이지 클릭
+      IR₀ (없음)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 196   기대 1   출력 0  
+      2. 하위 페이지 추가 및 권한, 삭제 관리
+      IR₀ (없음)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 197   기대 1   출력 0  
+      3. 페이지 세부 정보 관리
+      IR₀ (없음)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 197   기대 1   출력 0  
+      1. 상위 페이지 선택
+      IR₀ (없음)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 210   기대 1   출력 0  
+      어플리케이션 추가시 클릭
+      IR₀ (없음)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 213   기대 1   출력 0  
+      추가 가능한 포틀릿 리스트
+      IR₀ (없음)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 213   기대 1   출력 0  
+      포틀릿명 검색
+      IR₀ (없음)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 213   기대 1   출력 0  
+      추가할 항목 선택
+      IR₀ (없음)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 252   기대 15  출력 14 
+      이미지
+      IR₀ ['body[54]|text|', 'body[202]|list|schema']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 263   기대 7   출력 6  
+      하이퍼링크
+      IR₀ ['body[55]|text|', 'body[241]|text|']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 284   기대 1   출력 0  
+      게시판 추가
+      IR₀ (없음)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 414   기대 1   출력 0  
+      게시판 관리 > 권한 버튼 이용하여 게시판별 권한을 설정합니다.
+      IR₀ (없음)
+   db822096314e52bdad631dad5d21055647 document.xml           블록 200   기대 1   출력 0  
+      МОЛОДЫЕ СЕМЬИ
+      IR₀ (없음)
+   db822096314e52bdad631dad5d21055647 document.xml           블록 200   기대 1   출력 0  
+      ДЕТИ-СИРОТЫ
+      IR₀ (없음)
+   db822096314e52bdad631dad5d21055647 document.xml           블록 216   기대 1   출력 0  
+      ЛЬГОТНЫЕ КАТЕГОРИИ
+      IR₀ (없음)
+   f75e766484ce5d8f9fbb118860eefa84cf document.xml           블록 13    기대 1   출력 0  
+      новинка
+      IR₀ (없음)
+   lists_continuing.docx              footer1.xml            블록 -1    기대 1   출력 0  
+      -2
+      IR₀ (없음)
+   lists_restarting.docx              footer1.xml            블록 -1    기대 1   출력 0  
+      -2
+      IR₀ (없음)
+   text_in_shape_format.docx          document.xml           블록 0     기대 1   출력 0  
+      Last update: May 1, 2017
+      IR₀ (없음)
+
+   ### 많음 전수 (31상자)
+   finance_019.docx                   document.xml           블록 544   기대 10  출력 11 
+      TEQ Board
+      IR₀ ['body[252]|list|schema', 'body[582]|text|']
+   finance_019.docx                   document.xml           블록 551   기대 89  출력 90 
+      Events
+      IR₀ ['body[9]|text|', 'body[23]|text|']
+   finance_019.docx                   document.xml           블록 560   기대 16  출력 18 
+      International
+      IR₀ ['body[39]|text|', 'body[114]|text|']
+   33f8f96c177e828475c85a12282c17bc0e footer1.xml            블록 -1    기대 5   출력 11 
+      2
+      IR₀ ['body[20]|text|', 'body[30]|text|']
+   5d23778106a93364e995c54886421673d2 footer1.xml            블록 -1    기대 39  출력 42 
+      1
+      IR₀ ['body[3].r1c0[0]|text|', 'body[3].r1c1[0]|text|']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 183   기대 61  출력 119
+      1
+      IR₀ ['body[25]|heading|heuristic', 'body[30]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 184   기대 54  출력 90 
+      2
+      IR₀ ['body[25]|heading|heuristic', 'body[32]|text|']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 184   기대 18  출력 40 
+      3
+      IR₀ ['body[37]|text|', 'body[42]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 234   기대 10  출력 17 
+      9
+      IR₀ ['body[25]|heading|heuristic', 'body[58]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 234   기대 10  출력 16 
+      8
+      IR₀ ['body[42]|heading|heuristic', 'body[43]|text|']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 234   기대 15  출력 21 
+      7
+      IR₀ ['body[39]|text|', 'body[40]|text|']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 234   기대 23  출력 31 
+      6
+      IR₀ ['body[25]|heading|heuristic', 'body[33]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 234   기대 17  출력 27 
+      5
+      IR₀ ['body[29]|heading|heuristic', 'body[30]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 234   기대 16  출력 27 
+      4
+      IR₀ ['body[38]|text|', 'body[45]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 234   기대 18  출력 40 
+      3
+      IR₀ ['body[37]|text|', 'body[42]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 234   기대 54  출력 90 
+      2
+      IR₀ ['body[25]|heading|heuristic', 'body[32]|text|']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 234   기대 61  출력 119
+      1
+      IR₀ ['body[25]|heading|heuristic', 'body[30]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 234   기대 15  출력 21 
+      7
+      IR₀ ['body[39]|text|', 'body[40]|text|']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 381   기대 10  출력 17 
+      9
+      IR₀ ['body[25]|heading|heuristic', 'body[58]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 381   기대 10  출력 16 
+      8
+      IR₀ ['body[42]|heading|heuristic', 'body[43]|text|']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 381   기대 15  출력 21 
+      7
+      IR₀ ['body[39]|text|', 'body[40]|text|']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 381   기대 23  출력 31 
+      6
+      IR₀ ['body[25]|heading|heuristic', 'body[33]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 381   기대 17  출력 27 
+      5
+      IR₀ ['body[29]|heading|heuristic', 'body[30]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 381   기대 16  출력 27 
+      4
+      IR₀ ['body[38]|text|', 'body[45]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 381   기대 18  출력 40 
+      3
+      IR₀ ['body[37]|text|', 'body[42]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 381   기대 54  출력 90 
+      2
+      IR₀ ['body[25]|heading|heuristic', 'body[32]|text|']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 381   기대 61  출력 119
+      1
+      IR₀ ['body[25]|heading|heuristic', 'body[30]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 381   기대 15  출력 21 
+      7
+      IR₀ ['body[39]|text|', 'body[40]|text|']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 399   기대 61  출력 119
+      1
+      IR₀ ['body[25]|heading|heuristic', 'body[30]|heading|heuristic']
+   b718caa5122a1b4dbe4fa4f43f098c71e4 document.xml           블록 405   기대 54  출력 90 
+      2
+      IR₀ ['body[25]|heading|heuristic', 'body[32]|text|']
+   c5d9fe0df75a5449724b4581bfead2e4d5 document.xml           블록 12    기대 0   출력 2  
+      2020
+      IR₀ ['body[15]|heading|heuristic', 'body[16]|quote|heuristic']

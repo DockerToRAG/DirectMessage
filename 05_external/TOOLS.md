@@ -491,3 +491,38 @@ M3  등급 2 가 비교한 서식의 출처. 가로 정렬을 **실효 값**으�
 결과 전문은 `05_external/results/HEADER_declared.txt` 에 둔다.
 
 **기존 수치에 영향 없음** — 제품 코드를 바꾸지 않았다.
+
+### 2026-11-25 · 정규형 격자(T1a·T1a-2) · 텍스트 상자(X1) 도구 추가
+
+| 파일 | 줄 | sha256 |
+|---|---:|---|
+| `canon_worker.py` | 248 | `6079361677cc5a3b19efd858fad25aeb2662e7d2f51401737d507bc73426e8c5` |
+| `canon_grid.py` | 138 | `baf37b98d7a622f0b2cd8cd2cdfe4e64d4e483bb972a391c72836809ff0369db` |
+| `canon_detail.py` | 158 | `752d5319110772136a26a62ccd54331e9760f930df1cedfb28fdbe368c29d444` |
+| `canon_detail_worker.py` | 178 | `fe9600ca583bb195e7063f56d368ce48cb9c1f568a2fa9cf9366f9abb4cdfb80` |
+| `txbx_worker.py` | 154 | `712b28d71134845eff8da5f291ccf693d0a0fabe4996d70814726b60538cbb43` |
+| `txbx_census.py` | 155 | `81d81dabc9b08a1c38906777b5651bc8c5c9e272ea790b6c30176347d7741b00` |
+
+**T1a — 정규형 격자**: 표를 기호 격자(`■ □ ← ↑ ·`)로 옮기고 그 위에서만
+판별한다. **선언된 병합만** 쓴다 (괘선은 T1b). 원본을 바꾸지 않는다 — IR₀
+의 선언을 그대로 두고 격자를 매번 다시 계산한다 (I3).
+
+실측: 표 **660개** · 격자 검사 실패 **0** · `tblGrid` 어긋남 **0**.
+분류는 퇴화 221 · 레코드 후보 369 · 서식 후보 70.
+
+**X1 — 텍스트 상자**: `document.xml`·`header*`·`footer*`·`footnotes`·
+`endnotes` 에서 `w:txbxContent`(`mc:Choice`/`Fallback`/단독) · `w:framePr` ·
+`wps:linkedTxbx` · 묶음 · 상자 안 표를 세고, 배치(`wp:inline`/`anchor` ·
+감싸기 · `behindDoc` · `relativeFrom`)와 **현재 출력에서의 처리**를 잰다.
+
+실측: 상자 계열이 있는 문서 **55 / 315** · `mc:Choice` 상자 **301개** ·
+출력 0회 **169개**(그중 `document.xml` 91개 · 5,801자) → **F-27** 로 등록.
+
+**측정의 한계를 적는다**: 출력 횟수를 **부분 문자열**로 셌다. 글자가 5자
+이하인 상자가 54개 있어 다른 본문 글자와 섞인다 ("많음 31상자" 가 그
+영향이다).
+
+결과 전문은 `05_external/results/CANON_grid.txt` · `CANON_cells.txt` ·
+`TXBX_census.txt` 에 둔다.
+
+**기존 수치에 영향 없음** — 제품 코드를 바꾸지 않았다.
