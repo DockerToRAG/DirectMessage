@@ -322,11 +322,39 @@ def dots(bad: list) -> None:
                        % (place, text, want))
 
 
+def degenerate(bad: list) -> None:
+    """**퇴화 판정** (T2-4 · D-52). 기댓값을 글자로 적는다 (§6.5).
+
+        퇴화 = 원래 행이 1개  ∨  가장자리를 뗀 뒤 본문 행이 0개
+
+    "본문 행 1개 = 퇴화" 는 **측정으로 기각됐다** — 본문 행 1개인 23표
+    가운데 **21표**(빈칸 양식 20 · 나뉜 표의 머리 1)가 표로 남아야 하는
+    반례였다. 그래서 증인 다섯 가운데 둘이 **표 유지**다.
+    """
+    cases = (
+        ("1열 표", [(1, 1, True), (1, 1, True), (1, 1, True)], "퇴화"),
+        ("1행 표", [(3, 3, True)], "퇴화"),
+        ("빈 행에 둘러싸인 전폭 행",                       # 28dd0ac0 꼴
+         [(2, 2, False), (1, 2, True), (2, 2, False)], "퇴화"),
+        ("머리 + 빈 행",                                  # 빈칸 양식 꼴
+         [(3, 3, True), (3, 3, False), (3, 3, False)], "레코드 후보"),
+        ("제목 + 머리 한 행",                              # 14908a53 body[3] 꼴
+         [(1, 3, True), (3, 3, True)], "레코드 후보"),
+    )
+    for name, rows, want in cases:
+        got = canon.analyze(_fake(rows))
+        if got.kind != want:
+            bad.append("퇴화 증인 — %s 가 %r 다 (기대 %r) · 본문 %s · 전폭 %s"
+                       % (name, got.kind, want, list(got.body),
+                          list(got.full)))
+
+
 def main(argv=()) -> int:
     bad: list = []
     fixture(bad)
     probe(bad)
     dots(bad)
+    degenerate(bad)
     total = corpus(bad)
     plan(bad)
     print("표 %d개 · 픽스처 25줄 대조" % total)

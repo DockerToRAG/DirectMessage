@@ -34,7 +34,7 @@ Materialize 가 한다.
     전폭 행    `·` 가 아닌 칸 전부를 원점 하나가 덮는 행
     본문 행    전폭 행도 아니고 완전히 빈 행도 아닌 행
     가장자리   첫 본문 행 앞과 마지막 본문 행 뒤. **한 번만** 뗀다
-    퇴화       가장자리를 뗀 뒤 본문 행이 1개 이하
+    퇴화       원래 행이 1개 **∨** 가장자리를 뗀 뒤 본문 행이 0개
     레코드 후보 c′ ≤ 1 **이거나** 같은 서명이 떨어진 두 구간 이상에 되풀이
     서식 후보  그 밖
 
@@ -268,14 +268,17 @@ def analyze(table: ir0.Table) -> Canon:
     base = dict(width=width, grid=lines, sigs=sigs,
                 logical=max(0, len(marks) - 1), full=full, blank=blank,
                 body=body, dots=dots, note=note + bad)
-    if bad or not body:
+    # **퇴화 = 원래 행이 1개 ∨ 가장자리를 뗀 뒤 본문 행이 0개** (D-52).
+    #
+    # 전에는 "본문 행이 1개 이하" 였다. 그 가설은 **측정으로 기각됐다** —
+    # 본문 행 1개인 23표 가운데 **21표**가 표로 남아야 하는 반례다
+    # (빈칸 양식 20 · 나뉜 표의 머리 1). 1개는 퇴화가 아니다.
+    if bad or not body or len(rows) <= 1:
         return Canon(edge=tuple(rows), kind="퇴화", **base)
 
     keep = list(range(body[0], body[-1] + 1))
     edge = tuple(r for r in rows if r not in set(keep))
     inner = [r for r in keep if r in set(body)]
-    if len(inner) <= 1:
-        return Canon(edge=edge, kind="퇴화", **base)
 
     seq = [sigs[r] for r in inner]
     cprime = sum(1 for n in range(1, len(seq)) if seq[n] != seq[n - 1])
