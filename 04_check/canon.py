@@ -36,6 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import canon, ir0, materialize, parse    # noqa: E402
+from word2md import grid as _grid                    # noqa: E402
 from word2md.dla import pipeline, walk                 # noqa: E402
 
 GRID = (
@@ -267,10 +268,65 @@ def probe(bad: list) -> None:
         bad.append("증인2 — r1_cut = %r (기대 '0')" % got2.get("r1_cut", ""))
 
 
+def dots(bad: list) -> None:
+    """**행 밖 칸을 제자리에 놓는가** (T2-3 · F-25 · D-51).
+
+    기댓값을 글자로 적는다 (§6.5). 3열 표에서 둘째 행만 `gridBefore=1` 로
+    왼쪽 한 칸을 비운다.
+
+        r0  [A0][A1][A2]
+        r1   ·  [B1][B2]        ← `gridBefore=1`
+        r2  [C0][C1][C2]
+
+    출력은 **그 자리 그대로**여야 한다.
+
+        | A0 | A1 | A2 |
+        |    | B1 | B2 |        ← 첫 칸이 빈 칸
+        | C0 | C1 | C2 |
+
+    **변이 확인**: `gridBefore` 를 무시해 왼쪽으로 붙이면 둘째 행이
+    `| B1 | B2 |  |` 이 되고 이 증인이 깨진다.
+    """
+    before = {"trPr/gridBefore": ir0.Prop(attrs=(("val", "1"),))}
+    rows = []
+    for place, (count, props) in enumerate(((3, {}), (2, before), (3, {}))):
+        cells = tuple(
+            ir0.Cell(blocks=(ir0.Paragraph(inlines=(
+                ir0.Run(text="%s%d" % ("ABC"[place],
+                                       index + (1 if props else 0))),)),),)
+            for index in range(count))
+        rows.append(ir0.Row(cells=cells, props=props))
+    table = ir0.Table(rows=tuple(rows),
+                      grid=tuple(ir0.Length() for _ in range(3)))
+
+    shape = canon.analyze(table)
+    if shape.dots != 1:
+        bad.append("행 밖 — `·` 칸이 %d개다 (기대 1)" % shape.dots)
+    if shape.grid[1][0] != "·":
+        bad.append("행 밖 — r1 격자 %r (기대 첫 칸이 `·`)" % shape.grid[1])
+
+    got = _grid.layout(table)
+    if len(got) != 3 or any(len(line) != 3 for line in got):
+        bad.append("행 밖 — layout 이 %s 꼴이다 (기대 3×3)"
+                   % [len(x) for x in got])
+        return
+    if got[1][0] is not None:
+        bad.append("행 밖 — r1 의 첫 칸이 비어 있지 않다. **`gridBefore` 를"
+                   " 무시해 왼쪽으로 붙인 것이다**")
+    for place, want in ((1, "B1"), (2, "B2")):
+        cell = got[1][place]
+        text = ("".join(b.text for b in cell.blocks
+                        if isinstance(b, ir0.Paragraph)) if cell else "")
+        if text != want:
+            bad.append("행 밖 — r1c%d 가 %r 다 (기대 %r)"
+                       % (place, text, want))
+
+
 def main(argv=()) -> int:
     bad: list = []
     fixture(bad)
     probe(bad)
+    dots(bad)
     total = corpus(bad)
     plan(bad)
     print("표 %d개 · 픽스처 25줄 대조" % total)

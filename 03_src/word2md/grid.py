@@ -25,7 +25,14 @@
 
 `emit._grid` 가 그것을 무시하고 모든 행을 0열부터 놓아 왔다. 같은 규약을
 지켜 **배치를 바꾸지 않는다** — 고치는 것은 별개의 결함이고 별개의 커밋이다.
-실측으로 `gridBefore` 는 외부 7문서에만 있다.
+## `gridBefore`·`gridAfter` 를 쓴다 (D-51 · F-25 종결)
+
+A-1(D-39) 때는 **쓰지 않았다** — `emit._grid` 가 그것을 무시해 왔고, 같은
+규약을 지켜 배치를 바꾸지 않으려 했다. T2-3 에서 고쳤다. `gridBefore` 가
+있는 행의 칸을 **격자상의 제자리**에 놓고, 비는 칸은 `layout` 이 `None`
+으로 두어 **빈 칸으로 출력**한다.
+
+실측으로 `gridBefore` 는 외부 7문서 · `gridAfter` 는 6문서에만 있다.
 """
 
 from __future__ import annotations
@@ -38,11 +45,30 @@ from . import ir0
 Span = Tuple[int, int, ir0.Cell]
 
 
+def _before(row: ir0.Row) -> int:
+    """`w:trPr/w:gridBefore` — 그 행이 **앞쪽 격자 칸을 비운다**는 선언."""
+    prop = row.props.get("trPr/gridBefore")
+    if prop is None:
+        return 0
+    try:
+        return max(int(prop.val or "0"), 0)
+    except (TypeError, ValueError):
+        return 0
+
+
 def spans(table: ir0.Table) -> Tuple[Tuple[Span, ...], ...]:
-    """행마다 셀의 격자 시작·끝 경계. **0열부터 센다** (위 docstring)."""
+    """행마다 셀의 격자 시작·끝 경계. **`gridBefore` 에서 센다** (D-51).
+
+    전에는 모든 행을 0열부터 셌다. 그래서 `gridBefore` 가 있는 행의 칸이
+    **왼쪽으로 밀려** 열이 어긋났다 (**F-25**). 실측 — `gridBefore` 151개 ·
+    7문서 · `gridAfter` 728개 · 6문서.
+
+    `gridAfter` 는 **셀 수에서 저절로 나온다** — 행의 셀이 격자 끝까지
+    닿지 않으면 `layout` 이 그 자리를 `None` 으로 둔다.
+    """
     out: List[Tuple[Span, ...]] = []
     for row in table.rows:
-        cursor = 0
+        cursor = _before(row)
         here: List[Span] = []
         for cell in row.cells:
             here.append((cursor, cursor + max(cell.grid_span, 1), cell))
