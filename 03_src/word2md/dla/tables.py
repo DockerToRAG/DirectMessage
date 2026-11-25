@@ -85,6 +85,7 @@ import dataclasses
 import unicodedata
 from typing import Optional, Tuple
 
+from .. import canon as _canon
 from .. import grid, ir0
 from .stats import header_row
 from .walk import TableSite
@@ -106,6 +107,13 @@ class TableLabel:
     #   blank  전폭이 아니고 비었다
     #   body   그 밖
     roles: Tuple[str, ...] = ()
+    # 정규형 격자의 판별 (D-49). **기존 `kind` 를 바꾸지 않는다** — 나란히
+    # 둔 둘째 의견이고, 이관은 T2-2 이후의 일이다
+    canon: str = ""                 # 퇴화 | 레코드 후보 | 서식 후보
+    cprime: Optional[int] = None    # 본문 행 사이의 변화점
+    repeat: Optional[bool] = None   # 같은 서명의 되풀이
+    edge: Tuple[int, ...] = ()      # 가장자리로 떼는 행
+    logical: int = 0                # 논리 열 수
 
 
 def _text(blocks) -> str:
@@ -304,7 +312,10 @@ def classify(sites: Tuple[TableSite, ...]) -> Tuple[TableLabel, ...]:
                                  "구분자 열 c%d" % separator_column(table))
         else:
             kind, source, why = "data", "inferred", "증거 없음"
+        shape = _canon.analyze(table)
         found.append(TableLabel(path=site.path, kind=kind, source=source,
                                 evidence=why, rows=rows, cols=cols,
-                                roles=roles(table)))
+                                roles=roles(table), canon=shape.kind,
+                                cprime=shape.cprime, repeat=shape.repeat,
+                                edge=shape.edge, logical=shape.logical))
     return tuple(found)

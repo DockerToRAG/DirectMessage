@@ -241,13 +241,18 @@ def dump(labels: Labels) -> str:
                      "space_tiers=%s" % (stat.body_size, stat.median_len,
                                          stat.size_tiers, stat.space_tiers))
     for item in labels.tables:
-        lines.append("D1 %-24s %-16s %-11s %dx%d %-24s %s"
+        lines.append("D1 %-24s %-16s %-11s %dx%d %-24s %-11s c%-4s r%-5s "
+                     "e%-12s L%-3d %s"
                      % (item.path, item.kind, item.source,
                         item.rows, item.cols,
-                        # **행 역할을 dump 에 적는다.** 적지 않으면 I5′ 가
-                        # (`order.py` 가 dump 바이트를 견준다) 이 라벨의
-                        # 순서 무관성을 **검사하지 않는다** (D-37)
-                        ",".join(item.roles), item.evidence))
+                        # **행 역할과 정규형 판별을 dump 에 적는다.** 적지
+                        # 않으면 I5′ 가 (`order.py` 가 dump 바이트를 견준다)
+                        # 이 라벨의 순서 무관성을 **검사하지 않는다** (D-37)
+                        ",".join(item.roles), item.canon,
+                        item.cprime if item.cprime is not None else "-",
+                        item.repeat if item.repeat is not None else "-",
+                        ",".join(str(x) for x in item.edge) or "-",
+                        item.logical, item.evidence))
     for item in labels.headings:
         lines.append("D3 %-24s h%-3d %-9s %-18s %s"
                      % (item.path, item.level, item.source,
