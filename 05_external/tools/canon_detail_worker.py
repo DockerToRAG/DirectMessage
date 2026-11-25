@@ -77,7 +77,7 @@ def why_one(table):
     return "기타 — 글자와 그림이 함께 있다"
 
 
-def piece_kind(table, rows, cols):
+def piece_kind(table, rows):
     """떼어 낸 조각의 내용 종류."""
     texts, pics, blocks = 0, 0, 0
     for r in rows:
@@ -153,17 +153,15 @@ def main():
         # 떼어 낸 조각
         pieces = []
         for r in range(head):
-            pieces.append({"side": "앞 행", "kind": piece_kind(table, [r],
-                                                              None)})
+            pieces.append({"side": "앞 행", "kind": piece_kind(table, [r])})
         for r in range(len(table.rows) - tail, len(table.rows)):
-            pieces.append({"side": "뒤 행", "kind": piece_kind(table, [r],
-                                                              None)})
+            pieces.append({"side": "뒤 행", "kind": piece_kind(table, [r])})
         if left:
             pieces.append({"side": "좌 열", "kind": piece_kind(
-                table, [inner[0]] if inner else [0], None)})
+                table, [inner[0]] if inner else [0])})
         if right:
             pieces.append({"side": "우 열", "kind": piece_kind(
-                table, [inner[0]] if inner else [0], None)})
+                table, [inner[0]] if inner else [0])})
         item["pieces"] = pieces
         got["tables"].append(item)
     print(json.dumps(got, ensure_ascii=False))
