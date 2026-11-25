@@ -155,14 +155,15 @@ def shade(cell, table, style, place, rows, band_off) -> tuple:
     return (False, False)
 
 
-def vector(cell, table, style, place, rows, band_off) -> tuple:
+def vector(cell, table, style, place, rows, band_off, jc_of=None) -> tuple:
     para = [b for b in cell.blocks
             if isinstance(b, ir0.Paragraph) and b.text.strip()]
     bold = bool(para) and all(stats.para_bold(p) for p in para)
     size = stats.para_size(para[0]) if para else None
     jc = None
-    marks = {p.props.get("pPr/jc").val if p.props.get("pPr/jc") is not None
-             else None for p in para}
+    get = jc_of or (lambda q: (q.props.get("pPr/jc").val
+                               if q.props.get("pPr/jc") is not None else None))
+    marks = {get(p) for p in para}
     if len(marks) == 1:
         jc = marks.pop()
     on, only_band = shade(cell, table, style, place, rows, band_off)
@@ -215,15 +216,39 @@ def _g1_row(table, roles, style):
     return (0, "침묵")
 
 
-def _g2_row(table, roles, style, band_off):
+def _g2_row(table, roles, style, band_off, head=None, jc_of=None):
+    """등급 2. `head` 를 주면 **그 행들을 머리로 고정**해 조건만 본다 (M1).
+
+    `jc_of` 를 주면 가로 정렬을 그 함수로 얻는다 — 기본은 `pPr/jc` **직접
+    선언**이고, M3 이 실효 정렬로 다시 재려고 넘긴다. **조건식은 같다.**
+    """
     body = [i for i, r in enumerate(roles) if r == "body"]
     if not body:
         return (0, "본문 행이 없다")
 
     def vec(index):
-        got = [vector(c, table, style, index, roles, band_off)
+        got = [vector(c, table, style, index, roles, band_off, jc_of)
                for c in table.rows[index].cells if filled(c)]
         return got
+
+    if head is not None:
+        want = [i for i in head if i in body]
+        rest = [i for i in body if i not in set(want)]
+        if not want or not rest:
+            return (0, "머리 또는 본문이 비었다")
+        for index in want:
+            here = vec(index)
+            if len(here) < 2 or len(set(here)) != 1:
+                return (0, "머리 행 안에서 f 가 다르거나 칸이 2개 미만")
+        under = vec(rest[0])
+        if not under:
+            return (0, "본문 첫 행에 내용이 없다")
+        tally = collections.Counter(under)
+        top = max(tally.values())
+        base = next(v for v in under if tally[v] == top)
+        if all(vec(i)[0] != base for i in want):
+            return (len(want), "서식 대비 %d행 (선언 고정)" % len(want))
+        return (0, "머리와 본문의 f 가 같다")
 
     best = 0
     for size in range(1, len(body)):
@@ -251,10 +276,21 @@ def _g2_row(table, roles, style, band_off):
     return (0, "침묵")
 
 
-def _g3_row(table, roles):
+def _g3_row(table, roles, head=None):
+    """등급 3. `head` 를 주면 **본문을 그 뒤로** 두고 머리 첫 행을 쓴다 (M1).
+
+    기준 §3-2 가 "첫 행" 으로 쓰여 있으므로, 선언된 머리가 여러 행이면
+    **그 첫 행**을 본다. **조건식은 같다.**
+    """
     body = [i for i, r in enumerate(roles) if r == "body"]
     if not body:
         return (0, "본문 행이 없다")
+    if head is not None:
+        want = [i for i in head if i in body]
+        rest = [i for i in body if i not in set(want)]
+        if not want or not rest:
+            return (0, "머리 또는 본문이 비었다")
+        body = [want[0]] + rest
     shape = grid.layout(table, body)
     if shape and shape[0]:
         width = len(shape[0])
