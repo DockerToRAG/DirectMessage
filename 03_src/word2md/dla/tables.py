@@ -113,6 +113,7 @@ class TableLabel:
     cprime: Optional[int] = None    # 본문 행 사이의 변화점
     repeat: Optional[bool] = None   # 같은 서명의 되풀이
     edge: Tuple[int, ...] = ()      # 가장자리로 떼는 행
+    full: Tuple[int, ...] = ()      # 전폭 행 (`·` 를 고려한 정의)
     logical: int = 0                # 논리 열 수
 
 
@@ -317,5 +318,6 @@ def classify(sites: Tuple[TableSite, ...]) -> Tuple[TableLabel, ...]:
                                 evidence=why, rows=rows, cols=cols,
                                 roles=roles(table), canon=shape.kind,
                                 cprime=shape.cprime, repeat=shape.repeat,
-                                edge=shape.edge, logical=shape.logical))
+                                edge=shape.edge, full=shape.full,
+                                logical=shape.logical))
     return tuple(found)

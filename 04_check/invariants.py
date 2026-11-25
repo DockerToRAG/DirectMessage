@@ -35,6 +35,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
+from word2md import canon as _canon                    # noqa: E402
 from word2md import ir0, materialize, numbering, parse  # noqa: E402
 from word2md.dla import pipeline
 from word2md.dla import tables as _tables, walk                 # noqa: E402
@@ -338,11 +339,14 @@ def probe() -> List[str]:
     bad = []
     # 전폭(0) · 본문(1) · 전폭(2) · 본문(3) · 전폭(4)
     table = _fake([(1, 2), (2, 2), (1, 2), (2, 2), (1, 2)])
-    roles = _tables.roles(table)
-    if roles != ("full", "body", "full", "body", "full"):
-        bad.append("합성 역할이 %s 다" % (roles,))
+    shape = _canon.analyze(table)
+    if list(shape.full) != [0, 2, 4] or list(shape.body) != [1, 3]:
+        bad.append("합성 — 전폭 %s · 본문 %s (기대 [0,2,4] · [1,3])"
+                   % (list(shape.full), list(shape.body)))
         return bad
-    got = materialize._plan(table, roles)
+    if list(shape.edge) != [0, 4]:
+        bad.append("합성 — 가장자리 %s (기대 [0, 4])" % list(shape.edge))
+    got = materialize._plan(table, set(shape.edge), set(shape.full))
     cut = {int(x) for x in got.get("r1_cut", "").split(",") if x}
     keep = {int(x) for x in got.get("r1_keep", "").split(",") if x}
     if cut != {0, 4}:

@@ -35,7 +35,7 @@ import unicodedata
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
-from word2md import canon, parse                      # noqa: E402
+from word2md import canon, ir0, materialize, parse    # noqa: E402
 from word2md.dla import pipeline, walk                 # noqa: E402
 
 GRID = (
@@ -138,10 +138,141 @@ def corpus(bad: list) -> int:
     return total
 
 
+def plan(bad: list) -> int:
+    """**Materialize 의 가장자리가 격자의 가장자리와 같은가** (T2-2 · D-50).
+
+    판정은 한 곳에서만 한다 — `canon.analyze` 가 내고 D1 이 적고
+    Materialize 가 **읽는다.** 두 벌이면 한쪽만 고쳐져 판정이 갈린다.
+
+    가장자리의 행은 전폭 행이거나 완전히 빈 행뿐이다. 내용이 있으면
+    문단으로 꺼내고(`r1_cut`), 없으면 버린다(`r1_drop`) — 결정 1 이
+    "떼어 낸다" 이므로 가장자리의 빈 행도 버린다.
+    """
+    total = 0
+    for path in _docs():
+        case = unicodedata.normalize("NFC", os.path.basename(path))
+        doc = parse.parse(path)
+        labels = pipeline.run(doc)
+        sites = {s.path: s.table for s in walk.tables(doc)}
+        done = materialize.apply(labels.refined, labels.tables,
+                                 walk.tables(doc))
+        node = {n.path: n for n in done.nodes}
+        for label in labels.tables:
+            table = sites.get(label.path)
+            if table is None or label.kind != "data":
+                continue
+            total += 1
+            got = canon.analyze(table)
+            attrs = {k: v for k, v in node[label.path].attrs
+                     if k.startswith("r1_")} if label.path in node else {}
+            took = set()
+            for key in ("r1_cut", "r1_drop"):
+                took |= {int(x) for x in attrs.get(key, "").split(",") if x}
+            if took != set(got.edge):
+                bad.append("%s %s — Materialize 가 뗀 행 %s ≠ 격자 %s"
+                           % (case, label.path, sorted(took),
+                              list(got.edge)))
+                continue
+            for index in sorted(took):
+                content = any(canon.filled(c)
+                              for c in table.rows[index].cells)
+                where = ("r1_cut" if index in
+                         {int(x) for x in attrs.get("r1_cut", "").split(",")
+                          if x} else "r1_drop")
+                want = "r1_cut" if content else "r1_drop"
+                if where != want:
+                    bad.append("%s %s r%d — %s 인데 %s 다 (내용 %s)"
+                               % (case, label.path, index, want, where,
+                                  content))
+    return total
+
+
+def _fake(rows):
+    """합성 표. `rows` 는 행마다 `(셀 수, gridSpan 합, 내용 있나)` 다."""
+    made = []
+    for place, (count, total, body) in enumerate(rows):
+        span = [1] * count
+        span[-1] += total - count
+        cells = []
+        for index, wide in enumerate(span):
+            text = "r%dc%d" % (place, index) if body else ""
+            runs = (ir0.Run(text=text),) if text else ()
+            cells.append(ir0.Cell(blocks=(ir0.Paragraph(inlines=runs),),
+                                  grid_span=wide))
+        made.append(ir0.Row(cells=tuple(cells)))
+    return ir0.Table(rows=tuple(made), grid=tuple(ir0.Length()
+                                                 for _ in range(rows[0][1])))
+
+
+def probe(bad: list) -> None:
+    """합성 증인 — **기댓값을 손으로 적는다.**
+
+    `plan()` 은 Materialize 와 `canon` 을 견주므로 **자기 일관성만** 본다.
+    `canon` 자체가 바뀌면 둘이 함께 움직여 통과한다. 그래서 가장자리의
+    규칙을 글자로 적은 증인을 따로 둔다 (AGENTS.md §6.5).
+
+        r0  전폭 · 내용 있음     →  문단으로 꺼낸다  (r1_cut)
+        r1  본문
+        r2  전폭 · 내용 있음     →  표 안에 남기고 글자 한 번 (r1_keep)
+        r3  본문
+        r4  **완전히 빈 행**     →  **버린다** (결정 1 — 떼어 낸다)
+        r5  전폭 · 빈 행         →  버린다 (r1_drop)
+    """
+    table = _fake([(1, 2, True), (2, 2, True), (1, 2, True),
+                   (2, 2, True), (2, 2, False), (1, 2, False)])
+    got = canon.analyze(table)
+    if list(got.full) != [0, 2, 5]:
+        bad.append("증인 — 전폭 행 %s (기대 [0, 2, 5])" % list(got.full))
+    if list(got.blank) != [4, 5]:
+        bad.append("증인 — 빈 행 %s (기대 [4, 5])" % list(got.blank))
+    if list(got.body) != [1, 3]:
+        bad.append("증인 — 본문 행 %s (기대 [1, 3])" % list(got.body))
+    if list(got.edge) != [0, 4, 5]:
+        bad.append("증인 — 가장자리 %s (기대 [0, 4, 5]) — **가장자리의 빈 행을"
+                   " 떼지 않으면 여기서 깨진다**" % list(got.edge))
+    plan_got = materialize._plan(table, set(got.edge), set(got.full))
+    want = {"r1_cut": "0", "r1_drop": "4,5", "r1_keep": "2"}
+    for key, value in want.items():
+        if plan_got.get(key, "") != value:
+            bad.append("증인 — %s = %r (기대 %r)"
+                       % (key, plan_got.get(key, ""), value))
+
+    # 둘째 증인 — **행 밖 칸(`·`)을 고려한 전폭 정의** (F-25 의 4표)
+    #
+    #   r0  셀 1개가 c0~c1 을 덮고 c2 는 `gridAfter` 로 행 밖    → 전폭
+    #   r1  셀 3개                                           → 본문
+    #   r2  셀 3개                                           → 본문
+    #
+    # `·` 를 빼지 않으면 r0 이 전폭이 아니게 되고 가장자리가 빈다.
+    after = {"trPr/gridAfter": ir0.Prop(attrs=(("val", "1"),))}
+    rows = [ir0.Row(cells=(ir0.Cell(blocks=(ir0.Paragraph(
+        inlines=(ir0.Run(text="배너"),)),), grid_span=2),), props=after)]
+    for place in (1, 2):
+        rows.append(ir0.Row(cells=tuple(
+            ir0.Cell(blocks=(ir0.Paragraph(
+                inlines=(ir0.Run(text="r%dc%d" % (place, c)),)),))
+            for c in range(3))))
+    dotted = ir0.Table(rows=tuple(rows),
+                       grid=tuple(ir0.Length() for _ in range(3)))
+    shape = canon.analyze(dotted)
+    if shape.dots != 1:
+        bad.append("증인2 — `·` 칸이 %d개다 (기대 1)" % shape.dots)
+    if list(shape.full) != [0]:
+        bad.append("증인2 — 전폭 행 %s (기대 [0]) — **`·` 를 빼지 않으면"
+                   " 여기서 깨진다**" % list(shape.full))
+    if list(shape.edge) != [0]:
+        bad.append("증인2 — 가장자리 %s (기대 [0])" % list(shape.edge))
+    got2 = materialize._plan(dotted, set(shape.edge), set(shape.full))
+    if got2.get("r1_cut", "") != "0":
+        bad.append("증인2 — r1_cut = %r (기대 '0')" % got2.get("r1_cut", ""))
+
+
 def main(argv=()) -> int:
     bad: list = []
     fixture(bad)
+    probe(bad)
     total = corpus(bad)
+    plan(bad)
     print("표 %d개 · 픽스처 25줄 대조" % total)
     if not bad:
         print("정규형 격자 — 어긋남 0건")

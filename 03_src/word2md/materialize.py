@@ -36,6 +36,7 @@ import dataclasses
 import re
 from typing import Dict, List, Sequence, Tuple
 
+from . import canon as _canon
 from . import ir0
 from .dla import refined
 from .dla import stats as _stats
@@ -422,7 +423,7 @@ def _rowwise(nodes: List[refined.Node]) -> List[refined.Node]:
     return out
 
 
-def _plan(table, roles, reasons=None) -> Dict[str, str]:
+def _plan(table, edge, full, reasons=None) -> Dict[str, str]:
     """R1 의 계획. **사이의 전폭 행에서는 자르지 않는다** (D-48).
 
     자르려면 뒤 조각의 **머리**를 알아야 하고, 머리 판정이 불안정한 한
@@ -440,23 +441,32 @@ def _plan(table, roles, reasons=None) -> Dict[str, str]:
 
     `reasons` 를 주면 `(행, 사유)` 를 담는다. `edge`·`keep` **둘**이고
     측정용이다.
-    """
-    body = [index for index, role in enumerate(roles) if role == "body"]
-    first = body[0] if body else len(roles)
-    last = body[-1] if body else -1
 
+    ## 가장자리를 **읽는다** (T2-2 · D-50)
+
+    전에는 `roles` 로 "맨 앞·맨 뒤" 를 다시 셌다. 이제 **격자가 낸 것을
+    읽는다** — `canon.analyze` 가 내고 D1 이 `TableLabel.edge`·`full` 로
+    적고 여기서 읽는다. 판정이 두 벌이면 한쪽만 고쳐져 갈린다.
+
+    바뀐 것 둘.
+
+        · **가장자리의 완전히 빈 행도 버린다** (결정 1 — 떼어 낸다)
+        · 전폭 행을 **행 밖 칸(`·`)을 고려해** 인식한다 (F-25 의 4표)
+    """
     cut, drop, keep = [], [], []
-    for index, role in enumerate(roles):
-        if role not in ("full", "void"):
-            continue
-        if index < first or index > last:                   # 규칙 1
-            (drop if role == "void" else cut).append(index)
+    for index in range(len(table.rows)):
+        content = any(_canon.filled(cell)
+                      for cell in table.rows[index].cells)
+        if index in edge:                                   # 규칙 1
+            (cut if content else drop).append(index)
             if reasons is not None:
                 reasons.append((index, "edge"))
             continue
+        if index not in full:
+            continue
         if reasons is not None:                             # 규칙 2
             reasons.append((index, "keep"))
-        if role == "full":
+        if content:
             keep.append(index)                              # 규칙 3 · F-21
 
     out = {}
@@ -479,12 +489,13 @@ def _split_full(nodes: List[refined.Node], tables, tsites
         if getattr(label, "kind", "") != "data":
             continue
         table = sites.get(label.path)
-        roles = tuple(getattr(label, "roles", ()) or ())
-        if table is None or len(roles) != len(table.rows):
+        if table is None:
             continue
-        if not any(role in ("full", "void") for role in roles):
+        edge = set(getattr(label, "edge", ()) or ())
+        full = set(getattr(label, "full", ()) or ())
+        if not edge and not full:
             continue
-        got = _plan(table, roles)
+        got = _plan(table, edge, full)
         if got:
             want[label.path] = got
     if not want:

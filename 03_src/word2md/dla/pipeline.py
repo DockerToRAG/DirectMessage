@@ -253,6 +253,9 @@ def dump(labels: Labels) -> str:
                         item.repeat if item.repeat is not None else "-",
                         ",".join(str(x) for x in item.edge) or "-",
                         item.logical, item.evidence))
+        lines.append("D1f %-23s %s"
+                     % (item.path,
+                        ",".join(str(x) for x in item.full) or "-"))
     for item in labels.headings:
         lines.append("D3 %-24s h%-3d %-9s %-18s %s"
                      % (item.path, item.level, item.source,
