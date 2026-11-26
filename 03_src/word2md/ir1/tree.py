@@ -75,6 +75,11 @@ class Group:
 
 _ROW = re.compile(r"\.r(\d+)c\d+")
 
+# 본문 흐름의 부모. `body` 와 **본문 수준 `w:sdt` 사슬**이다 (D-56).
+# `body[0]sdt` · `body[0]sdt[2]sdt` 가 맞고, 셀 컨테이너(`body[1].r0c0`)와
+# 파트(`word/header1.xml`)는 안 맞는다.
+_FLOW = re.compile(r"^body(\[\d+\]sdt)*$")
+
 
 def _attr(node: refined.Node, name: str) -> str:
     for key, value in node.attrs:
@@ -296,7 +301,16 @@ def build(nodes: Tuple[refined.Node, ...]) -> Group:
         owner = parent.rsplit(".r", 1)[0]
         cells[owner].extend(_nest(seq))
 
-    body = _nest(_runs(_pair(list(by_parent.get("body", [])), cells)))
+    # **`w:sdt` 는 본문 흐름의 투명한 포장이다** (D-56 · F-29). 그 안의
+    # 블록은 `container` 가 `body` 인데 `parent` 가 `body[0]sdt` 다. 전에는
+    # `by_parent["body"]` 하나만 거둬 **그 블록이 트리에서 사라졌다** —
+    # 외부 7문서 · 167노드 · 출력 2,137자.
+    #
+    # `by_parent` 의 바구니를 이어 붙이지 않고 `nodes` 를 순서대로 거른다.
+    # 두 바구니를 이으면 `sdt` 안과 바깥이 섞인 문서에서 **문서 순서가
+    # 깨진다.**
+    flow = [node for node in nodes if _FLOW.match(node.parent)]
+    body = _nest(_runs(_pair(flow, cells)))
 
     # **파트는 평탄한 시퀀스로 둔다** (명세 §2-4). 절 계층이 없는 자리이고,
     # 트리에서 빼면 노드를 잃는다 — 실측으로 겪었고 잎 불변식이 잡았다.
