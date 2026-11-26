@@ -1,0 +1,52 @@
+# F-29 탐침 — IR₀ 의 모든 블록이 IR₁ 트리에 정확히 한 번 나타나는가
+
+도구: `tree_once.py` (`05_external/TOOLS.md` 에 해시 등록)
+
+## 합성 증인
+```text
+최종 열 : ['body[0]', 'body[1]sdt[0]']
+트리 잎 : ['body[0]']
+기대    : ['body[0]', 'body[1]sdt[0]']  (둘 다 정확히 한 번)
+정확히 한 번이 아닌 경로: ['body[1]sdt[0]']
+증인 **실패 (Red)**
+```
+
+## 우리 11문서
+```text
+## `w:sdt` 원인 (F-29) — 0문서 · 노드 0
+
+## 파트 안 표의 칸 (F-14) — 0문서 · 노드 0
+
+## 그 밖 — 0문서
+```
+
+## 코퍼스 316 경로
+```text
+alternate_document_path. 실패 word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
+## `w:sdt` 원인 (F-29) — 7문서 · 노드 167
+   20b336afb741a720701a2dc3   8
+   2711f7c963873a0daf9662c7   21
+   79d8711a86e34c821ccafcea   41
+   7eddd8e4884fe1954f2cbdf0   2
+   850810a01fbdc43c52730f8a   84
+   nested_anchors_in_header   6
+   nested_sdt.docx            5
+
+## 파트 안 표의 칸 (F-14) — 14문서 · 노드 412
+   14908a53de2c26e28f122cc8   16
+   55a8de2508e3b539a9be7edc   69
+   7eddd8e4884fe1954f2cbdf0   9
+   85cb35fdf7932714261a91d7   118
+   a2545f5af0c0970fa1ce2204   36
+   ae1567e585827f6cbfe40b46   16
+   b5de15e4a6fb00a0092a85e3   60
+   b718caa5122a1b4dbe4fa4f4   2
+   comments_warning.docx      9
+   dd6db879208a1bfc31bbe5fb   9
+   df3968f8a62828dc566b2ada   15
+   eb1eea3a774fdeaf29f907c0   3
+   f6e3d1e4a6f8c67bb73a9f05   48
+   german_styled_lists.docx   2
+
+## 그 밖 — 0문서
+```
