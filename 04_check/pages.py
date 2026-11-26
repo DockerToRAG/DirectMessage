@@ -35,8 +35,10 @@
 
 from __future__ import annotations
 
+import collections
 import dataclasses
 import glob
+import re
 import os
 import sys
 import unicodedata
@@ -47,7 +49,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import parse                            # noqa: E402
-from word2md.dla import pipeline                     # noqa: E402
+from word2md.__main__ import convert                 # noqa: E402
+from word2md import materialize                      # noqa: E402
+from word2md.dla import pages as _pages              # noqa: E402
+from word2md.dla import pipeline, refined            # noqa: E402
 
 W = parse.W
 
@@ -208,16 +213,103 @@ def probe(bad: list) -> None:
                    " (F-24 가 되살아났다)")
 
 
+def witness(bad: list) -> None:
+    """합성 증인 — **기댓값을 글자로 적는다** (F-28 · D-54 · §6.5).
+
+        ① 1~2쪽에 걸친 문단 다음에 2쪽에서 시작하는 블록
+           →  그 블록이 `page=2` 를 받는다
+        ② 3~5쪽에 걸친 표 다음에 5쪽에서 시작하는 블록
+           →  그 블록이 `page=5` 를 받고 **`page=4` 는 아무도 받지 않는다**
+
+    ② 가 D-35 의 "블록 안에서만 지나간 쪽은 건너뛴다" 다.
+    """
+    def run(rows):
+        nodes = tuple(refined.Node(path=p, tag=t) for p, t, _, _ in rows)
+        pages = tuple(_pages.PageLabel(path=p, page=n, span=s,
+                                       source="cached")
+                      for p, _, n, s in rows)
+        done = materialize._carry_pages(nodes, pages)
+        return {node.path: dict(node.attrs) for node in done}
+
+    got = run((("body[0]", "text", 1, (1, 2)),
+               ("body[1]", "text", 2, (2, 2))))
+    if got["body[1]"].get("page") != "2":
+        bad.append("증인① — 2쪽을 여는 블록이 page=%r 다 (기대 '2')."
+                   " **`span[1]` 로 올리면 여기서 깨진다**"
+                   % got["body[1]"].get("page"))
+    if got["body[0]"].get("page_span") != "1-2":
+        bad.append("증인① — 걸친 블록의 page_span 이 %r 다 (기대 '1-2')"
+                   % got["body[0]"].get("page_span"))
+
+    got = run((("body[0]", "table", 3, (3, 5)),
+               ("body[1]", "text", 5, (5, 5))))
+    if got["body[1]"].get("page") != "5":
+        bad.append("증인② — 5쪽을 여는 블록이 page=%r 다 (기대 '5')"
+                   % got["body[1]"].get("page"))
+    if "4" in {v.get("page") for v in got.values()}:
+        bad.append("증인② — 아무 블록도 시작하지 않는 4쪽에 표식이 붙었다")
+    if got["body[0]"].get("page_span") != "3-5":
+        bad.append("증인② — 걸친 표의 page_span 이 %r 다 (기대 '3-5')"
+                   % got["body[0]"].get("page_span"))
+
+
+def marks(case: str, path: str, bad: list) -> None:
+    """**쪽 표지 완전성** (F-28 · D-54).
+
+        ① 출력의 `[Page_n]` 은 **오름차순**이다
+        ② 쪽마다 **한 번만** 나온다
+        ③ **어떤 블록이 시작하는 쪽은 모두** 표지를 가진다
+
+    블록 **안에서만** 지나간 쪽은 빠져도 된다 — 그 쪽에서 시작하는 블록이
+    없기 때문이다 (D-35 의 번호 건너뜀).
+
+    ③ 의 기댓값은 `pages1` 의 **`page`** 로 센다. 제품의 `_carry_pages` 가
+    쓰는 `span[1]` 을 쓰지 않는다 — 그러면 결함을 그대로 베낀다 (§6.5).
+    """
+    doc = parse.parse(path)
+    labels = pipeline.run(doc)
+    if not labels.pages1:
+        return
+    text, _ = convert(path)
+    got = [int(m.group(1)) for m in
+           re.finditer(r"^\[Page_(\d+)\]$", text, re.M)]
+
+    for index in range(1, len(got)):
+        if got[index] <= got[index - 1]:
+            bad.append("%s — 표지가 오름차순이 아니다 … %d → %d"
+                       % (case, got[index - 1], got[index]))
+    repeat = [n for n, count in collections.Counter(got).items() if count > 1]
+    if repeat:
+        bad.append("%s — 표지가 두 번 이상 나온 쪽 %s" % (case, sorted(repeat)))
+
+    want, previous = [], 0
+    for label in labels.pages1:
+        if label.page > previous:
+            want.append(label.page)
+        previous = max(previous, label.page)
+    missing = [n for n in want if n not in set(got)]
+    if missing:
+        bad.append("%s — **시작하는 블록이 있는데 표지가 없는 쪽 %s** "
+                   "(출력 %s · 기대 %s)"
+                   % (case, missing, got[:8], want[:8]))
+    extra = [n for n in got if n not in set(want)]
+    if extra:
+        bad.append("%s — 시작하는 블록이 없는데 표지가 있는 쪽 %s"
+                   % (case, extra))
+
+
 def main(argv=()) -> int:
     bad: list = []
     print("%-28s %s" % ("문서", "경계 구성"))
     print("-" * 92)
     found = _docs()
     probe(bad)
+    witness(bad)
     for path in found:
         case = unicodedata.normalize("NFC",
                                      os.path.basename(path))[:-len(".docx")]
         check(case, path, bad)
+        marks(case, path, bad)
     print()
     if not bad:
         print("문서 %d개 · 어긋남 0건" % len(found))

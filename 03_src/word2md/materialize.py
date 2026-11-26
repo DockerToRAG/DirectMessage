@@ -535,7 +535,16 @@ def _carry_pages(nodes, pages):
             extra.append(("page_span", "%d-%d" % label.span))
         if extra:
             opens[label.path] = tuple(extra)
-        previous = max(previous, label.span[1])
+        # **`page` 로 올린다. `span[1]` 로 올리면 안 된다** (F-28 · D-54).
+        #
+        # 표식의 뜻은 "다음 블록이 이 쪽에서 **시작한다**" 다. `span[1]` 로
+        # 올리면 1~2쪽에 걸친 블록이 `previous` 를 2 로 밀어, 실제로 2쪽을
+        # 여는 다음 블록이 `2 > 2` 로 걸러진다. 실측 — 표식 395개가
+        # 사라졌다 (우리 1 · 외부 394).
+        #
+        # 블록 **안에서만** 지나간 쪽은 지금처럼 건너뛴다 (D-35) — 그 쪽에서
+        # 시작하는 블록이 없으므로 표식을 낼 자리가 없다.
+        previous = max(previous, label.page)
     out = []
     for node in nodes:
         extra = opens.get(node.path)
