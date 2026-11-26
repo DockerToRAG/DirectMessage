@@ -526,3 +526,62 @@ M3  등급 2 가 비교한 서식의 출처. 가로 정렬을 **실효 값**으�
 `TXBX_census.txt` 에 둔다.
 
 **기존 수치에 영향 없음** — 제품 코드를 바꾸지 않았다.
+
+### 2026-11-26 · 빠진 등록을 메운다 — T1a-3·4·5 도구 여섯
+
+`canon_fix.py`(T1a-3) · `canon_form.py`(T1a-4) · `canon_final.py`(T1a-5)와
+각 일꾼은 커밋됐지만 **이 표에 해시가 적히지 않았다.** `CANON_fix.txt` ·
+`CANON_form.txt` · `CANON_final.txt` 의 수치가 그 도구에서 나왔으므로
+등록한다. 누락이고 수치 정정이 아니다.
+
+| 파일 | 줄 | sha256 |
+|---|---:|---|
+| `canon_fix.py` | 142 | `49b450e18c37de406def7acc1ae5feec0d1a4ced2ee176e06f668c272d8d9850` |
+| `canon_fix_worker.py` | 163 | `3666fb5d52164f77c290fa64d9e5e78d12bb6288b7cee1d311bd310ae5b6a02a` |
+| `canon_form.py` | 153 | `2f3673b959ec9372cb45199bf9dcbaf820edb34fd46716742213860376015759` |
+| `canon_form_worker.py` | 198 | `805d1741b0489b8d5cd8d41ece7d6941ae1aaba7fd5cc8246b0df9afe7e103ae` |
+| `canon_final.py` | 148 | `63449780096363d5669c57e53e25311415b9561341c83bc7f368db5505d04144` |
+| `canon_final_worker.py` | 187 | `e94e9df29f96a8e88513a696ee1b13ba0e3c6907e7626ec800c61bd43ad8951e` |
+
+`CANON_form.txt` 의 "보정 2가 59표" 는 그 파일 안에 **정정이 덧붙어 있다**
+(판정 함수의 흘러내림이 원인이었고, T1a-5 의 독립 토글이 `(b) 단독 0표` 를
+보였다). 등록으로 그 정정을 지우지 않는다.
+
+### 2026-11-26 · 선 없는 표 측정 도구 추가 (L-1)
+
+| 파일 | 줄 | sha256 |
+|---|---:|---|
+| `border_worker.py` | 207 | `73d463b512d1a6ec87391e5e05d96741982a1eeb05fe87674aa94ca97814ff9c` |
+| `borderless.py` | 206 | `4e32cd565c1d34c7fdd7ebff9596e49266a32eb1b0e812cf09c51fa136419339` |
+| `border_diff_worker.py` | 74 | `43a819d053380901a1e724867394b77a9da9cdd989edfeeb82641225e969363c` |
+| `border_sample.py` | 64 | `a43a9f99f194a80d69b874a19d5ea99831f35d0f611fd8735ca16c94fd111c72` |
+
+**실효 테두리**를 세 층으로 합성한다 — ① 표 스타일(`w:basedOn` 사슬을
+겹친다) → ② `w:tbl/w:tblPr/w:tblBorders` → ③ `w:tc/w:tcPr/w:tcBorders`.
+`w:tblStyle` 도 `w:tblBorders` 도 없으면 ①②가 빈 묶음이 되어 **기본 표
+스타일**(테두리 없음)을 따른다.
+
+**칸마다 세 층을 겹친 뒤에 판정한다.** ②에서 `any()` 로 조기 반환하면 표가
+선을 선언하고 모든 칸이 `none` 으로 덮는 경우를 "선 있음" 으로 잘못 때린다.
+반대 방향의 실례가 코퍼스에 있다 — `sample body[1]` 은 표가 여섯 변을
+`none` 으로 끄고 칸이 `single` 로 되살린다 (`cell` 층 166표).
+
+실측: 본문 **661표** 중 보이는 선 **없음 121표 · 35문서**.
+
+**정의의 사각을 수치로 남긴다** — `w:tblStylePr`(표 스타일의 조건 서식)은
+지시의 정의에 없어 판정에 쓰지 않았다. 조건 서식이 선을 주는 스타일을
+참조하는 표는 **선 없음 121표 중 0표** · 선 있음 540표 중 22표다. 선 없음
+쪽이 0이므로 이 사각이 §2 의 수치를 바꾸지 않는다.
+
+**눈금선과 점선 테두리를 가른다** — Word 의 표 눈금선은 OOXML 에 적히지
+않는다. `val="dotted"`·`"dashed"` 는 실제 점선 테두리이므로 "선 있음" 이다
+(코퍼스에 `dashed` 1표).
+
+`border_diff_worker.py` 는 **파이프라인을 고치지 않는다.** 자기 안에서
+`tables.classify` 를 감싸 대상 표의 D1 `kind` 만 `degenerate_row` 로 바꾼 뒤
+파이프라인 전체를 다시 돌려 전후 출력을 견준다 — 라벨만 바꿔 끼우면
+`pipeline._d3` 가 바뀐 라벨을 보지 못한다.
+
+결과 전문은 `05_external/results/BORDER_none.txt` 에 둔다.
+
+**기존 수치에 영향 없음** — 제품 코드를 바꾸지 않았다.
