@@ -98,7 +98,12 @@ def _sort_key(node) -> Tuple:
     숫자만으로 정렬하면 `body[10]` 이 `body[2]` 보다 앞에 온다. 숫자 **열**로
     비교해야 문서 순서가 된다.
     """
-    head = re.sub(r"\[\d+\]|\.r\d+c\d+", "", node.path)
+    # **`sdt` 도 지운다** (D-57 · F-31). 안 지우면 `body[0]sdt[0]` 의 머리가
+    # `bodysdt` 가 되어 `rank 99` 로 떨어지고 **본문 블록 전체 뒤**로 밀린다.
+    # 중첩은 `bodysdtsdt` 라 또 뒤로 간다. 지우면 머리가 `body` 가 되고
+    # 숫자 열 `(0, 2, 0)` 이 문서 순서를 준다 — `w:sdt` 는 본문 흐름의
+    # 투명한 포장이다 (D-56).
+    head = re.sub(r"\[\d+\]|\.r\d+c\d+|sdt", "", node.path)
     if head == "body":
         rank = 0
     elif node.container in _PART_ORDER:

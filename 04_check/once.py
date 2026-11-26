@@ -37,6 +37,8 @@ from word2md.dla import pipeline, walk               # noqa: E402
 
 # 증인의 기댓값. **글자로 적는다** — 제품 코드에서 유도하지 않는다
 WITNESS = ("body[0]", "body[1]sdt[0]")
+# 순서 증인 (F-31). `sdt` 가 본문 사이에 끼어도 **문서 순서**여야 한다
+ORDER = ("body[0]sdt[0]", "body[0]sdt[1]sdt[0]", "body[0]sdt[2]", "body[1]")
 
 
 def _docs():
@@ -87,6 +89,35 @@ def witness(bad: list) -> None:
         bad.append("증인 — 기대에 없는 잎 %s" % extra)
 
 
+def order(bad: list) -> None:
+    """`sdt` 가 본문 사이에 끼었을 때 **문서 순서**인가 (F-31).
+
+        body = ( Sdt(( "A", Sdt(("B",)), "C" )), "D" )
+
+    고치기 전에는 `refined._sort_key` 가 `body[0]sdt[0]` 의 머리를
+    `bodysdt` 로 만들어 `head == "body"` 가 아니게 했고, 그래서 **rank 99**
+    로 본문 전체 뒤로 밀렸다. 중첩은 `bodysdtsdt` 가 되어 또 뒤로 갔다.
+    `I1′ (a)` 가 잡는 것과 같은 어긋남이다.
+    """
+    doc = ir0.Document(body=(
+        ir0.Sdt(blocks=(
+            ir0.Paragraph(inlines=(ir0.Run(text="A"),)),
+            ir0.Sdt(blocks=(ir0.Paragraph(inlines=(ir0.Run(text="B"),)),)),
+            ir0.Paragraph(inlines=(ir0.Run(text="C"),)),
+        )),
+        ir0.Paragraph(inlines=(ir0.Run(text="D"),)),
+    ), source="witness")
+    seq, got = once(doc)
+    print("%-28s 최종 열 %d · 트리 잎 %d" % ("증인 sdt 순서", len(seq),
+                                             len(got)))
+    if tuple(got) != ORDER:
+        bad.append("증인 순서 — 트리 잎이 %s 다 (기대 %s)"
+                   % (list(got), list(ORDER)))
+    if tuple(seq) != ORDER:
+        bad.append("증인 순서 — 최종 열이 %s 다 (기대 %s)"
+                   % (list(seq), list(ORDER)))
+
+
 def check(case: str, path: str, bad: list) -> None:
     doc = parse.parse(path)
     seq, got = once(doc)
@@ -109,6 +140,7 @@ def main(argv=()) -> int:
     print("%-28s %s" % ("문서", "블록 수"))
     print("-" * 64)
     witness(bad)
+    order(bad)
     found = _docs()
     for path in found:
         case = unicodedata.normalize("NFC",
@@ -116,7 +148,7 @@ def main(argv=()) -> int:
         check(case, path, bad)
     print()
     if not bad:
-        print("문서 %d개 + 증인 1 · 어긋남 0건" % len(found))
+        print("문서 %d개 + 증인 2 · 어긋남 0건" % len(found))
         return 0
     print("── 어긋남 ──")
     for line in bad:
