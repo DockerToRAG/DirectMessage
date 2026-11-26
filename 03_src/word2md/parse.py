@@ -324,11 +324,12 @@ def _paragraph(node: ET.Element) -> ir0.Paragraph:
 
 
 def _cell(node: ET.Element,
-          binding: Tuple[Tuple[str, str], ...] = ()) -> ir0.Cell:
+          binding: Tuple[Tuple[str, str], ...] = (),
+          boxes: bool = False) -> ir0.Cell:
     span = node.find(W + "tcPr/" + W + "gridSpan")
     merge = node.find(W + "tcPr/" + W + "vMerge")
     return ir0.Cell(
-        blocks=_blocks(node),
+        blocks=_blocks(node, boxes),
         grid_span=_int(span.get(W + "val") if span is not None else None) or 1,
         v_merge=("" if merge is None
                  else (merge.get(W + "val") or "continue")),
@@ -345,22 +346,25 @@ def _binding(node: ET.Element) -> Tuple[str, str]:
 
 
 def _rows(node: ET.Element,
-          binding: Tuple[Tuple[str, str], ...] = ()) -> List[ir0.Row]:
+          binding: Tuple[Tuple[str, str], ...] = (),
+          boxes: bool = False) -> List[ir0.Row]:
     """`w:tr` 을 거둔다. `w:sdt` 로 감싸인 행도 꺼내고 **결속을 행에 붙인다.**"""
     out: List[ir0.Row] = []
     for child in node:
         if child.tag == W + "tr":
-            out.append(ir0.Row(cells=tuple(_cells(child)), binding=binding,
-                               props=_props(child)))
+            out.append(ir0.Row(cells=tuple(_cells(child, boxes=boxes)),
+                               binding=binding, props=_props(child)))
         elif child.tag == W + "sdt":
             content = child.find(W + "sdtContent")
             if content is not None:
-                out.extend(_rows(content, binding + (_binding(child),)))
+                out.extend(_rows(content, binding + (_binding(child),),
+                                 boxes))
     return out
 
 
 def _cells(row: ET.Element,
-           binding: Tuple[Tuple[str, str], ...] = ()) -> List[ir0.Cell]:
+           binding: Tuple[Tuple[str, str], ...] = (),
+           boxes: bool = False) -> List[ir0.Cell]:
     """`w:tc` 를 거둔다. `w:sdt` 로 감싸인 셀도 꺼내고 **결속을 셀에 붙인다.**
 
     실측: sample 의 `주제` 가 `tbl/tr/sdt` 자리다. 감싼 `w:sdt` 를 그냥 벗기면
@@ -370,26 +374,27 @@ def _cells(row: ET.Element,
     out: List[ir0.Cell] = []
     for child in row:
         if child.tag == W + "tc":
-            out.append(_cell(child, binding))
+            out.append(_cell(child, binding, boxes))
         elif child.tag == W + "sdt":
             content = child.find(W + "sdtContent")
             if content is not None:
-                out.extend(_cells(content, binding + (_binding(child),)))
+                out.extend(_cells(content, binding + (_binding(child),),
+                                  boxes))
     return out
 
-def _table(node: ET.Element) -> ir0.Table:
+def _table(node: ET.Element, boxes: bool = False) -> ir0.Table:
     style = node.find(W + "tblPr/" + W + "tblStyle")
     grid = tuple(_twip(col, "w")
                  for col in node.findall(W + "tblGrid/" + W + "gridCol"))
     # `w:sdt` 가 행 자리와 셀 자리에도 온다. `findall("tc")` 만 보면 감싸진
     # 셀을 통째로 놓친다. 실측: sample 의 `body/tbl/tr/sdt` 안에 셀 1개.
-    rows = tuple(_rows(node))
+    rows = tuple(_rows(node, boxes=boxes))
     return ir0.Table(rows=rows, grid=grid, props=_props(node),
                      style=_ref(style.get(W + "val", "")
                                 if style is not None else ""))
 
 
-def _sdt(node: ET.Element) -> ir0.Sdt:
+def _sdt(node: ET.Element, boxes: bool = False) -> ir0.Sdt:
     pr = node.find(W + "sdtPr")
     alias = pr.find(W + "alias") if pr is not None else None
     bind = pr.find(W + "dataBinding") if pr is not None else None
@@ -397,18 +402,63 @@ def _sdt(node: ET.Element) -> ir0.Sdt:
     return ir0.Sdt(
         alias=(alias.get(W + "val", "") if alias is not None else ""),
         xpath=(bind.get(W + "xpath", "") if bind is not None else ""),
-        blocks=_blocks(content) if content is not None else ())
+        blocks=_blocks(content, boxes) if content is not None else ())
 
 
-def _blocks(owner: ET.Element) -> Tuple[ir0.Block, ...]:
+MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
+
+
+def _textboxes(para: ET.Element) -> List[ET.Element]:
+    """그 문단에 앵커된 `w:txbxContent`. **`mc:Fallback` 쪽은 뺀다** (D-53).
+
+    `mc:AlternateContent` 는 같은 상자를 `mc:Choice`(DrawingML)와
+    `mc:Fallback`(VML) 로 **두 벌** 적는다. 둘 다 읽으면 글자가 두 벌이
+    된다 — 실측 295 / 295 쌍이다. `Choice` 쪽만 읽는다.
+    """
+    parent = {kid: node for node in para.iter() for kid in node}
+    out: List[ET.Element] = []
+    for box in para.iter(W + "txbxContent"):
+        cursor = parent.get(box)
+        skip = False
+        while cursor is not None and cursor is not para:
+            if cursor.tag == MC + "Fallback":
+                skip = True            # 같은 상자의 VML 사본이다
+                break
+            if cursor.tag in (W + "txbxContent", W + "p"):
+                skip = True            # **더 안쪽 문단의 상자**다
+                break                  # 그 문단이 자기 차례에 펼친다
+            cursor = parent.get(cursor)
+        if not skip:
+            out.append(box)
+    return out
+
+
+def _blocks(owner: ET.Element,
+            boxes: bool = False) -> Tuple[ir0.Block, ...]:
+    """블록 열. `boxes` 가 참이면 **텍스트 상자를 펼친다** (D-53).
+
+    `boxes` 를 본문 쪽에서만 참으로 준다 — 머리말·꼬리말·각주의 상자는
+    지금 정책대로 버린다 (`AGENTS.md` §5 가 그 파트를 버린다).
+    """
     out: List[ir0.Block] = []
     for child in owner:
         if child.tag == W + "p":
             out.append(_paragraph(child))
+            if not boxes:
+                continue
+            # **선형화 규칙** — 블록은 문단 안에 들어갈 수 없으므로 담고
+            # 있는 문단 **바로 뒤**에 펼친다. 화면 위치로 순서를 바꾸지
+            # 않는다
+            where = str(len(out) - 1)
+            for box in _textboxes(child):
+                for block in _blocks(box, boxes):
+                    out.append(dataclasses.replace(
+                        block, origin="textbox", anchor=where)
+                        if hasattr(block, "origin") else block)
         elif child.tag == W + "tbl":
-            out.append(_table(child))
+            out.append(_table(child, boxes))
         elif child.tag == W + "sdt":
-            out.append(_sdt(child))
+            out.append(_sdt(child, boxes))
     return tuple(out)
 
 
@@ -616,7 +666,7 @@ def parse(src: str) -> ir0.Document:
                               blocks=_part_blocks(sub)))
 
     name = os.path.basename(os.path.normpath(src))
-    return ir0.Document(body=_blocks(body), sections=sections,
+    return ir0.Document(body=_blocks(body, True), sections=sections,
                         parts=tuple(parts), props=_doc_props(src),
                         source=name + ".docx" if os.path.isdir(src) else name,
                         default_size=_STYLES.default_size)

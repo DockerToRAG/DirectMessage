@@ -384,6 +384,14 @@ class Paragraph:
     # 자리를 버릴 수 없다. offset 이 그 자리를 담는다 — `0` 이면 문단 머리,
     # `len(text)` 면 문단 끝이다.
     page_marks: Tuple[int, ...] = ()
+    # **출처** — 텍스트 상자에서 펼친 블록이면 `"textbox"` (D-53).
+    #
+    # 블록은 문단 안에 들어갈 수 없으므로 상자의 블록을 **담고 있는 문단 바로
+    # 뒤**에 펼친다 (선형화 규칙). 펼친 뒤에는 원문에서 어디서 왔는지가
+    # 사라지므로 출처를 블록에 적는다 — `roundtrip` 이 이 속성으로 센다.
+    origin: str = ""
+    # 앵커 문단의 **같은 컨테이너 안 색인**. 펼친 블록만 채운다
+    anchor: str = ""
 
     @property
     def text(self) -> str:
@@ -444,6 +452,8 @@ class Table:
     grid: Tuple[Length, ...] = ()  # w:tblGrid/w:gridCol 선언 너비
     style: StyleRef = StyleRef()
     props: Props = dataclasses.field(default_factory=dict)
+    origin: str = ""           # D-53 — 텍스트 상자에서 펼친 표
+    anchor: str = ""
 
 
 @dataclasses.dataclass(frozen=True)

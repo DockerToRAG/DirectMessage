@@ -125,7 +125,7 @@ class Labels:
 
 
 def _d0(doc, sites, tsites, out):
-    return _stats.measure(_body(sites), doc.default_size)
+    return _stats.measure(_outside_box(sites), doc.default_size)
 
 
 def _d1(doc, sites, tsites, out):
@@ -145,6 +145,21 @@ def _body(sites):
     return tuple(s for s in sites if s.container in ("body", "cell"))
 
 
+def _outside_box(sites):
+    """텍스트 상자에서 펼친 문단을 **뺀다** (D-53).
+
+    `D0`(문서 통계)과 `D3`(제목 후보)에서만 뺀다. 상자 글자는 도형 라벨이
+    섞여 있어 본문 기준값을 흔들고 — 실측 134상자 가운데 **5자 이하가
+    42개** 다 — 제목으로 승격될 이유도 없다. 상자 블록은 **일반 문단으로만**
+    나간다.
+
+    캡션 귀속(`D7`)과 블록 라벨(`DB`)에서는 빼지 않는다. 상자 안에도 캡션이
+    있을 수 있고, 라벨이 없으면 노드가 트리에서 사라진다 (I1′).
+    """
+    return tuple(s for s in _body(sites)
+                 if getattr(s.para, "origin", "") != "textbox")
+
+
 # **셀 승격**(`promote_cells`) 대상 — 셀 문단을 본문 문단과 같은 자격으로
 # 보는 표다. D3 이 그 안에서도 제목을 판정한다 (D-15).
 #
@@ -160,7 +175,8 @@ _PROMOTE = ("degenerate_row", "degenerate_col", "grid")
 def _d3(doc, sites, tsites, out):
     layout = frozenset(item.path for item in out["D1"]
                        if item.kind in _PROMOTE)
-    return _headings.label(_body(sites), out["D0"], layout=layout)
+    return _headings.label(_outside_box(sites), out["D0"],
+                           layout=layout)
 
 
 def _d7(doc, sites, tsites, out):

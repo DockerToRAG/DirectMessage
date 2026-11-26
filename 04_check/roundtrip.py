@@ -46,7 +46,7 @@ C = parse.C
 # 원문과 대조하는 key. 순서대로 출력한다
 CHECK = ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열", "차트점",
          "Math", "Sdt", "Hyperlink", "Break", "FootnoteRef", "PageMark",
-         "절", "절-붙은곳", "절-단", "절-단간격")
+         "절", "절-붙은곳", "절-단", "절-단간격", "상자글자")
 
 # 대조하지 않는 key. **사유 없이 넣지 않는다.**
 ALLOW = {
@@ -126,12 +126,28 @@ def tally_blocks(blocks):
     return collections.Counter()
 
 
+def _deep_text(block) -> int:
+    """블록 하나가 담은 **모든** 글자 수. 상자 안 표의 셀까지 센다."""
+    if isinstance(block, ir0.Paragraph):
+        return len(block.text)
+    if isinstance(block, ir0.Table):
+        return sum(_deep_text(b) for r in block.rows for c in r.cells
+                   for b in c.blocks)
+    if isinstance(block, ir0.Sdt):
+        return sum(_deep_text(b) for b in block.blocks)
+    return 0
+
+
 def tally(doc):
     out = collections.Counter()
     for part in (doc.body,) + tuple(p.blocks for p in doc.parts):
         for block in walk(part):
             if isinstance(block, ir0.Paragraph):
                 out["문단"] += 1
+                # **출처 속성으로 센다** (D-53) — 펼친 뒤에는 원문 자리를
+                # 알 수 없으므로 블록에 적힌 출처가 유일한 근거다
+                if getattr(block, "origin", "") == "textbox":
+                    out["상자글자"] += len(block.text)
                 # **속성이라 `type().__name__` 으로 자동 생성되지 않는다.**
                 # 명시적으로 세지 않으면 전사가 틀려도 이 검사가 통과한다
                 out["PageMark"] += sum(len(p.page_marks)
@@ -154,6 +170,10 @@ def tally(doc):
                 out["속성"] += len(block.props)
             elif isinstance(block, ir0.Table):
                 out["표"] += 1
+                if getattr(block, "origin", "") == "textbox":
+                    # **상자 안 표의 글자는 셀에 있다.** 셀 문단에는 출처가
+                    # 붙지 않으므로(최상위 블록만 붙는다) 통째로 센다
+                    out["상자글자"] += _deep_text(block)
                 out["속성"] += len(block.props)
                 for row in block.rows:
                     out["속성"] += len(row.props)
@@ -217,6 +237,24 @@ def source(path):
             body = root.find(W + "body") if name.endswith("document.xml") else root
             if body is None:
                 continue
+            # **상자 글자** — `mc:Fallback` 쪽을 뺀 `w:txbxContent` 의
+            # 글자 수 (D-53). 본문 파트만 센다 — 머리말·꼬리말의 상자는
+            # 전사하지 않는 정책이다
+            if name.endswith("document.xml"):
+                parent = {k: q for q in body.iter() for k in q}
+                for box in body.iter(W + "txbxContent"):
+                    cur, skip = parent.get(box), False
+                    while cur is not None:
+                        if cur.tag == MC + "Fallback":
+                            skip = True
+                            break
+                        cur = parent.get(cur)
+                    if not skip:
+                        # **탭도 글자다** — `_run` 이 `w:tab` 을 `"\t"` 로
+                        # 전사하므로 `w:t` 만 세면 IR₀ 쪽이 더 많아진다
+                        out["상자글자"] += sum(len(t.text or "")
+                                            for t in box.iter(W + "t"))
+                        out["상자글자"] += len(list(box.iter(W + "tab")))
             out["문단"] += len(list(body.iter(W + "p")))
             out["표"] += len(list(body.iter(W + "tbl")))
             out["셀"] += len(list(body.iter(W + "tc")))
@@ -284,10 +322,58 @@ def source(path):
     return out
 
 
+def probe() -> list:
+    """합성 증인 — **`mc:Choice` 만 읽고 `Fallback` 은 안 읽는가** (D-53).
+
+    기댓값을 글자로 적는다 (§6.5). `mc:AlternateContent` 는 같은 상자를
+    두 벌 적으므로 둘 다 읽으면 글자가 **두 벌**이 된다.
+
+        <w:p>
+          <w:r><mc:AlternateContent>
+            <mc:Choice>  …<w:txbxContent><w:p>CHOICE</w:p></w:txbxContent>
+            <mc:Fallback>…<w:txbxContent><w:p>FALLBACK</w:p></w:txbxContent>
+          </mc:AlternateContent></w:r>
+          <w:r><w:t>본문</w:t></w:r>
+        </w:p>
+
+    기대 — 상자 블록 **1개** · 글자 `"CHOICE"` · 앵커 `"0"`(바로 앞 문단).
+    """
+    xml = (
+        '<w:p xmlns:w="%s" xmlns:mc="%s">'
+        '<w:r><mc:AlternateContent>'
+        '<mc:Choice Requires="wps"><w:drawing><w:txbxContent>'
+        '<w:p><w:r><w:t>CHOICE</w:t></w:r></w:p>'
+        '</w:txbxContent></w:drawing></mc:Choice>'
+        '<mc:Fallback><w:pict><w:txbxContent>'
+        '<w:p><w:r><w:t>FALLBACK</w:t></w:r></w:p>'
+        '</w:txbxContent></w:pict></mc:Fallback>'
+        '</mc:AlternateContent></w:r>'
+        '<w:r><w:t>본문</w:t></w:r></w:p>'
+        % (W[1:-1], parse.MC[1:-1]))
+    holder = ET.fromstring('<w:body xmlns:w="%s">%s</w:body>'
+                           % (W[1:-1], xml.split("?>")[-1]))
+    got = parse._blocks(holder, True)
+    bad = []
+    boxed = [b for b in got if getattr(b, "origin", "") == "textbox"]
+    if len(boxed) != 1:
+        bad.append("증인 — 상자 블록이 %d개다 (기대 1). **`Fallback` 을 함께"
+                   " 읽으면 2개가 된다**" % len(boxed))
+        return bad
+    if boxed[0].text != "CHOICE":
+        bad.append("증인 — 상자 글자가 %r 다 (기대 'CHOICE')" % boxed[0].text)
+    if boxed[0].anchor != "0":
+        bad.append("증인 — 앵커가 %r 다 (기대 '0' — 바로 앞 문단)"
+                   % boxed[0].anchor)
+    if len(got) != 2 or got[0].text != "본문":
+        bad.append("증인 — 블록 열이 %s 다 (기대 [앵커 문단, 상자])"
+                   % [getattr(b, "text", "?")[:8] for b in got])
+    return bad
+
+
 def main():
     bad = 0
     loose = {}
-    broken = []
+    broken = list(probe())
     print("%-22s %-12s %8s %8s  %s" % ("문서", "항목", "원문", "IR0", ""))
     print("-" * 66)
     found = _docs()
