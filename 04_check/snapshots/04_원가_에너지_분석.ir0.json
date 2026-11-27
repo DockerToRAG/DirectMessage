@@ -4,6 +4,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [
     {
      "_": "Run",
@@ -53,6 +55,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [
     {
      "_": "Run",
@@ -102,6 +106,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [
     {
      "_": "Run",
@@ -225,6 +231,8 @@
         {
          "_": "Paragraph",
          "anchor": "",
+         "bookmarks": [],
+         "fields": [],
          "inlines": [
           {
            "_": "Run",
@@ -287,6 +295,8 @@
         {
          "_": "Paragraph",
          "anchor": "",
+         "bookmarks": [],
+         "fields": [],
          "inlines": [
           {
            "_": "Run",
@@ -356,6 +366,8 @@
         {
          "_": "Paragraph",
          "anchor": "",
+         "bookmarks": [],
+         "fields": [],
          "inlines": [
           {
            "_": "Chart",
@@ -522,6 +534,8 @@
         {
          "_": "Paragraph",
          "anchor": "",
+         "bookmarks": [],
+         "fields": [],
          "inlines": [
           {
            "_": "Chart",
@@ -843,6 +857,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [],
    "numbering": null,
    "origin": "",
@@ -864,6 +880,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [
     {
      "_": "Run",
@@ -913,6 +931,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [
     {
      "_": "Run",
@@ -951,6 +971,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [
     {
      "_": "Chart",
@@ -1275,6 +1297,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [
     {
      "_": "Run",
@@ -1334,6 +1358,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [
     {
      "_": "Run",
@@ -1383,6 +1409,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [
     {
      "_": "Run",
@@ -1421,6 +1449,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [
     {
      "_": "Chart",
@@ -1907,6 +1937,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [
     {
      "_": "Run",
@@ -1966,6 +1998,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [
     {
      "_": "Run",
@@ -2015,6 +2049,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [
     {
      "_": "Chart",
@@ -2220,6 +2256,8 @@
   {
    "_": "Paragraph",
    "anchor": "",
+   "bookmarks": [],
+   "fields": [],
    "inlines": [
     {
      "_": "Run",
@@ -2277,6 +2315,7 @@
    }
   }
  ],
+ "bookmarks": [],
  "default_size": 22,
  "parts": [],
  "props": {

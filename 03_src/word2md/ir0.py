@@ -357,6 +357,51 @@ class FootnoteRef:
     ident: str = ""
 
 
+@dataclasses.dataclass(frozen=True)
+class FieldMark:
+    """필드 **구간**의 한 문단짜리 조각 (F8-1).
+
+    복합 필드(`w:fldChar` begin·separate·end + `w:instrText`)와 간단
+    필드(`w:fldSimple`)를 같은 모양으로 담는다.
+
+    **인라인 노드로 두지 않는 이유는 `page_marks` 와 같다** (D-33) —
+    `inlines` 를 빈 여부·개수·첫 원소로 보는 자리가 24곳이고, 거기에 노드를
+    더하면 전부 다시 봐야 한다. 그래서 `text` 기준 **글자 offset** 으로
+    자리를 담는다.
+
+    **여러 문단에 걸친 필드는 조각이 여럿이고 `ident` 가 같다.** 조각을
+    `ident` 로 모으면 하나의 구간이 된다 — IR₀ 가 블록을 문단으로 나누므로
+    구간 자체를 한 객체로 둘 자리가 없다.
+    """
+
+    ident: int = 0          # 문서 안에서 유일한 번호. 문서 순서로 매긴다
+    kind: str = ""          # 코드의 **첫 낱말**. TOC · PAGEREF · HYPERLINK …
+    code: str = ""          # 코드 전문 (`w:instrText` 를 이어 붙인 것)
+    depth: int = 0          # 중첩 깊이. 0 이 바깥
+    simple: bool = False    # `w:fldSimple` 이면 참
+    part: str = "result"    # "code"(코드 범위) | "result"(결과 범위)
+    start: int = 0          # 이 문단 안 글자 offset
+    end: int = 0
+    opens: bool = False     # 이 문단에서 **시작**한다
+    closes: bool = False    # 이 문단에서 **끝난다**
+
+
+@dataclasses.dataclass(frozen=True)
+class BookMark:
+    """`w:bookmarkStart`·`w:bookmarkEnd` 하나.
+
+    문단 **밖**(본문·행·칸 자리)의 책갈피는 **다음 문단**에 붙이고
+    `outside` 를 참으로 둔다 — 블록 사이에 담을 자리가 없기 때문이다. 뒤에
+    문단이 없는 것은 `Document.bookmarks` 로 간다.
+    """
+
+    name: str = ""          # `w:bookmarkStart/@w:name`. 끝 표시는 빈 문자열
+    ident: str = ""         # `@w:id`
+    kind: str = "start"     # start | end
+    at: int = 0             # `text` 기준 글자 offset
+    outside: bool = False   # 문단 밖에서 와 이 문단에 붙였다
+
+
 # `Sdt` 가 들어 있는 이유: `w:sdt` 는 블록 자리에도, **런 자리에도** 온다.
 # 실측 `sample.docx` 에 인라인 `w:sdt` 가 2 건이고 둘 다 `docProps` 결속이다
 # (`제목` · `회사`). 선언에서 빼면 파서가 넣는 값과 타입이 어긋난다.
@@ -384,6 +429,10 @@ class Paragraph:
     # 자리를 버릴 수 없다. offset 이 그 자리를 담는다 — `0` 이면 문단 머리,
     # `len(text)` 면 문단 끝이다.
     page_marks: Tuple[int, ...] = ()
+    # **필드 구간과 책갈피** (F8-1). 선언을 담기만 한다 — 판정하지 않는다.
+    # 자리는 `page_marks` 와 같은 규약으로 `text` 기준 글자 offset 이다
+    fields: Tuple[FieldMark, ...] = ()
+    bookmarks: Tuple[BookMark, ...] = ()
     # **출처** — 텍스트 상자에서 펼친 블록이면 `"textbox"` (D-53).
     #
     # 블록은 문단 안에 들어갈 수 없으므로 상자의 블록을 **담고 있는 문단 바로
@@ -556,6 +605,9 @@ class Document:
     body: Tuple[Block, ...] = ()
     sections: Tuple[Section, ...] = ()
     parts: Tuple[Part, ...] = ()
+    # 뒤에 문단이 없어 어느 문단에도 붙지 못한 책갈피 (F8-1). 문서 끝이나
+    # 파트 끝의 `w:bookmarkEnd` 가 여기 온다 — 버리면 수가 맞지 않는다
+    bookmarks: Tuple[BookMark, ...] = ()
     props: Props = dataclasses.field(default_factory=dict)  # docProps 3종
     source: str = ""
     # `styles.xml` 의 `w:docDefaults` 가 선언한 글자 크기 (half-point).

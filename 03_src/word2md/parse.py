@@ -137,7 +137,153 @@ def _drawing(node: ET.Element):
         anchored=anchor is not None, name=name)
 
 
-def _run(node: ET.Element) -> Tuple[List[ir0.Inline], Tuple[int, ...]]:
+class _Marks:
+    """한 **루트**(본문 또는 파트)를 읽는 동안의 필드 스택과 책갈피 대기열.
+
+    `_STYLES`·`_RELS` 와 같은 지위의 문서 단위 상태다 (D-35 가 적은 "문서
+    단위 계산" 과 같은 꼴). 루트마다 `_reset_marks()` 로 비우므로 본문에서
+    열린 필드가 파트로 **새지 않는다**.
+    """
+
+    def __init__(self) -> None:
+        self.stack: List[dict] = []     # 열려 있는 필드. 문단을 넘는다
+        self.count = 0                  # 다음 `ident`
+        self.pending: List[tuple] = []  # 문단 밖 책갈피 — 다음 문단에 붙인다
+        self.tail: List[ir0.BookMark] = []   # 붙일 문단이 없던 것
+
+
+_MARKS = _Marks()
+
+
+def _reset_marks() -> None:
+    _MARKS.stack = []
+    _MARKS.count = 0
+    _MARKS.pending = []
+
+
+def _kind_of(code: str) -> str:
+    """필드 종류는 **코드의 첫 낱말**이다. 명세가 정한 식별자다."""
+    head = (code or "").split()
+    return head[0].upper() if head else ""
+
+
+def _lift(events: List[tuple], base: int, cap: int = -1) -> List[tuple]:
+    """자리를 담은 사건의 offset 을 감싼 쪽 기준으로 올린다.
+
+    `cap` 이 음수가 아니면 그 값으로 자른다 — 하이퍼링크 안의 `w:sdt` 처럼
+    **글자가 부모 `text` 에 들어가지 않는** 컨테이너에서 offset 이
+    `len(text)` 를 넘지 않게 한다 (`_inlines` 의 `page_marks` 와 같은 규약).
+    """
+    out: List[tuple] = []
+    for event in events:
+        tag = event[0]
+        if tag == "instr":
+            out.append(event)
+            continue
+        off = event[-1]
+        if cap >= 0:
+            off = min(off, cap)
+        out.append(event[:-1] + (base + off,))
+    return out
+
+
+def _marks_of(events: List[tuple],
+              length: int) -> Tuple[Tuple[ir0.FieldMark, ...],
+                                    Tuple[ir0.BookMark, ...]]:
+    """문단 하나의 `(필드 조각, 책갈피)`. **스택이 문단을 넘는다.**
+
+    문단에 들어올 때 이미 열려 있던 필드는 offset `0` 에서 조각을 열고,
+    문단이 끝날 때 닫히지 않은 조각은 `len(text)` 에서 `closes=False` 로
+    닫는다. 그래서 조각을 `ident` 로 모으면 원문 구간이 복원된다.
+    """
+    books: List[ir0.BookMark] = []
+    for name, ident, kind in _MARKS.pending:
+        books.append(ir0.BookMark(name=name, ident=ident, kind=kind,
+                                  at=0, outside=True))
+    _MARKS.pending = []
+    rows: List[tuple] = []
+    live: dict = {}
+    for item in _MARKS.stack:
+        live[item["ident"]] = [item["part"], 0, False]
+
+    def shut(item: dict, at: int, closes: bool) -> None:
+        if item["ident"] not in live:
+            return
+        part, start, opens = live.pop(item["ident"])
+        rows.append((start, item["depth"], item["ident"],
+                     ir0.FieldMark(ident=item["ident"], kind=item["kind"],
+                                   code=item["code"], depth=item["depth"],
+                                   simple=item["simple"], part=part,
+                                   start=start, end=at, opens=opens,
+                                   closes=closes)))
+
+    for event in events:
+        tag = event[0]
+        if tag in ("begin", "sbegin"):
+            simple = tag == "sbegin"
+            body = (event[1] or "").strip() if simple else ""
+            at = event[-1]
+            item = {"ident": _MARKS.count, "kind": _kind_of(body),
+                    "code": body, "depth": len(_MARKS.stack),
+                    "simple": simple,
+                    "part": "result" if simple else "code"}
+            _MARKS.count += 1
+            _MARKS.stack.append(item)
+            live[item["ident"]] = [item["part"], at, True]
+        elif tag == "instr":
+            if _MARKS.stack:
+                top = _MARKS.stack[-1]
+                top["code"] = top["code"] + (event[1] or "")
+                top["kind"] = _kind_of(top["code"])
+        elif tag == "sep":
+            if _MARKS.stack:
+                top = _MARKS.stack[-1]
+                top["code"] = top["code"].strip()
+                shut(top, event[-1], False)
+                top["part"] = "result"
+                live[top["ident"]] = ["result", event[-1], False]
+        elif tag in ("end", "send"):
+            if _MARKS.stack:
+                shut(_MARKS.stack.pop(), event[-1], True)
+        elif tag == "bstart":
+            books.append(ir0.BookMark(name=event[1], ident=event[2],
+                                      kind="start", at=event[3]))
+        elif tag == "bend":
+            books.append(ir0.BookMark(ident=event[1], kind="end",
+                                      at=event[2]))
+    for item in list(_MARKS.stack):
+        shut(item, length, False)
+    rows.sort(key=lambda row: (row[0], row[1], row[2]))
+    return tuple(row[3] for row in rows), tuple(books)
+
+
+def _hangs() -> List[ir0.BookMark]:
+    """대기열에 남은 책갈피 — 뒤에 문단이 없었다. 버리면 수가 안 맞는다."""
+    out = [ir0.BookMark(name=name, ident=ident, kind=kind, at=0,
+                        outside=True)
+           for name, ident, kind in _MARKS.pending]
+    _MARKS.pending = []
+    return out
+
+
+def _book_event(child: ET.Element, base: int) -> tuple:
+    if child.tag == W + "bookmarkStart":
+        return ("bstart", child.get(W + "name", ""),
+                child.get(W + "id", ""), base)
+    return ("bend", child.get(W + "id", ""), base)
+
+
+def _hold(child: ET.Element) -> None:
+    """문단 **밖**의 책갈피를 대기열에 둔다 — 다음 문단에 붙는다."""
+    if child.tag == W + "bookmarkStart":
+        _MARKS.pending.append((child.get(W + "name", ""),
+                               child.get(W + "id", ""), "start"))
+    else:
+        _MARKS.pending.append(("", child.get(W + "id", ""), "end"))
+
+
+def _run(node: ET.Element) -> Tuple[List[ir0.Inline], Tuple[int, ...],
+                                    List[tuple]]:
     """`w:r` 하나. 한 런이 여러 인라인을 낼 수 있다 (글자 + 그림 + 탭).
 
     둘째 값은 **이 런 안에서** 본 `w:lastRenderedPageBreak` 의 글자
@@ -153,6 +299,7 @@ def _run(node: ET.Element) -> Tuple[List[ir0.Inline], Tuple[int, ...]]:
     ref = _ref(style.get(W + "val", "") if style is not None else "")
     text: List[str] = []
     marks: List[int] = []
+    events: List[tuple] = []       # 필드 경계와 코드 (F8-1)
     count = 0                      # 이 런이 지금까지 낸 글자 수
     for child in node:
         tag = _local(child.tag)
@@ -187,15 +334,28 @@ def _run(node: ET.Element) -> Tuple[List[ir0.Inline], Tuple[int, ...]]:
                     break
         elif child.tag == W + "footnoteReference":
             out.append(ir0.FootnoteRef(ident=child.get(W + "id", "")))
+        elif child.tag == W + "fldChar":
+            # **필드 경계는 글자가 없다** — 캐시(`lastRenderedPageBreak`)와
+            # 같은 규약으로 자리만 적는다 (F8-1)
+            kind = child.get(W + "fldCharType", "")
+            if kind == "begin":
+                events.append(("begin", count))
+            elif kind == "separate":
+                events.append(("sep", count))
+            elif kind == "end":
+                events.append(("end", count))
+        elif child.tag == W + "instrText":
+            events.append(("instr", child.text or ""))
         elif tag == "pict":                   # VML. 원문만 남긴다
             out.append(ir0.Math(xml=ET.tostring(child, encoding="unicode")))
     if text:
         out.append(ir0.Run(text="".join(text), style=ref, props=props))
-    return out, tuple(marks)
+    return out, tuple(marks), events
 
 
 def _inlines(owner: ET.Element, inside_link: bool = False
-             ) -> Tuple[Tuple[ir0.Inline, ...], Tuple[int, ...]]:
+             ) -> Tuple[Tuple[ir0.Inline, ...], Tuple[int, ...],
+                        List[tuple]]:
     """문단의 자식을 순서대로. **수식과 링크는 런과 같은 층에 있다.**
 
     둘째 값은 `w:lastRenderedPageBreak` 의 글자 offset 이고, **감싼 쪽의
@@ -224,11 +384,13 @@ def _inlines(owner: ET.Element, inside_link: bool = False
     """
     out: List[ir0.Inline] = []
     marks: List[int] = []
+    events: List[tuple] = []
     base = 0                       # 앞선 인라인이 **감싼 쪽 기준으로** 낸 글자
     for child in owner:
         if child.tag == W + "r":
-            got, local = _run(child)
+            got, local, said = _run(child)
             marks.extend(base + off for off in local)
+            events.extend(_lift(said, base))
             out.extend(got)
             # 런은 두 컨테이너가 똑같이 센다 — `text_of(Run) == run.text`
             base += sum(len(item.text) for item in got
@@ -236,13 +398,15 @@ def _inlines(owner: ET.Element, inside_link: bool = False
         elif child.tag == W + "hyperlink":
             rid = child.get(R + "id", "")
             found = _RELS.target(rid)
-            inner, inner_marks = _inlines(child, inside_link=True)
+            inner, inner_marks, inner_events = _inlines(child,
+                                                        inside_link=True)
             link = ir0.Hyperlink(
                 rid=rid, anchor=child.get(W + "anchor", ""),
                 url=found.url or found.path,
                 children=inner)
             step = len(ir0.text_of(link))
             marks.extend(base + min(off, step) for off in inner_marks)
+            events.extend(_lift(inner_events, base, cap=step))
             out.append(link)
             # 하이퍼링크 안에서는 중첩 하이퍼링크의 글자를 세지 않는다
             base += 0 if inside_link else step
@@ -264,7 +428,20 @@ def _inlines(owner: ET.Element, inside_link: bool = False
             out.append(item)
             # 하이퍼링크 안에서는 `Sdt` 글자가 부모 `text` 에 안 들어간다
             base += 0 if inside_link else len(ir0.text_of(item))
-    return tuple(out), tuple(marks)
+        elif child.tag in (W + "bookmarkStart", W + "bookmarkEnd"):
+            events.append(_book_event(child, base))
+        elif child.tag == W + "fldSimple":
+            # **투명한 포장이다** — 결과 글자가 문단 글자에 들어와야 한다.
+            # 분기가 없어 글자를 잃고 있었다 (코퍼스 본문 0건 · 파트 4건)
+            inner, inner_marks, inner_events = _inlines(child, inside_link)
+            step = sum(len(ir0.text_of(one)) for one in inner)
+            events.append(("sbegin", child.get(W + "instr", ""), base))
+            marks.extend(base + off for off in inner_marks)
+            events.extend(_lift(inner_events, base))
+            out.extend(inner)
+            events.append(("send", base + step))
+            base += step
+    return tuple(out), tuple(marks), events
 
 
 def _sdt_inline(node: ET.Element) -> ir0.Sdt:
@@ -273,11 +450,19 @@ def _sdt_inline(node: ET.Element) -> ir0.Sdt:
     alias = pr.find(W + "alias") if pr is not None else None
     bind = pr.find(W + "dataBinding") if pr is not None else None
     content = node.find(W + "sdtContent")
-    inner, marks = (_inlines(content) if content is not None else ((), ()))
+    inner, marks, events = (_inlines(content) if content is not None
+                            else ((), (), []))
+    # **안쪽 사건은 안쪽 문단에 붙인다.** 겉 문단 offset 으로 환산하려면
+    # `text` 의 `Sdt` 평탄화 규칙을 복제해야 한다 (D-33 비용 2). 인라인
+    # `w:sdt` 는 코퍼스에 2건이고 그 안의 필드는 **0건**이다 — 필드가 들어
+    # 있으면 조립 순서가 겉 문단보다 앞서는 한계가 있고, 발화하면 보인다
+    fields, books = _marks_of(events, sum(len(ir0.text_of(one))
+                                          for one in inner))
     return ir0.Sdt(
         alias=(alias.get(W + "val", "") if alias is not None else ""),
         xpath=(bind.get(W + "xpath", "") if bind is not None else ""),
-        blocks=((ir0.Paragraph(inlines=inner, page_marks=marks),)
+        blocks=((ir0.Paragraph(inlines=inner, page_marks=marks,
+                               fields=fields, bookmarks=books),)
                 if inner else ()))
 
 
@@ -315,9 +500,11 @@ def _paragraph(node: ET.Element) -> ir0.Paragraph:
         found = _NUMBERING.level(num_id, index)
         numbering = ir0.NumRef(num_id=num_id, level=index,
                                fmt=found.fmt, lvl_text=found.text)
-    inlines, marks = _inlines(node)
+    inlines, marks, events = _inlines(node)
+    fields, books = _marks_of(events, sum(len(ir0.text_of(one))
+                                          for one in inlines))
     return ir0.Paragraph(
-        inlines=inlines, page_marks=marks,
+        inlines=inlines, page_marks=marks, fields=fields, bookmarks=books,
         style=_ref(style.get(W + "val", "") if style is not None else ""),
         outline=_int(outline.get(W + "val") if outline is not None else None),
         numbering=numbering, props=props)
@@ -359,6 +546,8 @@ def _rows(node: ET.Element,
             if content is not None:
                 out.extend(_rows(content, binding + (_binding(child),),
                                  boxes))
+        elif child.tag in (W + "bookmarkStart", W + "bookmarkEnd"):
+            _hold(child)
     return out
 
 
@@ -380,6 +569,8 @@ def _cells(row: ET.Element,
             if content is not None:
                 out.extend(_cells(content, binding + (_binding(child),),
                                   boxes))
+        elif child.tag in (W + "bookmarkStart", W + "bookmarkEnd"):
+            _hold(child)
     return out
 
 def _table(node: ET.Element, boxes: bool = False) -> ir0.Table:
@@ -459,6 +650,8 @@ def _blocks(owner: ET.Element,
             out.append(_table(child, boxes))
         elif child.tag == W + "sdt":
             out.append(_sdt(child, boxes))
+        elif child.tag in (W + "bookmarkStart", W + "bookmarkEnd"):
+            _hold(child)            # 문단 밖 책갈피 — 다음 문단에 붙는다
     return tuple(out)
 
 
@@ -651,6 +844,7 @@ def parse(src: str) -> ir0.Document:
     # 참조. `rId` 순서가 아니라 경로 순서로 담아 결정성을 고정한다.
     parts = []
     found = []
+    hangs: List[ir0.BookMark] = []       # 붙일 문단이 없던 책갈피 (F8-1)
     for rid, target in _RELS.by_kind("word/document.xml", _PART_KINDS):
         found.append((target.path, rid))
     for path, rid in sorted(set(found)):
@@ -661,12 +855,22 @@ def parse(src: str) -> ir0.Document:
             sub = ET.fromstring(raw)
         except ET.ParseError:
             continue
+        # **루트마다 필드 스택과 책갈피 대기열을 비운다** (F8-1) — 본문에서
+        # 열린 필드가 파트로 새면 구간이 엉킨다
+        _reset_marks()
+        blocks = _part_blocks(sub)
+        tail = list(_hangs())
         parts.append(ir0.Part(name=path,
                               kind=_RELS.target(rid).kind,
-                              blocks=_part_blocks(sub)))
+                              blocks=blocks))
+        hangs.extend(tail)
 
+    _reset_marks()
+    made = _blocks(body, True)
+    hangs.extend(_hangs())
     name = os.path.basename(os.path.normpath(src))
-    return ir0.Document(body=_blocks(body, True), sections=sections,
+    return ir0.Document(body=made, sections=sections,
                         parts=tuple(parts), props=_doc_props(src),
+                        bookmarks=tuple(hangs),
                         source=name + ".docx" if os.path.isdir(src) else name,
                         default_size=_STYLES.default_size)

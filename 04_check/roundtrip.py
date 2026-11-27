@@ -46,6 +46,7 @@ C = parse.C
 # 원문과 대조하는 key. 순서대로 출력한다
 CHECK = ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열", "차트점",
          "Math", "Sdt", "Hyperlink", "Break", "FootnoteRef", "PageMark",
+         "Field", "BookStart", "BookEnd",
          "절", "절-붙은곳", "절-단", "절-단간격", "상자글자")
 
 # 대조하지 않는 key. **사유 없이 넣지 않는다.**
@@ -140,6 +141,9 @@ def _deep_text(block) -> int:
 
 def tally(doc):
     out = collections.Counter()
+    # 붙일 문단이 없던 책갈피 (F8-1). 빼면 원문보다 적게 세어진다
+    for mark in doc.bookmarks:
+        out["BookStart" if mark.kind == "start" else "BookEnd"] += 1
     for part in (doc.body,) + tuple(p.blocks for p in doc.parts):
         for block in walk(part):
             if isinstance(block, ir0.Paragraph):
@@ -152,6 +156,15 @@ def tally(doc):
                 # 명시적으로 세지 않으면 전사가 틀려도 이 검사가 통과한다
                 out["PageMark"] += sum(len(p.page_marks)
                                        for p in with_marks(block))
+                # **필드와 책갈피도 속성이다** (F8-1). 필드는 조각이 여러
+                # 문단에 걸리므로 **`opens` 로 센다** — 필드 하나가 정확히
+                # 한 번 열린다. `ident` 로 세면 루트마다 번호가 1 부터
+                # 다시 시작해 본문과 파트가 겹친다
+                for one in with_marks(block):
+                    out["Field"] += sum(1 for f in one.fields if f.opens)
+                    for mark in one.bookmarks:
+                        out["BookStart" if mark.kind == "start"
+                            else "BookEnd"] += 1
                 for item in inlines(block):
                     out[type(item).__name__] += 1
                     if isinstance(item, ir0.Sdt):
@@ -276,6 +289,13 @@ def source(path):
                                                      + "footnoteReference")))
             out["PageMark"] += len(list(body.iter(W
                                                   + "lastRenderedPageBreak")))
+            # 복합 필드는 `begin` 하나가 필드 하나다. 간단 필드는 그 원소가
+            # 필드 하나다
+            out["Field"] += sum(1 for node in body.iter(W + "fldChar")
+                                if node.get(W + "fldCharType") == "begin")
+            out["Field"] += len(list(body.iter(W + "fldSimple")))
+            out["BookStart"] += len(list(body.iter(W + "bookmarkStart")))
+            out["BookEnd"] += len(list(body.iter(W + "bookmarkEnd")))
             for t in body.iter(W + "t"):
                 out["글자"] += len(t.text or "")
             if name.endswith("document.xml"):
