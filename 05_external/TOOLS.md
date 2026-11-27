@@ -1063,3 +1063,35 @@ h6 으로 자른다 (`label()` 이 `tier - base + 1` 로 문서 내 상대 수�
 **기존 수치에 영향** — `f18_split.py` 의 "수준 다름 49" 는 `val+1` 기준값이고
 제품 기준으로는 **54** 다. 둘 다 적어 둔다 (`F18_list.txt` §⑥). 제품 코드를
 바꾸지 않았다.
+
+### 2026-11-27 · PG-0 쪽 수 선언값과 작성 프로그램
+
+| 파일 | 줄 | sha256 |
+|---|---:|---|
+| `pg0.py` | 229 | `022c24e5383d41322657fe6b73b2c1217254c6a587c8120e86772768535fea95` |
+
+**경로 목록**: 외부 305개 (`PAGE_CENSUS.md` 와 같다) + `00_test/**/*.docx`
+11개 — 합 316 경로 · 잰 것 315 · 실패 1 (F-11).
+
+문서마다 네 값을 모아 **일치 유형**으로 가른다. 값마다 읽은 자리를 적는다.
+
+```text
+App · AppVersion · P_app   IR₀ `doc.props['app/…']`
+P_lrpb                     IR₀ `Paragraph.page_marks` 수 + 1 (본문만 ·
+                           `origin == "textbox"` 를 뺀다)
+P_ours                     `emit.render` 가 낸 `[Page_n]` 의 최댓값
+B_page                     IR₀ `Break(kind="page")` · `doc.sections` 의
+                           `kind != "continuous"`
+```
+
+쪽을 넘기는 구역 나눔은 **두 벌로** 센다 (`sect` 전체 · `sect*` 본문 끝
+`sectPr` 제외) — 본문 끝 절은 뒤에 내용이 없어 쪽을 더하지 않는다 (D-35).
+
+실측 — Word 계열 204문서에서 셋이 같은 것이 **104문서(51.0%)** 이고,
+LRPB 가 0 개인 176문서 가운데 **72문서가 Microsoft Office Word** 다.
+`P_app − P_lrpb` 는 `0` 이 134문서이고 꼬리가 `−657`…`+67` 이다
+(`PAGE_CENSUS.md` 의 `+657` 과 **부호 규약이 반대**다 — 그쪽은 캐시 − Pages).
+
+결과 전문은 `05_external/results/PG0_pages.txt` 에 둔다.
+
+**기존 수치에 영향** — 없다. 제품 코드를 바꾸지 않았다.
