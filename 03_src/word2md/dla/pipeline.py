@@ -272,6 +272,15 @@ def dump(labels: Labels) -> str:
         lines.append("D1f %-23s %s"
                      % (item.path,
                         ",".join(str(x) for x in item.full) or "-"))
+        # **DC 를 dump 에 적는다.** 적지 않으면 `order.py` 가 dump 바이트를
+        # 견주는 자리에서 이 라벨의 **순서 무관성이 검사되지 않는다** (D-37)
+        lines.append("D1s %-23s %-26s %-26s %s"
+                     % (item.path,
+                        " ".join("-".join(str(x) for x in one)
+                                 for one in item.bands) or "-",
+                        " ".join("-".join(str(x) for x in one)
+                                 for one in item.segs) or "-",
+                        ",".join(str(x) for x in item.titles) or "-"))
     for item in labels.headings:
         lines.append("D3 %-24s h%-3d %-9s %-18s %s"
                      % (item.path, item.level, item.source,

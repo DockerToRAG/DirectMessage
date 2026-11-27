@@ -86,6 +86,7 @@ import unicodedata
 from typing import Optional, Tuple
 
 from .. import canon as _canon
+from . import segments as _segments
 from .. import grid, ir0
 from .stats import header_row
 from .walk import TableSite
@@ -115,6 +116,12 @@ class TableLabel:
     edge: Tuple[int, ...] = ()      # 가장자리로 떼는 행
     full: Tuple[int, ...] = ()      # 전폭 행 (`·` 를 고려한 정의)
     logical: int = 0                # 논리 열 수
+    # **DC** — 띠와 본문 구간, 구간마다의 띠 제목 행 (`dla/segments.py`).
+    # 자르는 것은 **분석용**이고 출력용이 아니다 (D-48 의 A~D). Emit 과
+    # Materialize 는 이 셋을 읽지 않는다
+    bands: Tuple[Tuple[int, ...], ...] = ()     # 이어진 전폭 행 묶음
+    segs: Tuple[Tuple[int, ...], ...] = ()      # 본문 구간
+    titles: Tuple[int, ...] = ()                # 구간마다의 제목 행 (-1 없음)
 
 
 def _text(blocks) -> str:
@@ -314,10 +321,13 @@ def classify(sites: Tuple[TableSite, ...]) -> Tuple[TableLabel, ...]:
         else:
             kind, source, why = "data", "inferred", "증거 없음"
         shape = _canon.analyze(table)
+        # **DC** — 띠·구간·띠 제목. 분석용 라벨이고 출력은 바꾸지 않는다
+        band, segs, titles = _segments.split(table, shape)
         found.append(TableLabel(path=site.path, kind=kind, source=source,
                                 evidence=why, rows=rows, cols=cols,
                                 roles=roles(table), canon=shape.kind,
                                 cprime=shape.cprime, repeat=shape.repeat,
                                 edge=shape.edge, full=shape.full,
-                                logical=shape.logical))
+                                logical=shape.logical,
+                                bands=band, segs=segs, titles=titles))
     return tuple(found)
