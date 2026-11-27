@@ -26,17 +26,26 @@
                < firstCol < lastCol < firstRow < lastRow
                < nwCell < neCell < swCell < seCell
 
-## 명세에 칸 사이 경계의 **충돌 규칙이 없다**
+## 칸 사이 경계의 충돌 해소 — `02_docs/spec/borders.md`
 
-`01_requirements.md` RQ-RD-06 은 **층 합성**만 정한다 (①③④와 `nil == none`).
-한 구간을 맞댄 두 칸이 서로 다르게 선언했을 때 누가 이기는지는 명세에 없다.
-AGENTS.md §5 에 따라 임의로 정하지 않고 두 해석을 **둘 다** 낸다.
+근거는 **ISO/IEC 29500-1 §17.4.66** `tcBorders` 와 **MS-OI29500 2.1.169**
+(Office 구현 노트)다. 규칙 전문은 `02_docs/spec/borders.md` 에 있고 여기서는
+그것을 그대로 쓴다.
 
-    OR    한쪽이라도 선을 선언하면 선이 있다
-    AND   둘 다 선을 선언해야 선이 있다
+    §2  w:tblCellSpacing ≠ 0  →  충돌이 없다. 칸 테두리와 바깥 테두리를 모두
+                                 표시한다
+    §3-1 `none` 은 맞은편에 양보하고 `nil` 은 맞은편을 **지운다**
+    §3-2 둘 다 선이면 가중치 = 굵기(1/8 pt) × 선 번호.
+         `dotted`·`dashed` 는 가중치 1
+    §3-3 가중치가 같으면 선 종류 순서
+    §3-4 종류도 같으면 색이 어두운 쪽 (R+B+2G → B+2G → G)
 
-`w:tblCellSpacing` 이 0 이 아닌 표는 칸 사이가 떨어져 있어 한 구간을 두 칸이
-맞대지 않는다. 그 표는 **충돌 해소를 하지 않고 수만 센다.**
+`mode` 는 셋이다. **기본은 `spec`** 이고 나머지 둘은 T1b-0·T1b-1 이 "명세에
+규칙이 없다" 고 보고했을 때 쓴 두 해석이다 — 수치를 견주려고 남겨 둔다.
+
+    spec   위 규칙 (기본)
+    or     한쪽이라도 선을 선언하면 선이 있다
+    and    둘 다 선을 선언해야 선이 있다
 """
 from __future__ import annotations
 
@@ -55,6 +64,68 @@ W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 SIDES = ("top", "left", "bottom", "right", "insideH", "insideV")
 BLANK = ("none", "nil", "")
 LINE, NONE, INSIDE = "선", "없음", "병합 안쪽"
+
+# `spec` 규칙의 표. `02_docs/spec/borders.md` §3-2·§3-3 이 근거다.
+# **번호 4~7 은 적지 않는다** — `dotted`·`dashed` 가 그 구간에 들어가지만 둘은
+# 가중치가 1 로 고정이라 번호가 쓰이지 않고, 남는 두 자리를 추측으로 메우지
+# 않는다. 표에 없는 종류는 `unknown` 으로 센다
+FLAT = ("dotted", "dashed")                 # 가중치 1 (굵기와 무관)
+NUMBER = {"single": 1, "thick": 2, "double": 3,
+          "dotDash": 8, "dotDotDash": 9, "triple": 10,
+          "thinThickSmallGap": 11, "thickThinSmallGap": 12,
+          "thinThickThinSmallGap": 13, "thinThickMediumGap": 14,
+          "thickThinMediumGap": 15, "thinThickThinMediumGap": 16,
+          "thinThickLargeGap": 17, "thickThinLargeGap": 18,
+          "thinThickThinLargeGap": 19, "wave": 20, "doubleWave": 21,
+          "dashSmallGap": 22, "dashDotStroked": 23, "threeDEmboss": 24,
+          "threeDEngrave": 25, "outset": 26, "inset": 27}
+ORDER = ("single", "thick", "double", "dotted", "dashed", "dotDash",
+         "dotDotDash", "triple", "thinThickSmallGap", "thickThinSmallGap",
+         "thinThickThinSmallGap", "thinThickMediumGap",
+         "thickThinMediumGap", "thinThickThinMediumGap",
+         "thinThickLargeGap", "thickThinLargeGap",
+         "thinThickThinLargeGap", "wave", "doubleWave", "dashSmallGap",
+         "dashDotStroked", "threeDEmboss", "threeDEngrave", "outset",
+         "inset")
+
+
+def kind_of(value):
+    """`선` · `soft`(`none`·선언 없음 — 양보) · `nil`(지움)."""
+    if value is None:
+        return "soft"
+    val = value["val"]
+    if val == "nil":
+        return "nil"
+    if val in ("none", ""):
+        return "soft"
+    return "line"
+
+
+def weight_of(value):
+    """가중치 = 굵기 × 선 번호. `dotted`·`dashed` 는 1. 모르는 종류는 `None`."""
+    val = value["val"]
+    if val in FLAT:
+        return 1
+    number = NUMBER.get(val)
+    if number is None:
+        return None
+    try:
+        size = int(value["sz"] or 0)
+    except (TypeError, ValueError):
+        size = 0
+    return size * number
+
+
+def dark_of(value):
+    """색의 어두움 — `(R+B+2G, B+2G, G)`. 작은 쪽이 이긴다 (§3-4)."""
+    color = (value.get("color") or "auto").strip().lower()
+    if color in ("auto", ""):
+        color = "000000"
+    if len(color) != 6 or any(c not in "0123456789abcdef" for c in color):
+        return None
+    r, g, b = (int(color[0:2], 16), int(color[2:4], 16),
+               int(color[4:6], 16))
+    return (r + b + 2 * g, b + 2 * g, g)
 
 # ECMA-376 의 조건부 서식 우선 (뒤가 앞을 덮는다)
 COND = ("wholeTable", "band1Vert", "band2Vert", "band1Horz", "band2Horz",
@@ -221,7 +292,7 @@ def tc_at(table, origin):
 class Layer:
     """한 표의 테두리 층. `H[(r, c)]` · `V[(r, c)]` 에 `(값, 층, 상세)`."""
 
-    def __init__(self, table, sheet, mode="or"):
+    def __init__(self, table, sheet, mode="spec"):
         self.table = table
         self.mode = mode
         self.mark, self.origin, self.width, self.note = _canon.build(table)
@@ -234,7 +305,10 @@ class Layer:
         self.flag = look(table)
         self.direct = edges_prop(table.props, "tblPr/tblBorders")
         self.used = set()            # 실제로 값을 정한 조건부 종류
-        self.clash = 0
+        self.clash = 0               # 선 대 없음 (T1b-0 과 같은 셈)
+        self.clash_nil = 0           # 그중 없음 쪽이 `nil` — 선이 지워진다
+        self.clash_none = 0          # 그중 없음 쪽이 `none` — 선이 남는다
+        self.unknown = set()         # 표에 없는 선 종류
         self.H, self.V = {}, {}
         self._build()
 
@@ -277,8 +351,66 @@ class Layer:
             value, where = got, "칸"
         return value, where, name
 
+    _LAYER = {"스타일": 0, "스타일 조건부": 1, "표": 2, "칸": 3}
+
+    def _later(self, said):
+        """뜻이 같을 때 **뒤의 층**(칸 쪽)을 쓴다 (§3-5)."""
+        return max(said, key=lambda x: self._LAYER.get(x[1], 0))
+
+    def _spec(self, one, two):
+        """`02_docs/spec/borders.md` 의 충돌 해소."""
+        a, b = kind_of(one[0]), kind_of(two[0])
+        # §2 — 칸 사이가 떨어져 있으면 충돌이 없다. 둘 다 표시한다
+        if self.spacing:
+            for item, here in ((one, a), (two, b)):
+                if here == "line":
+                    return item
+            return (None, "", "")
+        # 선 대 없음을 **T1b-0 과 같은 셈으로** 센다 (수치 대조용)
+        if ("line" in (a, b)) and ({a, b} & {"soft", "nil"}):
+            if one[0] is not None and two[0] is not None:
+                self.clash += 1
+                if "nil" in (a, b):
+                    self.clash_nil += 1
+                else:
+                    self.clash_none += 1
+        # §3-1 — `nil` 이 맞은편을 지운다
+        if "nil" in (a, b):
+            said = [x for x, here in ((one, a), (two, b)) if here == "nil"]
+            return (None, said[0][1], said[0][2])
+        # §3-1 — `none`·선언 없음은 맞은편에 양보한다
+        if a == "line" and b != "line":
+            return one
+        if b == "line" and a != "line":
+            return two
+        if a != "line" and b != "line":
+            said = [x for x in (one, two) if x[0] is not None]
+            return self._later(said) if said else (None, "", "")
+        # §3-2 — 가중치
+        want = [weight_of(one[0]), weight_of(two[0])]
+        for item, got in ((one, want[0]), (two, want[1])):
+            if got is None:
+                self.unknown.add(item[0]["val"])
+        if want[0] is not None and want[1] is not None and want[0] != want[1]:
+            return one if want[0] > want[1] else two
+        # §3-3 — 선 종류 순서
+        rank = []
+        for item in (one, two):
+            val = item[0]["val"]
+            rank.append(ORDER.index(val) if val in ORDER else len(ORDER))
+        if rank[0] != rank[1]:
+            return one if rank[0] < rank[1] else two
+        # §3-4 — 색이 어두운 쪽
+        dark = [dark_of(one[0]), dark_of(two[0])]
+        if dark[0] is not None and dark[1] is not None and dark[0] != dark[1]:
+            return one if dark[0] < dark[1] else two
+        # §3-5
+        return self._later([one, two])
+
     def _resolve(self, one, two):
-        """두 쪽의 `(값, 층, 종류)` 에서 최종. 명세에 규칙이 없어 `mode` 가 정한다."""
+        """두 쪽의 `(값, 층, 종류)` 에서 최종. `mode` 가 규칙을 고른다."""
+        if self.mode == "spec":
+            return self._spec(one, two)
         said = [x for x in (one, two) if x[0] is not None]
         if not said:
             return None, "", ""
@@ -292,9 +424,7 @@ class Layer:
             for item, got in zip(said, shown):
                 if got == want:
                     return item
-        # 둘이 같은 뜻이면 **뒤의 층**(칸 쪽)을 쓴다
-        order = {"스타일": 0, "스타일 조건부": 1, "표": 2, "칸": 3}
-        return max(said, key=lambda x: order.get(x[1], 0))
+        return self._later(said)
 
     # ── 구간 ─────────────────────────────────────────────────────────
     def _build(self):
@@ -318,7 +448,7 @@ class Layer:
         one = self._stack(up, "bottom") if up is not None else (None, "", "")
         two = self._stack(down, "top") if down is not None else (None, "", "")
         value, where, name = self._resolve(one, two)
-        if value is None:
+        if value is None and one[0] is None and two[0] is None:
             value, where, name = self._base(side, up or down)
         if value is None or value["val"] in BLANK:
             return (NONE, where, name)
@@ -335,7 +465,7 @@ class Layer:
         if left is None and right is None:
             return (NONE, "", "")
         value, where, name = self._resolve(one, two)
-        if value is None:
+        if value is None and one[0] is None and two[0] is None:
             value, where, name = self._base(side, left or right)
         if value is None or value["val"] in BLANK:
             return (NONE, where, name)
