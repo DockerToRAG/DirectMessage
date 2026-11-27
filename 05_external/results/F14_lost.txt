@@ -1,0 +1,30 @@
+## 파트 안 표의 칸이 트리에 없는 문서 14개
+
+문서                             노드  파트 종류별
+85cb35fdf7932714261a91d7fc    118  {'header': 118}
+55a8de2508e3b539a9be7edce3     69  {'footer': 69}
+b5de15e4a6fb00a0092a85e3ba     60  {'footer': 60}
+f6e3d1e4a6f8c67bb73a9f05a1     48  {'footer': 48}
+a2545f5af0c0970fa1ce2204e0     36  {'footer': 36}
+14908a53de2c26e28f122cc89c     16  {'footer': 10, 'header': 6}
+ae1567e585827f6cbfe40b46dd     16  {'header': 16}
+df3968f8a62828dc566b2ada0a     15  {'footer': 15}
+7eddd8e4884fe1954f2cbdf0b5      9  {'header': 9}
+dd6db879208a1bfc31bbe5fb40      9  {'header': 9}
+comments_warning.docx           9  {'comments': 9}
+eb1eea3a774fdeaf29f907c077      3  {'header': 3}
+b718caa5122a1b4dbe4fa4f43f      2  {'header': 2}
+german_styled_lists.docx        2  {'header': 2}
+
+## 파트 종류별 — 트리에 없는 노드와 글자
+파트                   노드         글자     출력에 없음       그 글자
+comments              9          9          8          8
+footer              238       4589         67       1897
+header              165       2077         29        665
+합                   412       6675        104       2570
+
+## 읽는 법
+   `header`·`footer`·`comments` 는 **정책으로 내보내지 않는다** —
+   그 노드가 트리에 없는 것은 약속(I1′·I2·I4)의 문제이고 출력
+   손실이 아니다. `footnotes`·`endnotes` 는 글자가 출력에 나가므로
+   거기서 '출력에 없음' 이 나오면 **진짜 손실**이다
