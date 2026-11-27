@@ -1156,3 +1156,33 @@ P_ours                                                       IR₁ 쪽 라벨
 **출력 손실은 0** 이다.
 
 결과 전문은 `05_external/results/FLDSIMPLE_lost.txt` 에 둔다.
+
+### 2026-11-27 · 포장 원소가 가린 글자 (`F-6` 재측정)
+
+| 파일 | 줄 | sha256 |
+|---|---:|---|
+| `wrap_lost.py` | 186 | `64d1895af713b46e4843f73e57afe647916e613af8dac3f18d567602763d22f2` |
+
+TOC-1 의 **정렬 검사**가 드러냈다 — XML 문단 열과 IR₀ 문단 열을 1:1 로
+맞춘 뒤 글자를 견주면 짝이 어긋난다. 이 도구가 그 까닭을 가른다.
+
+`parse._inlines` 가 받는 문단 자식은 `w:r`·`w:hyperlink`·`m:oMath(Para)`·
+`w:sdt` 뿐이다. 그 밖의 포장 원소 안의 런은 어느 분기에도 걸리지 않는다.
+
+글자는 `w:t`·`w:tab` 만 센다. `w:delText`(지워진 글자)와
+`w:instrText`(필드 코드)는 **출력에 나가면 안 되는 글자**라 세지 않는다 —
+그래서 `w:del` 은 손실로 세어지지 않는다.
+
+실측 — **181문단 · 11문서 · 2,607자**. 원소별로 `smartTag` 143문단(5문서) ·
+`ins` 29(4) · `moveTo`·`moveFrom` 각 2 · `customXml` 1 · 가린 원소를 못
+찾은 것 5. 문서 11개 가운데 **5개가 실제 코퍼스 문서**이고 6개가 pandoc
+픽스처다 (`nested_smart_tags` · `custom_xml` · `track_changes_*`).
+
+변경 추적(`w:ins`·`moveTo`·`moveFrom`)은 **Layer 3** 이라 범위 밖이다.
+`smartTag`·`customXml` 은 `F-6`(투명 포장 원소)이고, 그 항목의 수치
+**2,109자**를 이 측정이 **2,607자**로 갱신한다.
+
+결과 전문은 `05_external/results/WRAP_lost.txt` 에 둔다.
+
+**기존 수치에 영향** — `F-6` 의 2,109자를 2,607자로, 내역을 `customXml`
+중심에서 **`smartTag` 중심**으로 갱신한다. 제품 코드를 바꾸지 않았다.
