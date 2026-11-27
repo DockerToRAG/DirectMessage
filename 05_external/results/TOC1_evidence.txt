@@ -1,0 +1,263 @@
+## 대상
+   경로 **316** (외부 305 · 우리 11) · 잰 것 **315** · 실패 **1**
+   실패 — alternate_document_path.docx       ValueError: word/document.xml 이 없다
+   정렬 — 성공 **314** · 실패 **1** · 글자가 어긋난 짝 **177개**
+
+## 1. IR₀ 가 보존하는가
+   값                          보존       근거
+   필드 코드 `w:instrText`        없음       `parse._run` 의 분기에 없다 — XML 에서 읽었다
+   필드 경계 `w:fldChar`          없음       같다
+   필드 결과                      일부       결과의 글자는 `w:r` 로 들어오지만 **표식이 없다**. `w:fldSimple` 안은 **아예 들어오지 않는다**
+   책갈피 `w:bookmarkStart`      없음       같다
+   `w:hyperlink/@w:anchor`    **보존**   `ir0.Hyperlink.anchor`
+   스타일 `w:name`               **보존**   `ir0.StyleRef.name`·`key`
+   대조 — 닻이 XML 과 IR₀ 에서 같은 문단 **74157** · 다른 문단 **0** · 스타일 이름 같은 문단 **74042** · 다른 문단 **115**
+
+   스타일 이름이 갈리는 자리 — 이 도구는 `styles.xml` 의 `styleId → w:name` 지도를 쓰고 제품은 `Styles.resolve` 를 쓴다
+   문서                       경로                 styleId        XML 지도             IR₀ `key`
+   5b68e498cd4615e84135e4c5 body[3].r2c1[0]    a3             (없음)               normal
+   5b68e498cd4615e84135e4c5 body[3].r2c2[0]    a3             (없음)               normal
+   9df5416fd90a06d99c2708ae body[0]            ab             (없음)               normal
+   9df5416fd90a06d99c2708ae body[1]            ab             (없음)               normal
+
+   글자가 갈리는 자리 — 정렬은 맞았고 **글자가 다른** 짝이다
+   문서                       경로               IR₀                                      XML
+   nested_smart_tags.docx   body[2]          '“And it came to pass in the course of t '“And it came to pass in the course of th'
+   nested_smart_tags.docx   body[3]          'But we can see that they were saying, “ 'But we can see that they were saying, “W'
+   track_changes_edge_space body[0]          'start-up grow.'                         'start-ups grow.'
+   track_changes_edge_space body[2]          'the.'                                   'the new.'
+
+## 2. 목차 필드
+   목차 필드가 있는 문서 **16** (외부 16 · 우리 0) · 필드 **18개**
+   문서당 목차 수 — 1개:15문서 · 3개:1문서
+
+   제목 목차 — 스위치 조합별 **항목 수**
+   조합                                   항목       문서
+   \t \n \w                           1066        1
+   \o \h \z \u                         184        6
+   \o                                  160        4
+   (없음)                                 93        1
+   \h \u \z \t                          83        1
+   \o \t                                16        2
+   \o \u                                 2        1
+
+   캡션 목록 — 스위치 조합별 **항목 수**
+   조합                                   항목       문서
+   \c                                    2        1
+
+   `\o`·`\n`·`\t` 의 인자 (항목 수)
+   \t (스타일 지도 246자)                   1066
+   \t (스타일 지도 25자)                    1066
+   \n 2-7                             1066
+   \o 1-9                              160
+   \o 1-3                              105
+   \t (스타일 지도 72자)                      83
+   \o 1-4                               81
+   \o 3-9                               13
+   \t (스타일 지도 124자)                     13
+   \o 1-6                                3
+   \t (스타일 지도 47자)                       3
+
+## 3. 목차 구역 신호의 교차표 (문단 단위)
+   필드결과     gallery  toc N          문단
+   ·        ·        ·           72536
+   O        ·        O            1350
+   O        ·        ·             111
+   O        O        ·              83
+   O        O        O              62
+   ·        ·        O              45
+   ·        O        ·               7
+
+   셋이 갈리는 예시
+   0_level_headers.docx       p13    O·O  'FIGURES iv'
+   0_level_headers.docx       p14    O·O  'TABLES v'
+   0_level_headers.docx       p15    O·O  'SECTION 1 Introduction 2'
+
+## 4. F-8 대상 문단 × 목차 구역
+   목차 구역 안      지금 제목이다            문단
+   O            O                1077
+   O            ·                 335
+   ·            ·                  34
+   ·            O                  11
+   계 — `toc N` 스타일 문단 **1457개** · 그중 지금 제목이 되는 것 **1088개** · 목차 구역 안 **1412개**
+
+## 5. 연결 결과 (항목 1606개)
+   연결 성공                            1294   80.6%
+   연결 수단 없음                          293   18.2%
+   S1 — 대상 책갈피가 없다                    14    0.9%
+   anchor 와 PAGEREF 가 다르다              5    0.3%
+   대상 위치 — body 1297 · cell 2 · — 307
+   연결 수단이 없는 항목 293개의 스위치 — `\n`(쪽 번호 끄기) 있음 185 · `\h`(하이퍼링크) 없음 280
+   책갈피 이름이 거듭 선언된 것 — 이름 **0개** (그 이름을 가리키는 항목 0개). 사전 기대값은 '유일' 이다
+   연결 이름이 `_Toc` 로 시작 — 1243 / 1313 (94.7%) · 기록만
+
+## 6. 수준 교차표 (연결된 항목만)
+
+   `\u` 있음 · L_toc × L_direct (항목 242개)
+   L_toc\L_direct      —       계
+   1            21      21
+   2            41      41
+   3            68      68
+   4            53      53
+   미상           59      59
+   계           242     242
+
+   `\u` 있음 · L_toc × L_style (항목 242개)
+   L_toc\L_style      1      2      3      4      —       계
+   1            21      0      0      0      0      21
+   2             0     41      0      0      0      41
+   3             0      0     58      0     10      68
+   4             0      0      0     13     40      53
+   미상           10     49      0      0      0      59
+   계            31     90     58     13     50     242
+
+   `\u` 있음 · L_toc × L_ours (항목 242개)
+   L_toc\L_ours      1      2      3      4     본문       계
+   1            21      0      0      0      0      21
+   2             0     41      0      0      0      41
+   3             0      0     58      0     10      68
+   4             0      0      0     13     40      53
+   미상           10     49      0      0      0      59
+   계            31     90     58     13     50     242
+
+   `\u` 없음 · L_toc × L_direct (항목 1057개)
+   L_toc\L_direct     본문      —       계
+   1             0      5       5
+   2             1     76      77
+   3             4      4       8
+   5             0     48      48
+   6             0      7       7
+   7             0      3       3
+   8             0    883     883
+   9             0     13      13
+   미상            0     13      13
+   계             5   1052    1057
+
+   `\u` 없음 · L_toc × L_style (항목 1057개)
+   L_toc\L_style      1      2      3      5      6      7      8      9      —       계
+   1             5      0      0      0      0      0      0      0      0       5
+   2             0     77      0      0      0      0      0      0      0      77
+   3             0      0      8      0      0      0      0      0      0       8
+   5             0      0      0     48      0      0      0      0      0      48
+   6             0      0      0      0      7      0      0      0      0       7
+   7             0      0      0      0      0      3      0      0      0       3
+   8             0      0      3    878      0      0      2      0      0     883
+   9             0      0      0      0      0      0      0     13      0      13
+   미상            0     12      0      0      0      0      0      0      1      13
+   계             5     89     11    926      7      3      2     13      1    1057
+
+   `\u` 없음 · L_toc × L_ours (항목 1057개)
+   L_toc\L_ours      1     10      2      3      5      6      7      9       계
+   1             4      0      1      0      0      0      0      0       5
+   2             0      1     76      0      0      0      0      0      77
+   3             0      4      0      4      0      0      0      0       8
+   5             0      0      0      0     48      0      0      0      48
+   6             0      0      0      0      0      7      0      0       7
+   7             0      0      0      0      0      0      3      0       3
+   8             0      0      0      3    878      0      0      2     883
+   9             0      0      0      0      0      0      0     13      13
+   미상            1      0     12      0      0      0      0      0      13
+   계             5      5     89      7    926      7      3     15    1057
+
+   사전 기대값 대조 — `\t` 가 없으면 L_toc = L_style 인가
+                        같다      다르다 L_toc 미상
+   `\t` 없음             293       50        0
+   `\t` 있음               3      881       72
+   캡션 목록이 아닌 항목의 L_toc 미상 — **192개** / 1604
+
+## 7. F-18 — 직접 선언 문단과 목차 대상
+   직접 선언 **184개** · 그중 목차 대상 **5개**
+   추론이 제목 아님 **108개** · 그중 목차 대상 **0개**
+   그 가운데 L_toc = L_direct **0** · L_toc = L_ours **0** · 둘 다 아님 **0**
+
+## 8. 쪽 — d = P_toc − P_ours
+   d 를 잰 문서 **14** · d 가 하나뿐인 문서 **3** · 둘 이상 **11**
+   문서                         App    d 값                        바뀜 sectPr  pgNum
+   0_level_headers.docx       없음     -4                          0      0      0
+   nested_anchors_in_header.d 없음     0,1                         1      0      0
+   pageref.docx               없음     0                           0      0      0
+   2711f7c963873a0daf9662c747 Micros 1,2,3                       2      0      0
+   55a8de2508e3b539a9be7edce3 Micros -5,-4,-3,-2,-1… (23개)      24      2      0
+   79d8711a86e34c821ccafcea7a Micros 1,2,3,4                     7      0      0
+   850810a01fbdc43c52730f8afd Micros -23,-22,-16,-15,-14… (     11      0      0
+   85cb35fdf7932714261a91d7fc Micros -638,-637,-628,-626,-6    494      4      1
+   88556f1dbf9bbb826ddad180f8 Micros -4,-3,-2,-1,0              10      0      0
+   a2545f5af0c0970fa1ce2204e0 Micros -8,-5                       1      0      0
+   b5de15e4a6fb00a0092a85e3ba Micros -4,-1,0,2,4… (7개)           6      1      0
+   df3968f8a62828dc566b2ada0a Micros -2                          0      0      0
+   e374310fdb53db51d541c4dedd Micros 0,1,2,3,6… (17개)           16      0      0
+   f6e3d1e4a6f8c67bb73a9f05a1 Micros -3,-2                       2      0      0
+   d 값 분포 (문서 수가 많은 것 12개) — 0:6문서 · 2:6문서 · 1:5문서 · -4:4문서 · 3:4문서 · -2:4문서 · -3:3문서 · -1:3문서 · 6:3문서 · -5:2문서 · 9:2문서 · 10:2문서
+   d 의 최솟값 -638 · 최댓값 54 · 서로 다른 값 538개
+   App 별 — Microsoft Office Word 11문서 · 없음 3문서
+
+## 9. 낡음 신호
+   S1 대상 책갈피 없음 — 항목 **14** · 문서 **2**
+   S2 글자 다름         — 항목 **135** · 문서 **4** (번호 접두로 같다고 본 것 46)
+   S3 P_toc 가 줄어듦   — 항목 **1** · 문서 **1**
+   S4 범위 안의 비대상  — L_direct 2 · L_style 만 1541 · 문서 7
+   S1 850810a01fbdc43c52730f p13    항목 'Enrollment and Admission'
+                                    대상 '' (0째 글자부터 다르다)
+   S1 850810a01fbdc43c52730f p17    항목 'Student Orientation'
+                                    대상 '' (0째 글자부터 다르다)
+   S1 850810a01fbdc43c52730f p30    항목 'Eligibility for The Have'
+                                    대상 '' (0째 글자부터 다르다)
+   S2 79d8711a86e34c821ccafc p64    항목 'Приложение А1. Состав Рабочей группы'
+                                    대상 'Приложение А1' (13째 글자부터 다르다)
+   S2 79d8711a86e34c821ccafc p65    항목 'Приложение А2. Справочные материалы, '
+                                    대상 'Приложение А2' (13째 글자부터 다르다)
+   S2 79d8711a86e34c821ccafc p66    항목 'Приложение Б. Алгоритмы действий вра'
+                                    대상 'Приложение Б' (12째 글자부터 다르다)
+   S3 850810a01fbdc43c52730f p30    항목 'Eligibility for The Have'
+                                    대상 '' (0째 글자부터 다르다)
+   S4 79d8711a86e34c821ccafcea body[58]           L_style    'Список сокращений'
+   S4 88556f1dbf9bbb826ddad180 body[663]          L_style    'UR.3.6. Temperature Compensation, Wholesale.'
+   S4 a2545f5af0c0970fa1ce2204 body[118]          L_style    '010.211'
+   S4 b5de15e4a6fb00a0092a85e3 body[221]          L_style    'Part VIIAB—Defence Force Income Support Allowa'
+   S4 df3968f8a62828dc566b2ada body[16]           L_direct   'Contents'
+   S4 e374310fdb53db51d541c4de body[56]           L_style    ''
+   S4 f6e3d1e4a6f8c67bb73a9f05 body[225]          L_style    'Endnote 1—About the endnotes'
+
+   (우리 픽스처에 목차가 **없다.** 외부 문서 하나를 고른다 — **항목이 40개 이하 가운데 가장 많은 것**. 고르는 규칙을 적어 두는 이유는 다음에 같은 문서가 뽑히게 하려는 것이다)
+## 10. 표본 — `b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx` 의 항목 (40개 가운데 앞 40개)
+   항목 글자 | L_toc | 연결 이름 | 대상 글자 | L_direct | L_style | L_ours | P_toc | P_ours | 낡음
+   Part 1—Preliminary                 2     _Toc177224075              Part 1—Preliminary                 —      2      2      1     5     —
+   1 Short title                      5     _Toc177224076              1 Short title                      —      5      5      1     5     —
+   2 Commencement                     5     _Toc177224077              2 Commencement                     —      5      5      1     5     —
+   3 Schedule(s)                      5     _Toc177224078              3 Schedule(s)                      —      5      5      3     7     —
+   Part 2—Compensation payments for N 2     _Toc177224079              Part 2—Compensation payments for N —      2      2      4     8     —
+   4 Definitions                      5     _Toc177224080              4 Definitions                      —      5      5      4     8     —
+   5 Eligibility for compensation pay 5     _Toc177224081              5 Eligibility for compensation pay —      5      5      5     9     —
+   6 Amount of compensation payment   5     _Toc177224082              6 Amount of compensation payment   —      5      5      5     9     —
+   7 Claims                           5     _Toc177224083              7 Claims                           —      5      5      6     10    —
+   8 Determination of claims          5     _Toc177224084              8 Determination of claims          —      5      5      6     10    —
+   9 Death of eligible person         5     _Toc177224085              9 Death of eligible person         —      5      5      6     10    —
+   10 Application of certain provisio 5     _Toc177224086              10 Application of certain provisio —      5      5      6     10    —
+   11 Recovery of overpayments        5     _Toc177224087              11 Recovery of overpayments        —      5      5      6     10    —
+   12 Exemption from income tax       5     _Toc177224088              12 Exemption from income tax       —      5      5      7     11    —
+   13 Assets test                     5     _Toc177224089              13 Assets test                     —      5      5      7     11    —
+   14 Appropriation of Consolidated R 5     _Toc177224090              14 Appropriation of Consolidated R —      5      5      7     11    —
+   Schedule 1—Indexation of above gen 6     _Toc177224091              Schedule 1—Indexation of above gen —      6      6      8     12    —
+   Veterans’ Entitlements Act 1986    9     _Toc177224092              Veterans’ Entitlements Act 1986    —      9      9      8     12    —
+   Schedule 2—Defence Force Income Su 6     _Toc177224093              Schedule 2—Defence Force Income Su —      6      6      10    14    —
+   Part 1—Amendment of the Veterans’  7     _Toc177224094              Part 1—Amendment of the Veterans’  —      7      7      10    14    —
+   Part 2—Amendment of other Acts     7     _Toc177224119              Part 2—Amendment of other Acts     —      7      7      31    32    —
+   A New Tax System (Family Assistanc 9     _Toc177224120              A New Tax System (Family Assistanc —      9      9      31    32    —
+   Income Tax Assessment Act 1936     9     _Toc177224121              Income Tax Assessment Act 1936     —      9      9      31    32    —
+   Income Tax Assessment Act 1997     9     _Toc177224122              Income Tax Assessment Act 1997     —      9      9      31    32    —
+   Social Security Act 1991           9     _Toc177224123              Social Security Act 1991           —      9      9      32    32    —
+   Part 3—Application and transitiona 7     _Toc177224124              Part 3—Application and transitiona —      7      7      35    33    —
+   Schedule 3—Rent assistance for war 6     _Toc177224125              Schedule 3—Rent assistance for war —      6      6      36    34    —
+   Veterans’ Entitlements Act 1986    9     _Toc177224126              Veterans’ Entitlements Act 1986    —      9      9      36    34    —
+   Schedule 4—Funeral benefits        6     _Toc177224127              Schedule 4—Funeral benefits        —      6      6      39    35    —
+   Veterans’ Entitlements Act 1986    9     _Toc177224128              Veterans’ Entitlements Act 1986    —      9      9      39    35    —
+   Schedule 5—Minesweeping and bomb/m 6     _Toc177224129              Schedule 5—Minesweeping and bomb/m —      6      6      40    36    —
+   Veterans’ Entitlements Act 1986    9     _Toc177224130              Veterans’ Entitlements Act 1986    —      9      9      40    36    —
+   Schedule 6—MRCArelated amendments  6     _Toc177224132              Schedule 6—MRCArelated amendments  —      6      6      41    37    —
+   Military Rehabilitation and Compen 9     _Toc177224133              Military Rehabilitation and Compen —      9      9      41    37    —
+   Veterans’ Entitlements Act 1986    9     _Toc177224134              Veterans’ Entitlements Act 1986    —      9      9      41    37    —
+   Endnotes                           2     _Toc177224136              Endnotes                           —      2      2      44    38    —
+   Endnote 1—About the endnotes       3     _Toc177224137              Endnote 1—About the endnotes       —      3      3      44    38    —
+   Endnote 2—Abbreviation key         3     _Toc177224138              Endnote 2—Abbreviation key         —      3      3      46    39    —
+   Endnote 3—Legislation history      3     _Toc177224139              Endnote 3—Legislation history      —      3      3      47    40    —
+   Endnote 4—Amendment history        3     _Toc177224140              Endnote 4—Amendment history        —      3      3      48    41    —
