@@ -404,6 +404,73 @@ _INVARIANTS = (("I1\u2032 텍스트 보존 + σ", _i1), ("I2 라벨 하나", _i2
                ("I3 선언 불변", _i3), ("I4 추적성", _i4),
                ("I6 트리 적형성", _i6), ("R1 사이 자르기 없음", _r1_middle))
 
+# ── 알려진 실패 ─────────────────────────────────────────────────────
+#
+# `05_external/DEFECTS.md` §4 가 가진 **불변식 위반 목록**이다. 목록에 있는
+# 위반은 `알려진` 으로 표시하고 **종료코드에 넣지 않는다.** 목록 밖 위반만
+# 빨간불이다.
+#
+# **왜 필요한가**: 외부 문서에서 `invariants.py` 가 상시 빨간불이라 **새
+# 위반이 가려졌다** (DEFECTS.md §4 머리글이 적은 그 문제다). F-29 가 그렇게
+# 가려져 있었다 — `I1′ (c)` 가 그것을 잡고 있었는데 아무도 못 봤다.
+#
+# 우리 11문서는 위반이 **0건**이므로 이 목록은 외부 문서를 겨눌 때만 발화한다
+# (`invariants.py <경로...>`). 표시 논리 자체는 **합성 증인**이 지킨다.
+#
+#     (불변식 이름의 앞 조각, 글 조각) → F 번호
+#
+# 글 조각으로 좁히는 이유: 같은 불변식이 **다른 원인**으로 깨질 수 있다.
+# `I1′` 은 F-14(파트 안 표의 칸)와 F-16(σ 어긋남)이 함께 쓰므로, 원인을
+# 가리는 글 조각이 없으면 새 원인이 알려진 실패로 숨는다.
+KNOWN = (
+    ("I6", "부모", "F-13"),           # 표 셀 안 제목이 트리 적형성을 깬다
+    ("I1′", "word/", "F-14"),    # 파트 안 표의 칸이 트리에 없다
+    ("I2", "word/", "F-14"),
+    ("I4", "word/", "F-14"),
+    ("I1′", "(b) σ", "F-16"),    # σ 가 실제 재배치를 적지 못한다
+)
+
+
+def known_as(name: str, note: str) -> str:
+    """그 위반이 **알려진 실패**인가. 맞으면 F 번호, 아니면 빈 글자."""
+    head = name.split()[0]
+    for want, piece, code in KNOWN:
+        if head == want and piece in note:
+            return code
+    return ""
+
+
+def witness_known() -> list:
+    """합성 증인 — **표시 논리**를 글자로 못 박는다.
+
+    우리 코퍼스는 위반이 0건이라 전수로는 이 논리가 한 번도 실행되지 않는다.
+    기댓값을 글자로 적는다 (AGENTS.md §6.5).
+
+        ("I6 트리 적형성", "부모2 ≥ 자식2")                 → F-13
+        ("I1′ 텍스트 보존 + σ", "word/header1.xml[0]…")     → F-14
+        ("I1′ 텍스트 보존 + σ", "(b) σ ↔ 최종 열 — …")       → F-16
+        ("I1′ 텍스트 보존 + σ", "(c) 최종 열 ↔ 트리 잎 — …")  → **빈 글자**
+        ("I3 선언 불변", "무엇이든")                         → **빈 글자**
+
+    넷째가 핵심이다 — `F-29` 를 잡은 것이 `I1′ (c)` 이고, 그것이 알려진
+    실패로 숨으면 안 된다.
+    """
+    want = (("I6 트리 적형성", "부모2 ≥ 자식2", "F-13"),
+            ("I1′ 텍스트 보존 + σ",
+             "word/header1.xml[0].r0c0[0] 에 라벨이 없다", "F-14"),
+            ("I1′ 텍스트 보존 + σ", "(b) σ ↔ 최종 열 — 어긋났다",
+             "F-16"),
+            ("I1′ 텍스트 보존 + σ",
+             "(c) 최종 열 ↔ 트리 잎 — 5개 → 0개", ""),
+            ("I3 선언 불변", "선언이 바뀌었다", ""))
+    bad = []
+    for name, note, code in want:
+        got = known_as(name, note)
+        if got != code:
+            bad.append("알려진 실패 표시 — (%s, %r) 가 %r 다 (기대 %r)"
+                       % (name.split()[0], note[:34], got, code))
+    return bad
+
 def _d_list_boundary(doc, out) -> str:
     """목록 런 안의 `numId` 변경 + `abstractNumId` 공유.
 
@@ -497,10 +564,12 @@ _DIAGNOSTICS = (("수준 건너뜀", _d_skip),
                 ("Materialize 미해결", _d_materialize))
 
 
-def main() -> int:
-    docs = sorted(p for p in glob.glob(
+def main(argv=()) -> int:
+    # 경로를 주면 **그 문서들**을 본다. 외부 문서를 겨눌 때 쓴다 —
+    # 알려진 실패 표시가 거기서 뜻을 갖는다
+    docs = (sorted(argv) if argv else sorted(p for p in glob.glob(
         os.path.join(ROOT, "00_test", "**", "*.docx"), recursive=True)
-        if not os.path.basename(p).startswith("~$"))
+        if not os.path.basename(p).startswith("~$")))
     results = []
     for path in docs:
         doc = parse.parse(path)
@@ -514,27 +583,49 @@ def main() -> int:
     print("── Invariant — 게이트 ──")
     print(width % (("문서",) + tuple(n.split()[0] for n, _ in _INVARIANTS)))
     bad = collections.Counter()
+    old = collections.Counter()
     for path, inv, _ in results:
         marks = []
         for name, note in inv:
-            marks.append("OK" if not note else "**")
-            if note:
-                bad[name] += 1
+            if not note:
+                marks.append("OK")
+                continue
+            code = known_as(name, note)
+            # **알려진 실패는 종료코드에 넣지 않는다.** 그래야 목록 밖의
+            # 새 위반이 빨간불로 보인다 (DEFECTS.md §4)
+            marks.append(code if code else "**")
+            (old if code else bad)[name if not code else code] += 1
         print(width % ((os.path.basename(path)[:26],) + tuple(marks)))
     for path, inv, _ in results:
         for name, note in inv:
-            if note:
-                print("     %s · %s — %s"
-                      % (os.path.basename(path)[:22], name, note))
+            if not note:
+                continue
+            code = known_as(name, note)
+            print("     %s %s · %s — %s"
+                  % ("알려진" if code else "   새   ",
+                     os.path.basename(path)[:22], name, note))
     print()
+    if old:
+        print("알려진 실패: %s" % ", ".join("%s %d문서" % kv
+                                            for kv in sorted(old.items())))
     if bad:
-        print("**위반**: %s" % ", ".join("%s %d문서" % kv
-                                        for kv in bad.items()))
+        print("**목록 밖 위반**: %s" % ", ".join("%s %d문서" % kv
+                                                 for kv in bad.items()))
+    elif old:
+        print("목록 밖 위반 **없음** (%d문서)" % len(docs))
     else:
         print("%s — 전부 만족 (%d문서)"
               % (" · ".join(n.split()[0] for n, _ in _INVARIANTS),
                  len(docs)))
     print("I5′(선형 확장 불변)은 04_check/order.py 가 확인한다")
+    note = witness_known()
+    if note:
+        print()
+        print("── 합성 증인 (알려진 실패 표시) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 통과 — 목록에 있는 위반만 알려진 실패로 표시한다")
     note = probe()
     if note:
         print()
@@ -559,4 +650,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

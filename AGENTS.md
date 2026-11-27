@@ -102,7 +102,7 @@ Layer 2·3 요소를 입력에서 만났을 때의 동작은 요구사항 명세
 |---|---|---|
 | 전사 | `roundtrip` `snapshot` `rels` | 원문 → IR₀ 에서 잃은 것이 없는가 |
 | 라벨 | `headings` `tables` `captions` `numbering` `labels` | DLA 의 판정과 그 동결 |
-| 구조 | `ir1` `order` `invariants` | 트리 · 선형 확장 무관성 · 불변식 I1′…I8 |
+| 구조 | `ir1` `order` `invariants` | 트리 · 선형 확장 무관성 · 불변식 I1′…I8. `invariants` 는 **알려진 실패**(`KNOWN` · D-61)를 표시하고 **목록 밖 위반만** 빨간불로 낸다. 경로를 인자로 주면 외부 문서를 겨눈다 |
 | 출력 | `emitted` `golden` | 글자 보존(I8) · 정답지 줄 단위 대조 |
 | 개략 | `coarse` | 답안이 딸려 온 문서 — 상대 계층·블록 종류·캡션 귀속 (D-20) |
 | 쪽 | `pages` | 쪽 라벨 — 단조성 · `I3-P` · **마지막 절 제외** (D-35·D-36) |
