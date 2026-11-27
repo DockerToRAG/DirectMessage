@@ -387,16 +387,35 @@ def _r1_middle(doc, out) -> str:
             if key in plan:
                 bad.append("%s 에 `%s` 가 실렸다 (D-48 이 없앴다)"
                            % (node.path, key))
-        role = roles.get(node.path, ())
-        body = [i for i, r in enumerate(role) if r == "body"]
-        if not body:
-            continue
-        inner = set(range(body[0] + 1, body[-1]))
+        # **꺼낸 행은 맨 앞의 토막 ∪ 맨 뒤의 토막이어야 한다** (D-48 규칙 1).
+        #
+        # 전에는 `roles` 로 "사이" 를 셌는데, **제품은 `canon.edge` 로 읽는다**
+        # (D-50 이 가장자리 판정을 격자로 옮겼다). 두 벌이 갈려 거짓 빨간불이
+        # 났다 — 실측 `7eddd8e4 body[0]`: `roles` 는 r0·r1 을 `body` 로 보고
+        # `canon` 은 **전폭**으로 본다 (`·` 를 뺀 원점이 하나다). 그 표의
+        # `r1_cut` 은 `0,1` 이고 **맞다**.
+        #
+        # `canon.edge` 를 그대로 읽으면 `_plan` 이 `edge` 를 그대로 자르므로
+        # **자명하게 통과한다** (§6.5 가 금지하는 꼴이다). 그래서 기하만으로
+        # 센다 — 꺼낸 자리가 앞 토막과 뒤 토막뿐인가. 사이에서 자르면
+        # 토막이 셋이 되어 걸린다
+        rows = len(roles.get(node.path, ())) or 0
+        cut = set()
         for key in ("r1_cut", "r1_drop"):
-            for mark in (int(x) for x in plan.get(key, "").split(",") if x):
-                if mark in inner:
-                    bad.append("%s 의 사이 전폭 행 r%d 이 `%s` 에 있다"
-                               % (node.path, mark, key))
+            cut |= {int(x) for x in plan.get(key, "").split(",") if x}
+        if not cut or not rows:
+            continue
+        head = 0
+        while head in cut:
+            head += 1
+        tail = rows - 1
+        while tail in cut:
+            tail -= 1
+        middle = sorted(x for x in cut if head <= x <= tail)
+        if middle:
+            bad.append("%s 의 꺼낸 행이 앞·뒤 토막이 아니다 — 사이 r%s 가 "
+                       "`r1_cut`·`r1_drop` 에 있다 (꺼낸 행 %s · %d행)"
+                       % (node.path, middle[:3], sorted(cut), rows))
     return " · ".join(bad[:3])
 
 
@@ -440,6 +459,21 @@ def known_as(name: str, note: str) -> str:
     return ""
 
 
+def stale_of(seen) -> list:
+    """어느 위반과도 맞지 않은 `KNOWN` 항목 — **낡은 항목**.
+
+    결함을 고친 뒤 목록에서 지우는 것을 잊으면 그 항목이 조용히 남아, 뒤에
+    같은 불변식이 **다른 원인**으로 깨질 때 알려진 실패로 숨긴다. 그것을
+    드러낸다.
+
+    `seen` 은 실제로 발화한 `(불변식 앞 조각, 글 조각)` 모음이다. 전수에
+    문서가 몇 개뿐일 때도 "낡았다" 고 말하게 되므로 **경고 수준**으로만 내고
+    종료코드에 넣지 않는다.
+    """
+    return [(want, piece, code) for want, piece, code in KNOWN
+            if (want, piece) not in seen]
+
+
 def witness_known() -> list:
     """합성 증인 — **표시 논리**를 글자로 못 박는다.
 
@@ -455,6 +489,12 @@ def witness_known() -> list:
     넷째가 핵심이다 — `F-29` 를 잡은 것이 `I1′ (c)` 이고, 그것이 알려진
     실패로 숨으면 안 된다.
     """
+    bad = _witness_marks()
+    bad.extend(_witness_stale())
+    return bad
+
+
+def _witness_marks() -> list:
     want = (("I6 트리 적형성", "부모2 ≥ 자식2", "F-13"),
             ("I1′ 텍스트 보존 + σ",
              "word/header1.xml[0].r0c0[0] 에 라벨이 없다", "F-14"),
@@ -469,6 +509,27 @@ def witness_known() -> list:
         if got != code:
             bad.append("알려진 실패 표시 — (%s, %r) 가 %r 다 (기대 %r)"
                        % (name.split()[0], note[:34], got, code))
+    return bad
+
+
+def _witness_stale() -> list:
+    """합성 증인 — **낡은 항목** 셈. 기댓값을 글자로 적는다.
+
+        발화한 것 = { ("I6","부모"), ("I1′","word/") }
+        기대 낡은 항목 = 3개  — ("I2","word/") · ("I4","word/") ·
+                               ("I1′","(b) σ")
+        발화한 것 = KNOWN 전부  → 낡은 항목 0개
+    """
+    bad = []
+    seen = {("I6", "부모"), ("I1\u2032", "word/")}
+    got = stale_of(seen)
+    if len(got) != 3:
+        bad.append("낡은 항목 셈 — %d개 다 (기대 3개) %s"
+                   % (len(got), [(a, b) for a, b, _ in got]))
+    got = stale_of({(a, b) for a, b, _ in KNOWN})
+    if got:
+        bad.append("낡은 항목 셈 — 전부 발화했는데 %d개를 낡았다고 한다"
+                   % len(got))
     return bad
 
 def _d_list_boundary(doc, out) -> str:
@@ -584,6 +645,7 @@ def main(argv=()) -> int:
     print(width % (("문서",) + tuple(n.split()[0] for n, _ in _INVARIANTS)))
     bad = collections.Counter()
     old = collections.Counter()
+    fired = set()
     for path, inv, _ in results:
         marks = []
         for name, note in inv:
@@ -595,6 +657,11 @@ def main(argv=()) -> int:
             # 새 위반이 빨간불로 보인다 (DEFECTS.md §4)
             marks.append(code if code else "**")
             (old if code else bad)[name if not code else code] += 1
+            if code:
+                head = name.split()[0]
+                for want, piece, got in KNOWN:
+                    if head == want and piece in note:
+                        fired.add((want, piece))
         print(width % ((os.path.basename(path)[:26],) + tuple(marks)))
     for path, inv, _ in results:
         for name, note in inv:
@@ -605,12 +672,24 @@ def main(argv=()) -> int:
                   % ("알려진" if code else "   새   ",
                      os.path.basename(path)[:22], name, note))
     print()
+    # 셈의 단위는 **문서가 아니라 (문서 × 불변식) 건**이다. F-14 하나가
+    # `I1′`·`I2`·`I4` 셋을 쓰므로 한 문서가 3건을 낸다
     if old:
-        print("알려진 실패: %s" % ", ".join("%s %d문서" % kv
+        print("알려진 실패: %s" % ", ".join("%s %d건" % kv
                                             for kv in sorted(old.items())))
     if bad:
-        print("**목록 밖 위반**: %s" % ", ".join("%s %d문서" % kv
+        print("**목록 밖 위반**: %s" % ", ".join("%s %d건" % kv
                                                  for kv in bad.items()))
+    # **목록이 실제로 발화한 실행에서만 낸다.** 우리 11문서는 위반이 0건이라
+    # 모든 항목이 "낡았다" 고 나와 소음이 된다 — 그때는 코퍼스가 그 경우를
+    # 담지 않은 것이고 항목이 낡은 것이 아니다
+    stale = stale_of(fired) if old else []
+    if stale:
+        # **경고 수준이다** — 전수에 문서가 몇 개뿐이면 발화하지 않는 항목이
+        # 당연히 생긴다. 종료코드에 넣지 않는다
+        print("낡은 항목 %d개 (경고 — 종료코드에 넣지 않는다): %s"
+              % (len(stale), ", ".join("%s %s/%r" % (c, a, b)
+                                       for a, b, c in stale)))
     elif old:
         print("목록 밖 위반 **없음** (%d문서)" % len(docs))
     else:
