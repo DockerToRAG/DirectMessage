@@ -1,0 +1,64 @@
+## 합계 — 두 경로
+   항목                              XML        IR₀
+   필드                                 1867       1867
+   목차 필드                                18         18
+   구역 문단                              1606       1624
+   구역 문단 (글자 있는 것)                       —       1606
+   책갈피 이름                             5536       5536
+   책갈피 표시 (start+end)                    —      11070
+
+## 구역 문단의 **정의 차이** — IR₀ 가 더 세는 자리
+   TOC-1 은 결과 구역에서 **글자를 낸** 문단만 셌고, IR₀ 는 필드가
+   **걸친** 문단을 모두 담는다. 차이는 글자 없는 문단이다
+   문서                                            XML      IR₀     차이
+   0_level_headers.docx                            5        6      1
+   nested_anchors_in_header.docx                   4        5      1
+   pageref.docx                                    2        3      1
+   2711f7c963873a0daf9662c74788935278dd1e57       19       20      1
+   5089ba70d8989dbb1f2e6121aef7fd02b117ae02       93       94      1
+   55a8de2508e3b539a9be7edce34ce053aaad42d0       38       39      1
+   79d8711a86e34c821ccafcea7a24117f60108bda       39       40      1
+   850810a01fbdc43c52730f8afd3fce1dff42b7b4       83       84      1
+   85cb35fdf7932714261a91d7fc90a7a365c625cb     1066     1067      1
+   88556f1dbf9bbb826ddad180f8b6aa8a73a85d36       81       82      1
+   a2545f5af0c0970fa1ce2204e0b01d70c6c70ee4       74       75      1
+   b5de15e4a6fb00a0092a85e3ba9d40113f707a5f       40       41      1
+   df3968f8a62828dc566b2ada0a9f0167a2fa1a87        8        9      1
+   e374310fdb53db51d541c4dedd0f2a7eef71b20f       38       39      1
+   eda830930f8f833d881fbc2aafb7eb0fcd73953c        3        6      3
+   f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f75849       13       14      1
+   차이 합 **18문단**
+
+## 연결 결과
+   갈래                            XML        IR₀
+   S1                             14         14
+   anchor ≠ PAGEREF                5          5
+   연결 성공                        1294       1294
+   연결 수단 없음                      293        311
+
+## 목차가 있는 문서
+   문서                                          XML    IR₀   XML 문단   IR₀ 문단
+   0_level_headers.docx                          3      3        5        6
+   nested_anchors_in_header.docx                 1      1        4        5
+   pageref.docx                                  1      1        2        3
+   2711f7c963873a0daf9662c74788935278dd1e57      1      1       19       20
+   5089ba70d8989dbb1f2e6121aef7fd02b117ae02      1      1       93       94
+   55a8de2508e3b539a9be7edce34ce053aaad42d0      1      1       38       39
+   79d8711a86e34c821ccafcea7a24117f60108bda      1      1       39       40
+   850810a01fbdc43c52730f8afd3fce1dff42b7b4      1      1       83       84
+   85cb35fdf7932714261a91d7fc90a7a365c625cb      1      1     1066     1067
+   88556f1dbf9bbb826ddad180f8b6aa8a73a85d36      1      1       81       82
+   a2545f5af0c0970fa1ce2204e0b01d70c6c70ee4      1      1       74       75
+   b5de15e4a6fb00a0092a85e3ba9d40113f707a5f      1      1       40       41
+   df3968f8a62828dc566b2ada0a9f0167a2fa1a87      1      1        8        9
+   e374310fdb53db51d541c4dedd0f2a7eef71b20f      1      1       38       39
+   eda830930f8f833d881fbc2aafb7eb0fcd73953c      1      1        3        6
+   f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f75849      1      1       13       14
+
+## `toc N` 판정이 갈린 항목 — 0개 (제품의 `basedOn` 해석 때문)
+
+## 셈에서 뺀 문서 — 2개
+   alternate_document_path.docx             ValueError
+   20b336afb741a720701a2dc38546c8cae4ef218a 정렬 실패 (XML 37 · IR₀ 39)
+
+## 어긋남 **0건**
