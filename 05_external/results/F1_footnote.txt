@@ -1,0 +1,46 @@
+## 규모
+   각주가 있는 문서 **162개** · 어긋나는 문서 **5개**
+   각주                                          144
+   참조                                          144
+   문단 2개 이상인 각주                                  7
+   id 가 1 부터 연속이 아닌 문서                           5
+   위치 매핑이 **다른 각주**의 글자를 준다                     75
+   위치 매핑이 **아무 글자도** 주지 않는다                      3
+   참조한 id 가 각주에 없다                               0
+
+## 각주의 문단 수 모양 (문서 단위)
+   {}                                        147문서
+   {1: 1}                                      6문서
+   {1: 2}                                      2문서
+   {1: 48, 2: 2}                               1문서
+   {1: 35, 2: 5}                               1문서
+   {1: 7}                                      1문서
+   {1: 8}                                      1문서
+   {1: 11}                                     1문서
+
+## 오염 예시
+   문서                       id  올바른 글자 → 위치 매핑의 글자
+   finance_019.docx          2  'TEQ reports to the Honourable Stirling Hinchli'
+                                → 'The full list of functions is outlined in the '
+   finance_019.docx          3  'The full list of functions is outlined in the '
+                                → 'Source: World Bank, Global Economic Prospects '
+   finance_019.docx          4  'Source: World Bank, Global Economic Prospects '
+                                → 'Source: TEQ Holiday Intentions Research, May 2'
+   finance_019.docx          5  'Source: TEQ Holiday Intentions Research, May 2'
+                                → 'Source: Tourism Research Australia, National V'
+   finance_019.docx          6  'Source: Tourism Research Australia, National V'
+                                → 'TEQ Holiday Intentions Research, May 2023.'
+   finance_019.docx          7  'TEQ Holiday Intentions Research, May 2023.'
+                                → 'Tourism Australia Consumer Demand Project Marc'
+   finance_019.docx          8  'Tourism Australia Consumer Demand Project Marc'
+                                → 'Community Sentiment Research June 2023, Touris'
+   finance_019.docx          9  'Community Sentiment Research June 2023, Touris'
+                                → 'Cirium SRS Analyser, accessed June 2023.'
+   finance_019.docx         10  'Cirium SRS Analyser, accessed June 2023.'
+                                → 'The Queensland Government has announced additi'
+   finance_019.docx         11  'The Queensland Government has announced additi'
+                                → 'Cirium SRS Analyser, accessed June 2023.'
+   finance_019.docx         12  'Cirium SRS Analyser, accessed June 2023.'
+                                → 'Tourism Research Australia - State Tourism Sat'
+   finance_019.docx         13  'Tourism Research Australia - State Tourism Sat'
+                                → 'Source: Tourism Research Australia - State Tou'
