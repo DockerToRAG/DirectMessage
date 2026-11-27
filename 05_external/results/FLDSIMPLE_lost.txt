@@ -1,0 +1,20 @@
+## 규모 — `w:fldSimple` (파트 전체)
+   필드를 담은 문서 **4개**
+   `w:fldSimple`                             4
+   본문                                        0
+   파트(머리말·꼬리말 등)                             4
+   글자가 없다                                    0
+   IR₀ 에 그 글자가 있다                            0
+   IR₀ 에서 **사라졌다**                           4
+   사라진 글자                                    5
+
+## `w:instr` 의 첫 낱말
+   PAGE                            3
+   STYLEREF                        1
+
+## 자리 전부
+   문서                             파트                   필드         글자         IR₀ 에
+   5089ba70d8989dbb1f2e6121aef7fd word/footer1.xml     PAGE       1          **없다**
+   55a8de2508e3b539a9be7edce34ce0 word/header14.xml    STYLEREF   20         **없다**
+   5e6f5744c54d9f34d80e8ddc8e8140 word/footer2.xml     PAGE       1          **없다**
+   c1fe3806ed248787728e8d4556ba35 word/header1.xml     PAGE       2          **없다**
