@@ -33,7 +33,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import parse                              # noqa: E402
-from word2md.dla import pipeline                       # noqa: E402
+from word2md.dla import headings as _headings          # noqa: E402
+from word2md.dla import pipeline, walk                 # noqa: E402
 
 # ── 기댓값. **글자로 적는다** ──────────────────────────────────────────
 #
@@ -47,6 +48,11 @@ LABELS = (
 )
 # ⑤ 물려받은 이름 — 라벨이 비어야 한다
 INHERIT = ("body[4]", -1, False, None, False)
+
+# ⑥ 제목 해제 (F8-3). **목차 구역의 문단은 제목이 되지 않는다.**
+# 기댓값을 글자로 적는다 — 규칙이 켜지면 제목이 아니고, 끄면 제목이 된다
+RELEASE_OFF = ("body[0]", "body[1]")   # 규칙을 끄면 제목이 되는 자리
+RELEASE_ON = ()                        # 규칙이 켜지면 제목이 하나도 없다
 
 HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<w:document xmlns:w="http://schemas.openxmlformats.org/'
@@ -141,6 +147,47 @@ def check_witness(bad: list) -> None:
                    % [one for one in got if one[0] == INHERIT[0]])
 
 
+def release_doc() -> str:
+    """해제 증인 — 번호로 시작하는 목차 항목 둘. 추론이 제목으로 올린다.
+
+    `toc 1`·`toc 2` 스타일이고 글자가 `1. 소개` 꼴이라 `_SEGMENT`(번호
+    세그먼트) 신호가 걸린다 — F-8 이 "목차 1,448개 중 1,085개 승격" 의
+    **704개**를 그 신호로 설명한 그 자리다.
+    """
+    body = "".join((
+        para(run(char("begin")) + run(code(' TOC \\o "1-3" \\h '))
+             + run(char("separate")) + run(text("1. 소개")), "TOC1"),
+        para(run(text("1.1. 배경")) + run(char("end")), "TOC2"),
+    ))
+    where = os.path.join(tempfile.gettempdir(), "w2m_tocs")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "release.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", TYPES)
+        zf.writestr("_rels/.rels", RELS)
+        zf.writestr("word/styles.xml", STYLES)
+        zf.writestr("word/document.xml", HEAD + body + TAIL)
+    return path
+
+
+def check_release(bad: list) -> None:
+    """규칙이 켜진 결과와 **끈 결과**를 함께 본다 (변이를 코드로 둔다)."""
+    doc = parse.parse(release_doc())
+    labels = pipeline.run(doc)
+    on = tuple(item.path for item in labels.headings)
+    sites = pipeline._outside_box(walk.paragraphs(doc) + walk.parts(doc))
+    off = tuple(item.path for item in
+                _headings.label(sites, labels.stats, blocked=()))
+    print("%-28s 규칙 켬 %s · 끔 %s" % ("증인 해제", list(on), list(off)))
+    if on != RELEASE_ON:
+        bad.append("증인 ⑥ — 규칙이 켜졌는데 제목이 %s 다 (기대 %s)"
+                   % (list(on), list(RELEASE_ON)))
+    if off != RELEASE_OFF:
+        bad.append("증인 ⑥ 변이 — 규칙을 끄면 제목이 %s 여야 한다 (받은 값"
+                   " %s). 이 자리가 비면 증인이 아무것도 재지 않는다"
+                   % (list(RELEASE_OFF), list(off)))
+
+
 def _docs():
     found = glob.glob(os.path.join(ROOT, "00_test", "**", "*.docx"),
                       recursive=True)
@@ -153,6 +200,7 @@ def main(argv=()) -> int:
     print("%-28s %s" % ("증인·문서", "결과"))
     print("-" * 64)
     check_witness(bad)
+    check_release(bad)
     found = _docs()
     for path in found:
         case = unicodedata.normalize("NFC",
@@ -164,7 +212,7 @@ def main(argv=()) -> int:
                        % (case, rows(labels)[:3]))
     print()
     if not bad:
-        print("증인 1 · 문서 %d개 · 어긋남 0건" % len(found))
+        print("증인 2 · 문서 %d개 · 어긋남 0건" % len(found))
         return 0
     print("── 어긋남 ──")
     for line in bad:

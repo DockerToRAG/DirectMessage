@@ -189,8 +189,13 @@ _PROMOTE = ("degenerate_row", "degenerate_col", "grid")
 def _d3(doc, sites, tsites, out):
     layout = frozenset(item.path for item in out["D1"][0]
                        if item.kind in _PROMOTE)
+    # **목차 구역의 문단은 제목이 되지 않는다** (F8-3 · D-67).
+    # `toc_field ∨ toc_style` 이고 `toc_gallery` 는 쓰지 않는다 — gallery 만
+    # 있는 문단은 목차 **자신의 제목**이다 (실측 3문단: `목차`·`Оглавление`)
+    blocked = frozenset(item.path for item in out["D1"][1]
+                        if item.field >= 0 or item.style is not None)
     return _headings.label(_outside_box(sites), out["D0"],
-                           layout=layout)
+                           layout=layout, blocked=blocked)
 
 
 def _d7(doc, sites, tsites, out):

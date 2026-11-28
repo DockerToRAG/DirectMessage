@@ -179,15 +179,28 @@ def inferred_tier(site: Site) -> Tuple[int, str]:
 
 def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
           declared: bool = True, inferred: bool = True,
-          layout=()) -> Tuple[Label, ...]:
+          layout=(), blocked=()) -> Tuple[Label, ...]:
     """제목 라벨을 문서 순서로 낸다.
 
     `declared`·`inferred` 로 경로를 따로 끌 수 있다. 선언 경로를 끄면 추론만
     남으므로, **같은 정답지로 추론 경로를 채점**할 수 있다 — 추론이 필요한
     제목이 정답지에 0건이라는 측정 결과를 우회하는 유일한 길이다.
+
+    ## `blocked` — 목차 구역 (F8-3 · D-67)
+
+    목차 필드의 결과는 **Word 가 본문 제목을 복사해** 만든 것이므로 그 안의
+    문단은 본문 제목이 아니다. `toc N` 스타일도 같다 — 그 수준은 **목차의
+    수준**이다.
+
+    **선언 경로도 막는다.** 선언을 믿는 원칙(D-63 (b))의 예외가 아니라,
+    목차 항목의 선언이 말하는 것이 "본문의 제목" 이 아니기 때문이다.
+
+    제목 판정은 이 함수 **한 곳**이다 (D-01). 그래서 해제도 여기서만 한다.
     """
     found = []
     for site in sites:
+        if site.path in blocked:
+            continue
         tier = declared_tier(site) if declared else None
         source = "declared"
         if tier is None:
