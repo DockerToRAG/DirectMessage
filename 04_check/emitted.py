@@ -41,6 +41,18 @@ I8 은 글자가 **있는지**만 본다. 한 줄로 이었는지 칸마다 끊�
 ② 가 변이를 잡는다 — "퇴화 표면 무조건 잇는다" 로 바꾸면 여섯 블록이
 `가1 가2 가3 | 나1 나2 나3` 한 줄로 뭉쳐 ② 가 깨진다.
 
+## 증인 — **F-30** (꺼낸 전폭 행의 선언 제목)
+
+`emit._data_table` 이 꺼낸 전폭 행을 **평문**으로 내므로 그 행이 선언한
+제목의 `#` 이 사라진다. 규모는 꺼낸 행 181문단 중 선언 제목 **5개 ·
+2문서**이고 출력 `#` 은 **0개**였다. 둘 다 외부 문서이므로 합성한다.
+
+    표 ③  3행 × 2열 `data` · 맨 앞 행이 **선언된 전폭 행**(`heading 3`)
+          → `### Standard B – 선언된 전폭 제목`
+
+**수준이 상대값인 것을 함께 못박는다** — 문서에 `heading 1` 을 하나 두어
+꺼낸 행이 `###` 이 되게 했다. `#` 을 하드코딩하면 깨진다.
+
 ## 파트는 대상이 아니다
 
 머리말·꼬리말은 **내보내지 않기로** 정했다 (`emitter.md` §2-13). IR₁ 에는
@@ -193,6 +205,13 @@ _W_RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
            '2006/relationships"><Relationship Id="rId1" Type="http://schemas.'
            'openxmlformats.org/officeDocument/2006/relationships/'
            'officeDocument" Target="word/document.xml"/></Relationships>')
+_W_STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+             'wordprocessingml/2006/main">'
+             '<w:style w:styleId="Heading1"><w:name w:val="heading 1"/>'
+             '</w:style>'
+             '<w:style w:styleId="Heading3"><w:name w:val="heading 3"/>'
+             '</w:style></w:styles>')
 _W_HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
            '<w:document xmlns:w="http://schemas.openxmlformats.org/'
            'wordprocessingml/2006/main"><w:body>')
@@ -248,6 +267,74 @@ def check_witness() -> int:
     return 0
 
 
+# ── F-30 증인의 기댓값. **글자로 적는다** ────────────────────────────
+F30 = (
+    "# 문서 제목",
+    "머리 문단이다. 이 문서는 데이터 표 하나를 담는다.",
+    "### Standard B – 선언된 전폭 제목",
+    "| A | B |",
+    "| --- | --- |",
+    "| C | D |",
+)
+
+
+def _w_styled(body: str, style: str) -> str:
+    return ('<w:p><w:pPr><w:pStyle w:val="%s"/></w:pPr><w:r>' % style
+            + '<w:t xml:space="preserve">%s</w:t></w:r></w:p>' % body)
+
+
+def _w_span(span: int, *paras: str) -> str:
+    return ('<w:tc><w:tcPr><w:gridSpan w:val="%d"/></w:tcPr>' % span
+            + "".join(paras) + "</w:tc>")
+
+
+def _f30_doc() -> str:
+    """F-30 증인 — 맨 앞이 **선언된 전폭 행**인 데이터 표."""
+    grid = ('<w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/>'
+            "</w:tblGrid>")
+    body = "".join((
+        _w_styled("문서 제목", "Heading1"),
+        _w_para("머리 문단이다. 이 문서는 데이터 표 하나를 담는다."),
+        "<w:tbl>" + grid
+        + "<w:tr>" + _w_span(2, _w_styled("Standard B – 선언된 전폭 제목",
+                                          "Heading3")) + "</w:tr>"
+        + "<w:tr>" + _w_cell(_w_para("A")) + _w_cell(_w_para("B"))
+        + "</w:tr>"
+        + "<w:tr>" + _w_cell(_w_para("C")) + _w_cell(_w_para("D"))
+        + "</w:tr></w:tbl>",
+    ))
+    where = os.path.join(tempfile.gettempdir(), "w2m_emitted")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "f30.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", _W_TYPES)
+        zf.writestr("_rels/.rels", _W_RELS)
+        zf.writestr("word/styles.xml", _W_STYLES)
+        zf.writestr("word/document.xml", _W_HEAD + body + _W_TAIL)
+    return path
+
+
+def _lines(path: str):
+    markdown, _ = convert(path)
+    body = markdown.split("---", 2)[-1]
+    return tuple(line for line in body.split("\n")
+                 if line.strip() and not line.startswith("[Page_"))
+
+
+def check_f30() -> int:
+    """F-30 — 꺼낸 전폭 행의 **선언** 제목이 `#` 으로 나간다."""
+    got = _lines(_f30_doc())
+    print()
+    print("## 증인 — F-30 (꺼낸 전폭 행의 선언 제목)")
+    for line in got:
+        print("   %s" % line)
+    if got != F30:
+        print()
+        print("실패 — 줄이 %s 다 (기대 %s)" % (list(got), list(F30)))
+        return 1
+    return 0
+
+
 def main(argv=()) -> int:
     total = bad = missing = 0
     for src in _docs():
@@ -262,7 +349,7 @@ def main(argv=()) -> int:
     print("I8 — 잎 %d개 중 %s%s"
           % (total, "전부 보존" if not bad else "**%d개 어긋남**" % bad,
              "" if not missing else "  (출력 없는 문서 %d개)" % missing))
-    return 1 if bad or missing or check_witness() else 0
+    return 1 if bad or missing or check_witness() or check_f30() else 0
 
 
 if __name__ == "__main__":

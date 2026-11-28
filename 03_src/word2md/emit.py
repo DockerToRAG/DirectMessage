@@ -298,6 +298,22 @@ def _pictures(para: ir0.Paragraph):
     return out
 
 
+def _heading_line(node: refined.Node, body: str) -> str:
+    """제목 한 줄. **`#` 의 개수를 내는 자리는 여기 하나다.**
+
+    `_paragraph` 와 `_data_table`(꺼낸 전폭 행 · F-30)이 함께 쓴다. 두 곳이
+    따로 세면 한쪽만 고쳐질 수 있다 — F-30 이 바로 그 꼴이었다.
+
+    수준이 6 을 넘으면 `######` 로 접힌다. **접히는 것을 드러내는 일**은
+    D-63 (a) ② 의 몫이고 그 자리도 여기 하나다.
+    """
+    try:
+        level = max(1, min(6, int(node.detail or 1)))
+    except ValueError:
+        level = 1
+    return "%s %s" % ("#" * level, body)
+
+
 def _attr(node: refined.Node, name: str, fallback: str = "") -> str:
     for key, value in node.attrs:
         if key == name:
@@ -382,13 +398,9 @@ def _emit_paragraph(node: refined.Node, pen: _Pen, indent: str = "",
         return [indent + x for x in blocks]
 
     if node.tag == "heading":
-        try:
-            level = max(1, min(6, int(node.detail or 1)))
-        except ValueError:
-            level = 1
         # **구조적 굵게를 벗긴다.** `#` 가 이미 제목을 말한다. 정답지도
         # `#### 4.2.1 시험 장비` 로 적는다 (`L1_spec02:123`, 원문은 굵다)
-        return ["%s %s" % ("#" * level, _unmark(body))] if body else []
+        return [_heading_line(node, _unmark(body))] if body else []
 
     # **떠 있지 않은 그림은 글자와 한 줄에 둔다.** 정답지가
     # `![](media/img005.png) 공기 누설 시험기 …` 로 적는다
@@ -666,13 +678,25 @@ def _data_table(group: tree.Group, pen: _Pen) -> List[str]:
         if index in drop:
             continue
         # 꺼낸 전폭 행 — **평문으로** 낸다. 셀 글자 렌더링을 그대로 쓰므로
-        # 글자가 바이트로 같고 자리만 표 밖이다
+        # 글자가 바이트로 같고 자리만 표 밖이다.
+        #
+        # **선언된 제목이면 `#` 을 붙인다** (F-30 · D-74). 전에는 평문만
+        # 냈으므로 표 안에서 선언한 제목이 출력에서 사라졌다 — 실측 5개 ·
+        # 2문서. 꺼낸 행은 표 밖의 블록이 되므로 제목 자리로 맞다
         cell = table.rows[index].cells[0] if table.rows[index].cells else None
         if cell is None:
             continue
-        got = _cell_text(_cell_index(table, cell, group.head), pen)
+        paths = _cell_index(table, cell, group.head)
+        got = _cell_text(paths, pen)
         if got.strip():
-            out.append(got.strip())
+            # **칸에 문단이 하나일 때만** 제목으로 낸다. 여럿이면 `got` 이
+            # `<br>` 로 이어진 글자이고 `#` 이 그 전부를 덮는다. 실측:
+            # 꺼낸 행 105개 중 제목은 5개이고 **전부 문단 하나**다 (여럿은
+            # 0건) — 0건이라는 사실과 규칙이 성립한다는 사실은 다르다
+            first = pen.node.get(paths[0]) if len(paths) == 1 else None
+            out.append(_heading_line(first, _unmark(got.strip()))
+                       if first is not None and first.tag == "heading"
+                       else got.strip())
     if run:
         out.extend(_segment(table, run, [], once, pen, group.head))
     return out
