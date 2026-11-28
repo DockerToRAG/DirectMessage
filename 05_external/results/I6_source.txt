@@ -1,0 +1,50 @@
+I6 를 어긴 문서 **6개** · 위반 **35건** (메시지 기준) — 자리는 트리를 직접 순회해 **전수**로 본다
+== 0322da5b7508006be3cdad8b (1건)
+   body[38].r2c2[0]           부모2 ≥ 자식2  tag=heading  why='문단outlineLvl'
+== 387919cfe04f114abb0972f0 (25건)
+   body[296].r0c1[0]          부모2 ≥ 자식2  tag=heading  why='스타일outlineLvl'
+   body[296].r0c1[1]          부모2 ≥ 자식2  tag=heading  why='스타일outlineLvl'
+   body[296].r0c1[4]          부모2 ≥ 자식2  tag=heading  why='스타일outlineLvl'
+   body[296].r0c1[9]          부모2 ≥ 자식2  tag=heading  why='스타일outlineLvl'
+   body[296].r0c1[12]         부모2 ≥ 자식2  tag=heading  why='스타일outlineLvl'
+   body[296].r0c1[15]         부모2 ≥ 자식2  tag=heading  why='스타일outlineLvl'
+   body[296].r0c1[22]         부모2 ≥ 자식2  tag=heading  why='스타일outlineLvl'
+   body[296].r0c1[25]         부모2 ≥ 자식2  tag=heading  why='스타일outlineLvl'
+   body[296].r0c1[28]         부모2 ≥ 자식2  tag=heading  why='스타일outlineLvl'
+   body[296].r0c1[37]         부모2 ≥ 자식2  tag=heading  why='스타일outlineLvl'
+   body[296].r0c1[40]         부모2 ≥ 자식2  tag=heading  why='스타일outlineLvl'
+   body[296].r0c1[41]         부모2 ≥ 자식2  tag=heading  why='스타일outlineLvl'
+   body[296].r0c1[54]         부모2 ≥ 자식2  tag=heading  why='스타일outlineLvl'
+   body[296].r1c1[1]          부모2 ≥ 자식2  tag=heading  why='스타일outlineLvl'
+   body[296].r2c1[0]          부모2 ≥ 자식1  tag=heading  why='Title'
+   body[296].r2c1[1]          부모2 ≥ 자식1  tag=heading  why='Title'
+   body[296].r2c1[2]          부모2 ≥ 자식1  tag=heading  why='Title'
+   body[296].r2c1[3]          부모2 ≥ 자식1  tag=heading  why='Title'
+   body[296].r2c1[4]          부모2 ≥ 자식1  tag=heading  why='Title'
+   body[296].r2c1[5]          부모2 ≥ 자식1  tag=heading  why='Title'
+   body[296].r2c1[6]          부모2 ≥ 자식1  tag=heading  why='Title'
+   body[296].r2c1[7]          부모2 ≥ 자식1  tag=heading  why='Title'
+   body[296].r2c1[8]          부모2 ≥ 자식1  tag=heading  why='Title'
+   body[296].r2c1[9]          부모2 ≥ 자식1  tag=heading  why='Title'
+   body[296].r2c1[10]         부모2 ≥ 자식1  tag=heading  why='Title'
+== 6fdbcb0e5df376235093094c (1건)
+   body[71].r5c1[0]           부모2 ≥ 자식1  tag=heading  why='스타일outlineLvl'
+== 850810a01fbdc43c52730f8a (2건)
+   body[11].r0c0[1]           부모1 ≥ 자식1  tag=heading  why='스타일outlineLvl'
+   body[234].r0c0[1]          부모2 ≥ 자식1  tag=heading  why='스타일outlineLvl'
+== cb8b7087a9613c51f411a43d (5건)
+   body[122].r0c0[0]          부모6 ≥ 자식6  tag=heading  why='스타일outlineLvl'
+   body[124].r0c0[0]          부모6 ≥ 자식6  tag=heading  why='스타일outlineLvl'
+   body[128].r0c0[0]          부모6 ≥ 자식6  tag=heading  why='스타일outlineLvl'
+   body[129].r0c0[0]          부모6 ≥ 자식6  tag=heading  why='스타일outlineLvl'
+   body[129].r1c0[0]          부모6 ≥ 자식6  tag=heading  why='스타일outlineLvl'
+== f75e766484ce5d8f9fbb1188 (1건)
+   body[13].r4c0[0]           부모1 ≥ 자식1  tag=heading  why='문단outlineLvl'
+
+== 근거별 집계 — **전수 35건**
+  heading    스타일outlineLvl              22   (선언)
+  heading    Title                      11   (선언)
+  heading    문단outlineLvl                2   (선언)
+  선언 35건
+
+`_i6` 의 건수와 자리가 전수 목록과 **맞다**
