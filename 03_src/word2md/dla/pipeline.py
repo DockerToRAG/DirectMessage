@@ -174,28 +174,19 @@ def _outside_box(sites):
                  if getattr(s.para, "origin", "") != "textbox")
 
 
-# **셀 승격**(`promote_cells`) 대상 — 셀 문단을 본문 문단과 같은 자격으로
-# 보는 표다. D3 이 그 안에서도 제목을 판정한다 (D-15).
-#
-# **격자 제거(`unwrap`)와 다른 속성이다.** `key_value` 는 격자 제거만 받고
-# 여기에는 들지 않는다 — 행 묶음이 남아 셀이 자유 블록이 되지 않으므로 셀은
-# 여전히 **키의 값**이다. 두 속성의 표는 `ir1_schema.md` 에 있다.
-#
-# 실측으로 갈라야 했다. `key_value` 를 여기 넣으면 `sample body[3]` 의 값
-# 둘(`2026. 01 ~ 2026. 09` · `2026. 09.30`)이 번호 세그먼트로 읽혀 제목이 됐다.
-_PROMOTE = ("degenerate_row", "degenerate_col", "grid")
-
-
 def _d3(doc, sites, tsites, out):
-    layout = frozenset(item.path for item in out["D1"][0]
-                       if item.kind in _PROMOTE)
+    # **D3 은 표의 종류를 보지 않는다** (U-2 규칙 ① · D-72). 전에는 해체
+    # 대상 표(`_PROMOTE`)의 셀 경로를 모아 `layout` 으로 넘겼고 그 셀만
+    # 추론 후보가 됐다. 그 예외를 없앴으므로 집합도 사라졌다 — IR₁ 의 셀
+    # 승격(D-15)은 그대로이고 `spec/ir1_schema.md` 가 갖는다.
+    #
     # **목차 구역의 문단은 제목이 되지 않는다** (F8-3 · D-67).
     # `toc_field ∨ toc_style` 이고 `toc_gallery` 는 쓰지 않는다 — gallery 만
     # 있는 문단은 목차 **자신의 제목**이다 (실측 3문단: `목차`·`Оглавление`)
     blocked = frozenset(item.path for item in out["D1"][1]
                         if item.field >= 0 or item.style is not None)
     return _headings.label(_outside_box(sites), out["D0"],
-                           layout=layout, blocked=blocked)
+                           blocked=blocked)
 
 
 def _d7(doc, sites, tsites, out):

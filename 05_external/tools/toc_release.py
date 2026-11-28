@@ -67,10 +67,8 @@ def main(argv) -> int:
         sign = {item.path: item for item in labels.tocs}
         sites = pipeline._outside_box(walk.paragraphs(doc)
                                       + walk.parts(doc))
-        layout = frozenset(item.path for item in labels.tables
-                           if item.kind in pipeline._PROMOTE)
-        off = _headings.label(sites, labels.stats, layout=layout,
-                              blocked=())
+        # 규칙 ①(D-72) 뒤에는 `layout` 과 `pipeline._PROMOTE` 가 없다
+        off = _headings.label(sites, labels.stats, blocked=())
         on = labels.headings
         gone = {item.path: item for item in off}
         kept = {item.path for item in on}

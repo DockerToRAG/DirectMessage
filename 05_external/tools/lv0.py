@@ -115,12 +115,11 @@ def main(argv) -> int:
                   if site.para.outline is not None}
         if not direct:
             continue
-        layout = frozenset(item.path for item in labels.tables
-                           if item.kind in pipeline._PROMOTE)
+        # 규칙 ①(D-72) 뒤에는 표 안 문단이 전부 추론 제외다 — `layout` 과
+        # `pipeline._PROMOTE` 가 제품에서 사라졌다. 전문은 그 전의 값이다
         box = pipeline._outside_box(walk.paragraphs(doc) + walk.parts(doc))
         guess = {item.path: item for item in
-                 _headings.label(box, labels.stats, declared=False,
-                                 layout=layout)}
+                 _headings.label(box, labels.stats, declared=False)}
         mine = {item.path: item for item in heads}
         for path, value in sorted(direct.items()):
             said = guess.get(path)

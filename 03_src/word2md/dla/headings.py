@@ -91,7 +91,7 @@ def declared_tier(site: Site) -> Optional[Tuple[int, str]]:
     return None
 
 
-def is_candidate(site: Site, stat: _stats.Stats, layout=()) -> bool:
+def is_candidate(site: Site, stat: _stats.Stats) -> bool:
     """추론 후보인가.
 
     **배제는 AND, 인정은 OR** 이다. 배제 관문은 전부 불리언이거나 문서 상대값
@@ -128,18 +128,17 @@ def is_candidate(site: Site, stat: _stats.Stats, layout=()) -> bool:
         return False
     if para.numbering is not None:
         return False            # 워드 목록. 번호를 워드가 그린다
-    if site.in_table and not any(site.path.startswith(p + ".")
-                                 for p in layout):
-        # **해체 대상 표의 셀은 본문 흐름이다.** 그 표는 표로 남지 않으므로
-        # 셀 안의 제목이 판정 대상에서 빠지면 splice 뒤에 라벨 없는 제목이
-        # 남는다 (`recursion_contract.md` §2-2).
+    if site.in_table:
+        # **표 안에서는 추론하지 않는다** (U-2 규칙 ① · D-72).
         #
-        # 데이터 표의 셀은 그대로 막는다 — 그 셀은 표의 칸이고 본문 흐름이
-        # 아니다.
+        # 전에는 해체 대상 표의 셀을 통과시켰다 — "그 표는 표로 남지 않으니
+        # 셀은 본문 흐름" 이라는 근거였다. 코퍼스로 재 보니 그 예외가 올린
+        # 제목 **238개 · 21문서**가 **전부 추론**이고, 셋 이상을 낸 표 8개가
+        # 그중 190개를 낸다 — 설문 문항 · 용어집 · 제품 표의 **라벨 목록**
+        # 이다. 진짜 제목 24개를 함께 잃는 것이 받아들인 비용이다.
         #
-        # 실측: 해체 대상 표의 셀 문단 17 개 중 후보 **2 개**, 오탐 0.
-        # 굵게가 둘을 고르고 **아래의 길이 관문**이 긴 본문 셋(859·707·178 자,
-        # 중위 36)을 막는다.
+        # 선언은 막지 않는다. `declared_tier` 가 `label()` 에서 이 함수
+        # **앞에** 있으므로 `heading N` 을 선언한 셀 문단은 그대로 제목이다.
         return False
     if para.style.key in _OTHER_ROLES:
         return False            # 스타일이 다른 역할을 선언했다
@@ -179,7 +178,7 @@ def inferred_tier(site: Site) -> Tuple[int, str]:
 
 def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
           declared: bool = True, inferred: bool = True,
-          layout=(), blocked=()) -> Tuple[Label, ...]:
+          blocked=()) -> Tuple[Label, ...]:
     """제목 라벨을 문서 순서로 낸다.
 
     `declared`·`inferred` 로 경로를 따로 끌 수 있다. 선언 경로를 끄면 추론만
@@ -204,7 +203,7 @@ def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
         tier = declared_tier(site) if declared else None
         source = "declared"
         if tier is None:
-            if not inferred or not is_candidate(site, stat, layout):
+            if not inferred or not is_candidate(site, stat):
                 continue
             tier, source = inferred_tier(site), "inferred"
         found.append((site, tier[0], tier[1], source))

@@ -71,12 +71,10 @@ def main(argv) -> int:
         stat = labels.stats
         if stat is None:
             continue
-        layout = frozenset(item.path for item in labels.tables
-                           if item.kind in ("degenerate_row",
-                                            "degenerate_col", "grid"))
+        # 규칙 ①(D-72) 뒤에는 표 안 문단이 전부 추론 제외다 — 전에 넘기던
+        # `layout` 집합은 제품에서 사라졌다. 결과 전문은 그 전의 값이다
         guess = {}
-        for item in _headings.label(sites_of(doc), stat, declared=False,
-                                    layout=layout):
+        for item in _headings.label(sites_of(doc), stat, declared=False):
             guess[item.path] = item.level
         for path, value in sorted(direct.items()):
             tally["문단 직접 선언"] += 1

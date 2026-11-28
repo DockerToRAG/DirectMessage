@@ -52,12 +52,11 @@ def one(src):
               if site.para.outline is not None}
     if not direct:
         return []
-    layout = frozenset(item.path for item in labels.tables
-                       if item.kind in ("degenerate_row", "degenerate_col",
-                                        "grid"))
+    # 규칙 ①(D-72) 뒤에는 표 안 문단이 **전부 추론 제외**다. 전에 넘기던
+    # `layout` 집합은 제품에서 사라졌다 — 결과 전문은 그 전의 값이다
     guess = {item.path: item.level
-             for item in _headings.label(sites_of(doc), stat, declared=False,
-                                         layout=layout)}
+             for item in _headings.label(sites_of(doc), stat,
+                                         declared=False)}
     real = {item.path: item.level for item in labels.headings}
     name = os.path.basename(src)
     out = []

@@ -62,10 +62,12 @@ def patch_1a():
     """표 안 문단의 **추론** 제목을 끈다. `declared` 는 손대지 않는다."""
     plain = _headings.is_candidate
 
-    def wrapped(site, stat, layout=()):
+    def wrapped(site, stat):
+        # 규칙 ①(D-72)이 제품에 들어갔으므로 이 흉내는 **이제 무효과**다.
+        # 도구를 돌릴 수 있게만 남긴다
         if site.in_table:
             return False
-        return plain(site, stat, layout)
+        return plain(site, stat)
     _headings.is_candidate = wrapped
     return ("is_candidate", plain)
 

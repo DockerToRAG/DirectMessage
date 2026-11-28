@@ -349,15 +349,13 @@ def ir(src, need_tree):
         # 거의 없다 — 실측으로 881항목 가운데 4개만 있었다
         pages = {label.path: label.page for label in labels.pages1}
         if direct and labels.stats is not None:
-            layout = frozenset(item.path for item in labels.tables
-                               if item.kind in ("degenerate_row",
-                                                "degenerate_col", "grid"))
+            # 규칙 ①(D-72) 뒤에는 표 안 문단이 전부 추론 제외다 — 전에
+            # 넘기던 `layout` 집합은 제품에서 사라졌다. 전문은 그 전의 값이다
             box = pipeline._outside_box(walk.paragraphs(doc)
                                         + walk.parts(doc))
             guess = {item.path: item.level
                      for item in _headings.label(box, labels.stats,
-                                                 declared=False,
-                                                 layout=layout)}
+                                                 declared=False)}
     return doc, sites, nodes, guess, direct, pages
 
 
