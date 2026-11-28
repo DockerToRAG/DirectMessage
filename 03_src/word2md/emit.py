@@ -696,10 +696,60 @@ def _cell_index(table: ir0.Table, cell: ir0.Cell, head: str) -> List[str]:
     return _INDEX.get(key, [])
 
 
+_CELL = re.compile(r"^\.r(\d+)c(\d+)")
+
+
+def _row_pipe(group: tree.Group, pen: _Pen, depth: int) -> List[str]:
+    """퇴화 표의 한 행 — **칸마다 블록이 하나뿐이면** `' | '` 로 잇는다 (D-73).
+
+    ## 칸을 경로로 다시 잡는다
+
+    트리에 "칸" 묶음이 **없다** — `ir1/tree.py` 가 `cells[owner]` 에 셀의
+    블록을 평평하게 쌓으므로 한 칸의 문단 둘이 **member 둘**로 보인다.
+    그대로 세면 "칸마다 블록 하나" 를 **같은 칸의 문단 둘**로 오인한다
+    (실측 `331965935cf7 body[1] r0` — `r0c0` 의 문단 2개를 칸 2개로 셌다).
+    그래서 경로의 `cM` 로 칸을 다시 묶는다.
+
+    ## 기본 인자로 한 번만 렌더한다
+
+    `key_value` 가 쓰는 `mark=False` 를 따르면 **쪽 표식이 사라진다.** 안
+    이을 때 바이트가 같아야 하므로(퇴화 표의 지금 출력이 칸 순서대로다)
+    기본 인자로 렌더하고, 쪽 표식은 이은 줄 **앞**에 따로 낸다.
+    """
+    owner = group.head.rsplit(".r", 1)[0]
+    order: List[str] = []
+    bag: Dict[str, List[str]] = {}
+    flat: List[str] = []
+    marks: List[str] = []
+    for item in group.members:
+        path = item.head if isinstance(item, tree.Group) else item.path
+        found = _CELL.match(path[len(owner):]) if path.startswith(owner) else None
+        key = found.group(2) if found else "?"
+        got = (_group(item, pen, depth) if isinstance(item, tree.Group)
+               else _paragraph(item, pen))
+        flat.extend(got)
+        if key not in bag:
+            order.append(key)
+            bag[key] = []
+        for line in got:
+            if not line.strip():
+                continue
+            (marks if line.startswith("[Page_") else bag[key]).append(line)
+    pieces = [bag[key] for key in order]
+    if "?" in bag or len(pieces) < 2 or any(len(one) != 1 for one in pieces):
+        return flat                              # 칸 순서대로 — 지금과 같다
+    line = " | ".join(one[0] for one in pieces)
+    return marks + ([line] if line.strip() else [])
+
+
 def _group(group: tree.Group, pen: _Pen, depth: int = 0) -> List[str]:
     """묶음 하나. **자식의 렌더링 결과를 조합한다.**"""
     out: List[str] = []
     if group.kind == "row":
+        owner = pen.node.get(group.head.rsplit(".r", 1)[0])
+        if owner is not None and _attr(owner, "row_pipe"):
+            # 퇴화 표 (U-2 규칙 ② · D-73). `key_value` 는 아래로 간다
+            return _row_pipe(group, pen, depth)
         # **한 행을 한 줄** (D-18). 자식의 렌더링 결과를 한 칸 공백으로 이어
         # 붙이기만 한다 — 셀의 **내용을 읽지 않는다.** 구분자 셀만 공백을
         # 달리 붙이는 규칙은 넣지 않는다 (폴드 원칙 D-05). 그래서 우리는

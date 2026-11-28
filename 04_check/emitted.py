@@ -27,6 +27,20 @@ frontmatter 의 제목. 그래서 "같다" 로 비교할 수 없고, IR₁ 의 �
 표식을 벗기는 이유: IR₁ 의 `text` 는 원문이고 MD 는 서식을 입힌 것이라 글자가
 다르다. 벗기지 않으면 **서식 때문에 보존 실패로 보인다.**
 
+## 증인 — **U-2 규칙 ②** (퇴화 표의 행 이음)
+
+I8 은 글자가 **있는지**만 본다. 한 줄로 이었는지 칸마다 끊었는지는 보지
+않으므로 규칙 ② 를 지키지 못한다. 그래서 기댓값을 **글자로 적은** 합성
+증인을 둔다 (AGENTS.md §6.5). 코퍼스 증인(`table_one_row` ·
+`07eecf7ad737 body[6]`)은 둘 다 외부 문서이고 `04_check` 는
+`00_test/**` 만 본다 (D-25).
+
+    표 ①  1행 × 3칸 · 칸마다 블록 **하나**   → `One | Row | Table`
+    표 ②  1행 × 2칸 · 칸마다 블록 **셋**     → **안 잇는다** (칸 순서대로)
+
+② 가 변이를 잡는다 — "퇴화 표면 무조건 잇는다" 로 바꾸면 여섯 블록이
+`가1 가2 가3 | 나1 나2 나3` 한 줄로 뭉쳐 ② 가 깨진다.
+
 ## 파트는 대상이 아니다
 
 머리말·꼬리말은 **내보내지 않기로** 정했다 (`emitter.md` §2-13). IR₁ 에는
@@ -44,7 +58,9 @@ import glob
 import os
 import re
 import sys
+import tempfile
 import unicodedata
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
@@ -156,6 +172,82 @@ def _docs():
                   if not os.path.basename(p).startswith("~$"))
 
 
+# ── 증인의 기댓값. **글자로 적는다** ─────────────────────────────────
+#
+# frontmatter 와 쪽 표식을 뺀 뒤의 **빈 줄 아닌 줄** 전부다
+RULE2 = (
+    "머리 문단이다. 이 문서는 퇴화 표 둘을 담는다.",
+    "One | Row | Table",
+    "사이 문단.",
+    "가1", "가2", "가3", "나1", "나2", "나3",
+)
+
+_W_TYPES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+            'content-types"><Default Extension="xml" ContentType='
+            '"application/xml"/><Override PartName="/word/document.xml" '
+            'ContentType="application/vnd.openxmlformats-officedocument.'
+            'wordprocessingml.document.main+xml"/></Types>')
+_W_RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+           '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
+           '2006/relationships"><Relationship Id="rId1" Type="http://schemas.'
+           'openxmlformats.org/officeDocument/2006/relationships/'
+           'officeDocument" Target="word/document.xml"/></Relationships>')
+_W_HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+           '<w:document xmlns:w="http://schemas.openxmlformats.org/'
+           'wordprocessingml/2006/main"><w:body>')
+_W_TAIL = "</w:body></w:document>"
+
+
+def _w_para(body: str) -> str:
+    return ('<w:p><w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
+            % body)
+
+
+def _w_cell(*paras: str) -> str:
+    return "<w:tc>" + "".join(paras) + "</w:tc>"
+
+
+def _witness_doc() -> str:
+    """증인 문서 — 퇴화 표 둘. **칸마다의 블록 수**만 다르다."""
+    body = "".join((
+        _w_para("머리 문단이다. 이 문서는 퇴화 표 둘을 담는다."),
+        "<w:tbl><w:tr>" + _w_cell(_w_para("One"))
+        + _w_cell(_w_para("Row")) + _w_cell(_w_para("Table"))
+        + "</w:tr></w:tbl>",
+        _w_para("사이 문단."),
+        "<w:tbl><w:tr>"
+        + _w_cell(_w_para("가1"), _w_para("가2"), _w_para("가3"))
+        + _w_cell(_w_para("나1"), _w_para("나2"), _w_para("나3"))
+        + "</w:tr></w:tbl>",
+    ))
+    where = os.path.join(tempfile.gettempdir(), "w2m_emitted")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "u2_rule2.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", _W_TYPES)
+        zf.writestr("_rels/.rels", _W_RELS)
+        zf.writestr("word/document.xml", _W_HEAD + body + _W_TAIL)
+    return path
+
+
+def check_witness() -> int:
+    """규칙 ② — 칸마다 블록이 하나뿐일 때만 `' | '` 로 잇는다."""
+    markdown, _ = convert(_witness_doc())
+    body = markdown.split("---", 2)[-1]
+    got = tuple(line for line in body.split("\n")
+                if line.strip() and not line.startswith("[Page_"))
+    print()
+    print("## 증인 — U-2 규칙 ② (퇴화 표의 행 이음)")
+    for line in got:
+        print("   %s" % line)
+    if got != RULE2:
+        print()
+        print("실패 — 줄이 %s 다 (기대 %s)" % (list(got), list(RULE2)))
+        return 1
+    return 0
+
+
 def main(argv=()) -> int:
     total = bad = missing = 0
     for src in _docs():
@@ -170,7 +262,7 @@ def main(argv=()) -> int:
     print("I8 — 잎 %d개 중 %s%s"
           % (total, "전부 보존" if not bad else "**%d개 어긋남**" % bad,
              "" if not missing else "  (출력 없는 문서 %d개)" % missing))
-    return 1 if bad or missing else 0
+    return 1 if bad or missing or check_witness() else 0
 
 
 if __name__ == "__main__":

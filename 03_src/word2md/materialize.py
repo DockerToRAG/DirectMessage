@@ -400,8 +400,13 @@ def _serve(nodes: List[refined.Node]) -> List[refined.Node]:
     return out
 
 
+# 퇴화 표 — 격자가 사라지고 칸이 블록이 되는 표다. `grid` 는 **들지 않는다**
+# (그림 격자는 칸마다 그림 하나이고 한 줄로 이으면 그림이 한 줄에 몰린다)
+_DEGEN = ("degenerate_row", "degenerate_col")
+
+
 def _rowwise(nodes: List[refined.Node]) -> List[refined.Node]:
-    """M6 — `key_value` 표에 **한 줄 렌더링 표시**를 싣는다 (D-18).
+    """M6 — 한 행을 **한 줄로 낼 표**에 표시를 싣는다 (D-18 · D-73).
 
     풀기만 하면 `문서번호` · `:` · `Tech-2026-12121` 이 **블록 셋**이 되어 키와
     값이 끊긴다. 청킹에서 서로를 잃으므로 한 행을 한 줄로 내야 한다.
@@ -412,14 +417,30 @@ def _rowwise(nodes: List[refined.Node]) -> List[refined.Node]:
 
     `attrs` 로 가는 이유는 경계 원칙(D-05)이다 — Emitter 와 IR₁ 이 DLA 의 라벨
     어휘를 다시 읽지 않게, 판정 결과를 노드에 실어 보낸다.
+
+    ## 퇴화 표 (U-2 규칙 ② · D-73)
+
+    퇴화 표의 칸도 풀면 블록이 되므로 같은 손해를 본다 — `One` · `Row` ·
+    `Table` 이 블록 셋이 되어 한 행이었다는 사실이 사라진다. 그래서
+    `row_join` 을 함께 싣고, **`' | '` 로 이으라**는 뜻의 `row_pipe` 를
+    더한다. `key_value` 는 공백으로 잇는다 (D-18 의 `문서번호 : 값`).
+
+    **이을지 말지는 여기서 정하지 않는다.** 칸마다 블록이 하나뿐인지는
+    렌더링 결과를 세어야 알 수 있고 그것은 Emitter 의 일이다.
     """
     out = []
     for node in nodes:
-        if node.tag == "table" and node.detail == "key_value":
-            out.append(dataclasses.replace(
-                node, attrs=tuple(sorted(node.attrs + (("row_join", "1"),)))))
-        else:
-            out.append(node)
+        extra = ()
+        if node.tag == "table":
+            if node.detail == "key_value":
+                extra = (("row_join", "1"),)
+            elif node.detail in _DEGEN:
+                # **퇴화 표도 행을 묶는다** (U-2 규칙 ② · D-73). `row_pipe`
+                # 가 "이을 때 `' | '` 로 잇는다" 를 말한다 — 이을지 말지는
+                # Emitter 가 칸마다의 블록 수를 보고 정한다
+                extra = (("row_join", "1"), ("row_pipe", "1"))
+        out.append(dataclasses.replace(
+            node, attrs=tuple(sorted(node.attrs + extra))) if extra else node)
     return out
 
 
