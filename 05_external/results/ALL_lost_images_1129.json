@@ -1,0 +1,1767 @@
+[
+ {
+  "src": "01_상반기_생산실적_보고서.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "02_품질불량_분석보고서.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "03_설비가동_모니터링_리포트.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "04_원가_에너지_분석.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "05_차트_엣지케이스_모음.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "L1_naive_spec.docx",
+  "lost": [],
+  "emitted_media": 7
+ },
+ {
+  "src": "L1_spec02.docx",
+  "lost": [],
+  "emitted_media": 8
+ },
+ {
+  "src": "L2_complex_spec.docx",
+  "lost": [],
+  "emitted_media": 4
+ },
+ {
+  "src": "L2_math_spec.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "sample.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "이력서_작성본.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "academic_008.docx",
+  "lost": [
+   [
+    "heading",
+    "body[0]",
+    "word/media/image1.png"
+   ]
+  ],
+  "emitted_media": 0
+ },
+ {
+  "src": "finance_019.docx",
+  "lost": [],
+  "emitted_media": 4
+ },
+ {
+  "src": "legal_007.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "legal_019.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "legal_021.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "policy_001.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "technical_006.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "01d2072372ded73500eef1c7f7e92fbc444e3922c741c0b32696b5e3c71c1524.docx",
+  "lost": [
+   [
+    "heading",
+    "body[0]",
+    "word/media/image1.jpeg"
+   ]
+  ],
+  "emitted_media": 0
+ },
+ {
+  "src": "0322da5b7508006be3cdad8b918f6315f1e2b8699283f9974b404449b23355f5.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "03cd29dc2f67a29e0fb011b58e6c07ab377c3b677a38fa29710e735a3bb43575.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "06e81d54488de26e85451215c16a5f56045c9953be15ded97e7d552a89f6e700.docx",
+  "lost": [
+   [
+    "heading",
+    "body[0]",
+    "word/media/image1.png"
+   ]
+  ],
+  "emitted_media": 0
+ },
+ {
+  "src": "07a07e2b47ec84e07c1d4f80f8085a820d99be30cd01ef1a3d7b090227656a5b.docx",
+  "lost": [],
+  "emitted_media": 5
+ },
+ {
+  "src": "07eecf7ad737871ca1956758fba71910a6ad9fcf463d521400c010736a533505.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "08c4879d10a6d77960836102e2bf758bcd9e3a1a906c798085ec8666d82bed53.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "097e02ee2e25a0a06a3006926f13137cd9611875a1c66365bc2c922818385cd9.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "0b3859a721fac2e8ed83558d9bcc8126de81f317739c3fb78e7fbe42e26e6284.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "0b68e761e0f3fd8b1d2de82219ced54645157b4534aa70f655bba5e0bf6e383c.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "0caff6f78d4ee1f122a6ba4a48739befdecb95d007c761dd6a2fda50aefda0c5.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "0cbd600489793bc20f3e340ffc03cc87b68bf1b048870058764e5b53d3404f40.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "0cff3b771c6b2eb20b1833d954e89b41c32b508c146074de1a0e7e36cad23a13.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "0ed9e151728340d187f619ff7baa8b332ef9086c6293870976e2066f09d568b3.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "14908a53de2c26e28f122cc89c19ce57150e02050adf4c5ff4dc9edde6441e03.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "16de187abbb5aca878248ece205da13d7e850ca8e0b69bb562913141d852851e.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aaeee3b9c0e331229816bd.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx",
+  "lost": [
+   [
+    "heading",
+    "body[15]",
+    "word/media/image5.png"
+   ],
+   [
+    "heading",
+    "body[103]",
+    "word/media/image13.png"
+   ],
+   [
+    "heading",
+    "body[106]",
+    "word/media/image14.png"
+   ],
+   [
+    "heading",
+    "body[108]",
+    "word/media/image15.png"
+   ]
+  ],
+  "emitted_media": 11
+ },
+ {
+  "src": "19e43eef5f3b97f5deca2049e860bde0159f8681c601e2612fc584a22cfdd565.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "1ae79e4ea12741ef3537c40f0a3e3bdabc0ccf333e7dcae51c4d5bf95eb13a8c.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "1c5af9d1d35ceb0e2557fe55a77ada105d69f94fe63bdeac3548d4445311e474.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "1f1910fc44079d614e8bda137522c7285f267c5e5e057e73e8b25c4cb6db091d.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "1f2668ba99b6b34a62f7c79ce4b09319e4400b1ee42cce3b2041515c1ef11c8e.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "20b336afb741a720701a2dc38546c8cae4ef218ac640159cc098bb27b7f27746.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "24098b5e567f03a9ff2fd420b5f57de9902917e3a79c02779c684808b95c5d8e.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "254b5753718934ec67626ab59b586c85ff0cc5d28ebbd950e9c53808b3305826.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "2711f7c963873a0daf9662c74788935278dd1e571ef8525c83fba0602e215fdc.docx",
+  "lost": [],
+  "emitted_media": 13
+ },
+ {
+  "src": "27dd7d89f6ad5f56e6000c686a50ab41d3a54acfa695d9ac77d98f5cfc2d13af.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "2814ca74e1dfe0dc9e94dacdf341385b6273a5e4f23f0d87db301ee1eed39d0b.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "28dd0ac0cbcccd32bebfd6584c67c9363adb84d01006cd61381f307cb18bf986.docx",
+  "lost": [],
+  "emitted_media": 8
+ },
+ {
+  "src": "2a14fc80019247b86e3307f3eb2bc88175fa0006e8304d9d9455a1c2f6dc667f.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "2f9a53cc769b978f00774ebb1d9f2f72d81b2f54c0208a927e479f731d980510.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "311181f8e02dab4f5a71df35c87f6ae8bf949ca47044f279df4c1c8debaa896a.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "31c2390f922eedf78cd9b059e4a46522100b74a09751dbe89ce17090cfd9b1a2.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx",
+  "lost": [],
+  "emitted_media": 27
+ },
+ {
+  "src": "331965935cf7526ee1e24ac5ef22474f626038cf7b9fb5bf1e00b377a1024a38.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "3384737a1126d68d1f18b79a8e2636d4e510a9ba80b3526cff227e729b85aa1c.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "33f8f96c177e828475c85a12282c17bc0eda14bf9fb263ae87358975c5c1106c.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "342a9a307ebf61d86ca754bb97f18adae66531027b8929171537b726ce52c745.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "3755da88e5d8965b5fc35c159b5cee545e76d75f3d7aafde68b4c752a92b47a9.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "37fe3a2b2278f1ecdb74ad0500a38d62c997031ada34231db72069c063670235.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx",
+  "lost": [],
+  "emitted_media": 13
+ },
+ {
+  "src": "387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx",
+  "lost": [
+   [
+    "heading",
+    "body[304]",
+    "word/media/image2.png"
+   ]
+  ],
+  "emitted_media": 0
+ },
+ {
+  "src": "38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "3915d88815b1c70ec6483ce85d0ca2c3b5dd1348f7b5142e0384be83a8360cb3.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "397cf95664697f5b7024db9584181df4cfb4c9f4830de23afb246c0503708884.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "39f82de29c3b81f18990a73968d1f8e502a791c7967bce033d2aa9f0a021e268.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "3b21e5156c5e8ee02a724ac20350fef4bb0982ec0dd0537d3d7d35e7257fb958.docx",
+  "lost": [
+   [
+    "heading",
+    "body[1]",
+    "word/media/image3.bin"
+   ],
+   [
+    "heading",
+    "body[9]",
+    "word/media/image.bin"
+   ]
+  ],
+  "emitted_media": 2
+ },
+ {
+  "src": "3c6cce927bf8bfd2b5e62f8edd1fe2def41e15151553707a1ef2e2ec123a9f51.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "3cce370fbbb7f76c0798a44b0dda525cf09af39eb2618c9d503f1637761c80dc.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "3d162528b5d96053e4bc67db77b43097d10c9e14eb1720bcf959043c4a0fa09d.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "3d59ed83b9fec145ab0c3a5a7055586116caab58144820f13dcec4589a8b0996.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "3db55962180e98aa0004b1a1b9e671b606b0a1cdc560a3461d3afa4031d6bd4a.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "3e00b9bcfcb0f8adb0eec3461642797af2fe4542ae9158b117f9d13603aa8a38.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "3f0585fac165eafb63e6a91412693091e6ad1146ee529e9e82444a49d30edee5.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "40a5a26ac918d763be0dd958f62a41903a1a08b010828318c6cef3281b78f80e.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "433f3bc3aa8ee1a43ab2c6ec96fb5d1d3c2c6dad64adbcf72a448f60b116e368.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "43e0fe2175cfbe176e8ab55f8f5848c37d2ae724b2f8fc6959d0f493fb983b83.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "4545ca326cd8c94c6db06bfb82d5dd392798f87bec50900e0813f20a51dbdee0.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "471e57def91fca4c871381e3bd2f7f84f76c0d707fed146e5c35ab77316a6572.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "47902925dee0e82504c4a0a9f8a9b5d0766db60e3708f00b82dcea55ae60e3af.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "4a007cce5debafe8856f7299266ba3ce485544a54274409dc10de664308b27c3.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "4a2b2bd6f3a4b512e0d6f35d917d0ffe3b758d37b9bade44b45807acdd150b78.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "4d35634eefe9d4849e9eb3e25bf57e87ba3263ede098ccaabbf2c46480306c54.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "4e2000aacda60115be9f401bef6a53258335c8f2f92b9e4c37efb8cfe2c6e3ad.docx",
+  "lost": [],
+  "emitted_media": 10
+ },
+ {
+  "src": "4e3332bcad08625ad74ba3b917caad9e1a7adc625c7440b3e36920528e44fe22.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "528b6aebd096705347eaf972160ccc2fbb49e7d85744d21769c0e327a89fe280.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "531c49f3475a6d4868dc22fe2c2c686f9009517d48bf81ca4b8219742e6b10f3.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "537d0696b188c8745fd7573dd7315f49e4e4cf07c624261e2e345bbdc9978194.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "53b6a2e3e89283b871cb0d11fe63cb02cd749c99f0e726be49bb9588aed4b888.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "5447e54e900acb2b3b151748ad70d0bc2bac33a62987b6d4aa78d530dd1409a4.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "55680978a8a51f054311d578346b1518e75caf84a0dd0295de8c8d5e272c36ce.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "55a8de2508e3b539a9be7edce34ce053aaad42d08c8222b0dcf65b5ef17bc85f.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "5862793bc9058bb271da11a443e3583291475f5494e5e80c05d69718e410e6df.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "5b68e498cd4615e84135e4c549a939c6dacbbf82c162d831340c8a6696181935.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "5c193af36d0cd398a3438372ca1a7939687834dabd662ff8686c49bf8bd517d2.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "5d23778106a93364e995c54886421673d20e43da3b76a6afc8b7af79d3507761.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "5e6f5744c54d9f34d80e8ddc8e81405e3ca2cea0beb87be490cdaf18857be214.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "60d95c61fea4d2b9717cc1dbd66fdb060bfe028061afb746c69e00c23d9ce5a2.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "621e0b4ec2e53425c15927e485e84f3f1e42db648bfb3e54dc72e6e94babe676.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "64e08c93dab2400f5381d6bb26f2a3d4e6553942633efe83bdc4eef3a2756dfc.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "654800ddeb92adea6e43d718af3e880628b15b741e09722a2c25ad46a6db3d15.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "675d90c17338d207621365058efc53b97fadb8e2df432978a138eeb190ea6483.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "6846163b6465e4d72c3052a54bf987d5b506a0039adc7c1c6f6025490584dd33.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "6860a5fbbfae59403ac1c559ea81a16450b69adb2ef597c84fb4971f86fa5c4a.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "68e9f4e87a5c40e258cb4bec528287f2a3e5722f998d1fb9dd4280cc06b00e31.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "6a0269f65756bb016fe47553af579f1618051a6581e4b0d615c1b62f9f98727b.docx",
+  "lost": [
+   [
+    "heading",
+    "body[31]",
+    "word/media/image2.png"
+   ]
+  ],
+  "emitted_media": 2
+ },
+ {
+  "src": "6c803247ca09f0b08a52aa2103689f4f6759714fafcf9e3dd27eb4278fa6ce48.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "6d3479dd57da1e7cf32ba558df59721fcc4b6d941b6f10f24700c4992c3e2b95.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "6e6d444be20d085e4be6c811a4d4978318018f7a86d1bfe95431ed66397b7b4e.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "6e85d31a6b4be7920f2bc4a0e7d99ce9e78f1c5c4400f15e750b3bf2c830d1e4.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx",
+  "lost": [],
+  "emitted_media": 14
+ },
+ {
+  "src": "6fdbcb0e5df376235093094c63d511e889976c9fb5fbd92bae79bf142e892a2b.docx",
+  "lost": [
+   [
+    "heading",
+    "body[80]",
+    "word/media/image3.png"
+   ],
+   [
+    "heading",
+    "body[83]",
+    "word/media/image4.png"
+   ]
+  ],
+  "emitted_media": 8
+ },
+ {
+  "src": "70539a6c24b2f7c04ad117f5ae4d45ffde79d11a09b407195859fa2882b237af.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "7168c3b2b6fedf997961ba26808cde9db5e9e144655d6ce5206f0c3094ebfdce.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "72696a37328169df2b5f14c737f69479cc38479ff65311270e120c762353d9e9.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "72f1c735fb1fc888e4450787dae60660987a3bbb06408cda5a8a72a25d7d8b0e.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "75edd9084ec9aa981de1d4372655ecaa52c7251f7ae9061dd61083a1dd29dfe9.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "79d8711a86e34c821ccafcea7a24117f60108bda7246055964b5b6f3e8805a82.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx",
+  "lost": [],
+  "emitted_media": 3
+ },
+ {
+  "src": "80b2f61a7e712db0bf6008e48f5a8339b019e1fd4517210d57a45e54958f5e03.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "80cf667e8f9fc57a2fc331fcbf9849f912031a158f04d3d4c111e51922d49e73.docx",
+  "lost": [],
+  "emitted_media": 3
+ },
+ {
+  "src": "8152a6be0e2692d463da36ddaf0b2828031c074897b03b195b85e22d7b95f70d.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "82446fbd40ea63013b4dee3de783f20b6e76ce060d71813aa64606e65fdd0565.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "8260988e5047886a56fe965d33b6ec58fb940d2dd470fd82471cc6fb1fde0bc3.docx",
+  "lost": [
+   [
+    "heading",
+    "body[0]",
+    ""
+   ],
+   [
+    "heading",
+    "body[0]",
+    "word/media/image1.png"
+   ]
+  ],
+  "emitted_media": 0
+ },
+ {
+  "src": "8406f1c0cc7f5a9fa82aa067bc1dc2c258fdf214d9093a66d7be4c505b5642e2.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx",
+  "lost": [],
+  "emitted_media": 3
+ },
+ {
+  "src": "85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "88db1921ee70ffb9b3e031beafd36e8c4aaa1d80c0b4966fb58260d674e7552f.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "8941a35510208eefb46b314f488cb5c49d6648b5c4399423bbc9dd79037699a0.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "89de609ec1772bb96a54bc3a9bc9552779c55bccb984702fbd6810a9ebdaa7c8.docx",
+  "lost": [
+   [
+    "caption",
+    "body[0]",
+    "word/media/image1.jpeg"
+   ]
+  ],
+  "emitted_media": 0
+ },
+ {
+  "src": "8a6ee8e99fd4ecd484ee97c30ff3af081fb44e8405527831459bcb0651d85b5d.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "8d207764b74a794078a90ec05dcb1bca2e0c2b1a23b99598e937bc64c05669d8.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "8de00ce0b1edea00e7a98138b95fe13906cd17c3b706c683b4c2b4c5c23a2be5.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "8efd7a9d7e009a58216fa5e6f1f926acba5bfc2359a8ae86fca4af46e2c4ebf9.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "8f5289cf0b50f2cf10d8ee511e6e46a7abb30f8bebe5c325aa2276f480bbcd42.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "923153f545d5df7c91f085cc700dae8787e20a67d5eba91df89e4d4ce07125d9.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "963cce32a7108f33923bf5930f1b8dfc8c0263fafdcda1a0c280db3aed334273.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "9769ca0eef2aca3e5471df050ab100ab13734cc3af9ec810a9a0801e474b5641.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "97fa04b54f35c0865a9d0947a880167b7f8e74c4d8141503bc4f5e676f4d5002.docx",
+  "lost": [],
+  "emitted_media": 5
+ },
+ {
+  "src": "9a535a9efaab9eb1168f9fe9396a505217f1f70249e7fbe1ac2c5410f1e44416.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx",
+  "lost": [],
+  "emitted_media": 3
+ },
+ {
+  "src": "9df5416fd90a06d99c2708ae7d01c68741800fb925c36ada7fad0ea8c1bf4512.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "9f0668b6bffaaf7f498a16a60a9e0607afac047602466979795ba07d56f6a6be.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "a0a38a3d00f0b0b112917ad93f2557253c1e04878356087dd27d0bbad0af81a3.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "a2545f5af0c0970fa1ce2204e0b01d70c6c70ee4fc4dc1192dae7e5451892172.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "a30e2b8292a9e46a01f0960df2556edcd8b379d17b8ec8df8097fce126d43658.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "a57732c3537d9d458a0f8b7b7c73a47e8c83e23f07b4ed4c90ecac290983d9d8.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "a87a83f5065bdfab0ad131718679b39fb966b6d384238419c2c716c9df56b7c2.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "a8d093bbda3ac871ebd313d6e7bae1ff62dfdc19d8fa96a3b52b7751e4a2bbf0.docx",
+  "lost": [],
+  "emitted_media": 5
+ },
+ {
+  "src": "a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "a9dbf0ebd813e06473d539e42171230be6b5e0fd15f367f57801e5851717525b.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "ab1e9a3d59a8d7f5c0ef28594babf11ff8f17bf51974ab2f4e1325caa33b83c6.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "ab781247fbae868b0cdd5fe019fbc209ec7ecd098880d0e389ac4c03963b0e96.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "ac37b8846c95447ff609007b86dce8d361aed30ec0656d311e679728dbcf8821.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "ae1567e585827f6cbfe40b46dd0ddee69479c08318dc355a9a3204c78f324573.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "ae86f617daeeba25272c568f03c436559c0b4b5075baa00a7d08189f15247715.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "b0878cb800b5d83c26e1293a7a250439c32260745ccd7411b9f3ed0b324ac98d.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "b1abd9b0b9f408ca3d503bb846d8007f69f1be8bc33e87f6d4b2fce4f858b303.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "b20242ef890ea86bb0c68b89f9f83385593c1bd360e3026c34ee09e8f1353958.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "b2fdc8ba6c613424a853092ba76593dfbc9b9c13c44dc62532b417cf0d67e63b.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "b4942b5b461390250c459607433b9d08cdf0ee6b9a68e091956326c7131c0a3e.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "b5880dd018a0db0c505979f5ec6198835fdb9edd0cd847918dee1fe97d191c82.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "b5ef83c02b1d8782106ce6b74bd6ea82148ca3099406ead6d9999f0e3963e746.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx",
+  "lost": [
+   [
+    "heading",
+    "body[494]",
+    ""
+   ],
+   [
+    "heading",
+    "body[494]",
+    "word/media/image30.png"
+   ]
+  ],
+  "emitted_media": 33
+ },
+ {
+  "src": "b79f219ecd73ea30d507d83d68cc49ea1d226917c6af188eb6411e18631800ab.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "b82ad3216a6ebc04676f45379eb279062b630a95b651022f6aa12b9ddc890784.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "b8f3950d0b66624c95df3a42d7400bb088d04fc3f3660d689e6369314ce12a6f.docx",
+  "lost": [
+   [
+    "heading",
+    "body[1]",
+    ""
+   ],
+   [
+    "heading",
+    "body[1]",
+    "word/media/image1.jpeg"
+   ]
+  ],
+  "emitted_media": 0
+ },
+ {
+  "src": "bb62067c9f5cf121cad86b85ad09141d7d98e062b0e6495471527b6e7a8b2505.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "bd665046d19ab2feffca5273de72b26b5958041828a6548db6a492c183f723b6.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "c1b3b97207ddf69f4e6c9342201210ae0bf28613e637348ef6d4cf244b360414.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "c1fe3806ed248787728e8d4556ba35e120ef5ea928214d92247eddbe04521164.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "c2538dfec0d613d2bf90f276f23373862f9894bed234870d96d6be534baef75e.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx",
+  "lost": [
+   [
+    "heading",
+    "body[0]",
+    "word/media/image1.png"
+   ]
+  ],
+  "emitted_media": 1
+ },
+ {
+  "src": "c5d2df19b791aea8189aec79676d04c7716c74e7f225cd5a5d9d3255dbec9d41.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx",
+  "lost": [
+   [
+    "heading",
+    "body[9]",
+    "word/media/image2.png"
+   ],
+   [
+    "heading",
+    "body[10]",
+    "word/media/image3.png"
+   ]
+  ],
+  "emitted_media": 3
+ },
+ {
+  "src": "c5fa5b6a59c5949196b01fe6a6d4718b58b2bc5ce83b4a2c013024070def486c.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "c63f32d2f36e34fe920f31bbf48fb640e5904a25bdfcc42f935ebc97ccb1d713.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "cce7f075c67020b91f7ef34703686780b0f8c6b6dcfbf7deb3db807030f60355.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "d03d5576fb7eda9aeaf9dde22a01ff3fd409822b1c728427454e541594f2fc8e.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "d16ad0960d4e3666d18b4635f6b1f43234c2377c241ff8c99b068f18de586a5a.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "d252130bf1b226006937f2806397c0c9f59e8d0aaac396331cc0b31a72e00e2d.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "d341b469b034a583f0bd55acf10c9dfe9b6f590fda70c1125f5a4fe0a6279b24.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "d63eda996cbe13f6b3004e29b42af2761a6b218b49ebe28380ad6cd2e86cc968.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "d70ca03f952bfc5c32f6306502f9b1853d1e9ad1a37f8f716af158166e4df5fc.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "d7bdf2fa9f11b77b0a0592d5b82db1044effc71ae7f2fe74827a7e6ed557e2be.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "dbd695fedd60877568e0081a6fac57c415953fff5da6d3c1398975f0a5f65c38.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "dc388899988415e73828f8f7d918eb24a0529583b58b40035c2f68174236d81f.docx",
+  "lost": [
+   [
+    "heading",
+    "body[0]",
+    ""
+   ]
+  ],
+  "emitted_media": 0
+ },
+ {
+  "src": "dc73b28993fa8893faadc55255144f31617436eed2ff73907db25c387acb2357.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "dd2425f70a8e9fa126faf1f5e97d52fc4d59d91340054fee4f3bc8a652d80db0.docx",
+  "lost": [
+   [
+    "heading",
+    "body[393]",
+    "word/media/image12.jpeg"
+   ]
+  ],
+  "emitted_media": 22
+ },
+ {
+  "src": "dd6db879208a1bfc31bbe5fb40bd073360506942c58dde0b3901ba6d859ee3ca.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "df3968f8a62828dc566b2ada0a9f0167a2fa1a871004af71fbe566ffd030e84d.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "dfc8d05f4aa3ba5ea77c0db4429e2d83d991da6cf5192af7ae3b4c46571267b9.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "e07c4d6468750e91446ecd0672a85ea7d694735ed6e90759e4ffecf7b7d19bfb.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "e230134d9e6783bcf87cc8445b15fd6d1b6d26d270216810c4f1460504fd62c3.docx",
+  "lost": [
+   [
+    "heading",
+    "body[0]",
+    "word/media/image1.png"
+   ],
+   [
+    "heading",
+    "body[6]",
+    "word/media/image2.jpeg"
+   ]
+  ],
+  "emitted_media": 0
+ },
+ {
+  "src": "e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx",
+  "lost": [
+   [
+    "caption",
+    "body[153]",
+    "word/media/image3.png"
+   ]
+  ],
+  "emitted_media": 2
+ },
+ {
+  "src": "e5d228abc8c92d912aba2498a6d34fd2e7eaf2a5007b084755619211b0dee1f1.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "eb1eea3a774fdeaf29f907c07703fb4976ae90c1373267559c6602bd129f9220.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "eb5d873ffed2a68ecd97d0e00a7479834b495c59e1e08138a1d8a3b41469572e.docx",
+  "lost": [
+   [
+    "heading",
+    "body[0]",
+    ""
+   ],
+   [
+    "heading",
+    "body[0]",
+    "word/media/image1.png"
+   ]
+  ],
+  "emitted_media": 0
+ },
+ {
+  "src": "eda830930f8f833d881fbc2aafb7eb0fcd73953ce54002b9f65a9c9238c36050.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "ee29578b85ef26c7c80dc5e5a22c16c40e7fac60acbcb7c5cac33bda98952907.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "ee9f244b954dd45f30af4cb2e155a15c062fd0605c32552a71cc8748dfaa1028.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "efcb80a748ba4be3c5086a199b156e2b4470cd208d60f7158676ca960ba04e51.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "f12dff0867e3da09528930ea18a1e34c125ef3b5e4ff592516e9b8b3e3adc40b.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "f1dc64d49d4435f4839b7a758520dda668f93f1f39780a61855e2e6af8fff3b7.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "f457e50ccbe747b986224b41a0445811f817962a8c664a9dcb56b531dddea0e8.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "f47d36aec7ea24f637a7bedb869ca2d4c121ee9523d9901acb2d4ea0e8f445c0.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "f53ffa23f5f525834bca3081cfb085ac17e22f82483e68bca46c177c62513ee7.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "f630daa01d169c3bec9b955aff286b5972d9477d4783079cfd1ceb48ef2fee79.docx",
+  "lost": [
+   [
+    "heading",
+    "body[0]",
+    ""
+   ],
+   [
+    "heading",
+    "body[0]",
+    "word/media/image1.png"
+   ]
+  ],
+  "emitted_media": 0
+ },
+ {
+  "src": "f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx",
+  "lost": [],
+  "emitted_media": 2
+ },
+ {
+  "src": "f75e766484ce5d8f9fbb118860eefa84cfe9ee8150a1f3cfe9a7929bcb0e53a5.docx",
+  "lost": [
+   [
+    "heading",
+    "body[3]",
+    "word/media/image1.jpeg"
+   ]
+  ],
+  "emitted_media": 11
+ },
+ {
+  "src": "f85d001f56a72eab46a8d6cf5c792f0a76336f7b8142d50e11578386a02ecca7.docx",
+  "lost": [],
+  "emitted_media": 4
+ },
+ {
+  "src": "fabd4f669bc1eb1e624aa761370de4ec47d9bbc5a3df820eb579d551f2645983.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "fd70c4d542b35994ac8eabf2ec79279ad57c61f5da0fbb23feb4b5ae05305ffd.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "fdd29d940a45bd722bd08b6cbe2cc0f85e5278d3a5958cf65862c81347c13aeb.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "0_level_headers.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "adjacent_codeblocks.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "already_auto_ident.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "alternate_document_path.docx",
+  "error": "ValueError: word/document.xml 이 없다: /Users/minssu_kim/Desktop/word2md/05_external/data/pandoc/repo/test/docx/alternate_document_path"
+ },
+ {
+  "src": "anchor_header_after_anchor.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "block_quotes.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "char_styles.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "codeblock.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "comments.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "comments_warning.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "compact-style-removal.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "cross_reference.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "custom-style-reference.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "custom_xml.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "deep_normalize.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "definition_list.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "diagram.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "double_strikeout.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "drop_cap.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "dummy_item_after_list_item.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "dummy_item_after_paragraph.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "empty_field.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "enumerated_headings.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "field_no_instrText.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "field_no_instrText_codeblock.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "field_tracked_instrText.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "german-reference.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "german_styled_lists.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "hanging_indent.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "headers.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "i18n_blocks.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "image.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "image_vml.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "image_vml_as_object.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "image_with_textbox_caption.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "inline_code.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "inline_formatting.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "inline_images.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "instrText_hyperlink.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "link_in_notes.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "link_tooltips.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "links.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "lists-compact.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "lists.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "lists_continuing.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "lists_level_override.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "lists_restart_8367.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "lists_restarting.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "lists_sublist_reset.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "mendeley_citations.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "metadata.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "metadata_after_normal.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "nested_anchors_in_header.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "nested_instrText.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "nested_sdt.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "nested_smart_tags.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "normalize.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "notes.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "ns0-reference.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "numbered_header.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "overlapping_targets.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "pageref.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "paragraph_insertion_deletion.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "relative_indentation_blockquotes.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "sdt_elements.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "sdt_in_footnote.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "special_punctuation.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_captions_no_field.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_captions_with_field.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_gridbefore.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_header_rowspan.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_one_header_row.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_one_row.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_variable_width.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_with_list_cell.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "tables.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "tabs.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "task_list.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "text_in_shape_format.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "textbox_image.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "textbox_image_duplicate_encoding.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "track_changes_deletion.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "track_changes_edge_spaces.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "track_changes_insertion.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "track_changes_move.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "track_changes_paragraph_mark_in_note.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "track_changes_scrubbed_metadata.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "trailing_spaces_in_formatting.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "trim_last_inline.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "unicode.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "unused_anchors.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "verbatim_subsuper.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "zotero_citations.docx",
+  "lost": [],
+  "emitted_media": 0
+ }
+]

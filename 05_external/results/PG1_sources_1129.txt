@@ -1,0 +1,152 @@
+## 1. 원천과 묶음
+   경계의 원천 — B 181 · K 101 · L 2523 · S 142
+   묶음 유형            묶음       문서
+   L              2290      134
+   B+L              91       23
+   B                89       27
+   K+L              84        6
+   S                81       18
+   L+S              55       19
+   K                14        3
+   K+S               2        1
+   B+L+S             1        1
+   K+L+S             1        1
+   묶음 합 **2708** · 표 칸 안의 수동 나눔을 담은 문단 **5**
+
+## 2. 출력 경계의 대응
+   묶음 하나에 출력 경계 0                    536
+   묶음 하나에 출력 경계 1                   2166
+   묶음 하나에 출력 경계 2개 이상                  6
+   이중 계산 — 묶음 유형별 (곳 수 · 문서)
+   L+S               3        2
+   B+L               2        1
+   B+L+S             1        1
+   O (어느 묶음에도 대응하지 않는다) — **84곳**
+
+## 3. `P_ours ≠ P_lrpb` 의 분해 (85문서)
+   문서                             lrpb   ours     차이     이중계산    L없는묶음    O   남는차이
+   57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx      2     59     57        0       57    0      0
+   387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx     57     75     18        0       16    0      2
+   e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx      5     22     17        0       17    0      0
+   b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx     31     42     11        0       11    0      0
+   55a8de2508e3b539a9be7edce34ce053aaad42d08c8222b0dcf65b5ef17bc85f.docx     14     22      8        0        8    0      0
+   8152a6be0e2692d463da36ddaf0b2828031c074897b03b195b85e22d7b95f70d.docx      1      9      8        0        0    8      0
+   8a6ee8e99fd4ecd484ee97c30ff3af081fb44e8405527831459bcb0651d85b5d.docx      2     10      8        0        8    0      0
+   legal_019.docx                    1      8      7        0        0    7      0
+   5e6f5744c54d9f34d80e8ddc8e81405e3ca2cea0beb87be490cdaf18857be214.docx      1      8      7        0        0    7      0
+   88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx     26     32      6        2        5    0     -1
+   9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx      1      7      6        0        3    3      0
+   a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx     18     24      6        0        3    0      3
+   3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx     12     17      5        0        5    0      0
+   d341b469b034a583f0bd55acf10c9dfe9b6f590fda70c1125f5a4fe0a6279b24.docx      4      9      5        0        0    3      2
+   L1_naive_spec.docx                1      5      4        0        2    2      0
+   legal_021.docx                   25     29      4        0        4    0      0
+   18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx      1      5      4        0        0    4      0
+   ab1e9a3d59a8d7f5c0ef28594babf11ff8f17bf51974ab2f4e1325caa33b83c6.docx     10     14      4        0        4    0      0
+   03_설비가동_모니터링_리포트.docx             1      4      3        0        0    3      0
+   05_차트_엣지케이스_모음.docx               1      4      3        0        0    3      0
+   L1_spec02.docx                    1      4      3        0        2    1      0
+   L2_complex_spec.docx              1      4      3        0        1    2      0
+   5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx     66     69      3        0        3    0      0
+   5862793bc9058bb271da11a443e3583291475f5494e5e80c05d69718e410e6df.docx      1      4      3        0        0    3      0
+   6d3479dd57da1e7cf32ba558df59721fcc4b6d941b6f10f24700c4992c3e2b95.docx     89     92      3        2        1    0      0
+   b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx     26     29      3        0        3    0      0
+   01_상반기_생산실적_보고서.docx              1      3      2        0        0    2      0
+   02_품질불량_분석보고서.docx                1      3      2        0        0    2      0
+   남는 차이가 0 이 아닌 문서 **11개**
+
+## 4. `E1` 과 `P_app` · `P_lrpb` 의 일치
+                                                문서
+   E1=lrpb      E1=app       E1=ours           107
+   E1=lrpb      app 없음       E1=ours            94
+   E1≠lrpb      E1≠app       E1=ours            28
+   E1=lrpb      E1≠app       E1=ours            27
+   E1=lrpb      E1=app       E1≠ours            20
+   E1=lrpb      E1≠app       E1≠ours            20
+   E1=lrpb      app 없음       E1≠ours             6
+   E1≠lrpb      E1≠app       E1≠ours             5
+   E1≠lrpb      app 없음       E1≠ours             3
+   E1≠lrpb      E1=app       E1=ours             2
+   E1≠lrpb      app 없음       E1=ours             2
+   E1≠lrpb      E1=app       E1≠ours             1
+
+## 5. `O` 전부 (문서별 수 · 예시)
+   01_상반기_생산실적_보고서.docx                         O   2 · lrpb   1 · ours   3 · 신뢰도 estimated
+   02_품질불량_분석보고서.docx                           O   2 · lrpb   1 · ours   3 · 신뢰도 estimated
+   03_설비가동_모니터링_리포트.docx                        O   3 · lrpb   1 · ours   4 · 신뢰도 estimated
+   04_원가_에너지_분석.docx                            O   1 · lrpb   1 · ours   2 · 신뢰도 estimated
+   05_차트_엣지케이스_모음.docx                          O   3 · lrpb   1 · ours   4 · 신뢰도 estimated
+   L1_naive_spec.docx                           O   2 · lrpb   1 · ours   5 · 신뢰도 estimated
+   L1_spec02.docx                               O   1 · lrpb   1 · ours   4 · 신뢰도 estimated
+   L2_complex_spec.docx                         O   2 · lrpb   1 · ours   4 · 신뢰도 estimated
+   L2_math_spec.docx                            O   1 · lrpb   1 · ours   2 · 신뢰도 estimated
+   legal_019.docx                               O   7 · lrpb   1 · ours   8 · 신뢰도 estimated
+   policy_001.docx                              O   1 · lrpb   3 · ours   4 · 신뢰도 estimated
+   06e81d54488de26e85451215c16a5f56045c9953be15 O   1 · lrpb   1 · ours   2 · 신뢰도 estimated
+   08c4879d10a6d77960836102e2bf758bcd9e3a1a906c O   1 · lrpb   5 · ours   6 · 신뢰도 estimated
+   0b3859a721fac2e8ed83558d9bcc8126de81f317739c O   1 · lrpb   1 · ours   3 · 신뢰도 estimated
+   0ed9e151728340d187f619ff7baa8b332ef9086c6293 O   1 · lrpb   1 · ours   2 · 신뢰도 estimated
+   14908a53de2c26e28f122cc89c19ce57150e02050adf O   2 · lrpb   8 · ours  10 · 신뢰도 estimated
+   18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aa O   1 · lrpb   1 · ours   2 · 신뢰도 estimated
+   18ba82c96de0e05bc386259d830810b39f1954c32e27 O   4 · lrpb   1 · ours   5 · 신뢰도 estimated
+   27dd7d89f6ad5f56e6000c686a50ab41d3a54acfa695 O   1 · lrpb   3 · ours   4 · 신뢰도 estimated
+   331965935cf7526ee1e24ac5ef22474f626038cf7b9f O   1 · lrpb  16 · ours  17 · 신뢰도 estimated
+   3b21e5156c5e8ee02a724ac20350fef4bb0982ec0dd0 O   1 · lrpb   1 · ours   2 · 신뢰도 estimated
+   3d59ed83b9fec145ab0c3a5a7055586116caab581448 O   1 · lrpb   1 · ours   2 · 신뢰도 estimated
+   433f3bc3aa8ee1a43ab2c6ec96fb5d1d3c2c6dad64ad O   1 · lrpb   1 · ours   2 · 신뢰도 estimated
+   47902925dee0e82504c4a0a9f8a9b5d0766db60e3708 O   1 · lrpb   3 · ours   4 · 신뢰도 estimated
+   5862793bc9058bb271da11a443e3583291475f5494e5 O   3 · lrpb   1 · ours   4 · 신뢰도 estimated
+   5b68e498cd4615e84135e4c549a939c6dacbbf82c162 O   1 · lrpb   1 · ours   2 · 신뢰도 estimated
+   5d23778106a93364e995c54886421673d20e43da3b76 O   1 · lrpb   3 · ours   4 · 신뢰도 estimated
+   5e6f5744c54d9f34d80e8ddc8e81405e3ca2cea0beb8 O   7 · lrpb   1 · ours   8 · 신뢰도 estimated
+   64e08c93dab2400f5381d6bb26f2a3d4e6553942633e O   1 · lrpb   1 · ours   2 · 신뢰도 estimated
+   8152a6be0e2692d463da36ddaf0b2828031c074897b0 O   8 · lrpb   1 · ours   9 · 신뢰도 estimated
+   8260988e5047886a56fe965d33b6ec58fb940d2dd470 O   1 · lrpb   1 · ours   2 · 신뢰도 estimated
+   88db1921ee70ffb9b3e031beafd36e8c4aaa1d80c0b4 O   1 · lrpb  20 · ours  21 · 신뢰도 estimated
+   8de00ce0b1edea00e7a98138b95fe13906cd17c3b706 O   1 · lrpb   2 · ours   3 · 신뢰도 estimated
+   8f5289cf0b50f2cf10d8ee511e6e46a7abb30f8bebe5 O   1 · lrpb   2 · ours   4 · 신뢰도 estimated
+   97fa04b54f35c0865a9d0947a880167b7f8e74c4d814 O   2 · lrpb   2 · ours   4 · 신뢰도 estimated
+   9b699ede8725000b25cc7af550ee26dc013bf6933fc6 O   3 · lrpb   1 · ours   7 · 신뢰도 estimated
+   a0a38a3d00f0b0b112917ad93f2557253c1e04878356 O   2 · lrpb   1 · ours   3 · 신뢰도 estimated
+   a9dbf0ebd813e06473d539e42171230be6b5e0fd15f3 O   1 · lrpb  55 · ours  56 · 신뢰도 estimated
+   b82ad3216a6ebc04676f45379eb279062b630a95b651 O   2 · lrpb   1 · ours   3 · 신뢰도 estimated
+   bb62067c9f5cf121cad86b85ad09141d7d98e062b0e6 O   1 · lrpb   3 · ours   5 · 신뢰도 estimated
+   d341b469b034a583f0bd55acf10c9dfe9b6f590fda70 O   3 · lrpb   4 · ours   9 · 신뢰도 estimated
+   d63eda996cbe13f6b3004e29b42af2761a6b218b49eb O   1 · lrpb   2 · ours   3 · 신뢰도 estimated
+   eb1eea3a774fdeaf29f907c07703fb4976ae90c13732 O   1 · lrpb   9 · ours  10 · 신뢰도 estimated
+   f12dff0867e3da09528930ea18a1e34c125ef3b5e4ff O   1 · lrpb   1 · ours   2 · 신뢰도 estimated
+   예시 (문서 · 쪽) — 01_상반기_생산실적_보고 p2 · 01_상반기_생산실적_보고 p3 · 02_품질불량_분석보고서. p2 · 02_품질불량_분석보고서. p3 · 03_설비가동_모니터링_리 p2 · 03_설비가동_모니터링_리 p3 · 03_설비가동_모니터링_리 p4 · 04_원가_에너지_분석.d p2 · 05_차트_엣지케이스_모음 p2 · 05_차트_엣지케이스_모음 p3
+
+## 6. 목차 항목의 `d` 가 바뀌는 자리와 그 사이의 묶음
+   문서                             앞 d   뒤 d 사이 묶음 유형           이중 계산
+   2711f7c963873a0daf9662c74788     1     2 (없음)               없다
+   2711f7c963873a0daf9662c74788     2     3 (없음)               없다
+   55a8de2508e3b539a9be7edce34c    -3    -5 L,L,L,L            없다
+   55a8de2508e3b539a9be7edce34c    -5    -4 (없음)               없다
+   55a8de2508e3b539a9be7edce34c    -4    -5 L                  없다
+   55a8de2508e3b539a9be7edce34c    -5    -3 (없음)               없다
+   55a8de2508e3b539a9be7edce34c    -3    -2 (없음)               없다
+   55a8de2508e3b539a9be7edce34c    -2    -1 (없음)               없다
+   55a8de2508e3b539a9be7edce34c    -1     0 (없음)               없다
+   55a8de2508e3b539a9be7edce34c     0     1 (없음)               없다
+   55a8de2508e3b539a9be7edce34c     1     2 (없음)               없다
+   55a8de2508e3b539a9be7edce34c     2     6 (없음)               없다
+   55a8de2508e3b539a9be7edce34c     6     9 (없음)               없다
+   55a8de2508e3b539a9be7edce34c     9    10 (없음)               없다
+   55a8de2508e3b539a9be7edce34c    10    12 (없음)               없다
+   55a8de2508e3b539a9be7edce34c    12    13 (없음)               없다
+   55a8de2508e3b539a9be7edce34c    13    14 (없음)               없다
+   55a8de2508e3b539a9be7edce34c    14    15 (없음)               없다
+   55a8de2508e3b539a9be7edce34c    15    17 (없음)               없다
+   55a8de2508e3b539a9be7edce34c    17    18 (없음)               없다
+   55a8de2508e3b539a9be7edce34c    18    19 (없음)               없다
+   55a8de2508e3b539a9be7edce34c    19    25 K                  없다
+   55a8de2508e3b539a9be7edce34c    25    29 K+S                없다
+   55a8de2508e3b539a9be7edce34c    29    31 S                  없다
+   `d` 가 바뀌는 이웃 쌍 **574곳**
+
+## 7. `K` 의 출처 (기록만)
+   문단 직접 선언 **101** · 스타일 사슬에서 온 것 **38** (제품은 스타일 쪽을 **읽지 않는다**)
+
+## 셈에서 뺀 문서 — 1개
+   alternate_document_path.docx                 ValueError
