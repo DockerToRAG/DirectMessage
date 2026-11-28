@@ -1,0 +1,178 @@
+# -*- coding: utf-8 -*-
+"""목차 라벨 — `toc_field` · `toc_style` · `toc_gallery` (F8-2).
+
+    PYTHONPATH=03_src python3 04_check/tocs.py
+
+우리 11문서에는 목차가 **0건**이다 (F-8 이 적은 그대로다). `04_check` 는
+`00_test/**/*.docx` 만 보므로(D-25) 코퍼스 전수만으로는 **초록**이고 변이를
+잡지 못한다. 그래서 기댓값을 **글자로 적은** 합성 증인을 둔다 (§6.5).
+
+증인이 덮는 것
+
+    ① 목차 필드의 결과 구역    두 문단에 걸친 `TOC` 필드
+    ② 구역 밖 `toc N` 스타일   필드 없이 스타일만
+    ③ `docPartGallery`        `Table of Contents` sdt 안 (기록만)
+    ④ 캡션 목록               `\\c` 가 붙은 필드
+    ⑤ **물려받은 이름은 쓰지 않는다**  `basedOn` 으로 `toc 2` 를 물려받은
+                               스타일은 `toc_style` 이 **비어야** 한다
+
+⑤ 가 중요한 이유: 코퍼스에 물려받은 사례가 **0건**이라 전수로는 둘을 가를
+수 없다. 규칙이 성립한다는 것과 발화가 0 건이라는 것은 다른 사실이다.
+"""
+
+from __future__ import annotations
+
+import glob
+import os
+import sys
+import tempfile
+import unicodedata
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "03_src"))
+
+from word2md import parse                              # noqa: E402
+from word2md.dla import pipeline                       # noqa: E402
+
+# ── 기댓값. **글자로 적는다** ──────────────────────────────────────────
+#
+# `(경로, 필드 ident, 캡션 목록, toc_style, gallery)`
+LABELS = (
+    ("body[0]", 0, False, 1, False),
+    ("body[1]", 0, False, None, False),
+    ("body[2]", -1, False, 2, False),
+    ("body[3]sdt[0]", -1, False, None, True),
+    ("body[5]", 1, True, None, False),
+)
+# ⑤ 물려받은 이름 — 라벨이 비어야 한다
+INHERIT = ("body[4]", -1, False, None, False)
+
+HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/'
+        'wordprocessingml/2006/main"><w:body>')
+TAIL = "</w:body></w:document>"
+STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+          'wordprocessingml/2006/main">'
+          '<w:style w:styleId="TOC1"><w:name w:val="toc 1"/></w:style>'
+          '<w:style w:styleId="TOC2"><w:name w:val="toc 2"/></w:style>'
+          '<w:style w:styleId="Borrow"><w:basedOn w:val="TOC2"/></w:style>'
+          '</w:styles>')
+TYPES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+         '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+         'content-types"><Default Extension="xml" ContentType='
+         '"application/xml"/><Override PartName="/word/document.xml" '
+         'ContentType="application/vnd.openxmlformats-officedocument.'
+         'wordprocessingml.document.main+xml"/></Types>')
+RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
+        '2006/relationships"><Relationship Id="rId1" Type="http://schemas.'
+        'openxmlformats.org/officeDocument/2006/relationships/'
+        'officeDocument" Target="word/document.xml"/></Relationships>')
+
+
+def run(*bits: str) -> str:
+    return "<w:r>" + "".join(bits) + "</w:r>"
+
+
+def text(body: str) -> str:
+    return '<w:t xml:space="preserve">%s</w:t>' % body
+
+
+def code(body: str) -> str:
+    return '<w:instrText xml:space="preserve">%s</w:instrText>' % body
+
+
+def char(kind: str) -> str:
+    return '<w:fldChar w:fldCharType="%s"/>' % kind
+
+
+def para(body: str, style: str = "") -> str:
+    pr = ('<w:pPr><w:pStyle w:val="%s"/></w:pPr>' % style) if style else ""
+    return "<w:p>" + pr + body + "</w:p>"
+
+
+def witness() -> str:
+    """증인 문서. 자리마다 **무엇을 묻는지**가 다르다."""
+    body = "".join((
+        # ① 두 문단에 걸친 목차 필드. 첫 문단은 `toc 1` 스타일이다
+        para(run(char("begin")) + run(code(' TOC \\o "1-3" \\h '))
+             + run(char("separate")) + run(text("항목 A")), "TOC1"),
+        para(run(text("항목 B")) + run(char("end"))),
+        # ② 구역 **밖**의 `toc N` 스타일
+        para(run(text("구역 밖 목차 문단")), "TOC2"),
+        # ③ `docPartGallery` sdt 안 (기록만)
+        '<w:sdt><w:sdtPr><w:docPartGallery w:val="Table of Contents"/>'
+        "</w:sdtPr><w:sdtContent>"
+        + para(run(text("목차"))) + "</w:sdtContent></w:sdt>",
+        # ⑤ `basedOn` 으로 `toc 2` 를 물려받은 스타일 — 라벨이 **비어야** 한다
+        para(run(text("물려받은 스타일")), "Borrow"),
+        # ④ 캡션 목록
+        para(run(char("begin")) + run(code(' TOC \\c "Figure" '))
+             + run(char("separate")) + run(text("그림 1"))
+             + run(char("end"))),
+    ))
+    where = os.path.join(tempfile.gettempdir(), "w2m_tocs")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "tocs.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", TYPES)
+        zf.writestr("_rels/.rels", RELS)
+        zf.writestr("word/styles.xml", STYLES)
+        zf.writestr("word/document.xml", HEAD + body + TAIL)
+    return path
+
+
+def rows(labels):
+    return tuple((item.path, item.field, item.caption, item.style,
+                  item.gallery) for item in labels.tocs)
+
+
+def check_witness(bad: list) -> None:
+    doc = parse.parse(witness())
+    labels = pipeline.run(doc)
+    got = rows(labels)
+    print("%-28s 라벨 %d개" % ("증인 목차", len(got)))
+    if got != LABELS:
+        bad.append("증인 — 라벨이 %s 다 (기대 %s)" % (list(got), list(LABELS)))
+    if INHERIT[0] in [one[0] for one in got]:
+        bad.append("증인 ⑤ — 물려받은 이름으로 `toc_style` 이 붙었다: %s"
+                   % [one for one in got if one[0] == INHERIT[0]])
+
+
+def _docs():
+    found = glob.glob(os.path.join(ROOT, "00_test", "**", "*.docx"),
+                      recursive=True)
+    return sorted(p for p in found
+                  if not os.path.basename(p).startswith("~$"))
+
+
+def main(argv=()) -> int:
+    bad: list = []
+    print("%-28s %s" % ("증인·문서", "결과"))
+    print("-" * 64)
+    check_witness(bad)
+    found = _docs()
+    for path in found:
+        case = unicodedata.normalize("NFC",
+                                     os.path.basename(path))[:-len(".docx")]
+        labels = pipeline.run(parse.parse(path))
+        print("%-28s 라벨 %3d개" % (case, len(labels.tocs)))
+        if labels.tocs:
+            bad.append("%s — 우리 문서에 목차 라벨이 생겼다 (기대 0): %s"
+                       % (case, rows(labels)[:3]))
+    print()
+    if not bad:
+        print("증인 1 · 문서 %d개 · 어긋남 0건" % len(found))
+        return 0
+    print("── 어긋남 ──")
+    for line in bad:
+        print("   %s" % line)
+    print()
+    print("어긋남 %d건" % len(bad))
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

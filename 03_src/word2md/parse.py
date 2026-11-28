@@ -461,6 +461,7 @@ def _sdt_inline(node: ET.Element) -> ir0.Sdt:
     return ir0.Sdt(
         alias=(alias.get(W + "val", "") if alias is not None else ""),
         xpath=(bind.get(W + "xpath", "") if bind is not None else ""),
+        gallery=_gallery(node),
         blocks=((ir0.Paragraph(inlines=inner, page_marks=marks,
                                fields=fields, bookmarks=books),)
                 if inner else ()))
@@ -480,7 +481,8 @@ def _ref(ident: str) -> ir0.StyleRef:
     if not ident:
         return ir0.StyleRef()
     found = _STYLES.resolve(ident)
-    return ir0.StyleRef(ident=ident, name=found.name, outline=found.outline,
+    return ir0.StyleRef(ident=ident, name=found.name, own=found.own,
+                        outline=found.outline,
                         size=found.size, bold=found.bold,
                         space_before=found.space_before,
                         keep_next=found.keep_next, broken=found.broken)
@@ -585,6 +587,16 @@ def _table(node: ET.Element, boxes: bool = False) -> ir0.Table:
                                 if style is not None else ""))
 
 
+def _gallery(node: ET.Element) -> str:
+    """`w:sdtPr/w:docPartGallery/@w:val` 원문 (F8-2). 없으면 빈 문자열."""
+    pr = node.find(W + "sdtPr")
+    if pr is None:
+        return ""
+    for item in pr.iter(W + "docPartGallery"):
+        return item.get(W + "val", "")
+    return ""
+
+
 def _sdt(node: ET.Element, boxes: bool = False) -> ir0.Sdt:
     pr = node.find(W + "sdtPr")
     alias = pr.find(W + "alias") if pr is not None else None
@@ -593,6 +605,7 @@ def _sdt(node: ET.Element, boxes: bool = False) -> ir0.Sdt:
     return ir0.Sdt(
         alias=(alias.get(W + "val", "") if alias is not None else ""),
         xpath=(bind.get(W + "xpath", "") if bind is not None else ""),
+        gallery=_gallery(node),
         blocks=_blocks(content, boxes) if content is not None else ())
 
 

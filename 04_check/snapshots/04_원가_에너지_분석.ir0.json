@@ -18,6 +18,7 @@
       "keep_next": false,
       "name": "",
       "outline": null,
+      "own": "",
       "size": null,
       "space_before": null
      },
@@ -48,6 +49,7 @@
     "keep_next": false,
     "name": "Title",
     "outline": null,
+    "own": "Title",
     "size": 52,
     "space_before": null
    }
@@ -69,6 +71,7 @@
       "keep_next": false,
       "name": "",
       "outline": null,
+      "own": "",
       "size": null,
       "space_before": null
      },
@@ -99,6 +102,7 @@
     "keep_next": true,
     "name": "heading 1",
     "outline": 0,
+    "own": "heading 1",
     "size": 28,
     "space_before": 480
    }
@@ -120,6 +124,7 @@
       "keep_next": false,
       "name": "",
       "outline": null,
+      "own": "",
       "size": null,
       "space_before": null
      },
@@ -139,6 +144,7 @@
     "keep_next": false,
     "name": "",
     "outline": null,
+    "own": "",
     "size": null,
     "space_before": null
    }
@@ -245,6 +251,7 @@
             "keep_next": false,
             "name": "",
             "outline": null,
+            "own": "",
             "size": null,
             "space_before": null
            },
@@ -264,6 +271,7 @@
           "keep_next": false,
           "name": "",
           "outline": null,
+          "own": "",
           "size": null,
           "space_before": null
          }
@@ -309,6 +317,7 @@
             "keep_next": false,
             "name": "",
             "outline": null,
+            "own": "",
             "size": null,
             "space_before": null
            },
@@ -328,6 +337,7 @@
           "keep_next": false,
           "name": "",
           "outline": null,
+          "own": "",
           "size": null,
           "space_before": null
          }
@@ -503,6 +513,7 @@
           "keep_next": false,
           "name": "",
           "outline": null,
+          "own": "",
           "size": null,
           "space_before": null
          }
@@ -814,6 +825,7 @@
           "keep_next": false,
           "name": "",
           "outline": null,
+          "own": "",
           "size": null,
           "space_before": null
          }
@@ -850,6 +862,7 @@
     "keep_next": false,
     "name": "Table Grid",
     "outline": null,
+    "own": "Table Grid",
     "size": null,
     "space_before": null
    }
@@ -873,6 +886,7 @@
     "keep_next": false,
     "name": "",
     "outline": null,
+    "own": "",
     "size": null,
     "space_before": null
    }
@@ -894,6 +908,7 @@
       "keep_next": false,
       "name": "",
       "outline": null,
+      "own": "",
       "size": null,
       "space_before": null
      },
@@ -924,6 +939,7 @@
     "keep_next": true,
     "name": "heading 1",
     "outline": 0,
+    "own": "heading 1",
     "size": 28,
     "space_before": 480
    }
@@ -945,6 +961,7 @@
       "keep_next": false,
       "name": "",
       "outline": null,
+      "own": "",
       "size": null,
       "space_before": null
      },
@@ -964,6 +981,7 @@
     "keep_next": false,
     "name": "",
     "outline": null,
+    "own": "",
     "size": null,
     "space_before": null
    }
@@ -1290,6 +1308,7 @@
     "keep_next": false,
     "name": "",
     "outline": null,
+    "own": "",
     "size": null,
     "space_before": null
    }
@@ -1311,6 +1330,7 @@
       "keep_next": false,
       "name": "",
       "outline": null,
+      "own": "",
       "size": null,
       "space_before": null
      },
@@ -1351,6 +1371,7 @@
     "keep_next": false,
     "name": "caption",
     "outline": null,
+    "own": "caption",
     "size": 18,
     "space_before": null
    }
@@ -1372,6 +1393,7 @@
       "keep_next": false,
       "name": "",
       "outline": null,
+      "own": "",
       "size": null,
       "space_before": null
      },
@@ -1402,6 +1424,7 @@
     "keep_next": true,
     "name": "heading 1",
     "outline": 0,
+    "own": "heading 1",
     "size": 28,
     "space_before": 480
    }
@@ -1423,6 +1446,7 @@
       "keep_next": false,
       "name": "",
       "outline": null,
+      "own": "",
       "size": null,
       "space_before": null
      },
@@ -1442,6 +1466,7 @@
     "keep_next": false,
     "name": "",
     "outline": null,
+    "own": "",
     "size": null,
     "space_before": null
    }
@@ -1930,6 +1955,7 @@
     "keep_next": false,
     "name": "",
     "outline": null,
+    "own": "",
     "size": null,
     "space_before": null
    }
@@ -1951,6 +1977,7 @@
       "keep_next": false,
       "name": "",
       "outline": null,
+      "own": "",
       "size": null,
       "space_before": null
      },
@@ -1991,6 +2018,7 @@
     "keep_next": false,
     "name": "caption",
     "outline": null,
+    "own": "caption",
     "size": 18,
     "space_before": null
    }
@@ -2012,6 +2040,7 @@
       "keep_next": false,
       "name": "",
       "outline": null,
+      "own": "",
       "size": null,
       "space_before": null
      },
@@ -2042,6 +2071,7 @@
     "keep_next": true,
     "name": "heading 1",
     "outline": 0,
+    "own": "heading 1",
     "size": 28,
     "space_before": 480
    }
@@ -2249,6 +2279,7 @@
     "keep_next": false,
     "name": "",
     "outline": null,
+    "own": "",
     "size": null,
     "space_before": null
    }
@@ -2270,6 +2301,7 @@
       "keep_next": false,
       "name": "",
       "outline": null,
+      "own": "",
       "size": null,
       "space_before": null
      },
@@ -2310,6 +2342,7 @@
     "keep_next": false,
     "name": "caption",
     "outline": null,
+    "own": "caption",
     "size": 18,
     "space_before": null
    }

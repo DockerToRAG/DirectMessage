@@ -69,6 +69,10 @@ _MAX_CHAIN = 16        # 순환 선언 방어. 실측 최대 깊이는 4
 class Style:
     ident: str = ""
     name: str = ""
+    # **이 스타일이 직접 선언한 `w:name`.** `name` 은 `basedOn` 사슬에서
+    # 물려받을 수 있다 (`name = name or parent.name`). 목차 판정처럼
+    # "자신의 이름만" 을 묻는 규칙이 있어 따로 담는다 (F8-2)
+    own: str = ""
     based: str = ""
     outline: Optional[int] = None
     keep_next: bool = False
@@ -183,7 +187,8 @@ class Styles:
             if before is None:
                 before = parent.space_before
             cur = parent.based
-        out = Style(ident=ident, name=name, based=node.based, outline=outline,
+        out = Style(ident=ident, name=name, own=node.name,
+                    based=node.based, outline=outline,
                     keep_next=keep,
                     size=size, bold=bold, space_before=before,
                     broken=broken)

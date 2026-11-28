@@ -92,6 +92,32 @@ def _walk_tables(blocks, path: str, nested: bool) -> Iterator[TableSite]:
             yield from _walk_tables(block.blocks, here + "sdt", nested)
 
 
+def _walk_sdts(blocks, path: str):
+    """블록 자리의 `w:sdt` 와 **그 안쪽 경로의 접두어**를 낸다.
+
+    접두어가 `body[3]sdt` 면 그 안의 문단이 `body[3]sdt[0]` 이다 — `_walk`
+    가 쓰는 규약과 같다. 두 벌로 적지 않으려고 같은 모듈에 둔다.
+    """
+    for index, block in enumerate(blocks):
+        here = "%s[%d]" % (path, index)
+        if isinstance(block, ir0.Table):
+            for r, row in enumerate(block.rows):
+                for c, cell in enumerate(row.cells):
+                    yield from _walk_sdts(cell.blocks,
+                                          "%s.r%dc%d" % (here, r, c))
+        elif isinstance(block, ir0.Sdt):
+            yield (here + "sdt", block)
+            yield from _walk_sdts(block.blocks, here + "sdt")
+
+
+def sdts(doc: ir0.Document) -> Tuple[Tuple[str, ir0.Sdt], ...]:
+    """본문과 파트의 블록 자리 `w:sdt` 전부. 문서 순서다."""
+    out = list(_walk_sdts(doc.body, "body"))
+    for part in doc.parts:
+        out.extend(_walk_sdts(part.blocks, part.name))
+    return tuple(out)
+
+
 def tables(doc: ir0.Document) -> Tuple[TableSite, ...]:
     """본문의 모든 표를 문서 순서로 낸다. 중첩 표를 포함한다.
 

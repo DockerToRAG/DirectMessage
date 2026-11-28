@@ -46,6 +46,7 @@ from . import headings as _headings
 from . import quotes as _quotes
 from . import stats as _stats
 from . import tables as _tables
+from . import tocs as _tocs
 from .walk import (Site, TableSite, paragraphs,
                    parts as part_paragraphs, tables as _walk_tables)
 
@@ -106,6 +107,9 @@ class Labels:
 
     stats: Optional[_stats.Stats] = None
     tables: Tuple[_tables.TableLabel, ...] = ()
+    # 목차 신호 (F8-2). `D1` 이 표와 함께 낸다 — 합치지 않고 다른 축의
+    # 라벨 열로 둔다 (I2 는 **블록 태그**의 유일성이고 이것은 다른 축이다)
+    tocs: Tuple[_tocs.TocLabel, ...] = ()
     headings: Tuple[_headings.Label, ...] = ()
     # D7a(선언)와 D7b(패턴)를 한 열로 둔다. `source` 가 둘을 가른다 —
     # `declared` 는 I3 의 보호를 받고 `pattern` 은 받지 않는다.
@@ -129,7 +133,17 @@ def _d0(doc, sites, tsites, out):
 
 
 def _d1(doc, sites, tsites, out):
-    return _tables.classify(tsites)
+    """표 분류와 **목차 라벨**을 함께 낸다 (F8-2).
+
+    `P0` 가 이미 같은 꼴이다 — 패스 하나가 튜플을 내고 `Labels` 가 푼다.
+
+    **패스를 더하지 않는 이유**: 패스를 더하면 `ORDER` 와 선형 확장 수
+    (656 · D-37)가 바뀌고 그것은 **아키텍처 변경**이라 사람의 승인이
+    필요하다 (`AGENTS.md` §4). 사용자 지시가 "D1 이 문단마다 라벨을
+    붙인다" 였으므로 그 자리에 둔다. 정책은 모듈로 갈라 둔다 —
+    표는 `tables.py`, 목차는 `tocs.py` 다.
+    """
+    return _tables.classify(tsites), _tocs.label(doc, sites)
 
 
 def _p0(doc, sites, tsites, out):
@@ -173,7 +187,7 @@ _PROMOTE = ("degenerate_row", "degenerate_col", "grid")
 
 
 def _d3(doc, sites, tsites, out):
-    layout = frozenset(item.path for item in out["D1"]
+    layout = frozenset(item.path for item in out["D1"][0]
                        if item.kind in _PROMOTE)
     return _headings.label(_outside_box(sites), out["D0"],
                            layout=layout)
@@ -184,7 +198,8 @@ def _d7(doc, sites, tsites, out):
 
 
 def _d7b(doc, sites, tsites, out):
-    return _captions.pattern(_body(sites), tsites, out["D1"], out["D7"])
+    return _captions.pattern(_body(sites), tsites, out["D1"][0],
+                             out["D7"])
 
 
 def _dq(doc, sites, tsites, out):
@@ -197,7 +212,7 @@ def _dq(doc, sites, tsites, out):
 def _dr(doc, sites, tsites, out):
     return _refined.build(sites, tsites, out["D3"],
                           tuple(out["D7"]) + tuple(out["D7b"]),
-                          out["D1"], out["DB"], out["DQ"])
+                          out["D1"][0], out["DB"], out["DQ"])
 
 
 def _db(doc, sites, tsites, out):
@@ -234,7 +249,8 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
         out[name] = _RUN[name](doc, sites, tsites, out)
 
     return Labels(stats=out.get("D0"),
-                  tables=tuple(out.get("D1") or ()),
+                  tables=tuple((out.get("D1") or ((), ()))[0]),
+                  tocs=tuple((out.get("D1") or ((), ()))[1]),
                   headings=tuple(out.get("D3") or ()),
                   captions=(tuple(out.get("D7") or ())
                             + tuple(out.get("D7b") or ())),
@@ -281,6 +297,15 @@ def dump(labels: Labels) -> str:
                         " ".join("-".join(str(x) for x in one)
                                  for one in item.segs) or "-",
                         ",".join(str(x) for x in item.titles) or "-"))
+    # **목차 라벨을 dump 에 적는다** (F8-2). 적지 않으면 `order.py` 가 dump
+    # 바이트를 견주는 자리에서 이 라벨의 **순서 무관성이 검사되지 않는다**
+    # (D-37). 필드·책갈피(IR₀ **사실**)는 패스 순서에 따라 바뀌지 않으므로
+    # 여기 적지 않고 `snapshot` 이 바이트로 동결한다 (D-65)
+    for item in labels.tocs:
+        lines.append("D1t %-26s f%-5d c%d s%-3s g%d"
+                     % (item.path, item.field, 1 if item.caption else 0,
+                        "-" if item.style is None else item.style,
+                        1 if item.gallery else 0))
     for item in labels.headings:
         lines.append("D3 %-24s h%-3d %-9s %-18s %s"
                      % (item.path, item.level, item.source,

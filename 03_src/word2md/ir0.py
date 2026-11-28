@@ -129,6 +129,11 @@ class StyleRef:
 
     ident: str = ""               # pStyle/@w:val 원문
     name: str = ""                # styles.xml 의 w:name 원문 (대소문자 보존)
+    # **그 스타일이 직접 선언한 `w:name`.** `name` 은 `basedOn` 사슬에서
+    # 물려받을 수 있다. "자신의 이름만" 을 묻는 규칙이 있어 따로 담는다
+    # (F8-2 의 `toc_style`). 실측 — 물려받아 `toc N` 이 되는 문단은 **0건**
+    # 이지만, 0 건이라는 사실과 규칙이 성립한다는 사실은 다른 것이다
+    own: str = ""
     outline: Optional[int] = None  # 스타일이 준 w:outlineLvl
     # **실효 글자 크기** (half-point). 스타일 선언이 없으면 `docDefaults` 다.
     # 문단·런이 직접 선언한 `rPr/sz` 가 더 가까우므로 그쪽이 이긴다.
@@ -143,6 +148,11 @@ class StyleRef:
     def key(self) -> str:
         """비교용 정규형. 실측상 `heading 2` 와 `Heading 2` 가 섞여 온다."""
         return "".join(self.name.lower().split())
+
+    @property
+    def own_key(self) -> str:
+        """`key` 와 같은 정규형이지만 **물려받은 이름을 쓰지 않는다**."""
+        return "".join(self.own.lower().split())
 
 
 @dataclasses.dataclass(frozen=True)
@@ -516,6 +526,10 @@ class Sdt:
 
     alias: str = ""
     xpath: str = ""
+    # `w:sdtPr/w:docPartGallery/@w:val` 원문 (F8-2). `Table of Contents` 가
+    # **명세가 정한 식별자**다 — 목차 구역의 신호 하나이고, 낱말 목록이
+    # 아니다. 담기만 한다 (판정은 `dla/tocs.py` 가 한다)
+    gallery: str = ""
     blocks: Tuple["Block", ...] = ()
 
 
