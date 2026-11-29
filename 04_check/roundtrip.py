@@ -29,6 +29,7 @@ import glob
 import os
 import re
 import sys
+import tempfile
 import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
@@ -42,6 +43,13 @@ W = parse.W
 M = parse.M
 A = parse.A
 C = parse.C
+# **`MC` 가 빠져 있었다.** `source()` 의 `mc:Fallback` 분기(D-53)가 이것을
+# 쓰는데 정의가 없어서, 그 분기에 닿는 순간 `NameError` 로 터졌다. 우리
+# 코퍼스에 `mc:AlternateContent` 를 담은 문서가 **하나도 없어서** 닿은 적이
+# 없었고(D-53 측정: "우리 11문서는 상자 0개"), `textbox_sample.docx` 가
+# 처음 닿았다. 이름공간 URI 는 OOXML 이 정한 외부 상수이므로 위 넷과 같이
+# `parse` 에서 받는다 — 두 벌로 적으면 어긋났을 때 대조가 무의미해진다
+MC = parse.MC
 
 # 원문과 대조하는 key. 순서대로 출력한다
 CHECK = ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열", "차트점",
@@ -250,62 +258,74 @@ def source(path):
             body = root.find(W + "body") if name.endswith("document.xml") else root
             if body is None:
                 continue
-            # **상자 글자** — `mc:Fallback` 쪽을 뺀 `w:txbxContent` 의
-            # 글자 수 (D-53). 본문 파트만 센다 — 머리말·꼬리말의 상자는
-            # 전사하지 않는 정책이다
+
+            # **`mc:Fallback` 안은 집계에서 전부 뺀다** (D-53).
+            #
+            # `mc:AlternateContent` 는 같은 상자를 `Choice`(DrawingML)와
+            # `Fallback`(VML) 로 **두 벌** 적고, `parse` 는 `Choice` 만
+            # 읽는다. 그래서 원문 쪽도 `Fallback` 을 빼야 분모가 같다.
+            #
+            # 전에는 `상자글자` 하나만 뺐고 나머지 집계는 두 벌을 셌다.
+            # 그 결함이 **우리 코퍼스에 `mc:AlternateContent` 가 0건**
+            # 이어서 드러나지 않았다. `textbox_sample.docx` 가 처음
+            # 드러냈다 — 문단 `38 → 23` · 표 `2 → 1` · 셀 `12 → 6` ·
+            # 글자 `452 → 381` 이 전부 "손실" 로 나왔고, `Fallback` 안
+            # (문단 15 · 표 1 · 셀 6 · 글자 71)을 빼면 **전부 일치**한다.
+            blocked = set()
+            for shadow in body.iter(MC + "Fallback"):
+                for node in shadow.iter():
+                    blocked.add(id(node))
+
+            def scan(tag, _body=body, _blocked=blocked):
+                """`mc:Fallback` 밖의 요소만 낸다."""
+                return [node for node in _body.iter(tag)
+                        if id(node) not in _blocked]
+
+            # **상자 글자** — `w:txbxContent` 의 글자 수 (D-53). 본문
+            # 파트만 센다 — 머리말·꼬리말의 상자는 전사하지 않는 정책이다
             if name.endswith("document.xml"):
-                parent = {k: q for q in body.iter() for k in q}
-                for box in body.iter(W + "txbxContent"):
-                    cur, skip = parent.get(box), False
-                    while cur is not None:
-                        if cur.tag == MC + "Fallback":
-                            skip = True
-                            break
-                        cur = parent.get(cur)
-                    if not skip:
-                        # **탭도 글자다** — `_run` 이 `w:tab` 을 `"\t"` 로
-                        # 전사하므로 `w:t` 만 세면 IR₀ 쪽이 더 많아진다
-                        out["상자글자"] += sum(len(t.text or "")
-                                            for t in box.iter(W + "t"))
-                        out["상자글자"] += len(list(box.iter(W + "tab")))
-            out["문단"] += len(list(body.iter(W + "p")))
-            out["표"] += len(list(body.iter(W + "tbl")))
-            out["셀"] += len(list(body.iter(W + "tc")))
+                for box in scan(W + "txbxContent"):
+                    # **탭도 글자다** — `_run` 이 `w:tab` 을 `"\t"` 로
+                    # 전사하므로 `w:t` 만 세면 IR₀ 쪽이 더 많아진다
+                    out["상자글자"] += sum(len(t.text or "")
+                                        for t in box.iter(W + "t"))
+                    out["상자글자"] += len(list(box.iter(W + "tab")))
+            out["문단"] += len(list(scan(W + "p")))
+            out["표"] += len(list(scan(W + "tbl")))
+            out["셀"] += len(list(scan(W + "tc")))
             # 차트도 `w:drawing` 안에 있다. 가르지 않으면 `Chart` 가 늘고
             # `Drawing` 이 줄어 **양쪽이 동시에 틀린다.**
-            for node in body.iter(W + "drawing"):
+            for node in scan(W + "drawing"):
                 out["Chart" if node.find(".//" + C + "chart") is not None
                     else "Drawing"] += 1
             # `oMath` 가 `oMathPara` 안에 중첩된다. 둘 다 세면 두 번 센다.
-            para = list(body.iter(M + "oMathPara"))
+            para = list(scan(M + "oMathPara"))
             nested = sum(len(list(x.iter(M + "oMath"))) for x in para)
-            out["Math"] += (len(para) + len(list(body.iter(M + "oMath")))
+            out["Math"] += (len(para) + len(list(scan(M + "oMath")))
                             - nested)
-            out["Hyperlink"] += len(list(body.iter(W + "hyperlink")))
-            out["Sdt"] += len(list(body.iter(W + "sdt")))
+            out["Hyperlink"] += len(list(scan(W + "hyperlink")))
+            out["Sdt"] += len(list(scan(W + "sdt")))
             # `w:br` 은 종류를 가리지 않고 센다 — IR0 의 `Break` 가 그렇다
-            out["Break"] += len(list(body.iter(W + "br")))
-            out["FootnoteRef"] += len(list(body.iter(W
-                                                     + "footnoteReference")))
-            out["PageMark"] += len(list(body.iter(W
-                                                  + "lastRenderedPageBreak")))
+            out["Break"] += len(list(scan(W + "br")))
+            out["FootnoteRef"] += len(scan(W + "footnoteReference"))
+            out["PageMark"] += len(scan(W + "lastRenderedPageBreak"))
             # 복합 필드는 `begin` 하나가 필드 하나다. 간단 필드는 그 원소가
             # 필드 하나다
-            out["Field"] += sum(1 for node in body.iter(W + "fldChar")
+            out["Field"] += sum(1 for node in scan(W + "fldChar")
                                 if node.get(W + "fldCharType") == "begin")
-            out["Field"] += len(list(body.iter(W + "fldSimple")))
-            out["BookStart"] += len(list(body.iter(W + "bookmarkStart")))
-            out["BookEnd"] += len(list(body.iter(W + "bookmarkEnd")))
-            for t in body.iter(W + "t"):
+            out["Field"] += len(list(scan(W + "fldSimple")))
+            out["BookStart"] += len(list(scan(W + "bookmarkStart")))
+            out["BookEnd"] += len(list(scan(W + "bookmarkEnd")))
+            for t in scan(W + "t"):
                 out["글자"] += len(t.text or "")
             if name.endswith("document.xml"):
                 # 절은 본문에만 있다. 머리말·꼬리말 파트에서 세면 두 번 센다
-                for node in body.iter(W + "sectPr"):
+                for node in scan(W + "sectPr"):
                     out["절"] += 1
                     found = node.find(W + "type")
                     out["절-%s" % (found.get(W + "val", "nextPage")
                                    if found is not None else "nextPage")] += 1
-                for node in body.iter(W + "sectPr"):
+                for node in scan(W + "sectPr"):
                     cols = node.find(W + "cols")
                     if cols is None:
                         out["절-단"] += 1          # 선언 없으면 1 단
@@ -319,7 +339,7 @@ def source(path):
                                              or 0)
                     except ValueError:
                         pass
-                for para in body.iter(W + "p"):
+                for para in scan(W + "p"):
                     props = para.find(W + "pPr")
                     if (props is not None
                             and props.find(W + "sectPr") is not None):
@@ -390,10 +410,105 @@ def probe() -> list:
     return bad
 
 
+# ── 원문 집계 쪽 증인의 기댓값. **글자로 적는다** (§6.5) ─────────────
+#
+# 합성 문서는 `probe()` 와 같은 꼴이다 — 앵커 문단 하나가 `mc:Choice`
+# (`CHOICE`)와 `mc:Fallback`(`FALLBACK`)을 두 벌 담고 본문 글자 `본문` 을
+# 가진다. D-53 이 `Fallback` 을 읽지 않으므로 **원문 집계에서도 빼야**
+# 양쪽 분모가 같다.
+#
+#     문단   앵커 1 + Choice 안 1            = 2
+#     글자   "CHOICE"(6) + "본문"(2)         = 8
+#     상자글자 "CHOICE"                      = 6
+#
+# `Fallback` 을 함께 세면 문단 **3** · 글자 **16** 이 된다.
+#
+# **`Drawing` 은 보지 않는다.** 처음에 `1` 로 적었다가 IR₀ 가 `0` 을 내는
+# 것을 봤다. 합성한 `<w:drawing>` 에 그림 구조(`a:graphic`·`r:embed`)가
+# 없어서 `parse` 가 미디어로 담지 않는 것이고 **그쪽이 옳다** — 텍스트
+# 상자를 감싼 `w:drawing` 은 그림이 아니다. 실제 문서에서는 맞는다
+# (`textbox_sample.docx` 가 `Drawing 11 = 11`). 이 증인의 질문은
+# "원문 집계가 `Fallback` 을 빼는가" 하나이고 `Drawing` 은 그와 무관하다.
+SOURCE_WITNESS = (("문단", 2), ("글자", 8), ("상자글자", 6))
+
+
+def _witness_docx() -> str:
+    """`mc:AlternateContent` 를 담은 최소 문서. 원문 집계용이라 **파일**이
+    필요하다 — `source()` 가 경로를 받아 zip 을 연다.
+    """
+    inner = (
+        '<w:r><mc:AlternateContent>'
+        '<mc:Choice Requires="wps"><w:drawing><w:txbxContent>'
+        '<w:p><w:r><w:t>CHOICE</w:t></w:r></w:p>'
+        '</w:txbxContent></w:drawing></mc:Choice>'
+        '<mc:Fallback><w:pict><w:txbxContent>'
+        '<w:p><w:r><w:t>FALLBACK</w:t></w:r></w:p>'
+        '</w:txbxContent></w:pict></mc:Fallback>'
+        '</mc:AlternateContent></w:r>'
+        '<w:r><w:t>\ubcf8\ubb38</w:t></w:r>')
+    head = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<w:document xmlns:w="%s" xmlns:mc="%s"><w:body>'
+            % (W[1:-1], parse.MC[1:-1]))
+    types = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+             'content-types"><Default Extension="xml" ContentType='
+             '"application/xml"/><Override PartName="/word/document.xml" '
+             'ContentType="application/vnd.openxmlformats-officedocument.'
+             'wordprocessingml.document.main+xml"/></Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
+            '2006/relationships"><Relationship Id="rId1" Type="http://schemas.'
+            'openxmlformats.org/officeDocument/2006/relationships/'
+            'officeDocument" Target="word/document.xml"/></Relationships>')
+    where = os.path.join(tempfile.gettempdir(), "w2m_roundtrip")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "alt_content.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", types)
+        zf.writestr("_rels/.rels", rels)
+        zf.writestr("word/document.xml",
+                    head + "<w:p>" + inner + "</w:p></w:body></w:document>")
+    return path
+
+
+def probe_source() -> list:
+    """**원문 집계도 `mc:Fallback` 을 빼는가** (D-53).
+
+    `probe()` 는 `parse._blocks` 만 불러 **IR₀ 쪽**을 본다. 그래서 원문
+    집계가 `Fallback` 을 함께 세는 결함을 볼 수 없었다 — 대조의 한쪽에만
+    증인이 있었던 것이다. 실측으로 겪었다: `textbox_sample.docx` 가 문단
+    `38 → 23` 으로 "손실" 로 나왔고, `Fallback` 안 15개를 빼면 `23 = 23`
+    이다.
+
+    여기서는 `source()` 와 `tally()` 를 **둘 다** 부르고 양쪽을 기댓값과
+    견준다.
+    """
+    path = _witness_docx()
+    want = dict(SOURCE_WITNESS)
+    got_src = source(path)
+    got_ir0 = tally(parse.parse(path))
+    bad = []
+    print()
+    print("## 증인 — 원문 집계가 `mc:Fallback` 을 빼는가 (D-53)")
+    print("   %-10s %6s %6s %6s" % ("항목", "기대", "원문", "IR0"))
+    for key, want_n in SOURCE_WITNESS:
+        print("   %-10s %6d %6d %6d"
+              % (key, want_n, got_src.get(key, 0), got_ir0.get(key, 0)))
+    for key, want_n in SOURCE_WITNESS:
+        if got_src.get(key, 0) != want_n:
+            bad.append("증인 — 원문 집계 %s 가 %d 다 (기대 %d). "
+                       "**`mc:Fallback` 을 함께 세고 있다**"
+                       % (key, got_src.get(key, 0), want_n))
+        if got_ir0.get(key, 0) != want_n:
+            bad.append("증인 — IR₀ 집계 %s 가 %d 다 (기대 %d)"
+                       % (key, got_ir0.get(key, 0), want_n))
+    return bad
+
+
 def main():
     bad = 0
     loose = {}
-    broken = list(probe())
+    broken = list(probe()) + list(probe_source())
     print("%-22s %-12s %8s %8s  %s" % ("문서", "항목", "원문", "IR0", ""))
     print("-" * 66)
     found = _docs()
