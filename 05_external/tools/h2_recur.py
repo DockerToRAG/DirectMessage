@@ -243,29 +243,60 @@ def node_stats(node):
     return _median(lens), (max(befores) if befores else None)
 
 
-def is_candidate(info_one, node, beta, median, top_before):
-    """후보인가. 전역 기준값을 **R\\*(b) 안의 값**으로 바꾼 것이다."""
+def _blocked(info_one, median):
+    """배제 관문. 두 갈래가 같은 관문을 쓴다."""
     site = info_one["site"]
     text = site.text.strip()
     if not text:
-        return False
+        return True
     if site.para.numbering is not None:
-        return False
+        return True
     if site.in_table or info_one["box"]:
-        return False
+        return True
     if site.para.style.key in _ROLES:
+        return True
+    return bool(median and len(text) > median)
+
+
+def _any_bigger(one, two):
+    """**논리합** — 성분 하나라도 엄격히 크면 참.
+
+    현행의 `크다 OR 굵다` 와 같은 뜻이다. `dominates`(논리곱)로 합치면
+    기준의 국소화와 **뜻의 변경**이 섞인다 — 굵지만 본문보다 작은 줄이
+    후보에서 빠진다 (회의록 사례).
+    """
+    if one is None or two is None:
         return False
-    if median and len(text) > median:
+    if any(x is None for x in one) or any(x is None for x in two):
+        return False
+    return any(a > b for a, b in zip(one, two))
+
+
+def is_candidate(info_one, node, beta, median, top_before, mode="and"):
+    """후보인가. 전역 기준값을 R*(b) 안의 값으로 바꾼 것이다.
+
+    `mode` 가 서명 신호의 뜻을 가른다.
+
+        and  sigma2(b) > beta2(b)      모든 성분이 >= 이고 하나는 엄격히 >
+        or   성분 하나라도 엄격히 >     현행의 `크다 OR 굵다` 와 같은 뜻
+
+    간격 신호(R*(b) 안 최상위 서열) · keepNext · 번호세그먼트 · 배제
+    관문은 두 갈래가 같다.
+    """
+    site = info_one["site"]
+    if _blocked(info_one, median):
         return False
     if site.para.style.keep_next or _SEGMENT.match(site.text):
         return True
-    if beta is not None and H1.dominates(info_one["s2"], beta):
+    test = H1.dominates if mode == "and" else _any_bigger
+    if beta is not None and test(info_one["s2"], beta):
         return True
     before = info_one["before"]
     if before is not None and top_before is not None \
             and before > 0 and before >= top_before:
         return True
     return False
+
 
 
 def levels_of(sigs):
@@ -350,16 +381,78 @@ def _unwrap(block):
     return block
 
 
-def _after(para):
-    """실효 after. **문단 직접 선언만 읽는다** — `styles.py` 는 `after` 를
-    합성하지 않는다 (`before` 만 사슬을 탄다). 그 사실을 전문에 적는다."""
+import xml.etree.ElementTree as _ET                        # noqa: E402
+import zipfile as _zip                                      # noqa: E402
+
+_W = parse.W
+
+
+def after_table(path):
+    """`after` 를 **before 와 같은 순서로** 합성할 재료를 읽는다.
+
+    `styles.py` 는 `after` 를 합성하지 않으므로(`before` 만 사슬을 탄다)
+    여기서 직접 읽는다 — 스타일 id → 직접 선언, `basedOn` 부모, 그리고
+    `docDefaults/pPrDefault` 의 값이다. **측정 도구 안에서만** 쓴다.
+    """
+    own, based = {}, {}
+    default = None
+    try:
+        with _zip.ZipFile(path) as box:
+            root = _ET.fromstring(box.read("word/styles.xml"))
+    except Exception:                                       # noqa: BLE001
+        return own, based, default
+    node = root.find(_W + "docDefaults/" + _W + "pPrDefault/"
+                     + _W + "pPr/" + _W + "spacing")
+    if node is not None:
+        default = node.get(_W + "after")
+    for style in root.findall(_W + "style"):
+        ident = style.get(_W + "styleId") or ""
+        spacing = style.find(_W + "pPr/" + _W + "spacing")
+        if spacing is not None:
+            got = spacing.get(_W + "after")
+            if got is not None:
+                own[ident] = got
+        parent = style.find(_W + "basedOn")
+        if parent is not None:
+            based[ident] = parent.get(_W + "val") or ""
+    return own, based, default
+
+
+def _after(para, table=None):
+    """실효 after — ① 문단 직접 → ② 스타일 사슬 → ③ docDefaults.
+
+    `table` 을 주지 않으면 ① 만 본다. 음수는 명세 범위 밖이라 **미상**으로
+    둔다 (`before` 와 같은 처리).
+    """
+    def ok(text):
+        got = _stats._int(text)
+        if got is None or got < 0:
+            return None
+        return got
+
     prop = para.props.get("pPr/spacing")
-    if prop is None:
+    if prop is not None:
+        got = ok(prop.get("after", None))
+        if got is not None:
+            return got
+    if table is None:
         return None
-    return _stats._int(prop.get("after", None))
+    own, based, default = table
+    ident = getattr(para.style, "ident", "") or ""
+    seen = set()
+    for _ in range(8):
+        if not ident or ident in seen:
+            break
+        seen.add(ident)
+        if ident in own:
+            got = ok(own[ident])
+            if got is not None:
+                return got
+        ident = based.get(ident, "")
+    return ok(default)
 
 
-def gap_source(doc, want):
+def gap_source(doc, want, table=None):
     """항목 2 — 보이는 간격의 원천. `want` 는 볼 블록 경로의 집합."""
     out = []
     skipped = 0
@@ -382,7 +475,7 @@ def gap_source(doc, want):
         if prev is None:
             after, kind = None, "앞이 없음"
         elif isinstance(prev, ir0.Paragraph):
-            after, kind = _after(prev), None
+            after, kind = _after(prev, table), None
         else:
             # 표, 그리고 속이 빈 `w:sdt` 포장. 둘 다 앞 문단의 `after` 가
             # 없다 — 셀 안 문단의 `after` 는 셀 안쪽 여백이라 표 아래
@@ -415,7 +508,9 @@ def measure(path):
                                for s in flow])
 
     # 후보 판정 — 판정은 여기서 **한 번만** 한다
-    cand, inherit, depths = {}, 0, collections.Counter()
+    cand = {"and": {}, "or": {}}
+    inherit, depths = 0, collections.Counter()
+    detail = {}
     for site in flow:
         one = info[site.path]
         node, depth = star(one)
@@ -424,11 +519,17 @@ def measure(path):
             depths[depth] += 1
         median, top_before = node_stats(node) if node else (0, None)
         beta2 = beta_of(node, one)
-        if is_candidate(one, node, beta2, median, top_before):
-            cand[site.path] = one["s2"]
+        detail[site.path] = (one["s2"], beta2,
+                             node.key if node else "",
+                             node.kind if node else "")
+        for mode in ("and", "or"):
+            if is_candidate(one, node, beta2, median, top_before, mode):
+                cand[mode][site.path] = one["s2"]
 
-    ladder, tall = levels_of(cand.values())
-    free = {p: ladder[s] for p, s in cand.items()}        # (나) 선언 무시
+    ladder, tall, free = {}, {}, {}
+    for mode in ("and", "or"):
+        ladder[mode], tall[mode] = levels_of(cand[mode].values())
+        free[mode] = {q: ladder[mode][s] for q, s in cand[mode].items()}
 
     now = {h.path: h.level for h in labels.headings}
     visible = set()
@@ -438,23 +539,27 @@ def measure(path):
         one = info.get(item.path)
         if one is not None and beta3 is not None and one["s3"] != beta3:
             visible.add(item.path)
-    keep = dict(free)                                      # (가) 선언 존중
-    for path_ in list(keep):
-        if path_ in visible:
-            keep.pop(path_)
-    for path_ in visible:
-        if path_ in now:
-            keep[path_] = now[path_]
+    keep = {}
+    for mode in ("and", "or"):
+        here = dict(free[mode])                            # (가) 선언 존중
+        for path_ in list(here):
+            if path_ in visible:
+                here.pop(path_)
+        for path_ in visible:
+            if path_ in now:
+                here[path_] = now[path_]
+        keep[mode] = here
 
     order = [s.path for s in sites if s.container == "body"
              and not info[s.path]["box"]]
     sizes = {s.path: len(s.text) for s in sites}
     decl = {h.path: h.level for h in labels.headings
             if h.source == "declared"}
-    chains = dict(now=_chain(order, now), keep=_chain(order, keep),
-                  free=_chain(order, free), decl=_chain(order, decl))
-    heads = dict(now=set(now), keep=set(keep), free=set(free),
-                 decl=set(decl))
+    plan = {"now": now, "decl": decl,
+            "keep_and": keep["and"], "free_and": free["and"],
+            "keep_or": keep["or"], "free_or": free["or"]}
+    chains = {k: _chain(order, v) for k, v in plan.items()}
+    heads = {k: set(v) for k, v in plan.items()}
 
     # H-1 의 문서 분류를 **여기서 바로** 낸다 — 다시 파싱하지 않는다.
     # (다) 는 σ2, (라) 는 σ3 기준이다 (지시)
@@ -481,9 +586,13 @@ def measure(path):
     else:
         kind = "일관"
 
-    want = set(now) | set(keep) | set(free) | set(decl)
+    want = set()
+    for one in plan.values():
+        want |= set(one)
+    _after_tab = after_table(path)
     gaps, skipped = gap_source(doc, {p for p in want if "." not in p
-                                     and "sdt" not in p})
+                                     and "sdt" not in p},
+                               _after_tab)
     return dict(path=path, group=H1.group_of(path), now=now, keep=keep,
                 free=free, decl=decl, chains=chains, heads=heads,
                 order=order, sizes=sizes, tall=tall, kinds=kinds,
@@ -491,7 +600,9 @@ def measure(path):
                        for s in sites},
                 segs=len(root.children), inherit=inherit,
                 depths=depths, gaps=gaps, skipped=skipped,
-                flow=len(flow), cand=len(cand), kind=kind,
+                flow=len(flow), plan=plan, detail=detail,
+                after_default=_after_tab[2],
+                cand={k: len(v) for k, v in cand.items()}, kind=kind,
                 inverted2=len(s2p["inverted"]),
                 unseen3=len(s3p["unseen"]))
 
@@ -558,9 +669,16 @@ def report(rows, args, broke):
     print("스타일 사슬의 `pageBreakBefore` 는 **쓰지 않았다** (지시).")
     print()
 
-    print("## 4. 교차표 — 현행 × (가)·(나)")
+    print("## 4. 교차표 — 현행 × 네 변형")
     print()
-    for key, title in (("keep", "(가) 선언 존중"), ("free", "(나) 선언 무시")):
+    print("논리곱 = σ2 ≻ β2 (모든 성분 ≥, 하나는 >) · "
+          "논리합 = 성분 하나라도 >")
+    print()
+    pairs = (("keep_and", "논리곱 (가) 선언 존중"),
+             ("free_and", "논리곱 (나) 선언 무시"),
+             ("keep_or", "**논리합** (가) 선언 존중"),
+             ("free_or", "**논리합** (나) 선언 무시"))
+    for key, title in pairs:
         print("### %s" % title)
         print()
         print("%-6s %10s %10s %10s %10s"
@@ -571,41 +689,51 @@ def report(rows, args, broke):
                 continue
             both = only_now = only_new = neither = 0
             for got in part:
-                now, new = set(got["now"]), set(got[key])
+                now, new_ = set(got["plan"]["now"]), set(got["plan"][key])
                 flow = set(got["order"])
-                both += len(now & new)
-                only_now += len(now - new)
-                only_new += len(new - now)
-                neither += len(flow - now - new)
+                both += len(now & new_)
+                only_now += len(now - new_)
+                only_new += len(new_ - now)
+                neither += len(flow - now - new_)
             print("%-6s %10d %10d %10d %10d"
                   % (name, both, only_now, only_new, neither))
         print()
 
     print("## 5. 수준 개수 H")
     print()
-    tall = collections.Counter(g["tall"] for g in rows)
-    for value in sorted(tall):
-        print("   H=%-3d %6d문서" % (value, tall[value]))
+    print("%-10s %s" % ("", "H 분포 (문서 수)"))
+    for mode, title in (("and", "논리곱"), ("or", "논리합")):
+        tall = collections.Counter(g["tall"][mode] for g in rows)
+        print("%-10s %s" % (title, " · ".join(
+            "H=%d:%d" % (k, tall[k]) for k in sorted(tall))))
+        print("%-10s H>=7 인 문서 **%d개**"
+              % ("", sum(v for k, v in tall.items() if k >= 7)))
+    nowtall = collections.Counter(
+        len(set(g["plan"]["now"].values())) for g in rows)
+    print("%-10s %s" % ("현행", " · ".join(
+        "L=%d:%d" % (k, nowtall[k]) for k in sorted(nowtall))))
     print()
-    print("H >= 7 인 문서 **%d개**"
-          % sum(v for k, v in tall.items() if k >= 7))
-    gap = collections.Counter()
-    for got in rows:
-        nowtall = len(set(got["now"].values()))
-        gap[got["tall"] - nowtall] += 1
-    print("현행 수준 개수와의 차이 (H − 현행)")
-    for value in sorted(gap):
-        print("   %+3d  %6d문서" % (value, gap[value]))
+    for mode, title in (("and", "논리곱"), ("or", "논리합")):
+        gap = collections.Counter()
+        for got in rows:
+            gap[got["tall"][mode]
+                - len(set(got["plan"]["now"].values()))] += 1
+        print("%s − 현행 : %s" % (title, " · ".join(
+            "%+d:%d" % (k, gap[k]) for k in sorted(gap))))
     print()
 
     print("## 6. 경로 변화 — W(오귀속) · M(절단) · N(잡음) 의 글자 수")
     print()
-    print("%-34s %10s %10s %10s" % ("기준 / 대상", "W", "M", "N"))
-    plans = (("외부 전체: 현행 → (가)", "외부", "now", "keep"),
-             ("외부 전체: 현행 → (나)", "외부", "now", "free"),
-             ("선언 일관 외부: 선언 → (나)", "일관", "decl", "free"),
-             ("골든 4: 현행 → (가)", "골든", "now", "keep"),
-             ("골든 4: 현행 → (나)", "골든", "now", "free"))
+    print("%-38s %10s %10s %10s" % ("기준 / 대상", "W", "M", "N"))
+    plans = []
+    for key, short in (("keep_and", "논리곱(가)"), ("free_and", "논리곱(나)"),
+                       ("keep_or", "논리합(가)"), ("free_or", "논리합(나)")):
+        plans.append(("외부 전체: 현행 → %s" % short, "외부", "now", key))
+    plans.append(("선언 일관 외부: 선언 → 논리합(나)", "일관", "decl",
+                  "free_or"))
+    for key, short in (("keep_and", "논리곱(가)"), ("keep_or", "논리합(가)"),
+                       ("free_or", "논리합(나)")):
+        plans.append(("골든 4: 현행 → %s" % short, "골든", "now", key))
     for title, scope, base, mine in plans:
         acc = collections.Counter()
         for got in rows:
@@ -617,7 +745,7 @@ def report(rows, args, broke):
             acc.update(_delta(got["order"], got["sizes"],
                               got["chains"][mine], got["chains"][base],
                               got["heads"][mine], got["heads"][base]))
-        print("%-34s %10d %10d %10d"
+        print("%-38s %10d %10d %10d"
               % (title, acc["W"], acc["M"], acc["N"]))
     print()
     print("정답 표본 기준은 **사람 판정이 끝난 뒤**에 낸다.")
@@ -625,31 +753,54 @@ def report(rows, args, broke):
 
     print("## 7. 예시")
     print()
-    only_now = [(g, p) for g in rows for p in set(g["now"]) - set(g["free"])]
-    only_new = [(g, p) for g in rows for p in set(g["free"]) - set(g["now"])]
+    print("### 골든에서 **(가) 에서만** 제목이 된 블록 — 전부 낸다")
+    print()
+    for got in rows:
+        if got["group"] != "골든":
+            continue
+        for path_ in sorted(set(got["plan"]["keep_or"])
+                            | set(got["plan"]["keep_and"])
+                            - set(got["plan"]["now"])):
+            if path_ in got["plan"]["now"]:
+                continue
+            s2, beta2, key, kind = got["detail"].get(
+                path_, (None, None, "", ""))
+            print("   %-24s %-14s σ2=%s β2=%s R*=%s(%s)"
+                  % (os.path.basename(got["path"])[:24], path_,
+                     H1._sig(s2), H1._sig(beta2), key or "(문서)", kind))
+            print("      %r" % got["texts"].get(path_, ""))
+    print()
+    only_now = [(g, p) for g in rows
+                for p in set(g["plan"]["now"]) - set(g["plan"]["free_or"])]
+    only_new = [(g, p) for g in rows
+                for p in set(g["plan"]["free_or"]) - set(g["plan"]["now"])]
     for title, pool in (("현행에서만 제목", only_now),
-                        ("H-2 (나) 에서만 제목", only_new)):
+                        ("논리합 (나) 에서만 제목", only_new)):
         print("### %s — %d개 중 5개" % (title, len(pool)))
         print()
         for got, path_ in H1._sample(pool, 5, args.seed):
             here = got["order"].index(path_) if path_ in got["order"] else -1
-            print("   %-26s %-16s h%s"
-                  % (os.path.basename(got["path"])[:26], path_,
-                     got["now"].get(path_) or got["free"].get(path_)))
+            print("   %-26s %-16s" % (os.path.basename(got["path"])[:26],
+                                      path_))
             for step in (-1, 0, 1):
                 at = here + step
                 if here < 0 or at < 0 or at >= len(got["order"]):
                     continue
                 near = got["order"][at]
-                mark = "→" if step == 0 else " "
                 print("      %s %-16s %r"
-                      % (mark, near, got["texts"].get(near, "")))
+                      % ("→" if step == 0 else " ", near,
+                         got["texts"].get(near, "")))
         print()
+
 
     print("## 항목 2 · 보이는 간격의 원천 (기록만)")
     print()
-    print("`after` 는 **문단 직접 선언만** 읽는다 — `styles.py` 는 `after` 를")
-    print("합성하지 않는다 (`before` 만 사슬을 탄다).")
+    print("`after` 를 **`before` 와 같은 순서로 합성했다** — ① 문단 직접")
+    print("→ ② 스타일 사슬(`basedOn`) → ③ `docDefaults/pPrDefault`.")
+    print("`styles.py` 는 `after` 를 합성하지 않으므로 이 도구가 직접 읽는다.")
+    print("음수는 명세 범위 밖이라 미상으로 둔다 (`before` 와 같은 처리).")
+    hit = sum(1 for g in rows if g.get("after_default") is not None)
+    print("`pPrDefault` 에 `after` 가 있는 문서 **%d개**" % hit)
     print()
     print("%-6s %8s %8s %8s %10s %8s %8s %8s"
           % ("집단", "before만", "after만", "빈문단만", "섞임", "없음",
