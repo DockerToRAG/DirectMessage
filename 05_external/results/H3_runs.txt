@@ -1,0 +1,168 @@
+# H-3 · 퇴화 절
+
+문서 316개 · 파싱 실패 1개 · 씨앗 0
+대상은 **현행 출력** 하나다. H-2 (가) 의 결과는 H-2 뒤에 잰다.
+묶음 판정에 서명이 들어가지 않으므로 **σ3·σ2 변형이 없다** —
+수준은 제품이 낸 값이고 서명과 무관하다.
+
+## 1. 묶음의 수 · 문서 수 · 길이 · 글자 수
+
+집단           문서       묶음      묶인 제목      묶인 글자
+골든          0/4        0          0          0
+우리          0/7        0          0          0
+외부      125/304      441       1302      59036
+증인          0/1        0          0          0
+
+묶음 길이(줄 수) 분포
+    2줄   284개
+    3줄    76개
+    4줄    32개
+    5줄    16개
+    6줄     9개
+    7줄     9개
+    8줄     4개
+    9줄     3개
+   11줄     2개
+   13줄     2개
+   15줄     1개
+   16줄     1개
+   18줄     1개
+   25줄     1개
+
+묶인 제목의 글자 수 — 최소 0 · 중위 30 · 최대 655 · 합 59036
+
+## 2. 묶음 안 제목의 출처
+
+   선언 직접        87  (6.7%)
+   스타일         241  (18.5%)
+   추론          974  (74.8%)
+
+## 3. 정규화 전후의 경로 변화 (기준 = 골든 4문서)
+
+골든 4문서의 묶음 **0개**
+묶음이 없으므로 정규화가 바꾸는 것이 없다 —
+**W = M = N = 0 글자**다. 사슬을 따로 세우지 않았다.
+
+## 4. 무작위 묶음 20개 — 사람이 적을 자리
+
+판정: 진짜 형제 절(반례) / 한 제목 / 판정 불가
+
+   f75e766484ce5d8f9fbb118860ee body[20]   h1  2줄   판정 [    ]
+      body[20]           번호없음           'Макарова Елена Владимировна'
+      body[22]           번호없음           'ДОСТАВКА по всей России бесплатная!'
+
+   57ba29f01d0c3931e0f5ff9e1c79 body[157]  h1  2줄   판정 [    ]
+      body[157]          번호없음           'Notice Required'
+      body[158]          스타일outlineLvl  'Dismissal for Cause of Superintendent'
+
+   d03d5576fb7eda9aeaf9dde22a01 body[52]   h1  2줄   판정 [    ]
+      body[52]           번호세그먼트         '2. MDS 13-5. 2000 Rules for creating, protecting and m'
+      body[53]           번호세그먼트         '3. Method of inventory of urban green spaces [Electron'
+
+   5e6f5744c54d9f34d80e8ddc8e81 body[35]   h1  9줄   판정 [    ]
+      body[35]           번호세그먼트         '11. Охранные зоны электрических сетей устанавливаются:'
+      body[36]           번호없음           '1) по 2 метра (далее – м) – для воздушных линий с голы'
+      body[37]           번호없음           '2) по 1 м – для самонесущих изолированных проводов нап'
+      body[38]           번호없음           '3) не менее 10 м – для воздушной линии электропередачи'
+      body[39]           번호없음           '4) не менее 15 м – для воздушной линии электропередачи'
+      body[40]           번호없음           '5) не менее 20 м – для воздушной линии электропередачи'
+      body[41]           번호없음           '6) не менее 25 м – для воздушной линии электропередачи'
+      body[42]           번호없음           '7) не менее 30 м – для воздушной линии электропередачи'
+      body[43]           번호없음           '8) не менее 55 м – для воздушной линии электропередачи'
+
+   legal_021.docx               body[123]  h1  2줄   판정 [    ]
+      body[123]          번호없음           'ARTICLE 4'
+      body[124]          번호없음           'Allocation of Profits and Losses; Distributions'
+
+   387919cfe04f114abb0972f00186 body[327]  h2  2줄   판정 [    ]
+      body[327]          번호없음           'Preservice Performance Assessment for Practicum or Pra'
+      body[328]          번호없음           'Professional Standards for Teachers: See 603 CMR 7.08'
+
+   79d8711a86e34c821ccafcea7a24 body[858]  h1  2줄   판정 [    ]
+      body[858]          번호없음           'F14.3 Синдром отмены кокаина'
+      body[859]          번호없음           'F15.3 Синдром отмены других стимуляторов, включая кофе'
+
+   75edd9084ec9aa981de1d4372655 body[169]  h1  2줄   판정 [    ]
+      body[169]          스타일outlineLvl  'School uniform'
+      body[170]          번호없음           'Clothing'
+
+   57ba29f01d0c3931e0f5ff9e1c79 body[872]  h1  2줄   판정 [    ]
+      body[872]          번호없음           'Process'
+      body[873]          스타일outlineLvl  'Waiver of Board Policies'
+
+   dd2425f70a8e9fa126faf1f5e97d body[17]   h4  2줄   판정 [    ]
+      body[17]           스타일outlineLvl  'Кармеллоза натрия 40 мПа.с, полисорбат 20, натрия гидр'
+      body[18]           스타일outlineLvl  'Описание'
+
+   f47d36aec7ea24f637a7bedb869c body[2]    h1  3줄   판정 [    ]
+      body[2]            스타일outlineLvl  'Variable Frequency Drive (VFD)'
+      body[3]            스타일outlineLvl  'HV600 Mechanical Specification Submittal'
+      body[4]            스타일outlineLvl  'For IP20/UL TYPE 1 Rated Drives'
+
+   40a5a26ac918d763be0dd958f62a body[40]   h2  2줄   판정 [    ]
+      body[40]           번호세그먼트         '4.10. Секретарь комиссии проводит анализ Справки и нап'
+      body[41]           번호세그먼트         '4.11. Справка формируется на основании следующих данны'
+
+   6fdbcb0e5df376235093094c63d5 body[3]    h1  2줄   판정 [    ]
+      body[3]            스타일outlineLvl  'SMART IoT Gateway'
+      body[4]            스타일outlineLvl  'ATG-ES100'
+
+   531c49f3475a6d4868dc22fe2c2c body[22]   h1  3줄   판정 [    ]
+      body[22]           번호없음           '«Абхо» — любовь и фрукты переплавляя в мармелад'
+      body[23]           번호없음           'Фаина КОНДРАТЬЕВА,                                    '
+      body[24]           번호없음           'Откровенное признание про бизнес в тайной шкатулке. Чт'
+
+   85cb35fdf7932714261a91d7fc90 body[7603] h2  2줄   판정 [    ]
+      body[7603]         스타일outlineLvl  ''
+      body[7604]         스타일outlineLvl  'Schedule\xa03.1\xa0—\xa0Powers under notices to owners or occup'
+
+   342a9a307ebf61d86ca754bb97f1 body[146]  h1  2줄   판정 [    ]
+      body[146]          번호없음           'РАЗДЕЛ 2. ОЦЕНКА ОСВОЕНИЯ ОБУЧАЮЩИМИСЯ ОСНОВНОЙ'
+      body[147]          스타일outlineLvl  'ОБРАЗОВАТЕЛЬНОЙ ПРОГРАММЫ В ЧАСТИ ДОСТИЖЕНИЯ ЛИЧНОСТНЫ'
+
+   79d8711a86e34c821ccafcea7a24 body[718]  h1  3줄   판정 [    ]
+      body[718]          스타일outlineLvl  'Приложение А1'
+      body[719]          스타일outlineLvl  'Состав Рабочей группы'
+      body[720]          번호없음           'Председатель:'
+
+   18396e5dd0a7c4ea7d7badfec8fa body[23]   h2  2줄   판정 [    ]
+      body[23]           번호없음           '(재)한국건설생활환경시험연구원'
+      body[24]           번호없음           '주식회사 삼화, (재)한국건설생활환경시험연구원'
+
+   397cf95664697f5b7024db958418 body[11]   h1  2줄   판정 [    ]
+      body[11]           번호없음           '즐거운 정담도 나누세요.'
+      body[13]           번호없음           '햐, 참 좋겠다 ---- !'
+
+   d03d5576fb7eda9aeaf9dde22a01 body[27]   h1  5줄   판정 [    ]
+      body[27]           번호없음           'Библиографический список'
+      body[29]           번호세그먼트         '1. Ерёмченко Е.Н. От карт прошлого к не-картам будущег'
+      body[30]           번호세그먼트         '2. МДС 13-5.2000 Правила создания, охраны и содержания'
+      body[31]           번호세그먼트         '3. Методика инвентаризации городских зеленых насаждени'
+      body[32]           번호세그먼트         '4. Морозова Г.Ю., Глухов В.А., Бабурин А.А. Геоинформа'
+
+## 5. DD-2 의 T4(빈 절)
+
+   전문이 없다 — `05_external/results/` 에 T4 결과가 없다.
+
+## 덧붙임 · 문서 수준 문맥 (기록만)
+
+`dc:title` 이 있는 문서 **37/316 (11.7%)**
+그 값과 **글자가 같은 본문 블록이 있는** 문서 **11/37 (29.7%)**
+
+불일치 예시 10개
+   c90a7a365c625cb11a3b52c3e047c71e168414f.docx 'Local Government Act 1995 - 07-ao0-00'
+   155a15c062fd0605c32552a71cc8748dfaa1028.docx 'Microsoft Word - ZAMJATIN-srovnaniKOENIG_TAFELOVI.do'
+   8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx 'Specifications, Tolerances, and Other Technical Requ'
+   al/data/bizdocbench/files/technical_006.docx 'SOP 52 Verification and Adjustment of Digital Conduc'
+   d2f7f84f76c0d707fed146e5c35ab77316a6572.docx 'I'
+   880167b7f8e74c4d8141503bc4f5e676f4d5002.docx 'WEG launches new cost-effective variable speed drive'
+   95fe13906cd17c3b706c683b4c2b4c5c23a2be5.docx 'РОССИЙСКАЯ ФЕДЕРАЦИЯ                          Директ'
+   1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx 'Compilations—Agency prepared template'
+   a1a7939687834dabd662ff8686c49bf8bd517d2.docx '28786394-6191.docx'
+   7bae1ff62dfdc19d8fa96a3b52b7751e4a2bbf0.docx 'SECTION 096813 Carpet Tile.docx'
+
+## 부록
+
+묶음 안에서 건너뛴 `artifact` — {'empty': 858, 'page_break': 6}
+흐름 밖(표 칸 · 꺼낸 행)의 제목 **72개**
+실패 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
