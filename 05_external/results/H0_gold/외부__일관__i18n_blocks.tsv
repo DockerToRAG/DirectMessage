@@ -1,10 +1,10 @@
 # 05_external/data/pandoc/repo/test/docx/i18n_blocks.docx
 # 층 외부 / 일관 (σ3 기준) · 줄 6
 # 정답수준 — 0 본문 · 1~n 상대 수준 · ? 판정 불가
-블록ID	글자앞부분	현행수준	d(b)와출처	σ2	σ3	정답수준
-body[0]	This is Heading 1	1	0 / 스타일outlineLvl	(32,0)	(32,0,3)	
-body[1]	This is Heading 2	2	1 / 스타일outlineLvl	(26,0)	(26,0,1)	
-body[2]	This is Quote	0	—	(22,0)	(22,0,2)	
-body[3]	This is Block Text	0	—	(22,0)	(22,0,0)	
-body[4]	This is list item 1	0	—	(22,0)	(22,0,0)	
-body[5]	This is list item 2	0	—	(22,0)	(22,0,0)	
+블록ID	글자앞부분	현행수준	d(b)와출처	σ2	σ3	정답수준	판정필요
+body[0]	This is Heading 1	1	0 / 스타일outlineLvl	(32,0)	(32,0,3)		판정 필요
+body[1]	This is Heading 2	2	1 / 스타일outlineLvl	(26,0)	(26,0,1)		판정 필요
+body[2]	This is Quote	0	—	(22,0)	(22,0,2)	0	기본값
+body[3]	This is Block Text	0	—	(22,0)	(22,0,0)	0	기본값
+body[4]	This is list item 1	0	—	(22,0)	(22,0,0)	0	기본값
+body[5]	This is list item 2	0	—	(22,0)	(22,0,0)	0	기본값

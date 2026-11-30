@@ -1,193 +1,193 @@
 # 05_external/data/docx-corpus/files/f47d36aec7ea24f637a7bedb869ca2d4c121ee9523d9901acb2d4ea0e8f445c0.docx
 # 층 외부 / 정보추가 (σ3 기준) · 줄 189
 # 정답수준 — 0 본문 · 1~n 상대 수준 · ? 판정 불가
-블록ID	글자앞부분	현행수준	d(b)와출처	σ2	σ3	정답수준
-body[0]		0	—	(22,0)	(22,0,0)	
-body[1]		0	—	(22,0)	(22,0,0)	
-body[2]	Variable Frequency Drive (VFD)	1	0 / 스타일outlineLvl	(32,1)	(32,1,0)	
-body[3]	HV600 Mechanical Specification Submittal	1	0 / 스타일outlineLvl	(32,1)	(32,1,0)	
-body[4]	For IP20/UL TYPE 1 Rated Drives	1	0 / 스타일outlineLvl	(32,1)	(32,1,0)	
-body[5]		0	—	(22,0)	(22,0,0)	
-body[6]		0	—	(22,0)	(22,0,0)	
-body[7]	GENERAL	2	1 / 스타일outlineLvl	(26,1)	(26,1,0)	
-body[8]	The HV600 is a high performance PWM (pulse-width-modulated) 	0	—	(21,0)	(21,0,0)	
-body[9]	This drive has one control logic board for all horsepower ra	0	—	(21,0)	(21,0,0)	
-body[10]	Operating Principle: Input three-phase AC line voltage is fi	0	—	(21,0)	(21,0,0)	
-body[11]	STANDARDS	2	1 / 스타일outlineLvl	(26,1)	(26,1,0)	
-body[12]	UL 508C (Power Conversion)	0	—	(21,0)	(21,0,0)	
-body[13]	CSA 22.2 No. 274-2017 (Adjustable Speed Drives)	0	—	(21,0)	(21,0,0)	
-body[14]	UL 1995 (Plenum)	0	—	(21,0)	(21,0,0)	
-body[15]	CE mark 2006/42/EC MD	0	—	(21,0)	(21,0,0)	
-body[16]	CE mark 2014/35/EU LVD	0	—	(21,0)	(21,0,0)	
-body[17]	CE mark 2014/30/EU EMC	0	—	(21,0)	(21,0,0)	
-body[18]	EN 61800-3	0	—	(21,0)	(21,0,0)	
-body[19]	EN 61800-5-1 (LVD)	0	—	(21,0)	(21,0,0)	
-body[20]	IEC 60529	0	—	(21,0)	(21,0,0)	
-body[21]	IEEE C62.41	0	—	(21,0)	(21,0,0)	
-body[22]	BTL Listed	0	—	(21,0)	(21,0,0)	
-body[23]	UL, cUL listed; CE marked	0	—	(21,0)	(21,0,0)	
-body[24]	CBC, IBC, ASCE7, ICC-ES 156	0	—	(22,0)	(22,0,0)	
-body[25]	HCAI (OSHPD)	0	—	(22,0)	(22,0,0)	
-body[26]	ENVIRONMENTAL & SERVICE CONDITIONS	2	1 / 스타일outlineLvl	(26,1)	(26,1,1)	
-body[27]	Ambient service temperature:	0	—	(21,0)	(21,0,0)	
-body[28]	-10°C to 40°C, 60°C maximum with derate	0	—	(21,0)	(21,0,0)	
-body[29]	Ambient storage temperature IP20/UL TYPE 1: -20°C to 70°C	0	—	(21,0)	(21,0,0)	
-body[30]	Humidity: 0% to 95%, non-condensing	0	—	(21,0)	(21,0,0)	
-body[31]	Altitude: to 1,000 meters; 4,000 meters with derate	0	—	(21,0)	(21,0,0)	
-body[32]	Service factor: 1.0	0	—	(21,0)	(21,0,0)	
-body[33]	Vibration: 9.81 m/s² (1 G) maximum at 10 to 20 Hz, 2.0 m/s² 	0	—	(21,0)	(21,0,0)	
-body[34]	Plenum mounting capable	0	—	(21,0)	(21,0,0)	
-body[35]	RoHS 2 Compliant	0	—	(21,0)	(21,0,0)	
-body[36]	WEEE Directive	0	—	(21,0)	(21,0,0)	
-body[37]	QUALITY ASSURANCE	2	1 / 스타일outlineLvl	(26,1)	(26,1,1)	
-body[38]	In-circuit testing of all printed circuit boards is conducte	0	—	(21,0)	(21,0,0)	
-body[39]	Final printed circuit board assemblies are functionally test	0	—	(21,0)	(21,0,0)	
-body[40]	All fully assembled controls are computer tested with induct	0	—	(21,0)	(21,0,0)	
-body[41]	The average MTBF (Mean Time Between Failure) is 28 years.	0	—	(21,0)	(21,0,0)	
-body[42]	CONSTRUCTION	2	1 / 스타일outlineLvl	(26,1)	(26,1,1)	
-body[43]	VFD power input stage converts three-phase AC line power int	0	—	(21,0)	(21,0,0)	
-body[44]	Intermediate Section of the VFD - DC bus maintains a fixed D	0	—	(21,0)	(21,0,0)	
-body[45]	Output Section of the VFD - Insulated Gate Bipolar Transisto	0	—	(21,0)	(21,0,0)	
-body[46]	POWER AND CONTROL ELECTRONIC HOUSINGS	1	—	(26,1)	(26,1,0)	
-body[47]	IP20/UL Type 1 wall-mounted enclosure: 208 V, 3 thru 100 HP;	0	—	(21,0)	(21,0,0)	
-body[48]	Microprocessor-based control circuit	0	—	(21,0)	(21,0,0)	
-body[49]	Non-volatile memory (EEPROM); all programming memory is save	0	—	(21,0)	(21,0,0)	
-body[50]	Digital operator keypad and display provide local control an	0	—	(21,0)	(21,0,0)	
-body[51]	Hand/Off/Auto commands	0	—	(21,0)	(21,0,0)	
-body[52]	Speed Reference command	0	—	(21,0)	(21,0,0)	
-body[53]	Reset command	0	—	(21,0)	(21,0,0)	
-body[54]	Easy to remove heatsink cooling fan with programmable on/off	0	—	(21,0)	(21,0,0)	
-body[55]	USB mini-B port for quick and easy PC connection	0	—	(21,0)	(21,0,0)	
-body[56]	PROTECTION	2	1 / 스타일outlineLvl	(26,1)	(26,1,1)	
-body[57]	Output current overload rating of 110% for 60 seconds, 140% 	0	—	(22,0)	(22,0,0)	
-body[58]	Output short circuit protection	0	—	(22,0)	(22,0,0)	
-body[59]	Current limited stall prevention (overload trip prevention) 	0	—	(22,0)	(22,0,0)	
-body[60]	Optically isolated operator controls	0	—	(22,0)	(22,0,0)	
-body[61]	Fault display	0	—	(22,0)	(22,0,0)	
-body[62]	“Hunting” prevention logic	0	—	(22,0)	(22,0,0)	
-body[63]	Electronic ground fault protection	0	—	(22,0)	(22,0,0)	
-body[64]	Electronic motor overload protection (UL approved)	0	—	(22,0)	(22,0,0)	
-body[65]	DC bus charge indication	0	—	(22,0)	(22,0,0)	
-body[66]	Heatsink overtemperature protection	0	—	(22,0)	(22,0,0)	
-body[67]	Cooling fan operating hours recorded	0	—	(22,0)	(22,0,0)	
-body[68]	Input/output phase loss protection	0	—	(22,0)	(22,0,0)	
-body[69]	Line voltage sensors to monitor for brownout and blackout co	0	—	(22,0)	(22,0,0)	
-body[70]	Reverse prohibit selectability	0	—	(22,0)	(22,0,0)	
-body[71]	Suitable for use on a circuit capable of delivering not more	0	—	(22,0)	(22,0,0)	
-body[72]		0	—	(22,0)	(22,0,0)	
-body[73]		0	—	(22,0)	(22,0,0)	
-body[74]	OPERATION	1	—	(26,1)	(26,1,0)	
-body[75]	Output frequency and speed display can be programmed for oth	0	—	(21,0)	(21,0,0)	
-body[76]	Power loss ride-through (2 seconds capable)	0	—	(21,0)	(21,0,0)	
-body[77]	Time delay on start; peak avoidance for smooth generator swi	0	—	(21,0)	(21,0,0)	
-body[78]	VFD accepts either a direct acting or a reverse acting speed	0	—	(21,0)	(21,0,0)	
-body[79]	Bi-directional “Speed Search” capability to start into a rot	0	—	(21,0)	(21,0,0)	
-body[80]	DC injection braking, to prevent fan “windmilling”	0	—	(21,0)	(21,0,0)	
-body[81]	Remote Run/Stop command input	0	—	(21,0)	(21,0,0)	
-body[82]	Two programmable 0 to 10 VDC or 4-20 ma analog outputs, prop	0	—	(21,0)	(21,0,0)	
-body[83]	Eight programmable HVAC specific application presets	0	—	(21,0)	(21,0,0)	
-body[84]	8-Line, 32-character HOA LCD display provides readout functi	0	—	(21,0)	(21,0,0)	
-body[85]	Over 100 programmable functions, resettable to factory HVAC 	0	—	(21,0)	(21,0,0)	
-body[86]	User parameter initialization to re-establish project specif	0	—	(21,0)	(21,0,0)	
-body[87]	Ramp-to-stop or coast-to-stop selection	0	—	(21,0)	(21,0,0)	
-body[88]	Auto restart capability: 0 to 10 attempts with adjustable de	0	—	(21,0)	(21,0,0)	
-body[89]	One custom selectable Volts/Hertz pattern and multiple prese	0	—	(21,0)	(21,0,0)	
-body[90]	Auto speed reference input signal, adjustable for bias and g	0	—	(21,0)	(21,0,0)	
-body[91]	While the VFD is running, operational changes in control and	0	—	(21,0)	(21,0,0)	
-body[92]	Acceleration time (0 to 6000 seconds)	0	—	(21,0)	(21,0,0)	
-body[93]	Deceleration time (0 to 6000 seconds)	0	—	(21,0)	(21,0,0)	
-body[94]	Frequency reference command	0	—	(21,0)	(21,0,0)	
-body[95]	Hand/Off/Auto commands	0	—	(21,0)	(21,0,0)	
-body[96]	Monitor display	0	—	(21,0)	(21,0,0)	
-body[97]	Removable digital operator	0	—	(21,0)	(21,0,0)	
-body[98]	Automatic energy saving, reduced voltage operation	0	—	(21,0)	(21,0,0)	
-body[99]		0	—	(22,0)	(22,0,0)	
-body[100]	PRODUCT FEATURES	1	—	(26,1)	(26,1,0)	
-body[101]		0	—	(22,0)	(22,0,0)	
-body[102]	Displacement power factor of .98 throughout the motor speed 	0	—	(18,0)	(18,0,0)	
-body[103]	Internal EMI/RFI filter complies with	0	—	(18,0)	(18,0,0)	
-body[104]	EN 61800-3	0	—	(18,0)	(18,0,0)	
-body[105]	Data logging – record status for up to 10 monitors with adju	0	—	(18,0)	(18,0,0)	
-body[106]	Built-In real time clock for time and date stamping events a	0	—	(18,0)	(18,0,0)	
-body[107]	Voltmeter, ammeter, kilowatt meter, elapsed run time meter, 	0	—	(18,0)	(18,0,0)	
-body[108]	Two internal (PI) controls	0	—	(18,0)	(18,0,0)	
-body[109]	Drive internal PI closed-loop control with selectable engine	0	—	(18,0)	(18,0,0)	
-body[110]	Independent PI control for use with external device	0	—	(18,0)	(18,0,0)	
-body[111]	Sleep function in both closed loop and open loop control	0	—	(18,0)	(18,0,0)	
-body[112]	Feedback signal low pass filter	0	—	(18,0)	(18,0,0)	
-body[113]	Feedback signal loss detection and selectable response strat	0	—	(18,0)	(18,0,0)	
-body[114]	Feedback signal inverse and square root capability	0	—	(18,0)	(18,0,0)	
-body[115]	24 VDC, 150 mA transmitter power supply	0	—	(18,0)	(18,0,0)	
-body[116]	Input and output terminal status indication	0	—	(18,0)	(18,0,0)	
-body[117]	Diagnostic fault indication	0	—	(18,0)	(18,0,0)	
-body[118]	VFD efficiency: 96% at half-speed; 98% at full-speed	0	—	(18,0)	(18,0,0)	
-body[119]	“S-curve” soft start / soft stop capability	0	—	(18,0)	(18,0,0)	
-body[120]	Run/Fault output contacts	0	—	(18,0)	(18,0,0)	
-body[121]	Serial communication loss detection and selectable response 	0	—	(18,0)	(18,0,0)	
-body[122]	“Up/Down” floating point control capability	0	—	(18,0)	(18,0,0)	
-body[123]	Output Frequency 0 to 400 Hz	0	—	(18,0)	(18,0,0)	
-body[124]	Controlled speed range of 40:1	0	—	(18,0)	(18,0,0)	
-body[125]	Maximum output frequency; 400 Hz	0	—	(18,0)	(18,0,0)	
-body[126]	Safe Torque Off: SIL3, PLe	0	—	(18,0)	(18,0,0)	
-body[127]	140% starting torque capability, available from 3 Hz to 60 H	0	—	(18,0)	(18,0,0)	
-body[128]	Remote speed reference (speed command) signal:	0	—	(18,0)	(18,0,0)	
-body[129]	0 to 10 VDC (20 kΩ)	1	—	(18,0)	(18,0,0)	
-body[130]	4 to 20 mA DC (250 Ω)	1	—	(18,0)	(18,0,0)	
-body[131]	Critical frequency rejection capability: three selectable, a	0	—	(18,0)	(18,0,0)	
-body[132]	Analog/Digital Virtual I/O – internally sends an output to a	0	—	(18,0)	(18,0,0)	
-body[133]	Adjustable carrier frequency, from 2 kHz to 12.5 kHz	0	—	(18,0)	(18,0,0)	
-body[134]	Dynamic noise control for quiet motor operation	0	—	(18,0)	(18,0,0)	
-body[135]	Programmable security code	0	—	(18,0)	(18,0,0)	
-body[136]	Cloud service (Yaskawa Drive Cloud) for product registration	0	—	(18,0)	(18,0,0)	
-body[137]	Store up to four additional parameter sets in keypad	0	—	(18,0)	(18,0,0)	
-body[138]	Integrated PLC (DriveWorks EZ)	0	—	(18,0)	(18,0,0)	
-body[139]	Seven programmable multi-function input terminals (24 VDC) p	0	—	(18,0)	(18,0,0)	
-body[140]	Customer Safeties	0	—	(18,0)	(18,0,0)	
-body[141]	BAS / Damper Interlock	0	—	(18,0)	(18,0,0)	
-body[142]	Emergency Override – BAS interlock mode, min/max speed setti	0	—	(18,0)	(18,0,0)	
-body[143]	16 preset speeds	1	—	(18,0)	(18,0,0)	
-body[144]	PI control enable / disable	0	—	(18,0)	(18,0,0)	
-body[145]	Three programmable multi-function output relays (Form A rate	0	—	(18,0)	(18,0,0)	
-body[146]	Damper control	0	—	(18,0)	(18,0,0)	
-body[147]	Hand / Auto Status	0	—	(18,0)	(18,0,0)	
-body[148]	Contactor control for external bypass	0	—	(18,0)	(18,0,0)	
-body[149]	Overtorque / undertorque detection	0	—	(18,0)	(18,0,0)	
-body[150]	Serial communication status	0	—	(18,0)	(18,0,0)	
-body[151]	No load detection (broken belt alert)	0	—	(18,0)	(18,0,0)	
-body[152]	One fixed “Fault” Form C output relay (Rated 2 A @ 250 VAC &	0	—	(18,0)	(18,0,0)	
-body[153]	Nine preset speeds	0	—	(18,0)	(18,0,0)	
-body[154]	Built-in BACnet, Siemens APOGEE FLN, Metasys N2, and Modbus 	0	—	(18,0)	(18,0,0)	
-body[155]	BACnet Health monitors including Net Health, Tokens Received	0	—	(18,0)	(18,0,0)	
-body[156]		0	—	(22,0)	(22,0,0)	
-body[157]	Rotational as well as Stationary motor auto-tuning	0	—	(18,0)	(18,0,0)	
-body[158]	“Kinetic Energy Braking” (KEB) function stops the motor in u	0	—	(18,0)	(18,0,0)	
-body[159]	Control Methods Include:	0	—	(18,0)	(18,0,0)	
-body[160]	V/F Control	0	—	(18,0)	(18,0,0)	
-body[161]	Enhanced PM Motor control	0	—	(18,0)	(18,0,0)	
-body[162]	SynRM Motor Control	0	—	(18,0)	(18,0,0)	
-body[163]	Motor Types:	0	—	(18,0)	(18,0,0)	
-body[164]	Induction	0	—	(18,0)	(18,0,0)	
-body[165]	Permanent Magnet	0	—	(18,0)	(18,0,0)	
-body[166]	Synchronous Reluctance	0	—	(18,0)	(18,0,0)	
-body[167]	Temperature controlled fans	0	—	(18,0)	(18,0,0)	
-body[168]	Side by side mounting (208V up to 40hp and 480V up to 100hp)	0	—	(18,0)	(18,0,0)	
-body[169]	LCD keypad with Hand/Off/Auto and Copy keypad functions.	0	—	(18,0)	(18,0,0)	
-body[170]	Motor preheat function	0	—	(18,0)	(18,0,0)	
-body[171]	Self-regulating lead/lag control for multiple drives (up to 	0	—	(18,0)	(18,0,0)	
-body[172]	Drive/motor alternation control (share motor run time for le	0	—	(18,0)	(18,0,0)	
-body[173]	Up to four PID setpoints	0	—	(18,0)	(18,0,0)	
-body[174]	Draw down level selection for PID setpoint	0	—	(18,0)	(18,0,0)	
-body[175]	Anti-no-flow control for deadhead protection	0	—	(18,0)	(18,0,0)	
-body[176]	Pre-charge pump functionality	0	—	(18,0)	(18,0,0)	
-body[177]	Low city alarm digital input	0	—	(18,0)	(18,0,0)	
-body[178]	State/de-state control – add/remove drive based on feedback 	0	—	(18,0)	(18,0,0)	
-body[179]	Single phase foldback	0	—	(18,0)	(18,0,0)	
-body[180]	Flash upgradeable firmware	0	—	(18,0)	(18,0,0)	
-body[181]	Heatsink overtemperature speed fold-back feature	0	—	(18,0)	(18,0,0)	
-body[182]	“Bumpless” transfer between Hand and Auto modes	0	—	(18,0)	(18,0,0)	
-body[183]	Emergency override can be used as “smoke purge” function	0	—	(18,0)	(18,0,0)	
-body[184]	Fan failure detection and selectable drive action	0	—	(18,0)	(18,0,0)	
-body[185]	Programming and firmware upgrade without three-phase main po	0	—	(18,0)	(18,0,0)	
-body[186]	Programming Application	0	—	(18,0)	(18,0,0)	
-body[187]	LED Status Ring	0	—	(18,0)	(18,0,0)	
-body[188]	Conformal coating (IEC 60721-3-3, IP20/UL TYPE 1: 3C2, 3S2)	0	—	(18,0)	(18,0,0)	
+블록ID	글자앞부분	현행수준	d(b)와출처	σ2	σ3	정답수준	판정필요
+body[0]		0	—	(22,0)	(22,0,0)	0	기본값
+body[1]		0	—	(22,0)	(22,0,0)	0	기본값
+body[2]	Variable Frequency Drive (VFD)	1	0 / 스타일outlineLvl	(32,1)	(32,1,0)		판정 필요
+body[3]	HV600 Mechanical Specification Submittal	1	0 / 스타일outlineLvl	(32,1)	(32,1,0)		판정 필요
+body[4]	For IP20/UL TYPE 1 Rated Drives	1	0 / 스타일outlineLvl	(32,1)	(32,1,0)		판정 필요
+body[5]		0	—	(22,0)	(22,0,0)	0	기본값
+body[6]		0	—	(22,0)	(22,0,0)	0	기본값
+body[7]	GENERAL	2	1 / 스타일outlineLvl	(26,1)	(26,1,0)		판정 필요
+body[8]	The HV600 is a high performance PWM (pulse-width-modulated) 	0	—	(21,0)	(21,0,0)	0	기본값
+body[9]	This drive has one control logic board for all horsepower ra	0	—	(21,0)	(21,0,0)	0	기본값
+body[10]	Operating Principle: Input three-phase AC line voltage is fi	0	—	(21,0)	(21,0,0)	0	기본값
+body[11]	STANDARDS	2	1 / 스타일outlineLvl	(26,1)	(26,1,0)		판정 필요
+body[12]	UL 508C (Power Conversion)	0	—	(21,0)	(21,0,0)	0	기본값
+body[13]	CSA 22.2 No. 274-2017 (Adjustable Speed Drives)	0	—	(21,0)	(21,0,0)	0	기본값
+body[14]	UL 1995 (Plenum)	0	—	(21,0)	(21,0,0)	0	기본값
+body[15]	CE mark 2006/42/EC MD	0	—	(21,0)	(21,0,0)	0	기본값
+body[16]	CE mark 2014/35/EU LVD	0	—	(21,0)	(21,0,0)	0	기본값
+body[17]	CE mark 2014/30/EU EMC	0	—	(21,0)	(21,0,0)	0	기본값
+body[18]	EN 61800-3	0	—	(21,0)	(21,0,0)	0	기본값
+body[19]	EN 61800-5-1 (LVD)	0	—	(21,0)	(21,0,0)	0	기본값
+body[20]	IEC 60529	0	—	(21,0)	(21,0,0)	0	기본값
+body[21]	IEEE C62.41	0	—	(21,0)	(21,0,0)	0	기본값
+body[22]	BTL Listed	0	—	(21,0)	(21,0,0)	0	기본값
+body[23]	UL, cUL listed; CE marked	0	—	(21,0)	(21,0,0)	0	기본값
+body[24]	CBC, IBC, ASCE7, ICC-ES 156	0	—	(22,0)	(22,0,0)	0	기본값
+body[25]	HCAI (OSHPD)	0	—	(22,0)	(22,0,0)		판정 필요
+body[26]	ENVIRONMENTAL & SERVICE CONDITIONS	2	1 / 스타일outlineLvl	(26,1)	(26,1,1)		판정 필요
+body[27]	Ambient service temperature:	0	—	(21,0)	(21,0,0)	0	기본값
+body[28]	-10°C to 40°C, 60°C maximum with derate	0	—	(21,0)	(21,0,0)	0	기본값
+body[29]	Ambient storage temperature IP20/UL TYPE 1: -20°C to 70°C	0	—	(21,0)	(21,0,0)	0	기본값
+body[30]	Humidity: 0% to 95%, non-condensing	0	—	(21,0)	(21,0,0)	0	기본값
+body[31]	Altitude: to 1,000 meters; 4,000 meters with derate	0	—	(21,0)	(21,0,0)	0	기본값
+body[32]	Service factor: 1.0	0	—	(21,0)	(21,0,0)	0	기본값
+body[33]	Vibration: 9.81 m/s² (1 G) maximum at 10 to 20 Hz, 2.0 m/s² 	0	—	(21,0)	(21,0,0)	0	기본값
+body[34]	Plenum mounting capable	0	—	(21,0)	(21,0,0)	0	기본값
+body[35]	RoHS 2 Compliant	0	—	(21,0)	(21,0,0)	0	기본값
+body[36]	WEEE Directive	0	—	(21,0)	(21,0,0)	0	기본값
+body[37]	QUALITY ASSURANCE	2	1 / 스타일outlineLvl	(26,1)	(26,1,1)		판정 필요
+body[38]	In-circuit testing of all printed circuit boards is conducte	0	—	(21,0)	(21,0,0)	0	기본값
+body[39]	Final printed circuit board assemblies are functionally test	0	—	(21,0)	(21,0,0)	0	기본값
+body[40]	All fully assembled controls are computer tested with induct	0	—	(21,0)	(21,0,0)	0	기본값
+body[41]	The average MTBF (Mean Time Between Failure) is 28 years.	0	—	(21,0)	(21,0,0)	0	기본값
+body[42]	CONSTRUCTION	2	1 / 스타일outlineLvl	(26,1)	(26,1,1)		판정 필요
+body[43]	VFD power input stage converts three-phase AC line power int	0	—	(21,0)	(21,0,0)	0	기본값
+body[44]	Intermediate Section of the VFD - DC bus maintains a fixed D	0	—	(21,0)	(21,0,0)	0	기본값
+body[45]	Output Section of the VFD - Insulated Gate Bipolar Transisto	0	—	(21,0)	(21,0,0)	0	기본값
+body[46]	POWER AND CONTROL ELECTRONIC HOUSINGS	1	—	(26,1)	(26,1,0)		판정 필요
+body[47]	IP20/UL Type 1 wall-mounted enclosure: 208 V, 3 thru 100 HP;	0	—	(21,0)	(21,0,0)	0	기본값
+body[48]	Microprocessor-based control circuit	0	—	(21,0)	(21,0,0)	0	기본값
+body[49]	Non-volatile memory (EEPROM); all programming memory is save	0	—	(21,0)	(21,0,0)	0	기본값
+body[50]	Digital operator keypad and display provide local control an	0	—	(21,0)	(21,0,0)	0	기본값
+body[51]	Hand/Off/Auto commands	0	—	(21,0)	(21,0,0)	0	기본값
+body[52]	Speed Reference command	0	—	(21,0)	(21,0,0)	0	기본값
+body[53]	Reset command	0	—	(21,0)	(21,0,0)	0	기본값
+body[54]	Easy to remove heatsink cooling fan with programmable on/off	0	—	(21,0)	(21,0,0)	0	기본값
+body[55]	USB mini-B port for quick and easy PC connection	0	—	(21,0)	(21,0,0)	0	기본값
+body[56]	PROTECTION	2	1 / 스타일outlineLvl	(26,1)	(26,1,1)		판정 필요
+body[57]	Output current overload rating of 110% for 60 seconds, 140% 	0	—	(22,0)	(22,0,0)	0	기본값
+body[58]	Output short circuit protection	0	—	(22,0)	(22,0,0)		판정 필요
+body[59]	Current limited stall prevention (overload trip prevention) 	0	—	(22,0)	(22,0,0)	0	기본값
+body[60]	Optically isolated operator controls	0	—	(22,0)	(22,0,0)		판정 필요
+body[61]	Fault display	0	—	(22,0)	(22,0,0)		판정 필요
+body[62]	“Hunting” prevention logic	0	—	(22,0)	(22,0,0)		판정 필요
+body[63]	Electronic ground fault protection	0	—	(22,0)	(22,0,0)		판정 필요
+body[64]	Electronic motor overload protection (UL approved)	0	—	(22,0)	(22,0,0)	0	기본값
+body[65]	DC bus charge indication	0	—	(22,0)	(22,0,0)		판정 필요
+body[66]	Heatsink overtemperature protection	0	—	(22,0)	(22,0,0)		판정 필요
+body[67]	Cooling fan operating hours recorded	0	—	(22,0)	(22,0,0)		판정 필요
+body[68]	Input/output phase loss protection	0	—	(22,0)	(22,0,0)		판정 필요
+body[69]	Line voltage sensors to monitor for brownout and blackout co	0	—	(22,0)	(22,0,0)	0	기본값
+body[70]	Reverse prohibit selectability	0	—	(22,0)	(22,0,0)		판정 필요
+body[71]	Suitable for use on a circuit capable of delivering not more	0	—	(22,0)	(22,0,0)	0	기본값
+body[72]		0	—	(22,0)	(22,0,0)	0	기본값
+body[73]		0	—	(22,0)	(22,0,0)	0	기본값
+body[74]	OPERATION	1	—	(26,1)	(26,1,0)		판정 필요
+body[75]	Output frequency and speed display can be programmed for oth	0	—	(21,0)	(21,0,0)	0	기본값
+body[76]	Power loss ride-through (2 seconds capable)	0	—	(21,0)	(21,0,0)	0	기본값
+body[77]	Time delay on start; peak avoidance for smooth generator swi	0	—	(21,0)	(21,0,0)	0	기본값
+body[78]	VFD accepts either a direct acting or a reverse acting speed	0	—	(21,0)	(21,0,0)	0	기본값
+body[79]	Bi-directional “Speed Search” capability to start into a rot	0	—	(21,0)	(21,0,0)	0	기본값
+body[80]	DC injection braking, to prevent fan “windmilling”	0	—	(21,0)	(21,0,0)	0	기본값
+body[81]	Remote Run/Stop command input	0	—	(21,0)	(21,0,0)	0	기본값
+body[82]	Two programmable 0 to 10 VDC or 4-20 ma analog outputs, prop	0	—	(21,0)	(21,0,0)	0	기본값
+body[83]	Eight programmable HVAC specific application presets	0	—	(21,0)	(21,0,0)	0	기본값
+body[84]	8-Line, 32-character HOA LCD display provides readout functi	0	—	(21,0)	(21,0,0)	0	기본값
+body[85]	Over 100 programmable functions, resettable to factory HVAC 	0	—	(21,0)	(21,0,0)	0	기본값
+body[86]	User parameter initialization to re-establish project specif	0	—	(21,0)	(21,0,0)	0	기본값
+body[87]	Ramp-to-stop or coast-to-stop selection	0	—	(21,0)	(21,0,0)	0	기본값
+body[88]	Auto restart capability: 0 to 10 attempts with adjustable de	0	—	(21,0)	(21,0,0)	0	기본값
+body[89]	One custom selectable Volts/Hertz pattern and multiple prese	0	—	(21,0)	(21,0,0)	0	기본값
+body[90]	Auto speed reference input signal, adjustable for bias and g	0	—	(21,0)	(21,0,0)	0	기본값
+body[91]	While the VFD is running, operational changes in control and	0	—	(21,0)	(21,0,0)	0	기본값
+body[92]	Acceleration time (0 to 6000 seconds)	0	—	(21,0)	(21,0,0)	0	기본값
+body[93]	Deceleration time (0 to 6000 seconds)	0	—	(21,0)	(21,0,0)	0	기본값
+body[94]	Frequency reference command	0	—	(21,0)	(21,0,0)	0	기본값
+body[95]	Hand/Off/Auto commands	0	—	(21,0)	(21,0,0)	0	기본값
+body[96]	Monitor display	0	—	(21,0)	(21,0,0)	0	기본값
+body[97]	Removable digital operator	0	—	(21,0)	(21,0,0)	0	기본값
+body[98]	Automatic energy saving, reduced voltage operation	0	—	(21,0)	(21,0,0)	0	기본값
+body[99]		0	—	(22,0)	(22,0,0)	0	기본값
+body[100]	PRODUCT FEATURES	1	—	(26,1)	(26,1,0)		판정 필요
+body[101]		0	—	(22,0)	(22,0,0)	0	기본값
+body[102]	Displacement power factor of .98 throughout the motor speed 	0	—	(18,0)	(18,0,0)	0	기본값
+body[103]	Internal EMI/RFI filter complies with	0	—	(18,0)	(18,0,0)	0	기본값
+body[104]	EN 61800-3	0	—	(18,0)	(18,0,0)	0	기본값
+body[105]	Data logging – record status for up to 10 monitors with adju	0	—	(18,0)	(18,0,0)	0	기본값
+body[106]	Built-In real time clock for time and date stamping events a	0	—	(18,0)	(18,0,0)	0	기본값
+body[107]	Voltmeter, ammeter, kilowatt meter, elapsed run time meter, 	0	—	(18,0)	(18,0,0)	0	기본값
+body[108]	Two internal (PI) controls	0	—	(18,0)	(18,0,0)	0	기본값
+body[109]	Drive internal PI closed-loop control with selectable engine	0	—	(18,0)	(18,0,0)	0	기본값
+body[110]	Independent PI control for use with external device	0	—	(18,0)	(18,0,0)	0	기본값
+body[111]	Sleep function in both closed loop and open loop control	0	—	(18,0)	(18,0,0)	0	기본값
+body[112]	Feedback signal low pass filter	0	—	(18,0)	(18,0,0)	0	기본값
+body[113]	Feedback signal loss detection and selectable response strat	0	—	(18,0)	(18,0,0)	0	기본값
+body[114]	Feedback signal inverse and square root capability	0	—	(18,0)	(18,0,0)	0	기본값
+body[115]	24 VDC, 150 mA transmitter power supply	0	—	(18,0)	(18,0,0)		판정 필요
+body[116]	Input and output terminal status indication	0	—	(18,0)	(18,0,0)	0	기본값
+body[117]	Diagnostic fault indication	0	—	(18,0)	(18,0,0)	0	기본값
+body[118]	VFD efficiency: 96% at half-speed; 98% at full-speed	0	—	(18,0)	(18,0,0)	0	기본값
+body[119]	“S-curve” soft start / soft stop capability	0	—	(18,0)	(18,0,0)	0	기본값
+body[120]	Run/Fault output contacts	0	—	(18,0)	(18,0,0)	0	기본값
+body[121]	Serial communication loss detection and selectable response 	0	—	(18,0)	(18,0,0)	0	기본값
+body[122]	“Up/Down” floating point control capability	0	—	(18,0)	(18,0,0)	0	기본값
+body[123]	Output Frequency 0 to 400 Hz	0	—	(18,0)	(18,0,0)	0	기본값
+body[124]	Controlled speed range of 40:1	0	—	(18,0)	(18,0,0)	0	기본값
+body[125]	Maximum output frequency; 400 Hz	0	—	(18,0)	(18,0,0)	0	기본값
+body[126]	Safe Torque Off: SIL3, PLe	0	—	(18,0)	(18,0,0)	0	기본값
+body[127]	140% starting torque capability, available from 3 Hz to 60 H	0	—	(18,0)	(18,0,0)	0	기본값
+body[128]	Remote speed reference (speed command) signal:	0	—	(18,0)	(18,0,0)	0	기본값
+body[129]	0 to 10 VDC (20 kΩ)	1	—	(18,0)	(18,0,0)		판정 필요
+body[130]	4 to 20 mA DC (250 Ω)	1	—	(18,0)	(18,0,0)		판정 필요
+body[131]	Critical frequency rejection capability: three selectable, a	0	—	(18,0)	(18,0,0)	0	기본값
+body[132]	Analog/Digital Virtual I/O – internally sends an output to a	0	—	(18,0)	(18,0,0)	0	기본값
+body[133]	Adjustable carrier frequency, from 2 kHz to 12.5 kHz	0	—	(18,0)	(18,0,0)	0	기본값
+body[134]	Dynamic noise control for quiet motor operation	0	—	(18,0)	(18,0,0)	0	기본값
+body[135]	Programmable security code	0	—	(18,0)	(18,0,0)	0	기본값
+body[136]	Cloud service (Yaskawa Drive Cloud) for product registration	0	—	(18,0)	(18,0,0)	0	기본값
+body[137]	Store up to four additional parameter sets in keypad	0	—	(18,0)	(18,0,0)	0	기본값
+body[138]	Integrated PLC (DriveWorks EZ)	0	—	(18,0)	(18,0,0)	0	기본값
+body[139]	Seven programmable multi-function input terminals (24 VDC) p	0	—	(18,0)	(18,0,0)	0	기본값
+body[140]	Customer Safeties	0	—	(18,0)	(18,0,0)	0	기본값
+body[141]	BAS / Damper Interlock	0	—	(18,0)	(18,0,0)	0	기본값
+body[142]	Emergency Override – BAS interlock mode, min/max speed setti	0	—	(18,0)	(18,0,0)	0	기본값
+body[143]	16 preset speeds	1	—	(18,0)	(18,0,0)		판정 필요
+body[144]	PI control enable / disable	0	—	(18,0)	(18,0,0)	0	기본값
+body[145]	Three programmable multi-function output relays (Form A rate	0	—	(18,0)	(18,0,0)	0	기본값
+body[146]	Damper control	0	—	(18,0)	(18,0,0)	0	기본값
+body[147]	Hand / Auto Status	0	—	(18,0)	(18,0,0)	0	기본값
+body[148]	Contactor control for external bypass	0	—	(18,0)	(18,0,0)	0	기본값
+body[149]	Overtorque / undertorque detection	0	—	(18,0)	(18,0,0)	0	기본값
+body[150]	Serial communication status	0	—	(18,0)	(18,0,0)	0	기본값
+body[151]	No load detection (broken belt alert)	0	—	(18,0)	(18,0,0)	0	기본값
+body[152]	One fixed “Fault” Form C output relay (Rated 2 A @ 250 VAC &	0	—	(18,0)	(18,0,0)	0	기본값
+body[153]	Nine preset speeds	0	—	(18,0)	(18,0,0)	0	기본값
+body[154]	Built-in BACnet, Siemens APOGEE FLN, Metasys N2, and Modbus 	0	—	(18,0)	(18,0,0)	0	기본값
+body[155]	BACnet Health monitors including Net Health, Tokens Received	0	—	(18,0)	(18,0,0)	0	기본값
+body[156]		0	—	(22,0)	(22,0,0)	0	기본값
+body[157]	Rotational as well as Stationary motor auto-tuning	0	—	(18,0)	(18,0,0)	0	기본값
+body[158]	“Kinetic Energy Braking” (KEB) function stops the motor in u	0	—	(18,0)	(18,0,0)	0	기본값
+body[159]	Control Methods Include:	0	—	(18,0)	(18,0,0)	0	기본값
+body[160]	V/F Control	0	—	(18,0)	(18,0,0)	0	기본값
+body[161]	Enhanced PM Motor control	0	—	(18,0)	(18,0,0)	0	기본값
+body[162]	SynRM Motor Control	0	—	(18,0)	(18,0,0)	0	기본값
+body[163]	Motor Types:	0	—	(18,0)	(18,0,0)	0	기본값
+body[164]	Induction	0	—	(18,0)	(18,0,0)	0	기본값
+body[165]	Permanent Magnet	0	—	(18,0)	(18,0,0)	0	기본값
+body[166]	Synchronous Reluctance	0	—	(18,0)	(18,0,0)	0	기본값
+body[167]	Temperature controlled fans	0	—	(18,0)	(18,0,0)	0	기본값
+body[168]	Side by side mounting (208V up to 40hp and 480V up to 100hp)	0	—	(18,0)	(18,0,0)	0	기본값
+body[169]	LCD keypad with Hand/Off/Auto and Copy keypad functions.	0	—	(18,0)	(18,0,0)	0	기본값
+body[170]	Motor preheat function	0	—	(18,0)	(18,0,0)	0	기본값
+body[171]	Self-regulating lead/lag control for multiple drives (up to 	0	—	(18,0)	(18,0,0)	0	기본값
+body[172]	Drive/motor alternation control (share motor run time for le	0	—	(18,0)	(18,0,0)	0	기본값
+body[173]	Up to four PID setpoints	0	—	(18,0)	(18,0,0)	0	기본값
+body[174]	Draw down level selection for PID setpoint	0	—	(18,0)	(18,0,0)	0	기본값
+body[175]	Anti-no-flow control for deadhead protection	0	—	(18,0)	(18,0,0)	0	기본값
+body[176]	Pre-charge pump functionality	0	—	(18,0)	(18,0,0)	0	기본값
+body[177]	Low city alarm digital input	0	—	(18,0)	(18,0,0)	0	기본값
+body[178]	State/de-state control – add/remove drive based on feedback 	0	—	(18,0)	(18,0,0)	0	기본값
+body[179]	Single phase foldback	0	—	(18,0)	(18,0,0)	0	기본값
+body[180]	Flash upgradeable firmware	0	—	(18,0)	(18,0,0)	0	기본값
+body[181]	Heatsink overtemperature speed fold-back feature	0	—	(18,0)	(18,0,0)	0	기본값
+body[182]	“Bumpless” transfer between Hand and Auto modes	0	—	(18,0)	(18,0,0)	0	기본값
+body[183]	Emergency override can be used as “smoke purge” function	0	—	(18,0)	(18,0,0)	0	기본값
+body[184]	Fan failure detection and selectable drive action	0	—	(18,0)	(18,0,0)	0	기본값
+body[185]	Programming and firmware upgrade without three-phase main po	0	—	(18,0)	(18,0,0)	0	기본값
+body[186]	Programming Application	0	—	(18,0)	(18,0,0)	0	기본값
+body[187]	LED Status Ring	0	—	(18,0)	(18,0,0)	0	기본값
+body[188]	Conformal coating (IEC 60721-3-3, IP20/UL TYPE 1: 3C2, 3S2)	0	—	(18,0)	(18,0,0)	0	기본값

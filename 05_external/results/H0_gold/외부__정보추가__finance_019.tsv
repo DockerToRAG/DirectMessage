@@ -1,831 +1,831 @@
 # 05_external/data/bizdocbench/files/finance_019.docx
 # 층 외부 / 정보추가 (σ3 기준) · 줄 827
 # 정답수준 — 0 본문 · 1~n 상대 수준 · ? 판정 불가
-블록ID	글자앞부분	현행수준	d(b)와출처	σ2	σ3	정답수준
-body[0]		0	—	(22,0)	(22,0,0)	
-body[1]		0	—	(22,0)	(22,0,0)	
-body[2]		0	—	(22,0)	(22,0,0)	
-body[3]		0	—	(22,0)	(22,0,0)	
-body[4]		0	—	(22,0)	(22,0,0)	
-body[5]		0	—	(22,0)	(22,0,0)	
-body[6]		0	—	(22,0)	(22,0,0)	
-body[7]		0	—	(22,0)	(22,0,0)	
-body[8]	Acknowledgement of Country	1	—	(22,1)	(22,1,0)	
-body[9]	Tourism and Events Queensland (TEQ) acknowledges the Traditi	0	—	(22,0)	(22,0,4)	
-body[10]	We pay our respect to the Elders past, present and future an	0	—	(22,0)	(22,0,0)	
-body[11]		0	—	(22,0)	(22,0,0)	
-body[12]		0	—	(22,0)	(22,0,0)	
-body[13]		0	—	(22,0)	(22,0,0)	
-body[14]		0	—	(22,0)	(22,0,0)	
-body[15]		0	—	(22,0)	(22,0,0)	
-body[16]		0	—	(22,0)	(22,0,0)	
-body[17]	Interpreter service statement	1	—	(16,1)	(16,1,0)	
-body[18]	TEQ is committed to providing accessible services to Queensl	0	—	(16,0)	(16,0,4)	
-body[19]		0	—	(22,0)	(22,0,4)	
-body[20]		0	—	(22,0)	(22,0,0)	
-body[21]	Public availability	1	—	(16,1)	(16,1,0)	
-body[22]		0	—	(22,0)	(22,0,0)	
-body[23]	Copies of the Tourism and Events Queensland Annual Report ar	0	—	(16,0)	(16,0,0)	
-body[24]	Limited printed copies can be obtained by contacting Tourism	0	—	(16,0)	(16,0,0)	
-body[25]	Email: info@queensland.com	0	—	(16,0)	(16,0,0)	
-body[26]	Readers are invited to comment on this report. The feedback 	0	—	(16,0)	(16,0,0)	
-body[27]		0	—	(22,0)	(22,0,0)	
-body[28]		0	—	(22,0)	(22,0,0)	
-body[29]	Copyright	1	—	(16,1)	(16,1,0)	
-body[30]	© Tourism and Events Queensland, 2023	0	—	(16,0)	(16,0,2)	
-body[31]		0	—	(22,0)	(22,0,0)	
-body[32]	Published by Tourism and Events Queensland, September 2023	0	—	(16,0)	(16,0,0)	
-body[33]	Level 8, Green Square North Tower, 515 St Pauls Terrace	0	—	(16,0)	(16,0,0)	
-body[34]	Fortitude Valley QLD 4006 Australia	0	—	(16,0)	(16,0,0)	
-body[35]	teq.queensland.com	0	—	(16,0)	(16,0,0)	
-body[36]		0	—	(22,0)	(22,0,0)	
-body[37]		0	—	(22,0)	(22,0,0)	
-body[38]	Licence	1	—	(16,1)	(16,1,0)	
-body[39]	This Annual Report is licensed by the State of Queensland (T	0	—	(16,0)	(16,0,4)	
-body[40]		0	—	(22,0)	(22,0,4)	
-body[41]	In essence, you are free to copy, communicate and adapt this	0	—	(16,0)	(16,0,4)	
-body[42]	To view a copy of this licence, visit creativecommons.org/li	0	—	(16,0)	(16,0,4)	
-body[43]	Content from this Annual Report should be attributed as Tour	0	—	(16,0)	(16,0,4)	
-body[44]		0	—	(22,0)	(22,0,4)	
-body[45]		0	—	(22,0)	(22,0,4)	
-body[46]	ISSN: 2205-992X	0	—	(16,0)	(16,0,4)	
-body[47]	Table of contents	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)	
-body[48]		0	—	(22,0)	(22,0,0)	
-body[49]		0	—	(22,0)	(22,0,0)	
-body[50]		0	—	(22,0)	(22,0,0)	
-body[51]		0	—	(22,0)	(22,0,0)	
-body[53]		0	—	(22,0)	(22,0,0)	
-body[54]		0	—	(22,0)	(22,0,0)	
-body[55]		0	—	(22,0)	(22,0,0)	
-body[56]		0	—	(22,0)	(22,0,0)	
-body[57]		0	—	(22,0)	(22,0,0)	
-body[58]	Letter of compliance	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)	
-body[59]		0	—	(22,0)	(22,0,0)	
-body[60]		0	—	(22,0)	(22,0,0)	
-body[61]		0	—	(22,0)	(22,0,0)	
-body[62]		0	—	(22,0)	(22,0,0)	
-body[63]		0	—	(22,0)	(22,0,0)	
-body[64]		0	—	(22,0)	(22,0,0)	
-body[65]	7 September 2023	1	—	(22,0)	(22,0,0)	
-body[66]		0	—	(22,0)	(22,0,0)	
-body[67]	The Honourable Stirling Hinchliffe MP	0	—	(22,0)	(22,0,0)	
-body[68]	Minister for Tourism, Innovation and Sport and	0	—	(22,0)	(22,0,0)	
-body[69]	Minister Assisting the Premier on Olympics and Paralympics S	0	—	(22,0)	(22,0,0)	
-body[70]	PO Box 15168	0	—	(22,0)	(22,0,0)	
-body[71]	City East Qld 4002	0	—	(22,0)	(22,0,0)	
-body[72]		0	—	(22,0)	(22,0,0)	
-body[73]		0	—	(22,0)	(22,0,0)	
-body[74]		0	—	(22,0)	(22,0,0)	
-body[75]	Dear Minister	0	—	(22,0)	(22,0,0)	
-body[76]		0	—	(22,0)	(22,0,0)	
-body[77]	I am pleased to submit for presentation to the Parliament th	0	—	(22,0)	(22,0,0)	
-body[78]		0	—	(22,0)	(22,0,0)	
-body[79]	I certify that this Annual Report complies with:	0	—	(22,0)	(22,0,0)	
-body[80]		0	—	(22,0)	(22,0,0)	
-body[81]	the prescribed requirements of the Financial Accountability 	0	—	(18,0)	(18,0,0)	
-body[82]		0	—	(22,0)	(22,0,0)	
-body[83]	the detailed requirements set out in the Annual Report requi	0	—	(18,0)	(18,0,0)	
-body[84]		0	—	(22,0)	(22,0,0)	
-body[85]	A checklist outlining the annual reporting requirements is p	0	—	(22,0)	(22,0,0)	
-body[86]		0	—	(22,0)	(22,0,0)	
-body[87]		0	—	(22,0)	(22,0,0)	
-body[88]	Yours sincerely	0	—	(22,0)	(22,0,0)	
-body[89]		0	—	(22,0)	(22,0,0)	
-body[90]		0	—	(22,0)	(22,0,0)	
-body[91]		0	—	(22,0)	(22,0,0)	
-body[92]		0	—	(22,0)	(22,0,0)	
-body[93]		0	—	(22,0)	(22,0,0)	
-body[94]		0	—	(22,0)	(22,0,0)	
-body[95]		0	—	(22,0)	(22,0,0)	
-body[96]	Brett Godfrey	1	—	(22,1)	(22,1,0)	
-body[97]		0	—	(22,0)	(22,0,0)	
-body[98]	Chair	0	—	(22,0)	(22,0,0)	
-body[99]	Tourism and Events Queensland	0	—	(22,0)	(22,0,0)	
-body[100]		0	—	(22,0)	(22,0,0)	
-body[101]	Chair statement	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)	
-body[102]		0	—	(22,0)	(22,0,0)	
-body[103]		0	—	(22,0)	(22,0,0)	
-body[104]	Over the past few years I have spoken at length about the im	0	—	(22,0)	(22,0,0)	
-body[105]		0	—	(22,0)	(22,0,0)	
-body[106]	At Tourism and Events Queensland (TEQ), we have lived the va	0	—	(22,0)	(22,0,0)	
-body[107]		0	—	(22,0)	(22,0,0)	
-body[108]	At the heart of that is the TEQ Blueprint, developed to guid	0	—	(22,0)	(22,0,0)	
-body[109]		0	—	(22,0)	(22,0,0)	
-body[110]	Underpinned by the Towards Tourism 2032 strategy and informe	0	—	(22,0)	(22,0,0)	
-body[111]		0	—	(22,0)	(22,0,0)	
-body[112]	By capitalising on the opportunity that is the Brisbane 2032	0	—	(22,0)	(22,0,0)	
-body[113]		0	—	(22,0)	(22,0,0)	
-body[114]	Over the past 12 months, Australians’ love affair with a Que	0	—	(22,0)	(22,0,0)	
-body[115]		0	—	(22,0)	(22,0,0)	
-body[116]	We continue to build towards our goal of a $2 billion global	0	—	(22,0)	(22,0,0)	
-body[117]		0	—	(22,0)	(22,0,0)	
-body[118]	In the Year of Accessible Tourism, we have worked closely wi	0	—	(22,0)	(22,0,0)	
-body[119]		0	—	(22,0)	(22,0,0)	
-body[120]	Finally, this is my last message as TEQ Chair with my term f	0	—	(22,0)	(22,0,0)	
-body[121]		0	—	(22,0)	(22,0,0)	
-body[122]	I have every confidence Queensland’s tourism industry will c	0	—	(22,0)	(22,0,0)	
-body[123]		0	—	(22,0)	(22,0,0)	
-body[124]		0	—	(22,0)	(22,0,0)	
-body[125]		0	—	(22,0)	(22,0,0)	
-body[126]		0	—	(22,0)	(22,0,0)	
-body[127]	Brett Godfrey	1	—	(22,1)	(22,1,0)	
-body[128]		0	—	(22,0)	(22,0,0)	
-body[129]	Chair	0	—	(22,0)	(22,0,0)	
-body[130]	Tourism and Events Queensland	0	—	(22,0)	(22,0,0)	
-body[131]		0	—	(22,0)	(22,0,0)	
-body[132]	CEO statement	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)	
-body[133]		0	—	(22,0)	(22,0,0)	
-body[134]		0	—	(22,0)	(22,0,0)	
-body[135]	The 2022-23 year has marked a return to more normal trading 	0	—	(22,0)	(22,0,0)	
-body[136]		0	—	(22,0)	(22,0,0)	
-body[137]	Similarly the events industry is also back to full strength 	0	—	(22,0)	(22,0,0)	
-body[138]		0	—	(22,0)	(22,0,0)	
-body[139]	Queensland was the only Australian state to return to pre-pa	0	—	(22,0)	(22,0,0)	
-body[140]		0	—	(22,0)	(22,0,0)	
-body[141]	International OVE also recovered strongly, reaching $3.6 bil	0	—	(22,0)	(22,0,0)	
-body[142]		0	—	(22,0)	(22,0,0)	
-body[143]	Over the year TEQ’s Strategic Plan 2022-26 guided activities	0	—	(22,0)	(22,0,0)	
-body[144]		0	—	(22,0)	(22,0,0)	
-body[145]	Internationally we continued a staged re-entry approach with	0	—	(22,0)	(22,0,0)	
-body[146]		0	—	(22,0)	(22,0,0)	
-body[147]	It has been so heartening to see the return of international	0	—	(22,0)	(22,0,0)	
-body[148]		0	—	(22,0)	(22,0,0)	
-body[149]	We also launched global partnerships for the first time with	0	—	(22,0)	(22,0,0)	
-body[150]		0	—	(22,0)	(22,0,0)	
-body[151]	In 2023 we have supported the Year of Accessible Tourism whi	0	—	(22,0)	(22,0,0)	
-body[152]		0	—	(22,0)	(22,0,0)	
-body[153]	We are also filling our events pipeline in the lead up to 20	0	—	(22,0)	(22,0,0)	
-body[154]		0	—	(22,0)	(22,0,0)	
-body[155]	Our work to support experience development also continued th	0	—	(22,0)	(22,0,0)	
-body[156]		0	—	(22,0)	(22,0,0)	
-body[157]	I commenced in the role of CEO in January 2023 and set out t	0	—	(22,0)	(22,0,0)	
-body[158]		0	—	(22,0)	(22,0,0)	
-body[159]	A key part of seeking that feedback was to inform the develo	0	—	(22,0)	(22,0,0)	
-body[160]		0	—	(22,0)	(22,0,0)	
-body[161]	We will also support our partners in delivering their suppor	0	—	(22,0)	(22,0,0)	
-body[162]		0	—	(22,0)	(22,0,0)	
-body[163]	I am excited about what we at TEQ and the industry have ahea	0	—	(22,0)	(22,0,0)	
-body[164]		0	—	(22,0)	(22,0,0)	
-body[165]	I would like to acknowledge and thank TEQ’s teams right acro	0	—	(22,0)	(22,0,0)	
-body[166]		0	—	(22,0)	(22,0,0)	
-body[167]	Bring it on for another year Queensland!	0	—	(22,0)	(22,0,0)	
-body[168]		0	—	(20,0)	(20,0,0)	
-body[169]		0	—	(22,0)	(22,0,0)	
-body[170]		0	—	(22,0)	(22,0,0)	
-body[171]		0	—	(22,0)	(22,0,0)	
-body[172]		0	—	(22,0)	(22,0,0)	
-body[173]	Patricia O’Callaghan	1	—	(22,1)	(22,1,0)	
-body[174]		0	—	(22,0)	(22,0,0)	
-body[175]	Chief Executive Officer	0	—	(22,0)	(22,0,0)	
-body[176]	Tourism and Events Queensland	0	—	(22,0)	(22,0,0)	
-body[177]		0	—	(22,0)	(22,0,0)	
-body[178]	About Tourism and Events Queensland	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)	
-body[179]		0	—	(22,0)	(22,0,0)	
-body[180]		0	—	(22,0)	(22,0,0)	
-body[181]	Established by the Queensland Government in December 2012, T	0	—	(2,0)	(2,0,0)	
-body[182]		0	—	(22,0)	(22,0,0)	
-body[183]	TEQ is the state’s lead tourism marketing, destination and e	0	—	(22,0)	(22,0,0)	
-body[184]		0	—	(22,0)	(22,0,0)	
-body[185]	Working across government and in partnership with regional t	0	—	(22,0)	(22,0,0)	
-body[186]		0	—	(22,0)	(22,0,0)	
-body[187]	This Annual Report outlines TEQ’s progress to deliver object	0	—	(22,0)	(22,0,0)	
-body[188]		0	—	(22,0)	(22,0,0)	
-body[189]		0	—	(22,0)	(22,0,0)	
-body[190]	Vision	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[191]	Inspiring the world to experience the best address on Earth.	0	—	(22,0)	(22,0,4)	
-body[192]		0	—	(22,0)	(22,0,0)	
-body[193]		0	—	(22,0)	(22,0,0)	
-body[194]	Purpose	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[195]	Achieving economic and social benefits for Queensland by gro	0	—	(22,0)	(22,0,4)	
-body[196]		0	—	(22,0)	(22,0,0)	
-body[197]	We are a consumer-led, experience-focused, destination-deliv	0	—	(22,0)	(22,0,0)	
-body[198]		0	—	(22,0)	(22,0,0)	
-body[199]		0	—	(22,0)	(22,0,0)	
-body[200]	Our role and functions	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[201]		0	—	(22,0)	(22,0,0)	
-body[202]	The primary functions of TEQ are F:	0	—	(8,0)	(8,0,0)	
-body[203]	To attract domestic and international travellers to travel t	0	—	(18,0)	(18,0,5)	
-body[204]	the promotion and marketing of Queensland; and	0	—	(18,0)	(18,0,4)	
-body[205]	tourism experience and destination development;	0	—	(18,0)	(18,0,4)	
-body[206]	To identify, attract, develop and promote major events for t	0	—	(18,0)	(18,0,4)	
-body[207]	contribute to the Queensland economy;	0	—	(18,0)	(18,0,4)	
-body[208]	attract visitors to Queensland;	0	—	(18,0)	(18,0,4)	
-body[209]	enhance the profile of Queensland; and	0	—	(18,0)	(18,0,4)	
-body[210]	foster community pride in Queensland;	0	—	(18,0)	(18,0,4)	
-body[211]	To work collaboratively with the Department of Tourism, Inno	0	—	(18,0)	(18,0,4)	
-body[212]	To conduct research into, and analysis of, tourism in Queens	0	—	(18,0)	(18,0,4)	
-body[213]		0	—	(22,0)	(22,0,0)	
-body[214]	Objectives	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[215]		0	—	(22,0)	(22,0,0)	
-body[216]	TEQ’s objectives are to:	0	—	(22,0)	(22,0,0)	
-body[217]	Contribute to the Queensland economy;	0	—	(18,0)	(18,0,2)	
-body[218]	Attract visitors to Queensland, generating OVE;	0	—	(18,0)	(18,0,2)	
-body[219]	Enhance the profile of Queensland; and	0	—	(18,0)	(18,0,2)	
-body[220]	Foster community pride in Queensland.	0	—	(18,0)	(18,0,2)	
-body[221]		0	—	(22,0)	(22,0,0)	
-body[222]		0	—	(22,0)	(22,0,0)	
-body[223]	Strategic Plan 2022-26	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[224]		0	—	(22,0)	(22,0,0)	
-body[225]	The Strategic Plan 2022-26 sets out TEQ’s strategic position	0	—	(22,0)	(22,0,0)	
-body[226]		0	—	(22,0)	(22,0,0)	
-body[227]	The plan is available online at https://teq.queensland.com/a	0	—	(22,0)	(22,0,0)	
-body[228]		0	—	(22,0)	(22,0,0)	
-body[229]		0	—	(22,0)	(22,0,0)	
-body[230]	Performance indicators	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[231]		0	—	(22,0)	(22,0,0)	
-body[232]	A range of performance indicators measure the extent to whic	0	—	(22,0)	(22,0,0)	
-body[233]		0	—	(22,0)	(22,0,0)	
-body[234]	TEQ’s seven service delivery measures are included in the An	0	—	(22,0)	(22,0,0)	
-body[235]	Industry outcome measures include increased OVE in Queenslan	0	—	(22,0)	(22,0,0)	
-body[236]		0	—	(22,0)	(22,0,0)	
-body[237]		0	—	(22,0)	(22,0,0)	
-body[238]	Locations	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[239]		0	—	(22,0)	(22,0,0)	
-body[240]	TEQ operates from a head office located in Fortitude Valley,	0	—	(22,0)	(22,0,0)	
-body[241]	Australia and New Zealand;	0	—	(18,0)	(18,0,2)	
-body[242]	Americas, United Kingdom and Europe;	0	—	(18,0)	(18,0,2)	
-body[243]	Japan and Korea;	0	—	(18,0)	(18,0,2)	
-body[244]	Mainland China, Hong Kong and Taiwan; and	0	—	(18,0)	(18,0,2)	
-body[245]	South East Asia (Singapore, Malaysia and Indonesia) and Indi	0	—	(18,0)	(18,0,2)	
-body[246]		0	—	(22,0)	(22,0,0)	
-body[247]	A list of key contacts for each global hub is available at h	0	—	(22,0)	(22,0,0)	
-body[248]		0	—	(22,0)	(22,0,0)	
-body[249]		0	—	(22,0)	(22,0,0)	
-body[250]	Values	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[251]		0	—	(22,0)	(22,0,0)	
-body[252]	Lead together – guided by the Minister and the TEQ Board, we	0	—	(18,0)	(18,0,0)	
-body[253]	One team – we work in partnership with our teammates and alw	0	—	(18,0)	(18,0,4)	
-body[254]	Go beyond – we are creative, innovative and solutions-driven	0	—	(18,0)	(18,0,4)	
-body[255]	Agile and responsive – we embrace emerging trends and opport	0	—	(18,0)	(18,0,4)	
-body[256]	Landscape and operating environment	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[257]		0	—	(22,0)	(22,0,0)	
-body[258]	The tourism and events industry continues to operate in a hi	0	—	(22,0)	(22,0,0)	
-body[259]		0	—	(22,0)	(22,0,0)	
-body[260]	Current strategic risks include:	0	—	(22,0)	(22,0,0)	
-body[261]	External events such as climate change, natural disasters, g	0	—	(18,0)	(18,0,0)	
-body[262]	Variable social and economic conditions across source market	0	—	(18,0)	(18,0,0)	
-body[263]	Supply challenges relating to tourism experience, product an	0	—	(18,0)	(18,0,0)	
-body[264]	Changing consumer intention, sentiment and attitudes affecti	0	—	(18,0)	(18,0,0)	
-body[265]	Cyber security challenges that threaten systems availability	0	—	(18,0)	(18,0,0)	
-body[266]		0	—	(22,0)	(22,0,0)	
-body[267]	Key challenges	1	—	(20,1)	(20,1,5)	
-body[268]	Economy	1	—	(22,1)	(22,1,4)	
-body[269]	The economic environment presented new challenges during the	0	—	(22,0)	(22,0,4)	
-body[270]	Similarly, businesses have faced several challenges with ris	0	—	(22,0)	(22,0,4)	
-body[271]	The economic challenges faced domestically are echoed in man	0	—	(22,0)	(22,0,4)	
-body[272]		0	—	(22,0)	(22,0,4)	
-body[273]	Consumer	1	—	(22,1)	(22,1,0)	
-body[274]	While most COVID-19 related domestic travel restrictions wer	0	—	(22,0)	(22,0,4)	
-body[275]	This increased confidence in travel has seen Queensland reac	0	—	(22,0)	(22,0,4)	
-body[276]	Competition also intensified throughout the year alongside c	0	—	(22,0)	(22,0,4)	
-body[277]		0	—	(22,0)	(22,0,0)	
-body[278]	Although the increasing cost of living has become a key conc	0	—	(22,0)	(22,0,4)	
-body[279]	International consumers’ hesitancy towards long-haul travel 	0	—	(22,0)	(22,0,4)	
-body[280]	With COVID-19 restrictions in Queensland eased from 2022, th	0	—	(22,0)	(22,0,4)	
-body[281]		0	—	(22,0)	(22,0,4)	
-body[282]	Aviation	1	—	(22,1)	(22,1,0)	
-body[283]	Conditions in the aviation industry improved throughout 2022	0	—	(22,0)	(22,0,4)	
-body[284]	Domestic aviation capacity across Queensland for the year en	0	—	(22,0)	(22,0,4)	
-body[285]	The Queensland Government’s Attracting Aviation Investment F	0	—	(22,0)	(22,0,4)	
-body[286]	An implication of the varying timing of the removal of two-w	0	—	(22,0)	(22,0,4)	
-body[287]		0	—	(22,0)	(22,0,0)	
-body[288]	Industry performance overview 2022-23	2	1 / 스타일outlineLvl	(24,1)	(24,1,4)	
-body[289]	TEQ provides tourism and events research and insights to ind	0	—	(22,0)	(22,0,5)	
-body[290]	Value of tourism to Queensland’s economy	1	—	(22,1)	(22,1,5)	
-body[291]	The most recent State Tourism Satellite Accounts for the yea	0	—	(22,0)	(22,0,5)	
-body[292]	Tourism directly accounted for 134,000 jobs, or 4.4 per cent	0	—	(22,0)	(22,0,4)	
-body[293]	The majority of tourism businesses in Queensland are small b	0	—	(22,0)	(22,0,4)	
-body[294]	Overnight Visitor Expenditure	1	—	(22,1)	(22,1,5)	
-body[295]	The latest OVE data available is for the year ended March 20	0	—	(22,0)	(22,0,5)	
-body[296]	The 2022-23 financial year was the first since the COVID-19 	0	—	(22,0)	(22,0,4)	
-body[297]	According to Tourism Research Australia’s International and 	0	—	(22,0)	(22,0,4)	
-body[298]	Queensland achieved the second highest OVE of all states and	0	—	(22,0)	(22,0,4)	
-body[299]		0	—	(22,0)	(22,0,4)	
-body[300]		0	—	(22,0)	(22,0,4)	
-body[301]	Figure 1: Total OVE in Queensland, New South Wales and Victo	0	—	(22,0)	(22,0,4)	
-body[302]	Queensland’s growth in total OVE over the year ended March 2	0	—	(22,0)	(22,0,4)	
-body[303]	Domestic OVE in Queensland continued its strong rebound in t	0	—	(22,0)	(22,0,4)	
-body[304]	Queensland reached record levels of OVE from both the intras	0	—	(22,0)	(22,0,4)	
-body[305]		0	—	(22,0)	(22,0,4)	
-body[306]		0	—	(22,0)	(22,0,4)	
-body[307]	Figure 2: OVE in Queensland by source market.	0	—	(22,0)	(22,0,4)	
-body[308]		0	—	(22,0)	(22,0,4)	
-body[309]	Queensland’s market share of total (domestic plus internatio	0	—	(22,0)	(22,0,4)	
-body[310]		0	—	(22,0)	(22,0,4)	
-body[311]		0	—	(22,0)	(22,0,0)	
-body[312]	Regional performance	1	—	(22,1)	(22,1,4)	
-body[313]	Domestic OVE and visitation performance in each of Queenslan	0	—	(22,0)	(22,0,3)	
-body[314]	All Queensland regions have now fully recovered in domestic 	0	—	(22,0)	(22,0,3)	
-body[315]		0	—	(22,0)	(22,0,0)	
-body[316]	Table 1: Domestic OVE and visitation in Queensland regions, 	0	—	(22,0)	(22,0,0)	
-body[318]	* All percentages in the 'Annual change (%)' columns refer t	0	—	(15,0)	(15,0,4)	
-body[319]		0	—	(22,0)	(22,0,0)	
-body[320]	Forecasts	1	—	(22,1)	(22,1,0)	
-body[321]	The latest forecasts by Tourism Economics see global interna	0	—	(22,0)	(22,0,0)	
-body[322]	Tourism Research Australia’s domestic forecasts published in	0	—	(22,0)	(22,0,0)	
-body[323]	International arrivals to Australia are forecast to reach 9.	0	—	(22,0)	(22,0,0)	
-body[324]	Business sentiment	1	—	(22,1)	(22,1,6)	
-body[325]	TEQ tracks business sentiment on a quarterly basis to unders	0	—	(22,0)	(22,0,4)	
-body[326]	Industry sentiment was softer in the first half of 2023. In 	0	—	(22,0)	(22,0,4)	
-body[327]	Around half of operators report they have achieved a recover	0	—	(22,0)	(22,0,4)	
-body[328]	Social impacts of tourism and events	1	—	(22,1)	(22,1,6)	
-body[329]	TEQ regularly monitors Queenslanders’ sentiment towards tour	0	—	(22,0)	(22,0,4)	
-body[330]	Quarterly consumer sentiment monitoring conducted in June 20	0	—	(22,0)	(22,0,4)	
-body[331]	TEQ's 2023 Social Indicators Study identified that Queenslan	0	—	(22,0)	(22,0,4)	
-body[332]		0	—	(22,0)	(22,0,0)	
-body[333]	Queensland brand performance	1	—	(22,1)	(22,1,4)	
-body[334]	Growing equity in the Queensland brand is an important part 	0	—	(22,0)	(22,0,4)	
-body[335]	In 2022-23 Queensland maintained the category leader positio	0	—	(22,0)	(22,0,4)	
-body[336]		0	—	(22,0)	(22,0,0)	
-body[337]		0	—	(22,0)	(22,0,4)	
-body[338]		0	—	(22,0)	(22,0,0)	
-body[339]	Our performance 2022-23	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)	
-body[340]		0	—	(22,0)	(22,0,0)	
-body[341]		0	—	(22,0)	(22,0,0)	
-body[342]	Queensland Government objectives for the community	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[343]		0	—	(22,0)	(22,0,0)	
-body[344]	In 2022-23, TEQ contributed to the Government's objectives f	0	—	(22,0)	(22,0,0)	
-body[345]	Good jobs: Good, secure jobs in our traditional and emerging	0	—	(18,0)	(18,0,0)	
-body[346]	Better services: Deliver even better services right across Q	0	—	(18,0)	(18,0,0)	
-body[347]	Great lifestyle: Protect and enhance our Queensland lifestyl	0	—	(18,0)	(18,0,0)	
-body[348]	and contributed to the following sub-objectives for the comm	0	—	(22,0)	(22,0,0)	
-body[349]	Supporting jobs;	0	—	(18,0)	(18,0,0)	
-body[350]	Backing small business;	0	—	(18,0)	(18,0,0)	
-body[351]	Protecting the environment;	0	—	(18,0)	(18,0,0)	
-body[352]	Growing our regions; and	0	—	(18,0)	(18,0,0)	
-body[353]	Honouring and embracing our rich and ancient cultural histor	0	—	(18,0)	(18,0,0)	
-body[354]	TEQ’s work across state government and in partnership with l	0	—	(22,0)	(22,0,0)	
-body[355]	In 2022-23, TEQ worked closely with DTIS and partnered with 	0	—	(22,0)	(22,0,0)	
-body[356]	TEQ employees have a responsibility to create a sustainable 	0	—	(20,0)	(20,0,0)	
-body[357]	TEQ remains committed to working closely with DTIS and other	0	—	(22,0)	(22,0,4)	
-body[358]		0	—	(22,0)	(22,0,0)	
-body[359]		0	—	(22,0)	(22,0,0)	
-body[360]	Service areas and service standards	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[361]		0	—	(22,0)	(22,0,0)	
-body[362]	Service area objective	1	—	(22,1)	(22,1,0)	
-body[363]	To grow the tourism and events industry in partnership with 	0	—	(22,0)	(22,0,4)	
-body[364]		0	—	(22,0)	(22,0,0)	
-body[365]	TEQ committed to deliver seven service standard measures in 	0	—	(22,0)	(22,0,0)	
-body[366]		0	—	(22,0)	(22,0,0)	
-body[367]		0	—	(22,0)	(22,0,0)	
-body[368]	Table 2: Annual Performance Statement 2022-23.	0	—	(22,0)	(22,0,0)	
-body[370]	Notes:	0	—	(22,0)	(22,0,5)	
-body[371]	The 2022–23 actuals significantly outperformed their respect	0	—	(22,0)	(22,0,2)	
-body[372]	The publicity and promotional value result exceeded the 2022	0	—	(22,0)	(22,0,2)	
-body[373]	The 2022–23 actual collaborative value is higher than the 20	0	—	(22,0)	(22,0,2)	
-body[374]	This service standard has been reclassified as a measure of 	0	—	(22,0)	(22,0,2)	
-body[375]		0	—	(22,0)	(22,0,5)	
-body[376]		0	—	(18,0)	(18,0,4)	
-body[377]	Key achievements 2022-23	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)	
-body[378]		0	—	(22,0)	(22,0,0)	
-body[379]	TEQ progressed priorities under five strategic pillars to ac	0	—	(22,0)	(22,0,0)	
-body[380]	Stakeholder and industry engagement	0	—	(18,0)	(18,0,4)	
-body[381]	Consumer demand	0	—	(18,0)	(18,0,4)	
-body[382]	Events and experiences	0	—	(18,0)	(18,0,4)	
-body[383]	Strategy and research	0	—	(18,0)	(18,0,4)	
-body[384]	High performing organisation.	0	—	(18,0)	(18,0,4)	
-body[385]	The following is an overview of the major achievements and h	0	—	(22,0)	(22,0,4)	
-body[386]		0	—	(24,0)	(24,0,0)	
-body[387]	Stakeholder and industry engagement	2	1 / 스타일outlineLvl	(24,1)	(24,1,4)	
-body[388]		0	—	(22,0)	(22,0,0)	
-body[389]	Engage, influence and collaborate with key stakeholders acro	0	—	(22,1)	(22,1,0)	
-body[390]	Delivered the Australian Tourism Exchange (ATE) 2023 on the 	0	—	(18,0)	(18,0,4)	
-body[391]	Engaged with more than 1,650 industry stakeholders through l	0	—	(18,0)	(18,0,4)	
-body[392]	During the first 100 working days of TEQ Chief Executive Off	0	—	(18,0)	(18,0,4)	
-body[393]	Delivered a refreshed ‘Conversations with Industry’ series b	0	—	(18,0)	(18,0,4)	
-body[394]	Delivered global market briefings to 300 industry representa	0	—	(18,0)	(18,0,4)	
-body[395]	Supported the Tourism Inter-Departmental Committee to drive 	0	—	(18,0)	(18,0,4)	
-body[396]	Participated in the Australian Standing Committee on Tourism	0	—	(18,0)	(18,0,4)	
-body[397]	Provided input to several government and industry working gr	0	—	(18,0)	(18,0,4)	
-body[398]	Administered funding to the Queensland Regional Tourism Netw	0	—	(18,0)	(18,0,4)	
-body[399]	Delivered the annual DestinationQ forum in partnership with 	0	—	(18,0)	(18,0,4)	
-body[400]	Participated in the sixth Cohort Master Reef Field School on	0	—	(18,0)	(18,0,4)	
-body[401]	Attended the Seatrade Cruise global conference in Fort Laude	0	—	(18,0)	(18,0,4)	
-body[402]	Connected with international education agents at the 16th an	0	—	(18,0)	(18,0,4)	
-body[403]		0	—	(22,0)	(22,0,0)	
-body[404]		0	—	(22,0)	(22,0,0)	
-body[405]	Consumer demand	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[406]	Build Queensland’s global competitive position to drive awar	0	—	(22,1)	(22,1,4)	
-body[407]	Continued the evolution of Queensland’s brand strategy. This	0	—	(18,0)	(18,0,4)	
-body[408]	Continued to evolve TEQ’s global consumer segmentation archi	0	—	(18,0)	(18,0,4)	
-body[409]	Launched two major brand advertising campaigns in the Austra	0	—	(18,0)	(18,0,4)	
-body[410]	The ‘Seize the Days’ campaign launched in New South Wales, V	0	—	(18,0)	(18,0,4)	
-body[411]	TEQ’s ‘Queensland is Calling’ campaign targeted travellers i	0	—	(18,0)	(18,0,4)	
-body[412]	Continued the global ‘Working Holiday Maker’ campaign, which	0	—	(18,0)	(18,0,4)	
-body[413]	Leveraged Tourism Australia’s ‘Come & Say G’day’ global bran	0	—	(18,0)	(18,0,4)	
-body[414]	Progressed media opportunities to increase global awareness 	0	—	(18,0)	(18,0,4)	
-body[415]		0	—	(22,0)	(22,0,0)	
-body[416]	Delivered an ‘always on’ partnership approach with Virgin Au	0	—	(18,0)	(18,0,4)	
-body[417]	Delivered a series of ‘always on’ campaigns to promote Queen	0	—	(18,0)	(18,0,4)	
-body[418]	Drove consideration for Queensland with ‘always on’ media ac	0	—	(18,0)	(18,0,4)	
-body[419]	Executed dedicated marketing in partnership with key event p	0	—	(18,0)	(18,0,4)	
-body[420]	Contributed to K’gari cross-agency working groups with key g	0	—	(18,0)	(18,0,4)	
-body[421]	Continued to deliver TEQ’s digital transformation program, w	0	—	(18,0)	(18,0,4)	
-body[422]	The global digital platform supported 22 major campaigns thr	0	—	(18,0)	(18,0,4)	
-body[423]	Developed TEQ’s Data Strategy 2.0, a four-year strategy (202	0	—	(18,0)	(18,0,4)	
-body[424]	Continued delivery of the Industry Media Agency for Tourism 	0	—	(18,0)	(18,0,4)	
-body[425]	Supported Tourism Australia in delivering the National Exper	0	—	(18,0)	(18,0,4)	
-body[426]	Continued to support DTIS in the implementation of the 2022-	0	—	(18,0)	(18,0,4)	
-body[427]		0	—	(22,0)	(22,0,0)	
-body[428]	Adopted a phased messaging approach to international marketi	0	—	(18,0)	(18,0,4)	
-body[429]	Generated more than 192,000 passengers to Queensland through	0	—	(18,0)	(18,0,4)	
-body[430]	Recommenced international missions as part of the Reconnecti	0	—	(18,0)	(18,0,4)	
-body[431]	Activated re-entry plans for the China market in line with m	0	—	(18,0)	(18,0,4)	
-body[432]	Led a Team Queensland mission to China in April 2023 with re	0	—	(18,0)	(18,0,4)	
-body[433]	Signed a Memorandum of Understanding (MOU) with Singapore Ai	0	—	(18,0)	(18,0,4)	
-body[434]	Attended the Australian Tourism Export Council’s (ATEC) ‘Mee	0	—	(18,0)	(18,0,4)	
-body[435]	Secured the rights to host ‘G’day Australia’ in Cairns in Oc	0	—	(18,0)	(18,0,4)	
-body[436]		0	—	(18,0)	(18,0,0)	
-body[437]		0	—	(22,0)	(22,0,0)	
-body[438]		0	—	(22,0)	(22,0,0)	
-body[439]	Events and experiences	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[440]	Empower and support tourism and events businesses to exceed 	0	—	(22,1)	(22,1,4)	
-body[441]	Supported 249 events staged during 2022-23 (including 78 maj	0	—	(18,0)	(18,0,4)	
-body[442]	Continued to secure and retain high value major events such 	0	—	(18,0)	(18,0,4)	
-body[443]	Attracted several new major events to be held in Queensland 	0	—	(18,0)	(18,0,4)	
-body[444]	Supported 115 destination events across three funding rounds	0	—	(18,0)	(18,0,4)	
-body[445]	Secured 23 business events through TEQ’s Acquisition and Lev	0	—	(18,0)	(18,0,4)	
-body[446]	Commenced development of a Queensland Business Events Indust	0	—	(18,0)	(18,0,4)	
-body[447]	Launched a dedicated online hub to showcase the state’s capa	0	—	(18,0)	(18,0,4)	
-body[448]	Promoted the Queensland Government’s Queensland Music Trails	0	—	(18,0)	(18,0,4)	
-body[449]	Continued implementation of the Best of Queensland Experienc	0	—	(18,0)	(18,0,4)	
-body[450]	Refined and formalised the Transformational Experiences Ment	0	—	(18,0)	(18,0,4)	
-body[451]	Continued to elevate Aboriginal and Torres Strait Islander c	0	—	(18,0)	(18,0,4)	
-body[452]	Supported 14 Aboriginal and Torres Strait Islander tourism o	0	—	(18,0)	(18,0,0)	
-body[453]	Increased its expenditure with Aboriginal and Torres Strait 	0	—	(18,0)	(18,0,1)	
-body[454]	Assessed 38 Aboriginal and Torres Strait Islander businesses	0	—	(18,0)	(18,0,1)	
-body[455]	Undertook community engagement and stakeholder consultation 	0	—	(18,0)	(18,0,1)	
-body[456]	Leveraged the increased demand for Drive Tourism that result	0	—	(18,0)	(18,0,4)	
-body[457]	Implemented actions for the second year of TEQ’s Nature-base	0	—	(18,0)	(18,0,4)	
-body[458]	Profiling nature-based experiences in TEQ’s consumer-focused	0	—	(18,0)	(18,0,1)	
-body[459]	Development of the Wet Tropics World Heritage Guide program 	0	—	(18,0)	(18,0,1)	
-body[460]	Strengthening the association of Queensland as a nature and 	0	—	(18,0)	(18,0,1)	
-body[461]	Further embedding sustainability into TEQ internal policies;	0	—	(18,0)	(18,0,1)	
-body[462]	A 3.8 per cent increase in the number of ECO Certified touri	0	—	(18,0)	(18,0,1)	
-body[463]	A 6.7 per cent increase in nature-based experiences in BOQEP	0	—	(18,0)	(18,0,1)	
-body[464]	121 nature-based operators across Queensland mentored throug	0	—	(18,0)	(18,0,1)	
-body[465]	Creation of a Dinosaur Tourism Collective in Outback Queensl	0	—	(18,0)	(18,0,1)	
-body[466]		0	—	(22,0)	(22,0,0)	
-body[467]	Delivered targeted initiatives that promote accessible touri	0	—	(18,0)	(18,0,4)	
-body[468]	Expanding the skillset of TEMP mentors to include an all-abi	0	—	(18,0)	(18,0,1)	
-body[469]	Collaborating with the ATDW to highlight more accessible tou	0	—	(18,0)	(18,0,1)	
-body[470]	Sharing information in industry newsletters and updates on Y	0	—	(18,0)	(18,0,1)	
-body[471]	Developing a broader Accessible and Inclusive Tourism plan t	0	—	(18,0)	(18,0,1)	
-body[472]	Strategy and research	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[473]	Conduct research and analysis into global economic impacts, 	0	—	(22,1)	(22,1,4)	
-body[474]	Participated in the THRIVE 2030 Industry Data and Expert Ana	0	—	(18,0)	(18,0,4)	
-body[475]	Worked collectively with DTIS on developing the balanced sco	0	—	(18,0)	(18,0,4)	
-body[476]	Monitored the performance of the tourism ecosystem using a r	0	—	(18,0)	(18,0,4)	
-body[477]	Introduced a new interactive dashboard on teq.queensland.com	0	—	(18,0)	(18,0,4)	
-body[478]	Undertook a range of primary research to monitor community a	0	—	(18,0)	(18,0,4)	
-body[479]	Monitored consumer sentiment via consumer pulse surveys and 	0	—	(18,0)	(18,0,4)	
-body[480]	Conducted brand performance and campaign tracking research t	0	—	(18,0)	(18,0,4)	
-body[481]	Delivered aviation analysis and insights to support the asse	0	—	(18,0)	(18,0,4)	
-body[482]	Circulated detailed market-by-market, global market and avia	0	—	(18,0)	(18,0,4)	
-body[483]	Conducted stakeholder engagement research to understand how 	0	—	(18,0)	(18,0,4)	
-body[484]		0	—	(22,0)	(22,0,0)	
-body[485]		0	—	(22,0)	(22,0,0)	
-body[486]		0	—	(22,0)	(22,0,0)	
-body[487]		0	—	(22,0)	(22,0,0)	
-body[488]	High performing organisation	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[489]	Continuous improvement of organisational capacity, efficienc	0	—	(22,1)	(22,1,5)	
-body[490]	Implemented NetSuite as TEQ's new finance system, replacing 	0	—	(18,0)	(18,0,4)	
-body[491]	Delivered training to staff and management on the Public Sec	0	—	(18,0)	(18,0,4)	
-body[492]	Launched TEQ’s Innovate Reconciliation Action Plan (RAP) dur	0	—	(18,0)	(18,0,4)	
-body[493]	Continued TEQ's commitment to the prevention of domestic and	0	—	(18,0)	(18,0,4)	
-body[494]	Delivered TEQ’s in-house Executive Readiness and Advanced Le	0	—	(18,0)	(18,0,4)	
-body[495]	Delivered training to Leaders and Directors on workplace men	0	—	(18,0)	(18,0,4)	
-body[496]	Introduced a revised reward and recognition program for TEQ 	0	—	(18,0)	(18,0,4)	
-body[497]	Advanced several sustainability initiatives including conduc	0	—	(18,0)	(18,0,4)	
-body[498]	Partnered with EarthCheck, in conjunction with DTIS and QTIC	0	—	(18,0)	(18,0,4)	
-body[499]	Continued review of process efficiencies and automation oppo	0	—	(18,0)	(18,0,4)	
-body[500]	Enhanced TEQ's digital platform capability to drive informed	0	—	(18,0)	(18,0,4)	
-body[501]	Redeveloped the Best of Queensland system to introduce autom	0	—	(18,0)	(18,0,4)	
-body[502]	Transitioned to new global media agency Dentsu Queensland to	0	—	(18,0)	(18,0,4)	
-body[503]		0	—	(22,0)	(22,0,0)	
-body[504]	Looking forward 2023-24	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[505]	As identified in the TEQ Strategic Plan 2023-27, opportunity	0	—	(22,0)	(22,0,0)	
-body[506]	Accelerate the performance of the Queensland visitor economy	0	—	(18,0)	(18,0,4)	
-body[507]	Engage and collaborate with key stakeholders across the tour	0	—	(18,0)	(18,0,4)	
-body[508]	Pursue tourism industry growth and increase competitiveness 	0	—	(18,0)	(18,0,4)	
-body[509]		0	—	(22,0)	(22,0,0)	
-body[510]	TEQ will achieve its objectives in 2023-24 by:	0	—	(22,0)	(22,0,0)	
-body[511]	Working with broader government and industry to support tour	0	—	(18,0)	(18,0,4)	
-body[512]	Implementing the TEQ Blueprint to deliver optimal outcomes f	0	—	(18,0)	(18,0,4)	
-body[513]	Gain the dominant share of Australia’s domestic holiday mark	0	—	(18,0)	(18,0,4)	
-body[514]	Assist industry to grow international OVE to $11 billion.	0	—	(18,0)	(18,0,4)	
-body[515]	Build a $2 billion Global Events Calendar.	0	—	(18,0)	(18,0,4)	
-body[516]	Use the strength and influence of Queensland’s destinations 	0	—	(18,0)	(18,0,4)	
-body[517]	Deliver cutting-edge, high-impact marketing campaigns to dri	0	—	(18,0)	(18,0,4)	
-body[518]	The Blueprint and Five-point Plan will be delivered through 	0	—	(18,0)	(18,0,4)	
-body[519]	Developing and implementing a global marketing strategy and 	0	—	(18,0)	(18,0,4)	
-body[520]	Building Queensland’s global competitive position to drive a	0	—	(18,0)	(18,0,4)	
-body[521]	Growing a distinctive and coordinated events calendar of maj	0	—	(18,0)	(18,0,4)	
-body[522]	Guiding and empowering the tourism network to deliver transf	0	—	(18,0)	(18,0,4)	
-body[523]	Focusing efforts to engage, influence and collaborate with k	0	—	(18,0)	(18,0,4)	
-body[524]	Conducting research and analysis into global economic impact	0	—	(18,0)	(18,0,4)	
-body[525]		0	—	(22,0)	(22,0,0)	
-body[526]	Corporate governance	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)	
-body[527]		0	—	(22,0)	(22,0,0)	
-body[528]	Our people	2	1 / 스타일outlineLvl	(24,1)	(24,1,4)	
-body[529]		0	—	(22,0)	(22,0,0)	
-body[530]	Executive management	1	—	(22,1)	(22,1,4)	
-body[531]		0	—	(22,0)	(22,0,0)	
-body[532]	At 30 June 2023, TEQ's senior executive team comprised three	0	—	(22,0)	(22,0,0)	
-body[533]		0	—	(22,0)	(22,0,0)	
-body[534]	Nick Elliott – Group Executive Corporate and Industry;	0	—	(18,0)	(18,0,0)	
-body[535]	Kate Duffy – Acting Group Executive Marketing; and	0	—	(18,0)	(18,0,0)	
-body[536]	Peter Hunt – Acting Group Executive Events and Experiences.	0	—	(18,0)	(18,0,0)	
-body[537]		0	—	(22,0)	(22,0,0)	
-body[538]	Responsibilities of the Executive management team are outlin	0	—	(22,0)	(22,0,0)	
-body[539]		0	—	(22,0)	(22,0,0)	
-body[540]	Organisational structure	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[541]		0	—	(22,0)	(22,0,0)	
-body[542]		0	—	(22,0)	(22,0,0)	
-body[543]		0	—	(22,0)	(22,0,0)	
-body[545]		0	—	(22,0)	(22,0,0)	
-body[546]		0	—	(22,0)	(22,0,0)	
-body[548]		0	—	(22,0)	(22,0,0)	
-body[549]		0	—	(22,0)	(22,0,0)	
-body[550]		0	—	(22,0)	(22,0,0)	
-body[554]		0	—	(22,0)	(22,0,0)	
-body[555]		0	—	(22,0)	(22,0,0)	
-body[561]		0	—	(22,0)	(22,0,0)	
-body[564]		0	—	(22,0)	(22,0,0)	
-body[566]		0	—	(22,0)	(22,0,0)	
-body[570]		0	—	(22,0)	(22,0,0)	
-body[571]		0	—	(22,0)	(22,0,0)	
-body[575]		0	—	(22,0)	(22,0,0)	
-body[576]		0	—	(22,0)	(22,0,0)	
-body[578]		0	—	(22,0)	(22,0,0)	
-body[579]		0	—	(22,0)	(22,0,0)	
-body[582]		0	—	(22,0)	(22,0,0)	
-body[583]		0	—	(22,0)	(22,0,0)	
-body[585]		0	—	(22,0)	(22,0,0)	
-body[586]		0	—	(22,0)	(22,0,4)	
-body[587]	Figure 3: Organisational chart as at 30 June 2023.	0	—	(22,0)	(22,0,4)	
-body[588]	Workforce planning and performance	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[589]	TEQ is committed to attracting and retaining an inclusive, d	0	—	(18,0)	(18,0,3)	
-body[590]	Work commenced on the development of an Equity, Diversity an	0	—	(18,0)	(18,0,4)	
-body[591]	Table 3. Target group data.	0	—	(18,0)	(18,0,3)	
-body[593]		0	—	(24,0)	(24,0,0)	
-body[594]		0	—	(24,0)	(24,0,0)	
-body[595]	Employee Relations Framework	1	—	(20,1)	(20,1,4)	
-body[596]		0	—	(22,0)	(22,0,0)	
-body[597]	TEQ employees are remunerated under the following instrument	0	—	(18,0)	(18,0,0)	
-body[598]		0	—	(18,0)	(18,0,0)	
-body[599]	Tourism and Events Queensland Certified Agreement 2019;	0	—	(18,0)	(18,0,0)	
-body[600]	Tourism and Events Queensland Award - State 2015;	0	—	(18,0)	(18,0,0)	
-body[601]	Common law employment contracts; and	0	—	(18,0)	(18,0,0)	
-body[602]	Local legislation and conditions for international based pos	0	—	(18,0)	(18,0,0)	
-body[603]		0	—	(22,0)	(22,0,0)	
-body[604]	Tourism and Events Queensland Board	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[605]	Under the Tourism and Events Queensland Act 2012, the Chair 	0	—	(22,0)	(22,0,5)	
-body[606]		0	—	(22,0)	(22,0,0)	
-body[607]	Board appointments have regard to the person’s experience an	0	—	(22,0)	(22,0,0)	
-body[608]	TEQ’s Board is responsible for the overall performance of th	0	—	(22,0)	(22,0,5)	
-body[609]	Duties and responsibilities of TEQ’s Board include:	0	—	(22,0)	(22,0,5)	
-body[610]	Ensuring TEQ’s strategic direction is aligned to the needs o	0	—	(18,0)	(18,0,2)	
-body[611]	Conducting meetings of the members (including its committees	0	—	(18,0)	(18,0,0)	
-body[612]	Agreeing on performance targets and monitoring performance;	0	—	(18,0)	(18,0,0)	
-body[613]	Approving the strategic direction and related objectives for	0	—	(18,0)	(18,0,0)	
-body[614]	Considering and approving the annual budget, as proposed by 	0	—	(18,0)	(18,0,0)	
-body[615]	Ensuring business risks are identified and approving systems	0	—	(18,0)	(18,0,0)	
-body[616]	Monitoring the financial performance of the organisation and	0	—	(18,0)	(18,0,0)	
-body[617]	Determining and approving the level of authority to be deleg	0	—	(18,0)	(18,0,0)	
-body[618]	TEQ strives to hold Board meetings in regional areas to prov	0	—	(22,0)	(22,0,5)	
-body[619]	Meeting attendance by TEQ Board members is included in the G	0	—	(22,0)	(22,0,5)	
-body[620]		0	—	(22,0)	(22,0,0)	
-body[621]	Table 4. Names, positions and appointment terms for members 	0	—	(22,0)	(22,0,0)	
-body[623]		0	—	(22,0)	(22,0,0)	
-body[624]		0	—	(22,0)	(22,0,0)	
-body[625]		0	—	(22,0)	(22,0,0)	
-body[626]	Board committees	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[627]	To foster good corporate governance and for the board to foc	0	—	(22,0)	(22,0,5)	
-body[628]		0	—	(22,0)	(22,0,0)	
-body[629]	Audit and Remuneration Committee	1	—	(22,1)	(22,1,0)	
-body[630]	The Audit and Remuneration Committee assists the board in fu	0	—	(22,0)	(22,0,5)	
-body[631]	The reliability and integrity of financial information for i	0	—	(18,0)	(18,0,4)	
-body[632]	Compliance with legislative, regulatory, contractual, policy	0	—	(18,0)	(18,0,4)	
-body[633]	The integrity of TEQ’s internal control framework;	0	—	(18,0)	(18,0,4)	
-body[634]	Assessing and reviewing strategic risks, and;	0	—	(18,0)	(18,0,4)	
-body[635]	Safeguarding the independence of the external and internal a	0	—	(18,0)	(18,0,4)	
-body[636]	The Committee regularly reports to the board on its activiti	0	—	(22,0)	(22,0,5)	
-body[637]		0	—	(22,0)	(22,0,0)	
-body[638]	Four Audit and Remuneration Committee meetings were held in 	0	—	(22,0)	(22,0,0)	
-body[639]		0	—	(22,0)	(22,0,0)	
-body[640]	Table 5. Names, positions and appointment terms for members 	0	—	(22,0)	(22,0,0)	
-body[642]		0	—	(22,0)	(22,0,0)	
-body[643]		0	—	(22,0)	(22,0,0)	
-body[644]		0	—	(22,0)	(22,0,0)	
-body[645]	Events Committee	1	—	(22,1)	(22,1,0)	
-body[646]	The Events Committee is governed by a Committee Charter and 	0	—	(22,0)	(22,0,5)	
-body[647]	Six Events Committee meetings and one extraordinary meeting 	0	—	(22,0)	(22,0,5)	
-body[648]	Table 6. Names, positions and appointment terms for members 	0	—	(22,0)	(22,0,4)	
-body[650]		0	—	(22,0)	(22,0,2)	
-body[651]		0	—	(22,0)	(22,0,2)	
-body[652]		0	—	(22,0)	(22,0,0)	
-body[653]	Aboriginal and Torres Strait Islander Committee	1	—	(22,1)	(22,1,0)	
-body[654]	The Aboriginal and Torres Strait Islander Committee is gover	0	—	(22,0)	(22,0,5)	
-body[655]	Three Aboriginal and Torres Strait Islander Committee meetin	0	—	(22,0)	(22,0,5)	
-body[656]	Table 7. Names, positions and appointment terms for members 	0	—	(22,0)	(22,0,4)	
-body[658]	* The four advisors’ terms were extended for an additional 1	0	—	(16,0)	(16,0,2)	
-body[659]	Government bodies	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[660]		0	—	(22,0)	(22,0,0)	
-body[662]		0	—	(22,0)	(22,0,0)	
-body[663]		0	—	(22,0)	(22,0,0)	
-body[664]		0	—	(22,0)	(22,0,0)	
-body[665]		0	—	(22,0)	(22,0,0)	
-body[667]		0	—	(22,0)	(22,0,0)	
-body[669]		0	—	(22,0)	(22,0,0)	
-body[670]		0	—	(22,0)	(22,0,0)	
-body[672]		0	—	(22,0)	(22,0,4)	
-body[673]		0	—	(22,0)	(22,0,0)	
-body[675]		0	—	(22,0)	(22,0,4)	
-body[676]	Statutory obligations	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[677]		0	—	(22,0)	(22,0,4)	
-body[678]	Public Sector Ethics Act 1994	1	—	(22,1)	(22,1,4)	
-body[679]	TEQ’s Code of Conduct (the code) is aligned with the four et	0	—	(22,0)	(22,0,4)	
-body[680]		0	—	(22,0)	(22,0,4)	
-body[681]	Work Health and Safety Act 2011	1	—	(22,1)	(22,1,4)	
-body[682]	TEQ’s Work Health and Safety (WHS) Committee meets quarterly	0	—	(22,0)	(22,0,4)	
-body[683]	Initiatives undertaken in 2022-23 to support this objective 	0	—	(22,0)	(22,0,4)	
-body[684]	Increased employee awareness and participation in work healt	0	—	(18,0)	(18,0,4)	
-body[685]	Undertook WHS inductions for all new employees;	0	—	(18,0)	(18,0,4)	
-body[686]	Continued the provision of a confidential counselling servic	0	—	(18,0)	(18,0,4)	
-body[687]	Updated the WHS management system policies and procedures;	0	—	(18,0)	(18,0,4)	
-body[688]	Delivered training on workplace mental health and practical 	0	—	(18,0)	(18,0,4)	
-body[689]	Continued to support employee’s health and wellbeing by prov	0	—	(18,0)	(18,0,4)	
-body[690]	Encouraged Brisbane-based employees to complete the online f	0	—	(18,0)	(18,0,4)	
-body[691]	Provided first aid certification for employees supporting th	0	—	(18,0)	(18,0,4)	
-body[692]	Updated the fire safety equipment at TEQ Brisbane office.	0	—	(18,0)	(18,0,4)	
-body[693]		0	—	(22,0)	(22,0,4)	
-body[694]	Human Rights Act 2019	1	—	(22,1)	(22,1,4)	
-body[695]	During 2022-23 TEQ continued to review human resources docum	0	—	(22,0)	(22,0,0)	
-body[696]		0	—	(22,0)	(22,0,0)	
-body[697]	TEQ received no human rights complaints between 1 July 2022 	0	—	(22,0)	(22,0,0)	
-body[698]		0	—	(22,0)	(22,0,4)	
-body[699]		0	—	(22,0)	(22,0,4)	
-body[700]		0	—	(22,0)	(22,0,0)	
-body[701]		0	—	(22,0)	(22,0,0)	
-body[702]		0	—	(22,0)	(22,0,0)	
-body[703]	Risk management	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[704]		0	—	(22,0)	(22,0,0)	
-body[705]	As required by the Financial Accountability Act 2009 and the	0	—	(22,0)	(22,0,0)	
-body[706]		0	—	(22,0)	(22,0,0)	
-body[707]	The TEQ board, Chief Executive Officer and executive managem	0	—	(22,0)	(22,0,0)	
-body[708]	Ensuring TEQ has a robust internal culture and process that 	0	—	(18,0)	(18,0,0)	
-body[709]	Achieving its business objectives while managing the impact 	0	—	(18,0)	(18,0,0)	
-body[710]	Behaving as responsible and ethical corporate citizens, prot	0	—	(18,0)	(18,0,0)	
-body[711]	Finding the right balance between the cost of control and th	0	—	(18,0)	(18,0,0)	
-body[712]	Protecting and enhancing the TEQ ‘brands’ and assisting the 	0	—	(18,0)	(18,0,0)	
-body[713]		0	—	(22,0)	(22,0,0)	
-body[714]	TEQ manages strategic risk and enables opportunities by:	0	—	(22,0)	(22,0,0)	
-body[715]	Working across government and in partnership with RTOs, indu	0	—	(18,0)	(18,0,2)	
-body[716]	Taking a strategic and targeted approach to global consumer 	0	—	(18,0)	(18,0,2)	
-body[717]	Utilising insights, research, technology, data and analysis 	0	—	(18,0)	(18,0,2)	
-body[718]	Supporting DTIS and industry with the supply and development	0	—	(18,0)	(18,0,2)	
-body[719]	Building people, process and system capabilities to ensure e	0	—	(18,0)	(18,0,2)	
-body[720]	Implementing a robust crisis response framework to enable bu	0	—	(18,0)	(18,0,0)	
-body[721]		0	—	(18,0)	(18,0,0)	
-body[722]	Strategic risks are regularly reviewed and reported to the A	0	—	(22,0)	(22,0,0)	
-body[723]		0	—	(22,0)	(22,0,0)	
-body[724]		0	—	(22,0)	(22,0,0)	
-body[725]	Internal audit	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[726]		0	—	(24,0)	(24,0,0)	
-body[727]	TEQ’s internal audit function advises all levels of manageme	0	—	(22,0)	(22,0,0)	
-body[728]		0	—	(22,0)	(22,0,0)	
-body[729]	The internal audit function continuously reinforces manageme	0	—	(22,0)	(22,0,0)	
-body[730]		0	—	(22,0)	(22,0,0)	
-body[731]	TEQ’s annual and strategic internal audit plan is developed 	0	—	(22,0)	(22,0,0)	
-body[732]		0	—	(22,0)	(22,0,0)	
-body[733]	During the year the internal audit function:	0	—	(22,0)	(22,0,0)	
-body[734]	Worked in accordance with a board-approved annual and strate	0	—	(18,0)	(18,0,0)	
-body[735]	Conducted internal audits in the areas of human resources, T	0	—	(18,0)	(18,0,0)	
-body[736]	Acted independently of management and the external auditors.	0	—	(18,0)	(18,0,0)	
-body[737]		0	—	(22,0)	(22,0,0)	
-body[738]	Deloitte was TEQ’s appointed internal audit service provider	0	—	(22,0)	(22,0,0)	
-body[739]		0	—	(22,0)	(22,0,0)	
-body[740]		0	—	(22,0)	(22,0,0)	
-body[741]		0	—	(22,0)	(22,0,0)	
-body[742]	External scrutiny	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[743]		0	—	(24,0)	(24,0,0)	
-body[744]	Each year, an external audit is conducted of TEQ’s consolida	0	—	(22,0)	(22,0,0)	
-body[745]	TEQ consolidated financial statements for 2022-23 on 31 Augu	0	—	(18,0)	(18,0,4)	
-body[746]	TEQ Employing Office financial statements for 2022-23 on 31 	0	—	(18,0)	(18,0,2)	
-body[747]	Gold Coast Events Management Ltd financial statements for 20	0	—	(18,0)	(18,0,2)	
-body[748]		0	—	(18,0)	(18,0,0)	
-body[749]	There were no material issues identified by external audit i	0	—	(22,0)	(22,0,0)	
-body[750]		0	—	(22,0)	(22,0,0)	
-body[751]	During 2022-23 the Queensland Audit Office conducted a revie	0	—	(22,0)	(22,0,0)	
-body[752]		0	—	(22,0)	(22,0,0)	
-body[753]	Information systems and recordkeeping	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[754]		0	—	(22,0)	(22,0,0)	
-body[755]	As a Queensland Government statutory body, TEQ meets the acc	0	—	(22,0)	(22,0,0)	
-body[756]		0	—	(22,0)	(22,0,0)	
-body[757]	TEQ maintains a range of systems to manage and store informa	0	—	(22,0)	(22,0,0)	
-body[758]		0	—	(22,0)	(22,0,0)	
-body[759]	Roles and responsibilities for creating, managing, and dispo	0	—	(22,0)	(22,0,0)	
-body[760]		0	—	(22,0)	(22,0,0)	
-body[761]	Information security is critical to ensure the protection of	0	—	(22,0)	(22,0,0)	
-body[762]		0	—	(22,0)	(22,0,0)	
-body[763]		0	—	(22,0)	(22,0,0)	
-body[764]	Open data	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)	
-body[765]		0	—	(22,0)	(22,0,0)	
-body[766]	Overseas travel and Queensland Language Services Policy info	0	—	(22,0)	(22,0,0)	
-body[767]		0	—	(22,0)	(22,0,0)	
-body[768]	TEQ did not engage any consultants during 2022-23.	0	—	(22,0)	(22,0,0)	
-body[769]		0	—	(22,0)	(22,0,0)	
-body[770]	The reporting requirement for government bodies (Tourism and	0	—	(22,0)	(22,0,0)	
-body[771]		0	—	(22,0)	(22,0,0)	
-body[772]	Financial summary	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)	
-body[773]		0	—	(22,0)	(22,0,0)	
-body[774]	The Reporting Entity	1	—	(22,1)	(22,1,0)	
-body[775]		0	—	(22,0)	(22,0,0)	
-body[776]	TEQ, constituted under the Tourism and Events Queensland Act	0	—	(22,0)	(22,0,0)	
-body[777]		0	—	(22,0)	(22,0,0)	
-body[778]	The consolidated financial statements include the value of a	0	—	(22,0)	(22,0,0)	
-body[779]		0	—	(22,0)	(22,0,0)	
-body[780]	Separate financial statements for TEQ controlled entities, T	0	—	(22,0)	(22,0,0)	
-body[781]		0	—	(22,0)	(22,0,0)	
-body[782]		0	—	(22,0)	(22,0,0)	
-body[783]	Financial Performance Overview	1	—	(22,1)	(22,1,0)	
-body[784]		0	—	(22,0)	(22,0,0)	
-body[785]	Financial results 2022-23	1	—	(22,1)	(22,1,0)	
-body[786]		0	—	(22,0)	(22,0,0)	
-body[787]	The TEQ parent entity reported a break-even operating result	0	—	(22,0)	(22,0,0)	
-body[788]		0	—	(22,0)	(22,0,0)	
-body[789]	The consolidated entity reported an operating result of $0.4	0	—	(22,0)	(22,0,0)	
-body[790]		0	—	(22,0)	(22,0,0)	
-body[791]		0	—	(22,0)	(22,0,0)	
-body[792]	Revenue	1	—	(22,1)	(22,1,0)	
-body[793]		0	—	(22,0)	(22,0,0)	
-body[794]	For the 2022-23 financial year TEQ had a consolidated income	0	—	(22,0)	(22,0,0)	
-body[795]		0	—	(22,0)	(22,0,0)	
-body[796]	TEQ’s consolidated income for 2022-23 ($136.3 million) decre	0	—	(22,0)	(22,0,0)	
-body[797]		0	—	(22,0)	(22,0,0)	
-body[798]	Consolidated cooperative income for 2022-23 ($3.7 million) i	0	—	(22,0)	(22,0,0)	
-body[799]		0	—	(22,0)	(22,0,0)	
-body[800]	Consolidated other revenue for 2022-23 increased to $7.3 mil	0	—	(22,0)	(22,0,0)	
-body[801]		0	—	(22,0)	(22,0,0)	
-body[802]	Expenditure	1	—	(22,1)	(22,1,4)	
-body[803]		0	—	(22,0)	(22,0,0)	
-body[804]	Total consolidated expenses for 2022-23 were $135.9 million,	0	—	(22,0)	(22,0,0)	
-body[805]		0	—	(22,0)	(22,0,0)	
-body[806]	Consolidated grant payment expenses for 2022-23 totalled $49	0	—	(22,0)	(22,0,0)	
-body[807]		0	—	(22,0)	(22,0,0)	
-body[808]	Consolidated employee and operations expenses were $31.0 mil	0	—	(22,0)	(22,0,0)	
-body[809]		0	—	(22,0)	(22,0,0)	
-body[810]	Where applicable, further detail has been disclosed in the n	0	—	(22,0)	(22,0,0)	
-body[811]		0	—	(22,0)	(22,0,0)	
-body[812]		0	—	(22,0)	(22,0,0)	
-body[814]		0	—	(22,0)	(22,0,0)	
-body[815]	* Excludes employee expenses.	0	—	(16,0)	(16,0,0)	
-body[816]	** The majority of employees work directly on marketing, dev	0	—	(16,0)	(16,0,0)	
-body[817]		0	—	(22,0)	(22,0,0)	
-body[818]	Financial statements 2022-23	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)	
-body[819]		0	—	(22,0)	(22,0,0)	
-body[820]		0	—	(22,0)	(22,0,0)	
-body[821]	Consolidated Financial Report	1	—	(22,1)	(22,1,0)	
-body[822]		0	—	(22,0)	(22,0,0)	
-body[823]	Introduction	1	—	(20,1)	(20,1,0)	
-body[824]		0	—	(22,0)	(22,0,0)	
-body[825]	These financial statements cover Tourism and Events Queensla	0	—	(22,0)	(22,0,0)	
-body[826]		0	—	(22,0)	(22,0,0)	
-body[827]	The Corporation, constituted under the Tourism and Events Qu	0	—	(22,0)	(22,0,0)	
-body[828]		0	—	(22,0)	(22,0,0)	
-body[829]	The head office and principal place of business of the Corpo	0	—	(22,0)	(22,0,0)	
-body[830]		0	—	(22,0)	(22,0,0)	
-body[831]	Level 8	0	—	(22,0)	(22,0,0)	
-body[832]	515 St Pauls Terrace	1	—	(22,0)	(22,0,0)	
-body[833]	FORTITUDE VALLEY QLD 4006	0	—	(22,0)	(22,0,0)	
-body[834]		0	—	(22,0)	(22,0,0)	
-body[835]	A description of the Corporation’s objectives and its princi	0	—	(22,0)	(22,0,0)	
-body[836]		0	—	(22,0)	(22,0,0)	
-body[837]	Separate Statements have been prepared for the Corporation’s	0	—	(22,0)	(22,0,0)	
-body[838]		0	—	(22,0)	(22,0,0)	
-body[839]		0	—	(22,0)	(22,0,0)	
-body[840]		0	—	(22,0)	(22,0,0)	
-body[841]	Table of Contents	1	—	(20,1)	(20,1,0)	
-body[842]		0	—	(22,0)	(22,0,0)	
-body[844]		0	—	(22,0)	(22,0,0)	
-body[845]		0	—	(22,0)	(22,0,0)	
-body[846]		0	—	(22,0)	(22,0,0)	
-body[847]	Please refer to the PDF version of the Tourism and Events Qu	0	—	(20,1)	(20,1,0)	
-body[848]		0	—	(22,0)	(22,0,0)	
-body[849]		0	—	(22,0)	(22,0,0)	
-body[850]		0	—	(22,0)	(22,0,0)	
-body[851]		0	—	(22,0)	(22,0,0)	
-body[852]		0	—	(22,0)	(22,0,0)	
-body[853]	Glossary of terms	1	0 / 스타일outlineLvl	(32,1)	(32,1,4)	
-body[855]	Compliance checklist	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)	
-body[856]		0	—	(22,0)	(22,0,0)	
-body[857]		0	—	(22,0)	(22,0,0)	
-body[859]		0	—	(22,0)	(22,0,0)	
-body[860]		0	—	(22,0)	(22,0,0)	
-body[861]	FAA  Financial Accountability Act 2009	0	—	(16,0)	(16,0,0)	
-body[862]	FPMS  Financial and Performance Management Standard 2019	0	—	(16,0)	(16,0,0)	
-body[863]	ARRs Annual report requirements for Queensland Government ag	0	—	(16,0)	(16,0,0)	
-body[864]	N/A Not applicable	0	—	(16,0)	(16,0,0)	
-body[865]		0	—	(22,0)	(22,0,0)	
-body[866]		0	—	(22,0)	(22,0,0)	
+블록ID	글자앞부분	현행수준	d(b)와출처	σ2	σ3	정답수준	판정필요
+body[0]		0	—	(22,0)	(22,0,0)	0	기본값
+body[1]		0	—	(22,0)	(22,0,0)	0	기본값
+body[2]		0	—	(22,0)	(22,0,0)	0	기본값
+body[3]		0	—	(22,0)	(22,0,0)	0	기본값
+body[4]		0	—	(22,0)	(22,0,0)	0	기본값
+body[5]		0	—	(22,0)	(22,0,0)	0	기본값
+body[6]		0	—	(22,0)	(22,0,0)	0	기본값
+body[7]		0	—	(22,0)	(22,0,0)	0	기본값
+body[8]	Acknowledgement of Country	1	—	(22,1)	(22,1,0)		판정 필요
+body[9]	Tourism and Events Queensland (TEQ) acknowledges the Traditi	0	—	(22,0)	(22,0,4)	0	기본값
+body[10]	We pay our respect to the Elders past, present and future an	0	—	(22,0)	(22,0,0)	0	기본값
+body[11]		0	—	(22,0)	(22,0,0)	0	기본값
+body[12]		0	—	(22,0)	(22,0,0)	0	기본값
+body[13]		0	—	(22,0)	(22,0,0)	0	기본값
+body[14]		0	—	(22,0)	(22,0,0)	0	기본값
+body[15]		0	—	(22,0)	(22,0,0)	0	기본값
+body[16]		0	—	(22,0)	(22,0,0)	0	기본값
+body[17]	Interpreter service statement	1	—	(16,1)	(16,1,0)		판정 필요
+body[18]	TEQ is committed to providing accessible services to Queensl	0	—	(16,0)	(16,0,4)	0	기본값
+body[19]		0	—	(22,0)	(22,0,4)	0	기본값
+body[20]		0	—	(22,0)	(22,0,0)	0	기본값
+body[21]	Public availability	1	—	(16,1)	(16,1,0)		판정 필요
+body[22]		0	—	(22,0)	(22,0,0)	0	기본값
+body[23]	Copies of the Tourism and Events Queensland Annual Report ar	0	—	(16,0)	(16,0,0)	0	기본값
+body[24]	Limited printed copies can be obtained by contacting Tourism	0	—	(16,0)	(16,0,0)	0	기본값
+body[25]	Email: info@queensland.com	0	—	(16,0)	(16,0,0)	0	기본값
+body[26]	Readers are invited to comment on this report. The feedback 	0	—	(16,0)	(16,0,0)	0	기본값
+body[27]		0	—	(22,0)	(22,0,0)	0	기본값
+body[28]		0	—	(22,0)	(22,0,0)	0	기본값
+body[29]	Copyright	1	—	(16,1)	(16,1,0)		판정 필요
+body[30]	© Tourism and Events Queensland, 2023	0	—	(16,0)	(16,0,2)	0	기본값
+body[31]		0	—	(22,0)	(22,0,0)	0	기본값
+body[32]	Published by Tourism and Events Queensland, September 2023	0	—	(16,0)	(16,0,0)	0	기본값
+body[33]	Level 8, Green Square North Tower, 515 St Pauls Terrace	0	—	(16,0)	(16,0,0)	0	기본값
+body[34]	Fortitude Valley QLD 4006 Australia	0	—	(16,0)	(16,0,0)	0	기본값
+body[35]	teq.queensland.com	0	—	(16,0)	(16,0,0)	0	기본값
+body[36]		0	—	(22,0)	(22,0,0)	0	기본값
+body[37]		0	—	(22,0)	(22,0,0)	0	기본값
+body[38]	Licence	1	—	(16,1)	(16,1,0)		판정 필요
+body[39]	This Annual Report is licensed by the State of Queensland (T	0	—	(16,0)	(16,0,4)	0	기본값
+body[40]		0	—	(22,0)	(22,0,4)	0	기본값
+body[41]	In essence, you are free to copy, communicate and adapt this	0	—	(16,0)	(16,0,4)	0	기본값
+body[42]	To view a copy of this licence, visit creativecommons.org/li	0	—	(16,0)	(16,0,4)	0	기본값
+body[43]	Content from this Annual Report should be attributed as Tour	0	—	(16,0)	(16,0,4)	0	기본값
+body[44]		0	—	(22,0)	(22,0,4)	0	기본값
+body[45]		0	—	(22,0)	(22,0,4)	0	기본값
+body[46]	ISSN: 2205-992X	0	—	(16,0)	(16,0,4)		판정 필요
+body[47]	Table of contents	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)		판정 필요
+body[48]		0	—	(22,0)	(22,0,0)	0	기본값
+body[49]		0	—	(22,0)	(22,0,0)	0	기본값
+body[50]		0	—	(22,0)	(22,0,0)	0	기본값
+body[51]		0	—	(22,0)	(22,0,0)	0	기본값
+body[53]		0	—	(22,0)	(22,0,0)	0	기본값
+body[54]		0	—	(22,0)	(22,0,0)	0	기본값
+body[55]		0	—	(22,0)	(22,0,0)	0	기본값
+body[56]		0	—	(22,0)	(22,0,0)	0	기본값
+body[57]		0	—	(22,0)	(22,0,0)	0	기본값
+body[58]	Letter of compliance	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)		판정 필요
+body[59]		0	—	(22,0)	(22,0,0)	0	기본값
+body[60]		0	—	(22,0)	(22,0,0)	0	기본값
+body[61]		0	—	(22,0)	(22,0,0)	0	기본값
+body[62]		0	—	(22,0)	(22,0,0)	0	기본값
+body[63]		0	—	(22,0)	(22,0,0)	0	기본값
+body[64]		0	—	(22,0)	(22,0,0)	0	기본값
+body[65]	7 September 2023	1	—	(22,0)	(22,0,0)		판정 필요
+body[66]		0	—	(22,0)	(22,0,0)	0	기본값
+body[67]	The Honourable Stirling Hinchliffe MP	0	—	(22,0)	(22,0,0)	0	기본값
+body[68]	Minister for Tourism, Innovation and Sport and	0	—	(22,0)	(22,0,0)	0	기본값
+body[69]	Minister Assisting the Premier on Olympics and Paralympics S	0	—	(22,0)	(22,0,0)	0	기본값
+body[70]	PO Box 15168	0	—	(22,0)	(22,0,0)	0	기본값
+body[71]	City East Qld 4002	0	—	(22,0)	(22,0,0)	0	기본값
+body[72]		0	—	(22,0)	(22,0,0)	0	기본값
+body[73]		0	—	(22,0)	(22,0,0)	0	기본값
+body[74]		0	—	(22,0)	(22,0,0)	0	기본값
+body[75]	Dear Minister	0	—	(22,0)	(22,0,0)	0	기본값
+body[76]		0	—	(22,0)	(22,0,0)	0	기본값
+body[77]	I am pleased to submit for presentation to the Parliament th	0	—	(22,0)	(22,0,0)	0	기본값
+body[78]		0	—	(22,0)	(22,0,0)	0	기본값
+body[79]	I certify that this Annual Report complies with:	0	—	(22,0)	(22,0,0)	0	기본값
+body[80]		0	—	(22,0)	(22,0,0)	0	기본값
+body[81]	the prescribed requirements of the Financial Accountability 	0	—	(18,0)	(18,0,0)	0	기본값
+body[82]		0	—	(22,0)	(22,0,0)	0	기본값
+body[83]	the detailed requirements set out in the Annual Report requi	0	—	(18,0)	(18,0,0)	0	기본값
+body[84]		0	—	(22,0)	(22,0,0)	0	기본값
+body[85]	A checklist outlining the annual reporting requirements is p	0	—	(22,0)	(22,0,0)	0	기본값
+body[86]		0	—	(22,0)	(22,0,0)	0	기본값
+body[87]		0	—	(22,0)	(22,0,0)	0	기본값
+body[88]	Yours sincerely	0	—	(22,0)	(22,0,0)	0	기본값
+body[89]		0	—	(22,0)	(22,0,0)	0	기본값
+body[90]		0	—	(22,0)	(22,0,0)	0	기본값
+body[91]		0	—	(22,0)	(22,0,0)	0	기본값
+body[92]		0	—	(22,0)	(22,0,0)	0	기본값
+body[93]		0	—	(22,0)	(22,0,0)	0	기본값
+body[94]		0	—	(22,0)	(22,0,0)	0	기본값
+body[95]		0	—	(22,0)	(22,0,0)	0	기본값
+body[96]	Brett Godfrey	1	—	(22,1)	(22,1,0)		판정 필요
+body[97]		0	—	(22,0)	(22,0,0)	0	기본값
+body[98]	Chair	0	—	(22,0)	(22,0,0)	0	기본값
+body[99]	Tourism and Events Queensland	0	—	(22,0)	(22,0,0)	0	기본값
+body[100]		0	—	(22,0)	(22,0,0)	0	기본값
+body[101]	Chair statement	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)		판정 필요
+body[102]		0	—	(22,0)	(22,0,0)	0	기본값
+body[103]		0	—	(22,0)	(22,0,0)	0	기본값
+body[104]	Over the past few years I have spoken at length about the im	0	—	(22,0)	(22,0,0)	0	기본값
+body[105]		0	—	(22,0)	(22,0,0)	0	기본값
+body[106]	At Tourism and Events Queensland (TEQ), we have lived the va	0	—	(22,0)	(22,0,0)	0	기본값
+body[107]		0	—	(22,0)	(22,0,0)	0	기본값
+body[108]	At the heart of that is the TEQ Blueprint, developed to guid	0	—	(22,0)	(22,0,0)	0	기본값
+body[109]		0	—	(22,0)	(22,0,0)	0	기본값
+body[110]	Underpinned by the Towards Tourism 2032 strategy and informe	0	—	(22,0)	(22,0,0)	0	기본값
+body[111]		0	—	(22,0)	(22,0,0)	0	기본값
+body[112]	By capitalising on the opportunity that is the Brisbane 2032	0	—	(22,0)	(22,0,0)	0	기본값
+body[113]		0	—	(22,0)	(22,0,0)	0	기본값
+body[114]	Over the past 12 months, Australians’ love affair with a Que	0	—	(22,0)	(22,0,0)	0	기본값
+body[115]		0	—	(22,0)	(22,0,0)	0	기본값
+body[116]	We continue to build towards our goal of a $2 billion global	0	—	(22,0)	(22,0,0)	0	기본값
+body[117]		0	—	(22,0)	(22,0,0)	0	기본값
+body[118]	In the Year of Accessible Tourism, we have worked closely wi	0	—	(22,0)	(22,0,0)	0	기본값
+body[119]		0	—	(22,0)	(22,0,0)	0	기본값
+body[120]	Finally, this is my last message as TEQ Chair with my term f	0	—	(22,0)	(22,0,0)	0	기본값
+body[121]		0	—	(22,0)	(22,0,0)	0	기본값
+body[122]	I have every confidence Queensland’s tourism industry will c	0	—	(22,0)	(22,0,0)	0	기본값
+body[123]		0	—	(22,0)	(22,0,0)	0	기본값
+body[124]		0	—	(22,0)	(22,0,0)	0	기본값
+body[125]		0	—	(22,0)	(22,0,0)	0	기본값
+body[126]		0	—	(22,0)	(22,0,0)	0	기본값
+body[127]	Brett Godfrey	1	—	(22,1)	(22,1,0)		판정 필요
+body[128]		0	—	(22,0)	(22,0,0)	0	기본값
+body[129]	Chair	0	—	(22,0)	(22,0,0)	0	기본값
+body[130]	Tourism and Events Queensland	0	—	(22,0)	(22,0,0)	0	기본값
+body[131]		0	—	(22,0)	(22,0,0)	0	기본값
+body[132]	CEO statement	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)		판정 필요
+body[133]		0	—	(22,0)	(22,0,0)	0	기본값
+body[134]		0	—	(22,0)	(22,0,0)	0	기본값
+body[135]	The 2022-23 year has marked a return to more normal trading 	0	—	(22,0)	(22,0,0)	0	기본값
+body[136]		0	—	(22,0)	(22,0,0)	0	기본값
+body[137]	Similarly the events industry is also back to full strength 	0	—	(22,0)	(22,0,0)	0	기본값
+body[138]		0	—	(22,0)	(22,0,0)	0	기본값
+body[139]	Queensland was the only Australian state to return to pre-pa	0	—	(22,0)	(22,0,0)	0	기본값
+body[140]		0	—	(22,0)	(22,0,0)	0	기본값
+body[141]	International OVE also recovered strongly, reaching $3.6 bil	0	—	(22,0)	(22,0,0)	0	기본값
+body[142]		0	—	(22,0)	(22,0,0)	0	기본값
+body[143]	Over the year TEQ’s Strategic Plan 2022-26 guided activities	0	—	(22,0)	(22,0,0)	0	기본값
+body[144]		0	—	(22,0)	(22,0,0)	0	기본값
+body[145]	Internationally we continued a staged re-entry approach with	0	—	(22,0)	(22,0,0)	0	기본값
+body[146]		0	—	(22,0)	(22,0,0)	0	기본값
+body[147]	It has been so heartening to see the return of international	0	—	(22,0)	(22,0,0)	0	기본값
+body[148]		0	—	(22,0)	(22,0,0)	0	기본값
+body[149]	We also launched global partnerships for the first time with	0	—	(22,0)	(22,0,0)	0	기본값
+body[150]		0	—	(22,0)	(22,0,0)	0	기본값
+body[151]	In 2023 we have supported the Year of Accessible Tourism whi	0	—	(22,0)	(22,0,0)	0	기본값
+body[152]		0	—	(22,0)	(22,0,0)	0	기본값
+body[153]	We are also filling our events pipeline in the lead up to 20	0	—	(22,0)	(22,0,0)	0	기본값
+body[154]		0	—	(22,0)	(22,0,0)	0	기본값
+body[155]	Our work to support experience development also continued th	0	—	(22,0)	(22,0,0)	0	기본값
+body[156]		0	—	(22,0)	(22,0,0)	0	기본값
+body[157]	I commenced in the role of CEO in January 2023 and set out t	0	—	(22,0)	(22,0,0)	0	기본값
+body[158]		0	—	(22,0)	(22,0,0)	0	기본값
+body[159]	A key part of seeking that feedback was to inform the develo	0	—	(22,0)	(22,0,0)	0	기본값
+body[160]		0	—	(22,0)	(22,0,0)	0	기본값
+body[161]	We will also support our partners in delivering their suppor	0	—	(22,0)	(22,0,0)	0	기본값
+body[162]		0	—	(22,0)	(22,0,0)	0	기본값
+body[163]	I am excited about what we at TEQ and the industry have ahea	0	—	(22,0)	(22,0,0)	0	기본값
+body[164]		0	—	(22,0)	(22,0,0)	0	기본값
+body[165]	I would like to acknowledge and thank TEQ’s teams right acro	0	—	(22,0)	(22,0,0)	0	기본값
+body[166]		0	—	(22,0)	(22,0,0)	0	기본값
+body[167]	Bring it on for another year Queensland!	0	—	(22,0)	(22,0,0)	0	기본값
+body[168]		0	—	(20,0)	(20,0,0)	0	기본값
+body[169]		0	—	(22,0)	(22,0,0)	0	기본값
+body[170]		0	—	(22,0)	(22,0,0)	0	기본값
+body[171]		0	—	(22,0)	(22,0,0)	0	기본값
+body[172]		0	—	(22,0)	(22,0,0)	0	기본값
+body[173]	Patricia O’Callaghan	1	—	(22,1)	(22,1,0)		판정 필요
+body[174]		0	—	(22,0)	(22,0,0)	0	기본값
+body[175]	Chief Executive Officer	0	—	(22,0)	(22,0,0)	0	기본값
+body[176]	Tourism and Events Queensland	0	—	(22,0)	(22,0,0)	0	기본값
+body[177]		0	—	(22,0)	(22,0,0)	0	기본값
+body[178]	About Tourism and Events Queensland	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)		판정 필요
+body[179]		0	—	(22,0)	(22,0,0)	0	기본값
+body[180]		0	—	(22,0)	(22,0,0)	0	기본값
+body[181]	Established by the Queensland Government in December 2012, T	0	—	(2,0)	(2,0,0)	0	기본값
+body[182]		0	—	(22,0)	(22,0,0)	0	기본값
+body[183]	TEQ is the state’s lead tourism marketing, destination and e	0	—	(22,0)	(22,0,0)	0	기본값
+body[184]		0	—	(22,0)	(22,0,0)	0	기본값
+body[185]	Working across government and in partnership with regional t	0	—	(22,0)	(22,0,0)	0	기본값
+body[186]		0	—	(22,0)	(22,0,0)	0	기본값
+body[187]	This Annual Report outlines TEQ’s progress to deliver object	0	—	(22,0)	(22,0,0)	0	기본값
+body[188]		0	—	(22,0)	(22,0,0)	0	기본값
+body[189]		0	—	(22,0)	(22,0,0)	0	기본값
+body[190]	Vision	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[191]	Inspiring the world to experience the best address on Earth.	0	—	(22,0)	(22,0,4)	0	기본값
+body[192]		0	—	(22,0)	(22,0,0)	0	기본값
+body[193]		0	—	(22,0)	(22,0,0)	0	기본값
+body[194]	Purpose	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[195]	Achieving economic and social benefits for Queensland by gro	0	—	(22,0)	(22,0,4)	0	기본값
+body[196]		0	—	(22,0)	(22,0,0)	0	기본값
+body[197]	We are a consumer-led, experience-focused, destination-deliv	0	—	(22,0)	(22,0,0)	0	기본값
+body[198]		0	—	(22,0)	(22,0,0)	0	기본값
+body[199]		0	—	(22,0)	(22,0,0)	0	기본값
+body[200]	Our role and functions	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[201]		0	—	(22,0)	(22,0,0)	0	기본값
+body[202]	The primary functions of TEQ are F:	0	—	(8,0)	(8,0,0)	0	기본값
+body[203]	To attract domestic and international travellers to travel t	0	—	(18,0)	(18,0,5)	0	기본값
+body[204]	the promotion and marketing of Queensland; and	0	—	(18,0)	(18,0,4)	0	기본값
+body[205]	tourism experience and destination development;	0	—	(18,0)	(18,0,4)	0	기본값
+body[206]	To identify, attract, develop and promote major events for t	0	—	(18,0)	(18,0,4)	0	기본값
+body[207]	contribute to the Queensland economy;	0	—	(18,0)	(18,0,4)	0	기본값
+body[208]	attract visitors to Queensland;	0	—	(18,0)	(18,0,4)	0	기본값
+body[209]	enhance the profile of Queensland; and	0	—	(18,0)	(18,0,4)	0	기본값
+body[210]	foster community pride in Queensland;	0	—	(18,0)	(18,0,4)	0	기본값
+body[211]	To work collaboratively with the Department of Tourism, Inno	0	—	(18,0)	(18,0,4)	0	기본값
+body[212]	To conduct research into, and analysis of, tourism in Queens	0	—	(18,0)	(18,0,4)	0	기본값
+body[213]		0	—	(22,0)	(22,0,0)	0	기본값
+body[214]	Objectives	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[215]		0	—	(22,0)	(22,0,0)	0	기본값
+body[216]	TEQ’s objectives are to:	0	—	(22,0)	(22,0,0)	0	기본값
+body[217]	Contribute to the Queensland economy;	0	—	(18,0)	(18,0,2)	0	기본값
+body[218]	Attract visitors to Queensland, generating OVE;	0	—	(18,0)	(18,0,2)	0	기본값
+body[219]	Enhance the profile of Queensland; and	0	—	(18,0)	(18,0,2)	0	기본값
+body[220]	Foster community pride in Queensland.	0	—	(18,0)	(18,0,2)	0	기본값
+body[221]		0	—	(22,0)	(22,0,0)	0	기본값
+body[222]		0	—	(22,0)	(22,0,0)	0	기본값
+body[223]	Strategic Plan 2022-26	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[224]		0	—	(22,0)	(22,0,0)	0	기본값
+body[225]	The Strategic Plan 2022-26 sets out TEQ’s strategic position	0	—	(22,0)	(22,0,0)	0	기본값
+body[226]		0	—	(22,0)	(22,0,0)	0	기본값
+body[227]	The plan is available online at https://teq.queensland.com/a	0	—	(22,0)	(22,0,0)	0	기본값
+body[228]		0	—	(22,0)	(22,0,0)	0	기본값
+body[229]		0	—	(22,0)	(22,0,0)	0	기본값
+body[230]	Performance indicators	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[231]		0	—	(22,0)	(22,0,0)	0	기본값
+body[232]	A range of performance indicators measure the extent to whic	0	—	(22,0)	(22,0,0)	0	기본값
+body[233]		0	—	(22,0)	(22,0,0)	0	기본값
+body[234]	TEQ’s seven service delivery measures are included in the An	0	—	(22,0)	(22,0,0)	0	기본값
+body[235]	Industry outcome measures include increased OVE in Queenslan	0	—	(22,0)	(22,0,0)	0	기본값
+body[236]		0	—	(22,0)	(22,0,0)	0	기본값
+body[237]		0	—	(22,0)	(22,0,0)	0	기본값
+body[238]	Locations	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[239]		0	—	(22,0)	(22,0,0)	0	기본값
+body[240]	TEQ operates from a head office located in Fortitude Valley,	0	—	(22,0)	(22,0,0)	0	기본값
+body[241]	Australia and New Zealand;	0	—	(18,0)	(18,0,2)	0	기본값
+body[242]	Americas, United Kingdom and Europe;	0	—	(18,0)	(18,0,2)	0	기본값
+body[243]	Japan and Korea;	0	—	(18,0)	(18,0,2)	0	기본값
+body[244]	Mainland China, Hong Kong and Taiwan; and	0	—	(18,0)	(18,0,2)	0	기본값
+body[245]	South East Asia (Singapore, Malaysia and Indonesia) and Indi	0	—	(18,0)	(18,0,2)	0	기본값
+body[246]		0	—	(22,0)	(22,0,0)	0	기본값
+body[247]	A list of key contacts for each global hub is available at h	0	—	(22,0)	(22,0,0)	0	기본값
+body[248]		0	—	(22,0)	(22,0,0)	0	기본값
+body[249]		0	—	(22,0)	(22,0,0)	0	기본값
+body[250]	Values	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[251]		0	—	(22,0)	(22,0,0)	0	기본값
+body[252]	Lead together – guided by the Minister and the TEQ Board, we	0	—	(18,0)	(18,0,0)	0	기본값
+body[253]	One team – we work in partnership with our teammates and alw	0	—	(18,0)	(18,0,4)	0	기본값
+body[254]	Go beyond – we are creative, innovative and solutions-driven	0	—	(18,0)	(18,0,4)	0	기본값
+body[255]	Agile and responsive – we embrace emerging trends and opport	0	—	(18,0)	(18,0,4)	0	기본값
+body[256]	Landscape and operating environment	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[257]		0	—	(22,0)	(22,0,0)	0	기본값
+body[258]	The tourism and events industry continues to operate in a hi	0	—	(22,0)	(22,0,0)	0	기본값
+body[259]		0	—	(22,0)	(22,0,0)	0	기본값
+body[260]	Current strategic risks include:	0	—	(22,0)	(22,0,0)	0	기본값
+body[261]	External events such as climate change, natural disasters, g	0	—	(18,0)	(18,0,0)	0	기본값
+body[262]	Variable social and economic conditions across source market	0	—	(18,0)	(18,0,0)	0	기본값
+body[263]	Supply challenges relating to tourism experience, product an	0	—	(18,0)	(18,0,0)	0	기본값
+body[264]	Changing consumer intention, sentiment and attitudes affecti	0	—	(18,0)	(18,0,0)	0	기본값
+body[265]	Cyber security challenges that threaten systems availability	0	—	(18,0)	(18,0,0)	0	기본값
+body[266]		0	—	(22,0)	(22,0,0)	0	기본값
+body[267]	Key challenges	1	—	(20,1)	(20,1,5)		판정 필요
+body[268]	Economy	1	—	(22,1)	(22,1,4)		판정 필요
+body[269]	The economic environment presented new challenges during the	0	—	(22,0)	(22,0,4)	0	기본값
+body[270]	Similarly, businesses have faced several challenges with ris	0	—	(22,0)	(22,0,4)	0	기본값
+body[271]	The economic challenges faced domestically are echoed in man	0	—	(22,0)	(22,0,4)	0	기본값
+body[272]		0	—	(22,0)	(22,0,4)	0	기본값
+body[273]	Consumer	1	—	(22,1)	(22,1,0)		판정 필요
+body[274]	While most COVID-19 related domestic travel restrictions wer	0	—	(22,0)	(22,0,4)	0	기본값
+body[275]	This increased confidence in travel has seen Queensland reac	0	—	(22,0)	(22,0,4)	0	기본값
+body[276]	Competition also intensified throughout the year alongside c	0	—	(22,0)	(22,0,4)	0	기본값
+body[277]		0	—	(22,0)	(22,0,0)	0	기본값
+body[278]	Although the increasing cost of living has become a key conc	0	—	(22,0)	(22,0,4)	0	기본값
+body[279]	International consumers’ hesitancy towards long-haul travel 	0	—	(22,0)	(22,0,4)	0	기본값
+body[280]	With COVID-19 restrictions in Queensland eased from 2022, th	0	—	(22,0)	(22,0,4)	0	기본값
+body[281]		0	—	(22,0)	(22,0,4)	0	기본값
+body[282]	Aviation	1	—	(22,1)	(22,1,0)		판정 필요
+body[283]	Conditions in the aviation industry improved throughout 2022	0	—	(22,0)	(22,0,4)		판정 필요
+body[284]	Domestic aviation capacity across Queensland for the year en	0	—	(22,0)	(22,0,4)		판정 필요
+body[285]	The Queensland Government’s Attracting Aviation Investment F	0	—	(22,0)	(22,0,4)		판정 필요
+body[286]	An implication of the varying timing of the removal of two-w	0	—	(22,0)	(22,0,4)		판정 필요
+body[287]		0	—	(22,0)	(22,0,0)	0	기본값
+body[288]	Industry performance overview 2022-23	2	1 / 스타일outlineLvl	(24,1)	(24,1,4)		판정 필요
+body[289]	TEQ provides tourism and events research and insights to ind	0	—	(22,0)	(22,0,5)		판정 필요
+body[290]	Value of tourism to Queensland’s economy	1	—	(22,1)	(22,1,5)		판정 필요
+body[291]	The most recent State Tourism Satellite Accounts for the yea	0	—	(22,0)	(22,0,5)	0	기본값
+body[292]	Tourism directly accounted for 134,000 jobs, or 4.4 per cent	0	—	(22,0)	(22,0,4)	0	기본값
+body[293]	The majority of tourism businesses in Queensland are small b	0	—	(22,0)	(22,0,4)	0	기본값
+body[294]	Overnight Visitor Expenditure	1	—	(22,1)	(22,1,5)		판정 필요
+body[295]	The latest OVE data available is for the year ended March 20	0	—	(22,0)	(22,0,5)		판정 필요
+body[296]	The 2022-23 financial year was the first since the COVID-19 	0	—	(22,0)	(22,0,4)	0	기본값
+body[297]	According to Tourism Research Australia’s International and 	0	—	(22,0)	(22,0,4)	0	기본값
+body[298]	Queensland achieved the second highest OVE of all states and	0	—	(22,0)	(22,0,4)	0	기본값
+body[299]		0	—	(22,0)	(22,0,4)	0	기본값
+body[300]		0	—	(22,0)	(22,0,4)	0	기본값
+body[301]	Figure 1: Total OVE in Queensland, New South Wales and Victo	0	—	(22,0)	(22,0,4)	0	기본값
+body[302]	Queensland’s growth in total OVE over the year ended March 2	0	—	(22,0)	(22,0,4)	0	기본값
+body[303]	Domestic OVE in Queensland continued its strong rebound in t	0	—	(22,0)	(22,0,4)	0	기본값
+body[304]	Queensland reached record levels of OVE from both the intras	0	—	(22,0)	(22,0,4)	0	기본값
+body[305]		0	—	(22,0)	(22,0,4)	0	기본값
+body[306]		0	—	(22,0)	(22,0,4)	0	기본값
+body[307]	Figure 2: OVE in Queensland by source market.	0	—	(22,0)	(22,0,4)	0	기본값
+body[308]		0	—	(22,0)	(22,0,4)	0	기본값
+body[309]	Queensland’s market share of total (domestic plus internatio	0	—	(22,0)	(22,0,4)	0	기본값
+body[310]		0	—	(22,0)	(22,0,4)	0	기본값
+body[311]		0	—	(22,0)	(22,0,0)	0	기본값
+body[312]	Regional performance	1	—	(22,1)	(22,1,4)		판정 필요
+body[313]	Domestic OVE and visitation performance in each of Queenslan	0	—	(22,0)	(22,0,3)	0	기본값
+body[314]	All Queensland regions have now fully recovered in domestic 	0	—	(22,0)	(22,0,3)	0	기본값
+body[315]		0	—	(22,0)	(22,0,0)	0	기본값
+body[316]	Table 1: Domestic OVE and visitation in Queensland regions, 	0	—	(22,0)	(22,0,0)	0	기본값
+body[318]	* All percentages in the 'Annual change (%)' columns refer t	0	—	(15,0)	(15,0,4)	0	기본값
+body[319]		0	—	(22,0)	(22,0,0)	0	기본값
+body[320]	Forecasts	1	—	(22,1)	(22,1,0)		판정 필요
+body[321]	The latest forecasts by Tourism Economics see global interna	0	—	(22,0)	(22,0,0)	0	기본값
+body[322]	Tourism Research Australia’s domestic forecasts published in	0	—	(22,0)	(22,0,0)	0	기본값
+body[323]	International arrivals to Australia are forecast to reach 9.	0	—	(22,0)	(22,0,0)	0	기본값
+body[324]	Business sentiment	1	—	(22,1)	(22,1,6)		판정 필요
+body[325]	TEQ tracks business sentiment on a quarterly basis to unders	0	—	(22,0)	(22,0,4)	0	기본값
+body[326]	Industry sentiment was softer in the first half of 2023. In 	0	—	(22,0)	(22,0,4)	0	기본값
+body[327]	Around half of operators report they have achieved a recover	0	—	(22,0)	(22,0,4)	0	기본값
+body[328]	Social impacts of tourism and events	1	—	(22,1)	(22,1,6)		판정 필요
+body[329]	TEQ regularly monitors Queenslanders’ sentiment towards tour	0	—	(22,0)	(22,0,4)	0	기본값
+body[330]	Quarterly consumer sentiment monitoring conducted in June 20	0	—	(22,0)	(22,0,4)	0	기본값
+body[331]	TEQ's 2023 Social Indicators Study identified that Queenslan	0	—	(22,0)	(22,0,4)	0	기본값
+body[332]		0	—	(22,0)	(22,0,0)	0	기본값
+body[333]	Queensland brand performance	1	—	(22,1)	(22,1,4)		판정 필요
+body[334]	Growing equity in the Queensland brand is an important part 	0	—	(22,0)	(22,0,4)	0	기본값
+body[335]	In 2022-23 Queensland maintained the category leader positio	0	—	(22,0)	(22,0,4)	0	기본값
+body[336]		0	—	(22,0)	(22,0,0)	0	기본값
+body[337]		0	—	(22,0)	(22,0,4)	0	기본값
+body[338]		0	—	(22,0)	(22,0,0)	0	기본값
+body[339]	Our performance 2022-23	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)		판정 필요
+body[340]		0	—	(22,0)	(22,0,0)	0	기본값
+body[341]		0	—	(22,0)	(22,0,0)	0	기본값
+body[342]	Queensland Government objectives for the community	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[343]		0	—	(22,0)	(22,0,0)	0	기본값
+body[344]	In 2022-23, TEQ contributed to the Government's objectives f	0	—	(22,0)	(22,0,0)	0	기본값
+body[345]	Good jobs: Good, secure jobs in our traditional and emerging	0	—	(18,0)	(18,0,0)	0	기본값
+body[346]	Better services: Deliver even better services right across Q	0	—	(18,0)	(18,0,0)	0	기본값
+body[347]	Great lifestyle: Protect and enhance our Queensland lifestyl	0	—	(18,0)	(18,0,0)	0	기본값
+body[348]	and contributed to the following sub-objectives for the comm	0	—	(22,0)	(22,0,0)	0	기본값
+body[349]	Supporting jobs;	0	—	(18,0)	(18,0,0)	0	기본값
+body[350]	Backing small business;	0	—	(18,0)	(18,0,0)	0	기본값
+body[351]	Protecting the environment;	0	—	(18,0)	(18,0,0)	0	기본값
+body[352]	Growing our regions; and	0	—	(18,0)	(18,0,0)	0	기본값
+body[353]	Honouring and embracing our rich and ancient cultural histor	0	—	(18,0)	(18,0,0)	0	기본값
+body[354]	TEQ’s work across state government and in partnership with l	0	—	(22,0)	(22,0,0)	0	기본값
+body[355]	In 2022-23, TEQ worked closely with DTIS and partnered with 	0	—	(22,0)	(22,0,0)	0	기본값
+body[356]	TEQ employees have a responsibility to create a sustainable 	0	—	(20,0)	(20,0,0)	0	기본값
+body[357]	TEQ remains committed to working closely with DTIS and other	0	—	(22,0)	(22,0,4)	0	기본값
+body[358]		0	—	(22,0)	(22,0,0)	0	기본값
+body[359]		0	—	(22,0)	(22,0,0)	0	기본값
+body[360]	Service areas and service standards	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[361]		0	—	(22,0)	(22,0,0)	0	기본값
+body[362]	Service area objective	1	—	(22,1)	(22,1,0)		판정 필요
+body[363]	To grow the tourism and events industry in partnership with 	0	—	(22,0)	(22,0,4)	0	기본값
+body[364]		0	—	(22,0)	(22,0,0)	0	기본값
+body[365]	TEQ committed to deliver seven service standard measures in 	0	—	(22,0)	(22,0,0)	0	기본값
+body[366]		0	—	(22,0)	(22,0,0)	0	기본값
+body[367]		0	—	(22,0)	(22,0,0)	0	기본값
+body[368]	Table 2: Annual Performance Statement 2022-23.	0	—	(22,0)	(22,0,0)	0	기본값
+body[370]	Notes:	0	—	(22,0)	(22,0,5)		판정 필요
+body[371]	The 2022–23 actuals significantly outperformed their respect	0	—	(22,0)	(22,0,2)	0	기본값
+body[372]	The publicity and promotional value result exceeded the 2022	0	—	(22,0)	(22,0,2)	0	기본값
+body[373]	The 2022–23 actual collaborative value is higher than the 20	0	—	(22,0)	(22,0,2)	0	기본값
+body[374]	This service standard has been reclassified as a measure of 	0	—	(22,0)	(22,0,2)	0	기본값
+body[375]		0	—	(22,0)	(22,0,5)	0	기본값
+body[376]		0	—	(18,0)	(18,0,4)	0	기본값
+body[377]	Key achievements 2022-23	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)		판정 필요
+body[378]		0	—	(22,0)	(22,0,0)	0	기본값
+body[379]	TEQ progressed priorities under five strategic pillars to ac	0	—	(22,0)	(22,0,0)	0	기본값
+body[380]	Stakeholder and industry engagement	0	—	(18,0)	(18,0,4)	0	기본값
+body[381]	Consumer demand	0	—	(18,0)	(18,0,4)	0	기본값
+body[382]	Events and experiences	0	—	(18,0)	(18,0,4)	0	기본값
+body[383]	Strategy and research	0	—	(18,0)	(18,0,4)	0	기본값
+body[384]	High performing organisation.	0	—	(18,0)	(18,0,4)	0	기본값
+body[385]	The following is an overview of the major achievements and h	0	—	(22,0)	(22,0,4)	0	기본값
+body[386]		0	—	(24,0)	(24,0,0)	0	기본값
+body[387]	Stakeholder and industry engagement	2	1 / 스타일outlineLvl	(24,1)	(24,1,4)		판정 필요
+body[388]		0	—	(22,0)	(22,0,0)	0	기본값
+body[389]	Engage, influence and collaborate with key stakeholders acro	0	—	(22,1)	(22,1,0)		판정 필요
+body[390]	Delivered the Australian Tourism Exchange (ATE) 2023 on the 	0	—	(18,0)	(18,0,4)	0	기본값
+body[391]	Engaged with more than 1,650 industry stakeholders through l	0	—	(18,0)	(18,0,4)	0	기본값
+body[392]	During the first 100 working days of TEQ Chief Executive Off	0	—	(18,0)	(18,0,4)	0	기본값
+body[393]	Delivered a refreshed ‘Conversations with Industry’ series b	0	—	(18,0)	(18,0,4)	0	기본값
+body[394]	Delivered global market briefings to 300 industry representa	0	—	(18,0)	(18,0,4)	0	기본값
+body[395]	Supported the Tourism Inter-Departmental Committee to drive 	0	—	(18,0)	(18,0,4)	0	기본값
+body[396]	Participated in the Australian Standing Committee on Tourism	0	—	(18,0)	(18,0,4)	0	기본값
+body[397]	Provided input to several government and industry working gr	0	—	(18,0)	(18,0,4)	0	기본값
+body[398]	Administered funding to the Queensland Regional Tourism Netw	0	—	(18,0)	(18,0,4)	0	기본값
+body[399]	Delivered the annual DestinationQ forum in partnership with 	0	—	(18,0)	(18,0,4)	0	기본값
+body[400]	Participated in the sixth Cohort Master Reef Field School on	0	—	(18,0)	(18,0,4)	0	기본값
+body[401]	Attended the Seatrade Cruise global conference in Fort Laude	0	—	(18,0)	(18,0,4)	0	기본값
+body[402]	Connected with international education agents at the 16th an	0	—	(18,0)	(18,0,4)	0	기본값
+body[403]		0	—	(22,0)	(22,0,0)	0	기본값
+body[404]		0	—	(22,0)	(22,0,0)	0	기본값
+body[405]	Consumer demand	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[406]	Build Queensland’s global competitive position to drive awar	0	—	(22,1)	(22,1,4)		판정 필요
+body[407]	Continued the evolution of Queensland’s brand strategy. This	0	—	(18,0)	(18,0,4)	0	기본값
+body[408]	Continued to evolve TEQ’s global consumer segmentation archi	0	—	(18,0)	(18,0,4)	0	기본값
+body[409]	Launched two major brand advertising campaigns in the Austra	0	—	(18,0)	(18,0,4)	0	기본값
+body[410]	The ‘Seize the Days’ campaign launched in New South Wales, V	0	—	(18,0)	(18,0,4)	0	기본값
+body[411]	TEQ’s ‘Queensland is Calling’ campaign targeted travellers i	0	—	(18,0)	(18,0,4)	0	기본값
+body[412]	Continued the global ‘Working Holiday Maker’ campaign, which	0	—	(18,0)	(18,0,4)	0	기본값
+body[413]	Leveraged Tourism Australia’s ‘Come & Say G’day’ global bran	0	—	(18,0)	(18,0,4)	0	기본값
+body[414]	Progressed media opportunities to increase global awareness 	0	—	(18,0)	(18,0,4)	0	기본값
+body[415]		0	—	(22,0)	(22,0,0)	0	기본값
+body[416]	Delivered an ‘always on’ partnership approach with Virgin Au	0	—	(18,0)	(18,0,4)	0	기본값
+body[417]	Delivered a series of ‘always on’ campaigns to promote Queen	0	—	(18,0)	(18,0,4)	0	기본값
+body[418]	Drove consideration for Queensland with ‘always on’ media ac	0	—	(18,0)	(18,0,4)	0	기본값
+body[419]	Executed dedicated marketing in partnership with key event p	0	—	(18,0)	(18,0,4)	0	기본값
+body[420]	Contributed to K’gari cross-agency working groups with key g	0	—	(18,0)	(18,0,4)	0	기본값
+body[421]	Continued to deliver TEQ’s digital transformation program, w	0	—	(18,0)	(18,0,4)	0	기본값
+body[422]	The global digital platform supported 22 major campaigns thr	0	—	(18,0)	(18,0,4)	0	기본값
+body[423]	Developed TEQ’s Data Strategy 2.0, a four-year strategy (202	0	—	(18,0)	(18,0,4)	0	기본값
+body[424]	Continued delivery of the Industry Media Agency for Tourism 	0	—	(18,0)	(18,0,4)	0	기본값
+body[425]	Supported Tourism Australia in delivering the National Exper	0	—	(18,0)	(18,0,4)	0	기본값
+body[426]	Continued to support DTIS in the implementation of the 2022-	0	—	(18,0)	(18,0,4)	0	기본값
+body[427]		0	—	(22,0)	(22,0,0)	0	기본값
+body[428]	Adopted a phased messaging approach to international marketi	0	—	(18,0)	(18,0,4)	0	기본값
+body[429]	Generated more than 192,000 passengers to Queensland through	0	—	(18,0)	(18,0,4)	0	기본값
+body[430]	Recommenced international missions as part of the Reconnecti	0	—	(18,0)	(18,0,4)	0	기본값
+body[431]	Activated re-entry plans for the China market in line with m	0	—	(18,0)	(18,0,4)	0	기본값
+body[432]	Led a Team Queensland mission to China in April 2023 with re	0	—	(18,0)	(18,0,4)	0	기본값
+body[433]	Signed a Memorandum of Understanding (MOU) with Singapore Ai	0	—	(18,0)	(18,0,4)	0	기본값
+body[434]	Attended the Australian Tourism Export Council’s (ATEC) ‘Mee	0	—	(18,0)	(18,0,4)	0	기본값
+body[435]	Secured the rights to host ‘G’day Australia’ in Cairns in Oc	0	—	(18,0)	(18,0,4)	0	기본값
+body[436]		0	—	(18,0)	(18,0,0)	0	기본값
+body[437]		0	—	(22,0)	(22,0,0)	0	기본값
+body[438]		0	—	(22,0)	(22,0,0)	0	기본값
+body[439]	Events and experiences	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[440]	Empower and support tourism and events businesses to exceed 	0	—	(22,1)	(22,1,4)		판정 필요
+body[441]	Supported 249 events staged during 2022-23 (including 78 maj	0	—	(18,0)	(18,0,4)	0	기본값
+body[442]	Continued to secure and retain high value major events such 	0	—	(18,0)	(18,0,4)	0	기본값
+body[443]	Attracted several new major events to be held in Queensland 	0	—	(18,0)	(18,0,4)	0	기본값
+body[444]	Supported 115 destination events across three funding rounds	0	—	(18,0)	(18,0,4)	0	기본값
+body[445]	Secured 23 business events through TEQ’s Acquisition and Lev	0	—	(18,0)	(18,0,4)	0	기본값
+body[446]	Commenced development of a Queensland Business Events Indust	0	—	(18,0)	(18,0,4)	0	기본값
+body[447]	Launched a dedicated online hub to showcase the state’s capa	0	—	(18,0)	(18,0,4)	0	기본값
+body[448]	Promoted the Queensland Government’s Queensland Music Trails	0	—	(18,0)	(18,0,4)	0	기본값
+body[449]	Continued implementation of the Best of Queensland Experienc	0	—	(18,0)	(18,0,4)	0	기본값
+body[450]	Refined and formalised the Transformational Experiences Ment	0	—	(18,0)	(18,0,4)	0	기본값
+body[451]	Continued to elevate Aboriginal and Torres Strait Islander c	0	—	(18,0)	(18,0,4)	0	기본값
+body[452]	Supported 14 Aboriginal and Torres Strait Islander tourism o	0	—	(18,0)	(18,0,0)	0	기본값
+body[453]	Increased its expenditure with Aboriginal and Torres Strait 	0	—	(18,0)	(18,0,1)	0	기본값
+body[454]	Assessed 38 Aboriginal and Torres Strait Islander businesses	0	—	(18,0)	(18,0,1)	0	기본값
+body[455]	Undertook community engagement and stakeholder consultation 	0	—	(18,0)	(18,0,1)	0	기본값
+body[456]	Leveraged the increased demand for Drive Tourism that result	0	—	(18,0)	(18,0,4)	0	기본값
+body[457]	Implemented actions for the second year of TEQ’s Nature-base	0	—	(18,0)	(18,0,4)	0	기본값
+body[458]	Profiling nature-based experiences in TEQ’s consumer-focused	0	—	(18,0)	(18,0,1)	0	기본값
+body[459]	Development of the Wet Tropics World Heritage Guide program 	0	—	(18,0)	(18,0,1)	0	기본값
+body[460]	Strengthening the association of Queensland as a nature and 	0	—	(18,0)	(18,0,1)	0	기본값
+body[461]	Further embedding sustainability into TEQ internal policies;	0	—	(18,0)	(18,0,1)	0	기본값
+body[462]	A 3.8 per cent increase in the number of ECO Certified touri	0	—	(18,0)	(18,0,1)	0	기본값
+body[463]	A 6.7 per cent increase in nature-based experiences in BOQEP	0	—	(18,0)	(18,0,1)	0	기본값
+body[464]	121 nature-based operators across Queensland mentored throug	0	—	(18,0)	(18,0,1)	0	기본값
+body[465]	Creation of a Dinosaur Tourism Collective in Outback Queensl	0	—	(18,0)	(18,0,1)	0	기본값
+body[466]		0	—	(22,0)	(22,0,0)	0	기본값
+body[467]	Delivered targeted initiatives that promote accessible touri	0	—	(18,0)	(18,0,4)	0	기본값
+body[468]	Expanding the skillset of TEMP mentors to include an all-abi	0	—	(18,0)	(18,0,1)	0	기본값
+body[469]	Collaborating with the ATDW to highlight more accessible tou	0	—	(18,0)	(18,0,1)	0	기본값
+body[470]	Sharing information in industry newsletters and updates on Y	0	—	(18,0)	(18,0,1)	0	기본값
+body[471]	Developing a broader Accessible and Inclusive Tourism plan t	0	—	(18,0)	(18,0,1)	0	기본값
+body[472]	Strategy and research	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[473]	Conduct research and analysis into global economic impacts, 	0	—	(22,1)	(22,1,4)		판정 필요
+body[474]	Participated in the THRIVE 2030 Industry Data and Expert Ana	0	—	(18,0)	(18,0,4)	0	기본값
+body[475]	Worked collectively with DTIS on developing the balanced sco	0	—	(18,0)	(18,0,4)	0	기본값
+body[476]	Monitored the performance of the tourism ecosystem using a r	0	—	(18,0)	(18,0,4)	0	기본값
+body[477]	Introduced a new interactive dashboard on teq.queensland.com	0	—	(18,0)	(18,0,4)	0	기본값
+body[478]	Undertook a range of primary research to monitor community a	0	—	(18,0)	(18,0,4)	0	기본값
+body[479]	Monitored consumer sentiment via consumer pulse surveys and 	0	—	(18,0)	(18,0,4)	0	기본값
+body[480]	Conducted brand performance and campaign tracking research t	0	—	(18,0)	(18,0,4)	0	기본값
+body[481]	Delivered aviation analysis and insights to support the asse	0	—	(18,0)	(18,0,4)	0	기본값
+body[482]	Circulated detailed market-by-market, global market and avia	0	—	(18,0)	(18,0,4)	0	기본값
+body[483]	Conducted stakeholder engagement research to understand how 	0	—	(18,0)	(18,0,4)	0	기본값
+body[484]		0	—	(22,0)	(22,0,0)	0	기본값
+body[485]		0	—	(22,0)	(22,0,0)	0	기본값
+body[486]		0	—	(22,0)	(22,0,0)	0	기본값
+body[487]		0	—	(22,0)	(22,0,0)	0	기본값
+body[488]	High performing organisation	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[489]	Continuous improvement of organisational capacity, efficienc	0	—	(22,1)	(22,1,5)		판정 필요
+body[490]	Implemented NetSuite as TEQ's new finance system, replacing 	0	—	(18,0)	(18,0,4)	0	기본값
+body[491]	Delivered training to staff and management on the Public Sec	0	—	(18,0)	(18,0,4)	0	기본값
+body[492]	Launched TEQ’s Innovate Reconciliation Action Plan (RAP) dur	0	—	(18,0)	(18,0,4)	0	기본값
+body[493]	Continued TEQ's commitment to the prevention of domestic and	0	—	(18,0)	(18,0,4)	0	기본값
+body[494]	Delivered TEQ’s in-house Executive Readiness and Advanced Le	0	—	(18,0)	(18,0,4)	0	기본값
+body[495]	Delivered training to Leaders and Directors on workplace men	0	—	(18,0)	(18,0,4)	0	기본값
+body[496]	Introduced a revised reward and recognition program for TEQ 	0	—	(18,0)	(18,0,4)	0	기본값
+body[497]	Advanced several sustainability initiatives including conduc	0	—	(18,0)	(18,0,4)	0	기본값
+body[498]	Partnered with EarthCheck, in conjunction with DTIS and QTIC	0	—	(18,0)	(18,0,4)	0	기본값
+body[499]	Continued review of process efficiencies and automation oppo	0	—	(18,0)	(18,0,4)	0	기본값
+body[500]	Enhanced TEQ's digital platform capability to drive informed	0	—	(18,0)	(18,0,4)	0	기본값
+body[501]	Redeveloped the Best of Queensland system to introduce autom	0	—	(18,0)	(18,0,4)	0	기본값
+body[502]	Transitioned to new global media agency Dentsu Queensland to	0	—	(18,0)	(18,0,4)	0	기본값
+body[503]		0	—	(22,0)	(22,0,0)	0	기본값
+body[504]	Looking forward 2023-24	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[505]	As identified in the TEQ Strategic Plan 2023-27, opportunity	0	—	(22,0)	(22,0,0)		판정 필요
+body[506]	Accelerate the performance of the Queensland visitor economy	0	—	(18,0)	(18,0,4)	0	기본값
+body[507]	Engage and collaborate with key stakeholders across the tour	0	—	(18,0)	(18,0,4)	0	기본값
+body[508]	Pursue tourism industry growth and increase competitiveness 	0	—	(18,0)	(18,0,4)	0	기본값
+body[509]		0	—	(22,0)	(22,0,0)	0	기본값
+body[510]	TEQ will achieve its objectives in 2023-24 by:	0	—	(22,0)	(22,0,0)		판정 필요
+body[511]	Working with broader government and industry to support tour	0	—	(18,0)	(18,0,4)	0	기본값
+body[512]	Implementing the TEQ Blueprint to deliver optimal outcomes f	0	—	(18,0)	(18,0,4)	0	기본값
+body[513]	Gain the dominant share of Australia’s domestic holiday mark	0	—	(18,0)	(18,0,4)	0	기본값
+body[514]	Assist industry to grow international OVE to $11 billion.	0	—	(18,0)	(18,0,4)	0	기본값
+body[515]	Build a $2 billion Global Events Calendar.	0	—	(18,0)	(18,0,4)	0	기본값
+body[516]	Use the strength and influence of Queensland’s destinations 	0	—	(18,0)	(18,0,4)	0	기본값
+body[517]	Deliver cutting-edge, high-impact marketing campaigns to dri	0	—	(18,0)	(18,0,4)	0	기본값
+body[518]	The Blueprint and Five-point Plan will be delivered through 	0	—	(18,0)	(18,0,4)	0	기본값
+body[519]	Developing and implementing a global marketing strategy and 	0	—	(18,0)	(18,0,4)	0	기본값
+body[520]	Building Queensland’s global competitive position to drive a	0	—	(18,0)	(18,0,4)	0	기본값
+body[521]	Growing a distinctive and coordinated events calendar of maj	0	—	(18,0)	(18,0,4)	0	기본값
+body[522]	Guiding and empowering the tourism network to deliver transf	0	—	(18,0)	(18,0,4)	0	기본값
+body[523]	Focusing efforts to engage, influence and collaborate with k	0	—	(18,0)	(18,0,4)	0	기본값
+body[524]	Conducting research and analysis into global economic impact	0	—	(18,0)	(18,0,4)	0	기본값
+body[525]		0	—	(22,0)	(22,0,0)	0	기본값
+body[526]	Corporate governance	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)		판정 필요
+body[527]		0	—	(22,0)	(22,0,0)	0	기본값
+body[528]	Our people	2	1 / 스타일outlineLvl	(24,1)	(24,1,4)		판정 필요
+body[529]		0	—	(22,0)	(22,0,0)	0	기본값
+body[530]	Executive management	1	—	(22,1)	(22,1,4)		판정 필요
+body[531]		0	—	(22,0)	(22,0,0)	0	기본값
+body[532]	At 30 June 2023, TEQ's senior executive team comprised three	0	—	(22,0)	(22,0,0)	0	기본값
+body[533]		0	—	(22,0)	(22,0,0)	0	기본값
+body[534]	Nick Elliott – Group Executive Corporate and Industry;	0	—	(18,0)	(18,0,0)	0	기본값
+body[535]	Kate Duffy – Acting Group Executive Marketing; and	0	—	(18,0)	(18,0,0)	0	기본값
+body[536]	Peter Hunt – Acting Group Executive Events and Experiences.	0	—	(18,0)	(18,0,0)	0	기본값
+body[537]		0	—	(22,0)	(22,0,0)	0	기본값
+body[538]	Responsibilities of the Executive management team are outlin	0	—	(22,0)	(22,0,0)	0	기본값
+body[539]		0	—	(22,0)	(22,0,0)	0	기본값
+body[540]	Organisational structure	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[541]		0	—	(22,0)	(22,0,0)	0	기본값
+body[542]		0	—	(22,0)	(22,0,0)	0	기본값
+body[543]		0	—	(22,0)	(22,0,0)	0	기본값
+body[545]		0	—	(22,0)	(22,0,0)	0	기본값
+body[546]		0	—	(22,0)	(22,0,0)	0	기본값
+body[548]		0	—	(22,0)	(22,0,0)	0	기본값
+body[549]		0	—	(22,0)	(22,0,0)	0	기본값
+body[550]		0	—	(22,0)	(22,0,0)	0	기본값
+body[554]		0	—	(22,0)	(22,0,0)	0	기본값
+body[555]		0	—	(22,0)	(22,0,0)	0	기본값
+body[561]		0	—	(22,0)	(22,0,0)	0	기본값
+body[564]		0	—	(22,0)	(22,0,0)	0	기본값
+body[566]		0	—	(22,0)	(22,0,0)	0	기본값
+body[570]		0	—	(22,0)	(22,0,0)	0	기본값
+body[571]		0	—	(22,0)	(22,0,0)	0	기본값
+body[575]		0	—	(22,0)	(22,0,0)	0	기본값
+body[576]		0	—	(22,0)	(22,0,0)	0	기본값
+body[578]		0	—	(22,0)	(22,0,0)	0	기본값
+body[579]		0	—	(22,0)	(22,0,0)	0	기본값
+body[582]		0	—	(22,0)	(22,0,0)	0	기본값
+body[583]		0	—	(22,0)	(22,0,0)	0	기본값
+body[585]		0	—	(22,0)	(22,0,0)	0	기본값
+body[586]		0	—	(22,0)	(22,0,4)	0	기본값
+body[587]	Figure 3: Organisational chart as at 30 June 2023.	0	—	(22,0)	(22,0,4)	0	기본값
+body[588]	Workforce planning and performance	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[589]	TEQ is committed to attracting and retaining an inclusive, d	0	—	(18,0)	(18,0,3)	0	기본값
+body[590]	Work commenced on the development of an Equity, Diversity an	0	—	(18,0)	(18,0,4)	0	기본값
+body[591]	Table 3. Target group data.	0	—	(18,0)	(18,0,3)	0	기본값
+body[593]		0	—	(24,0)	(24,0,0)	0	기본값
+body[594]		0	—	(24,0)	(24,0,0)	0	기본값
+body[595]	Employee Relations Framework	1	—	(20,1)	(20,1,4)		판정 필요
+body[596]		0	—	(22,0)	(22,0,0)	0	기본값
+body[597]	TEQ employees are remunerated under the following instrument	0	—	(18,0)	(18,0,0)	0	기본값
+body[598]		0	—	(18,0)	(18,0,0)	0	기본값
+body[599]	Tourism and Events Queensland Certified Agreement 2019;	0	—	(18,0)	(18,0,0)	0	기본값
+body[600]	Tourism and Events Queensland Award - State 2015;	0	—	(18,0)	(18,0,0)	0	기본값
+body[601]	Common law employment contracts; and	0	—	(18,0)	(18,0,0)	0	기본값
+body[602]	Local legislation and conditions for international based pos	0	—	(18,0)	(18,0,0)	0	기본값
+body[603]		0	—	(22,0)	(22,0,0)	0	기본값
+body[604]	Tourism and Events Queensland Board	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[605]	Under the Tourism and Events Queensland Act 2012, the Chair 	0	—	(22,0)	(22,0,5)	0	기본값
+body[606]		0	—	(22,0)	(22,0,0)	0	기본값
+body[607]	Board appointments have regard to the person’s experience an	0	—	(22,0)	(22,0,0)	0	기본값
+body[608]	TEQ’s Board is responsible for the overall performance of th	0	—	(22,0)	(22,0,5)		판정 필요
+body[609]	Duties and responsibilities of TEQ’s Board include:	0	—	(22,0)	(22,0,5)		판정 필요
+body[610]	Ensuring TEQ’s strategic direction is aligned to the needs o	0	—	(18,0)	(18,0,2)	0	기본값
+body[611]	Conducting meetings of the members (including its committees	0	—	(18,0)	(18,0,0)	0	기본값
+body[612]	Agreeing on performance targets and monitoring performance;	0	—	(18,0)	(18,0,0)	0	기본값
+body[613]	Approving the strategic direction and related objectives for	0	—	(18,0)	(18,0,0)	0	기본값
+body[614]	Considering and approving the annual budget, as proposed by 	0	—	(18,0)	(18,0,0)	0	기본값
+body[615]	Ensuring business risks are identified and approving systems	0	—	(18,0)	(18,0,0)	0	기본값
+body[616]	Monitoring the financial performance of the organisation and	0	—	(18,0)	(18,0,0)	0	기본값
+body[617]	Determining and approving the level of authority to be deleg	0	—	(18,0)	(18,0,0)	0	기본값
+body[618]	TEQ strives to hold Board meetings in regional areas to prov	0	—	(22,0)	(22,0,5)	0	기본값
+body[619]	Meeting attendance by TEQ Board members is included in the G	0	—	(22,0)	(22,0,5)		판정 필요
+body[620]		0	—	(22,0)	(22,0,0)	0	기본값
+body[621]	Table 4. Names, positions and appointment terms for members 	0	—	(22,0)	(22,0,0)	0	기본값
+body[623]		0	—	(22,0)	(22,0,0)	0	기본값
+body[624]		0	—	(22,0)	(22,0,0)	0	기본값
+body[625]		0	—	(22,0)	(22,0,0)	0	기본값
+body[626]	Board committees	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[627]	To foster good corporate governance and for the board to foc	0	—	(22,0)	(22,0,5)	0	기본값
+body[628]		0	—	(22,0)	(22,0,0)	0	기본값
+body[629]	Audit and Remuneration Committee	1	—	(22,1)	(22,1,0)		판정 필요
+body[630]	The Audit and Remuneration Committee assists the board in fu	0	—	(22,0)	(22,0,5)	0	기본값
+body[631]	The reliability and integrity of financial information for i	0	—	(18,0)	(18,0,4)	0	기본값
+body[632]	Compliance with legislative, regulatory, contractual, policy	0	—	(18,0)	(18,0,4)	0	기본값
+body[633]	The integrity of TEQ’s internal control framework;	0	—	(18,0)	(18,0,4)	0	기본값
+body[634]	Assessing and reviewing strategic risks, and;	0	—	(18,0)	(18,0,4)	0	기본값
+body[635]	Safeguarding the independence of the external and internal a	0	—	(18,0)	(18,0,4)	0	기본값
+body[636]	The Committee regularly reports to the board on its activiti	0	—	(22,0)	(22,0,5)		판정 필요
+body[637]		0	—	(22,0)	(22,0,0)	0	기본값
+body[638]	Four Audit and Remuneration Committee meetings were held in 	0	—	(22,0)	(22,0,0)	0	기본값
+body[639]		0	—	(22,0)	(22,0,0)	0	기본값
+body[640]	Table 5. Names, positions and appointment terms for members 	0	—	(22,0)	(22,0,0)	0	기본값
+body[642]		0	—	(22,0)	(22,0,0)	0	기본값
+body[643]		0	—	(22,0)	(22,0,0)	0	기본값
+body[644]		0	—	(22,0)	(22,0,0)	0	기본값
+body[645]	Events Committee	1	—	(22,1)	(22,1,0)		판정 필요
+body[646]	The Events Committee is governed by a Committee Charter and 	0	—	(22,0)	(22,0,5)	0	기본값
+body[647]	Six Events Committee meetings and one extraordinary meeting 	0	—	(22,0)	(22,0,5)		판정 필요
+body[648]	Table 6. Names, positions and appointment terms for members 	0	—	(22,0)	(22,0,4)	0	기본값
+body[650]		0	—	(22,0)	(22,0,2)	0	기본값
+body[651]		0	—	(22,0)	(22,0,2)	0	기본값
+body[652]		0	—	(22,0)	(22,0,0)	0	기본값
+body[653]	Aboriginal and Torres Strait Islander Committee	1	—	(22,1)	(22,1,0)		판정 필요
+body[654]	The Aboriginal and Torres Strait Islander Committee is gover	0	—	(22,0)	(22,0,5)		판정 필요
+body[655]	Three Aboriginal and Torres Strait Islander Committee meetin	0	—	(22,0)	(22,0,5)	0	기본값
+body[656]	Table 7. Names, positions and appointment terms for members 	0	—	(22,0)	(22,0,4)	0	기본값
+body[658]	* The four advisors’ terms were extended for an additional 1	0	—	(16,0)	(16,0,2)	0	기본값
+body[659]	Government bodies	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[660]		0	—	(22,0)	(22,0,0)	0	기본값
+body[662]		0	—	(22,0)	(22,0,0)	0	기본값
+body[663]		0	—	(22,0)	(22,0,0)	0	기본값
+body[664]		0	—	(22,0)	(22,0,0)	0	기본값
+body[665]		0	—	(22,0)	(22,0,0)	0	기본값
+body[667]		0	—	(22,0)	(22,0,0)	0	기본값
+body[669]		0	—	(22,0)	(22,0,0)	0	기본값
+body[670]		0	—	(22,0)	(22,0,0)	0	기본값
+body[672]		0	—	(22,0)	(22,0,4)	0	기본값
+body[673]		0	—	(22,0)	(22,0,0)	0	기본값
+body[675]		0	—	(22,0)	(22,0,4)	0	기본값
+body[676]	Statutory obligations	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[677]		0	—	(22,0)	(22,0,4)	0	기본값
+body[678]	Public Sector Ethics Act 1994	1	—	(22,1)	(22,1,4)		판정 필요
+body[679]	TEQ’s Code of Conduct (the code) is aligned with the four et	0	—	(22,0)	(22,0,4)	0	기본값
+body[680]		0	—	(22,0)	(22,0,4)	0	기본값
+body[681]	Work Health and Safety Act 2011	1	—	(22,1)	(22,1,4)		판정 필요
+body[682]	TEQ’s Work Health and Safety (WHS) Committee meets quarterly	0	—	(22,0)	(22,0,4)	0	기본값
+body[683]	Initiatives undertaken in 2022-23 to support this objective 	0	—	(22,0)	(22,0,4)		판정 필요
+body[684]	Increased employee awareness and participation in work healt	0	—	(18,0)	(18,0,4)	0	기본값
+body[685]	Undertook WHS inductions for all new employees;	0	—	(18,0)	(18,0,4)	0	기본값
+body[686]	Continued the provision of a confidential counselling servic	0	—	(18,0)	(18,0,4)	0	기본값
+body[687]	Updated the WHS management system policies and procedures;	0	—	(18,0)	(18,0,4)	0	기본값
+body[688]	Delivered training on workplace mental health and practical 	0	—	(18,0)	(18,0,4)	0	기본값
+body[689]	Continued to support employee’s health and wellbeing by prov	0	—	(18,0)	(18,0,4)	0	기본값
+body[690]	Encouraged Brisbane-based employees to complete the online f	0	—	(18,0)	(18,0,4)	0	기본값
+body[691]	Provided first aid certification for employees supporting th	0	—	(18,0)	(18,0,4)	0	기본값
+body[692]	Updated the fire safety equipment at TEQ Brisbane office.	0	—	(18,0)	(18,0,4)	0	기본값
+body[693]		0	—	(22,0)	(22,0,4)	0	기본값
+body[694]	Human Rights Act 2019	1	—	(22,1)	(22,1,4)		판정 필요
+body[695]	During 2022-23 TEQ continued to review human resources docum	0	—	(22,0)	(22,0,0)	0	기본값
+body[696]		0	—	(22,0)	(22,0,0)	0	기본값
+body[697]	TEQ received no human rights complaints between 1 July 2022 	0	—	(22,0)	(22,0,0)	0	기본값
+body[698]		0	—	(22,0)	(22,0,4)	0	기본값
+body[699]		0	—	(22,0)	(22,0,4)	0	기본값
+body[700]		0	—	(22,0)	(22,0,0)	0	기본값
+body[701]		0	—	(22,0)	(22,0,0)	0	기본값
+body[702]		0	—	(22,0)	(22,0,0)	0	기본값
+body[703]	Risk management	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[704]		0	—	(22,0)	(22,0,0)	0	기본값
+body[705]	As required by the Financial Accountability Act 2009 and the	0	—	(22,0)	(22,0,0)	0	기본값
+body[706]		0	—	(22,0)	(22,0,0)	0	기본값
+body[707]	The TEQ board, Chief Executive Officer and executive managem	0	—	(22,0)	(22,0,0)		판정 필요
+body[708]	Ensuring TEQ has a robust internal culture and process that 	0	—	(18,0)	(18,0,0)	0	기본값
+body[709]	Achieving its business objectives while managing the impact 	0	—	(18,0)	(18,0,0)	0	기본값
+body[710]	Behaving as responsible and ethical corporate citizens, prot	0	—	(18,0)	(18,0,0)	0	기본값
+body[711]	Finding the right balance between the cost of control and th	0	—	(18,0)	(18,0,0)	0	기본값
+body[712]	Protecting and enhancing the TEQ ‘brands’ and assisting the 	0	—	(18,0)	(18,0,0)	0	기본값
+body[713]		0	—	(22,0)	(22,0,0)	0	기본값
+body[714]	TEQ manages strategic risk and enables opportunities by:	0	—	(22,0)	(22,0,0)		판정 필요
+body[715]	Working across government and in partnership with RTOs, indu	0	—	(18,0)	(18,0,2)		판정 필요
+body[716]	Taking a strategic and targeted approach to global consumer 	0	—	(18,0)	(18,0,2)		판정 필요
+body[717]	Utilising insights, research, technology, data and analysis 	0	—	(18,0)	(18,0,2)		판정 필요
+body[718]	Supporting DTIS and industry with the supply and development	0	—	(18,0)	(18,0,2)	0	기본값
+body[719]	Building people, process and system capabilities to ensure e	0	—	(18,0)	(18,0,2)	0	기본값
+body[720]	Implementing a robust crisis response framework to enable bu	0	—	(18,0)	(18,0,0)	0	기본값
+body[721]		0	—	(18,0)	(18,0,0)	0	기본값
+body[722]	Strategic risks are regularly reviewed and reported to the A	0	—	(22,0)	(22,0,0)	0	기본값
+body[723]		0	—	(22,0)	(22,0,0)	0	기본값
+body[724]		0	—	(22,0)	(22,0,0)	0	기본값
+body[725]	Internal audit	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[726]		0	—	(24,0)	(24,0,0)	0	기본값
+body[727]	TEQ’s internal audit function advises all levels of manageme	0	—	(22,0)	(22,0,0)	0	기본값
+body[728]		0	—	(22,0)	(22,0,0)	0	기본값
+body[729]	The internal audit function continuously reinforces manageme	0	—	(22,0)	(22,0,0)	0	기본값
+body[730]		0	—	(22,0)	(22,0,0)	0	기본값
+body[731]	TEQ’s annual and strategic internal audit plan is developed 	0	—	(22,0)	(22,0,0)	0	기본값
+body[732]		0	—	(22,0)	(22,0,0)	0	기본값
+body[733]	During the year the internal audit function:	0	—	(22,0)	(22,0,0)		판정 필요
+body[734]	Worked in accordance with a board-approved annual and strate	0	—	(18,0)	(18,0,0)	0	기본값
+body[735]	Conducted internal audits in the areas of human resources, T	0	—	(18,0)	(18,0,0)	0	기본값
+body[736]	Acted independently of management and the external auditors.	0	—	(18,0)	(18,0,0)	0	기본값
+body[737]		0	—	(22,0)	(22,0,0)	0	기본값
+body[738]	Deloitte was TEQ’s appointed internal audit service provider	0	—	(22,0)	(22,0,0)		판정 필요
+body[739]		0	—	(22,0)	(22,0,0)	0	기본값
+body[740]		0	—	(22,0)	(22,0,0)	0	기본값
+body[741]		0	—	(22,0)	(22,0,0)	0	기본값
+body[742]	External scrutiny	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[743]		0	—	(24,0)	(24,0,0)	0	기본값
+body[744]	Each year, an external audit is conducted of TEQ’s consolida	0	—	(22,0)	(22,0,0)	0	기본값
+body[745]	TEQ consolidated financial statements for 2022-23 on 31 Augu	0	—	(18,0)	(18,0,4)	0	기본값
+body[746]	TEQ Employing Office financial statements for 2022-23 on 31 	0	—	(18,0)	(18,0,2)	0	기본값
+body[747]	Gold Coast Events Management Ltd financial statements for 20	0	—	(18,0)	(18,0,2)	0	기본값
+body[748]		0	—	(18,0)	(18,0,0)	0	기본값
+body[749]	There were no material issues identified by external audit i	0	—	(22,0)	(22,0,0)	0	기본값
+body[750]		0	—	(22,0)	(22,0,0)	0	기본값
+body[751]	During 2022-23 the Queensland Audit Office conducted a revie	0	—	(22,0)	(22,0,0)	0	기본값
+body[752]		0	—	(22,0)	(22,0,0)	0	기본값
+body[753]	Information systems and recordkeeping	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[754]		0	—	(22,0)	(22,0,0)	0	기본값
+body[755]	As a Queensland Government statutory body, TEQ meets the acc	0	—	(22,0)	(22,0,0)	0	기본값
+body[756]		0	—	(22,0)	(22,0,0)	0	기본값
+body[757]	TEQ maintains a range of systems to manage and store informa	0	—	(22,0)	(22,0,0)	0	기본값
+body[758]		0	—	(22,0)	(22,0,0)	0	기본값
+body[759]	Roles and responsibilities for creating, managing, and dispo	0	—	(22,0)	(22,0,0)	0	기본값
+body[760]		0	—	(22,0)	(22,0,0)	0	기본값
+body[761]	Information security is critical to ensure the protection of	0	—	(22,0)	(22,0,0)	0	기본값
+body[762]		0	—	(22,0)	(22,0,0)	0	기본값
+body[763]		0	—	(22,0)	(22,0,0)	0	기본값
+body[764]	Open data	2	1 / 스타일outlineLvl	(24,1)	(24,1,1)		판정 필요
+body[765]		0	—	(22,0)	(22,0,0)	0	기본값
+body[766]	Overseas travel and Queensland Language Services Policy info	0	—	(22,0)	(22,0,0)	0	기본값
+body[767]		0	—	(22,0)	(22,0,0)	0	기본값
+body[768]	TEQ did not engage any consultants during 2022-23.	0	—	(22,0)	(22,0,0)	0	기본값
+body[769]		0	—	(22,0)	(22,0,0)	0	기본값
+body[770]	The reporting requirement for government bodies (Tourism and	0	—	(22,0)	(22,0,0)	0	기본값
+body[771]		0	—	(22,0)	(22,0,0)	0	기본값
+body[772]	Financial summary	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)		판정 필요
+body[773]		0	—	(22,0)	(22,0,0)	0	기본값
+body[774]	The Reporting Entity	1	—	(22,1)	(22,1,0)		판정 필요
+body[775]		0	—	(22,0)	(22,0,0)	0	기본값
+body[776]	TEQ, constituted under the Tourism and Events Queensland Act	0	—	(22,0)	(22,0,0)	0	기본값
+body[777]		0	—	(22,0)	(22,0,0)	0	기본값
+body[778]	The consolidated financial statements include the value of a	0	—	(22,0)	(22,0,0)	0	기본값
+body[779]		0	—	(22,0)	(22,0,0)	0	기본값
+body[780]	Separate financial statements for TEQ controlled entities, T	0	—	(22,0)	(22,0,0)	0	기본값
+body[781]		0	—	(22,0)	(22,0,0)	0	기본값
+body[782]		0	—	(22,0)	(22,0,0)	0	기본값
+body[783]	Financial Performance Overview	1	—	(22,1)	(22,1,0)		판정 필요
+body[784]		0	—	(22,0)	(22,0,0)	0	기본값
+body[785]	Financial results 2022-23	1	—	(22,1)	(22,1,0)		판정 필요
+body[786]		0	—	(22,0)	(22,0,0)	0	기본값
+body[787]	The TEQ parent entity reported a break-even operating result	0	—	(22,0)	(22,0,0)	0	기본값
+body[788]		0	—	(22,0)	(22,0,0)	0	기본값
+body[789]	The consolidated entity reported an operating result of $0.4	0	—	(22,0)	(22,0,0)	0	기본값
+body[790]		0	—	(22,0)	(22,0,0)	0	기본값
+body[791]		0	—	(22,0)	(22,0,0)	0	기본값
+body[792]	Revenue	1	—	(22,1)	(22,1,0)		판정 필요
+body[793]		0	—	(22,0)	(22,0,0)	0	기본값
+body[794]	For the 2022-23 financial year TEQ had a consolidated income	0	—	(22,0)	(22,0,0)	0	기본값
+body[795]		0	—	(22,0)	(22,0,0)	0	기본값
+body[796]	TEQ’s consolidated income for 2022-23 ($136.3 million) decre	0	—	(22,0)	(22,0,0)	0	기본값
+body[797]		0	—	(22,0)	(22,0,0)	0	기본값
+body[798]	Consolidated cooperative income for 2022-23 ($3.7 million) i	0	—	(22,0)	(22,0,0)	0	기본값
+body[799]		0	—	(22,0)	(22,0,0)	0	기본값
+body[800]	Consolidated other revenue for 2022-23 increased to $7.3 mil	0	—	(22,0)	(22,0,0)	0	기본값
+body[801]		0	—	(22,0)	(22,0,0)	0	기본값
+body[802]	Expenditure	1	—	(22,1)	(22,1,4)		판정 필요
+body[803]		0	—	(22,0)	(22,0,0)	0	기본값
+body[804]	Total consolidated expenses for 2022-23 were $135.9 million,	0	—	(22,0)	(22,0,0)	0	기본값
+body[805]		0	—	(22,0)	(22,0,0)	0	기본값
+body[806]	Consolidated grant payment expenses for 2022-23 totalled $49	0	—	(22,0)	(22,0,0)	0	기본값
+body[807]		0	—	(22,0)	(22,0,0)	0	기본값
+body[808]	Consolidated employee and operations expenses were $31.0 mil	0	—	(22,0)	(22,0,0)	0	기본값
+body[809]		0	—	(22,0)	(22,0,0)	0	기본값
+body[810]	Where applicable, further detail has been disclosed in the n	0	—	(22,0)	(22,0,0)	0	기본값
+body[811]		0	—	(22,0)	(22,0,0)	0	기본값
+body[812]		0	—	(22,0)	(22,0,0)	0	기본값
+body[814]		0	—	(22,0)	(22,0,0)	0	기본값
+body[815]	* Excludes employee expenses.	0	—	(16,0)	(16,0,0)	0	기본값
+body[816]	** The majority of employees work directly on marketing, dev	0	—	(16,0)	(16,0,0)	0	기본값
+body[817]		0	—	(22,0)	(22,0,0)	0	기본값
+body[818]	Financial statements 2022-23	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)		판정 필요
+body[819]		0	—	(22,0)	(22,0,0)	0	기본값
+body[820]		0	—	(22,0)	(22,0,0)	0	기본값
+body[821]	Consolidated Financial Report	1	—	(22,1)	(22,1,0)		판정 필요
+body[822]		0	—	(22,0)	(22,0,0)	0	기본값
+body[823]	Introduction	1	—	(20,1)	(20,1,0)		판정 필요
+body[824]		0	—	(22,0)	(22,0,0)	0	기본값
+body[825]	These financial statements cover Tourism and Events Queensla	0	—	(22,0)	(22,0,0)	0	기본값
+body[826]		0	—	(22,0)	(22,0,0)	0	기본값
+body[827]	The Corporation, constituted under the Tourism and Events Qu	0	—	(22,0)	(22,0,0)	0	기본값
+body[828]		0	—	(22,0)	(22,0,0)	0	기본값
+body[829]	The head office and principal place of business of the Corpo	0	—	(22,0)	(22,0,0)	0	기본값
+body[830]		0	—	(22,0)	(22,0,0)	0	기본값
+body[831]	Level 8	0	—	(22,0)	(22,0,0)	0	기본값
+body[832]	515 St Pauls Terrace	1	—	(22,0)	(22,0,0)		판정 필요
+body[833]	FORTITUDE VALLEY QLD 4006	0	—	(22,0)	(22,0,0)	0	기본값
+body[834]		0	—	(22,0)	(22,0,0)	0	기본값
+body[835]	A description of the Corporation’s objectives and its princi	0	—	(22,0)	(22,0,0)	0	기본값
+body[836]		0	—	(22,0)	(22,0,0)	0	기본값
+body[837]	Separate Statements have been prepared for the Corporation’s	0	—	(22,0)	(22,0,0)	0	기본값
+body[838]		0	—	(22,0)	(22,0,0)	0	기본값
+body[839]		0	—	(22,0)	(22,0,0)	0	기본값
+body[840]		0	—	(22,0)	(22,0,0)	0	기본값
+body[841]	Table of Contents	1	—	(20,1)	(20,1,0)		판정 필요
+body[842]		0	—	(22,0)	(22,0,0)	0	기본값
+body[844]		0	—	(22,0)	(22,0,0)	0	기본값
+body[845]		0	—	(22,0)	(22,0,0)	0	기본값
+body[846]		0	—	(22,0)	(22,0,0)	0	기본값
+body[847]	Please refer to the PDF version of the Tourism and Events Qu	0	—	(20,1)	(20,1,0)	0	기본값
+body[848]		0	—	(22,0)	(22,0,0)	0	기본값
+body[849]		0	—	(22,0)	(22,0,0)	0	기본값
+body[850]		0	—	(22,0)	(22,0,0)	0	기본값
+body[851]		0	—	(22,0)	(22,0,0)	0	기본값
+body[852]		0	—	(22,0)	(22,0,0)	0	기본값
+body[853]	Glossary of terms	1	0 / 스타일outlineLvl	(32,1)	(32,1,4)		판정 필요
+body[855]	Compliance checklist	1	0 / 스타일outlineLvl	(32,1)	(32,1,5)		판정 필요
+body[856]		0	—	(22,0)	(22,0,0)	0	기본값
+body[857]		0	—	(22,0)	(22,0,0)	0	기본값
+body[859]		0	—	(22,0)	(22,0,0)	0	기본값
+body[860]		0	—	(22,0)	(22,0,0)	0	기본값
+body[861]	FAA  Financial Accountability Act 2009	0	—	(16,0)	(16,0,0)	0	기본값
+body[862]	FPMS  Financial and Performance Management Standard 2019	0	—	(16,0)	(16,0,0)	0	기본값
+body[863]	ARRs Annual report requirements for Queensland Government ag	0	—	(16,0)	(16,0,0)	0	기본값
+body[864]	N/A Not applicable	0	—	(16,0)	(16,0,0)	0	기본값
+body[865]		0	—	(22,0)	(22,0,0)	0	기본값
+body[866]		0	—	(22,0)	(22,0,0)	0	기본값

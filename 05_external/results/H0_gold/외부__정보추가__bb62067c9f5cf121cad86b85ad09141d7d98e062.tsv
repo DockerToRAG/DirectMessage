@@ -1,29 +1,29 @@
 # 05_external/data/docx-corpus/files/bb62067c9f5cf121cad86b85ad09141d7d98e062b0e6495471527b6e7a8b2505.docx
 # 층 외부 / 정보추가 (σ3 기준) · 줄 25
 # 정답수준 — 0 본문 · 1~n 상대 수준 · ? 판정 불가
-블록ID	글자앞부분	현행수준	d(b)와출처	σ2	σ3	정답수준
-body[0]	eternity/永恒(Yǒng Héng)	2	1 / 문단outlineLvl	(32,1)	(32,1,1)	
-body[2]	Eternity and attempts to cope with the concept in terms of p	1	—	(24,0)	(24,0,1)	
-body[3]	What is the nature of time?	1	—	(24,0)	(24,0,1)	
-body[4]	What is the nature of God?	1	—	(24,0)	(24,0,1)	
-body[5]	What is the nature of the human being?	1	—	(24,0)	(24,0,1)	
-body[6]	They represent different perspectives on a notion that chall	0	—	(24,0)	(24,0,1)	
-body[7]	Since the first two of the questions put forward above will 	0	—	(24,0)	(24,0,1)	
-body[8]	1 Eternity and the nature of time	2	1 / 스타일outlineLvl	(28,1)	(28,1,1)	
-body[9]	While intellectual challenges concerning the nature of time 	0	—	(24,0)	(24,0,1)	
-body[10]	The difference that inspires the second question is the one 	1	—	(24,0)	(24,0,1)	
-body[11]	Rather than offering answers, it is merely suggested here th	0	—	(24,0)	(24,0,1)	
-body[12]	2 Eternity and the nature of God	2	1 / 스타일outlineLvl	(28,1)	(28,1,1)	
-body[13]	Augustine, the early Church Father of the 4th and 5th centur	0	—	(24,0)	(24,0,1)	
-body[14]	Augustine’s concern for time and eternity is not theoretical	0	—	(24,0)	(24,0,1)	
-body[15]	Augustine’s ontology is dualistic like Plato’s. And this ont	0	—	(24,0)	(24,0,1)	
-body[16]	Augustine, other than both, Plato and Aristotle, introduces 	0	—	(24,0)	(24,0,1)	
-body[17]	Last and still important: Augustine’s mode of philosophizing	0	—	(24,0)	(24,0,1)	
-body[18]	And this leads to reflections on eternity from yet a third p	1	—	(24,0)	(24,0,1)	
-body[19]	3 Eternity and the nature of the human being	2	1 / 스타일outlineLvl	(28,1)	(28,1,1)	
-body[20]	The intellectual impasse stated above may be one of the fact	0	—	(24,0)	(24,0,1)	
-body[21]	From a religious point of view, experience can be seen as a 	0	—	(24,0)	(24,0,1)	
-body[22]	A second, non-analytic approach is found in attempts to make	0	—	(24,0)	(24,0,1)	
-body[23]	A felicitous example is the so called “eternal pedal point”,	0	—	(24,0)	(24,0,1)	
-body[24]	4 Concluding thoughts from a European point of view	2	1 / 스타일outlineLvl	(28,1)	(28,1,1)	
-body[25]	From a European (or “Western”) perspective, the nature of et	0	—	(24,0)	(24,0,1)	
+블록ID	글자앞부분	현행수준	d(b)와출처	σ2	σ3	정답수준	판정필요
+body[0]	eternity/永恒(Yǒng Héng)	2	1 / 문단outlineLvl	(32,1)	(32,1,1)		판정 필요
+body[2]	Eternity and attempts to cope with the concept in terms of p	1	—	(24,0)	(24,0,1)		판정 필요
+body[3]	What is the nature of time?	1	—	(24,0)	(24,0,1)		판정 필요
+body[4]	What is the nature of God?	1	—	(24,0)	(24,0,1)		판정 필요
+body[5]	What is the nature of the human being?	1	—	(24,0)	(24,0,1)		판정 필요
+body[6]	They represent different perspectives on a notion that chall	0	—	(24,0)	(24,0,1)	0	기본값
+body[7]	Since the first two of the questions put forward above will 	0	—	(24,0)	(24,0,1)	0	기본값
+body[8]	1 Eternity and the nature of time	2	1 / 스타일outlineLvl	(28,1)	(28,1,1)		판정 필요
+body[9]	While intellectual challenges concerning the nature of time 	0	—	(24,0)	(24,0,1)	0	기본값
+body[10]	The difference that inspires the second question is the one 	1	—	(24,0)	(24,0,1)		판정 필요
+body[11]	Rather than offering answers, it is merely suggested here th	0	—	(24,0)	(24,0,1)	0	기본값
+body[12]	2 Eternity and the nature of God	2	1 / 스타일outlineLvl	(28,1)	(28,1,1)		판정 필요
+body[13]	Augustine, the early Church Father of the 4th and 5th centur	0	—	(24,0)	(24,0,1)		판정 필요
+body[14]	Augustine’s concern for time and eternity is not theoretical	0	—	(24,0)	(24,0,1)	0	기본값
+body[15]	Augustine’s ontology is dualistic like Plato’s. And this ont	0	—	(24,0)	(24,0,1)	0	기본값
+body[16]	Augustine, other than both, Plato and Aristotle, introduces 	0	—	(24,0)	(24,0,1)	0	기본값
+body[17]	Last and still important: Augustine’s mode of philosophizing	0	—	(24,0)	(24,0,1)	0	기본값
+body[18]	And this leads to reflections on eternity from yet a third p	1	—	(24,0)	(24,0,1)		판정 필요
+body[19]	3 Eternity and the nature of the human being	2	1 / 스타일outlineLvl	(28,1)	(28,1,1)		판정 필요
+body[20]	The intellectual impasse stated above may be one of the fact	0	—	(24,0)	(24,0,1)	0	기본값
+body[21]	From a religious point of view, experience can be seen as a 	0	—	(24,0)	(24,0,1)	0	기본값
+body[22]	A second, non-analytic approach is found in attempts to make	0	—	(24,0)	(24,0,1)	0	기본값
+body[23]	A felicitous example is the so called “eternal pedal point”,	0	—	(24,0)	(24,0,1)	0	기본값
+body[24]	4 Concluding thoughts from a European point of view	2	1 / 스타일outlineLvl	(28,1)	(28,1,1)		판정 필요
+body[25]	From a European (or “Western”) perspective, the nature of et	0	—	(24,0)	(24,0,1)	0	기본값

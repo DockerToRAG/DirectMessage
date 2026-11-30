@@ -1,79 +1,79 @@
 # 05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx
 # 층 외부 / 충돌 (σ3 기준) · 줄 75
 # 정답수준 — 0 본문 · 1~n 상대 수준 · ? 판정 불가
-블록ID	글자앞부분	현행수준	d(b)와출처	σ2	σ3	정답수준
-body[0]	19 December 2011	2	—	(28,1)	(28,1,0)	
-body[1]	CDR Patient Table	2	—	(32,1)	(32,1,0)	
-body[2]	for the MHS Data Repository ()	2	—	(32,1)	(32,1,0)	
-body[3]	(Version 1.00.00)	2	—	(32,1)	(32,1,0)	
-body[4]	Current Specification	2	—	(28,1)	(28,1,0)	
-body[5]		0	—	(48,0)	(48,0,0)	
-body[6]	Revision History	2	—	(20,1)	(20,1,0)	
-body[7]		0	—	(28,0)	(28,0,0)	
-body[9]		0	—	(?,0)	(?,0,0)	
-body[10]	MDR CDR Patient Table	2	0 / 스타일outlineLvl	(20,1)	(20,1,2)	
-body[11]		0	—	(?,0)	(?,0,0)	
-body[12]	Background	0	—	(20,1)	(20,1,0)	
-body[13]		0	—	(24,0)	(24,0,0)	
-body[14]	This specification describes the process required to maintai	0	—	(20,0)	(20,0,1)	
-body[15]		0	—	(?,0)	(?,0,0)	
-body[16]		0	—	(?,0)	(?,0,0)	
-body[17]	Transmission (Format and Frequency)	2	—	(20,1)	(20,1,0)	
-body[18]		0	—	(?,0)	(?,0,0)	
-body[19]	The patient information required from the CDR is transmitted	0	—	(20,0)	(20,0,1)	
-body[20]	These files, and the offices which provide them, are listed 	0	—	(20,0)	(20,0,0)	
-body[21]		0	—	(?,0)	(?,0,0)	
-body[22]	Table 1 - Source Data	2	—	(20,1)	(20,1,0)	
-body[23]		0	—	(?,0)	(?,0,0)	
-body[25]		0	—	(20,0)	(20,0,0)	
-body[26]		0	—	(20,0)	(20,0,0)	
-body[27]	Source files are provided according to the frequency describ	0	—	(20,0)	(20,0,0)	
-body[28]		0	—	(?,0)	(?,0,0)	
-body[29]	Table 2 - Frequency of Source File	2	—	(20,1)	(20,1,0)	
-body[30]		0	—	(?,0)	(?,0,0)	
-body[32]		0	—	(?,0)	(?,0,0)	
-body[33]		0	—	(?,0)	(?,0,0)	
-body[34]	Organization and batching	2	—	(20,1)	(20,1,0)	
-body[35]		0	—	(?,0)	(?,0,0)	
-body[36]	The first step in MDR processing is to batch the raw data re	0	—	(20,0)	(20,0,0)	
-body[37]		0	—	(?,0)	(?,0,0)	
-body[38]	The raw data are used to update the master patient, using th	0	—	(20,0)	(20,0,0)	
-body[39]	This processing will occur whenever new raw data are placed 	0	—	(20,0)	(20,0,0)	
-body[40]		0	—	(?,0)	(?,0,0)	
-body[41]		0	—	(?,0)	(?,0,0)	
-body[42]	Receiving Filters	2	—	(20,1)	(20,1,0)	
-body[43]		0	—	(?,0)	(?,0,0)	
-body[44]	The raw files sent from the CDR contain header and trailer r	0	—	(20,0)	(20,0,0)	
-body[45]		0	—	(?,0)	(?,0,0)	
-body[46]		0	—	(?,0)	(?,0,0)	
-body[47]	Field Transformations and File Types for MDR Core Databases	0	—	(20,1)	(20,1,0)	
-body[48]		0	—	(?,0)	(?,0,0)	
-body[49]	There are several merges required to prepare the MDR Patient	0	—	(20,0)	(20,0,0)	
-body[50]		0	—	(?,0)	(?,0,0)	
-body[51]	Table 3 - External Reference File Merges	0	—	(20,1)	(20,1,0)	
-body[52]		0	—	(?,0)	(?,0,0)	
-body[54]		0	—	(?,0)	(?,0,0)	
-body[55]	Business rules for each of the appended fields that result f	0	—	(20,0)	(20,0,0)	
-body[56]		0	—	(?,0)	(?,0,0)	
-body[57]	Table 4 - MDR Patient SAS Data Set	2	0 / 스타일outlineLvl	(20,1)	(20,1,2)	
-body[58]		0	—	(?,0)	(?,0,0)	
-body[60]		0	—	(?,0)	(?,0,0)	
-body[61]		0	—	(?,0)	(?,0,0)	
-body[62]		0	—	(?,0)	(?,0,0)	
-body[63]	Refresh Frequency	2	—	(20,1)	(20,1,0)	
-body[64]		0	—	(?,0)	(?,0,0)	
-body[65]	This processing will occur whenever new raw data are placed 	0	—	(20,0)	(20,0,0)	
-body[66]		0	—	(24,0)	(24,0,0)	
-body[67]	Data Quality	2	—	(20,1)	(20,1,0)	
-body[68]		0	—	(?,0)	(?,0,0)	
-body[69]	It is expected that when the CDR Patient processor is run, t	0	—	(20,0)	(20,0,0)	
-body[70]		0	—	(?,0)	(?,0,0)	
-body[71]	Total record counts in the data feed should have a relativel	0	—	(20,0)	(20,0,0)	
-body[72]	The number of update, insert, and delete records in the raw 	0	—	(20,0)	(20,0,0)	
-body[73]	The number of records that match when doing the external mer	0	—	(20,0)	(20,0,0)	
-body[74]	The distribution of all categorical fields (ex. patcat, fmp)	0	—	(20,0)	(20,0,0)	
-body[75]	The number of null values for important fields such as CDR_P	0	—	(20,0)	(20,0,0)	
-body[76]	When reading in the raw data feed, a small number of records	0	—	(20,0)	(20,0,0)	
-body[77]	Cross tabulations and prints should be reviewed on derived e	0	—	(20,0)	(20,0,0)	
-body[78]	A data flow tracker should be built to ensure that all recor	0	—	(20,0)	(20,0,0)	
-body[79]		1	-1 / Title	(20,0)	(20,0,0)	
+블록ID	글자앞부분	현행수준	d(b)와출처	σ2	σ3	정답수준	판정필요
+body[0]	19 December 2011	2	—	(28,1)	(28,1,0)		판정 필요
+body[1]	CDR Patient Table	2	—	(32,1)	(32,1,0)		판정 필요
+body[2]	for the MHS Data Repository ()	2	—	(32,1)	(32,1,0)		판정 필요
+body[3]	(Version 1.00.00)	2	—	(32,1)	(32,1,0)		판정 필요
+body[4]	Current Specification	2	—	(28,1)	(28,1,0)		판정 필요
+body[5]		0	—	(48,0)	(48,0,0)	0	기본값
+body[6]	Revision History	2	—	(20,1)	(20,1,0)		판정 필요
+body[7]		0	—	(28,0)	(28,0,0)	0	기본값
+body[9]		0	—	(?,0)	(?,0,0)	0	기본값
+body[10]	MDR CDR Patient Table	2	0 / 스타일outlineLvl	(20,1)	(20,1,2)		판정 필요
+body[11]		0	—	(?,0)	(?,0,0)	0	기본값
+body[12]	Background	0	—	(20,1)	(20,1,0)	0	기본값
+body[13]		0	—	(24,0)	(24,0,0)	0	기본값
+body[14]	This specification describes the process required to maintai	0	—	(20,0)	(20,0,1)	0	기본값
+body[15]		0	—	(?,0)	(?,0,0)	0	기본값
+body[16]		0	—	(?,0)	(?,0,0)	0	기본값
+body[17]	Transmission (Format and Frequency)	2	—	(20,1)	(20,1,0)		판정 필요
+body[18]		0	—	(?,0)	(?,0,0)	0	기본값
+body[19]	The patient information required from the CDR is transmitted	0	—	(20,0)	(20,0,1)	0	기본값
+body[20]	These files, and the offices which provide them, are listed 	0	—	(20,0)	(20,0,0)	0	기본값
+body[21]		0	—	(?,0)	(?,0,0)	0	기본값
+body[22]	Table 1 - Source Data	2	—	(20,1)	(20,1,0)		판정 필요
+body[23]		0	—	(?,0)	(?,0,0)	0	기본값
+body[25]		0	—	(20,0)	(20,0,0)	0	기본값
+body[26]		0	—	(20,0)	(20,0,0)	0	기본값
+body[27]	Source files are provided according to the frequency describ	0	—	(20,0)	(20,0,0)	0	기본값
+body[28]		0	—	(?,0)	(?,0,0)	0	기본값
+body[29]	Table 2 - Frequency of Source File	2	—	(20,1)	(20,1,0)		판정 필요
+body[30]		0	—	(?,0)	(?,0,0)	0	기본값
+body[32]		0	—	(?,0)	(?,0,0)	0	기본값
+body[33]		0	—	(?,0)	(?,0,0)	0	기본값
+body[34]	Organization and batching	2	—	(20,1)	(20,1,0)		판정 필요
+body[35]		0	—	(?,0)	(?,0,0)	0	기본값
+body[36]	The first step in MDR processing is to batch the raw data re	0	—	(20,0)	(20,0,0)	0	기본값
+body[37]		0	—	(?,0)	(?,0,0)	0	기본값
+body[38]	The raw data are used to update the master patient, using th	0	—	(20,0)	(20,0,0)	0	기본값
+body[39]	This processing will occur whenever new raw data are placed 	0	—	(20,0)	(20,0,0)	0	기본값
+body[40]		0	—	(?,0)	(?,0,0)	0	기본값
+body[41]		0	—	(?,0)	(?,0,0)	0	기본값
+body[42]	Receiving Filters	2	—	(20,1)	(20,1,0)		판정 필요
+body[43]		0	—	(?,0)	(?,0,0)	0	기본값
+body[44]	The raw files sent from the CDR contain header and trailer r	0	—	(20,0)	(20,0,0)	0	기본값
+body[45]		0	—	(?,0)	(?,0,0)	0	기본값
+body[46]		0	—	(?,0)	(?,0,0)	0	기본값
+body[47]	Field Transformations and File Types for MDR Core Databases	0	—	(20,1)	(20,1,0)		판정 필요
+body[48]		0	—	(?,0)	(?,0,0)	0	기본값
+body[49]	There are several merges required to prepare the MDR Patient	0	—	(20,0)	(20,0,0)	0	기본값
+body[50]		0	—	(?,0)	(?,0,0)	0	기본값
+body[51]	Table 3 - External Reference File Merges	0	—	(20,1)	(20,1,0)		판정 필요
+body[52]		0	—	(?,0)	(?,0,0)	0	기본값
+body[54]		0	—	(?,0)	(?,0,0)	0	기본값
+body[55]	Business rules for each of the appended fields that result f	0	—	(20,0)	(20,0,0)	0	기본값
+body[56]		0	—	(?,0)	(?,0,0)	0	기본값
+body[57]	Table 4 - MDR Patient SAS Data Set	2	0 / 스타일outlineLvl	(20,1)	(20,1,2)		판정 필요
+body[58]		0	—	(?,0)	(?,0,0)	0	기본값
+body[60]		0	—	(?,0)	(?,0,0)	0	기본값
+body[61]		0	—	(?,0)	(?,0,0)	0	기본값
+body[62]		0	—	(?,0)	(?,0,0)	0	기본값
+body[63]	Refresh Frequency	2	—	(20,1)	(20,1,0)		판정 필요
+body[64]		0	—	(?,0)	(?,0,0)	0	기본값
+body[65]	This processing will occur whenever new raw data are placed 	0	—	(20,0)	(20,0,0)	0	기본값
+body[66]		0	—	(24,0)	(24,0,0)	0	기본값
+body[67]	Data Quality	2	—	(20,1)	(20,1,0)		판정 필요
+body[68]		0	—	(?,0)	(?,0,0)	0	기본값
+body[69]	It is expected that when the CDR Patient processor is run, t	0	—	(20,0)	(20,0,0)	0	기본값
+body[70]		0	—	(?,0)	(?,0,0)	0	기본값
+body[71]	Total record counts in the data feed should have a relativel	0	—	(20,0)	(20,0,0)	0	기본값
+body[72]	The number of update, insert, and delete records in the raw 	0	—	(20,0)	(20,0,0)	0	기본값
+body[73]	The number of records that match when doing the external mer	0	—	(20,0)	(20,0,0)	0	기본값
+body[74]	The distribution of all categorical fields (ex. patcat, fmp)	0	—	(20,0)	(20,0,0)	0	기본값
+body[75]	The number of null values for important fields such as CDR_P	0	—	(20,0)	(20,0,0)	0	기본값
+body[76]	When reading in the raw data feed, a small number of records	0	—	(20,0)	(20,0,0)	0	기본값
+body[77]	Cross tabulations and prints should be reviewed on derived e	0	—	(20,0)	(20,0,0)	0	기본값
+body[78]	A data flow tracker should be built to ensure that all recor	0	—	(20,0)	(20,0,0)	0	기본값
+body[79]		1	-1 / Title	(20,0)	(20,0,0)		판정 필요

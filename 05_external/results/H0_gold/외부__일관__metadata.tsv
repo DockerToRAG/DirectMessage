@@ -1,13 +1,13 @@
 # 05_external/data/pandoc/repo/test/docx/metadata.docx
 # 층 외부 / 일관 (σ3 기준) · 줄 9
 # 정답수준 — 0 본문 · 1~n 상대 수준 · ? 판정 불가
-블록ID	글자앞부분	현행수준	d(b)와출처	σ2	σ3	정답수준
-body[0]	This Is the Title	1	-1 / Title	(52,0)	(52,0,0)	
-body[1]	Mary Ann Evans	0	—	(24,0)	(24,0,0)	
-body[2]	Aurore Dupin	0	—	(24,0)	(24,0,0)	
-body[3]		0	—	(24,0)	(24,0,0)	
-body[4]	July 28, 2014	0	—	(24,0)	(24,0,0)	
-body[5]		0	—	(24,0)	(24,0,0)	
-body[6]	This is a test of how this all works. I’ve skipped lines her	0	—	(24,0)	(24,0,0)	
-body[7]		0	—	(24,0)	(24,0,0)	
-body[8]	And now this is normal text.	0	—	(24,0)	(24,0,0)	
+블록ID	글자앞부분	현행수준	d(b)와출처	σ2	σ3	정답수준	판정필요
+body[0]	This Is the Title	1	-1 / Title	(52,0)	(52,0,0)		판정 필요
+body[1]	Mary Ann Evans	0	—	(24,0)	(24,0,0)	0	기본값
+body[2]	Aurore Dupin	0	—	(24,0)	(24,0,0)	0	기본값
+body[3]		0	—	(24,0)	(24,0,0)	0	기본값
+body[4]	July 28, 2014	0	—	(24,0)	(24,0,0)	0	기본값
+body[5]		0	—	(24,0)	(24,0,0)	0	기본값
+body[6]	This is a test of how this all works. I’ve skipped lines her	0	—	(24,0)	(24,0,0)	0	기본값
+body[7]		0	—	(24,0)	(24,0,0)	0	기본값
+body[8]	And now this is normal text.	0	—	(24,0)	(24,0,0)	0	기본값
