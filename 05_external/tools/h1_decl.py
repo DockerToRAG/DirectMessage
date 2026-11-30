@@ -1,0 +1,488 @@
+# -*- coding: utf-8 -*-
+"""H-1 · 선언의 신뢰도 진단 — **선언이 화면의 모습과 맞는가**를 센다.
+
+**왜 있는가.** 제목 판정은 선언을 먼저 따른다 (D-01 · D-29). 그런데 그
+우선순위의 근거인 "실문서 200건에서 충돌 0건"(D-29)은 **선언 경로끼리의**
+충돌만 센 값이고, 선언이 **그 문단의 모습과 맞는지**는 재지 않았다. 골든 4
+문서는 선언과 서식이 늘 맞아떨어지므로 그 위에서는 이 질문이 보이지 않는다.
+
+이 도구는 문서마다 **선언 수준 k → 그 수준으로 선언된 블록들의 서명 집합
+S_k** 를 만들고 네 증상을 센다.
+
+    (가) 한 수준, 여러 모습    |S_k| >= 2
+    (나) 한 모습, 여러 수준    같은 서명이 S_k 와 S_k' 에 함께 있다 (k != k')
+    (다) 서열 역전            k < k' 인데  어떤 σ∈S_k 가 어떤 σ'∈S_k' 보다 작다
+    (라) 보이지 않는 선언      σ(b) 가 흐름의 본문 서명 β 와 같다
+
+## 서명 σ(b) — 세 성분과 **대입 규칙**
+
+    실효 글자 크기   `stats.para_size`.  None 이면 `doc.default_size`
+    전체 굵음        `stats.para_bold`.  참 1 · 거짓 0
+    앞 간격의 서열    `Stats.space_tier` 를 **뒤집은 값**
+
+`space_tier` 는 큰 간격에 0 을 준다(`_rank` 가 큰 값부터 0). 세 성분의
+방향을 맞추려고 `len(space_tiers) - tier` 로 뒤집어 **클수록 두드러짐**이
+되게 한다. 간격을 선언하지 않은 문단(`tier is None`)은 **0**(가장 낮음)이다.
+
+대입이 일어난 횟수를 결과에 적는다 — 대입이 판정을 만들지 않았는지 보려면
+그 수가 필요하다.
+
+우월 `σ ≻ σ'` 은 **세 성분이 모두 크거나 같고 적어도 하나가 엄격히 큰** 것이다.
+
+## 흐름과 β
+
+흐름은 `container == "body"` 이고 텍스트 상자에서 펼치지 않은(D-53) 문단
+가운데 **글자가 있는** 것이다. 표 칸과 상자는 흐름이 아니다.
+
+β 는 그 흐름의 **글자 수 가중 최빈 서명**이다. 제품의 `D0` 은 모집단이
+달라(`body` + `cell`) β 가 갈릴 수 있으므로 **둘 다 구해 다른 문서 수를
+적는다** — 정의 선택이 결과를 만들었는지 보이게 한다.
+
+## 선언 d(b)
+
+`headings.declared_tier` 를 **그대로 부른다.** 실효값 9 는 ECMA-376 에서
+"제목 아님" 이고 D-63 (a) ① 이 아직 구현되지 않았으므로, 여기서는
+**선언 없음으로 치고 그 수를 따로 적는다**.
+
+제품이 실제로 내는 것과 어긋나지 않도록 `pipeline.run` 의 결과를 쓴다 —
+목차 해제(D-67)와 상자 제외(D-53)를 다시 구현하지 않는다.
+
+    python3 05_external/tools/h1_decl.py <문서...> [--seed N] [--examples N]
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(ROOT, "03_src"))
+
+from word2md import parse                                  # noqa: E402
+from word2md.dla import headings as _headings              # noqa: E402
+from word2md.dla import pipeline as _pipeline              # noqa: E402
+from word2md.dla import stats as _stats                    # noqa: E402
+from word2md.dla import walk as _walk                      # noqa: E402
+
+# 골든 — 정답지가 있는 넷. 집단을 가르는 데만 쓴다
+GOLDEN = ("L1_naive_spec.docx", "L1_spec02.docx",
+          "L2_complex_spec.docx", "L2_math_spec.docx")
+WITNESS = "textbox_sample.docx"
+
+# `w:outlineLvl` 의 "제목 아님". ECMA-376 `ST_DecimalNumber` 에서 0~8 이
+# 제목 1~9 이고 9 가 제목 아님이다 (D-63 (a) ①)
+NOT_A_HEADING = 9
+
+
+def group_of(path: str) -> str:
+    name = os.path.basename(path)
+    if name == WITNESS:
+        return "증인"
+    if name in GOLDEN:
+        return "골든"
+    return "우리" if path.startswith("00_test") else "외부"
+
+
+def signature(para, stat, doc_default, miss):
+    """σ(b). 대입이 일어나면 `miss` 를 올린다."""
+    size = _stats.para_size(para)
+    if size is None:
+        size = doc_default or 0
+        miss["크기"] += 1
+    bold = 1 if _stats.para_bold(para) else 0
+    tier = stat.space_tier(_stats.space_before(para))
+    if tier is None:
+        rank = 0
+        miss["간격"] += 1
+    else:
+        rank = len(stat.space_tiers) - tier
+    return (size, bold, rank)
+
+
+def dominates(one, two) -> bool:
+    """`one ≻ two` — 모두 크거나 같고 적어도 하나가 엄격히 크다."""
+    return (all(a >= b for a, b in zip(one, two))
+            and any(a > b for a, b in zip(one, two)))
+
+
+def mode_signature(pairs):
+    """글자 수 가중 최빈 서명. 같으면 **작은 서명**을 쓴다 (결정성)."""
+    weight = collections.Counter()
+    for sig, size in pairs:
+        weight[sig] += size
+    if not weight:
+        return None
+    best = max(weight.values())
+    return min(sig for sig, value in weight.items() if value == best)
+
+
+def measure(path):
+    """문서 하나. 실패하면 `None`."""
+    doc = parse.parse(path)
+    labels = _pipeline.run(doc)
+    sites = {site.path: site for site in _walk.paragraphs(doc)}
+    stat = labels.stats
+    if stat is None:
+        return None
+    miss = collections.Counter()
+
+    # **서명은 블록마다 한 번만 구한다.** 세 번 구하면 대입 횟수가 세 배로
+    # 세어져 그 수가 뜻을 잃는다 (실측으로 겪었다 — 2문서에서 크기 222)
+    sig_of = {}
+    for site in sites.values():
+        sig_of[site.path] = signature(site.para, stat, doc.default_size,
+                                      miss)
+
+    # 흐름 — 표 칸도 상자도 아닌 본문 문단
+    flow = [s for s in sites.values()
+            if s.container == "body"
+            and getattr(s.para, "origin", "") != "textbox"
+            and s.text.strip()]
+    beta = mode_signature([(sig_of[s.path], len(s.text)) for s in flow])
+    # 제품 `D0` 과 같은 모집단(`body` + `cell`)으로도 구해 둔다
+    wide = [s for s in sites.values()
+            if s.container in ("body", "cell")
+            and getattr(s.para, "origin", "") != "textbox"
+            and s.text.strip()]
+    beta_wide = mode_signature([(sig_of[s.path], len(s.text))
+                                for s in wide])
+
+    rows = []            # 선언된 제목마다 (경로, k, 출처, σ, 글자)
+    nine = []            # 실효값 9 — 선언 없음으로 친다
+    heads = []           # **모든** 제목. 회의록 사례처럼 추론만 있는 문서용
+    for item in labels.headings:
+        site = sites.get(item.path)
+        if site is not None:
+            got_d = _headings.declared_tier(site)
+            heads.append((item.path, item.level, item.source,
+                          got_d[1] if got_d else item.evidence,
+                          sig_of[item.path], site.text.strip()[:52]))
+        if item.source != "declared":
+            continue
+        if site is None:
+            continue
+        got = _headings.declared_tier(site)
+        if got is None:
+            continue
+        tier, why = got
+        sig = sig_of[item.path]
+        if tier == NOT_A_HEADING:
+            nine.append((item.path, why, sig, site.text.strip()[:60]))
+            continue
+        rows.append((item.path, tier, why, sig, site.text.strip()[:60]))
+
+    buckets = collections.defaultdict(set)
+    for _, tier, _, sig, _ in rows:
+        buckets[tier].add(sig)
+
+    many_shapes = sorted(k for k, s in buckets.items() if len(s) >= 2)
+    shared, inverted = [], []
+    levels = sorted(buckets)
+    for i, one in enumerate(levels):
+        for two in levels[i + 1:]:
+            for sig in sorted(buckets[one] & buckets[two]):
+                shared.append((one, two, sig))
+            for a in sorted(buckets[one]):
+                for b in sorted(buckets[two]):
+                    if dominates(b, a):
+                        inverted.append((one, two, a, b))
+
+    unseen = [row for row in rows if beta is not None and row[3] == beta]
+
+    declared_n = sum(1 for h in labels.headings if h.source == "declared")
+    inferred_n = sum(1 for h in labels.headings if h.source == "inferred")
+    return dict(path=path, group=group_of(path), rows=rows, nine=nine,
+                beta=beta, beta_wide=beta_wide, miss=dict(miss),
+                many=many_shapes, shared=shared, inverted=inverted,
+                unseen=unseen, declared=declared_n, inferred=inferred_n,
+                buckets={k: sorted(v) for k, v in buckets.items()},
+                flow=len(flow), heads=heads,
+                f18=f18_split(labels, sites, stat))
+
+
+def f18_split(labels, sites, stat):
+    """F-18 의 세 갈래를 **제품 기준**으로 다시 센다.
+
+    F-18 은 `문단이 직접 선언한 outlineLvl` 이다. 선언 경로를 끄고 추론만
+    돌려 같은 자리의 수준을 구하고, 제품이 내는 수준과 견준다.
+
+    모집단과 목차 해제는 **제품의 것을 그대로 쓴다** — `_outside_box` 를
+    부르고 `blocked` 를 `labels.tocs` 에서 같은 식으로 만든다. 다시
+    구현하면 두 벌이 되어 한쪽만 바뀐다.
+    """
+    blocked = frozenset(item.path for item in labels.tocs
+                        if item.field >= 0 or item.style is not None)
+    pool = _pipeline._outside_box(tuple(sites.values()))
+    guess = {item.path: item.level for item in
+             _headings.label(pool, stat, declared=False, inferred=True,
+                             blocked=blocked)}
+    now = {item.path: item.level for item in labels.headings}
+    out = []
+    for path, site in sites.items():
+        if site.para.outline is None or path not in now:
+            continue
+        if path not in guess:
+            out.append((path, "제목아님"))
+        elif guess[path] != now[path]:
+            out.append((path, "수준다름"))
+        else:
+            out.append((path, "일치"))
+    return out
+
+
+# 지시문이 든 **회의록 사례**를 결과에 싣기 위한 선택자다. 판정 분기가
+# 아니라 보고 선택자이므로 인자로 받고 기본값만 둔다
+CASE = "d70ca03f952b"
+
+
+def _sig(sig) -> str:
+    if sig is None:
+        return "(없음)"
+    return "(%d,%d,%d)" % sig
+
+
+def _sk(got):
+    """문서 하나의 S_k 표."""
+    print("#### %s  [%s]" % (os.path.basename(got["path"])[:40],
+                             got["group"]))
+    print("   β = %s   증상 — 가 %d · 나 %d · 다 %d"
+          % (_sig(got["beta"]), len(got["many"]),
+             len(got["shared"]), len(got["inverted"])))
+    for tier in sorted(got["buckets"]):
+        sigs = got["buckets"][tier]
+        print("   k=%-3d |S_k|=%-2d  %s"
+              % (tier, len(sigs), " ".join(_sig(s) for s in sigs[:6])))
+    for one, two, a, b in got["inverted"][:3]:
+        print("   역전 k=%d %s  <  k=%d %s"
+              % (one, _sig(a), two, _sig(b)))
+    print()
+
+
+def _hit_counts(got):
+    """증상마다 **걸린 선언 제목의 수**."""
+    many = set(got["many"])
+    shared = {sig for _, _, sig in got["shared"]}
+    bad = set()
+    for one, two, a, b in got["inverted"]:
+        bad.add((one, a))
+        bad.add((two, b))
+    hits = collections.Counter()
+    for _, tier, _, sig, _ in got["rows"]:
+        if tier in many:
+            hits["가"] += 1
+        if sig in shared:
+            hits["나"] += 1
+        if (tier, sig) in bad:
+            hits["다"] += 1
+    hits["라"] = len(got["unseen"])
+    return hits
+
+
+def report(rows, args, broke):
+    order = ("골든", "우리", "외부", "증인")
+    print("# H-1 · 선언의 신뢰도 진단")
+    print()
+    print("문서 %d개 · 파싱 실패 %d개" % (len(rows), len(broke)))
+    print("씨앗 %d · 예시 문서 %d · 예시 블록 %d"
+          % (args.seed, args.docs, args.examples))
+    print()
+    print("σ(b) = (실효 크기, 굵음 0/1, 앞 간격 서열을 뒤집은 값).")
+    print("간격은 `len(space_tiers) - tier` 로 뒤집어 **클수록 두드러짐**이다.")
+    print("크기가 없으면 `doc.default_size`, 간격 미선언은 0 을 대입한다.")
+    miss = collections.Counter()
+    for got in rows:
+        miss.update(got["miss"])
+    print("대입 횟수 — 크기 %d · 간격 %d"
+          % (miss.get("크기", 0), miss.get("간격", 0)))
+    print()
+
+    # 1
+    print("## 1. 집단별 문서 분류")
+    print()
+    print("%-6s %6s %10s %10s %12s" % ("집단", "문서", "선언없음",
+                                       "선언일관", "선언비일관"))
+    for name in order:
+        part = [g for g in rows if g["group"] == name]
+        if not part:
+            continue
+        none = sum(1 for g in part if not g["rows"])
+        bad = sum(1 for g in part if g["rows"] and
+                  (g["many"] or g["shared"] or g["inverted"]))
+        ok = len(part) - none - bad
+        print("%-6s %6d %10d %10d %12d" % (name, len(part), none, ok, bad))
+    print()
+
+    # 2
+    print("## 2. 증상별 건수 · 문서 수 · 걸린 선언 제목 수")
+    print()
+    print("%-26s %8s %8s %12s" % ("증상", "건수", "문서", "선언 제목"))
+    per = [( "(가) 한 수준, 여러 모습", "many"),
+           ("(나) 한 모습, 여러 수준", "shared"),
+           ("(다) 서열 역전", "inverted"),
+           ("(라) 보이지 않는 선언", "unseen")]
+    for title, key in per:
+        count = sum(len(g[key]) for g in rows)
+        docs = sum(1 for g in rows if g[key])
+        tag = title[1]
+        hit = sum(_hit_counts(g).get(tag, 0) for g in rows)
+        print("%-26s %8d %8d %12d" % (title, count, docs, hit))
+    print()
+
+    # 3
+    pick = [g for g in rows
+            if g["many"] or g["shared"] or g["inverted"]]
+    pick.sort(key=lambda g: g["path"])
+    chosen = _sample(pick, args.docs, args.seed)
+    print("## 3. S_k 표")
+    print()
+    print("### 골든 4문서 — 사전 기대값(\"모두 선언 일관\") 확인용. 전부 낸다")
+    print()
+    for got in sorted((g for g in rows if g["group"] == "골든"),
+                      key=lambda g: g["path"]):
+        _sk(got)
+    print("### (가)~(다) 가 있는 문서 %d개 — 씨앗 %d 로 뽑았다"
+          % (len(chosen), args.seed))
+    print()
+    for got in chosen:
+        _sk(got)
+
+    # 4
+    print("## 4. (라) 보이지 않는 선언 — 예시 %d개" % args.examples)
+    print()
+    pool = [(g, row) for g in rows for row in g["unseen"]]
+    for got, row in _sample(pool, args.examples, args.seed):
+        print("   %-30s %-18s k=%-3d %-16s σ=%s β=%s"
+              % (os.path.basename(got["path"])[:30], row[0], row[1],
+                 row[2], _sig(row[3]), _sig(got["beta"])))
+        print("      %r" % row[4])
+    print()
+
+    # 5
+    print("## 5. F-18 의 갈래가 (가)~(라) 에 드는 수")
+    print()
+    print("%-10s %6s %8s %8s %8s %8s"
+          % ("갈래", "전수", "(가)", "(나)", "(다)", "(라)"))
+    kinds = collections.Counter()
+    cross = collections.defaultdict(collections.Counter)
+    for got in rows:
+        many = set(got["many"])
+        shared = {sig for _, _, sig in got["shared"]}
+        bad = set()
+        for one, two, a, b in got["inverted"]:
+            bad.add((one, a))
+            bad.add((two, b))
+        unseen = {row[0] for row in got["unseen"]}
+        where = {row[0]: (row[1], row[3]) for row in got["rows"]}
+        for path, kind in got["f18"]:
+            kinds[kind] += 1
+            if path not in where:
+                continue
+            tier, sig = where[path]
+            if tier in many:
+                cross[kind]["가"] += 1
+            if sig in shared:
+                cross[kind]["나"] += 1
+            if (tier, sig) in bad:
+                cross[kind]["다"] += 1
+            if path in unseen:
+                cross[kind]["라"] += 1
+    for kind in ("제목아님", "수준다름", "일치"):
+        print("%-10s %6d %8d %8d %8d %8d"
+              % (kind, kinds[kind], cross[kind]["가"], cross[kind]["나"],
+                 cross[kind]["다"], cross[kind]["라"]))
+    print("%-10s %6d" % ("합계", sum(kinds.values())))
+    print()
+
+    # 6
+    print("## 6. 선언 의존도")
+    print()
+    print("%-6s %8s %10s %10s %8s" % ("집단", "문서", "선언만", "추론만",
+                                      "섞임"))
+    for name in order:
+        part = [g for g in rows if g["group"] == name
+                and (g["declared"] or g["inferred"])]
+        if not part:
+            continue
+        only_d = sum(1 for g in part if g["declared"] and not g["inferred"])
+        only_i = sum(1 for g in part if g["inferred"] and not g["declared"])
+        both = len(part) - only_d - only_i
+        print("%-6s %8d %10d %10d %8d"
+              % (name, len(part), only_d, only_i, both))
+    print()
+
+    # 7
+    print("## 7. 회의록 사례 (`%s`)" % args.case)
+    print()
+    case = [g for g in rows if args.case in g["path"]]
+    if not case:
+        print("   (코퍼스에 없다)")
+    for got in case:
+        print("   %s" % got["path"])
+        print("   β = %s · 흐름 문단 %d · 선언 %d · 추론 %d"
+              % (_sig(got["beta"]), got["flow"], got["declared"],
+                 got["inferred"]))
+        print()
+        print("   %-16s %-4s %-10s %-18s %-12s %s"
+              % ("경로", "수준", "근거", "출처", "σ(b)", "글자"))
+        for row in got["heads"][:12]:
+            print("   %-16s h%-3d %-10s %-18s %-12s %r"
+                  % (row[0], row[1], row[2], row[3], _sig(row[4]), row[5]))
+    print()
+
+    # 부록
+    print("## 부록")
+    print()
+    diff = [g for g in rows if g["beta"] != g["beta_wide"]]
+    print("β 모집단 차이 — 흐름(body)과 제품 D0(body+cell)의 β 가 다른 문서 "
+          "**%d개**" % len(diff))
+    zero = sum(1 for g in rows if g["beta"] and g["beta"][0] == 0)
+    print("`doc.default_size` 가 없어 크기 성분이 0 인 β 를 가진 문서 "
+          "**%d개**" % zero)
+    nine = sum(len(g["nine"]) for g in rows)
+    nine_docs = sum(1 for g in rows if g["nine"])
+    print("실효값 9 를 선언 없음으로 친 블록 **%d개 · %d문서**"
+          % (nine, nine_docs))
+    for got in rows:
+        for row in got["nine"][:2]:
+            print("   %-30s %-18s %-16s %r"
+                  % (os.path.basename(got["path"])[:30], row[0], row[1],
+                     row[3]))
+    for path, why in broke:
+        print("실패 %s — %s" % (path, why))
+
+
+def _sample(pool, count, seed):
+    """씨앗 고정 무작위 추출. 모집단보다 많이 요구하면 전부 낸다."""
+    import random
+    if len(pool) <= count:
+        return list(pool)
+    return random.Random(seed).sample(list(pool), count)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="h1_decl")
+    ap.add_argument("paths", nargs="+")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--docs", type=int, default=5)
+    ap.add_argument("--examples", type=int, default=10)
+    ap.add_argument("--case", default=CASE)
+    args = ap.parse_args(argv)
+
+    rows, broke = [], []
+    for path in args.paths:
+        try:
+            got = measure(path)
+        except Exception as exc:                            # noqa: BLE001
+            broke.append((path, "%s: %s" % (type(exc).__name__, exc)))
+            continue
+        if got is not None:
+            rows.append(got)
+    report(rows, args, broke)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
