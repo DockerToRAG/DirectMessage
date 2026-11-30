@@ -1,0 +1,51 @@
+# H-2 항목 3 · 앞 간격 합성
+
+문서 316개 · 파싱 실패 1개
+
+## 합성 순서 (코드에서 뽑았다)
+
+   ① 문단 직접   `pPr/spacing/@before`      `dla/stats.py:90`
+   ② 스타일 사슬  `w:pPr/w:spacing/@before`  `styles.py:93·188`
+   ③ docDefaults **읽지 않는다**            `styles.py:130` 은 `w:sz` 만 본다
+
+`rPr/w:spacing`(자간)을 앞 간격으로 읽는 경로는 **없다** — `parse._props` 가
+`rPr/spacing` 과 `pPr/spacing` 을 다른 키로 두고 `space_before` 는 뒤만 읽는다.
+
+## 쓰인 문서 수 · 문단 수
+
+속성                               문서         건수 현행 처리
+문단 before                        74       4024 읽는다
+실효 before 있음                    126      23671 읽는다
+문단 beforeLines                    1          4 **무시한다**
+문단 beforeAutospacing             10        134 **무시한다**
+문단 contextualSpacing             23        505 **무시한다**
+스타일 beforeLines                   0          0 **무시한다**
+스타일 beforeAutospacing            57        101 **무시한다**
+스타일 contextualSpacing           110        326 **무시한다**
+
+`docDefaults/pPrDefault/pPr/spacing/@before` 를 선언한 문서 **3개**
+   18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aa before=0
+   5c193af36d0cd398a3438372ca1a7939687834dabd66 before=0
+   ae86f617daeeba25272c568f03c436559c0b4b5075ba before=-1
+
+## 고친 값으로 H-1 의 σ3 (다)·(라) 를 다시 센다
+
+고치는 규칙 넷 — `beforeAutospacing` 켜짐 → **미상** · `beforeLines` 있음 → **미상** ·
+`contextualSpacing` 켜짐 ∧ 앞 문단과 스타일 같음 → **0** · 그 밖에는 ① 문단 직접
+→ ② 스타일 사슬 → **③ docDefaults** (현행은 ③ 이 없다).
+미상은 ≻ 비교에서 뺀다. 간격을 **선언하지 않은** 것은 미상이 아니라 0 이다.
+
+                                       건수           문서
+(다) 서열 역전 — 고친 값                      101           19
+(라) 보이지 않는 선언 — 고친 값                  172           29
+
+간격이 **미상**이 된 블록 **205개 · 20문서** (autospacing · beforeLines)
+되돌아본 문서 316개 · 실패 0개
+
+## 기록만
+
+`size_tiers` 는 **판정에서 읽지 않는다** — `pipeline.dump:268` 의 동결 줄에만 쓰인다.
+`body_size` 는 `headings.is_candidate` 말고 **`dla/heights.py`** 도 읽는다 (P₁ 쪽 추정의 글자 크기 폴백).
+H-2 는 그 경로를 바꾸지 않는다.
+
+실패 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
