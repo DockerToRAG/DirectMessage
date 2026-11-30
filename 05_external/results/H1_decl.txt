@@ -1,0 +1,160 @@
+# H-1 · 선언의 신뢰도 진단
+
+문서 316개 · 파싱 실패 1개
+씨앗 0 · 예시 문서 5 · 예시 블록 10
+
+σ(b) = (실효 크기, 굵음 0/1, 앞 간격 서열을 뒤집은 값).
+간격은 `len(space_tiers) - tier` 로 뒤집어 **클수록 두드러짐**이다.
+크기가 없으면 `doc.default_size`, 간격 미선언은 0 을 대입한다.
+대입 횟수 — 크기 30629 · 간격 49114
+
+## 1. 집단별 문서 분류
+
+집단         문서       선언없음       선언일관        선언비일관
+골든          4          0          2            2
+우리          7          1          6            0
+외부        304        201         54           49
+증인          1          0          1            0
+
+## 2. 증상별 건수 · 문서 수 · 걸린 선언 제목 수
+
+증상                               건수       문서        선언 제목
+(가) 한 수준, 여러 모습                  64       42         3427
+(나) 한 모습, 여러 수준                  37       16          762
+(다) 서열 역전                       117       21         1176
+(라) 보이지 않는 선언                   174       30          174
+
+## 3. S_k 표
+
+### 골든 4문서 — 사전 기대값("모두 선언 일관") 확인용. 전부 낸다
+
+#### L1_naive_spec.docx  [골든]
+   β = (20,0,0)   증상 — 가 0 · 나 0 · 다 0
+   k=-1  |S_k|=1   (40,1,0)
+   k=0   |S_k|=1   (30,1,6)
+   k=1   |S_k|=1   (25,1,6)
+   k=2   |S_k|=1   (22,1,6)
+
+#### L1_spec02.docx  [골든]
+   β = (20,0,0)   증상 — 가 1 · 나 0 · 다 0
+   k=0   |S_k|=1   (36,1,2)
+   k=1   |S_k|=1   (28,1,2)
+   k=2   |S_k|=2   (24,0,1) (24,1,2)
+   k=3   |S_k|=1   (20,1,0)
+
+#### L2_complex_spec.docx  [골든]
+   β = (20,0,0)   증상 — 가 1 · 나 0 · 다 0
+   k=0   |S_k|=1   (36,1,1)
+   k=1   |S_k|=1   (28,1,1)
+   k=2   |S_k|=1   (24,1,1)
+   k=3   |S_k|=2   (20,1,0) (22,1,1)
+
+#### L2_math_spec.docx  [골든]
+   β = (20,0,0)   증상 — 가 0 · 나 0 · 다 0
+   k=0   |S_k|=1   (36,1,1)
+   k=1   |S_k|=1   (28,1,1)
+
+### (가)~(다) 가 있는 문서 5개 — 씨앗 0 로 뽑았다
+
+#### 850810a01fbdc43c52730f8afd3fce1dff42b7b4  [외부]
+   β = (24,0,0)   증상 — 가 2 · 나 0 · 다 2
+   k=0   |S_k|=7   (24,1,9) (32,1,9) (36,1,1) (36,1,3) (36,1,9) (40,0,3)
+   k=1   |S_k|=4   (24,1,1) (24,1,3) (24,1,8) (36,1,8)
+   역전 k=0 (36,1,1)  <  k=1 (36,1,8)
+   역전 k=0 (36,1,3)  <  k=1 (36,1,8)
+
+#### 0_level_headers.docx  [외부]
+   β = (0,1,0)   증상 — 가 0 · 나 1 · 다 0
+   k=-1  |S_k|=1   (28,1,2)
+   k=0   |S_k|=1   (28,1,1)
+   k=7   |S_k|=1   (28,1,1)
+
+#### 88556f1dbf9bbb826ddad180f8b6aa8a73a85d36  [외부]
+   β = (0,0,0)   증상 — 가 1 · 나 1 · 다 0
+   k=0   |S_k|=1   (28,1,0)
+   k=1   |S_k|=1   (24,1,0)
+   k=2   |S_k|=1   (0,1,0)
+   k=3   |S_k|=2   (0,0,0) (0,1,0)
+
+#### finance_019.docx  [외부]
+   β = (18,0,4)   증상 — 가 2 · 나 0 · 다 0
+   k=0   |S_k|=2   (32,1,4) (32,1,5)
+   k=1   |S_k|=2   (24,1,1) (24,1,4)
+
+#### 4d35634eefe9d4849e9eb3e25bf57e87ba3263ed  [외부]
+   β = (22,0,0)   증상 — 가 1 · 나 0 · 다 0
+   k=0   |S_k|=2   (22,0,0) (22,1,0)
+
+## 4. (라) 보이지 않는 선언 — 예시 10개
+
+   342a9a307ebf61d86ca754bb97f18a body[212]          k=0   문단outlineLvl     σ=(22,0,0) β=(22,0,0)
+      '- дистанционное взаимодействие всех участников (обучающихся,'
+   385891e38537e960441e499f465a27 body[46]           k=3   스타일outlineLvl    σ=(0,0,0) β=(0,0,0)
+      'Deaths'
+   technical_006.docx             body[7]            k=2   스타일outlineLvl    σ=(24,0,0) β=(24,0,0)
+      'Good Laboratory Practice (GLP) 10, Purity of Water.'
+   technical_006.docx             body[67]           k=1   스타일outlineLvl    σ=(24,0,0) β=(24,0,0)
+      'Procedure for Water Quality Evaluation, Using a Meter with I'
+   40a5a26ac918d763be0dd958f62a41 body[0].r0c0[2]    k=0   문단outlineLvl     σ=(26,0,0) β=(26,0,0)
+      'от _________ № _________________'
+   3f0585fac165eafb63e6a914126930 body[6]            k=0   문단outlineLvl     σ=(24,0,0) β=(24,0,0)
+      'Запрос на получение комплекта'
+   385891e38537e960441e499f465a27 body[24]           k=3   스타일outlineLvl    σ=(0,0,0) β=(0,0,0)
+      'Starting population'
+   0322da5b7508006be3cdad8b918f63 body[38].r2c2[0]   k=0   문단outlineLvl     σ=(24,0,0) β=(24,0,0)
+      'Постоянная комиссии Думы по МСУ (Маркелов\xa0А.Л.)'
+   38c3e7a94efe9ca14adf7a41c3f9b7 body[33]           k=2   스타일outlineLvl    σ=(28,0,0) β=(28,0,0)
+      'муниципального образования'
+   342a9a307ebf61d86ca754bb97f18a body[198]          k=0   문단outlineLvl     σ=(22,0,0) β=(22,0,0)
+      'Для реализации рабочей программы воспитания привлекаются как'
+
+## 5. F-18 의 갈래가 (가)~(라) 에 드는 수
+
+갈래             전수      (가)      (나)      (다)      (라)
+제목아님          109       90       31       55       63
+수준다름           54       14       28       38        0
+일치             21       17        5        2        4
+합계            184
+
+## 6. 선언 의존도
+
+집단           문서        선언만        추론만       섞임
+골든            4          4          0        0
+우리            6          5          0        1
+외부          213         36        109       68
+증인            1          1          0        0
+
+## 7. 회의록 사례 (`d70ca03f952b`)
+
+   05_external/data/docx-corpus/files/d70ca03f952bfc5c32f6306502f9b1853d1e9ad1a37f8f716af158166e4df5fc.docx
+   β = (24,0,0) · 흐름 문단 184 · 선언 0 · 추론 27
+
+   경로               수준   근거         출처                 σ(b)         글자
+   body[2]          h1   inferred   번호없음               (20,1,0)     'University Senate'
+   body[3]          h1   inferred   번호없음               (20,1,0)     'Professional Studies Building, 203A rm. 3'
+   body[6]          h1   inferred   번호없음               (22,1,0)     'MINUTES OF MEETING'
+   body[7]          h1   inferred   번호없음               (22,1,0)     'April 8, 2020 – Via Zoom'
+   body[9]          h1   inferred   번호없음               (22,1,0)     'ATTENDANCE:'
+   body[24]         h1   inferred   번호없음               (22,1,0)     'STUDENT SENATORS PRESENT:'
+   body[26]         h1   inferred   번호없음               (22,1,0)     'STUDENT SENATORS ABSENT:'
+   body[30]         h1   inferred   번호없음               (22,1,0)     'STUDENT SENATORS-AT-LARGE ABSENT:'
+   body[86]         h1   inferred   번호없음               (24,1,0)     'VI. SACC Update:'
+   body[88]         h1   inferred   번호없음               (24,1,0)     'Program Approvals'
+   body[90]         h1   inferred   번호없음               (24,1,0)     'There were agreements on these three programs:'
+   body[93]         h1   inferred   번호세그먼트             (24,1,0)     '2.   Minor in Marketing Analytics'
+
+## 부록
+
+β 모집단 차이 — 흐름(body)과 제품 D0(body+cell)의 β 가 다른 문서 **48개**
+`doc.default_size` 가 없어 크기 성분이 0 인 β 를 가진 문서 **38개**
+실효값 9 를 선언 없음으로 친 블록 **53개 · 7문서**
+   308229d2e64f342cc010c9f5b88b19 body[4]            문단outlineLvl     ''
+   55a8de2508e3b539a9be7edce34ce0 body[658]          문단outlineLvl     'Endnotes'
+   55a8de2508e3b539a9be7edce34ce0 body[659]          문단outlineLvl     'Endnote 1—About the endnotes'
+   79d8711a86e34c821ccafcea7a2411 body[29]sdt[0]     스타일outlineLvl    'Оглавление'
+   85cb35fdf7932714261a91d7fc90a7 body[1101]         스타일outlineLvl    '[(3)\tdeleted]'
+   85cb35fdf7932714261a91d7fc90a7 body[1625]         스타일outlineLvl    '[(8)\tdeleted]'
+   b718caa5122a1b4dbe4fa4f43f098c body[27]           스타일outlineLvl    '목차'
+   f6e3d1e4a6f8c67bb73a9f05a1d50f body[241]          문단outlineLvl     'Endnote 2—Abbreviation key'
+   nested_anchors_in_header.docx  body[0]sdt[0]      스타일outlineLvl    'Оглавление'
+실패 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
