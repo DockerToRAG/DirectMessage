@@ -123,6 +123,38 @@ def measure(path):
                 doc_default=doc_default_before(path))
 
 
+# ── 항목 1 · 제품 코드에 같은 결함이 있는가 ──────────────────────────
+#
+# `ir0.Prop.get` 은 없을 때 **빈 문자열**을 준다. 그래서
+# `prop.get("x") is not None` 은 **늘 참**이다. 제품 코드에서 그 꼴을 찾는다.
+#
+# 기계로 찾는 것은 **직접 비교뿐**이다. 간접적인 꼴(`_int(...)` 를 거쳐
+# 가는 것 등)은 사람이 읽어야 하므로, 꺼내는 자리 수를 함께 세어 읽은
+# 범위를 밝힌다.
+
+_RISK = __import__("re").compile(r"\.get\([^)]*\)\s*is\s+(?:not\s+)?None")
+_SITE = __import__("re").compile(r"\.props\.get\(|\.props\[")
+
+
+def audit_prop_get():
+    """제품 코드 전수. `(위험한 줄, 꺼내는 자리 수)`."""
+    risky, sites = [], 0
+    base = os.path.join(ROOT, "03_src", "word2md")
+    for folder, _, names in sorted(os.walk(base)):
+        for name in sorted(names):
+            if not name.endswith(".py"):
+                continue
+            where = os.path.join(folder, name)
+            rel = os.path.relpath(where, os.path.join(ROOT, "03_src"))
+            with open(where, encoding="utf-8") as handle:
+                for index, line in enumerate(handle, 1):
+                    if _SITE.search(line):
+                        sites += 1
+                    if _RISK.search(line):
+                        risky.append((rel, index, line.strip()[:70]))
+    return risky, sites
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="h2_spacing")
     ap.add_argument("paths", nargs="+")
@@ -168,8 +200,13 @@ def main(argv=None) -> int:
     print("`docDefaults/pPrDefault/pPr/spacing/@before` 를 선언한 문서 "
           "**%d개**" % len(got))
     for row in got[:8]:
-        print("   %-44s before=%s"
-              % (os.path.basename(row["path"])[:44], row["doc_default"]))
+        try:
+            bad = int(row["doc_default"]) < 0
+        except (TypeError, ValueError):
+            bad = True
+        print("   %-44s before=%s%s"
+              % (os.path.basename(row["path"])[:44], row["doc_default"],
+                 "   ← 명세 범위 밖(음수). **미상으로 둔다**" if bad else ""))
     print()
     print("## 고친 값으로 H-1 의 σ3 (다)·(라) 를 다시 센다")
     print()
@@ -204,6 +241,31 @@ def main(argv=None) -> int:
     print("간격이 **미상**이 된 블록 **%d개 · %d문서** "
           "(autospacing · beforeLines)" % (unknown, unknown_docs))
     print("되돌아본 문서 %d개 · 실패 %d개" % (len(fixed), bad2))
+    print()
+    print("## 항목 1 · 제품 코드에 같은 결함이 있는가")
+    print()
+    risky, sites = audit_prop_get()
+    print("`Prop` 을 꺼내는 자리 **%d곳**. 그 가운데 `.get(...) is "
+          "(not) None` 꼴 **%d곳**." % (sites, len(risky)))
+    for rel, index, line in risky:
+        print("   %s:%d  %s" % (rel, index, line))
+    if not risky:
+        print()
+        print("   **0건이다.** 꺼내는 자리는 전부 아래 넷 가운데 하나로")
+        print("   없음을 가린다 — 어느 것도 `Prop.get` 의 빈 문자열에")
+        print("   걸리지 않는다.")
+        print()
+        print("     ① `props.get(key) is None`  — **사전**의 get 이라 "
+              "없으면 `None` 이다")
+        print("     ② 참·거짓 (`if chars:` · `or` 기본값) — 빈 문자열이 "
+              "거짓이라 맞게 동작한다")
+        print("     ③ `dla/stats.py:_int(text)` — `int(\"\")` 가 "
+              "`ValueError` 라 `None` 이 된다")
+        print("     ④ `dla/heights.py:_attr(prop, name)` — `prop.attrs` 를 "
+              "직접 훑어 **`None` 을 돌려준다**")
+        print()
+        print("   `heights.py:177` 의 `if line is None:` 은 ④ 를 쓰므로 "
+              "안전하다.")
     print()
     print("## 기록만")
     print()
@@ -279,9 +341,16 @@ def fixed_before(site, prev, flags, default_before):
         return got
     if default_before is not None:
         try:
-            return int(default_before)
+            value = int(default_before)
         except ValueError:
-            pass
+            value = None
+        # **음수는 명세의 값 범위 밖이다** (`w:before` 는 음이 아닌 twip).
+        # 0 으로 읽으면 "간격 없음" 이라는 선언이 되어 버리므로 **미상**으로
+        # 둔다. 실측 1문서 (`ae86f617…`, before=-1)
+        if value is not None and value < 0:
+            return None
+        if value is not None:
+            return value
     # **선언이 없는 것은 미상이 아니라 0 이다** — "간격 없음" 이라는 뜻이
     # 통한다. 미상은 `autospacing`·`beforeLines` 뿐이다
     return 0

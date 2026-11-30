@@ -26,7 +26,7 @@
 `docDefaults/pPrDefault/pPr/spacing/@before` 를 선언한 문서 **3개**
    18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aa before=0
    5c193af36d0cd398a3438372ca1a7939687834dabd66 before=0
-   ae86f617daeeba25272c568f03c436559c0b4b5075ba before=-1
+   ae86f617daeeba25272c568f03c436559c0b4b5075ba before=-1   ← 명세 범위 밖(음수). **미상으로 둔다**
 
 ## 고친 값으로 H-1 의 σ3 (다)·(라) 를 다시 센다
 
@@ -39,8 +39,23 @@
 (다) 서열 역전 — 고친 값                      101           19
 (라) 보이지 않는 선언 — 고친 값                  172           29
 
-간격이 **미상**이 된 블록 **205개 · 20문서** (autospacing · beforeLines)
+간격이 **미상**이 된 블록 **254개 · 21문서** (autospacing · beforeLines)
 되돌아본 문서 316개 · 실패 0개
+
+## 항목 1 · 제품 코드에 같은 결함이 있는가
+
+`Prop` 을 꺼내는 자리 **20곳**. 그 가운데 `.get(...) is (not) None` 꼴 **0곳**.
+
+   **0건이다.** 꺼내는 자리는 전부 아래 넷 가운데 하나로
+   없음을 가린다 — 어느 것도 `Prop.get` 의 빈 문자열에
+   걸리지 않는다.
+
+     ① `props.get(key) is None`  — **사전**의 get 이라 없으면 `None` 이다
+     ② 참·거짓 (`if chars:` · `or` 기본값) — 빈 문자열이 거짓이라 맞게 동작한다
+     ③ `dla/stats.py:_int(text)` — `int("")` 가 `ValueError` 라 `None` 이 된다
+     ④ `dla/heights.py:_attr(prop, name)` — `prop.attrs` 를 직접 훑어 **`None` 을 돌려준다**
+
+   `heights.py:177` 의 `if line is None:` 은 ④ 를 쓰므로 안전하다.
 
 ## 기록만
 
