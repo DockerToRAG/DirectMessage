@@ -1745,3 +1745,22 @@ D-53 이 펼치는 단위와 같은 **앵커 문단**이다.
 `not s.in_table` 로 거르므로 **D0 은 표 셀을 쓰지 않는다** — 이 도구의
 흐름(body · 상자 제외)이 곧 D0 의 모집단이다. 48문서는 "셀을 넣었다면"
 의 **가상 비교**이고 제품의 어느 기준값과도 대응하지 않는다.
+
+## `h2_spacing.py` — 앞 간격 합성 확인 (H-2 항목 3)
+
+| 도구 | 줄 | sha256 |
+|---|---:|---|
+| `h2_spacing.py` | 357 | `cc3542ad41b23d742849c490dc64ab0b2dc73258cd493752ade276b8c75bb80d` |
+
+현행 합성 경로(문단 직접 → 스타일 사슬)와 **빠진 처리 셋**(`beforeLines` ·
+`beforeAutospacing` · `contextualSpacing`), 그리고 **읽지 않는
+`docDefaults`** 를 센다. docDefaults 는 IR₀ 에 없으므로 `zipfile` 로
+`word/styles.xml` 을 직접 읽는다.
+
+고친 값으로 H-1 의 σ3 (다)·(라) 를 다시 센다 — **제품 코드는 그대로다**.
+
+2026-11-30 · 317문서: 문단 `beforeLines` **1문서·4건** ·
+`beforeAutospacing` **10문서·134건** · `contextualSpacing`
+**23문서·505건** · 스타일 쪽 101·326개 · docDefaults before **3문서**.
+고친 값의 (다) **101건·19문서** · (라) **172건·29문서**
+(H-1 σ3 는 102·20 / 174·30).
