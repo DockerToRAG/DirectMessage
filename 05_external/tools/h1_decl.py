@@ -87,11 +87,23 @@ def group_of(path: str) -> str:
 
 
 def signature(para, stat, doc_default, miss):
-    """σ(b). 대입이 일어나면 `miss` 를 올린다."""
+    """σ3(b) = (크기, 굵음, 앞 간격 서열).
+
+    **크기를 알 수 없으면 `None`("미상")으로 둔다.** 전에는
+    `doc.default_size or 0` 을 대입했는데, 0 은 "가장 작다" 는 **주장**이
+    되어 서열 역전 (다) 를 만들어 낸다. 미상은 ≻ 비교에서 뺀다
+    (`dominates` 가 거짓을 돌려준다). 같음 비교((가)·(나)·(라))에서는
+    미상끼리 같은 값으로 남는다.
+
+    간격은 `space_tier` 를 뒤집어 **클수록 두드러짐**이 되게 한다. 간격을
+    선언하지 않은 문단은 0 이다 — 이쪽은 서열이라 0 이 "가장 낮음" 으로
+    뜻이 통한다.
+    """
     size = _stats.para_size(para)
     if size is None:
-        size = doc_default or 0
-        miss["크기"] += 1
+        size = doc_default
+    if size is None:
+        miss["크기미상"] += 1
     bold = 1 if _stats.para_bold(para) else 0
     tier = stat.space_tier(_stats.space_before(para))
     if tier is None:
@@ -102,10 +114,59 @@ def signature(para, stat, doc_default, miss):
     return (size, bold, rank)
 
 
+def shrink(sig):
+    """σ2(b) = (크기, 굵음). 간격 성분을 뺀다."""
+    return sig[:2]
+
+
 def dominates(one, two) -> bool:
-    """`one ≻ two` — 모두 크거나 같고 적어도 하나가 엄격히 크다."""
+    """`one ≻ two` — 모두 크거나 같고 적어도 하나가 엄격히 크다.
+
+    **크기가 미상이면 비교하지 않는다.** 미상은 모르는 값이지 작은 값이
+    아니다.
+    """
+    if one[0] is None or two[0] is None:
+        return False
     return (all(a >= b for a, b in zip(one, two))
             and any(a > b for a, b in zip(one, two)))
+
+
+def dominates_zero(one, two) -> bool:
+    """미상을 **0 으로 대입하던 옛 방식**. 차이를 재려고만 남긴다."""
+    one = (one[0] if one[0] is not None else 0,) + tuple(one[1:])
+    two = (two[0] if two[0] is not None else 0,) + tuple(two[1:])
+    return (all(a >= b for a, b in zip(one, two))
+            and any(a > b for a, b in zip(one, two)))
+
+
+def _key(sig):
+    """서명 정렬 키. `None`(미상)은 -1 자리에 둔다 — **결정성용**이고
+    크기 비교의 뜻을 갖지 않는다 (`dominates` 가 미상을 아예 뺀다)."""
+    return tuple(-1 if x is None else x for x in sig)
+
+
+def symptoms(rows, beta, index, dom):
+    """한 서명 변형의 (가)~(라). `index` 는 rows 에서 서명을 꺼낼 자리."""
+    buckets = collections.defaultdict(set)
+    for row in rows:
+        buckets[row[1]].add(row[index])
+    many = sorted(k for k, s in buckets.items() if len(s) >= 2)
+    shared, inverted = [], []
+    levels = sorted(buckets)
+    for i, one in enumerate(levels):
+        for two in levels[i + 1:]:
+            for sig in sorted(buckets[one] & buckets[two], key=_key):
+                shared.append((one, two, sig))
+            for a in sorted(buckets[one], key=_key):
+                for b in sorted(buckets[two], key=_key):
+                    if dom(b, a):
+                        inverted.append((one, two, a, b))
+    unseen = [row for row in rows
+              if beta is not None and row[index] == beta]
+    return dict(many=many, shared=shared, inverted=inverted,
+                unseen=unseen,
+                buckets={k: sorted(v, key=_key)
+                         for k, v in buckets.items()})
 
 
 def mode_signature(pairs):
@@ -116,7 +177,8 @@ def mode_signature(pairs):
     if not weight:
         return None
     best = max(weight.values())
-    return min(sig for sig, value in weight.items() if value == best)
+    return min((sig for sig, value in weight.items() if value == best),
+               key=_key)
 
 
 def measure(path):
@@ -174,31 +236,20 @@ def measure(path):
             continue
         rows.append((item.path, tier, why, sig, site.text.strip()[:60]))
 
-    buckets = collections.defaultdict(set)
-    for _, tier, _, sig, _ in rows:
-        buckets[tier].add(sig)
-
-    many_shapes = sorted(k for k, s in buckets.items() if len(s) >= 2)
-    shared, inverted = [], []
-    levels = sorted(buckets)
-    for i, one in enumerate(levels):
-        for two in levels[i + 1:]:
-            for sig in sorted(buckets[one] & buckets[two]):
-                shared.append((one, two, sig))
-            for a in sorted(buckets[one]):
-                for b in sorted(buckets[two]):
-                    if dominates(b, a):
-                        inverted.append((one, two, a, b))
-
-    unseen = [row for row in rows if beta is not None and row[3] == beta]
+    # rows 의 자리 — 0 경로 · 1 k · 2 출처 · 3 σ3 · 4 글자 · 5 σ2
+    rows = [row + (shrink(row[3]),) for row in rows]
+    s3 = symptoms(rows, beta, 3, dominates)
+    s2 = symptoms(rows, shrink(beta) if beta else None, 5, dominates)
+    # 미상을 0 으로 대입하던 옛 방식 — (다) 의 차이만 재려고 함께 구한다
+    s3_zero = symptoms(rows, beta, 3, dominates_zero)
 
     declared_n = sum(1 for h in labels.headings if h.source == "declared")
     inferred_n = sum(1 for h in labels.headings if h.source == "inferred")
+    unknown = sum(1 for s in sites.values() if sig_of[s.path][0] is None)
     return dict(path=path, group=group_of(path), rows=rows, nine=nine,
                 beta=beta, beta_wide=beta_wide, miss=dict(miss),
-                many=many_shapes, shared=shared, inverted=inverted,
-                unseen=unseen, declared=declared_n, inferred=inferred_n,
-                buckets={k: sorted(v) for k, v in buckets.items()},
+                s3=s3, s2=s2, s3_zero=s3_zero, unknown=unknown,
+                declared=declared_n, inferred=inferred_n,
                 flow=len(flow), heads=heads,
                 f18=f18_split(labels, sites, stat))
 
@@ -239,145 +290,202 @@ CASE = "d70ca03f952b"
 
 
 def _sig(sig) -> str:
+    """서명을 글자로. **미상은 `?` 로 적는다** — 0 으로 적으면 측정이
+    대입한 값과 문서가 선언한 0 을 가를 수 없다. 길이는 보지 않는다
+    (σ3 와 σ2 를 같은 함수로 적는다)."""
     if sig is None:
         return "(없음)"
-    return "(%d,%d,%d)" % sig
+    return "(%s)" % ",".join("?" if x is None else str(x) for x in sig)
 
 
-def _sk(got):
+def _sk(got, key="s3"):
     """문서 하나의 S_k 표."""
+    part = got[key]
     print("#### %s  [%s]" % (os.path.basename(got["path"])[:40],
                              got["group"]))
-    print("   β = %s   증상 — 가 %d · 나 %d · 다 %d"
-          % (_sig(got["beta"]), len(got["many"]),
-             len(got["shared"]), len(got["inverted"])))
-    for tier in sorted(got["buckets"]):
-        sigs = got["buckets"][tier]
+    print("   β = %s   증상 — 가 %d · 나 %d · 다 %d · 라 %d"
+          % (_sig(got["beta"]), len(part["many"]), len(part["shared"]),
+             len(part["inverted"]), len(part["unseen"])))
+    for tier in sorted(part["buckets"]):
+        sigs = part["buckets"][tier]
         print("   k=%-3d |S_k|=%-2d  %s"
               % (tier, len(sigs), " ".join(_sig(s) for s in sigs[:6])))
-    for one, two, a, b in got["inverted"][:3]:
+    for one, two, a, b in part["inverted"][:3]:
         print("   역전 k=%d %s  <  k=%d %s"
               % (one, _sig(a), two, _sig(b)))
     print()
 
 
-def _hit_counts(got):
+def classify(got, key="s3") -> str:
+    """문서 분류 **넷**.
+
+    (가)·(나)는 선언이 서식에 없는 정보를 **더한** 것이므로 충돌로 세지
+    않는다. 충돌은 (다) 서열 역전과 (라) 보이지 않는 선언이다.
+    """
+    if not got["rows"]:
+        return "선언없음"
+    part = got[key]
+    if part["inverted"] or part["unseen"]:
+        return "충돌"
+    if part["many"] or part["shared"]:
+        return "정보추가"
+    return "일관"
+
+
+def _hits(got, key="s3"):
     """증상마다 **걸린 선언 제목의 수**."""
-    many = set(got["many"])
-    shared = {sig for _, _, sig in got["shared"]}
+    part = got[key]
+    index = 3 if key == "s3" else 5
+    many = set(part["many"])
+    shared = {sig for _, _, sig in part["shared"]}
     bad = set()
-    for one, two, a, b in got["inverted"]:
+    for one, two, a, b in part["inverted"]:
         bad.add((one, a))
         bad.add((two, b))
     hits = collections.Counter()
-    for _, tier, _, sig, _ in got["rows"]:
-        if tier in many:
+    for row in got["rows"]:
+        if row[1] in many:
             hits["가"] += 1
-        if sig in shared:
+        if row[index] in shared:
             hits["나"] += 1
-        if (tier, sig) in bad:
+        if (row[1], row[index]) in bad:
             hits["다"] += 1
-    hits["라"] = len(got["unseen"])
+    hits["라"] = len(part["unseen"])
     return hits
+
+
+def _f18_ref(path):
+    """`F18_list.txt` §② 의 (문서, 경로) 를 읽는다. 없으면 `None`."""
+    if not path or not os.path.exists(path):
+        return None
+    out, on = set(), False
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            if line.startswith("## "):
+                on = line.startswith("## ② ")
+                continue
+            if not on:
+                continue
+            bits = line.split()
+            if len(bits) >= 2 and bits[1].startswith("body["):
+                out.add((bits[0], bits[1]))
+    return out or None
 
 
 def report(rows, args, broke):
     order = ("골든", "우리", "외부", "증인")
-    print("# H-1 · 선언의 신뢰도 진단")
+    kinds = ("선언없음", "일관", "정보추가", "충돌")
+    print("# H-1 · 선언의 신뢰도 진단 (재집계)")
     print()
     print("문서 %d개 · 파싱 실패 %d개" % (len(rows), len(broke)))
     print("씨앗 %d · 예시 문서 %d · 예시 블록 %d"
           % (args.seed, args.docs, args.examples))
     print()
-    print("σ(b) = (실효 크기, 굵음 0/1, 앞 간격 서열을 뒤집은 값).")
-    print("간격은 `len(space_tiers) - tier` 로 뒤집어 **클수록 두드러짐**이다.")
-    print("크기가 없으면 `doc.default_size`, 간격 미선언은 0 을 대입한다.")
+    print("σ3 = (크기, 굵음, 앞 간격 서열) · σ2 = (크기, 굵음)")
+    print("간격은 `space_tier` 를 뒤집어 **클수록 두드러짐**이다.")
+    print("**크기 미상은 `None` 으로 두고 ≻ 비교에서 뺀다** — 0 으로")
+    print("대입하면 '가장 작다' 는 주장이 되어 (다) 를 만들어 낸다.")
+    print("분류 넷 — 선언없음 / 일관 / 정보추가((가)·(나)만) / 충돌((다)∨(라))")
     miss = collections.Counter()
     for got in rows:
         miss.update(got["miss"])
-    print("대입 횟수 — 크기 %d · 간격 %d"
-          % (miss.get("크기", 0), miss.get("간격", 0)))
+    print("간격 미선언 대입 %d회 · 크기 미상 블록 %d개"
+          % (miss.get("간격", 0), miss.get("크기미상", 0)))
     print()
 
-    # 1
-    print("## 1. 집단별 문서 분류")
-    print()
-    print("%-6s %6s %10s %10s %12s" % ("집단", "문서", "선언없음",
-                                       "선언일관", "선언비일관"))
-    for name in order:
-        part = [g for g in rows if g["group"] == name]
-        if not part:
-            continue
-        none = sum(1 for g in part if not g["rows"])
-        bad = sum(1 for g in part if g["rows"] and
-                  (g["many"] or g["shared"] or g["inverted"]))
-        ok = len(part) - none - bad
-        print("%-6s %6d %10d %10d %12d" % (name, len(part), none, ok, bad))
-    print()
+    for key, title in (("s3", "σ3"), ("s2", "σ2")):
+        print("## 1-%s. 집단별 문서 분류 — %s" % (title, title))
+        print()
+        print("%-6s %6s %10s %8s %10s %8s"
+              % ("집단", "문서", "선언없음", "일관", "정보추가", "충돌"))
+        for name in order:
+            part = [g for g in rows if g["group"] == name]
+            if not part:
+                continue
+            count = collections.Counter(classify(g, key) for g in part)
+            print("%-6s %6d %10d %8d %10d %8d"
+                  % (name, len(part), count["선언없음"], count["일관"],
+                     count["정보추가"], count["충돌"]))
+        print()
 
-    # 2
     print("## 2. 증상별 건수 · 문서 수 · 걸린 선언 제목 수")
     print()
-    print("%-26s %8s %8s %12s" % ("증상", "건수", "문서", "선언 제목"))
-    per = [( "(가) 한 수준, 여러 모습", "many"),
-           ("(나) 한 모습, 여러 수준", "shared"),
-           ("(다) 서열 역전", "inverted"),
-           ("(라) 보이지 않는 선언", "unseen")]
-    for title, key in per:
-        count = sum(len(g[key]) for g in rows)
-        docs = sum(1 for g in rows if g[key])
-        tag = title[1]
-        hit = sum(_hit_counts(g).get(tag, 0) for g in rows)
-        print("%-26s %8d %8d %12d" % (title, count, docs, hit))
+    print("%-26s %18s %18s" % ("증상", "σ3  건수/문서/제목",
+                               "σ2  건수/문서/제목"))
+    per = (("(가) 한 수준, 여러 모습", "many", "가"),
+           ("(나) 한 모습, 여러 수준", "shared", "나"),
+           ("(다) 서열 역전", "inverted", "다"),
+           ("(라) 보이지 않는 선언", "unseen", "라"))
+    for title, field, tag in per:
+        cells = []
+        for key in ("s3", "s2"):
+            count = sum(len(g[key][field]) for g in rows)
+            docs = sum(1 for g in rows if g[key][field])
+            hit = sum(_hits(g, key).get(tag, 0) for g in rows)
+            cells.append("%d / %d / %d" % (count, docs, hit))
+        print("%-26s %18s %18s" % (title, cells[0], cells[1]))
+    print()
+    # (다) 가 σ2 에서도 남는가 — 같은 (k, k') 쌍이 양쪽에 있는 것을 센다
+    stay, stay_docs = 0, 0
+    for got in rows:
+        pairs3 = {(one, two) for one, two, _, _ in got["s3"]["inverted"]}
+        pairs2 = {(one, two) for one, two, _, _ in got["s2"]["inverted"]}
+        here = sum(1 for one, two, _, _ in got["s3"]["inverted"]
+                   if (one, two) in pairs2)
+        stay += here
+        if here:
+            stay_docs += 1
+    total3 = sum(len(g["s3"]["inverted"]) for g in rows)
+    print("(다) σ3 **%d건** 가운데 **같은 수준 쌍이 σ2 에서도 역전**인 것 "
+          "**%d건 · %d문서**" % (total3, stay, stay_docs))
     print()
 
-    # 3
-    pick = [g for g in rows
-            if g["many"] or g["shared"] or g["inverted"]]
+    pick = [g for g in rows if classify(g) in ("정보추가", "충돌")]
     pick.sort(key=lambda g: g["path"])
     chosen = _sample(pick, args.docs, args.seed)
-    print("## 3. S_k 표")
+    print("## 3. S_k 표 (σ3)")
     print()
-    print("### 골든 4문서 — 사전 기대값(\"모두 선언 일관\") 확인용. 전부 낸다")
+    print("### 골든 4문서 — 전부 낸다")
     print()
     for got in sorted((g for g in rows if g["group"] == "골든"),
                       key=lambda g: g["path"]):
         _sk(got)
-    print("### (가)~(다) 가 있는 문서 %d개 — 씨앗 %d 로 뽑았다"
-          % (len(chosen), args.seed))
+    print("### 증상이 있는 문서 %d개 — 씨앗 %d" % (len(chosen), args.seed))
     print()
     for got in chosen:
         _sk(got)
 
-    # 4
-    print("## 4. (라) 보이지 않는 선언 — 예시 %d개" % args.examples)
+    print("## 4. (라) 보이지 않는 선언 — 예시 %d개 (σ3)" % args.examples)
     print()
-    pool = [(g, row) for g in rows for row in g["unseen"]]
+    pool = [(g, row) for g in rows for row in g["s3"]["unseen"]]
     for got, row in _sample(pool, args.examples, args.seed):
-        print("   %-30s %-18s k=%-3d %-16s σ=%s β=%s"
+        print("   %-30s %-18s k=%-3d %-16s σ3=%s β=%s"
               % (os.path.basename(got["path"])[:30], row[0], row[1],
                  row[2], _sig(row[3]), _sig(got["beta"])))
         print("      %r" % row[4])
     print()
 
-    # 5
-    print("## 5. F-18 의 갈래가 (가)~(라) 에 드는 수")
+    print("## 5. F-18 의 갈래가 (가)~(라) 에 드는 수 (σ3)")
     print()
     print("%-10s %6s %8s %8s %8s %8s"
           % ("갈래", "전수", "(가)", "(나)", "(다)", "(라)"))
-    kinds = collections.Counter()
+    counts = collections.Counter()
     cross = collections.defaultdict(collections.Counter)
+    mine = collections.defaultdict(set)
     for got in rows:
-        many = set(got["many"])
-        shared = {sig for _, _, sig in got["shared"]}
+        part = got["s3"]
+        many = set(part["many"])
+        shared = {sig for _, _, sig in part["shared"]}
         bad = set()
-        for one, two, a, b in got["inverted"]:
+        for one, two, a, b in part["inverted"]:
             bad.add((one, a))
             bad.add((two, b))
-        unseen = {row[0] for row in got["unseen"]}
+        unseen = {row[0] for row in part["unseen"]}
         where = {row[0]: (row[1], row[3]) for row in got["rows"]}
+        tag = os.path.basename(got["path"])[:22]
         for path, kind in got["f18"]:
-            kinds[kind] += 1
+            counts[kind] += 1
+            mine[kind].add((tag, path))
             if path not in where:
                 continue
             tier, sig = where[path]
@@ -391,12 +499,21 @@ def report(rows, args, broke):
                 cross[kind]["라"] += 1
     for kind in ("제목아님", "수준다름", "일치"):
         print("%-10s %6d %8d %8d %8d %8d"
-              % (kind, kinds[kind], cross[kind]["가"], cross[kind]["나"],
+              % (kind, counts[kind], cross[kind]["가"], cross[kind]["나"],
                  cross[kind]["다"], cross[kind]["라"]))
-    print("%-10s %6d" % ("합계", sum(kinds.values())))
+    print("%-10s %6d" % ("합계", sum(counts.values())))
+    print()
+    ref = _f18_ref(args.f18ref)
+    if ref is None:
+        print("   (`--f18ref` 가 없어 기록과 대조하지 않았다)")
+    else:
+        print("   `F18_list.txt` §② 와 대조 — 기록 %d개" % len(ref))
+        for one in sorted(mine["제목아님"] - ref):
+            print("   기록에 없는 제목아님  %-24s %s" % one)
+        for one in sorted(ref - mine["제목아님"]):
+            print("   기록에만 있는 제목아님 %-24s %s" % one)
     print()
 
-    # 6
     print("## 6. 선언 의존도")
     print()
     print("%-6s %8s %10s %10s %8s" % ("집단", "문서", "선언만", "추론만",
@@ -408,12 +525,11 @@ def report(rows, args, broke):
             continue
         only_d = sum(1 for g in part if g["declared"] and not g["inferred"])
         only_i = sum(1 for g in part if g["inferred"] and not g["declared"])
-        both = len(part) - only_d - only_i
         print("%-6s %8d %10d %10d %8d"
-              % (name, len(part), only_d, only_i, both))
+              % (name, len(part), only_d, only_i,
+                 len(part) - only_d - only_i))
     print()
 
-    # 7
     print("## 7. 회의록 사례 (`%s`)" % args.case)
     print()
     case = [g for g in rows if args.case in g["path"]]
@@ -425,31 +541,34 @@ def report(rows, args, broke):
               % (_sig(got["beta"]), got["flow"], got["declared"],
                  got["inferred"]))
         print()
-        print("   %-16s %-4s %-10s %-18s %-12s %s"
-              % ("경로", "수준", "근거", "출처", "σ(b)", "글자"))
+        print("   %-16s %-4s %-10s %-16s %-14s %-10s %s"
+              % ("경로", "수준", "근거", "출처", "σ3", "σ2", "글자"))
         for row in got["heads"][:12]:
-            print("   %-16s h%-3d %-10s %-18s %-12s %r"
-                  % (row[0], row[1], row[2], row[3], _sig(row[4]), row[5]))
+            print("   %-16s h%-3d %-10s %-16s %-14s %-10s %r"
+                  % (row[0], row[1], row[2], row[3], _sig(row[4]),
+                     _sig(shrink(row[4])), row[5]))
     print()
 
-    # 부록
     print("## 부록")
     print()
+    docs_u = sum(1 for g in rows if g["unknown"])
+    blocks_u = sum(g["unknown"] for g in rows)
+    zero3 = sum(len(g["s3_zero"]["inverted"]) for g in rows)
+    zero_docs = sum(1 for g in rows if g["s3_zero"]["inverted"])
+    now3 = sum(len(g["s3"]["inverted"]) for g in rows)
+    now_docs = sum(1 for g in rows if g["s3"]["inverted"])
+    print("크기 미상 — **%d문서 · %d블록**" % (docs_u, blocks_u))
+    print("미상을 0 으로 대입하던 옛 방식의 (다) : **%d건 · %d문서**"
+          % (zero3, zero_docs))
+    print("미상을 비교에서 뺀 지금의 (다)        : **%d건 · %d문서**"
+          % (now3, now_docs))
+    print("→ 이 처리로 줄어든 (다) **%d건**" % (zero3 - now3))
     diff = [g for g in rows if g["beta"] != g["beta_wide"]]
-    print("β 모집단 차이 — 흐름(body)과 제품 D0(body+cell)의 β 가 다른 문서 "
-          "**%d개**" % len(diff))
-    zero = sum(1 for g in rows if g["beta"] and g["beta"][0] == 0)
-    print("`doc.default_size` 가 없어 크기 성분이 0 인 β 를 가진 문서 "
-          "**%d개**" % zero)
+    print("β 모집단 차이 — 흐름(body) 과 제품 D0(body+cell) 의 β 가 다른 "
+          "문서 **%d개**" % len(diff))
     nine = sum(len(g["nine"]) for g in rows)
-    nine_docs = sum(1 for g in rows if g["nine"])
     print("실효값 9 를 선언 없음으로 친 블록 **%d개 · %d문서**"
-          % (nine, nine_docs))
-    for got in rows:
-        for row in got["nine"][:2]:
-            print("   %-30s %-18s %-16s %r"
-                  % (os.path.basename(got["path"])[:30], row[0], row[1],
-                     row[3]))
+          % (nine, sum(1 for g in rows if g["nine"])))
     for path, why in broke:
         print("실패 %s — %s" % (path, why))
 
@@ -469,6 +588,8 @@ def main(argv=None) -> int:
     ap.add_argument("--docs", type=int, default=5)
     ap.add_argument("--examples", type=int, default=10)
     ap.add_argument("--case", default=CASE)
+    ap.add_argument("--f18ref",
+                    default="05_external/results/F18_list.txt")
     args = ap.parse_args(argv)
 
     rows, broke = [], []
