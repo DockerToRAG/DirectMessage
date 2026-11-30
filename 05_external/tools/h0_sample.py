@@ -38,13 +38,21 @@ from word2md.dla import pipeline as _pipeline              # noqa: E402
 from word2md.dla import walk as _walk                      # noqa: E402
 
 import h1_decl as H1                                       # noqa: E402
+import h2_recur as H2                                       # noqa: E402
 
 KINDS = ("선언없음", "일관", "정보추가", "충돌")
 GROUPS = ("우리", "외부")
 
 
 def rows_of(path):
-    """문서 하나의 판정표 줄. 흐름 블록 전부."""
+    """문서 하나의 판정표 줄. 흐름 블록 전부.
+
+    **판정 필요** 는 여섯 가운데 하나라도 제목으로 본 블록이다 —
+    현행 · 선언 · 논리곱 (가)(나) · 논리합 (가)(나). 변형 사이에 판정이
+    갈린 블록은 이 합집합에 **저절로 들어간다**.
+
+    나머지 줄은 정답 칸에 `0` 을 미리 넣고 `기본값` 으로 표시한다.
+    """
     doc = parse.parse(path)
     labels = _pipeline.run(doc)
     stat = labels.stats
@@ -52,19 +60,30 @@ def rows_of(path):
              if s.container == "body"
              and getattr(s.para, "origin", "") != "textbox"]
     level = {item.path: item.level for item in labels.headings}
+    try:
+        got = H2.measure(path)
+    except Exception:                                       # noqa: BLE001
+        got = None
+    need = set()
+    if got is not None:
+        for one in got["plan"].values():
+            need |= set(one)
+    else:
+        need = set(level)
     miss = collections.Counter()
     out = []
     for site in sites:
         sig = H1.signature(site.para, stat, doc.default_size, miss)
-        got = _headings.declared_tier(site)
-        decl = "%d / %s" % (got[0], got[1]) if got else "—"
+        decl = _headings.declared_tier(site)
+        where = site.path in need
         out.append((site.path,
                     site.text.strip().replace("\t", " ")[:60],
                     str(level.get(site.path, 0)),
-                    decl,
+                    "%d / %s" % (decl[0], decl[1]) if decl else "—",
                     H1._sig(H1.shrink(sig)),
                     H1._sig(sig),
-                    ""))
+                    "" if where else "0",
+                    "판정 필요" if where else "기본값"))
     return out
 
 
@@ -116,11 +135,13 @@ def main(argv=None) -> int:
                     handle.write("# 정답수준 — 0 본문 · 1~n 상대 수준 · "
                                  "? 판정 불가\n")
                     handle.write("블록ID\t글자앞부분\t현행수준\t"
-                                 "d(b)와출처\tσ2\tσ3\t정답수준\n")
+                                 "d(b)와출처\tσ2\tσ3\t정답수준\t"
+                                 "판정필요\n")
                     for row in rows:
                         handle.write("\t".join(row) + "\n")
+                hot = sum(1 for r in rows if r[7] == "판정 필요")
                 index.append((group, kind, len(pool), len(rows),
-                              os.path.basename(where), path))
+                              os.path.basename(where), path, hot))
                 total += len(rows)
 
     where = os.path.join(args.out, "INDEX.md")
@@ -132,13 +153,31 @@ def main(argv=None) -> int:
                      "골든은 이미 정답지가 있다.\n\n")
         handle.write("**정답 칸은 사람이 채운다.** 원본을 Word 로 열어 "
                      "보고 적는다.\n\n")
-        handle.write("| 집단 | 분류 | 층 크기 | 뽑은 문서 | 줄 | 파일 |\n")
-        handle.write("|---|---|---:|---|---:|---|\n")
-        for group, kind, size, lines, name, path in index:
-            handle.write("| %s | %s | %d | `%s` | %d | `%s` |\n"
+        handle.write("**판정 필요** 는 현행 · 선언 · 논리곱 (가)(나) · "
+                     "논리합 (가)(나) 여섯 가운데\n하나라도 제목으로 본 "
+                     "블록이다. 나머지는 정답 칸에 `0` 이 들어 있고 "
+                     "`기본값` 으로\n표시했다 — 판정자는 필요하면 고친다."
+                     "\n\n")
+        handle.write("| 집단 | 분류 | 층 크기 | 뽑은 문서 | 줄 | 판정 필요 "
+                     "| 파일 |\n")
+        handle.write("|---|---|---:|---|---:|---:|---|\n")
+        for group, kind, size, lines, name, path, hot in index:
+            handle.write("| %s | %s | %d | `%s` | %d | **%d** | `%s` |\n"
                          % (group, kind, size, os.path.basename(path)[:34],
-                            lines, name))
-        handle.write("\n판정표 %d개 · 줄 %d\n" % (len(index), total))
+                            lines, hot, name))
+        hot_all = sum(r[6] for r in index)
+        handle.write("\n판정표 %d개 · 줄 %d · **판정 필요 %d줄**\n"
+                     % (len(index), total, hot_all))
+        handle.write("\n층별 판정 필요\n\n| 집단 | 분류 | 줄 | 판정 필요 |"
+                     "\n|---|---|---:|---:|\n")
+        agg = {}
+        for group, kind, _, lines, _, _, hot in index:
+            key = (group, kind)
+            cur = agg.get(key, (0, 0))
+            agg[key] = (cur[0] + lines, cur[1] + hot)
+        for key in sorted(agg):
+            handle.write("| %s | %s | %d | **%d** |\n"
+                         % (key[0], key[1], agg[key][0], agg[key][1]))
         for path, why in broke:
             handle.write("\n실패 `%s` — %s\n" % (path, why))
 
