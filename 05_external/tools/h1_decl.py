@@ -204,7 +204,9 @@ def measure(path):
             and getattr(s.para, "origin", "") != "textbox"
             and s.text.strip()]
     beta = mode_signature([(sig_of[s.path], len(s.text)) for s in flow])
-    # 제품 `D0` 과 같은 모집단(`body` + `cell`)으로도 구해 둔다
+    # **셀을 넣으면 달라지는가** — 가상 비교다. 제품 `D0` 은 셀을 쓰지
+    # 않는다 (`stats.measure:142` 가 `not s.in_table` 로 거른다). 그래서
+    # 이 값은 제품의 어느 기준값과도 대응하지 않는다
     wide = [s for s in sites.values()
             if s.container in ("body", "cell")
             and getattr(s.para, "origin", "") != "textbox"
@@ -564,8 +566,11 @@ def report(rows, args, broke):
           % (now3, now_docs))
     print("→ 이 처리로 줄어든 (다) **%d건**" % (zero3 - now3))
     diff = [g for g in rows if g["beta"] != g["beta_wide"]]
-    print("β 모집단 차이 — 흐름(body) 과 제품 D0(body+cell) 의 β 가 다른 "
-          "문서 **%d개**" % len(diff))
+    print("β 모집단 — **제품 `D0` 은 표 셀을 쓰지 않는다** "
+          "(`stats.measure:142` 의 `not s.in_table`). 그래서 여기 흐름"
+          "(body·상자 제외)이 `D0` 의 모집단과 같다.")
+    print("셀을 **넣었다면** β 가 달라질 문서 **%d개** — 가상 비교이고 "
+          "제품의 어느 기준값과도 대응하지 않는다." % len(diff))
     nine = sum(len(g["nine"]) for g in rows)
     print("실효값 9 를 선언 없음으로 친 블록 **%d개 · %d문서**"
           % (nine, sum(1 for g in rows if g["nine"])))
