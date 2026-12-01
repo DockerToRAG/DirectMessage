@@ -39,11 +39,10 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 sys.path.insert(0, HERE)
 
 from word2md.dla import headings as _headings               # noqa: E402
+from word2md.dla import pipeline as _pipeline               # noqa: E402
 
 import h1_decl as H1                                        # noqa: E402
 import h2_recur as H2                                       # noqa: E402
-import n1_census as N1                                      # noqa: E402
-import n3_levels as N3                                      # noqa: E402
 
 _PLACE = re.compile(r"%\d")
 _SEGMENT = _headings._SEGMENT
@@ -54,54 +53,62 @@ COLUMNS = ("문서", "블록", "위치", "현행제목", "현행수준", "M1제�
            "세그먼트깊이", "크기", "굵음", "문서분류", "글자")
 
 
-def _abstract_map(path):
-    styles = N1.styles_of(path)
-    _, _, _, _, abstract_of = N1.numbering_of(path, styles)
-    return styles, abstract_of
-
-
 def rows_of(path):
-    """문서 하나의 줄들. 실패하면 예외를 올린다."""
-    got = H2.measure(path)                    # 현행 · M1 · σ · H-1 분류
-    if got is None:
-        return []
-    styles, abstract_of = _abstract_map(path)
-    table = N3.levels_of(path)
-    name = os.path.basename(path)
-    out = []
-    # `H2.measure` 가 쓴 것과 **같은 site 목록**을 다시 만든다
+    """문서 하나의 줄들. 실패하면 예외를 올린다.
+
+    **번호 정보는 `DN` 라벨에서 읽는다** (D-76). 측정 도구가 `numPr` 을
+    따로 풀면 제품과 갈릴 수 있다 — 실측으로 겪었다: 도구의 자체 해석이
+    `numStyleLink` 를 따라가지 않아 164문단을 놓쳤다.
+
+    `abstractNumId` 와 `lvlText` 는 IR₀ 의 `numbering_defs` 를 **조회**해서
+    얻는다. 푸는 것이 아니라 `numId` 로 찾는 것이다.
+
+    **번호 세그먼트 깊이는 IR₀ 의 원문 글자**에서 센다. S-2 가 붙인 번호
+    글자는 출력에만 있고 IR₀ 에 없으므로 섞이지 않는다.
+    """
+    import collections
     from word2md import parse
     from word2md.dla import walk as _walk
+
+    got = H2.measure(path)                    # 현행 · M1 · σ · H-1 분류
+    if got is None:
+        return [], collections.Counter()
     doc = parse.parse(path)
-    import collections
-    miss = collections.Counter()
+    labels = _pipeline.run(doc)
+    num_of = {one.path: one for one in labels.numbers}
+    defs = {one.num_id: one for one in doc.numbering_defs}
+    name = os.path.basename(path)
     now = got["plan"]["now"]
     m1 = got["plan"]["keep_or"]
+    miss = collections.Counter()
+    tally = collections.Counter()
+    out = []
     for site in _walk.paragraphs(doc):
         box = getattr(site.para, "origin", "") == "textbox"
         where = "글상자" if box else ("표 칸" if site.in_table else "본문")
         decl = _headings.declared_tier(site)
         if decl is not None and decl[0] == H1.NOT_A_HEADING:
             decl = None
-        num = site.para.numbering
-        chain = N1.style_num(getattr(site.para.style, "ident", ""), styles)
-        if num is not None:
-            num_id, ilvl, num_src = num.num_id, num.level, "직접"
-        elif chain is not None:
-            try:
-                ilvl = int(chain[1]) if chain[1] is not None else 0
-            except (TypeError, ValueError):
-                ilvl = 0
-            num_id, num_src = chain[0], "스타일"
+        one = num_of.get(site.path)
+        if one is None:
+            num_id = abstract = num_src = lvl_text = fmt = ""
+            ilvl = holes = ""
         else:
-            num_id, ilvl, num_src = "", "", ""
-        if num_id != "":
-            lvl_text, fmt = table.get(num_id, {}).get(ilvl, ("", ""))
-        else:
-            lvl_text, fmt = "", ""
-        seg = _SEGMENT.match(site.text)
-        # **모든 블록에 σ2 를 채운다.** `H2.measure` 의 `detail` 은 흐름
-        # 블록만 담으므로 표 칸의 선언 제목(코퍼스 72개)이 비어 버린다
+            num_id, ilvl = one.num_id, one.ilvl
+            num_src = "직접" if one.source == "direct" else "스타일"
+            fmt = one.fmt
+            found = defs.get(num_id)
+            lvl = next((x for x in (found.levels if found else ())
+                        if x.ilvl == one.ilvl), None)
+            lvl_text = lvl.text if lvl is not None else ""
+            abstract = found.abstract if found is not None else ""
+            holes = len(_PLACE.findall(lvl_text))
+            tally["자동 번호"] += 1
+        seg = _SEGMENT.match(site.text)       # **IR₀ 의 원문 글자**다
+        if seg is not None:
+            tally["직접 친 번호"] += 1
+            if one is not None:
+                tally["둘 다"] += 1
         sig = H1.shrink(H1.signature(site.para, got["stat"],
                                      got["default_size"], miss))
         out.append((
@@ -109,15 +116,14 @@ def rows_of(path):
             "1" if site.path in now else "0", str(now.get(site.path, "")),
             "1" if site.path in m1 else "0", str(m1.get(site.path, "")),
             str(decl[0]) if decl else "", decl[1] if decl else "",
-            str(num_id), abstract_of.get(str(num_id), ""), str(ilvl),
-            num_src, lvl_text, fmt,
-            str(len(_PLACE.findall(lvl_text))) if lvl_text else "",
+            str(num_id), abstract, str(ilvl), num_src, lvl_text, fmt,
+            str(holes),
             str(len(seg.group(1).split("."))) if seg else "",
             "" if sig[0] is None else str(sig[0]),
             "" if len(sig) < 2 or sig[1] is None else str(sig[1]),
             got["kind"],
             site.text.strip().replace("\t", " ").replace("\n", " ")[:80]))
-    return out
+    return out, tally
 
 
 def _open(path):
@@ -140,12 +146,15 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default="05_external/results/E0_blocks.tsv.gz")
     args = ap.parse_args(argv)
 
+    import collections
+    tally = collections.Counter()
     total, docs, broke = 0, 0, []
     with _open(args.out) as handle:
         handle.write("\t".join(COLUMNS) + "\n")
         for path in args.paths:
             try:
-                rows = rows_of(path)
+                rows, got = rows_of(path)
+                tally.update(got)
             except Exception as exc:                        # noqa: BLE001
                 broke.append((path, "%s: %s"
                               % (type(exc).__name__, exc)))
@@ -155,6 +164,9 @@ def main(argv=None) -> int:
                 handle.write("\t".join(row) + "\n")
                 total += 1
     print("문서 %d개 · 줄 %d · 실패 %d" % (docs, total, len(broke)))
+    print("자동 번호가 붙은 문단 %d · 글자에 번호를 **직접 친** 문단 %d · "
+          "**둘 다** %d"
+          % (tally["자동 번호"], tally["직접 친 번호"], tally["둘 다"]))
     print("표 %s" % args.out)
     for path, why in broke:
         print("   실패 %s — %s" % (path, why))
