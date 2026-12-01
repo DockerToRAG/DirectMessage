@@ -141,6 +141,11 @@ class StyleRef:
     # 같은 규칙으로 합성한 굵게와 문단 앞 간격. 문단·런의 직접 선언이 이긴다.
     bold: Optional[bool] = None
     space_before: Optional[int] = None
+    # **스타일 사슬이 거는 자동 번호** (S-1 · 승인 2026-12-01).
+    # 문단이 직접 선언한 `numPr`(`Paragraph.numbering`)과 **다른**
+    # 값이다 — 어느 쪽이 이기는지는 패스가 정한다.
+    num_id: Optional[str] = None
+    num_ilvl: Optional[int] = None
     keep_next: bool = False       # 스타일이 준 w:keepNext
     broken: bool = False          # basedOn 체인이 끊겼다
 

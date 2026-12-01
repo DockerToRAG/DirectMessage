@@ -79,7 +79,29 @@ class Style:
     size: Optional[int] = None  # w:rPr/w:sz (half-point). 없으면 docDefaults
     bold: Optional[bool] = None   # w:rPr/w:b
     space_before: Optional[int] = None   # w:pPr/w:spacing/@w:before (twip)
+    # **스타일이 거는 자동 번호** (S-1 · 사용자 승인 2026-12-01).
+    # `w:pPr/w:numPr` 이다. 문단이 직접 선언하지 않아도 스타일 사슬에서
+    # 올 수 있고, 실측으로 그 꼴이 우리 코퍼스 389문단 · 받은 공개 문서
+    # 1,534문단이다 (N-1). 전에는 아예 읽지 않아 보이지 않았다 (N-0)
+    num_id: Optional[str] = None         # w:numPr/w:numId
+    num_ilvl: Optional[int] = None       # w:numPr/w:ilvl
     broken: bool = False       # basedOn 이 가리키는 스타일이 없다
+
+
+def _num(node: ET.Element):
+    """스타일이 **직접** 선언한 `w:numPr`. `(numId, ilvl)` 이다.
+
+    **조회만 한다.** 이 값이 곧 그 문단의 번호라는 뜻이 아니다 — 문단이
+    직접 선언한 `numPr` 이 있으면 그쪽이 이긴다. 합성은 패스가 한다
+    (reader 정책 금지 · AGENTS §4).
+    """
+    found = node.find(W + "pPr/" + W + "numPr")
+    if found is None:
+        return None, None
+    one = found.find(W + "numId")
+    two = found.find(W + "ilvl")
+    return (one.get(W + "val") if one is not None else None,
+            _int(two.get(W + "val")) if two is not None else None)
 
 
 def _bold(node: ET.Element) -> Optional[bool]:
@@ -146,7 +168,8 @@ class Styles:
                              if outline is not None else None),
                 keep_next=node.find(W + "pPr/" + W + "keepNext") is not None,
                 size=_int(_sz(node)), bold=_bold(node),
-                space_before=_int(_before(node)))
+                space_before=_int(_before(node)),
+                num_id=_num(node)[0], num_ilvl=_num(node)[1])
 
     def resolve(self, ident: str) -> Style:
         """체인을 걷어 `name`·`outline`·`keepNext` 를 채운다.
@@ -166,6 +189,7 @@ class Styles:
             return out
         name, outline, keep = node.name, node.outline, node.keep_next
         size, bold, before = node.size, node.bold, node.space_before
+        num_id, num_ilvl = node.num_id, node.num_ilvl
         broken = False
         cur, seen = node.based, {ident}
         for _ in range(_MAX_CHAIN):
@@ -186,11 +210,16 @@ class Styles:
                 bold = parent.bold
             if before is None:
                 before = parent.space_before
+            # **`numId` 와 `ilvl` 은 함께 움직인다.** `numId` 를 물려받을
+            # 때 `ilvl` 만 자기 것을 쓰면 다른 목록의 수준을 가리킨다
+            if num_id is None:
+                num_id, num_ilvl = parent.num_id, parent.num_ilvl
             cur = parent.based
         out = Style(ident=ident, name=name, own=node.name,
                     based=node.based, outline=outline,
                     keep_next=keep,
                     size=size, bold=bold, space_before=before,
+                    num_id=num_id, num_ilvl=num_ilvl,
                     broken=broken)
         self._cache[ident] = out
         return out

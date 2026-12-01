@@ -485,7 +485,9 @@ def _ref(ident: str) -> ir0.StyleRef:
                         outline=found.outline,
                         size=found.size, bold=found.bold,
                         space_before=found.space_before,
-                        keep_next=found.keep_next, broken=found.broken)
+                        keep_next=found.keep_next,
+                        num_id=found.num_id, num_ilvl=found.num_ilvl,
+                        broken=found.broken)
 
 
 def _paragraph(node: ET.Element) -> ir0.Paragraph:
