@@ -1,0 +1,97 @@
+# N-1 · 자동 번호의 코퍼스 실태
+
+문서 316개 · 파싱 실패 1개
+
+`numbering.xml` 과 `styles.xml` 은 **`zipfile` 로 직접 읽는다** —
+제품이 읽지 않는 선언(`lvlRestart`·`isLgl`·`suff`·`pStyle`·
+`numStyleLink`·`styleLink`)과 **스타일 사슬의 `numPr`** 은 IR₀ 에
+없기 때문이다 (N-0).
+
+## 1. `numPr` 이 있는 문단 — 출처와 위치
+
+집단           문서      직접 지정     스타일 사슬
+골든          3/4         48          0
+우리          2/7          5          2
+외부      115/304       3438        387
+증인          0/1          0          0
+
+출처 · 위치                  문단
+스타일 본문                  389
+직접 글상자                   51
+직접 본문                  2559
+직접 표 칸                  881
+
+## 2. 수준(`w:lvl`) 단위 — `numFmt`
+
+numFmt                           수준       문서
+bullet                         7738      157
+decimal                        4163      151
+lowerRoman                     2068      109
+lowerLetter                    1640       92
+upperLetter                     514       41
+none                            187       13
+decimalEnclosedCircle            75        8
+ganada                           71        6
+upperRoman                       43       20
+decimalZero                      15       10
+(없음)                              3        1
+russianLower                      2        1
+
+## 3. 수준 단위 — `lvlText` 의 꼴
+
+갈래                       수준       문서
+다단 꼴                   1178       44
+자기 수준만                 7130      148
+자리표시 없음                8211      162
+
+자주 쓰인 꼴 20
+꼴                          수준
+%.                       6198
+\uf0a7                   2027
+o                        1834
+\uf0b7                   1772
+•                         639
+(빈 값)                     483
+(%)                       349
+%)                        300
+\uf06e                    250
+\uf075                    246
+%                         209
+\uf06c                    182
+                          147
+-                         141
+▪                          85
+\uf02d                     84
+%.%.%.                     79
+%.%.%.%.                   76
+%.%.%.%.%.%.%.             76
+%.%.%.%.%.%.%.%.           76
+
+## 4. 제품이 읽지 않는 선언이 **실제로 쓰이는가**
+
+선언                           건수       문서 제품
+isLgl                       291       24 **안 읽는다**
+lvlRestart                   20        8 **안 읽는다**
+suff                        547       18 **안 읽는다**
+pStyle                      393       48 **안 읽는다**
+startOverride               707       32 읽는다
+lvlOverride(전체)              30        4 읽는다
+numStyleLink                 11        4 **안 읽는다**
+styleLink                    33       15 **안 읽는다**
+
+`pStyle` 이 **제목 스타일**을 가리키는 수준 **162개 · 24문서**
+스타일의 `numPr` 로 번호와 묶인 **제목 스타일** **175개 · 24문서**
+
+## 5. 같은 `abstractNumId` 를 가리키는 `numId` 가 둘 이상
+
+그런 `abstractNumId` **85개** · 문서 **40개** (`w:num` 전체 2440개)
+
+## 6. 번호가 붙은 문단의 **현행 판정**
+
+집단          선언 제목      추론 제목       목록       본문
+골든              0          0       48        0
+우리              1          0        4        2
+외부            266          5     3255      299
+증인              0          0        0        0
+
+실패 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
