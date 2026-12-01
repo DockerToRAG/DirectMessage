@@ -708,7 +708,7 @@ def _blocks(owner: ET.Element,
     return tuple(out)
 
 
-def _part_blocks(root: ET.Element) -> Tuple[ir0.Block, ...]:
+def _part_blocks(root: ET.Element):
     """파트 루트에서 블록을 거둔다.
 
     `header1.xml`·`footer1.xml` 은 루트 직속이 `w:p` 지만,
@@ -717,12 +717,18 @@ def _part_blocks(root: ET.Element) -> Tuple[ir0.Block, ...]:
     실측: 세 문서에서 각주 각 4문단.
     """
     out: List[ir0.Block] = []
+    notes: List[ir0.Note] = []
     for child in root:
         if child.tag in (W + "footnote", W + "endnote", W + "comment"):
-            out.extend(_blocks(child))
+            # **id 를 지킨다** (D-62 · F-1). 래퍼를 펴면서 버리면 참조와
+            # 정의를 짝지을 근거가 사라지고, 뒤 단계가 위치로 메우게 된다
+            inner = tuple(_blocks(child))
+            notes.append(ir0.Note(ident=child.get(W + "id", ""),
+                                  blocks=inner))
+            out.extend(inner)
         else:
             out.extend(_blocks_of(child))
-    return tuple(out)
+    return tuple(out), tuple(notes)
 
 
 def _blocks_of(child: ET.Element) -> List[ir0.Block]:
@@ -911,11 +917,12 @@ def parse(src: str) -> ir0.Document:
         # **루트마다 필드 스택과 책갈피 대기열을 비운다** (F8-1) — 본문에서
         # 열린 필드가 파트로 새면 구간이 엉킨다
         _reset_marks()
-        blocks = _part_blocks(sub)
+        blocks, notes = _part_blocks(sub)
         tail = list(_hangs())
         parts.append(ir0.Part(name=path,
                               kind=_RELS.target(rid).kind,
-                              blocks=blocks))
+                              blocks=blocks,
+                              notes=notes))
         hangs.extend(tail)
 
     _reset_marks()

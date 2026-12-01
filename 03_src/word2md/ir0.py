@@ -604,6 +604,24 @@ class Section:
 
 
 @dataclasses.dataclass(frozen=True)
+class Note:
+    """각주·미주·주석 하나. **`w:id` 를 지킨다** (D-62 · F-1).
+
+    참조(`w:footnoteReference/@w:id`)와 정의(`w:footnote/@w:id`)를 짝짓는
+    유일한 근거다. 전에는 `parse` 가 래퍼를 펴면서 id 를 버렸고 `emit` 이
+    그 손실을 **위치**로 메웠다 — 실측으로 각주가 있는 15문서 가운데
+    **5문서**에서 참조 78개가 다른 각주의 글자를 받았다.
+
+    위치로는 복원할 수 없다. 글자 없는 래퍼(`separator` −1 ·
+    `continuationSeparator` 0 · `continuationNotice` 1)의 가짓수가 문서마다
+    다르고, 삭제 뒤 번호(Word 가 쓰는 `1·2·4`)는 위치에 담겨 있지 않다.
+    """
+
+    ident: str = ""
+    blocks: Tuple["Block", ...] = ()
+
+
+@dataclasses.dataclass(frozen=True)
 class Part:
     """머리말·꼬리말·각주처럼 본문 흐름 밖의 파트.
 
@@ -616,7 +634,12 @@ class Part:
     name: str = ""                # word/header1.xml — 묶음 안의 경로
     kind: str = ""                # header | footer | footnotes | endnotes
                                   # | comments
+    # **평평한 보기.** 기존 순회(`walk.parts` · `roundtrip` · `once`)가
+    # 그대로 쓴다
     blocks: Tuple[Block, ...] = ()
+    # 래퍼가 있는 파트(각주·미주·주석)의 **묶음과 id** (D-62). 래퍼가 없는
+    # 파트(머리말·꼬리말)에서는 비어 있다
+    notes: Tuple[Note, ...] = ()
 
 
 @dataclasses.dataclass(frozen=True)

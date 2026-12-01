@@ -54,7 +54,7 @@ MC = parse.MC
 # 원문과 대조하는 key. 순서대로 출력한다
 CHECK = ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열", "차트점",
          "Math", "Sdt", "Hyperlink", "Break", "FootnoteRef", "PageMark",
-         "Field", "BookStart", "BookEnd",
+         "Field", "BookStart", "BookEnd", "NoteId", "NoteIdSum",
          "절", "절-붙은곳", "절-단", "절-단간격", "상자글자")
 
 # 대조하지 않는 key. **사유 없이 넣지 않는다.**
@@ -147,11 +147,29 @@ def _deep_text(block) -> int:
     return 0
 
 
+def _note_key(ident) -> int:
+    """`w:id` 를 더할 수 있는 수로. 숫자가 아니면 0 이다.
+
+    합을 세는 이유는 **개수만으로는 id 가 바뀌어도 통과**하기 때문이다.
+    id 를 버리고 0,1,2… 로 다시 매기면 개수는 같고 합이 달라진다.
+    """
+    try:
+        return int(ident)
+    except (TypeError, ValueError):
+        return 0
+
+
 def tally(doc):
     out = collections.Counter()
     # 붙일 문단이 없던 책갈피 (F8-1). 빼면 원문보다 적게 세어진다
     for mark in doc.bookmarks:
         out["BookStart" if mark.kind == "start" else "BookEnd"] += 1
+    # **각주 묶음의 `w:id`** (D-62 · F-1). 래퍼를 펴면서 버리던 값이고,
+    # 세지 않으면 다시 버려져도 이 검사가 통과한다
+    for part in doc.parts:
+        for note in part.notes:
+            out["NoteId"] += 1
+            out["NoteIdSum"] += _note_key(note.ident)
     for part in (doc.body,) + tuple(p.blocks for p in doc.parts):
         for block in walk(part):
             if isinstance(block, ir0.Paragraph):
@@ -255,6 +273,12 @@ def source(path):
                  if n == "word/document.xml" or n in wanted]
         for name in names:
             root = ET.fromstring(z.read(name))
+            # **각주 묶음의 `w:id`** (D-62 · F-1). 개수와 **합**을 함께
+            # 센다 — 개수만 보면 id 를 0,1,2… 로 다시 매겨도 통과한다
+            for tag in ("footnote", "endnote", "comment"):
+                for node in root.findall(W + tag):
+                    out["NoteId"] += 1
+                    out["NoteIdSum"] += _note_key(node.get(W + "id"))
             body = root.find(W + "body") if name.endswith("document.xml") else root
             if body is None:
                 continue

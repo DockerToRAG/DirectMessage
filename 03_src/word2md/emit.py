@@ -282,9 +282,12 @@ def _inline(items, pen: _Pen, inside_table: bool) -> str:
         elif isinstance(item, ir0.FootnoteRef):
             mark = pen.footnotes.get(item.ident)
             if mark:
+                # **쓰인 것은 `w:id` 로 적는다** (D-62). 전에는 보이는
+                # 번호를 적었는데, 짝짓기를 id 로 바꾸자 둘이 갈려 정의
+                # 하나가 사라졌다 — 실측 `finance_019` 에서 50 → 49
                 out.append("[^%s]" % mark[0])
-                if mark[0] not in pen.used:
-                    pen.used.append(mark[0])
+                if item.ident not in pen.used:
+                    pen.used.append(item.ident)
         elif isinstance(item, ir0.Sdt):
             for block in item.blocks:
                 if isinstance(block, ir0.Paragraph):
@@ -861,10 +864,10 @@ def _group(group: tree.Group, pen: _Pen, depth: int = 0) -> List[str]:
         # **각주 정의는 그 각주를 쓴 절의 끝에 둔다.** 근거:
         # `L2_complex:23` 의 참조와 `:27` 의 정의 사이에 25 줄이 있고 둘이
         # 같은 절이다. 문서 끝에 모으면 참조와 멀어져 청킹에서 끊긴다
-        for mark in pen.pending():
-            body = pen.footnotes.get(mark, ("", ""))[1]
+        for ident in pen.pending():
+            show, body = pen.footnotes.get(ident, ("", ""))
             if body:
-                out.append("[^%s]: %s" % (mark, body))
+                out.append("[^%s]: %s" % (show, body))
     return out
 
 
@@ -962,19 +965,25 @@ def render(doc: ir0.Document, labels, result,
         source[site[0]] = site[1]
     tables = {site.path: site.table for site in _table_sites(doc)}
 
-    # 각주 번호 — 파트 순서다. 노드를 읽지 않는다
+    # 각주 — **`w:id` 로 짝짓는다** (D-62 · F-1). 전에는 파트 순서로
+    # 번호를 매겼고, 글자 없는 래퍼의 가짓수가 문서마다 달라 어긋났다 —
+    # 실측 5문서 · 참조 78개가 다른 각주의 글자를 받았다.
+    #
+    # **보이는 번호는 차례대로** 매긴다 (정답지가 `[^1]`·`[^2]` 로 적는다).
+    # 짝짓기만 id 로 하고 표시는 글자 있는 각주의 순서다
     marks: Dict[str, Tuple[str, str]] = {}
-    texts: List[str] = []
+    count = 0
     for part in doc.parts:
         if part.kind != "footnotes":
             continue
-        for block in part.blocks:
-            if isinstance(block, ir0.Paragraph) and block.text.strip():
-                texts.append(block.text.strip())
-    for index, body in enumerate(texts, 1):
-        marks[str(index)] = (str(index), body)
-    # `w:footnoteReference` 의 id 는 1 부터다. 분리선 각주(-1·0)는 글자가 없어
-    # 위에서 이미 빠졌다
+        for note in part.notes:
+            body = " ".join(block.text.strip() for block in note.blocks
+                            if isinstance(block, ir0.Paragraph)
+                            and block.text.strip())
+            if not body:
+                continue        # 분리선·이어짐 알림 — 글자가 없다
+            count += 1
+            marks[note.ident] = (str(count), body)
     pen = _Pen(source, tables, marks, result.nodes, prefix=prefix,
                numbers=labels.numbers)
 
@@ -995,10 +1004,10 @@ def render(doc: ir0.Document, labels, result,
         out.append(block)
         out.append("")
     # 절에 담기지 못한 각주(절 밖에서 쓰인 것)는 문서 끝에 둔다
-    for mark in pen.pending():
-        body = pen.footnotes.get(mark, ("", ""))[1]
+    for ident in pen.pending():
+        show, body = pen.footnotes.get(ident, ("", ""))
         if body:
-            out.append("[^%s]: %s" % (mark, body))
+            out.append("[^%s]: %s" % (show, body))
             out.append("")
     while out and not out[-1].strip():
         out.pop()
