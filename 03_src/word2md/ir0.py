@@ -620,6 +620,34 @@ class Part:
 
 
 @dataclasses.dataclass(frozen=True)
+class NumLevel:
+    """`w:lvl` 하나의 선언. **전사다** — 해석하지 않는다 (S-1).
+
+    번호 글자를 만드는 일은 패스가 한다. 그런데 패스는 IR₀ 만 받으므로
+    (`pipeline.run`), 재료인 `numbering.xml` 이 여기 있어야 한다.
+    **담기만 하고 계산하지 않는다** — reader 정책은 그 뜻이다.
+    """
+
+    ilvl: int = 0
+    start: Optional[int] = None
+    fmt: str = ""                 # w:numFmt
+    text: str = ""                # w:lvlText
+    restart: Optional[int] = None  # w:lvlRestart
+    legal: bool = False           # w:isLgl
+    suffix: str = "tab"           # w:suff
+    style: str = ""               # w:pStyle
+
+
+@dataclasses.dataclass(frozen=True)
+class NumDef:
+    """`w:num` 하나 — `numId` 가 가리키는 실효 수준들 (S-1)."""
+
+    num_id: str = ""
+    abstract: str = ""            # w:abstractNumId. 목록 사이의 이어짐 판정용
+    levels: Tuple[NumLevel, ...] = ()
+
+
+@dataclasses.dataclass(frozen=True)
 class Document:
     body: Tuple[Block, ...] = ()
     sections: Tuple[Section, ...] = ()
@@ -636,3 +664,5 @@ class Document:
     # `L1_spec02` 의 `body_size` 가 캡션 크기 18 로 잡힌다 — 본문 문단이 아무
     # 선언도 않기 때문이다.
     default_size: Optional[int] = None
+    # `numbering.xml` 의 전사 (S-1). 패스가 번호 글자를 만드는 재료다
+    numbering_defs: Tuple[NumDef, ...] = ()

@@ -490,6 +490,29 @@ def _ref(ident: str) -> ir0.StyleRef:
                         broken=found.broken)
 
 
+def _num_defs():
+    """`numbering.xml` 을 IR₀ 로 **전사한다** (S-1).
+
+    패스는 IR₀ 만 받으므로(`pipeline.run`) 재료가 여기 있어야 한다.
+    **담기만 하고 계산하지 않는다** — 카운터도 `%n` 치환도 패스의 일이다.
+
+    `numId` 순서로 낸다 — `set` 순회를 출력에 쓰지 않는다 (AGENTS §2-3).
+    """
+    out = []
+    for num_id in sorted(_NUMBERING.ids(), key=lambda s: (len(s), s)):
+        levels = _NUMBERING.levels(num_id)
+        out.append(ir0.NumDef(
+            num_id=num_id,
+            abstract=_NUMBERING.abstract(num_id),
+            levels=tuple(
+                ir0.NumLevel(ilvl=index, start=one.start, fmt=one.fmt,
+                             text=one.text, restart=one.restart,
+                             legal=one.legal, suffix=one.suffix,
+                             style=one.style)
+                for index, one in sorted(levels.items()))))
+    return tuple(out)
+
+
 def _paragraph(node: ET.Element) -> ir0.Paragraph:
     props = _props(node)
     style = node.find(W + "pPr/" + W + "pStyle")
@@ -888,4 +911,5 @@ def parse(src: str) -> ir0.Document:
                         parts=tuple(parts), props=_doc_props(src),
                         bookmarks=tuple(hangs),
                         source=name + ".docx" if os.path.isdir(src) else name,
-                        default_size=_STYLES.default_size)
+                        default_size=_STYLES.default_size,
+                        numbering_defs=_num_defs())

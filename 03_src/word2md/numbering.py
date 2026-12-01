@@ -57,6 +57,12 @@ class Level:
     fmt: str = ""                  # w:numFmt    bullet | decimal | upperRoman …
     text: str = ""                 # w:lvlText   '%1.' | '●' | '[%1]'
     start: Optional[int] = None    # w:start 또는 w:startOverride
+    # 아래 넷은 **전사다.** 전에는 읽지도 않았다 (N-0) — 번호 글자를
+    # 만들려면 셋 다 필요하다 (S-1)
+    restart: Optional[int] = None  # w:lvlRestart  0 이면 다시 시작하지 않는다
+    legal: bool = False            # w:isLgl       켜지면 자리표시를 십진수로
+    suffix: str = "tab"            # w:suff        tab | space | nothing
+    style: str = ""                # w:pStyle      이 수준이 묶인 스타일
 
     @property
     def known(self) -> bool:
@@ -80,10 +86,15 @@ def _int(text: str) -> Optional[int]:
 
 
 def _level(node: ET.Element) -> Level:
-    """`w:lvl` 하나를 읽는다."""
+    """`w:lvl` 하나를 읽는다. **해석하지 않는다.**"""
+    suff = node.find(W + "suff")
     return Level(fmt=_val(node.find(W + "numFmt")),
                  text=_val(node.find(W + "lvlText")),
-                 start=_int(_val(node.find(W + "start"))))
+                 start=_int(_val(node.find(W + "start"))),
+                 restart=_int(_val(node.find(W + "lvlRestart"))),
+                 legal=node.find(W + "isLgl") is not None,
+                 suffix=(_val(suff) or "tab") if suff is not None else "tab",
+                 style=_val(node.find(W + "pStyle")))
 
 
 class Numbering:
@@ -127,6 +138,10 @@ class Numbering:
                         over[index] = Level(start=start)   # 시작 번호만
             self._num[ident] = (abstract, over)
 
+    def ids(self):
+        """선언된 `numId` 전부. **정렬은 부르는 쪽이 한다.**"""
+        return tuple(self._num)
+
     def abstract(self, num_id: str) -> str:
         """`numId` 가 참조하는 `abstractNumId`. **조회만 한다.**
 
@@ -136,6 +151,27 @@ class Numbering:
         """
         found = self._num.get(num_id)
         return found[0] if found else ""
+
+    def levels(self, num_id: str):
+        """`numId` 가 가리키는 **모든 수준**. `{ilvl: Level}` 이다.
+
+        `%1.%2.` 를 풀려면 자기 수준만으로는 안 된다 — 앞 수준의
+        `numFmt` 를 알아야 한다. 그래서 통째로 낸다.
+        """
+        found = self._num.get(num_id)
+        if found is None:
+            return {}
+        abstract, over = found
+        base = dict(self._abstract.get(abstract, {}))
+        for index, patch in over.items():
+            if patch.fmt or patch.text:
+                base[index] = patch
+            elif index in base:
+                base[index] = dataclasses.replace(base[index],
+                                                  start=patch.start)
+            else:
+                base[index] = patch
+        return base
 
     def level(self, num_id: str, index: int = 0) -> Level:
         """가장 가까운 선언이 이긴다 — `lvlOverride` → `abstractNum`."""
