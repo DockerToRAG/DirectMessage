@@ -1155,6 +1155,38 @@ sample | 1 | node | word/footnotes.xml[1] | -
 sample | 0 | [part] | word/endnotes.xml | -
 sample | 1 | node | word/endnotes.xml[0] | -
 sample | 1 | node | word/endnotes.xml[1] | -
+textbox_sample | move | body[2] | 2 → 2 | anchor
+textbox_sample | move | body[8] | 8 → 8 | anchor
+textbox_sample | move | body[12] | 12 → 12 | anchor
+textbox_sample | 0 | [section] | body[0] | -
+textbox_sample | 1 | node | body[0] | -
+textbox_sample | 1 | [section] | body[1] | -
+textbox_sample | 2 | node | body[1] | -
+textbox_sample | 2 | node | body[2] | anchor=after_text
+textbox_sample | 2 | node | body[3] | -
+textbox_sample | 2 | node | body[4] | -
+textbox_sample | 2 | node | body[5] | -
+textbox_sample | 2 | node | body[6] | -
+textbox_sample | 1 | [section] | body[7] | -
+textbox_sample | 2 | node | body[7] | -
+textbox_sample | 2 | node | body[8] | anchor=after_text
+textbox_sample | 2 | node | body[9] | -
+textbox_sample | 2 | node | body[10] | -
+textbox_sample | 1 | [section] | body[11] | -
+textbox_sample | 2 | node | body[11] | -
+textbox_sample | 2 | node | body[12] | anchor=after_text
+textbox_sample | 2 | [table] | body[13] | -
+textbox_sample | 3 | node | body[13] | -
+textbox_sample | 3 | node | body[13].r0c0[0] | -
+textbox_sample | 3 | node | body[13].r0c1[0] | -
+textbox_sample | 3 | node | body[13].r1c0[0] | -
+textbox_sample | 3 | node | body[13].r1c1[0] | -
+textbox_sample | 3 | node | body[13].r2c0[0] | -
+textbox_sample | 3 | node | body[13].r2c1[0] | -
+textbox_sample | 2 | node | body[14] | -
+textbox_sample | 2 | node | body[15] | -
+textbox_sample | 2 | node | body[16] | -
+textbox_sample | 2 | node | body[17] | -
 이력서_작성본 | 0 | [table] | body[0] | -
 이력서_작성본 | 1 | node | body[0] | -
 이력서_작성본 | 1 | node | body[0].r0c0[0] | -
