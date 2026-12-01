@@ -501,6 +501,21 @@ def _num_defs():
     out = []
     for num_id in sorted(_NUMBERING.ids(), key=lambda s: (len(s), s)):
         levels = _NUMBERING.levels(num_id)
+        # **`w:numStyleLink` 를 따라간다.** 수준이 비어 있고 링크가 있으면
+        # 그 스타일이 가리키는 `numId` 의 수준을 쓴다 — 선언을 따라가는
+        # 것이고 추론이 아니다. 실측: `pc_productivity_vol3` 의 164문단이
+        # 이 경로이고, 따라가지 않으면 번호가 통째로 빈다
+        seen = set()
+        ident = _NUMBERING.link_of(num_id) if not levels else ""
+        while ident and ident not in seen and len(seen) < 8:
+            seen.add(ident)
+            other = _STYLES.resolve(ident).num_id
+            if not other:
+                break
+            levels = _NUMBERING.levels(other)
+            if levels:
+                break
+            ident = _NUMBERING.link_of(other)
         out.append(ir0.NumDef(
             num_id=num_id,
             abstract=_NUMBERING.abstract(num_id),

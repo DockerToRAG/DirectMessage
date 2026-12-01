@@ -105,6 +105,11 @@ class Numbering:
         self._abstract: Dict[str, Dict[int, Level]] = {}
         # numId → (abstractNumId, {ilvl: Level})   뒤쪽이 lvlOverride
         self._num: Dict[str, Tuple[str, Dict[int, Level]]] = {}
+        # abstractNumId → w:numStyleLink 의 styleId. **세 번째 간접 참조**다.
+        # 전에는 "코퍼스 0건" 이라며 따라가지 않았는데 외부에서 실재한다
+        # (N-1: numStyleLink 11개·4문서). 실측으로 겪었다 —
+        # `pc_productivity_vol3` 의 164문단이 여기 걸려 번호가 비었다
+        self._link: Dict[str, str] = {}
         if not data:
             return
         try:
@@ -120,6 +125,9 @@ class Numbering:
                 if index is not None:
                     levels[index] = _level(lvl)
             self._abstract[ident] = levels
+            link = node.find(W + "numStyleLink")
+            if link is not None:
+                self._link[ident] = _val(link)
 
         for node in root.findall(W + "num"):
             ident = node.get(W + "numId", "")
@@ -137,6 +145,18 @@ class Numbering:
                     if start is not None:
                         over[index] = Level(start=start)   # 시작 번호만
             self._num[ident] = (abstract, over)
+
+    def link_of(self, num_id: str) -> str:
+        """`numId` 가 닿는 `w:numStyleLink` 의 `styleId`. 없으면 빈 값.
+
+        **따라가지는 않는다** — 그 스타일이 어느 `numId` 를 가리키는지는
+        `styles.xml` 을 아는 쪽(`parse`)이 푼다. 조회 모듈은 둘을 함께
+        알지 않는다.
+        """
+        found = self._num.get(num_id)
+        if found is None:
+            return ""
+        return self._link.get(found[0], "")
 
     def ids(self):
         """선언된 `numId` 전부. **정렬은 부르는 쪽이 한다.**"""

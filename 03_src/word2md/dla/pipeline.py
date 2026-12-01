@@ -43,6 +43,7 @@ from . import pages as _pages
 from . import refined as _refined
 from . import captions as _captions
 from . import headings as _headings
+from . import numbers as _numbers
 from . import quotes as _quotes
 from . import stats as _stats
 from . import tables as _tables
@@ -88,6 +89,10 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
     # **`DR` 은 이 둘을 읽지 않는다.** 쪽 라벨은 Materialize 가 노드
     # 속성으로 싣는다. 그래서 간선이 늘지 않고 I5′ 의 검증력이 유지된다 —
     # `04_check/order.py` 가 이 전제를 `DEPENDS` 로 확인한다 (D-37).
+    # 번호 글자 (S-1). IR₀ 만 읽는다 — `numbering_defs` 와 문단의
+    # 실효 `numPr` 뿐이다. 다른 패스가 이 라벨을 읽지 않으므로 간선이
+    # 늘지 않는다
+    "DN": (),
     "P0": (),
     # 추론. `P₀` 의 경계를 입력으로 받고(`I3-P` 가 **더하기만** 하도록
     # 묶는다), `D0` 에서 글자 크기의 폴백(`body_size`)을 받는다.
@@ -97,7 +102,7 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
 }
 
 # `DEPENDS` 를 만족하는 한 가지 선형화. 바꿔도 출력이 같아야 한다
-ORDER: Tuple[str, ...] = ("D0", "P0", "P1", "D1", "D3", "D7", "D7b",
+ORDER: Tuple[str, ...] = ("D0", "DN", "P0", "P1", "D1", "D3", "D7", "D7b",
                           "DB", "DQ", "DR")
 
 
@@ -116,6 +121,8 @@ class Labels:
     captions: Tuple[_captions.CaptionLabel, ...] = ()
     blocks: Tuple[_blocks.BlockLabel, ...] = ()
     quotes: Tuple[_quotes.QuoteLabel, ...] = ()
+    # 자동 번호의 글자 (S-1). `text` 가 비면 보이지 않는 번호다
+    numbers: Tuple[_numbers.NumberLabel, ...] = ()
     # DLA 의 최종 산출물 — 문서 순서의 평면 태그 열. IR₁ 파서의 입력이다.
     refined: Tuple[_refined.Node, ...] = ()
     # 쪽. `pages0` 은 블록마다의 쪽, `bounds0` 은 경계 집합이다 —
@@ -130,6 +137,11 @@ class Labels:
 
 def _d0(doc, sites, tsites, out):
     return _stats.measure(_outside_box(sites), doc.default_size)
+
+
+def _dn(doc, sites, tsites, out):
+    """번호 글자 (S-1). **라벨만 낸다** — Emit 은 S-2 에서 읽는다."""
+    return _numbers.label(doc, sites)
 
 
 def _d1(doc, sites, tsites, out):
@@ -219,7 +231,8 @@ def _db(doc, sites, tsites, out):
 
 
 _RUN = {"D0": _d0, "D1": _d1, "D3": _d3, "D7": _d7, "D7b": _d7b,
-        "DB": _db, "DQ": _dq, "DR": _dr, "P0": _p0, "P1": _p1}
+        "DB": _db, "DQ": _dq, "DR": _dr, "DN": _dn,
+        "P0": _p0, "P1": _p1}
 
 
 def run(doc: ir0.Document, order: Sequence[str] = ORDER,
@@ -251,6 +264,7 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
                   captions=(tuple(out.get("D7") or ())
                             + tuple(out.get("D7b") or ())),
                   blocks=tuple(out.get("DB") or ()),
+                  numbers=tuple(out.get("DN") or ()),
                   quotes=tuple(out.get("DQ") or ()),
                   refined=tuple(out.get("DR") or ()),
                   pages0=tuple((out.get("P0") or ((), ()))[0]),
@@ -264,6 +278,11 @@ def dump(labels: Labels) -> str:
     """결정적 텍스트. 순서를 바꿔 돌린 결과를 바이트로 비교하기 위한 것이다."""
     lines = []
     stat = labels.stats
+    for item in labels.numbers:
+        lines.append("DN %s %r depth=%d %s %s/%d%s"
+                     % (item.path, item.text, item.depth, item.source,
+                        item.num_id, item.ilvl,
+                        " 모르는꼴" if item.unknown_fmt else ""))
     if stat is not None:
         lines.append("D0 body_size=%s median_len=%d size_tiers=%s "
                      "space_tiers=%s" % (stat.body_size, stat.median_len,
