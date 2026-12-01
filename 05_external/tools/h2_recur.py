@@ -601,7 +601,8 @@ def measure(path):
                 segs=len(root.children), inherit=inherit,
                 depths=depths, gaps=gaps, skipped=skipped,
                 flow=len(flow), plan=plan, detail=detail,
-                after_default=_after_tab[2],
+                after_default=_after_tab[2], stat=stat,
+                default_size=doc.default_size,
                 cand={k: len(v) for k, v in cand.items()}, kind=kind,
                 inverted2=len(s2p["inverted"]),
                 unseen3=len(s3p["unseen"]))
