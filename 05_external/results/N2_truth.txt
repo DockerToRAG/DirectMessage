@@ -10,44 +10,55 @@
 ## 1. 분류
 
 분류                   문단       비율
-전체 손실               146    90.1%
-글머리표                 12     7.4%
+일치                    3     1.9%
+전체 손실                52    32.1%
+글머리표                103    63.6%
 번호 없음                 4     2.5%
 
 ## 2. 분류 × 번호의 출처
 
 분류                       직접         스타일 사슬
-전체 손실                    15            131
-글머리표                     12              0
+일치                        0              3
+전체 손실                    13             39
+글머리표                     14             89
 번호 없음                     0              4
 
 ## 3. 분류마다 예시 5개
 
-### 전체 손실 — 146개
+### 일치 — 3개
 
-   body[41]           Word='1.'         우리=''         스타일 사슬
+   body[41]           Word='1.'         우리='1.'       스타일 사슬
       lvlText=''         numFmt=''         'Competitive and dynamic markets'
+   body[342]          Word='2.'         우리='2.'       스타일 사슬
+      lvlText=''         numFmt=''         'A better environment for productive investment'
+   body[549]          Word='3.'         우리='3.'       스타일 사슬
+      lvlText=''         numFmt=''         'Openness to trade and foreign investment'
+
+### 전체 손실 — 52개
+
    body[42].r2c1[1]   Word='•'          우리=''         직접
       lvlText='•'        numFmt='bullet'   'Promoting competition and dynamism will requir'
    body[42].r3c1[1]   Word='•'          우리=''         직접
       lvlText='•'        numFmt='bullet'   'There are risks in designing specific competit'
    body[42].r4c1[2]   Word='•'          우리=''         직접
-      lvlText='•'        numFmt='bullet'   'More broadly, reform of Australia’s risk prote'
-   body[44]           Word='•'          우리=''         스타일 사슬
+      lvlText='•'        numFmt='bullet'   "More broadly, reform of Australia's risk prote"
+   body[178]          Word='•'          우리=''         스타일 사슬
+      lvlText=''         numFmt=''         'Small groups of contractors would lack bargain'
+   body[179]          Word='•'          우리=''         스타일 사슬
+      lvlText=''         numFmt=''         'Large groups of contractors are less likely to'
+
+### 글머리표 — 103개
+
+   body[44]           Word='•'          우리='-'        스타일 사슬
       lvlText=''         numFmt=''         'the links between competition and productivity'
-
-### 글머리표 — 12개
-
-   body[437]          Word='•'          우리='-'        직접
-      lvlText='•'        numFmt='bullet'   'can promote private investment, partly due to '
-   body[438]          Word='•'          우리='-'        직접
-      lvlText='•'        numFmt='bullet'   'carries opportunity costs that are heightened '
-   body[454]          Word='•'          우리='-'        직접
-      lvlText='•'        numFmt='bullet'   'Key decisions around design requirements are n'
-   body[455]          Word='•'          우리='-'        직접
-      lvlText='•'        numFmt='bullet'   'During delivery some smaller approvals require'
-   body[486]          Word='•'          우리='-'        직접
-      lvlText='•'        numFmt='bullet'   'The South Australian Government had proposed a'
+   body[45]           Word='•'          우리='-'        스타일 사슬
+      lvlText=''         numFmt=''         'the current state of competition in the Austra'
+   body[46]           Word='•'          우리='-'        스타일 사슬
+      lvlText=''         numFmt=''         'the regulation of competition by governments ('
+   body[50]           Word='•'          우리='-'        스타일 사슬
+      lvlText=''         numFmt=''         'innovate and experiment with new ways of doing'
+   body[51]           Word='•'          우리='-'        스타일 사슬
+      lvlText=''         numFmt=''         'invest in improved means of production'
 
 ### 번호 없음 — 4개
 
@@ -62,10 +73,10 @@
 
 ## 4. 출력에서 그 문단을 아예 못 찾은 경우
 
-우리 출력에 꼬리가 없는 문단 **69개** — 번호뿐 아니라 **글자가 사라졌을** 수 있다.
+우리 출력에 꼬리가 없는 문단 **52개** — 번호뿐 아니라 **글자가 사라졌을** 수 있다.
    body[42].r2c1[1]   Word='•'          'Promoting competition and dynamism will requir'
    body[42].r3c1[1]   Word='•'          'There are risks in designing specific competit'
-   body[42].r4c1[2]   Word='•'          'More broadly, reform of Australia’s risk prote'
-   body[116]          Word='•'          'Innovations with lower risks of harm are likel'
-   body[128]          Word='•'          'First, as a small open economy, a significant '
+   body[42].r4c1[2]   Word='•'          "More broadly, reform of Australia's risk prote"
+   body[178]          Word='•'          'Small groups of contractors would lack bargain'
+   body[179]          Word='•'          'Large groups of contractors are less likely to'
 

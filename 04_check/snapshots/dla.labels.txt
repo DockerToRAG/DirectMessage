@@ -139,9 +139,9 @@
 05_차트_엣지케이스_모음 | body[5] | heading | 2 | -
 05_차트_엣지케이스_모음 | body[6] | chart | - | -
 05_차트_엣지케이스_모음 | body[7] | heading | 2 | -
-05_차트_엣지케이스_모음 | body[8] | text | - | -
+05_차트_엣지케이스_모음 | body[8] | list | ordered | lvl=0,lvl_text=%1.,num_id=5
 05_차트_엣지케이스_모음 | body[9] | chart | - | -
-05_차트_엣지케이스_모음 | body[10] | text | - | -
+05_차트_엣지케이스_모음 | body[10] | list | ordered | lvl=0,lvl_text=%1.,num_id=5
 05_차트_엣지케이스_모음 | body[11] | heading | 2 | -
 05_차트_엣지케이스_모음 | body[12] | chart | - | -
 05_차트_엣지케이스_모음 | body[13] | heading | 2 | -

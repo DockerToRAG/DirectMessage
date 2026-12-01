@@ -227,7 +227,7 @@ def _db(doc, sites, tsites, out):
     taken = {item.path: "heading" for item in out["D3"]}
     taken.update({item.path: "caption" for item in out["D7"]})
     taken.update({item.path: "caption" for item in out["D7b"]})
-    return _blocks.label(sites, taken)
+    return _blocks.label(sites, taken, doc)
 
 
 _RUN = {"D0": _d0, "D1": _d1, "D3": _d3, "D7": _d7, "D7b": _d7b,

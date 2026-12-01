@@ -55,8 +55,40 @@ _TOKEN = re.compile(r"[0-9A-Za-zㄱ-힝]+")
 _OUR_BULLET = "-"
 
 
+# 제품이 출력에서 하는 문자 정규화 (`emit.NORMALIZE`). **글자로 적는다**
+# — 제품 상수에서 유도하면 상수가 바뀔 때 대조도 같이 바뀌어 변이를 못
+# 잡는다 (AGENTS §6.5). 대신 `_check_normalize` 가 어긋나면 알려 준다
+NORMALIZE = {
+    "\u2212": "-",
+    "\u201c": '"', "\u201d": '"',
+    "\u2018": "'", "\u2019": "'",
+    "\u00a0": " ",
+}
+
+
+def _check_normalize():
+    """제품의 표와 **같은가**. 다르면 그 사실을 찍는다."""
+    try:
+        from word2md.emit import NORMALIZE as THEIRS
+    except Exception:                                       # noqa: BLE001
+        return "제품 표를 읽지 못했다"
+    if dict(THEIRS) != NORMALIZE:
+        return ("**제품의 `emit.NORMALIZE` 와 다르다** — %r"
+                % (sorted(set(THEIRS.items()) ^ set(NORMALIZE.items())),))
+    return ""
+
+
 def norm(text):
-    return _SPACE.sub(" ", (text or "").replace(" ", " ")).strip()
+    """맞추기용 정규화. 제품이 출력에서 하는 것과 **같게** 한다.
+
+    실측으로 겪었다 — 제품이 `‘sandboxes’` 를 `'sandboxes'` 로 적는데
+    (의도된 정규화) 도구가 그러지 않아 **같은 문단이 못 찾음으로**
+    잡혔다.
+    """
+    text = text or ""
+    for old, new in NORMALIZE.items():
+        text = text.replace(old, new)
+    return _SPACE.sub(" ", text).strip()
 
 
 def decode(path):
@@ -100,8 +132,17 @@ def split_ours(line):
         return "", norm(found.group(1).split("|")[0])
     body = re.sub(r"^>\s*", "", body)
     found = _HEAD.match(body)
-    if found:                      # 제목 — `#` 은 수준 표시지 번호가 아니다
-        return "", norm(body[found.end():])
+    if found:
+        # 제목 — `#` 은 수준 표시지 번호가 아니다. **그 뒤에 번호가 올 수
+        # 있다** (S-2 가 붙인다). 떼고 다시 본다 — 안 그러면 번호가 붙은
+        # 제목이 전부 "전체 손실" 로 잡힌다 (실측으로 겪었다)
+        rest = body[found.end():]
+        for pat in (_ORDERED, _BULLET):
+            inner = pat.match(rest)
+            if inner:
+                return inner.group(1), norm(rest[inner.end():])
+        head, tail = split_number(rest)
+        return (head, tail) if head else ("", norm(rest))
     for pat in (_ORDERED, _BULLET):
         found = pat.match(body)
         if found:
@@ -196,6 +237,10 @@ def report(got, args):
     print("정답 `%s`  (인코딩 **%s** · 줄 %d)"
           % (got["truth"], got["enc"], got["word_lines"]))
     print()
+    bad = _check_normalize()
+    if bad:
+        print("문자 정규화 — %s" % bad)
+        print()
     print("번호가 붙은 문단 가운데 정답에서 꼬리를 찾은 것 **%d개**, "
           "못 찾은 것 **%d개**." % (len(rows), got["missing"]))
     print("못 찾은 것은 Word 의 평문 저장이 그 문단을 빼먹었거나 "
