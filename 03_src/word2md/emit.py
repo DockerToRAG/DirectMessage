@@ -93,8 +93,11 @@ class _Pen:
     """렌더링 상태. **세는 것**만 담는다."""
 
     def __init__(self, source, tables, footnotes, nodes=(),
-                 prefix: str = "media"):
+                 prefix: str = "media", numbers=()):
         self.prefix = prefix            # 이미지 링크 접두사 (D-38)
+        # 자동 번호의 글자 (S-2). `DN` 이 만든 라벨이고 **여기서 만들지
+        # 않는다** — 표지를 두 곳에서 세면 한쪽만 고쳐진다
+        self.numbers = {one.path: one for one in numbers}
         self.source = source            # path → ir0.Paragraph
         self.node = {n.path: n for n in nodes}   # path → refined.Node
         self.tables = tables            # path → ir0.Table
@@ -104,6 +107,17 @@ class _Pen:
         # 각주 — 쓰인 순서와 이미 낸 것. **세는 것뿐**이고 노드를 읽지 않는다
         self.used: List[str] = []
         self.done: set = set()
+
+    def number_of(self, path: str) -> str:
+        """그 블록의 번호 글자. 없거나 **보이지 않는 번호**면 빈 값이다.
+
+        글머리표는 빈 값을 돌려준다 — 제목 앞에 `•` 를 붙이지 않는다.
+        목록 표지는 `_list` 가 따로 읽는다.
+        """
+        one = self.numbers.get(path)
+        if one is None or not one.text or one.fmt == "bullet":
+            return ""
+        return one.text
 
     def pending(self) -> List[str]:
         """아직 정의를 내지 않은 각주를 **쓰인 순서로** 꺼낸다."""
@@ -298,7 +312,8 @@ def _pictures(para: ir0.Paragraph):
     return out
 
 
-def _heading_line(node: refined.Node, body: str) -> str:
+def _heading_line(node: refined.Node, body: str,
+                  number: str = "") -> str:
     """제목 한 줄. **`#` 의 개수를 내는 자리는 여기 하나다.**
 
     `_paragraph` 와 `_data_table`(꺼낸 전폭 행 · F-30)이 함께 쓴다. 두 곳이
@@ -311,6 +326,10 @@ def _heading_line(node: refined.Node, body: str) -> str:
         level = max(1, min(6, int(node.detail or 1)))
     except ValueError:
         level = 1
+    # **번호가 있으면 앞에 붙인다** (S-2). `1.1.2 측정 방법` 처럼 번호가
+    # 제목의 일부로 읽히게 한다 — 번호는 꾸밈이 아니라 내용이다
+    if number:
+        body = "%s %s" % (number, body)
     return "%s %s" % ("#" * level, body)
 
 
@@ -400,7 +419,9 @@ def _emit_paragraph(node: refined.Node, pen: _Pen, indent: str = "",
     if node.tag == "heading":
         # **구조적 굵게를 벗긴다.** `#` 가 이미 제목을 말한다. 정답지도
         # `#### 4.2.1 시험 장비` 로 적는다 (`L1_spec02:123`, 원문은 굵다)
-        return [_heading_line(node, _unmark(body))] if body else []
+        return ([_heading_line(node, _unmark(body),
+                              pen.number_of(node.path))]
+                if body else [])
 
     # **떠 있지 않은 그림은 글자와 한 줄에 둔다.** 정답지가
     # `![](media/img005.png) 공기 누설 시험기 …` 로 적는다
@@ -694,7 +715,8 @@ def _data_table(group: tree.Group, pen: _Pen) -> List[str]:
             # 꺼낸 행 105개 중 제목은 5개이고 **전부 문단 하나**다 (여럿은
             # 0건) — 0건이라는 사실과 규칙이 성립한다는 사실은 다르다
             first = pen.node.get(paths[0]) if len(paths) == 1 else None
-            out.append(_heading_line(first, _unmark(got.strip()))
+            out.append(_heading_line(first, _unmark(got.strip()),
+                                     pen.number_of(first.path))
                        if first is not None and first.tag == "heading"
                        else got.strip())
     if run:
@@ -885,7 +907,19 @@ def _list(group: tree.Group, pen: _Pen, depth: int,
         if not body:
             continue
         count += 1
-        mark = ("%d." % count if item.detail == "ordered" else "-")
+        # **계산한 번호 글자를 그대로 쓴다** (S-2). Markdown 이 다시
+        # 번호를 매기는 `1.` 표지를 쓰지 않는다 — `3)` 은 CommonMark 에서
+        # 시작 번호가 3 인 목록이라 값이 보존된다.
+        #
+        # 글머리표는 지금처럼 `-` 다. 번호가 없으면(라벨이 없거나 보이지
+        # 않는 번호) 세던 값으로 돌아간다
+        got = pen.numbers.get(item.path)
+        if item.detail != "ordered":
+            mark = "-"
+        elif got is not None and got.text:
+            mark = got.text
+        else:
+            mark = "%d." % count
         out.append("%s%s %s" % (pad, mark, body[0]))
         for extra in body[1:]:
             out.append("%s%s%s" % (pad, " " * len(mark + " "), extra))
@@ -941,7 +975,8 @@ def render(doc: ir0.Document, labels, result,
         marks[str(index)] = (str(index), body)
     # `w:footnoteReference` 의 id 는 1 부터다. 분리선 각주(-1·0)는 글자가 없어
     # 위에서 이미 빠졌다
-    pen = _Pen(source, tables, marks, result.nodes, prefix=prefix)
+    pen = _Pen(source, tables, marks, result.nodes, prefix=prefix,
+               numbers=labels.numbers)
 
     root = tree.build(result.nodes)
     body: List[str] = []

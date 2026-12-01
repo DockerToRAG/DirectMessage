@@ -162,9 +162,9 @@ PWM 듀티는 기본값 50 %로 설정되며, DVFS 활성화 시 부하에 따�
 
 ## 5. 참고 문헌
 
-1. ECSS-Q-ST-60C, Space product assurance — Electrical, electronic and electromechanical components.
-2. ARM Ltd., *Cortex-M7 Technical Reference Manual*, 2018.
-3. CommonMark 규격, [https://spec.commonmark.org/0.31.2/](https://spec.commonmark.org/0.31.2/) (2024).
+[1] ECSS-Q-ST-60C, Space product assurance — Electrical, electronic and electromechanical components.
+[2] ARM Ltd., *Cortex-M7 Technical Reference Manual*, 2018.
+[3] CommonMark 규격, [https://spec.commonmark.org/0.31.2/](https://spec.commonmark.org/0.31.2/) (2024).
 
 [Page_5]
 
