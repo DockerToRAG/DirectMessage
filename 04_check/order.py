@@ -160,18 +160,26 @@ def _allowed(order):
     return True
 
 
-def same(doc) -> bool:
-    """문서 하나가 **모든 선형 확장에서 같은 출력**을 내는가.
+def same(doc, full: bool = False) -> bool:
+    """문서 하나가 **상시 확장에서 같은 출력**을 내는가.
 
     `main` 이 하는 일을 한 문서로 좁힌 것이다. `04_check/robust.py` 가
     정답지 없는 문서에도 같은 질문을 하려고 쓴다 — 순서 무관성은 정답지가
     필요 없는 성질이다.
+
+    **`main` 과 같은 쪼개기를 쓴다 (D-37).** 전에는 여기만 전수를 돌아
+    `main` 이 57 확장일 때 `same` 은 656 을 돌았다 — 같은 결정의 절반이
+    빠져 있었고, 그래서 `robust.py` 가 문서마다 몇 분씩 걸렸다.
+    `full=True` 면 전수다 (`--full` 과 같은 뜻).
     """
     good = [o for o in itertools.permutations(tuple(pipeline.ORDER))
             if _allowed(o)]
-    base = pipeline.dump(pipeline.run(doc, order=good[0]))
+    run_on = good if full else split(good, pipeline.ORDER)[0]
+    if not run_on:
+        return True
+    base = pipeline.dump(pipeline.run(doc, order=run_on[0]))
     return all(pipeline.dump(pipeline.run(doc, order=o)) == base
-               for o in good)
+               for o in run_on[1:])
 
 
 def _docs():
