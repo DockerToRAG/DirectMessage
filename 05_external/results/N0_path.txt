@@ -1,0 +1,60 @@
+# N-0 · 자동 번호의 현행 경로
+
+제품 코드에서 **낱말을 찾아** 만든 표다. 주석 줄은 뺀다.
+
+## 1. `numPr` 을 읽는 곳
+
+   문단 직접   `parse.py:495`  `node.find(W + "pPr/" + W + "numPr")`
+   스타일 사슬  **없다** — 아래 `styles.py` 검색이 0 건이다
+
+   `styles.py` 안의 `numPr` : **0건**
+
+## 2. `numbering.xml` 을 읽는 곳과 읽는 요소
+
+   파일을 여는 곳 `parse.py:824`  `Numbering(_read(src, "word/numbering.xml"))`
+   조회 모듈      `numbering.py` (152줄)
+
+요소               OOXML 경로                       읽는 자리                      읽는가        IR₀ 에 남는가
+numId            w:numPr/w:numId                word2md/numbering.py:114   읽는다        `NumRef.num_id`
+ilvl             w:numPr/w:ilvl                 word2md/numbering.py:108   읽는다        `NumRef.level`
+abstractNumId    w:num/w:abstractNumId          word2md/numbering.py:105   읽는다        조회에만 — **버린다**
+lvlOverride      w:num/w:lvlOverride            word2md/numbering.py:117   읽는다        조회에만 — **버린다**
+startOverride    w:lvlOverride/w:startOverride  word2md/numbering.py:125   읽는다        조회에만 — **버린다**
+start            w:lvl/w:start                  word2md/numbering.py:86    읽는다        조회에만 — **버린다**
+numFmt           w:lvl/w:numFmt                 word2md/numbering.py:84    읽는다        `NumRef.fmt`
+lvlText          w:lvl/w:lvlText                word2md/numbering.py:85    읽는다        `NumRef.lvl_text`
+lvlRestart       w:lvl/w:lvlRestart             (없음)                       **안 읽는다**  —
+isLgl            w:lvl/w:isLgl                  (없음)                       **안 읽는다**  —
+suff             w:lvl/w:suff                   (없음)                       **안 읽는다**  —
+pStyle           w:lvl/w:pStyle                 (없음)                       **안 읽는다**  —
+numStyleLink     w:abstractNum/w:numStyleLink   (없음)                       **안 읽는다**  —
+styleLink        w:abstractNum/w:styleLink      (없음)                       **안 읽는다**  —
+
+## 3. 번호 글자를 만드는 곳
+
+   **없다.** 카운터를 두는 코드가 제품에 0 건이다 — `numbering.Level` 은
+   `fmt`·`text`·`start` 를 나르기만 하고, `%n` 자리표시를 값으로 바꾸는
+   자리가 어디에도 없다. 아래가 그 확인이다.
+
+   `lvlRestart` 를 쓰는 줄 : 0
+   `isLgl` 를 쓰는 줄 : 0
+   `suff` 를 쓰는 줄 : 0
+
+## 4. 목록 표지를 만드는 곳
+
+   `emit.py:888`
+      mark = ("%d." % count if item.detail == "ordered" else "-")
+
+   `count` 는 **그 묶음 안에서 1 부터 세는 지역 변수**다 (`emit.py:875`).
+   `lvl_text` · `fmt` · `start` 를 **쓰지 않는다** — 표지는
+   `numbering.xml` 과 무관하게 만들어진다.
+
+## 5. `numPr` 이 판정에 쓰이는 자리
+
+자리                     무엇을 가르나                    줄                          확인
+headings.is_candidate  추론 제목의 배제 관문               word2md/dla/headings.py:129 맞다
+blocks.label           목록 라벨 · numId=0 처리         word2md/dla/blocks.py:124  맞다
+stats.measure          median_len 에서 목록 제외        word2md/dla/stats.py:164   맞다
+tree._runs             목록 묶음의 경계                  word2md/ir1/tree.py:246    맞다
+emit._list             Markdown 표지                word2md/emit.py:888        맞다
+
