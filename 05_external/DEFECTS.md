@@ -830,6 +830,20 @@ object  w:r > w:object > v:shape > v:imagedata/@r:id   → parse 가 **안 읽�
 의 `v:imagedata/@r:id` 를 `ir0.Drawing` 으로 담아야 한다). 승인이
 필요하므로 측정만 하고 제품 코드는 손대지 않았다.
 
+#### 2026-12-02 증인 — `Excel.Sheet` 개체에서도 같다 (`t4_ole.py`)
+
+| 증인 | ProgID | 미리보기 | 출력 |
+|---|---|---|---|
+| `embedded-xlsx.docx` | `Excel.Sheet.12` ×2 | `media/image1.emf` · `image2.emf` | 그림 **0개** · 자리 표시 **없음** |
+| `EmbeddedDocument.docx` | `Excel.Sheet.8` | `media/image1.emf` | 그림 **0개** · 자리 표시 **없음** |
+
+세 개체 전부 `v:imagedata/@r:id` 가 **있는데도** 출력에 그림이 없고
+`--media` 디렉터리가 **빈 채로 남는다**. `_run` 이 그림으로 받는 자식은
+`w:drawing` 과 `AlternateContent` 뿐이고 `w:object` 는 그 바깥이다 —
+위 ③(`roundtrip` 의 `Math` 어긋남)으로도 드러나지 않는다는 기록과 같다.
+
+전문은 `results/T4_ole.txt` 다.
+
 ---
 
 ### F-5. 미주(`word/endnotes.xml`)를 전사만 하고 내지 않는다
@@ -894,12 +908,56 @@ notes.docx
 한다" 에 해당한다. `reader` 의 "원본 정보를 손실 없이 옮긴다" 약속에 직접
 걸린다.
 
+#### 2026-12-02 삼측 — 분모를 **셋째 방식**으로 쟀다 (`t3_wrap.py`)
+
+`tdf81345.docx` 의 60자를 좇다가 여기로 왔다 (F-33 (나)). 앞선 둘과
+**또 다른 것을 센다** — 포장 원소 **안의 글자**를 더하고, 본문뿐 아니라
+**머리말·꼬리말·각주·용어집까지** 읽는다. 아는 자식의 **여집합**으로
+잡으므로 제품에 분기가 늘면 측정도 따라 줄어든다.
+
+| 원소 | 건수 | 문서 | 글자 | IR₀ 에 없음 | 본문 | 표 칸 | 글상자 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `w:smartTag` | 172 | 7 | 1,519 | 1,486 | 20 | 141 | 11 |
+| `w:ins` | 129 | 9 | 570 | 570 | 72 | 57 | 0 |
+| `w:moveTo` | 2 | 2 | 138 | 138 | 2 | 0 | 0 |
+| `w:moveFrom` | 2 | 2 | 138 | 138 | 2 | 0 | 0 |
+| `w:customXml` | 1 | 1 | 85 | 85 | 1 | 0 | 0 |
+
+371경로(코퍼스 357 + 증인 8 + au_gov 7, 중복 제거 · 파싱 실패 1)이고
+**IR₀ 에 닿지 않는 글자가 2,397자**다. 증인을 뺀 363경로에서는
+`smartTag` 153건·6문서·1,394자이고 **문서 목록이 `wrap_lost.py` 의 다섯과
+겹친다**(`55a8de25`·`8d4f581b`·`9b699ede`·`a87a83f5`·`b0878cb8`).
+
+증인이 더한 것은 셋이다 — `tdf81345` (`smartTag` 19건·125자) ·
+`tdf123054` (`ins` 59건·132자) · `testTrackChangesInsertedTableRow`
+(`ins` 1건·11자).
+
+**세 수를 나란히 둔다.** 2,109자(원소별 글자 · `docPartBody` 포함 ·
+변경 추적 제외) · 2,607자(문단별 차이 · 변경 추적 포함 · 본문만) ·
+2,397자(원소 안 글자 · 파트·용어집 포함 · `docPartBody` 제외 —
+**문단의 직계 자식이 아니라 블록 컨테이너**라 이 측정 밖이다).
+어느 쪽도 폐기하지 않는다.
+
+**머리말·꼬리말·각주·용어집에서는 0건이다.** 손실은 전부 본문 쪽이므로
+"파트라서 정책상 안 나간다" 로 설명되지 않는다.
+
+**변경 추적 넷을 갈라야 한다.** `w:ins`·`w:moveTo` 안의 글자는 **최종본에
+있어야 하는 글자**이고, `w:moveFrom`·`w:del` 은 **없어야 하는 글자**다.
+지금은 넷 다 똑같이 버린다 — 앞의 둘(708자 · 9문서)은 손실이고 뒤의
+둘(138자 · 2문서)은 우연히 맞는 동작이다. `AGENTS.md` §5 는 변경 추적을
+Layer 3 에 두었으므로 **방향은 명세가 정해야 한다.**
+
+전문은 `results/T3_wrap.txt` 다.
+
 **재현**
 
 ```bash
 PYTHONPATH=03_src python3 05_external/tools/why_lost.py \
   05_external/data/pandoc/repo/test/docx/custom_xml.docx
 #  → {'customXml': 101}
+
+python3 -I 05_external/tools/t3_wrap.py 00_test/witness/tdf81345.docx
+#  → smartTag 19건 · 125자 · IR₀ 에 없음 125자
 ```
 
 ---
@@ -1187,14 +1245,94 @@ Fig. S2 Effect of treatment success on quality of life
    `mc:Fallback` 중복     `963cce32…` 의 26자가 손실로 잡혔는데 그 글자는
                         `mc:Choice` 를 읽은 IR₀ 의 `body[8]` 에 있다 (D-53)
 
-#### 재개 조건
+#### 재개 조건 — 증인 8개로 다시 쟀다 (2026-12-02)
 
-증인 문서 8개가 들어오면 다시 잰다 — 사용자가 `00_test/witness/` 에 넣기로
-했다 (2026-12-02). OLE `embedded-xlsx` · `EmbeddedDocument`, VML 글상자 안
-표 `tdf81345` · `tdf164065`, 파트 표 `60329`, 변경 추적 안 표
-`testTrackChangesInsertedTableRow` · `tdf123054`, 비교용 `textbox-table`.
-**`Excel.Sheet` ProgID 와 VML 글상자 안의 `w:tbl` 은 지금 코퍼스에 사실상
-없으므로**, 그 둘이 이 보류를 풀 열쇠다.
+증인은 `00_test/witness/` 에 있고 출처는 같은 디렉터리의 `SOURCES.md` 다.
+**보류의 열쇠로 지목한 둘(`Excel.Sheet` ProgID · VML 글상자 안의 `w:tbl`)을
+둘 다 겪었다.** 결론은 **F-33 은 여전히 재현 불가**이고, 대신 **이미
+등록된 결함 둘(F-4 · F-6)의 분모가 커졌으며 새 사실 하나(F-34)가 나왔다.**
+
+| 길 | 증인 | 표가 사라지는가 | 무엇이 나왔나 |
+|---|---|---|---|
+| (가) OLE | `embedded-xlsx` · `EmbeddedDocument` | **아니다** — 표 자체가 `w:object` 안에 없다 | 미리보기 그림 미출력 **F-4** · 개체 안 데이터 미독해 **F-34** |
+| (나) VML 글상자 안 표 | `tdf81345` · `tdf164065` | **아니다** — 표 5개 전부 IR₀ 에 왔다 | `tdf81345` 의 60자는 `w:smartTag` → **F-6** |
+| (다) 파트 표 | `60329` | 정책상 미출력 | 기록만 |
+| (라) 변경 추적 안 표 | `testTrackChangesInsertedTableRow` · `tdf123054` | **아니다** | `w:ins` 글자 미전사 → **F-6** |
+
+**(나)에서 네 단계로 좁혔다.** ① `v:textbox` 6개 가운데 `mc:Fallback`
+안은 0개 — `parse._textboxes` 가 **5개 전부** 모은다. ② IR₀ 에 글상자
+출신 표가 **4개**이고 XML 의 글상자 안 표 4개와 **접두사로 1:1** 짝이
+맞는다. ③ 글상자 안 문단은 **28 = 28** 이다. ④ 그런데 글자가 **−60**
+이다(표 −18 · 문단 −42). 블록은 하나도 안 사라졌고 **인라인 층에서만**
+잃는다. 짝이 안 맞는 문단 넷의 공통점은 **문단 직계 자식이
+`w:smartTag`** 라는 것이었다.
+
+전문은 `results/T3_wrap.txt`(도구 `t3_wrap.py`) ·
+`results/T4_ole.txt`(도구 `t4_ole.py`) 다.
+
+#### 남은 재개 조건
+
+**"표를 풀 때 내용이 통째로 사라진다" 는 보고는 끝내 재현되지 않았다.**
+세 측정(`t1_lost`·`t2_offpath`·`t3_wrap`)이 전부 블록 손실 0 을 낸다.
+다시 열려면 **그 보고를 낸 문서**나, 같은 증상을 내는 문서가 필요하다.
+증인 8개로 할 수 있는 측정은 **여기서 끝났다** — 더 넣을 길이 없다.
+
+---
+
+### F-34 · OLE 개체 **안의** 표 데이터를 읽지 않는다 (2026-12-02)
+
+| | |
+|---|---|
+| **자리** | `03_src/word2md/parse.py` — `word/embeddings/` 를 **열지 않는다** |
+| **측정** | 증인 2문서 · 개체 3개 · 통합 문서 3개 · 칸 39 (쓴 칸 30) · 글자 52 |
+| **못 잡은 이유** | 코퍼스 357문서에 `Excel.Sheet` ProgID 가 **0건** (`t2_offpath.py`) |
+
+F-4 와 **다른 것**이다. F-4 는 개체의 **미리보기 그림**(`v:imagedata` →
+EMF 바이트)이 출력에 안 나가는 것이고, 이것은 개체 **안의 데이터**를
+처음부터 읽지 않는 것이다. 미리보기를 고쳐도 표는 그림 한 장으로 남는다 —
+RAG 전처리기의 목적(청킹·임베딩에 유리한 출력)에는 **표 글자가 필요하다.**
+
+```text
+w:r > w:object > v:shape > v:imagedata/@r:id   → EMF 미리보기   (F-4)
+                 o:OLEObject/@r:id             → word/embeddings/*.xlsx  (F-34)
+```
+
+#### 안에 무엇이 있는가 — 열어서 셌다 (`t4_ole.py`)
+
+| 증인 | 개체 | 안 | 시트 | 칸 | 글자 칸 | 숫자 칸 | 빈칸 | 글자 |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `embedded-xlsx` | `Excel.Sheet.12` | `…Worksheet1.xlsx` | 1 | 16 | 16 | 0 | 0 | 32 |
+| `embedded-xlsx` | `Excel.Sheet.12` | `…Worksheet2.xlsx` | 1 | 19 | 5 | 5 | 9 | 20 |
+| `EmbeddedDocument` | `Excel.Sheet.8` | `…Worksheet1.xls` | 3 | 4 | 0 | 4 | 0 | 0 |
+
+숫자 칸은 **표시 글자 수가 서식에 달려 있어** 길이를 세지 않고 개수만
+낸다. `.xls` 가 글자 0 인 것은 읽기 실패가 아니다 — `SST` 레코드의
+문자열이 **0개**이고 `MULRK` 숫자 4칸뿐이다(확인했다).
+
+지금 출력은 **본문 한 줄뿐**이다.
+
+```text
+embedded-xlsx.docx      | This is some text under the table.
+EmbeddedDocument.docx   | Let me see what happens if I insert a worksheet.
+```
+
+#### 명세에 없다
+
+`AGENTS.md` §5 의 Layer 2·3 목록에 **"Word 차트" 는 있고 "OLE 개체" 는
+없다.** §5 의 "명세에 없으면 임의로 정하지 말고 보고한다" 에 해당한다.
+판단할 거리가 셋이다.
+
+| 거리 | 내용 |
+|---|---|
+| 범위 | OLE 개체를 Layer 2 로 받을지, 비대상으로 둘지 |
+| 꼴 | 받는다면 Markdown 표로 펼칠지, 자리 표시(`[개체: Excel.Sheet.12]`)만 둘지 |
+| 층 | `word/embeddings/` 를 읽는 것은 **reader 의 전사 범위를 넓히는 일**이고 IR₀ 스키마에 닿는다 — 아키텍처 변경이라 승인이 필요하다 |
+
+**자리 표시만으로도 지금보다 낫다**는 점은 짚어 둔다. 지금은 개체가
+있었다는 사실 자체가 출력에서 사라져, 청크를 읽는 쪽이 **표가 있었는지
+조차 알 수 없다.** F-4 의 "자리까지 사라진다" 와 같은 성질이다.
+
+측정만 했고 제품 코드는 손대지 않았다. 전문은 `results/T4_ole.txt` 다.
 
 ---
 
