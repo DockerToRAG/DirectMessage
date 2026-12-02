@@ -1,0 +1,95 @@
+# T-3 · 문단 직계의 **모르는 자식** — 전수
+
+`tdf81345.docx` 에서 VML 글상자 안 글자 60 자가 모자랐다. 블록은 전부
+있었다 — 표 4개가 1:1 로 짝이 맞고 문단은 28 = 28 이었다. 빠진 넷의
+공통점은 문단의 **직계 자식이 `w:smartTag`** 라는 것이었다. 글상자와는
+무관한 길이다.
+
+도구 `t3_wrap.py`. `parse._inlines` 가 아는 자식 아홉의 **여집합**을
+잡는다 — 목록을 손으로 적지 않으므로 분기가 하나 늘면 측정도 따라 줄어
+든다.
+
+범위는 `word/document.xml` · 머리말·꼬리말 · 각주·미주 · 용어집이다.
+`w:docPartBody`(F-6 의 667자)는 **문단의 직계 자식이 아니라 블록
+컨테이너**이므로 이 측정에 잡히지 않는다.
+
+
+## 1. 전수 371경로 (코퍼스 357 + 증인 8 + au_gov 7, 중복 제거)
+
+문서 371개 · 파싱 실패 1개
+
+`parse._inlines` 가 아는 자식 9종의 **여집합**이고, 그 가지에 `w:t` 가 있는 것만 센다.
+
+태그                  건수     문서       글자    IR₀없음       본문    표 칸    글상자   머리꼬리     각주    용어집
+smartTag           172      7     1519     1486       20    141     11      0      0      0
+ins                129      9      570      570       72     57      0      0      0      0
+moveTo               2      2      138      138        2      0      0      0      0      0
+moveFrom             2      2      138      138        2      0      0      0      0      0
+customXml            1      1       85       85        1      0      0      0      0      0
+
+## IR₀ 에 닿지 않은 문단 — 예시
+
+### customXml
+   custom_xml.docx                    본문     document.xml               'ThisissomesamplecontentthatwillbewrappedinsideacustomXmlelementintheOp'
+
+### ins
+   tdf123054.docx                     표 칸    document.xml               '•10000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee•eeeeeeeeeeeeeee'
+   tdf123054.docx                     표 칸    document.xml               '•eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,eeee40-eeeeeee3eeeeeeeeeeeeee'
+   tdf123054.docx                     표 칸    document.xml               '•eeeeeeeeeeee,eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+
+### ins,moveTo
+   a87a83f5065bdfab0ad131718679b39fb9 본문     document.xml               'Malekoleanedagainstthebedofthetruck,hislegscrossedattheankles.Whenshea'
+
+### moveFrom
+   a87a83f5065bdfab0ad131718679b39fb9 본문     document.xml               '“Gonnamissyoubeboppingaroundthepropertysnappingphotosofeverythingyouse'
+   track_changes_move.docx            본문     document.xml               'Hereisthetexttobemoved.'
+
+### moveTo
+   track_changes_move.docx            본문     document.xml               'Hereisthetexttobemoved.'
+
+### smartTag
+   tdf81345.docx                      표 칸    document.xml               'CountryorRegion:Australia'
+   tdf81345.docx                      표 칸    document.xml               'HeadquarteredinSydney,OpiaVisionisaleaderindevelopingtechnologyforthes'
+   tdf81345.docx                      표 칸    document.xml               'OpiaVisionmigratedthedeviceoperatingsystemfromLinuxtoWindows®CEversion'
+
+실패 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
+
+## 2. 증인 제외 363경로 — F-6 재측정과 분모를 맞춘 값
+
+문서 363개 · 파싱 실패 1개
+
+`parse._inlines` 가 아는 자식 9종의 **여집합**이고, 그 가지에 `w:t` 가 있는 것만 센다.
+
+태그                  건수     문서       글자    IR₀없음       본문    표 칸    글상자   머리꼬리     각주    용어집
+smartTag           153      6     1394     1361       13    137      3      0      0      0
+ins                 69      7      427      427       69      0      0      0      0      0
+moveTo               2      2      138      138        2      0      0      0      0      0
+moveFrom             2      2      138      138        2      0      0      0      0      0
+customXml            1      1       85       85        1      0      0      0      0      0
+
+## IR₀ 에 닿지 않은 문단 — 예시
+
+### customXml
+   custom_xml.docx                    본문     document.xml               'ThisissomesamplecontentthatwillbewrappedinsideacustomXmlelementintheOp'
+
+### ins
+   a87a83f5065bdfab0ad131718679b39fb9 본문     document.xml               'Miaforcedhereyesopen.Toeliminatethepassivefelt.’seyelidsfeltweighted.S'
+   a87a83f5065bdfab0ad131718679b39fb9 본문     document.xml               'SheglancedaroundthePineappleRoom.She’dmissthisspace,eventhoughshehadn’'
+   a87a83f5065bdfab0ad131718679b39fb9 본문     document.xml               'Shepulledherclothesfromthecloset,threedresses,acouplet-shirtsandafewta'
+
+### ins,moveTo
+   a87a83f5065bdfab0ad131718679b39fb9 본문     document.xml               'Malekoleanedagainstthebedofthetruck,hislegscrossedattheankles.Whenshea'
+
+### moveFrom
+   a87a83f5065bdfab0ad131718679b39fb9 본문     document.xml               '“Gonnamissyoubeboppingaroundthepropertysnappingphotosofeverythingyouse'
+   track_changes_move.docx            본문     document.xml               'Hereisthetexttobemoved.'
+
+### moveTo
+   track_changes_move.docx            본문     document.xml               'Hereisthetexttobemoved.'
+
+### smartTag
+   55a8de2508e3b539a9be7edce34ce053aa 표 칸    document.xml               '1Oct1980(s2andgaz1980,NoS210)'
+   55a8de2508e3b539a9be7edce34ce053aa 표 칸    document.xml               '1Oct1980(s2)'
+   55a8de2508e3b539a9be7edce34ce053aa 표 칸    document.xml               '1Sept1980'
+
+실패 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
