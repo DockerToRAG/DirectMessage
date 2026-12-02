@@ -1,0 +1,318 @@
+# -*- coding: utf-8 -*-
+"""N-4 · S-2 뒤 남은 **"전체 손실" 52개**(32.1%)를 원인별로 나눈다.
+
+`N2_truth.txt` 의 분류에서 "전체 손실" 은 **우리 줄에 번호 글자가 없다**
+는 뜻이고, `n2_truth.run` 은 **출력에서 그 문단의 꼬리를 못 찾았을 때도**
+같은 칸에 넣는다 (`our_head = ""`). 두 수가 다 52 인 것이 그 신호다.
+그래서 먼저 **번호가 없는 것**과 **줄을 못 찾은 것**을 가른다.
+
+## 줄 단위 대조를 버린다
+
+첫 판에서 52개가 (ㄱ) 40 · (ㄹ) 12 로 갈렸는데 **(ㄹ) 도 거짓 양성이었다.**
+`body[178]` 의 글자는 출력에 있고, 끼어든 것은 **굵게 표시** `**` 였다.
+
+    -**Small groups of contractors would lack bargaining power.** Unlike…
+
+번호는 `-` 로 제대로 나갔다. 줄에서 번호를 떼는 방식은 출력이 글자
+**사이에** 끼워 넣는 것(`<br>` · `[글자](주소)` · `[^N]` · `**` · `*`)
+때문에 거짓 양성을 낸다 — F-33 측정에서 네 번 겪은 그 함정이다.
+
+그래서 **우리 쪽 번호를 두 곳에서 읽는다.**
+
+    ① `DN` 라벨          `labels.numbers[path].text` — 표기가 섞이지 않는다
+    ② 출력의 **앞자리**    꼬리의 앞 조각으로 출력에서 자리를 찾고 **그
+                        앞 글자**를 본다. 조각을 24 → 16 → 10 자로 줄여
+                        가며 찾는다 — `**` 가 꼬리 안쪽에 끼어들기도
+                        한다 (`body[219]`: 24 자는 안 맞고 15 자가 맞았다)
+
+②를 Emit 계측이 아니라 출력 자리로 보는 까닭: 목록 문단은 `_list` 가
+내고 `_paragraph` 를 거치지 않는다. 계측 지점을 늘려 쫓는 것보다
+**출력에서 번호가 실제로 그 자리에 있는가**를 보는 편이 틀릴 데가 적다.
+
+①만 보면 "라벨은 맞는데 Emit 이 안 낸다" 를 놓치고, ②만 보면 표기에
+속는다. 원인은 그 둘의 **네 조합**에서 나온다.
+
+    (ㄱ) 라벨 있고 Emit 도 냈다   → 거짓 양성. 손실이 아니다
+    (ㄴ) 오라클 대기 꼴           Word 정답을 받지 못한 `numFmt` (D-77)
+    (ㄷ) `unknown_fmt`          `DN` 이 모르는 `numFmt`
+    (ㄹ) 라벨은 있는데 Emit 이 안 냈다
+    (ㅁ) 라벨이 아예 없다
+
+    python3 -I 05_external/tools/n4_rest.py <문서.docx> <정답.txt>
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(ROOT, "03_src"))
+sys.path.insert(0, HERE)
+
+from word2md import emit, materialize, parse                # noqa: E402
+from word2md.dla import pipeline as _pipeline               # noqa: E402
+from word2md.dla import walk as _walk                       # noqa: E402
+
+import n1_census as N1                                      # noqa: E402
+import n2_truth as N2                                       # noqa: E402
+import t1_lost as T1                                        # noqa: E402
+
+_SPACE = re.compile(r"\s+")
+
+
+def squash(text):
+    return _SPACE.sub("", (text or "").replace(" ", " "))
+
+
+def run(docx, truth):
+    doc = parse.parse(docx)
+    labels = _pipeline.run(doc)
+    result = materialize.apply(labels.refined, labels.tables,
+                               _walk.tables(doc), pages=labels.pages1)
+    looked, pieces = emitted_pieces(doc, labels, result)
+    md = emit.render(doc, labels, result).markdown
+    flat = squash(md)
+    styles = N1.styles_of(docx)
+
+    text, enc = N2.decode(truth)
+    word_by_tail = {}
+    for line in text.split("\n"):
+        if not line.strip():
+            continue
+        head, tail = N2.split_number(line)
+        word_by_tail.setdefault(tail, (head, line))
+    # N-2 의 줄 단위 분류를 함께 싣는다 — 32.1% 가 어디로 갔는지 본다
+    ours_by_tail = {}
+    for line in md.split("\n"):
+        if not line.strip():
+            continue
+        head, tail2 = N2.split_ours(line)
+        ours_by_tail.setdefault(tail2, head)
+
+    # `DN` 라벨 — `unknown_fmt` 는 여기서만 알 수 있다
+    marks = {one.path: one for one in labels.numbers}
+
+    out = []
+    for site in _walk.paragraphs(doc):
+        num = site.para.numbering
+        chain = N1.style_num(getattr(site.para.style, "ident", ""), styles)
+        if num is None and chain is None:
+            continue
+        tail = N2.norm(site.text)
+        if not tail:
+            continue
+        got = word_by_tail.get(tail)
+        if got is None:
+            continue
+        word_head = got[0]
+        if not word_head:
+            continue
+
+        mark = marks.get(site.path)
+        label = (mark.text or "") if mark is not None else ""
+        fmt = getattr(mark, "fmt", "") or (num.fmt if num is not None else "")
+        unknown = bool(getattr(mark, "unknown_fmt", False))
+        spots = ahead(flat, squash(tail))
+        shown = any(_numbered(one, label) for one in spots)
+        front = spots[0] if spots else ""
+        if shown:
+            why = "(ㄱ) 라벨·출력 둘 다 있다"
+        elif unknown:
+            why = "(ㄷ) unknown_fmt"
+        elif fmt in N2_WAITING:
+            why = "(ㄴ) 오라클 대기 꼴"
+        elif label:
+            why = "(ㄹ) 라벨은 있는데 Emit 이 안 냈다"
+        else:
+            why = "(ㅁ) 라벨이 아예 없다"
+        side = []
+        if unknown:
+            side.append("unknown_fmt")
+        if fmt in N2_WAITING:
+            side.append("오라클 대기 " + fmt)
+        if site.path not in looked:
+            side.append("Emit 미열람")
+        if site.in_table:
+            side.append("표 칸")
+        if squash(tail) not in flat:
+            side.append("꼬리가 출력에 글자로도 없다")
+        was = N2.classify(word_head, ours_by_tail.get(tail, ""))
+        out.append((why, site.path, word_head, label, fmt or "(없음)",
+                    ",".join(side), front[:44], was))
+    return dict(rows=out, enc=enc, docx=docx, truth=truth)
+
+
+# 번호가 올 수 있는 앞자리의 너비. 표기(`-` · `**` · `#` · `[^N]` ·
+# `<br>` · `|`)가 몇 자 끼어들어도 번호가 이 안에 든다
+AHEAD = 14
+
+
+# 번호가 아닌 **글자 꾸밈**. 앞자리 끝에서 벗기고 남은 끝을 본다.
+# **`<br>` 과 `|` 는 넣지 않는다** — 그 둘은 문단·칸의 **경계**이고
+# 번호는 경계 **뒤**에 와야 한다. 벗기면 앞 문단의 마지막 글자가
+# 번호로 오인된다 (하이픈으로 끝나는 문단이 그렇다)
+DECOR = ("**", "*", "_", "`", ">", "#")
+
+
+def ahead(flat, tail):
+    """공백 없는 출력 `flat` 에서 `tail` **모든 자리**의 앞 글자 목록.
+
+    못 찾으면 `[]`. 조각을 줄여 가며 찾는다 — `**` 가 꼬리 안쪽에
+    끼어들면 긴 조각이 안 맞는다. 자리가 여럿인 까닭은 목차가 같은
+    글자를 한 번 더 내기 때문이다 — **하나라도** 번호를 달고 있으면
+    출력에 닿은 것으로 본다.
+    """
+    for span in (24, 16, 10):
+        frag = tail[:span]
+        if len(frag) < span:
+            continue
+        spots = []
+        at = flat.find(frag)
+        while at >= 0:
+            spots.append(flat[max(0, at - AHEAD):at])
+            at = flat.find(frag, at + 1)
+        if spots:
+            return spots
+    return []
+
+
+def _numbered(front, label):
+    """앞자리 끝에 번호가 붙어 있는가. 표기를 끝에서부터 벗긴다."""
+    body = front
+    while True:
+        for one in DECOR:
+            if body.endswith(one):
+                body = body[:-len(one)]
+                break
+        else:
+            break
+    if label and body.endswith(squash(label)):
+        return True
+    return body.endswith(N2._OUR_BULLET)
+
+
+def emitted_pieces(doc, labels, result):
+    """`(들여다본 경로, {경로: 그 문단이 낸 글자})`.
+
+    `t1_lost.visited` 와 같은 계측인데 **반환값까지 받는다** — 표기가
+    섞인 출력 전체가 아니라 **문단 하나의 조각**이라서 앞머리를 볼 수
+    있다. 표 칸은 `_cell_text` 가 `<br>` 로 이으므로 문단별로 가른다.
+    """
+    seen, pieces = set(), {}
+    cell_text, paragraph = emit._cell_text, emit._paragraph
+
+    def spy_cell(paths, pen):
+        seen.update(paths)
+        got = cell_text(paths, pen)
+        parts = got.split("<br>")
+        if len(parts) == len(paths):
+            for one, part in zip(paths, parts):
+                pieces.setdefault(one, part)
+        else:
+            for one in paths:
+                pieces.setdefault(one, got)
+        return got
+
+    def spy_para(node, pen, *a, **k):
+        got = paragraph(node, pen, *a, **k)
+        path = getattr(node, "path", "")
+        if path:
+            seen.add(path)
+            pieces.setdefault(path, "\n".join(got) if isinstance(got, list)
+                              else str(got))
+        return got
+
+    emit._cell_text, emit._paragraph = spy_cell, spy_para
+    try:
+        emit.render(doc, labels, result)
+    finally:
+        emit._cell_text, emit._paragraph = cell_text, paragraph
+    return seen, pieces
+
+
+# Word 정답을 받지 못한 꼴 (D-77). **낱말을 적는다** — 제품 상수에서
+# 유도하면 상수가 바뀔 때 갈래도 같이 움직여 변이를 못 잡는다 (§6.5)
+N2_WAITING = frozenset(("ganada", "chosung", "decimalEnclosedCircle"))
+
+ORDER = ("(ㄱ) 라벨·출력 둘 다 있다", "(ㄴ) 오라클 대기 꼴",
+         "(ㄷ) unknown_fmt", "(ㄹ) 라벨은 있는데 Emit 이 안 냈다",
+         "(ㅁ) 라벨이 아예 없다")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("docx")
+    ap.add_argument("truth")
+    ap.add_argument("--examples", type=int, default=3)
+    args = ap.parse_args(argv)
+
+    got = run(args.docx, args.truth)
+    rows = got["rows"]
+    print("# N-4 · 남은 \"전체 손실\" 을 원인별로")
+    print()
+    print("문서 `%s`" % got["docx"])
+    print("정답 `%s` (인코딩 **%s**)" % (got["truth"], got["enc"]))
+    print()
+    print("Word 가 번호를 낸 문단 **%d개**를 원인별로 가른다 — "
+          "`N2_truth.txt` 의 분류를 줄 단위가 아니라" % len(rows))
+    print("**`DN` 라벨과 Emit 조각** 두 곳에서 다시 본다.")
+    print()
+    print("%-20s %7s %8s" % ("원인", "문단", "비율"))
+    count = collections.Counter(one[0] for one in rows)
+    total = len(rows) or 1
+    for key in ORDER:
+        if not count.get(key):
+            continue
+        print("%-20s %7d %7.1f%%"
+              % (key, count[key], 100.0 * count[key] / total))
+    print()
+    print("## 원인 × 자리")
+    print()
+    print("%-34s %8s %8s" % ("원인", "본문", "표 칸"))
+    for key in ORDER:
+        part = [one for one in rows if one[0] == key]
+        if not part:
+            continue
+        cell = sum(1 for one in part if "표 칸" in one[5])
+        print("%-34s %8d %8d" % (key, len(part) - cell, cell))
+    print()
+    print("## N-2 의 줄 단위 분류 × 이 측정의 원인")
+    print()
+    cross = collections.Counter((one[7], one[0]) for one in rows)
+    was_keys = [one for one in N2.ORDER
+                if any(k[0] == one for k in cross)]
+    print("%-14s %s" % ("N-2 분류",
+                        " ".join("%12s" % one.split()[0] for one in ORDER)))
+    for was in was_keys:
+        print("%-14s %s"
+              % (was, " ".join("%12d" % cross[(was, one)] for one in ORDER)))
+    print()
+    empty = [one for one in ORDER if not count.get(one)]
+    if empty:
+        print("**0 건인 갈래** — %s. 분모는 %d개다 (D-79)."
+              % (" · ".join(empty), len(rows)))
+        print()
+    print("## 원인마다 예시 %d개" % args.examples)
+    print()
+    for key in ORDER:
+        part = [one for one in rows if one[0] == key]
+        if not part:
+            continue
+        print("### %s — %d개" % (key, len(part)))
+        print()
+        for row in part[:args.examples]:
+            _why, path, head, label, fmt, side, front = row[:7]
+            print("   %-18s Word=%-6r 라벨=%-6r numFmt=%-10s %s"
+                  % (path, head, label, fmt, side or "—"))
+            print("      출력 %r" % front)
+        print()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
