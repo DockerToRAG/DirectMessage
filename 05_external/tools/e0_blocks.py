@@ -15,6 +15,11 @@ E-DFS 의 모든 구성(C0~C6 × A/B/C × on/off)은 이 표만 읽는다. 같�
     번호 세그먼트 깊이                   글자의 `1.2.3`
     σ2 = (크기, 굵음)
     H-1 문서 분류
+    글자수 · 글자                       W·M·N 가중과 사람이 읽을 미리보기
+
+**`글자수` 와 `글자` 는 다른 열이다.** `글자` 는 80자로 자른 미리보기이고
+W·M·N 은 **글자 수 가중**이므로(`h2_recur._delta`) 자르지 않은 길이가
+따로 있어야 한다. 전에는 `글자` 하나뿐이어서 E-2 가 가중을 못 냈다.
 
 **스타일 사슬의 `numPr` 해석은 제품이 하지 않으므로**(N-0) 이 도구 안에서
 한다 — `styles.xml` 을 직접 읽고 `basedOn` 을 따라 올라간다.
@@ -69,7 +74,7 @@ _SEGMENT = _headings._SEGMENT
 COLUMNS = ("문서", "파일이름", "블록", "위치", "현행제목", "현행수준", "M1제목",
            "M1수준", "선언수준", "선언출처", "numId", "abstractNumId",
            "ilvl", "번호출처", "lvlText", "numFmt", "자리표시",
-           "세그먼트깊이", "크기", "굵음", "문서분류", "글자")
+           "세그먼트깊이", "크기", "굵음", "문서분류", "글자수", "글자")
 
 
 def digest(path):
@@ -151,6 +156,7 @@ def rows_of(path):
             "" if sig[0] is None else str(sig[0]),
             "" if len(sig) < 2 or sig[1] is None else str(sig[1]),
             got["kind"],
+            str(len(site.text.strip())),
             site.text.strip().replace("\t", " ").replace("\n", " ")[:80]))
     return out, tally
 
