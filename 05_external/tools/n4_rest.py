@@ -69,6 +69,23 @@ def squash(text):
     return _SPACE.sub("", (text or "").replace(" ", " "))
 
 
+
+_EMPH = re.compile(r"\*\*|[*`_]")
+
+
+def bare_out(text):
+    """출력에서 **강조 표시를 뗀** 공백 없는 글자.
+
+    `**` 는 꼬리의 **안쪽**에도 들어온다. 조각을 24 → 16 → 10 자로 줄여도
+    `the**lesserduty**` 처럼 네 글자 뒤에 끼어들면 못 찾는다 — 실측으로
+    겪었다(`body[676].r1c0[1]`). 조각을 더 줄이면 거짓 양성이 늘어나므로
+    **출력 쪽에서 표시를 떼는** 편이 맞다.
+
+    `-` · `|` · `<br>` 은 **남긴다** — 표지와 경계라서 번호 판정에 쓴다.
+    """
+    return _EMPH.sub("", squash(text))
+
+
 def run(docx, truth):
     doc = parse.parse(docx)
     labels = _pipeline.run(doc)
@@ -76,7 +93,7 @@ def run(docx, truth):
                                _walk.tables(doc), pages=labels.pages1)
     looked, pieces = emitted_pieces(doc, labels, result)
     md = emit.render(doc, labels, result).markdown
-    flat = squash(md)
+    flat = bare_out(md)
     styles = N1.styles_of(docx)
 
     text, enc = N2.decode(truth)
@@ -117,7 +134,7 @@ def run(docx, truth):
         label = (mark.text or "") if mark is not None else ""
         fmt = getattr(mark, "fmt", "") or (num.fmt if num is not None else "")
         unknown = bool(getattr(mark, "unknown_fmt", False))
-        spots = ahead(flat, squash(tail))
+        spots = ahead(flat, bare_out(tail))
         shown = any(_numbered(one, label) for one in spots)
         front = spots[0] if spots else ""
         if shown:
@@ -139,7 +156,7 @@ def run(docx, truth):
             side.append("Emit 미열람")
         if site.in_table:
             side.append("표 칸")
-        if squash(tail) not in flat:
+        if bare_out(tail) not in flat:
             side.append("꼬리가 출력에 글자로도 없다")
         was = N2.classify(word_head, ours_by_tail.get(tail, ""))
         out.append((why, site.path, word_head, label, fmt or "(없음)",
@@ -156,7 +173,10 @@ AHEAD = 14
 # **`<br>` 과 `|` 는 넣지 않는다** — 그 둘은 문단·칸의 **경계**이고
 # 번호는 경계 **뒤**에 와야 한다. 벗기면 앞 문단의 마지막 글자가
 # 번호로 오인된다 (하이픈으로 끝나는 문단이 그렇다)
-DECOR = ("**", "*", "_", "`", ">", "#")
+# `bare_out` 이 강조를 이미 뗐으므로 여기서는 **구조 표시만** 벗긴다.
+# `<br>` 과 `|` 는 넣지 않는다 — 문단·칸의 **경계**이고 번호는 경계
+# 뒤에 와야 한다
+DECOR = (">", "#")
 
 
 def ahead(flat, tail):

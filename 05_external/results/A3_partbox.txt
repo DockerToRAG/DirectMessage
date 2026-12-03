@@ -1,0 +1,122 @@
+# A3′ · 파트 안 글상자 문단
+
+문서 324개 · 파싱 실패 1개
+
+빠진 문단                 201
+파트 상자 안 문단            201
+문서 — 외부 15 · 우리 1
+
+## 예시
+
+   tdf81345.docx                      빠짐 4 · 상자 안 4
+      header1.xml                원문  24 · IR₀  22 · 상자 안 2
+      header2.xml                원문   3 · IR₀   1 · 상자 안 2
+   legal_019.docx                     빠짐 6 · 상자 안 6
+      header2.xml                원문   9 · IR₀   3 · 상자 안 6
+   technical_006.docx                 빠짐 3 · 상자 안 3
+      header2.xml                원문   4 · IR₀   1 · 상자 안 3
+   2f9a53cc769b978f00774ebb1d9f2f72d8 빠짐 3 · 상자 안 3
+      header1.xml                원문   2 · IR₀   1 · 상자 안 1
+      header2.xml                원문   9 · IR₀   7 · 상자 안 2
+   3384737a1126d68d1f18b79a8e2636d4e5 빠짐 5 · 상자 안 5
+      header1.xml                원문   4 · IR₀   1 · 상자 안 3
+      header2.xml                원문   9 · IR₀   7 · 상자 안 2
+   33f8f96c177e828475c85a12282c17bc0e 빠짐 1 · 상자 안 1
+      footer1.xml                원문   2 · IR₀   1 · 상자 안 1
+   3755da88e5d8965b5fc35c159b5cee545e 빠짐 5 · 상자 안 5
+      header2.xml                원문   4 · IR₀   1 · 상자 안 3
+      header3.xml                원문   9 · IR₀   7 · 상자 안 2
+   57ba29f01d0c3931e0f5ff9e1c79850e5e 빠짐 139 · 상자 안 139
+      footer1.xml                원문   2 · IR₀   1 · 상자 안 1
+      footer10.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer11.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer12.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer13.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer14.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer15.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer16.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer17.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer18.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer19.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer2.xml                원문   2 · IR₀   1 · 상자 안 1
+      footer20.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer21.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer22.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer23.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer24.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer25.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer26.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer27.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer28.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer29.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer3.xml                원문   2 · IR₀   1 · 상자 안 1
+      footer30.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer31.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer32.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer33.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer34.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer35.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer36.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer37.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer38.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer39.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer4.xml                원문   2 · IR₀   1 · 상자 안 1
+      footer40.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer41.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer42.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer43.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer44.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer45.xml               원문   2 · IR₀   1 · 상자 안 1
+      footer6.xml                원문   2 · IR₀   1 · 상자 안 1
+      footer7.xml                원문   2 · IR₀   1 · 상자 안 1
+      footer8.xml                원문   2 · IR₀   1 · 상자 안 1
+      footer9.xml                원문   2 · IR₀   1 · 상자 안 1
+      header1.xml                원문   3 · IR₀   1 · 상자 안 2
+      header10.xml               원문   5 · IR₀   1 · 상자 안 4
+      header11.xml               원문   5 · IR₀   1 · 상자 안 4
+      header12.xml               원문   5 · IR₀   1 · 상자 안 4
+      header13.xml               원문   3 · IR₀   1 · 상자 안 2
+      header14.xml               원문   3 · IR₀   1 · 상자 안 2
+      header15.xml               원문   4 · IR₀   1 · 상자 안 3
+      header16.xml               원문   3 · IR₀   1 · 상자 안 2
+      header17.xml               원문   3 · IR₀   1 · 상자 안 2
+      header18.xml               원문   3 · IR₀   1 · 상자 안 2
+      header19.xml               원문   3 · IR₀   1 · 상자 안 2
+      header2.xml                원문   3 · IR₀   1 · 상자 안 2
+      header20.xml               원문   4 · IR₀   1 · 상자 안 3
+      header21.xml               원문   3 · IR₀   1 · 상자 안 2
+      header22.xml               원문   3 · IR₀   1 · 상자 안 2
+      header23.xml               원문   3 · IR₀   1 · 상자 안 2
+      header24.xml               원문   3 · IR₀   1 · 상자 안 2
+      header25.xml               원문   3 · IR₀   1 · 상자 안 2
+      header26.xml               원문   3 · IR₀   1 · 상자 안 2
+      header27.xml               원문   3 · IR₀   1 · 상자 안 2
+      header28.xml               원문   3 · IR₀   1 · 상자 안 2
+      header29.xml               원문   3 · IR₀   1 · 상자 안 2
+      header3.xml                원문   3 · IR₀   1 · 상자 안 2
+      header30.xml               원문   3 · IR₀   1 · 상자 안 2
+      header31.xml               원문   3 · IR₀   1 · 상자 안 2
+      header32.xml               원문   3 · IR₀   1 · 상자 안 2
+      header33.xml               원문   3 · IR₀   1 · 상자 안 2
+      header34.xml               원문   3 · IR₀   1 · 상자 안 2
+      header35.xml               원문   3 · IR₀   1 · 상자 안 2
+      header36.xml               원문   3 · IR₀   1 · 상자 안 2
+      header37.xml               원문   3 · IR₀   1 · 상자 안 2
+      header38.xml               원문   3 · IR₀   1 · 상자 안 2
+      header39.xml               원문   3 · IR₀   1 · 상자 안 2
+      header4.xml                원문   3 · IR₀   1 · 상자 안 2
+      header40.xml               원문   3 · IR₀   1 · 상자 안 2
+      header41.xml               원문   3 · IR₀   1 · 상자 안 2
+      header42.xml               원문   3 · IR₀   1 · 상자 안 2
+      header43.xml               원문   3 · IR₀   1 · 상자 안 2
+      header44.xml               원문   3 · IR₀   1 · 상자 안 2
+      header5.xml                원문   3 · IR₀   1 · 상자 안 2
+      header6.xml                원문   3 · IR₀   1 · 상자 안 2
+      header8.xml                원문   3 · IR₀   1 · 상자 안 2
+      header9.xml                원문   4 · IR₀   1 · 상자 안 3
+   5d23778106a93364e995c54886421673d2 빠짐 1 · 상자 안 1
+      footer1.xml                원문   2 · IR₀   1 · 상자 안 1
+   72f1c735fb1fc888e4450787dae6066098 빠짐 1 · 상자 안 1
+      footer1.xml                원문   2 · IR₀   1 · 상자 안 1
+
+실패 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx

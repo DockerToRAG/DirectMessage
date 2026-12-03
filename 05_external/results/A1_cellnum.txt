@@ -1,0 +1,31 @@
+# A1 · 표 칸 안 목록의 번호
+
+문서 316개 · 파싱 실패 1개
+
+칸 안 번호 문단               787
+  번호                    375
+  글머리표                  412
+**깊이를 잃는다**              16
+  상위와 표지가 달랐다            16
+  상위와 표지가 같았다             0
+
+문서 — 외부 26
+
+## 갈래 × `ilvl`
+
+갈래           ilvl       문단
+번호              0      374
+번호              1        1
+글머리표            0      396
+글머리표            1       16
+
+## 깊이를 잃는 예시
+
+   342a9a307ebf61d86ca754bb97f1 body[151].r1c1[6]    ilvl=1  표지='•'  상위='-'  'проявление правовой активности и нав'
+   342a9a307ebf61d86ca754bb97f1 body[151].r1c1[7]    ilvl=1  표지='•'  상위='-'  'участие в реализации просветительски'
+   342a9a307ebf61d86ca754bb97f1 body[151].r1c1[9]    ilvl=1  표지='•'  상위='-'  'добровольческие инициативы \tпо \tподд'
+   cb8b7087a9613c51f411a43d05ca body[195].r3c1[2]    ilvl=1  표지='o'  상위='\uf0b7'  '과제 – 마감 전에 에세이 또는 보고서 완료하기'
+   cb8b7087a9613c51f411a43d05ca body[195].r3c1[3]    ilvl=1  표지='o'  상위='\uf0b7'  '시험 – 테스트 조건에서 평가 수행'
+   cb8b7087a9613c51f411a43d05ca body[231].r0c0[3]    ilvl=1  표지='o'  상위='\uf0b7'  '예를 들어, 여러분은 “제가 현재 겪고 있는 정신 건강 상태에 대'
+
+실패 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
