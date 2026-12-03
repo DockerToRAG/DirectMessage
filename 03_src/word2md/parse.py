@@ -430,6 +430,25 @@ def _inlines(owner: ET.Element, inside_link: bool = False
             base += 0 if inside_link else len(ir0.text_of(item))
         elif child.tag in (W + "bookmarkStart", W + "bookmarkEnd"):
             events.append(_book_event(child, base))
+        elif child.tag in (W + "smartTag", W + "customXml"):
+            # **투명한 포장이다** (D-82 · 2026-12-03). Word 2003 의
+            # 스마트태그와 사용자 XML 표시이고, 자식이 그냥 런이다.
+            # 분기가 없어 글자를 잃고 있었다 — 실측 `w:smartTag`
+            # **172건·7문서·1,519자** · `w:customXml` 1건·1문서·85자
+            # (`T3_wrap.txt` · 371경로).
+            #
+            # **중첩한다.** `nested_smart_tags.docx` 가 그 꼴이고
+            # `_inlines` 가 재귀라 저절로 풀린다.
+            #
+            # `w:ins` 와 **같은 꼴로 묶지 않는다** — 그쪽은 변경 추적의
+            # 정책 판단(D-81)이고 이쪽은 꾸밈 없는 포장이다. 한 분기로
+            # 합치면 `w:del`·`w:moveFrom` 을 버리는 근거가 흐려진다
+            inner, inner_marks, inner_events = _inlines(child, inside_link)
+            step = sum(len(ir0.text_of(one)) for one in inner)
+            marks.extend(base + off for off in inner_marks)
+            events.extend(_lift(inner_events, base))
+            out.extend(inner)
+            base += step
         elif child.tag in (W + "ins", W + "moveTo"):
             # **변경 추적 — "모든 변경 수락" 기준으로 읽는다**
             # (사용자 결정 2026-12-03 · D-81).
