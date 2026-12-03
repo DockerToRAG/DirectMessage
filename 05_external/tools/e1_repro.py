@@ -42,13 +42,21 @@ E-DFS 계획 §4 의 관문이다. **불일치가 0 이 아니면 멈춘다** �
 컨테이너 `body[15]sdt` 를 따로 두면 `body[18]` 과 갈라져 부모가 어긋난다
 — 첫 판에서 실제로 났다.
 
-## 분모는 **317경로**다
+## 분모는 **317경로**다 · 조회 키는 **파일 내용의 SHA-256**
 
-E-0 표의 문서 키가 **파일 이름**이라, `pandoc/repo/test/docx/golden/`
-하위의 **같은 이름 다른 문서** 26개와 구별되지 않는다. 그 디렉터리를
-넣고 돌리면 불일치 49건이 나는데 **전부 키 충돌**이고 21문서가 모두
-중복 이름이었다. 정규 코퍼스는 317경로이고 거기서는 중복 이름이 **0**
-이다 (`golden/` 을 빼면 357 → 317 로 딱 맞는다).
+처음에는 E-0 표의 문서 키가 **파일 이름**이어서
+`pandoc/repo/test/docx/golden/` 하위의 **같은 이름 다른 문서** 26개와
+구별되지 않았다. 그 디렉터리를 넣고 돌리면 불일치 49건이 났는데 **전부
+키 충돌**이고 21문서가 모두 중복 이름이었다.
+
+지금은 **키가 내용 해시**다 (사용자 결정 2026-12-03). 이름이 겹쳐도
+섞이지 않는다. 코퍼스는 317경로로 고정하고 `golden/` 하위는 제외한다
+(같은 결정 §4) — 그 둘을 빼면 357 → 317 로 딱 맞는다.
+
+**내용이 같은 경로는 한 번만 센다.** 317경로 가운데
+`compact-style-removal.docx` 와 `lists-compact.docx` 가 바이트 동일이라
+문서는 **316개**이고, 그중 `alternate_document_path.docx` 가 파싱되지
+않아 표에는 **315개**가 있다.
 
 **파트(머리말·꼬리말·각주)는 분모 밖이다** — 제품이 그 컨테이너에서
 절을 세우지 않고(`_PART_CONTAINERS`), E-0 표에도 들어 있지 않다
@@ -63,9 +71,9 @@ import argparse
 import collections
 import gzip
 import os
+import hashlib
 import re
 import sys
-import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -89,14 +97,17 @@ def group_of(path):
     return "우리" if path.startswith("00_test") else "외부"
 
 
-def key(name):
-    """문서 이름을 조회 키로. **NFC 로 못박는다.**
+def key(path):
+    """조회 키 — 파일 **내용**의 SHA-256 (E-0 과 같은 값).
 
-    맥의 파일 이름은 NFD(`ᄀ`+`ᅡ`)로 오고 표에 적힌 이름은 NFC(`가`)일
-    수 있다. 그대로 비교하면 한글 이름 6문서가 "입력표에 없음" 으로
-    빠진다 — 실측으로 겪었다.
+    전에는 파일 이름이었고 NFC 로 못박아야 했다 (맥은 NFD 로 준다).
+    내용 해시는 그 문제와 동명 문서 충돌을 **둘 다** 없앤다.
     """
-    return unicodedata.normalize("NFC", name)
+    got = hashlib.sha256()
+    with open(path, "rb") as box:
+        for chunk in iter(lambda: box.read(1 << 20), b""):
+            got.update(chunk)
+    return got.hexdigest()
 _LAST = re.compile(r"\[\d+\]$")
 ROOT_NAME = "(문서)"
 # 집단. `h1_decl.group_of` 와 **같은 꼴을 글자로 적는다** (AGENTS §6.5)
@@ -116,8 +127,12 @@ def container(path):
 
 
 def read_table(path=TABLE):
-    """`{문서: [(블록, 제목인가, 수준), …]}`. 줄 순서를 그대로 둔다."""
+    """`{문서 해시: [(블록, 제목인가, 수준), …]}`. 줄 순서를 그대로 둔다.
+
+    `{문서 해시: 파일 이름}` 도 함께 돌려준다 — 보고에 이름을 쓴다.
+    """
     out = collections.defaultdict(list)
+    names = {}
     with gzip.open(path, "rt", encoding="utf-8") as box:
         head = box.readline().rstrip("\n").split("\t")
         at = {name: i for i, name in enumerate(head)}
@@ -126,10 +141,11 @@ def read_table(path=TABLE):
             if len(cell) < len(head):
                 cell += [""] * (len(head) - len(cell))
             level = cell[at["현행수준"]]
-            out[key(cell[at["문서"]])].append(
+            names.setdefault(cell[at["문서"]], cell[at["파일이름"]])
+            out[cell[at["문서"]]].append(
                 (cell[at["블록"]], cell[at["현행제목"]] == "1",
                  int(level) if level.strip() else 0))
-    return out
+    return out, names
 
 
 def c0_parents(rows):
@@ -193,16 +209,23 @@ def main(argv=None):
     ap.add_argument("--examples", type=int, default=10)
     args = ap.parse_args(argv)
 
-    table = read_table(args.table)
+    table, names = read_table(args.table)
     gaps = []
     missing_doc = []
+    twins = []
     bad = []
     totals = collections.Counter()
     by_group = collections.defaultdict(collections.Counter)
     per_doc = []
+    done = set()
     for path in sorted(args.docs):
-        name = key(os.path.basename(path))
-        rows = table.get(name)
+        ident = key(path)
+        if ident in done:
+            twins.append(path)
+            continue
+        done.add(ident)
+        name = names.get(ident, os.path.basename(path))
+        rows = table.get(ident)
         if rows is None:
             missing_doc.append(name)
             continue
@@ -240,8 +263,10 @@ def main(argv=None):
 
     print("# E-1 · 재현 검사 — C0 과 현행 IR₁ 트리")
     print()
-    print("문서 %d개 (입력표에 없음 %d · 파싱 실패 %d)"
-          % (len(args.docs), len(missing_doc), len(bad)))
+    print("경로 %d개 → 문서 %d개 (내용이 같아 건너뜀 %d · "
+          "입력표에 없음 %d · 파싱 실패 %d)"
+          % (len(args.docs), len(args.docs) - len(twins),
+             len(twins), len(missing_doc), len(bad)))
     print()
     print("%-16s %8d" % ("C0 제목", totals["제목 C0"]))
     print("%-16s %8d" % ("제품 제목", totals["제목 제품"]))
@@ -279,6 +304,8 @@ def main(argv=None):
         for name, count in worst.most_common(20):
             print("   %-50s %d" % (name[:50], count))
         print()
+    for path in twins:
+        print("내용이 같아 건너뜀 %s" % path)
     for name in missing_doc:
         print("입력표에 없음 %s" % name)
     for name, why in bad:
