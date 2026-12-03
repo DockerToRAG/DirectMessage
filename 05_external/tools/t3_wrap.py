@@ -52,9 +52,13 @@ V = "{urn:schemas-microsoft-com:vml}"
 _SPACE = re.compile(r"\s+")
 
 # 제품이 아는 문단 자식. `parse._inlines` 의 분기와 `_paragraph` 의 `w:pPr`
+# `w:ins`·`w:moveTo` 는 D-81 로 통과시킨다 (2026-12-03). `w:del`·
+# `w:moveFrom` 은 **일부러 빼 둔다** — "모든 변경 수락" 기준에서 최종본에
+# 없는 글자이고, 측정이 그 둘을 계속 세는 것이 정책 확인이다
 KNOWN = frozenset((
     W + "r", W + "hyperlink", W + "sdt", W + "bookmarkStart",
     W + "bookmarkEnd", W + "fldSimple", W + "pPr",
+    W + "ins", W + "moveTo",
     "{http://schemas.openxmlformats.org/officeDocument/2006/math}oMathPara",
     "{http://schemas.openxmlformats.org/officeDocument/2006/math}oMath",
 ))

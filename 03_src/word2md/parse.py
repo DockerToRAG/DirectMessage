@@ -430,6 +430,27 @@ def _inlines(owner: ET.Element, inside_link: bool = False
             base += 0 if inside_link else len(ir0.text_of(item))
         elif child.tag in (W + "bookmarkStart", W + "bookmarkEnd"):
             events.append(_book_event(child, base))
+        elif child.tag in (W + "ins", W + "moveTo"):
+            # **변경 추적 — "모든 변경 수락" 기준으로 읽는다**
+            # (사용자 결정 2026-12-03 · D-81).
+            #
+            #     w:ins · w:moveTo        최종본에 **있는** 글자 → 통과
+            #     w:del · w:moveFrom      최종본에 **없는** 글자 → 버린다
+            #
+            # 뒤의 둘에 분기를 두지 않는 것이 그 결정이다. `w:del` 안의
+            # 글자는 `w:delText` 라서 `_run` 이 애초에 읽지 않지만,
+            # `w:moveFrom` 안은 `w:t` 라서 **분기가 없는 것이 곧 정책**
+            # 이다. 실측 `w:ins` 129건·9문서·570자 · `w:moveTo` 2건·
+            # 2문서·138자 · `w:moveFrom` 2건·2문서·138자 (`T3_wrap.txt`).
+            #
+            # `w:fldSimple` 과 같은 **투명한 포장**이므로 자식을 그대로
+            # 통과시킨다 — 글자가 겉 문단의 `text` 에 들어와야 한다
+            inner, inner_marks, inner_events = _inlines(child, inside_link)
+            step = sum(len(ir0.text_of(one)) for one in inner)
+            marks.extend(base + off for off in inner_marks)
+            events.extend(_lift(inner_events, base))
+            out.extend(inner)
+            base += step
         elif child.tag == W + "fldSimple":
             # **투명한 포장이다** — 결과 글자가 문단 글자에 들어와야 한다.
             # 분기가 없어 글자를 잃고 있었다 (코퍼스 본문 0건 · 파트 4건)
