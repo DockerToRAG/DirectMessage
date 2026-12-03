@@ -249,6 +249,28 @@ def _merge(items):
     return out
 
 
+# OLE 개체의 자리 표시. **내용이 아니라 자리와 종류를 알린다** (D-83).
+# 표기를 상수로 둔다 — 두 곳에서 조립하면 한쪽만 고쳐진다
+EMBED_MARK = "**[개체: %s]**"
+
+
+def _embed_mark(item: ir0.Embed) -> str:
+    """OLE 개체 표시. 종류(ProgID)와 **포함/연결**을 구분해 적는다.
+
+    연결 개체는 묶음 안에 데이터가 **아예 없다.** 그래서 바깥 경로를
+    함께 적는다 — 그것이 그 개체에 대해 묶음이 가진 정보의 전부다.
+    실측 324경로에서 `Link` 는 0 건이나 분기를 빼지 않는다 (D-79).
+
+    `ProgID` 가 비면 종류를 모르는 개체다. 그래도 **자리는 남긴다** —
+    지우면 개체가 있었다는 사실이 조용히 사라진다 (F-4 와 같은 논리).
+    """
+    what = item.prog_id or "종류 미상"
+    if item.kind == "Link" or item.external:
+        where = item.target or "경로 미상"
+        return EMBED_MARK % ("%s · 연결 → %s" % (what, where))
+    return EMBED_MARK % ("%s · 포함" % what)
+
+
 def _inline(items, pen: _Pen, inside_table: bool) -> str:
     """인라인 열을 Markdown 으로. **글자를 버리지 않는다.**"""
     out: List[str] = []
@@ -271,6 +293,8 @@ def _inline(items, pen: _Pen, inside_table: bool) -> str:
                 # 조사가 수식에 달라붙어 읽기도 나쁘고 토큰도 섞인다
                 out.append("$$%s$$" % tex if item.display
                            else "$%s$ " % tex)
+        elif isinstance(item, ir0.Embed):
+            out.append(_embed_mark(item))
         elif isinstance(item, ir0.Break):
             if item.kind != "page":
                 out.append("<br>" if inside_table else "\n")

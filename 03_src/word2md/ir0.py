@@ -358,6 +358,32 @@ class Hyperlink:
 
 
 @dataclasses.dataclass(frozen=True)
+class Embed:
+    """OLE 개체(`w:object`). **내용을 읽지 않는다** (D-83).
+
+    `word/embeddings/` 의 통합 문서·문서를 열면 reader 의 전사 범위가
+    넓어지고 IR₀ 스키마가 바뀐다. 그 결정은 발주처 문서에서 빈도가
+    확인된 뒤로 미뤘다 (F-34). 여기서는 **XML 의 사실만 옮긴다.**
+
+    `kind` 는 `o:OLEObject/@Type` 그대로다 — `Embed` 면 데이터가 묶음
+    안에 있고 `Link` 면 **바깥 파일**을 가리킨다. 실측 324경로에서
+    `Embed` **12건 · `Link` 0건**이다. 0건이라고 분기를 빼지 않는다
+    (D-79): 연결 개체는 묶음 안에 데이터가 **아예 없으므로** 표시가
+    없으면 그 사실도 사라진다.
+
+    `preview` 는 `v:imagedata` 가 가리키는 미리보기 그림이다. 지금은
+    출력에 쓰지 않는다 — 그 경로는 F-4 다.
+    """
+
+    prog_id: str = ""             # o:OLEObject/@ProgID
+    kind: str = "Embed"           # o:OLEObject/@Type — Embed | Link
+    rid: str = ""                 # o:OLEObject/@r:id (선언)
+    target: str = ""              # rels 조회 결과 (포함이면 embeddings/…)
+    external: bool = False        # rels 의 TargetMode="External"
+    preview: str = ""             # v:imagedata 가 가리키는 그림
+
+
+@dataclasses.dataclass(frozen=True)
 class Break:
     kind: str = "textWrapping"    # textWrapping | page | column
 
@@ -420,7 +446,7 @@ class BookMark:
 # `Sdt` 가 들어 있는 이유: `w:sdt` 는 블록 자리에도, **런 자리에도** 온다.
 # 실측 `sample.docx` 에 인라인 `w:sdt` 가 2 건이고 둘 다 `docProps` 결속이다
 # (`제목` · `회사`). 선언에서 빼면 파서가 넣는 값과 타입이 어긋난다.
-Inline = Union[Run, Drawing, Chart, Math, Hyperlink, Break, Tab,
+Inline = Union[Run, Drawing, Chart, Math, Hyperlink, Break, Tab, Embed,
                FootnoteRef, "Sdt"]
 
 
@@ -548,8 +574,9 @@ def text_of(item: Inline) -> str:
     두 곳에 있으면 어긋난다 (`DECISIONS.md` D-33 비용 1). 그래서 `text`
     property 와 `parse._inlines` 가 **둘 다 이 함수만** 쓴다.
 
-    `Math`·`Drawing`·`Chart`·`Break`·`Tab`·`FootnoteRef` 는 글자가 없다 —
-    `text` 가 세지 않으므로 여기서도 `""` 다.
+    `Math`·`Drawing`·`Chart`·`Break`·`Tab`·`FootnoteRef`·`Embed` 는 글자가
+    없다 — `text` 가 세지 않으므로 여기서도 `""` 다. `Embed` 의 표시는
+    Emitter 가 만드는 **표기**이고 원문 글자가 아니다.
     """
     if isinstance(item, Run):
         return item.text

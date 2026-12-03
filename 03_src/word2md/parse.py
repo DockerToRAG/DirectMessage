@@ -35,6 +35,8 @@ WP = ("{http://schemas.openxmlformats.org/drawingml/2006/"
       "wordprocessingDrawing}")
 C = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+O = "{urn:schemas-microsoft-com:office:office}"
+V = "{urn:schemas-microsoft-com:vml}"
 
 # 본문 흐름 밖에서 읽는 파트의 **관계 종류**. 파일 이름으로 찾지 않는다 —
 # 이름은 관례일 뿐이고 묶음이 `document2.xml` 처럼 달리 쓸 수 있다. 실측: 이름
@@ -332,6 +334,19 @@ def _run(node: ET.Element) -> Tuple[List[ir0.Inline], Tuple[int, ...],
                 if drawing is not None:
                     out.append(drawing)
                     break
+        elif child.tag == W + "object":
+            # **OLE 개체. 내용을 읽지 않는다** (D-83 · F-34). `w:object`
+            # 안에 `w:p` 는 0 개이고 데이터는 `word/embeddings/` 에 있다
+            # (`T2_offpath.txt`). 그 파일을 여는 결정은 미뤘으므로 여기서는
+            # **XML 의 사실만 옮긴다** — 자리 · ProgID · 포함/연결.
+            #
+            # 분기가 없어 **개체가 있었다는 사실 자체가 사라지고 있었다.**
+            # 실측 324경로에서 12건이고 전부 `Embed` 다. `Link` 는 0 건이나
+            # 분기를 빼지 않는다 (D-79) — 연결 개체는 묶음 안에 데이터가
+            # 아예 없으므로 표시가 없으면 그 사실도 사라진다
+            got = _embed(child)
+            if got is not None:
+                out.append(got)
         elif child.tag == W + "footnoteReference":
             out.append(ir0.FootnoteRef(ident=child.get(W + "id", "")))
         elif child.tag == W + "fldChar":
@@ -690,6 +705,29 @@ def _sdt(node: ET.Element, boxes: bool = False) -> ir0.Sdt:
 
 
 MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
+
+
+def _embed(node: ET.Element) -> Optional[ir0.Embed]:
+    """`w:object` → `ir0.Embed`. **계산하지 않고 옮겨 적는다.**
+
+    `o:OLEObject` 가 없으면 개체가 아니다 — VML 도형만 든 `w:object` 가
+    그렇고, 그 경로는 F-4 다.
+    """
+    ole = node.find(O + "OLEObject")
+    if ole is None:
+        return None
+    rid = ole.get(R + "id", "")
+    found = _RELS.target(rid)
+    shot = ""
+    for picture in node.iter(V + "imagedata"):
+        got = _RELS.target(picture.get(R + "id", ""))
+        shot = got.path or got.url
+    return ir0.Embed(prog_id=ole.get("ProgID", ""),
+                     kind=ole.get("Type", "") or "Embed",
+                     rid=rid,
+                     target=found.path or found.url,
+                     external=found.external,
+                     preview=shot)
 
 
 def _textboxes(para: ET.Element) -> List[ET.Element]:

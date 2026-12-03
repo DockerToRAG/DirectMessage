@@ -54,6 +54,7 @@ MC = parse.MC
 # 원문과 대조하는 key. 순서대로 출력한다
 CHECK = ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열", "차트점",
          "Math", "Sdt", "Hyperlink", "Break", "FootnoteRef", "PageMark",
+         "Embed",
          "Field", "BookStart", "BookEnd", "NoteId", "NoteIdSum",
          "절", "절-붙은곳", "절-단", "절-단간격", "상자글자")
 
@@ -332,6 +333,12 @@ def source(path):
             # `w:br` 은 종류를 가리지 않고 센다 — IR0 의 `Break` 가 그렇다
             out["Break"] += len(list(scan(W + "br")))
             out["FootnoteRef"] += len(scan(W + "footnoteReference"))
+            # **`o:OLEObject` 가 있는 `w:object` 만 개체다** (D-83).
+            # VML 도형만 든 `w:object` 는 개체가 아니고 그 경로는 F-4 다
+            out["Embed"] += sum(
+                1 for node in scan(W + "object")
+                if node.find("{urn:schemas-microsoft-com:office:office}"
+                             "OLEObject") is not None)
             out["PageMark"] += len(scan(W + "lastRenderedPageBreak"))
             # 복합 필드는 `begin` 하나가 필드 하나다. 간단 필드는 그 원소가
             # 필드 하나다
