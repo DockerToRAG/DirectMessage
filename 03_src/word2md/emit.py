@@ -508,6 +508,28 @@ def _tagged(para: ir0.Paragraph, pen: _Pen) -> str:
     return "$$%s \\tag{%s}$$" % (tex, found.group(1)) if tex else ""
 
 
+def _cell_mark(path: str, pen: _Pen) -> str:
+    """칸 안 목록의 표지. **본문 `_list` 와 같은 규칙이다** (D-77).
+
+    번호는 `DN` 이 계산한 글자를 그대로 쓰고 글머리표는 `-` 다. 표지를
+    두 곳에서 세지 않는다 — 한쪽만 고쳐지는 사고를 막는다.
+
+    **GFM 표 칸에는 중첩 목록이 없다.** 칸 안 문단은 `<br>` 로 이어지므로
+    들여쓰기가 계층으로 읽히지 않는다. 그래서 들여쓰지 않고, 계층은
+    **번호 글자**가 들고 간다 (`1.` → `가.` → `(3)`).
+
+    글머리표는 수준이 달라도 `-` 라서 **깊이를 잃는다.** 실측 **16문단 ·
+    2문서**이고 **16개 전부 원문의 `lvlText` 가 상위 수준과 달랐다**
+    (`•` 밑의 `o`). 정보가 있었는데 버리는 몫이라 `emitter.md` §3 Q2 와
+    `DEFECTS.md` F-35 에 적었다. 본문과 표기를 갈라 `•` 를 내는 쪽은
+    택하지 않았다 — 같은 목록이 표 안팎에서 달리 보인다.
+    """
+    one = pen.numbers.get(path)
+    if one is None or not one.text:
+        return ""
+    return "-" if one.fmt == "bullet" else one.text
+
+
 def _cell_text(paths, pen: _Pen) -> str:
     """셀 하나. 여러 문단은 `<br>` 로 잇는다 (`emitter.md` §3 Q2)."""
     out = []
@@ -516,6 +538,9 @@ def _cell_text(paths, pen: _Pen) -> str:
         if para is None:
             continue
         body = _squeeze(_inline(para.inlines, pen, True))
+        mark = _cell_mark(path, pen)
+        if mark and body:
+            body = "%s %s" % (mark, body)
         # **셀 안에서도 참조를 낸다.** 중첩 표를 꺼낸 자리가 바로 셀이다 —
         # 여기서 빼면 `(중첩 표 6-1 참조)` 가 사라진다 (`L2_complex:195`)
         node = pen.node.get(path)
