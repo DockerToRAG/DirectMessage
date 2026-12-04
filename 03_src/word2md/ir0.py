@@ -147,6 +147,10 @@ class StyleRef:
     num_id: Optional[str] = None
     num_ilvl: Optional[int] = None
     keep_next: bool = False       # 스타일이 준 w:keepNext
+    # **스타일이 거는 쪽 나눔** (PG-1 K · D-86). `w:pPr/w:pageBreakBefore`
+    # 이고 **`Optional`** 이다 — 스타일이 `w:val="0"` 으로 **끌 수** 있어서
+    # `False`("끔")와 `None`("선언 없음")을 갈라야 한다. 실측 켬 35 · 끔 3
+    page_break_before: Optional[bool] = None
     broken: bool = False          # basedOn 체인이 끊겼다
 
     @property

@@ -65,6 +65,23 @@ W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 _MAX_CHAIN = 16        # 순환 선언 방어. 실측 최대 깊이는 4
 
 
+# **`w:val` 이 없으면 켬이다** — OOXML 의 on/off 속성 규약이다
+# (ECMA-376 §17.17.4 `ST_OnOff`). 글자로 적는다
+_OFF = ("0", "false", "off")
+
+
+def _toggle(node) -> Optional[bool]:
+    """on/off 원소를 `참 · 거짓 · 선언 없음` 셋으로.
+
+    원소가 없으면 `None`(선언 없음)이다. **`False` 와 섞으면 안 된다** —
+    스타일이 `w:val="0"` 으로 끈 것과 아무 말도 하지 않은 것은 사슬에서
+    다르게 움직인다 (실측 끔 3건).
+    """
+    if node is None:
+        return None
+    return node.get(W + "val", "") not in _OFF
+
+
 @dataclasses.dataclass(frozen=True)
 class Style:
     ident: str = ""
@@ -76,6 +93,11 @@ class Style:
     based: str = ""
     outline: Optional[int] = None
     keep_next: bool = False
+    # **스타일이 거는 쪽 나눔** (PG-1 K · D-86). `w:pPr/w:pageBreakBefore`
+    # 다. `keep_next` 처럼 `bool` 로 두지 않고 **`Optional`** 인 이유는
+    # 스타일이 `w:val="0"` 으로 **끌 수** 있어서다 — 실측 켬 35 · 끔 3 이고,
+    # `False` 와 "선언 없음" 을 섞으면 끈 선언이 사슬에서 사라진다
+    page_break_before: Optional[bool] = None
     size: Optional[int] = None  # w:rPr/w:sz (half-point). 없으면 docDefaults
     bold: Optional[bool] = None   # w:rPr/w:b
     space_before: Optional[int] = None   # w:pPr/w:spacing/@w:before (twip)
@@ -167,6 +189,8 @@ class Styles:
                 outline=_int(outline.get(W + "val")
                              if outline is not None else None),
                 keep_next=node.find(W + "pPr/" + W + "keepNext") is not None,
+                page_break_before=_toggle(
+                    node.find(W + "pPr/" + W + "pageBreakBefore")),
                 size=_int(_sz(node)), bold=_bold(node),
                 space_before=_int(_before(node)),
                 num_id=_num(node)[0], num_ilvl=_num(node)[1])
@@ -188,6 +212,7 @@ class Styles:
             self._cache[ident] = out
             return out
         name, outline, keep = node.name, node.outline, node.keep_next
+        brk = node.page_break_before
         size, bold, before = node.size, node.bold, node.space_before
         num_id, num_ilvl = node.num_id, node.num_ilvl
         broken = False
@@ -204,6 +229,10 @@ class Styles:
             if outline is None:
                 outline = parent.outline
             keep = keep or parent.keep_next
+            # **`None` 일 때만 물려받는다.** 자식이 `False`(끔)를 선언했으면
+            # 부모의 켬이 되살아나면 안 된다
+            if brk is None:
+                brk = parent.page_break_before
             if size is None:
                 size = parent.size
             if bold is None:
@@ -218,6 +247,7 @@ class Styles:
         out = Style(ident=ident, name=name, own=node.name,
                     based=node.based, outline=outline,
                     keep_next=keep,
+                    page_break_before=brk,
                     size=size, bold=bold, space_before=before,
                     num_id=num_id, num_ilvl=num_ilvl,
                     broken=broken)

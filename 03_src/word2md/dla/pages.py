@@ -74,6 +74,32 @@ class PageLabel:
     source: str
 
 
+# on/off 의 "끔". **글자로 적는다** — `styles._OFF` 를 읽으면 그 상수를
+# 바꾼 변이를 못 잡는다 (AGENTS §6.5)
+_OFF = ("0", "false", "off")
+
+
+def _break_before(block) -> bool:
+    """실효 `pageBreakBefore` (PG-1 K · D-86).
+
+    우선순위는 **문단 직접 지정 > 스타일 사슬**이다 (D-69 와 같은 꼴).
+    문단이 `w:val="0"` 으로 **끈** 것을 스타일이 되살리면 안 되므로,
+    문단 선언이 있으면 거기서 끝낸다.
+
+    전에는 문단 직접만 보아 스타일이 건 쪽 나눔을 놓쳤다 — 실측 **켬 35 ·
+    끔 3 · 4문서**이고 PG-1 이 "스타일 사슬 38" 로 센 것이 그 합이다.
+    문단이 스타일을 덮는 경우는 **0건**이나 분기를 빼지 않는다 (D-79):
+    덮는 문서를 만나면 스타일이 문단을 이기게 되어 조용히 틀린다.
+    """
+    if not isinstance(block, ir0.Paragraph):
+        return False
+    prop = block.props.get("pPr/pageBreakBefore")
+    if prop is not None:
+        return prop.val not in _OFF
+    got = getattr(block.style, "page_break_before", None)
+    return bool(got)
+
+
 def _paragraphs(block):
     """블록 안의 문단을 **문서 순서로**. 표 셀과 `Sdt` 안까지 내려간다."""
     if isinstance(block, ir0.Paragraph):
@@ -125,12 +151,10 @@ def _signals(doc: ir0.Document):
                               % (section.at, section.kind)))
 
     for index, block in enumerate(doc.body):
-        # ── pageBreakBefore. 문단 선언이고 그 블록을 새 쪽에서 시작한다 ──
-        if (isinstance(block, ir0.Paragraph)
-                and "pPr/pageBreakBefore" in block.props):
-            prop = block.props["pPr/pageBreakBefore"]
-            if prop.val not in ("0", "false"):
-                head[index].append(("schema", "pageBreakBefore"))
+        # ── pageBreakBefore. **실효값**이고 그 블록을 새 쪽에서 시작한다 ──
+        got = _break_before(block)
+        if got:
+            head[index].append(("schema", "pageBreakBefore"))
 
         seen_text = False
         for para in _paragraphs(block):

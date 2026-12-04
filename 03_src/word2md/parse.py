@@ -541,6 +541,7 @@ def _ref(ident: str) -> ir0.StyleRef:
                         size=found.size, bold=found.bold,
                         space_before=found.space_before,
                         keep_next=found.keep_next,
+                        page_break_before=found.page_break_before,
                         num_id=found.num_id, num_ilvl=found.num_ilvl,
                         broken=found.broken)
 
