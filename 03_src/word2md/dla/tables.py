@@ -87,7 +87,7 @@ from typing import Optional, Tuple
 
 from .. import canon as _canon
 from . import segments as _segments
-from .. import grid, ir0
+from .. import ir0
 from . import borders as _borders
 from .stats import header_row
 from .walk import TableSite
@@ -292,22 +292,23 @@ def _empty_cell(cell: ir0.Cell) -> bool:
 def roles(table: ir0.Table) -> Tuple[str, ...]:
     """행마다의 역할. **구조만 본다** — 글자의 뜻을 읽지 않는다 (D-42).
 
-    전폭 행은 `grid.spans` 의 좌표로 판정한다 — 셀이 하나이고 `0` 에서
-    시작해 격자 끝에서 끝난다. `gridBefore` 를 쓰지 않는 규약은 `grid.py`
-    docstring 에 있다 (F-25).
+    전폭 행은 **`canon.is_full` 이 가른다** — `·`(행 밖)가 아닌 칸 전부를
+    원점 하나가 덮는 행이다. 좌표계를 잇는 자리는 `canon.build` 한 곳이다.
+
+    전에는 `grid.spans` 의 좌표로 "셀이 하나이고 `0` 에서 격자 끝까지" 를
+    **직접 비교**했다. 그 비교는 `gridBefore`·`gridAfter` 로 양 끝이 행 밖인
+    행을 전폭에서 떨어뜨리므로, **같은 라벨 안의 `full`(`canon`)과 정의가
+    갈려 있었다** (Q-45 · D-97). 두 벌을 한쪽으로 모았다.
 
     **왜 DLA 가 내는가**: 조각 나누기는 "표를 어디서 끊는가" 라는 정책의
     입력이고, 그 판정은 라벨이 할 일이다. Materialize 는 이 라벨로 맥락을
     만들고, Emit 은 그 맥락만 읽는다 (D-05).
     """
-    every = grid.spans(table)
-    width = max((row[-1][1] for row in every if row), default=0)
+    mark, origin, width, _note = _canon.build(table)
     out = []
-    for row, cells in zip(table.rows, every):
+    for index, row in enumerate(table.rows):
         void = all(_empty_cell(cell) for cell in row.cells)
-        full = (len(cells) == 1 and cells[0][0] == 0
-                and cells[0][1] == width and width > 0)
-        if full:
+        if _canon.is_full(mark[index], origin[index], width):
             out.append("void" if void else "full")
         else:
             out.append("blank" if void else "body")
