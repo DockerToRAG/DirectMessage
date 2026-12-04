@@ -1,5 +1,7 @@
 # HANDOFF — 다음 세션은 이 메모부터 읽는다
 
+> **작업은 `02_docs/plan/QUEUE.md`에서 시작한다.** 메인 세션은 감독(`SUPERVISOR.md`)이고, 작업과 검증은 서브에이전트 `worker`·`verifier`(`.claude/agents/`)가 맡는다. 보고는 멈춤이 아니다 — 멈춤 조건은 `SUPERVISOR.md` 2절뿐이다.
+
 기준 시각 2026-11-28 · 가지 `rewrite-styled` · 머리 커밋 `6861748` 이후
 
 **사용자 결정이 들어왔다 (2026-11-27).** F-1 의 IR₀ 스키마 변경 **승인** ·
