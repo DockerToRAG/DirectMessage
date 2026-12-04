@@ -65,7 +65,6 @@ W = parse.W
 MC = parse.MC
 V = "{urn:schemas-microsoft-com:vml}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
-M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
 
 # 파트 컨테이너의 종류. **글자로 적는다** — `tree._PART_CONTAINERS` 를
 # 읽으면 그 상수가 바뀔 때 측정도 같이 움직여 변이를 못 잡는다
@@ -500,6 +499,13 @@ def main(argv=None):
     print("   상자를 가진 문서 — %s"
           % (" · ".join("%s %d" % (k, v) for k, v in sorted(f36_docs.items()))
              or "0"))
+    # **출력 손실이 0 인가** — 돌아오는 문단이 출력되는 파트에 앉는지가
+    # 그 답이다. 머리말·꼬리말은 정책상 버리지만 각주는 나간다 (F-5)
+    print("   출력되는 파트(%s)로 돌아오는 문단 — %d"
+          % (EMITTED_PART, back[EMITTED_PART]))
+    odd = sorted(k for k in back if k not in PART_KINDS)
+    if odd:
+        print("   목록에 없는 파트 종류 — %s" % " · ".join(odd))
     print()
     print("# ② F-37 — 파트 안 표의 칸 문단")
     print()
@@ -509,6 +515,13 @@ def main(argv=None):
           % (sdt["노드"], sdt["빠짐"]))
     print()
     dump("파트 안 표 — 종류별 `table` 라벨 유무", ptab)
+    print("   출력되는 파트(%s)의 표 — %d개"
+          % (EMITTED_PART,
+             sum(v for k, v in ptab.items() if k[0] == EMITTED_PART)))
+    odd = sorted(set(k[0] for k in ptab) - set(PART_KINDS))
+    if odd:
+        print("   목록에 없는 파트 종류 — %s" % " · ".join(odd))
+    print()
     print("   문서별 (miss · stray)")
     for stem, miss, stray in sorted(f37_docs):
         print("      %-44s %4d · %d" % (stem[:44], miss, stray))
