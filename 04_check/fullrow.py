@@ -1,0 +1,168 @@
+# -*- coding: utf-8 -*-
+"""전폭 행 — **측정 쪽과 제품의 답이 같은가** (Q-45 · D-97).
+
+## 왜 필요했는가
+
+전폭 행의 정의가 두 벌로 갈려 있었다.
+
+```text
+canon.is_full                 `·` 가 아닌 칸 전부를 원점 하나가 덮는다
+측정 도구 여덟 자리            선언이 0 에서 격자 폭까지 / gridSpan == 폭
+```
+
+`gridBefore`·`gridAfter` 로 양 끝이 행 밖인 행은 살아 있는 칸을 **전부** 덮어도
+폭에 모자라므로 뒤쪽 정의에서 전폭이 아닌 쪽으로 떨어진다. 그 갈래 이름이
+결론을 만들었다 — `F21_split.txt` 의 표에서 그 행들이 `부분 병합` 줄로 들어가
+F-21 종결의 근거가 된 `0` 밖에 놓였다 (D-97).
+
+두 벌을 한 정의로 모은 뒤, **다시 갈리는 것을 막는 것**이 이 검사다.
+
+## 보는 것
+
+전수 문서의 **모든 표의 모든 행**에서 두 답을 견준다.
+
+```text
+05_external/tools/fullrow.full_rows      측정 쪽 (제품을 import 하지 않는다)
+word2md.canon.is_full                    제품
+```
+
+어긋난 행은 수만 찍지 않고 **문서 · 표 · 행**으로 찍는다.
+
+두 벌은 **독립**이다 — 측정 쪽은 `ir0` 의 선언만 읽어 격자를 다시 세운다.
+그래서 이 검사는 한쪽을 폭 비교로 되돌리는 변이에서 빨간불이 된다.
+
+## 합성 증인이 필요한 까닭
+
+`00_test` 에는 양 끝이 행 밖인 전폭 행이 **없다.** 두 정의가 갈리는 자리가
+우리 픽스처에 없으므로 코퍼스 대조만으로는 폭 비교로 되돌리는 변이가 **초록을
+지나간다** (실측: 00_test 는 초록 · 외부 코퍼스는 빨간불). 그래서 `w:gridBefore`
+와 `w:gridAfter` 로 양 끝을 비운 전폭 행을 **합성 증인**으로 두고 기댓값을
+글자로 적는다 — `once`·`segs`·`fields` 가 같은 꼴이다.
+
+    PYTHONPATH=03_src python3 04_check/fullrow.py
+    PYTHONPATH=03_src python3 04_check/fullrow.py <경로...>   # 외부 코퍼스
+"""
+
+from __future__ import annotations
+
+import glob
+import os
+import sys
+import unicodedata
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "03_src"))
+sys.path.insert(0, os.path.join(ROOT, "05_external", "tools"))
+
+from word2md import canon, ir0, parse                       # noqa: E402
+from word2md.dla import walk                                # noqa: E402
+import fullrow                                              # noqa: E402
+
+
+def _docs():
+    found = glob.glob(os.path.join(ROOT, "00_test", "**", "*.docx"),
+                      recursive=True)
+    return sorted(p for p in found
+                  if not os.path.basename(p).startswith("~$"))
+
+
+def _product(table) -> frozenset:
+    """제품의 답. `canon.build` 가 좌표계를 잇는 **한 자리**다."""
+    mark, origin, width, _note = canon.build(table)
+    return frozenset(index for index in range(len(table.rows))
+                     if canon.is_full(mark[index], origin[index], width))
+
+
+def _prop(value: int) -> ir0.Prop:
+    return ir0.Prop(attrs=(("val", str(value)),))
+
+
+def _cell(text: str, span: int = 1) -> ir0.Cell:
+    runs = (ir0.Run(text=text),) if text else ()
+    return ir0.Cell(blocks=(ir0.Paragraph(inlines=runs),), grid_span=span)
+
+
+def _witness() -> ir0.Table:
+    """양 끝이 행 밖인 전폭 행을 담은 합성 표. 격자는 **4열**이다.
+
+        r0  gridBefore 1 · gridAfter 1 · 칸 하나가 가운데 2열     → 전폭
+        r1  1열씩 네 칸                                           → 본문
+        r2  칸 하나가 4열                                         → 전폭
+    """
+    return ir0.Table(
+        rows=(
+            ir0.Row(cells=(_cell("가운데만", 2),),
+                    props={"trPr/gridBefore": _prop(1),
+                           "trPr/gridAfter": _prop(1)}),
+            ir0.Row(cells=tuple(_cell("c%d" % n) for n in range(4))),
+            ir0.Row(cells=(_cell("맨 아래", 4),)),
+        ),
+        grid=tuple(ir0.Length() for _ in range(4)))
+
+
+def witness(bad: list) -> None:
+    """합성 증인 — **기댓값을 손으로 적는다** (AGENTS §6.5).
+
+    r0 은 살아 있는 칸(가운데 2열)을 원점 하나가 덮으므로 **전폭이다.**
+    격자 폭과 직접 비교하면 2열이 모자라 전폭에서 떨어진다 — 그 차이를
+    여기서 고정한다.
+    """
+    want = (0, 2)
+    table = _witness()
+    mine = fullrow.full_rows(table)
+    if tuple(mine) != want:
+        bad.append("증인 — 측정 쪽이 전폭 %s 라 한다 (기대 %s)"
+                   % (list(mine), list(want)))
+    theirs = tuple(sorted(_product(table)))
+    if theirs != want:
+        bad.append("증인 — 제품이 전폭 %s 라 한다 (기대 %s)"
+                   % (list(theirs), list(want)))
+
+
+def main(argv=()) -> int:
+    docs = sorted(argv) if argv else _docs()
+    bad = []
+    witness(bad)
+    tables, rows, full = 0, 0, 0
+    read, failed = 0, []
+    for path in docs:
+        case = unicodedata.normalize("NFC", os.path.basename(path))
+        try:
+            doc = parse.parse(path)
+        except BaseException:                               # noqa: BLE001
+            failed.append(case)
+            continue
+        read += 1
+        for site in walk.tables(doc):
+            table = site.table
+            tables += 1
+            rows += len(table.rows)
+            mine = frozenset(fullrow.full_rows(table))
+            theirs = _product(table)
+            full += len(theirs)
+            for index in sorted(mine ^ theirs):
+                bad.append("%s %s r%d — %s 만 전폭이라 한다"
+                           % (case, site.path, index,
+                              "측정" if index in mine else "제품"))
+
+    print("증인 1표 · 문서 %d개 (읽지 못한 것 %d개) · 표 %d개 · 행 %d개 ·"
+          " 전폭 행 %d개"
+          % (read, len(failed), tables, rows, full))
+    if failed:
+        print("읽지 못한 것: %s" % ", ".join(sorted(failed)))
+    if not bad:
+        print("전폭 행 — 측정과 제품의 답이 어긋난 행 0건")
+        return 0
+    print()
+    print("── 어긋남 ──")
+    for line in bad[:40]:
+        print("   %s" % line)
+    if len(bad) > 40:
+        print("   … %d건 더" % (len(bad) - 40))
+    print()
+    print("어긋난 행 %d건" % len(bad))
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
