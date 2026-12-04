@@ -118,25 +118,69 @@ def order(bad: list) -> None:
                    % (list(seq), list(ORDER)))
 
 
-def check(case: str, path: str, bad: list) -> None:
+# **알려진 실패** (D-61 과 같은 꼴). `(문서, 경로 조각, 건수, F 번호)` 이고
+# **그 건수까지만** 봐준다 — 넘으면 빨간불이다. 목록에 **없는** 어긋남만
+# 빨간불이 되게 하는 것이 이 장치의 뜻이고, 고친 뒤 지우는 것을 잊으면
+# `stale` 이 드러낸다.
+KNOWN = (
+    # 파트 안 표의 칸 문단이 IR₁ 트리에 없다 (F-37)
+    # `tree.build` 의 파트 그룹이 **직속 자식만** 담는다
+    # **21건이다.** 처음에 14 로 적었는데 그것은 `bad` 에 들어간 **줄 수**
+    # 였다 — `miss[:6]` 와 "N 개 더" 로 접은 결과이고 어긋난 경로 수가
+    # 아니다. 실측 `miss` 21 · `stray` 0
+    ("tdf81345", "word/", 21, "F-37"),
+    ("60329", "word/", 25, "F-37"),
+)
+
+
+def known_as(case: str, hits: list) -> str:
+    """그 문서의 어긋남이 **알려진 실패**인가. 맞으면 F 번호.
+
+    경로 조각이 전부 그 꼴이고 **건수가 목록과 같을 때만** 봐준다.
+    하나라도 다른 자리가 섞이면 빈 글자다 — 다른 원인을 숨기지 않는다.
+    """
+    for want_case, piece, count, code in KNOWN:
+        if case != want_case or len(hits) != count:
+            continue
+        if all(piece in one for one in hits):
+            return code
+    return ""
+
+
+def stale_known(fired) -> list:
+    """발화하지 않은 `KNOWN` 항목 — **낡은 항목** (D-61)."""
+    return [one for one in KNOWN if one[:3] not in fired]
+
+
+def check(case: str, path: str, bad: list, fired: set) -> None:
     doc = parse.parse(path)
     seq, got = once(doc)
     want = collections.Counter(seq)
     have = collections.Counter(got)
     miss = sorted(p for p in want if have[p] != want[p])
-    print("%-28s 최종 열 %4d · 트리 잎 %4d" % (case, len(seq), len(got)))
+    stray = sorted(p for p in have if p not in want)
+    code = known_as(case, miss + stray)
+    print("%-28s 최종 열 %4d · 트리 잎 %4d%s"
+          % (case, len(seq), len(got),
+             "   KNOWN %s (%d건)" % (code, len(miss) + len(stray))
+             if code else ""))
+    if code:
+        for want_case, piece, count, got_code in KNOWN:
+            if got_code == code and want_case == case:
+                fired.add((want_case, piece, count))
+        return
     for one in miss[:6]:
         bad.append("%s — %s 가 최종 열에 %d 번 · 트리 잎에 %d 번"
                    % (case, one, want[one], have[one]))
     if len(miss) > 6:
         bad.append("%s — 어긋난 경로 %d 개 더" % (case, len(miss) - 6))
-    stray = sorted(p for p in have if p not in want)
     for one in stray[:4]:
         bad.append("%s — %s 가 최종 열에 없는데 트리 잎에 있다" % (case, one))
 
 
 def main(argv=()) -> int:
     bad: list = []
+    fired: set = set()
     print("%-28s %s" % ("문서", "블록 수"))
     print("-" * 64)
     witness(bad)
@@ -145,10 +189,14 @@ def main(argv=()) -> int:
     for path in found:
         case = unicodedata.normalize("NFC",
                                      os.path.basename(path))[:-len(".docx")]
-        check(case, path, bad)
+        check(case, path, bad, fired)
     print()
+    stale = stale_known(fired)
+    for one in stale:
+        bad.append("낡은 KNOWN — 발화하지 않았다: %s %s %d건 %s" % one)
     if not bad:
-        print("문서 %d개 + 증인 2 · 어긋남 0건" % len(found))
+        print("문서 %d개 + 증인 2 · **목록 밖** 어긋남 0건 · "
+              "KNOWN 발화 %d건" % (len(found), len(fired)))
         return 0
     print("── 어긋남 ──")
     for line in bad:

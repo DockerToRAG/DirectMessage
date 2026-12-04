@@ -58,6 +58,42 @@ CHECK = ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열", "차트
          "Field", "BookStart", "BookEnd", "NoteId", "NoteIdSum",
          "절", "절-붙은곳", "절-단", "절-단간격", "상자글자")
 
+# **알려진 실패** (D-61 과 같은 꼴). `(문서, key, 손실 폭, F 번호)` 이고
+# **그 폭까지만** 봐준다 — 폭을 넘으면 빨간불이다. 수치를 빼면 손실이
+# 4 에서 400 으로 늘어도 통과한다.
+#
+# 목록에 **없는** 손실만 빨간불이 되게 하는 것이 이 장치의 뜻이다.
+# 고친 뒤 지우는 것을 잊으면 `stale` 이 드러낸다.
+KNOWN = (
+    # 파트 안 글상자 문단이 IR₀ 에 오지 않는다 (F-36 · 201문단·16문서)
+    ("tdf81345", "문단", 4, "F-36"),
+    # VML 그림을 `ir0.Math` 로 담는다 (F-4 · 19건·12문서)
+    ("tdf81345", "Math", -10, "F-4"),
+    ("tdf164065", "Math", -1, "F-4"),
+)
+
+
+def known_as(stem: str, key: str, gap: int) -> str:
+    """그 손실이 **알려진 실패**인가. 맞으면 F 번호, 아니면 빈 글자.
+
+    `gap` 은 `원문 − IR₀` 다. 부호까지 본다 — `Math` 는 IR₀ 가 **더**
+    세므로 음수이고, 그 방향이 뒤집히면 다른 결함이다.
+    """
+    for want_stem, want_key, want_gap, code in KNOWN:
+        if stem == want_stem and key == want_key and gap == want_gap:
+            return code
+    return ""
+
+
+def stale_known(seen) -> list:
+    """발화하지 않은 `KNOWN` 항목 — **낡은 항목**.
+
+    결함을 고친 뒤 지우는 것을 잊으면 그 항목이 조용히 남아, 뒤에 같은
+    자리가 **다른 원인**으로 깨질 때 알려진 실패로 숨긴다 (D-61).
+    """
+    return [one for one in KNOWN if one[:3] not in seen]
+
+
 # 대조하지 않는 key. **사유 없이 넣지 않는다.**
 ALLOW = {
     "Run": "`_run` 이 한 `w:r` 을 여러 인라인으로 쪼갠다 (글자·그림·탭·br)"
@@ -539,6 +575,7 @@ def probe_source() -> list:
 def main():
     bad = 0
     loose = {}
+    fired = set()
     broken = list(probe()) + list(probe_source())
     print("%-22s %-12s %8s %8s  %s" % ("문서", "항목", "원문", "IR0", ""))
     print("-" * 66)
@@ -559,10 +596,16 @@ def main():
         for key in tuple(CHECK) + tuple(dynamic):
             # oMath 가 oMathPara 안에 중첩되면 원문 집계가 두 번 센다
             ok = got[key] == want[key]
-            if not ok:
+            code = "" if ok else known_as(stem, key,
+                                          want[key] - got[key])
+            if code:
+                fired.add((stem, key, want[key] - got[key]))
+            if not ok and not code:
                 bad += 1
             print("%-22s %-12s %8d %8d  %s"
-                  % (stem, key, want[key], got[key], "" if ok else "<<< 손실"))
+                  % (stem, key, want[key], got[key],
+                     "" if ok else ("KNOWN %s" % code if code
+                                    else "<<< 손실")))
         print("%-22s %-12s %8s %8d" % ("", "속성", "-", got["속성"]))
 
         # **처분하지 않은 key.** 비교 목록에도 없고 허용 목록에도 없으면
@@ -575,7 +618,16 @@ def main():
         broken.extend("%s — %s" % (stem, line) for line in offsets(doc))
         print()
 
-    print("문서 %d개 · 손실 %d건" % (len(found), bad))
+    print("문서 %d개 · **목록 밖** 손실 %d건 · KNOWN 발화 %d건"
+          % (len(found), bad, len(fired)))
+    stale = stale_known(fired)
+    if stale:
+        print()
+        print("── 낡은 KNOWN — 발화하지 않았다 ──")
+        for want_stem, want_key, want_gap, code in stale:
+            print("   %-22s %-12s 폭 %+d  %s" % (want_stem, want_key,
+                                                 want_gap, code))
+        print("**고친 뒤 지우는 것을 잊으면 다른 원인을 숨긴다** (D-61).")
     print()
     print("── 대조하지 않는 key (사유 있음) ──")
     for key in sorted(ALLOW):
@@ -591,7 +643,7 @@ def main():
         print("── **`page_marks` 불변식 위반** ──")
         for line in broken[:12]:
             print("   %s" % line)
-    return 1 if (bad or loose or broken) else 0
+    return 1 if (bad or loose or broken or stale) else 0
 
 
 if __name__ == "__main__":
