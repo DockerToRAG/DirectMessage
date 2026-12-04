@@ -42,7 +42,6 @@
 from __future__ import annotations
 
 import glob
-import itertools
 import os
 import re
 import sys
@@ -160,6 +159,51 @@ def _allowed(order):
     return True
 
 
+def linear(names):
+    """제약을 만족하는 선형 확장 **전부**. 어기는 순열은 만들지 않는다.
+
+    전에는 `itertools.permutations(ORDER)` 를 전부 만들고 `_allowed` 로
+    걸렀다. 11 패스면 순열이 **39,916,800 개**이고 그 열거만 **30.70 초**다.
+    `same()` 이 그것을 **문서마다 다시** 계산해서 `robust` 가 16 문서에
+    **7 분 58 초**였다 — 느린 것은 `pipeline.run` 이 아니다. 197 확장을
+    실제로 돌리는 시간은 문서당 **0.90 초**이고 열거가 **97%** 였다 (Q-18).
+
+    **같은 열을 낸다.** 둘이다.
+
+    - `_allowed` 는 **접두사 성질**이다. 접두사가 제약을 어기면 그것을
+      늘린 어떤 순열도 어긴다. 그래서 어기는 가지를 자르면 **버려질
+      순열만** 사라진다.
+    - `itertools.permutations` 는 자리를 **색인 순**으로 내므로, 매 자리에서
+      남은 패스를 색인 순으로 고르는 깊이 우선 탐색이 같은 열을 낸다.
+
+    확장 수가 줄면 검증력이 줄기 때문에 `main` 이 이 함수의 개수를
+    `count` 의 부분집합 동적 계획과 **대조한다** — 세는 길이 둘이라
+    한쪽이 틀리면 드러난다.
+    """
+    names = tuple(names)
+    out = []
+    picked = []
+    used = set()
+
+    def walk():
+        if len(picked) == len(names):
+            out.append(tuple(picked))
+            return
+        for name in names:
+            if name in used:
+                continue
+            if any(dep not in used for dep in pipeline.DEPENDS[name]):
+                continue            # 접두사가 이미 제약을 어긴다
+            used.add(name)
+            picked.append(name)
+            walk()
+            picked.pop()
+            used.discard(name)
+
+    walk()
+    return out
+
+
 def same(doc, full: bool = False) -> bool:
     """문서 하나가 **상시 확장에서 같은 출력**을 내는가.
 
@@ -172,8 +216,7 @@ def same(doc, full: bool = False) -> bool:
     빠져 있었고, 그래서 `robust.py` 가 문서마다 몇 분씩 걸렸다.
     `full=True` 면 전수다 (`--full` 과 같은 뜻).
     """
-    good = [o for o in itertools.permutations(tuple(pipeline.ORDER))
-            if _allowed(o)]
+    good = linear(pipeline.ORDER)
     run_on = good if full else split(good, pipeline.ORDER)[0]
     if not run_on:
         return True
@@ -247,7 +290,23 @@ def main(argv=()) -> int:
         print("  쪽 패스를 읽는 패스가 `P1` 뿐이다 — 쪼개기가 성립한다")
     print()
 
-    good = [o for o in itertools.permutations(canonical) if _allowed(o)]
+    good = linear(canonical)
+
+    # **세는 길이 둘이다** — 부분집합 동적 계획(`count`)과 열거(`linear`).
+    # 열거가 선형 확장을 빠뜨리면 돌리는 확장이 줄어 **검사가 조용히
+    # 약해진다.** 한쪽에서 끌어오면 그 변이를 못 잡으므로 둘을 대조한다
+    # (Q-18). 명세의 수치 줄은 `_spec` 이 `count` 와 대조하므로, 셋이
+    # 한 줄로 묶인다 — 명세 ↔ 셈 ↔ 열거
+    print("── 열거와 셈 대조 (I5′) ──")
+    counted = len(good) == extensions
+    if counted:
+        print("  열거 %d = 셈 %d" % (len(good), extensions))
+    else:
+        print("  **열거와 셈이 다르다** — 열거 %d / 셈 %d"
+              % (len(good), extensions))
+        print("  `linear` 가 확장을 빠뜨렸거나 `count` 가 틀렸다")
+    print()
+
     if full:
         run_on, why = good, "전수"
     else:
@@ -286,7 +345,7 @@ def main(argv=()) -> int:
     print()
     print("── 명세 대조 (I5′) ──")
     told = _spec(len(names), total, extensions)
-    return 0 if ok and told and sound else 1
+    return 0 if ok and told and sound and counted else 1
 
 
 if __name__ == "__main__":
