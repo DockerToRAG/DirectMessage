@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import collections
 import dataclasses
+import itertools
 import re
 from typing import Dict, List, Tuple, Union
 
@@ -79,6 +80,20 @@ _ROW = re.compile(r"\.r(\d+)c\d+")
 # `body[0]sdt` · `body[0]sdt[2]sdt` 가 맞고, 셀 컨테이너(`body[1].r0c0`)와
 # 파트(`word/header1.xml`)는 안 맞는다.
 _FLOW = re.compile(r"^body(\[\d+\]sdt)*$")
+
+
+def _part_head(node: refined.Node) -> str:
+    """담긴 파트의 경로 머리. 본문은 `body` 다.
+
+        word/header1.xml            → word/header1.xml   (직속)
+        word/header1.xml[0]sdt      → word/header1.xml   (`sdt` 안)
+        word/header1.xml[0].r1c2    → word/header1.xml   (표 칸)
+        body · body[0]sdt · body[5].r0c0  → body
+
+    `container` 로 가르지 않는 이유: 표 칸 안 문단은 파트 안에 있어도
+    `container` 가 `cell` 이다 (`dla/walk.py`). 경로에는 파트가 남아 있다.
+    """
+    return node.parent.split("[", 1)[0]
 
 
 def _attr(node: refined.Node, name: str) -> str:
@@ -284,7 +299,6 @@ def build(nodes: Tuple[refined.Node, ...]) -> Group:
     by_parent: Dict[str, List[refined.Node]] = collections.defaultdict(list)
     for node in nodes:
         by_parent[node.parent].append(node)
-    seen = set()
 
     # 셀 컨테이너(`body[1].r0c0`)를 먼저 묶고, 그 결과를 표 경로로 모은다.
     # 깊은 것부터 돌아야 중첩 표의 셀이 한 번에 올라온다.
@@ -312,13 +326,35 @@ def build(nodes: Tuple[refined.Node, ...]) -> Group:
     flow = [node for node in nodes if _FLOW.match(node.parent)]
     body = _nest(_runs(_pair(flow, cells)))
 
+    # 파트 종류는 **파트 머리당 하나**다. 표 칸 안 문단은 `container` 가
+    # `cell` 이라 그 묶음만으로는 종류를 알 수 없으므로 같은 파트의 다른
+    # 노드에서 가져온다 (표만 든 파트는 알 수 없고 `cell` 로 남는다).
+    kind_of: Dict[str, str] = {}
+    for node in nodes:
+        if node.container in _PART_CONTAINERS:
+            kind_of.setdefault(_part_head(node), node.container)
+
     # **파트는 평탄한 시퀀스로 둔다** (명세 §2-4). 절 계층이 없는 자리이고,
     # 트리에서 빼면 노드를 잃는다 — 실측으로 겪었고 잎 불변식이 잡았다.
-    parts = []
-    for node in nodes:
-        if node.container in _PART_CONTAINERS and node.parent not in seen:
-            seen.add(node.parent)
-            members = tuple(n for n in nodes if n.parent == node.parent)
-            parts.append(Group(kind="part", head=node.parent,
-                               detail=node.container, members=members))
+    #
+    # **경로 머리로 모은다** (F-37 · F-14). 전에는 `node.parent` 가 같은
+    # 노드만 담았고 `container in _PART_CONTAINERS` 로 걸렀다. 파트 표
+    # 칸 문단의 `parent` 는 `word/header1.xml[0].r1c2` 이고 `container` 는
+    # `cell` 이므로(`dla/walk.py`) **양쪽에서 빠졌다** — 전수 458노드 ·
+    # 6,843자 · 16문서.
+    #
+    # **이어진 구간으로 끊는다.** 묶음은 순서를 바꾸지 않아야 하므로
+    # (I1′ (c)) 입력 열을 머리가 바뀌는 자리에서만 자른다 — 자른 조각을
+    # 이어 붙이면 입력 열 그대로다. 한 파트의 노드가 최종 열에서 떨어져
+    # 있으면 그 파트의 묶음이 **둘**이 된다. 그것이 지금의 모양이다:
+    # `refined._sort_key` 가 파트 표 칸을 `rank 99` 로 두어 모든 파트
+    # **뒤**로 보낸다.
+    parts: List[Member] = []
+    for head, items in itertools.groupby(nodes, key=_part_head):
+        if head in ("", "body"):
+            continue
+        members = tuple(items)
+        parts.append(Group(kind="part", head=head,
+                           detail=kind_of.get(head, members[0].container),
+                           members=members))
     return Group(kind="root", members=body + tuple(parts))

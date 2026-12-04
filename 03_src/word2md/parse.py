@@ -781,28 +781,39 @@ def _textboxes(para: ET.Element) -> List[ET.Element]:
     return out
 
 
+def _boxed(para: ET.Element, at: int, boxes: bool) -> List[ir0.Block]:
+    """그 문단에 앵커된 상자의 블록. `at` 은 **앵커 문단의 색인**이다.
+
+    **선형화 규칙** — 블록은 문단 안에 들어갈 수 없으므로 담고 있는 문단
+    **바로 뒤**에 펼친다. 화면 위치로 순서를 바꾸지 않는다 (D-53).
+
+    본문(`_blocks`)과 파트(`_blocks_of`)가 **같은 함수를 쓴다.** 두 벌로
+    적었을 때 파트 쪽에 분기가 없어 201문단을 잃었다 (F-36).
+    """
+    out: List[ir0.Block] = []
+    if not boxes:
+        return out
+    for box in _textboxes(para):
+        for block in _blocks(box, boxes):
+            out.append(dataclasses.replace(block, origin="textbox",
+                                           anchor=str(at))
+                       if hasattr(block, "origin") else block)
+    return out
+
+
 def _blocks(owner: ET.Element,
             boxes: bool = False) -> Tuple[ir0.Block, ...]:
     """블록 열. `boxes` 가 참이면 **텍스트 상자를 펼친다** (D-53).
 
-    `boxes` 를 본문 쪽에서만 참으로 준다 — 머리말·꼬리말·각주의 상자는
-    지금 정책대로 버린다 (`AGENTS.md` §5 가 그 파트를 버린다).
+    본문과 파트 둘 다 참으로 준다. 파트에서 끄면 **상자 안 문단이 IR₀ 에
+    아예 오지 않는다** — reader 의 "원본 정보를 손실 없이 옮긴다" 를 깨는
+    것이고, 출력하지 않는 것은 뒤 단계(`emit`)의 정책이다 (F-36).
     """
     out: List[ir0.Block] = []
     for child in owner:
         if child.tag == W + "p":
             out.append(_paragraph(child))
-            if not boxes:
-                continue
-            # **선형화 규칙** — 블록은 문단 안에 들어갈 수 없으므로 담고
-            # 있는 문단 **바로 뒤**에 펼친다. 화면 위치로 순서를 바꾸지
-            # 않는다
-            where = str(len(out) - 1)
-            for box in _textboxes(child):
-                for block in _blocks(box, boxes):
-                    out.append(dataclasses.replace(
-                        block, origin="textbox", anchor=where)
-                        if hasattr(block, "origin") else block)
+            out.extend(_boxed(child, len(out) - 1, boxes))
         elif child.tag == W + "tbl":
             out.append(_table(child, boxes))
         elif child.tag == W + "sdt":
@@ -826,22 +837,32 @@ def _part_blocks(root: ET.Element):
         if child.tag in (W + "footnote", W + "endnote", W + "comment"):
             # **id 를 지킨다** (D-62 · F-1). 래퍼를 펴면서 버리면 참조와
             # 정의를 짝지을 근거가 사라지고, 뒤 단계가 위치로 메우게 된다
-            inner = tuple(_blocks(child))
+            #
+            # **상자를 펼친다** (F-36). `anchor` 는 **래퍼 안 색인**이다 —
+            # `w:footnote` 가 그 블록을 담은 컨테이너다
+            inner = tuple(_blocks(child, True))
             notes.append(ir0.Note(ident=child.get(W + "id", ""),
                                   blocks=inner))
             out.extend(inner)
         else:
-            out.extend(_blocks_of(child))
+            out.extend(_blocks_of(child, True, len(out)))
     return tuple(out), tuple(notes)
 
 
-def _blocks_of(child: ET.Element) -> List[ir0.Block]:
+def _blocks_of(child: ET.Element, boxes: bool = False,
+               at: int = 0) -> List[ir0.Block]:
+    """파트 루트의 자식 하나를 블록으로. `at` 은 **담길 컨테이너 안 색인**.
+
+    `_blocks` 와 같은 분기를 쓴다 — 셋 다 `boxes` 를 넘기지 않아 파트 안
+    상자 문단 201개가 IR₀ 에 오지 않았다 (F-36 · 직속 198 · 표 칸 2 ·
+    `sdt` 1).
+    """
     if child.tag == W + "p":
-        return [_paragraph(child)]
+        return [_paragraph(child)] + _boxed(child, at, boxes)
     if child.tag == W + "tbl":
-        return [_table(child)]
+        return [_table(child, boxes)]
     if child.tag == W + "sdt":
-        return [_sdt(child)]
+        return [_sdt(child, boxes)]
     return []
 
 def _int_attr(node: Optional[ET.Element], name: str, fallback: int) -> int:

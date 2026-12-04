@@ -1296,6 +1296,8 @@ tdf81345 | body[86] | artifact | empty | -
 tdf81345 | body[87] | artifact | empty | -
 tdf81345 | word/header1.xml[1] | artifact | empty | -
 tdf81345 | word/header2.xml[0] | math | inline | -
+tdf81345 | word/header2.xml[1] | artifact | empty | -
+tdf81345 | word/header2.xml[2] | artifact | empty | -
 tdf81345 | word/footer1.xml[0] | figure | - | -
 tdf81345 | word/footnotes.xml[0] | artifact | empty | -
 tdf81345 | word/footnotes.xml[1] | artifact | empty | -
@@ -1310,11 +1312,13 @@ tdf81345 | word/header1.xml[0].r1c2[0] | text | - | -
 tdf81345 | word/header1.xml[0].r1c2[1] | text | - | -
 tdf81345 | word/header1.xml[0].r2c0[0] | artifact | empty | -
 tdf81345 | word/header1.xml[0].r2c1[0] | math | inline | -
+tdf81345 | word/header1.xml[0].r2c1[1] | artifact | empty | -
 tdf81345 | word/header1.xml[0].r2c2[0] | artifact | empty | -
 tdf81345 | word/header1.xml[0].r3c0[0] | artifact | empty | -
 tdf81345 | word/header1.xml[0].r3c1[0] | artifact | empty | -
 tdf81345 | word/header1.xml[0].r3c1[1] | figure | - | -
 tdf81345 | word/header1.xml[0].r3c2[0] | math | inline | -
+tdf81345 | word/header1.xml[0].r3c2[1] | artifact | empty | -
 tdf81345 | word/header1.xml[0].r3c3[0] | text | - | -
 tdf81345 | word/header1.xml[0].r4c0[0] | artifact | empty | -
 tdf81345 | word/header1.xml[0].r4c1[0] | artifact | empty | -
