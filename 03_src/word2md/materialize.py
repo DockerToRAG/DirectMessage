@@ -287,6 +287,13 @@ def _extract_nested(nodes: List[refined.Node], tables, tsites,
     `attrs` 가 (이름, 값) 쌍이므로 `origin` 을 평평하게 펴서 적는다. 덤프에서
     읽기 쉽고 정렬이 결정적이다.
     """
+    # **표로 나가는 표**의 경로. `data` 와, 풀지 않기로 한 퇴화 표다
+    # (D-91). 전에는 `data` 뿐이어서 퇴화 표가 표로 남자 그 안의 중첩
+    # 표가 꺼내지지 않고 **글자가 사라졌다** — I8 이 2건으로 잡았다
+    # (`textbox-table` 의 `InnerA1`·`InnerB1`)
+    as_table = {item.path for item in tables
+                if item.kind == "data"
+                or (item.kind in _DEGEN and not item.unwrap)}
     kind = {item.path: item.kind for item in tables}
     shape = {site.path: site.table for site in tsites}
     number = {node.target: _attr(node, "number")
@@ -303,8 +310,8 @@ def _extract_nested(nodes: List[refined.Node], tables, tsites,
         if not cell:
             continue                       # 셀 안이 아니다 — 최상위 표
         outer = cell.group(1)
-        if kind.get(outer) != "data":
-            continue                       # 명세는 `data` 만 다룬다
+        if outer not in as_table:
+            continue                       # 풀리는 표 — 셀이 블록이 된다
         seen[outer] += 1
         plan.append((node, outer, int(cell.group(2)), int(cell.group(3)),
                      seen[outer]))

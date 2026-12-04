@@ -1592,17 +1592,18 @@ testTrackChangesInsertedTableRow | 0 | [part] | word/endnotes.xml | -
 testTrackChangesInsertedTableRow | 1 | node | word/endnotes.xml[0] | -
 testTrackChangesInsertedTableRow | 1 | node | word/endnotes.xml[1] | -
 textbox-table | move | body[0].r0c0[0] | 1 → 1 | anchor
+textbox-table | move | body[0].r0c0[1] | 2 → 4 | nested_table
 textbox-table | 0 | [table] | body[0] | -
 textbox-table | 1 | node | body[0] | -
 textbox-table | 1 | [row] | body[0].r0 | -
-textbox-table | 2 | node | body[0].r0c0[0] | anchor=after_text
-textbox-table | 2 | [table] | body[0].r0c0[1] | -
-textbox-table | 3 | node | body[0].r0c0[1] | -
-textbox-table | 3 | [row] | body[0].r0c0[1].r0 | -
-textbox-table | 4 | node | body[0].r0c0[1].r0c0[0] | -
-textbox-table | 4 | node | body[0].r0c0[1].r0c1[0] | -
+textbox-table | 2 | node | body[0].r0c0[0] | anchor=after_text,ref_to=body[0].r0c0[1]
 textbox-table | 2 | node | body[0].r0c0[2] | -
 textbox-table | 2 | node | body[0].r0c1[0] | -
+textbox-table | 0 | [table] | body[0].r0c0[1] | -
+textbox-table | 1 | node | body[0].r0c0[1] | origin_col=,origin_number=,origin_row=Outer A1,origin_seq=1
+textbox-table | 1 | [row] | body[0].r0c0[1].r0 | -
+textbox-table | 2 | node | body[0].r0c0[1].r0c0[0] | -
+textbox-table | 2 | node | body[0].r0c0[1].r0c1[0] | -
 textbox-table | 0 | node | body[1] | -
 이력서_작성본 | 0 | [table] | body[0] | -
 이력서_작성본 | 1 | node | body[0] | -

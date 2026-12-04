@@ -54,7 +54,7 @@ MC = parse.MC
 # 원문과 대조하는 key. 순서대로 출력한다
 CHECK = ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열", "차트점",
          "Math", "Sdt", "Hyperlink", "Break", "FootnoteRef", "PageMark",
-         "Embed",
+         "Embed", "표스타일", "표스타일조건부",
          "Field", "BookStart", "BookEnd", "NoteId", "NoteIdSum",
          "절", "절-붙은곳", "절-단", "절-단간격", "상자글자")
 
@@ -272,6 +272,11 @@ def tally(doc):
         # **합으로 센다.** 있는지만 보면 값이 틀려도 통과한다
         out["절-단"] += section.columns
         out["절-단간격"] += section.gutter
+    # **표 스타일의 테두리 선언** (D-90). 조건부는 **합으로** 센다 —
+    # 있는지만 보면 종류 하나가 빠져도 통과한다
+    for one in doc.table_styles:
+        out["표스타일"] += 1
+        out["표스타일조건부"] += len(one.cond)
     return out
 
 
@@ -426,6 +431,22 @@ def source(path):
                 if tx is not None:
                     name_pts = len(list(tx.iter(C + "pt")))
                 out["차트점"] += len(list(ser.iter(C + "pt"))) - name_pts
+    # **표 스타일** — `w:tblPr` 나 `w:tblStylePr` 를 든 `w:style` 만 센다.
+    # IR₀ 쪽(`parse._table_styles`)이 그 조건으로 모은다
+    try:
+        with zipfile.ZipFile(path) as box:
+            if "word/styles.xml" in box.namelist():
+                root = ET.fromstring(box.read("word/styles.xml"))
+                for node in root.findall(W + "style"):
+                    if (node.find(W + "tblPr") is None
+                            and node.find(W + "tblStylePr") is None):
+                        continue
+                    out["표스타일"] += 1
+                    out["표스타일조건부"] += sum(
+                        1 for part in node.findall(W + "tblStylePr")
+                        if part.get(W + "type"))
+    except (zipfile.BadZipFile, KeyError, OSError, ET.ParseError):
+        pass
     return out
 
 

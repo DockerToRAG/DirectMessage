@@ -164,6 +164,10 @@ class Styles:
     def __init__(self, data: Optional[bytes]) -> None:
         self._raw: Dict[str, Style] = {}
         self._cache: Dict[str, Style] = {}
+        # **표 스타일의 테두리 선언** (D-90). `(ident, based, 노드)` 를
+        # 선언 순서로 담는다 — `parse` 가 `Prop` 으로 전사한다. 사슬을
+        # 여기서 걷지 않는 이유는 그 순서가 정책이기 때문이다
+        self.table_nodes: list = []
         self.default_size: Optional[int] = None   # docDefaults 의 w:sz
         if not data:
             return
@@ -181,6 +185,12 @@ class Styles:
             ident = node.get(W + "styleId") or ""
             name = node.find(W + "name")
             based = node.find(W + "basedOn")
+            if (node.find(W + "tblPr") is not None
+                    or node.find(W + "tblStylePr") is not None):
+                self.table_nodes.append(
+                    (ident,
+                     based.get(W + "val", "") if based is not None else "",
+                     node))
             outline = node.find(W + "pPr/" + W + "outlineLvl")
             self._raw[ident] = Style(
                 ident=ident,

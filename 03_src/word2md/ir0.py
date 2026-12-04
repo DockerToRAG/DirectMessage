@@ -702,6 +702,31 @@ class NumDef:
 
 
 @dataclasses.dataclass(frozen=True)
+class TableStyle:
+    """표 스타일의 **테두리 선언**. 사슬은 걷지 않고 선언만 담는다 (D-90).
+
+    `blayer.Layer` 가 측정 도구에서만 하던 층 합성을 제품으로 옮기기
+    위한 전사다 (사용자 결정 2026-12-04). 그 층은 넷이고 **뒤가 앞을
+    덮는다** — 표 스타일 전체 → 조건부(`tblLook` 이 켠 것) → 표 → 칸.
+    앞의 둘이 여기 있고 뒤의 둘은 이미 `Table.props`·`Cell.props` 에 있다.
+
+    **합성은 패스가 한다.** 여기서 `basedOn` 을 걷지 않는 이유는 reader
+    가 정책 판단을 하지 않기 때문이다 — 사슬을 걷는 순서와 덮는 규칙이
+    곧 정책이다 (AGENTS §4).
+
+    `cond` 의 종류 순서는 **ECMA-376** 이 정한 우선이고 그 목록은 패스가
+    가진다. 여기서는 선언된 것을 **문서 순서로** 담는다.
+    """
+
+    ident: str = ""
+    based: str = ""
+    # `w:tblPr/w:tblBorders` 하나. 키는 `Table.props` 와 같은 꼴이다
+    props: Props = dataclasses.field(default_factory=dict)
+    # `(w:tblStylePr/@w:type, 그 안의 props)`. 문서 순서다
+    cond: Tuple[Tuple[str, Props], ...] = ()
+
+
+@dataclasses.dataclass(frozen=True)
 class Document:
     body: Tuple[Block, ...] = ()
     sections: Tuple[Section, ...] = ()
@@ -720,3 +745,5 @@ class Document:
     default_size: Optional[int] = None
     # `numbering.xml` 의 전사 (S-1). 패스가 번호 글자를 만드는 재료다
     numbering_defs: Tuple[NumDef, ...] = ()
+    # 표 스타일의 테두리 선언 (D-90). `styleId` 순이 아니라 **선언 순서**다
+    table_styles: Tuple[TableStyle, ...] = ()

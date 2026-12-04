@@ -546,6 +546,31 @@ def _ref(ident: str) -> ir0.StyleRef:
                         broken=found.broken)
 
 
+def _table_styles():
+    """표 스타일의 테두리 선언을 IR₀ 로 **전사한다** (D-90).
+
+    패스는 IR₀ 만 받으므로(`pipeline.run`) 재료가 여기 있어야 한다.
+    **담기만 하고 계산하지 않는다** — `basedOn` 사슬을 걷는 순서와 층을
+    덮는 규칙이 곧 정책이고 그것은 패스의 일이다 (AGENTS §4).
+
+    `w:tblStylePr` 는 **문서 순서로** 담는다. 종류의 우선은 ECMA-376 이
+    정하지만 그 목록도 패스가 가진다 — 여기서 정렬하면 reader 가 우선을
+    정하는 셈이 된다.
+    """
+    out = []
+    for ident, based, node in _STYLES.table_nodes:
+        cond = []
+        for part in node.findall(W + "tblStylePr"):
+            kind = part.get(W + "type", "")
+            if not kind:
+                continue
+            cond.append((kind, _props(part)))
+        out.append(ir0.TableStyle(ident=ident, based=based,
+                                  props=_props(node),
+                                  cond=tuple(cond)))
+    return tuple(out)
+
+
 def _num_defs():
     """`numbering.xml` 을 IR₀ 로 **전사한다** (S-1).
 
@@ -1013,4 +1038,5 @@ def parse(src: str) -> ir0.Document:
                         bookmarks=tuple(hangs),
                         source=name + ".docx" if os.path.isdir(src) else name,
                         default_size=_STYLES.default_size,
-                        numbering_defs=_num_defs())
+                        numbering_defs=_num_defs(),
+                        table_styles=_table_styles())

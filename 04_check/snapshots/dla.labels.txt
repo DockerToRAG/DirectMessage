@@ -430,7 +430,7 @@ L1_spec02 | body[35].r3c1[0] | text | - | -
 L1_spec02 | body[35].r3c2[0] | text | - | -
 L1_spec02 | body[36] | caption | table | -
 L1_spec02 | body[37] | text | - | -
-L1_spec02 | body[38] | table | degenerate_row | cols=2,rows=1
+L1_spec02 | body[38] | table | degenerate_row | cols=2,rows=1,unwrap=1
 L1_spec02 | body[38].r0c0[0] | figure | - | -
 L1_spec02 | body[38].r0c0[1] | caption | figure | number=2-1
 L1_spec02 | body[38].r0c1[0] | figure | - | -
@@ -467,7 +467,7 @@ L1_spec02 | body[58] | list | bullet | lvl=0,lvl_text=•,num_id=3
 L1_spec02 | body[59] | list | bullet | lvl=1,lvl_text=–,num_id=3
 L1_spec02 | body[60] | text | - | -
 L1_spec02 | body[61] | text | - | -
-L1_spec02 | body[62] | table | degenerate_col | cols=1,rows=3
+L1_spec02 | body[62] | table | degenerate_col | cols=1,rows=3,unwrap=1
 L1_spec02 | body[62].r0c0[0] | figure | - | -
 L1_spec02 | body[62].r0c0[1] | caption | figure | number=3-1
 L1_spec02 | body[62].r1c0[0] | figure | - | -
@@ -613,7 +613,7 @@ L2_complex_spec | body[41] | heading | 4 | -
 L2_complex_spec | body[42] | math | inline | -
 L2_complex_spec | body[43] | math | display | -
 L2_complex_spec | body[44] | text | - | -
-L2_complex_spec | body[45] | table | degenerate_row | cols=2,rows=1
+L2_complex_spec | body[45] | table | degenerate_row | cols=2,rows=1,unwrap=1
 L2_complex_spec | body[45].r0c0[0] | figure | - | -
 L2_complex_spec | body[45].r0c0[1] | caption | figure | number=2
 L2_complex_spec | body[45].r0c1[0] | figure | - | -
@@ -695,7 +695,7 @@ L2_complex_spec | body[75].r2c1[1].r3c0[0] | text | - | -
 L2_complex_spec | body[75].r2c1[1].r3c1[0] | text | - | -
 L2_complex_spec | body[75].r2c1[2] | artifact | empty | -
 L2_complex_spec | body[76] | caption | table | number=6
-L2_complex_spec | body[77] | table | degenerate_row | cols=1,rows=1
+L2_complex_spec | body[77] | table | degenerate_row | cols=1,rows=1,unwrap=1
 L2_complex_spec | body[77].r0c0[0] | text | - | -
 L2_complex_spec | body[78] | heading | 4 | -
 L2_complex_spec | body[79] | list | bullet | lvl=0,lvl_text=•,num_id=4
@@ -1190,7 +1190,7 @@ tdf81345 | body[1] | artifact | empty | -
 tdf81345 | body[2] | artifact | empty | -
 tdf81345 | body[3] | heading | 1 | -
 tdf81345 | body[4] | math | inline | -
-tdf81345 | body[5] | table | degenerate_row | cols=1,rows=1
+tdf81345 | body[5] | table | degenerate_row | cols=1,rows=1,unwrap=1
 tdf81345 | body[5].r0c0[0] | text | - | -
 tdf81345 | body[5].r0c0[1] | text | - | -
 tdf81345 | body[5].r0c0[2] | artifact | empty | -
@@ -1222,7 +1222,7 @@ tdf81345 | body[30] | artifact | empty | -
 tdf81345 | body[31] | text | - | -
 tdf81345 | body[32] | artifact | empty | -
 tdf81345 | body[33] | math | inline | -
-tdf81345 | body[34] | table | degenerate_row | cols=1,rows=1
+tdf81345 | body[34] | table | degenerate_row | cols=1,rows=1,unwrap=1
 tdf81345 | body[34].r0c0[0] | text | - | -
 tdf81345 | body[34].r0c0[1] | text | - | -
 tdf81345 | body[34].r0c0[2] | artifact | empty | -

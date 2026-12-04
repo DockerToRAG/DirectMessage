@@ -178,9 +178,13 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
             evidence=1 if declared else 2)
     for item in tables:
         prov = "schema" if item.source == "structural" else "heuristic"
+        # **`unwrap` 을 싣는다** (D-91). `kind` 는 분석용으로 그대로 두고
+        # 푸는 결정만 따로 전한다 — Emitter 가 라벨 어휘를 다시 읽지
+        # 않게 하는 경계 원칙(D-05)이다
         put(item.path, "table", item.kind, why=item.evidence,
             provenance=prov, evidence=1 if prov == "schema" else 2,
-            attrs=(("rows", str(item.rows)), ("cols", str(item.cols))))
+            attrs=(("rows", str(item.rows)), ("cols", str(item.cols))
+                   ) + ((("unwrap", "1"),) if item.unwrap else ()))
     for item in captions:
         # D7a 는 스타일 **선언**, D7b 는 글자 **패턴**이다. `source` 가
         # 그것을 가르고, I3 은 `style` 만 보호한다.

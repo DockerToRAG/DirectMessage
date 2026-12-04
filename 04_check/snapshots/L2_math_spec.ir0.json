@@ -4862,5 +4862,311 @@
    ]
   }
  ],
- "source": "L2_math_spec.docx"
+ "source": "L2_math_spec.docx",
+ "table_styles": [
+  {
+   "_": "TableStyle",
+   "based": "",
+   "cond": [],
+   "ident": "70",
+   "props": {
+    "tblPr/tblCellMar": {
+     "_": "Prop",
+     "attrs": [],
+     "children": [
+      [
+       "left",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "type",
+          "dxa"
+         ],
+         [
+          "w",
+          "108"
+         ]
+        ],
+        "children": []
+       }
+      ],
+      [
+       "right",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "type",
+          "dxa"
+         ],
+         [
+          "w",
+          "108"
+         ]
+        ],
+        "children": []
+       }
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "_": "TableStyle",
+   "based": "70",
+   "cond": [],
+   "ident": "71",
+   "props": {
+    "tblPr/tblBorders": {
+     "_": "Prop",
+     "attrs": [],
+     "children": [
+      [
+       "top",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "color",
+          "auto"
+         ],
+         [
+          "space",
+          "0"
+         ],
+         [
+          "sz",
+          "4"
+         ],
+         [
+          "val",
+          "single"
+         ]
+        ],
+        "children": []
+       }
+      ],
+      [
+       "left",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "color",
+          "auto"
+         ],
+         [
+          "space",
+          "0"
+         ],
+         [
+          "sz",
+          "4"
+         ],
+         [
+          "val",
+          "single"
+         ]
+        ],
+        "children": []
+       }
+      ],
+      [
+       "bottom",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "color",
+          "auto"
+         ],
+         [
+          "space",
+          "0"
+         ],
+         [
+          "sz",
+          "4"
+         ],
+         [
+          "val",
+          "single"
+         ]
+        ],
+        "children": []
+       }
+      ],
+      [
+       "right",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "color",
+          "auto"
+         ],
+         [
+          "space",
+          "0"
+         ],
+         [
+          "sz",
+          "4"
+         ],
+         [
+          "val",
+          "single"
+         ]
+        ],
+        "children": []
+       }
+      ],
+      [
+       "insideH",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "color",
+          "auto"
+         ],
+         [
+          "space",
+          "0"
+         ],
+         [
+          "sz",
+          "4"
+         ],
+         [
+          "val",
+          "single"
+         ]
+        ],
+        "children": []
+       }
+      ],
+      [
+       "insideV",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "color",
+          "auto"
+         ],
+         [
+          "space",
+          "0"
+         ],
+         [
+          "sz",
+          "4"
+         ],
+         [
+          "val",
+          "single"
+         ]
+        ],
+        "children": []
+       }
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "_": "TableStyle",
+   "based": "70",
+   "cond": [],
+   "ident": "72",
+   "props": {
+    "tblPr/tblBorders": {
+     "_": "Prop",
+     "attrs": [],
+     "children": [
+      [
+       "top",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "val",
+          "nil"
+         ]
+        ],
+        "children": []
+       }
+      ],
+      [
+       "left",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "val",
+          "nil"
+         ]
+        ],
+        "children": []
+       }
+      ],
+      [
+       "bottom",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "val",
+          "nil"
+         ]
+        ],
+        "children": []
+       }
+      ],
+      [
+       "right",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "val",
+          "nil"
+         ]
+        ],
+        "children": []
+       }
+      ],
+      [
+       "insideH",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "val",
+          "nil"
+         ]
+        ],
+        "children": []
+       }
+      ],
+      [
+       "insideV",
+       {
+        "_": "Prop",
+        "attrs": [
+         [
+          "val",
+          "nil"
+         ]
+        ],
+        "children": []
+       }
+      ]
+     ]
+    }
+   }
+  }
+ ]
 }

@@ -88,6 +88,7 @@ from typing import Optional, Tuple
 from .. import canon as _canon
 from . import segments as _segments
 from .. import grid, ir0
+from . import borders as _borders
 from .stats import header_row
 from .walk import TableSite
 
@@ -116,6 +117,11 @@ class TableLabel:
     edge: Tuple[int, ...] = ()      # 가장자리로 떼는 행
     full: Tuple[int, ...] = ()      # 전폭 행 (`·` 를 고려한 정의)
     logical: int = 0                # 논리 열 수
+    # **풀어도 되는가** (D-91 · "확실할 때만 푼다"). `kind` 는 분석용으로
+    # 그대로 두고, 푸는 결정만 여기서 낸다 — 두 뜻을 한 칸에 담으면
+    # "퇴화인데 풀지 않는다" 를 적을 자리가 없다
+    unwrap: bool = False
+    unwrap_why: str = ""            # 풀거나 두는 사유
     # **DC** — 띠와 본문 구간, 구간마다의 띠 제목 행 (`dla/segments.py`).
     # 자르는 것은 **분석용**이고 출력용이 아니다 (D-48 의 A~D). Emit 과
     # Materialize 는 이 셋을 읽지 않는다
@@ -303,8 +309,80 @@ def roles(table: ir0.Table) -> Tuple[str, ...]:
     return tuple(out)
 
 
-def classify(sites: Tuple[TableSite, ...]) -> Tuple[TableLabel, ...]:
-    """표 라벨을 문서 순서로 낸다. 전역 통계를 쓰지 않는다 — 증거가 표 안에 있다."""
+# 음영이 칠하지 않는 값. **글자로 적는다** — `w:fill="auto"` 와
+# `w:val="clear"` 는 칠이 없다는 뜻이다 (ECMA-376 `ST_Shd`)
+_NO_FILL = ("auto", "")
+_NO_SHADE = ("clear", "nil", "")
+
+
+def _shaded(table: ir0.Table) -> int:
+    """칸 음영(`w:shd`)이 **칠하는** 칸 수."""
+    got = 0
+    for row in table.rows:
+        for cell in row.cells:
+            prop = cell.props.get("tcPr/shd")
+            if prop is None:
+                continue
+            if (prop.get("fill", "auto") in _NO_FILL
+                    and prop.get("val", "clear") in _NO_SHADE):
+                continue
+            got += 1
+    return got
+
+
+def _header_rows(table: ir0.Table) -> int:
+    """`w:tblHeader` 선언이 있는 행 수."""
+    return sum(1 for row in table.rows
+               if row.props.get("trPr/tblHeader") is not None)
+
+
+def unwrap_of(table: ir0.Table, shape, sheet) -> Tuple[bool, str]:
+    """**풀어도 되는가** (D-91 · 사용자 결정 2026-12-04).
+
+    표로 남기는 것이 기본이다. 풀어도 **열 이름과 값의 결합을 잃지
+    않는다**는 근거가 있을 때만 푼다. 판정은 **정규형 격자**와 **테두리
+    층**으로만 하고 고정 수치를 쓰지 않는다.
+
+        (가) 1×1          묶을 열이 없으므로 풀어도 잃는 것이 없다
+        (나) 정렬용 표     아래를 **모두** 만족한다
+             · 정규형 격자에서 퇴화 (D-52)
+             · **보이는 선이 하나도 없다** — 표 스타일과 조건부가 그리는
+               선을 포함한다 (D-90 의 층 합성)
+             · 칸 음영이 없다
+             · `tblHeader` 가 없고 표 스타일이 머리 서식을 켜지 않았다
+
+    가장자리 전폭 행을 꺼내는 것(A-4)은 이 판정과 무관하게 그대로다 —
+    전폭 행은 칸이 하나여서 결합을 잃지 않는다.
+    """
+    rows = len(table.rows)
+    width = shape.width
+    if rows == 1 and width == 1:
+        return True, "(가) 1×1"
+    if shape.kind != _canon.DEGENERATE:
+        return False, "퇴화가 아니다"
+    got = _borders.analyze(table, sheet)
+    if got.lines:
+        return False, "보이는 선 %d구간" % got.lines
+    shade = _shaded(table)
+    if shade:
+        return False, "칸 음영 %d칸" % shade
+    head = _header_rows(table)
+    if head:
+        return False, "tblHeader %d행" % head
+    if got.head_kind:
+        return False, "스타일 머리 서식 %s" % got.head_kind
+    return True, "(나) 정렬용"
+
+
+def classify(sites: Tuple[TableSite, ...],
+             doc: Optional[ir0.Document] = None
+             ) -> Tuple[TableLabel, ...]:
+    """표 라벨을 문서 순서로 낸다. 전역 통계를 쓰지 않는다 — 증거가 표 안에 있다.
+
+    `doc` 은 **표 스타일의 테두리**를 읽는 데만 쓴다 (D-90). 문서 단위로
+    한 번 합성하고 표마다 조회한다 — `D0` 이 `Stats` 를 그렇게 쓴다.
+    """
+    sheet = _borders.sheet_of(doc) if doc is not None else {}
     found = []
     for site in sites:
         table = site.table
@@ -321,6 +399,7 @@ def classify(sites: Tuple[TableSite, ...]) -> Tuple[TableLabel, ...]:
         else:
             kind, source, why = "data", "inferred", "증거 없음"
         shape = _canon.analyze(table)
+        can, why = unwrap_of(table, shape, sheet)
         # **DC** — 띠·구간·띠 제목. 분석용 라벨이고 출력은 바꾸지 않는다
         band, segs, titles = _segments.split(table, shape)
         found.append(TableLabel(path=site.path, kind=kind, source=source,
@@ -329,5 +408,6 @@ def classify(sites: Tuple[TableSite, ...]) -> Tuple[TableLabel, ...]:
                                 cprime=shape.cprime, repeat=shape.repeat,
                                 edge=shape.edge, full=shape.full,
                                 logical=shape.logical,
-                                bands=band, segs=segs, titles=titles))
+                                bands=band, segs=segs, titles=titles,
+                                unwrap=can, unwrap_why=why))
     return tuple(found)

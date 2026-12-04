@@ -155,7 +155,7 @@ def _d1(doc, sites, tsites, out):
     붙인다" 였으므로 그 자리에 둔다. 정책은 모듈로 갈라 둔다 —
     표는 `tables.py`, 목차는 `tocs.py` 다.
     """
-    return _tables.classify(tsites), _tocs.label(doc, sites)
+    return _tables.classify(tsites, doc), _tocs.label(doc, sites)
 
 
 def _p0(doc, sites, tsites, out):

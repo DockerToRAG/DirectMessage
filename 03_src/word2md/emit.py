@@ -725,6 +725,15 @@ def _segment(table: ir0.Table, rows: List[int], head: List[int],
             cells = [cells[0]] + ["" for _ in cells[1:]]
         lines.append(cells)
     _plain(lines, width)
+    # **한 행뿐이면 빈 머리 행을 앞에 둔다** (D-91 · 사용자 결정
+    # 2026-12-04). GFM 표는 첫 행이 머리글이므로 그대로 내면 **머리만
+    # 있고 데이터가 없는 표**가 된다. 그 한 행은 데이터이고 머리글이
+    # 아니므로, 빈 머리 행을 앞세워 데이터 자리에 둔다.
+    #
+    # 전에는 퇴화 표를 모두 풀어 이 자리에 올 일이 없었다 — D-91 이
+    # 선·음영·머리가 있는 퇴화 표를 표로 돌리면서 생긴 자리다
+    if len(lines) == 1:
+        lines.insert(0, ["" for _ in range(width)])
     out = ["| %s |" % " | ".join(lines[0])]
     out.append("| %s |" % " | ".join(
         ":---:" if _centered(table, c, shape) else "---"
@@ -896,7 +905,19 @@ def _group(group: tree.Group, pen: _Pen, depth: int = 0) -> List[str]:
         after = [m for m in captions if m not in before]
         for item in before:
             out.extend(_paragraph(item, pen))
-        if detail == "data":
+        # **표로 낼지 풀지는 `unwrap` 이 정한다** (D-91).
+        #
+        #     data                       늘 표다
+        #     grid · key_value           늘 푼다 (정책 범위 밖)
+        #     degenerate_* · unwrap 1    푼다 — (가) 1×1 또는 (나) 정렬용
+        #     degenerate_* · unwrap 0    **표로 낸다** — 선·음영·머리가 있다
+        #
+        # 라벨 어휘를 여기서 다시 읽지 않는다 (D-05) — `unwrap` 이 없는
+        # 퇴화 표면 표로 내고, `grid`·`key_value` 는 그 판정 대상이 아니다
+        degen = detail in ("degenerate_row", "degenerate_col")
+        as_table = detail == "data" or (degen
+                                        and not _attr(head, "unwrap"))
+        if as_table:
             label = _nested_label(head) if head is not None else ""
             if label:
                 out.append(label)

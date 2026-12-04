@@ -252,6 +252,12 @@ def _runs(seq):
     return out
 
 
+# 퇴화 분류명. **상수로 둔다** — 글자를 두 곳에 적으면 한쪽만 고쳐진다.
+# 정의는 D-52 다: 원래 행이 1개 ∨ 가장자리를 뗀 뒤 본문 행이 0개 ∨
+# 격자 검사 실패
+DEGENERATE = "퇴화"
+
+
 def analyze(table: ir0.Table) -> Canon:
     """정규형 격자와 그 위의 판별. **순수 함수다.**"""
     mark, origin, width, note = build(table)
@@ -274,7 +280,7 @@ def analyze(table: ir0.Table) -> Canon:
     # 본문 행 1개인 23표 가운데 **21표**가 표로 남아야 하는 반례다
     # (빈칸 양식 20 · 나뉜 표의 머리 1). 1개는 퇴화가 아니다.
     if bad or not body or len(rows) <= 1:
-        return Canon(edge=tuple(rows), kind="퇴화", **base)
+        return Canon(edge=tuple(rows), kind=DEGENERATE, **base)
 
     keep = list(range(body[0], body[-1] + 1))
     edge = tuple(r for r in rows if r not in set(keep))
