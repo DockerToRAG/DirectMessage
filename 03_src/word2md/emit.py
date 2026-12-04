@@ -722,8 +722,19 @@ def _segment(table: ir0.Table, rows: List[int], head: List[int],
                      if cell is not None else [])
             cells.append(_cell_text(paths, pen) if paths else "")
         if place in once:
-            # 자르지 않은 전폭 행 — **글자를 한 번만** 낸다 (규칙 3 · F-21)
-            cells = [cells[0]] + ["" for _ in cells[1:]]
+            # 자르지 않은 전폭 행 — **글자를 한 번만** 낸다 (규칙 3 · F-21).
+            #
+            # 남기는 자리는 **그 행이 실제로 가진 첫 칸**이다. 0열로 고정
+            # 하면 `gridBefore` 로 앞쪽이 행 밖(`·`)인 전폭 행에서 0열이
+            # 비어 있어 글자가 **어느 칸에도** 남지 않는다 — 전폭 판정이
+            # 행 밖 칸을 고려하므로(D-50) 전폭 행의 칸이 0열에서 시작한다는
+            # 보장이 없다. 꺼내는 쪽(`_data_table`)도 격자 0열이 아니라 그
+            # 행이 선언한 첫 칸을 읽는다
+            at = next((column for column in range(width)
+                       if column < len(line) and line[column] is not None),
+                      0)
+            cells = [cells[column] if column == at else ""
+                     for column in range(width)]
         lines.append(cells)
     _plain(lines, width)
     # **한 행뿐이면 머리 근거를 본다** (D-92 · 사용자 결정 2026-12-04).

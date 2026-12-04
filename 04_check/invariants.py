@@ -31,11 +31,14 @@ import glob
 import re
 import os
 import sys
+import tempfile
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import canon as _canon                    # noqa: E402
+from word2md import emit                               # noqa: E402
 from word2md import ir0, materialize, numbering, parse  # noqa: E402
 from word2md.dla import pipeline
 from word2md.dla import tables as _tables, walk                 # noqa: E402
@@ -357,6 +360,126 @@ def probe() -> List[str]:
     for key in ("r1_head", "r1_line"):
         if key in got:
             bad.append("합성 — 없애야 할 `%s` 가 아직 실린다 (D-48)" % key)
+    return bad
+
+
+# ── 합성 증인 ② — **글자가 출력에 몇 번 나오는가** ───────────────────────
+#
+# 증인 ① 은 `_plan` 의 계획만 본다. 계획이 맞아도 **내는 쪽**이 글자를
+# 떨어뜨릴 수 있고 계획만 보는 검사는 그것을 못 본다. 그래서 같은 정책의
+# 끝단 — 출력 글자 — 을 따로 본다 (D-48 규칙 3 · F-21).
+#
+# 전폭 행의 칸이 **0열에서 시작하지 않는** 모양을 쓴다. `gridBefore` 가
+# 앞쪽 격자 칸을 행 밖(`·`)으로 비우는 꼴이고, 전폭 판정이 행 밖 칸을
+# 고려하므로(D-50) 이 모양이 전폭 행으로 들어온다.
+#
+#     (가) 사이의 전폭 행 · 내용 있음 → 글자가 출력에 **정확히 한 번**
+#     (나) 사이의 전폭 행 · 빈 행     → 아무 표시 없음 (표 안의 빈 행)
+#     (다) 가장자리 전폭 행           → 문단으로 꺼낸다 (A-4). **지금 그대로**
+#
+# 기댓값은 **글자로 적는다** — 제품 코드의 상수에서 끌어오지 않는다
+# (AGENTS.md §6-5).
+EMIT_PLAN = {"r1_cut": "0,6", "r1_keep": "2"}
+EMIT_MIDDLE = "사이-전폭-내용"
+EMIT_MIDDLE_ROW = "|  | 사이-전폭-내용 |  |  |"
+EMIT_BLANK_ROW = "|  |  |  |  |"
+EMIT_BLANK_COUNT = 1
+EMIT_EDGE = ("가장자리-전폭", "끝-전폭")
+EMIT_TYPES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+              '<Types xmlns="http://schemas.openxmlformats.org/package/'
+              '2006/content-types"><Default Extension="xml" ContentType='
+              '"application/xml"/><Override PartName="/word/document.xml" '
+              'ContentType="application/vnd.openxmlformats-officedocument.'
+              'wordprocessingml.document.main+xml"/></Types>')
+EMIT_RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<Relationships xmlns="http://schemas.openxmlformats.org/'
+             'package/2006/relationships"><Relationship Id="rId1" Type='
+             '"http://schemas.openxmlformats.org/officeDocument/2006/'
+             'relationships/officeDocument" Target="word/document.xml"/>'
+             '</Relationships>')
+EMIT_HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<w:document xmlns:w="http://schemas.openxmlformats.org/'
+             'wordprocessingml/2006/main"><w:body>')
+EMIT_TAIL = "</w:body></w:document>"
+
+
+def _emit_doc() -> str:
+    """증인 ② 의 `.docx` 를 임시 자리에 쓴다. 저장소에 파일을 넣지 않는다.
+
+    격자는 4열이고 전폭 행은 `gridBefore=1` + `gridSpan=3` 이라 **1열에서**
+    시작한다. 본문 행이 1·3·5 이므로 가장자리는 0·6 이고 2·4 가 사이다.
+    """
+    def para(text):
+        if not text:
+            return "<w:p/>"
+        return ('<w:p><w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
+                % text)
+
+    def cell(text, span=1):
+        head = ('<w:tcPr><w:gridSpan w:val="%d"/></w:tcPr>' % span
+                if span > 1 else "")
+        return "<w:tc>%s%s</w:tc>" % (head, para(text))
+
+    def full(text):
+        return ('<w:tr><w:trPr><w:gridBefore w:val="1"/>'
+                '<w:wBefore w:w="1000" w:type="dxa"/></w:trPr>%s</w:tr>'
+                % cell(text, 3))
+
+    def body(mark):
+        return "<w:tr>%s</w:tr>" % "".join(
+            cell("%s%d" % (mark, index)) for index in range(4))
+
+    table = ("<w:tbl><w:tblPr/><w:tblGrid>"
+             + '<w:gridCol w:w="1000"/>' * 4 + "</w:tblGrid>"
+             + full(EMIT_EDGE[0]) + body("a")
+             + full(EMIT_MIDDLE) + body("b")
+             + full("") + body("c")
+             + full(EMIT_EDGE[1]) + "</w:tbl>")
+    where = os.path.join(tempfile.gettempdir(), "w2m_invariants")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "fullrow.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", EMIT_TYPES)
+        zf.writestr("_rels/.rels", EMIT_RELS)
+        zf.writestr("word/document.xml",
+                    EMIT_HEAD + para("머리") + table + para("꼬리")
+                    + EMIT_TAIL)
+    return path
+
+
+def probe_emit() -> List[str]:
+    """합성 증인 ②. **전폭 행의 글자가 출력에 정확히 한 번 나오는가.**"""
+    bad = []
+    doc = parse.parse(_emit_doc())
+    out = pipeline.run(doc)
+    done = materialize.apply(out.refined, out.tables, walk.tables(doc),
+                             pages=out.pages1)
+    plan = {}
+    for node in done.nodes:
+        if node.tag == "table":
+            plan = {key: value for key, value in node.attrs
+                    if key.startswith("r1_")}
+    if plan != EMIT_PLAN:
+        bad.append("합성② — 계획이 %s 다 (기대 %s)" % (plan, EMIT_PLAN))
+        return bad
+    text = emit.render(doc, out, done).markdown
+    lines = text.split("\n")
+    got = text.count(EMIT_MIDDLE)
+    if got != 1:
+        bad.append("합성② (가) — 사이의 전폭 행 글자 %r 가 출력에 %d번이다 "
+                   "(기대 1번)" % (EMIT_MIDDLE, got))
+    if EMIT_MIDDLE_ROW not in lines:
+        bad.append("합성② (가) — 기대한 줄 %r 가 출력에 없다"
+                   % EMIT_MIDDLE_ROW)
+    blank = lines.count(EMIT_BLANK_ROW)
+    if blank != EMIT_BLANK_COUNT:
+        bad.append("합성② (나) — 빈 칸만 있는 표 줄 %r 가 %d줄이다 (기대 "
+                   "%d줄)" % (EMIT_BLANK_ROW, blank, EMIT_BLANK_COUNT))
+    for mark in EMIT_EDGE:
+        if text.count(mark) != 1 or mark not in lines:
+            bad.append("합성② (다) — 가장자리 전폭 행 %r 가 문단으로 "
+                       "꺼내지지 않았다 (출력 %d번 · 단독 줄 %s)"
+                       % (mark, text.count(mark), mark in lines))
     return bad
 
 
@@ -713,6 +836,14 @@ def main(argv=()) -> int:
             print("   %s" % line)
         return 1
     print("합성 증인 통과 — 사이의 전폭 행은 표 안에 남고 양 끝만 꺼낸다")
+    note = probe_emit()
+    if note:
+        print()
+        print("── 합성 증인 ② (출력 글자) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ② 통과 — 사이의 전폭 행 글자가 출력에 정확히 한 번")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")
