@@ -1108,8 +1108,8 @@ tables     separator_column               sample body[3]
 > 캡션 대신 제목으로 나오는 것이다.
 
 동결 3중: `04_check/snapshots/` 의 `dla.labels.txt`(Λ **1,439줄**) ·
-`ir1.order.txt`(**1,702줄**) · `hashes.txt`(**20줄** = 코퍼스 문서 수) +
-`*.ir0.json` **3개**.
+`ir1.order.txt`(**1,693줄**) · `hashes.txt`(**20줄** = 코퍼스 문서 수) +
+`*.ir0.json` **3개**. (`588ca61` 이 D-92 가 빠뜨린 갱신을 넣은 뒤의 값이다.)
 
 ---
 
