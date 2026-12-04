@@ -51,7 +51,7 @@
 | `01_notify/` | 보고 문서 (파일 구조·테스트·성과) | — |
 | `02_docs/` | 명세 · **결정 기록**(`DECISIONS.md`) · **인계 메모**(`HANDOFF.md` — 새 세션은 이것부터 읽는다) · **새 문서 투입 절차**(`ONBOARDING_DOCS.md`) · 정답지 작성 가이드(`gold_guide.md`) | — |
 | `03_src/word2md/` | 변환기 | 동작 |
-| `04_check/` | **검사기 22종** (불변식 · 동결 · 정답지 대조 · 개략 기준 · 산출물 최신성) | 동작 |
+| `04_check/` | **검사기 23종** (불변식 · 동결 · 정답지 대조 · 개략 기준 · 산출물 최신성) | 동작 |
 | `08_output/` | **검토용 산출물** (`*.dla.txt` · `md/`). 어떤 검사도 **입력으로 쓰지 않는다**(D-23)이고 **저장소에 두지 않는다**(D-26) — `regen` 으로 만든다 | 동작 |
 | `harness/` | 자동 채점기 | 완료, 수정 금지 |
 
@@ -113,7 +113,9 @@ Layer 2·3 요소를 입력에서 만났을 때의 동작은 요구사항 명세
 ### 6.2 테스트 계층
 
 단위 테스트를 두지 않는다. **코퍼스 전체에 대한 검사**로 대신한다 —
-`04_check/` 22종이고, 전부 `00_test/**/*.docx` 를 자동으로 찾는다 (D-25).
+`04_check/` 23종이고, 전부 `00_test/**/*.docx` 를 자동으로 찾는다 (D-25).
+`04_check/` 의 나머지 둘(`dump_ir0`·`style_effect`)은 **검사가 아니라
+출력 도구**다 — 실패를 만들지 않고 표만 낸다 (`return 1` 이 없다).
 
 | 계층 | 검사기 | 무엇을 보는가 |
 |---|---|---|
@@ -170,10 +172,10 @@ Layer 2·3 요소를 입력에서 만났을 때의 동작은 요구사항 명세
 ## 7. 명령어
 
 ```bash
-# 검사기 22종. 전부 00_test/**/*.docx 를 자동으로 찾는다
+# 검사기 23종. 전부 00_test/**/*.docx 를 자동으로 찾는다
 for c in roundtrip headings tables numbering rels order captions \
          invariants snapshot labels ir1 emitted output golden coarse \
-         robust pages once segs fields tocs borders; do
+         robust pages once segs fields tocs borders canon; do
   PYTHONPATH=03_src python3 04_check/$c.py >/dev/null || echo "$c 실패"
 done
 
