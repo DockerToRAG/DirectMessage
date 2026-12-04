@@ -51,7 +51,7 @@
 | `01_notify/` | 보고 문서 (파일 구조·테스트·성과) | — |
 | `02_docs/` | 명세 · **결정 기록**(`DECISIONS.md`) · **인계 메모**(`HANDOFF.md` — 새 세션은 이것부터 읽는다) · **새 문서 투입 절차**(`ONBOARDING_DOCS.md`) · 정답지 작성 가이드(`gold_guide.md`) | — |
 | `03_src/word2md/` | 변환기 | 동작 |
-| `04_check/` | **검사기 23종** (불변식 · 동결 · 정답지 대조 · 개략 기준 · 산출물 최신성). 파일은 **25개**이고 `dump_ir0`·`style_effect` 는 **실패를 만들지 않는 출력 도구**다 — 기준은 `main()` 이 **0 이 아닌 값을 낼 수 있는가**다 (`return 1` 글자의 유무가 아니다 — `captions`·`numbering`·`order`·`rels`·`tables` 는 `return 0 if … else 1` 꼴이라 그 글자가 없다). **`coarse` 는 이 기준에 걸린다** — 불일치를 세어 찍고도 `return 0` 이므로 **절대 빨간불이 되지 않는다** (Q-34) | 동작 |
+| `04_check/` | **검사기 24종** (불변식 · 동결 · 정답지 대조 · 개략 기준 · 산출물 최신성 · **정의 대조**). 파일은 **26개**이고 `dump_ir0`·`style_effect` 는 **실패를 만들지 않는 출력 도구**다 — 기준은 `main()` 이 **0 이 아닌 값을 낼 수 있는가**다 (`return 1` 글자의 유무가 아니다 — `captions`·`numbering`·`order`·`rels`·`tables` 는 `return 0 if … else 1` 꼴이라 그 글자가 없다). **`coarse` 는 이 기준에 걸린다** — 불일치를 세어 찍고도 `return 0` 이므로 **절대 빨간불이 되지 않는다** (Q-34) | 동작 |
 | `08_output/` | **검토용 산출물** (`*.dla.txt` · `md/`). 어떤 검사도 **입력으로 쓰지 않는다**(D-23)이고 **저장소에 두지 않는다**(D-26) — `regen` 으로 만든다 | 동작 |
 | `harness/` | 자동 채점기 | 완료, 수정 금지 |
 
@@ -113,7 +113,7 @@ Layer 2·3 요소를 입력에서 만났을 때의 동작은 요구사항 명세
 ### 6.2 테스트 계층
 
 단위 테스트를 두지 않는다. **코퍼스 전체에 대한 검사**로 대신한다 —
-`04_check/` 23종이고, 전부 `00_test/**/*.docx` 를 자동으로 찾는다 (D-25).
+`04_check/` 24종이고, 전부 `00_test/**/*.docx` 를 자동으로 찾는다 (D-25).
 `04_check/` 의 나머지 둘(`dump_ir0`·`style_effect`)은 **검사가 아니라
 출력 도구**다 — 실패를 만들지 않고 표만 낸다 (`return 1` 이 없다).
 
@@ -127,6 +127,7 @@ Layer 2·3 요소를 입력에서 만났을 때의 동작은 요구사항 명세
 | 쪽 | `pages` | 쪽 라벨 — 단조성 · `I3-P` · **마지막 절 제외** (D-35·D-36) |
 | 블록 | `once` | IR₀ 의 모든 블록이 IR₁ 트리에 **정확히 한 번** (D-56 · F-29). 우리 코퍼스는 `w:sdt` 본문 블록이 0건이므로 **합성 증인**이 Red 를 만든다 |
 | 표 구간 | `segs` | **DC** 라벨 — 띠 · 본문 구간 · 띠 제목 행 (D-58). 증인 셋(이력서 · `sample body[5]` · 합성)과 변이. 자르는 근거는 **선언된 전폭 행만**이다 |
+| 정의 | `fullrow` | **전폭 행 정의가 한 벌인가** — 측정 쪽 독립 구현과 `canon.is_full` 의 답이 **전수 모든 행**에서 같은가 (D-98). 측정 쪽(`05_external/tools/fullrow.py`)은 `ir0` **선언만** 읽고 제품을 import 하지 않는다 — **베끼면 자명하게 초록이 된다.** 합성 증인 1표가 `00_test` 에서 Red 를 만든다 |
 | 필드 | `fields` | IR₀ 의 필드 구간과 책갈피 (D-65). 여러 문단에 걸친 구간 · 겹친 필드 · `w:fldSimple` · 문단 밖 책갈피를 **합성 증인** 4종으로 고정한다 |
 | 목차 | `tocs` | 목차 라벨 세 신호 — `toc_field` · `toc_style`(**자신의 `w:name` 만**) · `toc_gallery` (D-66) 과 해제 규칙 (D-67). 증인에 `basedOn` 으로 물려받은 스타일을 넣어 **물려받은 이름은 안 센다**를 고정한다 |
 | 견고성 | `robust` | 정답지 없는 문서 · **보류의 재개 조건** |
@@ -172,10 +173,10 @@ Layer 2·3 요소를 입력에서 만났을 때의 동작은 요구사항 명세
 ## 7. 명령어
 
 ```bash
-# 검사기 23종. 전부 00_test/**/*.docx 를 자동으로 찾는다
+# 검사기 24종. 전부 00_test/**/*.docx 를 자동으로 찾는다
 for c in roundtrip headings tables numbering rels order captions \
          invariants snapshot labels ir1 emitted output golden coarse \
-         robust pages once segs fields tocs borders canon; do
+         robust pages once segs fields tocs borders canon fullrow; do
   PYTHONPATH=03_src python3 04_check/$c.py >/dev/null || echo "$c 실패"
 done
 
