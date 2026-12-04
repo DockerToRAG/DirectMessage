@@ -32,8 +32,7 @@ frontmatter 의 제목. 그래서 "같다" 로 비교할 수 없고, IR₁ 의 �
 I8 은 글자가 **있는지**만 본다. 한 줄로 이었는지 칸마다 끊었는지는 보지
 않으므로 규칙 ② 를 지키지 못한다. 그래서 기댓값을 **글자로 적은** 합성
 증인을 둔다 (AGENTS.md §6.5). 코퍼스 증인(`table_one_row` ·
-`07eecf7ad737 body[6]`)은 둘 다 외부 문서이고 `04_check` 는
-`00_test/**` 만 본다 (D-25).
+`07eecf7ad737 body[6]`)은 둘 다 **상시 집합 밖**의 문서다 (아래 §범위).
 
     표 ①  1행 × 3칸 · 칸마다 블록 **하나**   → `One | Row | Table`
     표 ②  1행 × 2칸 · 칸마다 블록 **셋**     → **안 잇는다** (칸 순서대로)
@@ -59,9 +58,26 @@ I8 은 글자가 **있는지**만 본다. 한 줄로 이었는지 칸마다 끊�
 남아 있으므로 I1′ 은 만족하고, I8 은 그것을 빼고 본다. 각주는 본문 뒤에
 정의로 나오므로 **대상에 넣는다.**
 
+## 범위 — **상시와 전수를 가른다** (D-25)
+
+인자가 없으면 `00_test/**` 를 찾는다. 목록을 손으로 적지 않는 것은 그대로다
+(D-25). **인자를 주면 그 집합을 겨눈다** — 파일이면 그 파일, 디렉터리면 그
+아래를 재귀로 찾는다. `04_check/invariants.py` 가 같은 꼴이다.
+
+이 가름이 필요한 까닭: Emitter 가 글자를 떨어뜨려도 **상시 집합에 그 모양이
+없으면 분모에 들어오지 않는다.** 분모 밖에서 난 손실은 이 검사가 통과하는
+동안에도 남는다 — 그것을 보려면 **같은 검사를 다른 집합에 겨눌 수** 있어야
+한다. 받은 코퍼스는 저장소에 두지 않으므로(D-26) 상시 목록에 넣을 수 없고,
+그래서 인자로 겨눈다.
+
+**합성 증인은 문서 집합과 따로 센다.** 어느 집합을 겨눠도 증인은 돈다 —
+증인이 지키는 것은 문서가 아니라 규칙이다.
+
 사용법:
 
-    PYTHONPATH=03_src python3 04_check/emitted.py
+    PYTHONPATH=03_src python3 04_check/emitted.py                 # 상시
+    PYTHONPATH=03_src python3 04_check/emitted.py 05_external/data # 전수
+    PYTHONPATH=03_src python3 04_check/emitted.py a.docx b.docx    # 겨눔
 """
 
 from __future__ import annotations
@@ -177,9 +193,19 @@ def _check(case: str, src: str, markdown: str):
     return len(leaves), len(lost)
 
 
-def _docs():
-    found = glob.glob(os.path.join(ROOT, "00_test", "**", "*.docx"),
-                      recursive=True)
+def _docs(argv=()):
+    """검사할 문서. 인자가 없으면 상시 집합이다 (docstring §범위).
+
+    디렉터리를 받으면 그 아래를 재귀로 찾는다. 찾은 것을 정렬해 돌려주므로
+    파일시스템 순회 순서가 출력에 들어가지 않는다 (AGENTS.md §2-3).
+    """
+    found = []
+    for item in (list(argv) or [os.path.join(ROOT, "00_test")]):
+        if os.path.isdir(item):
+            found.extend(glob.glob(os.path.join(item, "**", "*.docx"),
+                                   recursive=True))
+        else:
+            found.append(item)
     return sorted(p for p in found
                   if not os.path.basename(p).startswith("~$"))
 
@@ -336,20 +362,33 @@ def check_f30() -> int:
 
 
 def main(argv=()) -> int:
-    total = bad = missing = 0
-    for src in _docs():
+    total = bad = broken = 0
+    docs = _docs(argv)
+    for src in docs:
         case = unicodedata.normalize("NFC",
                                      os.path.basename(src))[:-len(".docx")]
         # **검사 입력을 산출물에서 끊는다** (D-23)
-        markdown, _ = convert(src)
+        #
+        # 변환이 터지면 그 문서만 **실패로 세고 넘어간다.** 터진 자리에서
+        # 멈추면 뒤의 문서를 아무도 재지 않는다 — 겨눈 집합이 믿을 수 없는
+        # 입력일 때 그렇다. 판정은 바뀌지 않는다 (터짐 → 여전히 빨간불)
+        try:
+            markdown, _ = convert(src)
+        except Exception as exc:                            # noqa: BLE001
+            broken += 1
+            print("%-28s **변환 실패** %s" % (case[:28], type(exc).__name__))
+            continue
         seen, lost = _check(case, src, markdown)
         total += seen
         bad += lost
     print()
-    print("I8 — 잎 %d개 중 %s%s"
-          % (total, "전부 보존" if not bad else "**%d개 어긋남**" % bad,
-             "" if not missing else "  (출력 없는 문서 %d개)" % missing))
-    return 1 if bad or missing or check_witness() or check_f30() else 0
+    # **분모를 가려 찍는다** — 문서 집합의 셈과 합성 증인의 셈을 한 수로
+    # 뭉치면 보고가 어긋난다
+    print("I8 — %s · 문서 %d개 · 잎 %d개 중 %s%s"
+          % ("겨눈 집합" if argv else "상시 집합", len(docs), total,
+             "전부 보존" if not bad else "**%d개 어긋남**" % bad,
+             "" if not broken else "  (변환 실패 %d개)" % broken))
+    return 1 if bad or broken or check_witness() or check_f30() else 0
 
 
 if __name__ == "__main__":
