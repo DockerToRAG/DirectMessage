@@ -76,12 +76,33 @@ class Label:
     text: str = ""
 
 
+# **"제목 아님" 의 선언값.** ECMA-376 `ST_DecimalNumber` 에서
+# `w:outlineLvl` 의 0~8 이 제목 1~9 이고 **9 가 제목 아님**이다.
+# 외부 표준 근거 상수다 (D-63 (a)① · D-69)
+NOT_A_HEADING = 9
+
+
 def declared_tier(site: Site) -> Optional[Tuple[int, str]]:
-    """선언에서 오는 눈금. 없으면 `None`."""
+    """선언에서 오는 눈금. 없으면 `None`.
+
+    **값 9 는 "제목 아님" 이고 실효값에 적용한다** (D-69). 우선순위는
+    **문단 직접 지정 > 스타일 사슬**이므로, 문단이 9 를 선언하면 스타일로
+    내려가지 않고 바로 `None` 이다 — 그것이 "실효값" 의 뜻이다.
+
+    전에는 9 를 그대로 돌려줘 `level 10` 짜리 제목이 됐다. 실측
+    **53블록 · 7문서**(문단 직접 7 · 스타일 사슬 46)이고 **전부 제목으로
+    판정됐다**. 값을 선언한 스타일은 `nzHeading5` 21 · `Ednotesubsection`
+    14 · `yEdnotesubsection` 3 · `nzEdnotesection` 3 · `nzHeading2` 2 ·
+    `ac` 1 이다 (`B1_outline9.txt`).
+    """
     para = site.para
     if para.outline is not None:
+        if para.outline == NOT_A_HEADING:
+            return None
         return para.outline, "문단outlineLvl"
     if para.style.outline is not None:
+        if para.style.outline == NOT_A_HEADING:
+            return None
         return para.style.outline, "스타일outlineLvl"
     found = _HEADING_N.match(para.style.key)
     if found:
