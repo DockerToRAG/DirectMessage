@@ -101,10 +101,20 @@ def _tuned() -> None:
     보이지 않는다 — 그때가 일반 규칙이 아니라 그 픽스처의 사본을 쓰고 있다는
     신호이고, 그것을 보는 것이 이 표의 유일한 쓸모다.
     """
-    from word2md.dla import captions, headings, tables      # noqa: PLC0415
-    books = (("captions", captions.TUNED_ON),
-             ("headings", headings.TUNED_ON),
-             ("tables", tables.TUNED_ON))
+    # **모듈 목록을 손으로 적으면 새 모듈이 조용히 빠진다** — `pages`
+    # 가 그렇게 빠져 있었고 `sample` 이 떠받치는 자리가 다섯인데 셋으로
+    # 보였다 (Q-07 이 찾았다). 그래서 `dla/` 를 훑어 `TUNED_ON` 을 가진
+    # 모듈을 **전부** 모은다
+    import importlib                                        # noqa: PLC0415
+    import pkgutil                                          # noqa: PLC0415
+    from word2md import dla                                 # noqa: PLC0415
+    books = []
+    for info in sorted(pkgutil.iter_modules(dla.__path__),
+                       key=lambda one: one.name):
+        module = importlib.import_module("word2md.dla." + info.name)
+        got = getattr(module, "TUNED_ON", None)
+        if got:
+            books.append((info.name, got))
     count = {}
     print("── tuned_on — 어느 픽스처를 보고 만든 규칙인가 ──")
     for where, book in books:

@@ -58,11 +58,14 @@ _TOP = -1
 # 이 규칙이 **어느 픽스처를 보고 만들어졌는가.** `captions.TUNED_ON` 과 같은
 # 뜻이고 `04_check/labels.py` 가 세 모듈의 것을 모아 낸다.
 TUNED_ON = {
-    # 풀어낸 표의 셀 안에서도 제목을 본다 (D-15 · B-01 재개)
-    "in_table_unwrapped": ("sample body[1]", "sample body[5]"),
     # 번호 없는 추론 제목의 눈금 (D-16)
     "inferred_tier_번호없음": ("sample body[1]", "sample body[5]"),
 }
+# **`in_table_unwrapped` 를 지웠다** (Q-16). D-72 가 그 규칙을 없앴다 —
+# "표에서 풀려 나온 블록은 **선언된 제목만** 제목이 된다" 로 바뀌면서
+# 셀 안에서 추론하는 분기가 사라졌다. 규칙이 없는데 과적합 노출 표가
+# 그것을 세고 있었고, 그러면 `sample` 이 떠받치는 자리가 실제보다
+# 많아 보인다 (Q-07 이 찾았다)
 
 
 @dataclasses.dataclass(frozen=True)
