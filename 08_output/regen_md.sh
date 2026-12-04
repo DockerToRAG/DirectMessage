@@ -9,7 +9,12 @@
 # -I 를 쓰지 않는다 — 격리 모드는 PYTHONPATH 를 무시한다.
 cd "$(dirname "$0")/.."
 rm -rf 08_output/md
-for f in 00_test/*.docx 00_test/Chart/*.docx 00_test/sample/*.docx; do
+# **증인 디렉터리를 뺄 수 없다** — `04_check/output.py` 가 `00_test/**` 를
+# 자동으로 찾으므로(D-25), 여기 빠진 문서는 그 검사에서 "없음" 이 된다.
+# 실측으로 겪었다: 증인 8문서가 들어온 뒤 `output` 이 빨간불이 됐고
+# `regen.sh`(20문서)와 이 스크립트(12문서)의 분모가 갈려 있었다
+for f in 00_test/*.docx 00_test/Chart/*.docx 00_test/sample/*.docx \
+         00_test/witness/*.docx; do
   [ -f "$f" ] || continue
   case "$(basename "$f")" in '~$'*) continue ;; esac
   b=$(basename "$f" .docx)
