@@ -1,0 +1,43 @@
+표                  677
+두 폭이 다른 표          35
+구분자 열이 있다          1
+그중 구분자 열이 있다       0
+모든 열에 그림           25
+그중 모든 열에 그림        0
+읽지 못한 문서           1
+
+   0b68e761e0f3fd8b1d2de82219 body[11]     셀 색인 폭  6 · 격자 폭 16 · data
+   0b68e761e0f3fd8b1d2de82219 body[13]     셀 색인 폭  4 · 격자 폭  5 · data
+   0ed0d60bb04b8b0a96f492152d body[17]     셀 색인 폭  6 · 격자 폭  7 · data
+   0ed0d60bb04b8b0a96f492152d body[36]     셀 색인 폭  5 · 격자 폭  6 · data
+   1ae79e4ea12741ef3537c40f0a body[103]    셀 색인 폭  2 · 격자 폭  3 · data
+   1f1910fc44079d614e8bda1375 body[1]      셀 색인 폭  6 · 격자 폭 12 · data
+   387919cfe04f114abb0972f001 body[311]    셀 색인 폭  4 · 격자 폭  7 · data
+   387919cfe04f114abb0972f001 body[403]    셀 색인 폭  6 · 격자 폭  7 · data
+   39f82de29c3b81f18990a73968 body[0]      셀 색인 폭  6 · 격자 폭 12 · data
+   4a2b2bd6f3a4b512e0d6f35d91 body[0]      셀 색인 폭  3 · 격자 폭  6 · data
+   528b6aebd096705347eaf97216 body[0]      셀 색인 폭  4 · 격자 폭  9 · data
+   57ba29f01d0c3931e0f5ff9e1c body[804]    셀 색인 폭  5 · 격자 폭  6 · data
+   5b68e498cd4615e84135e4c549 body[3]      셀 색인 폭  4 · 격자 폭  5 · data
+   5e6f5744c54d9f34d80e8ddc8e body[104]    셀 색인 폭  8 · 격자 폭  9 · data
+   654800ddeb92adea6e43d718af body[5]      셀 색인 폭  3 · 격자 폭  4 · data
+   7168c3b2b6fedf997961ba2680 body[0]      셀 색인 폭  3 · 격자 폭  6 · data
+   7eddd8e4884fe1954f2cbdf0b5 body[0]      셀 색인 폭  4 · 격자 폭  7 · data
+   85cb35fdf7932714261a91d7fc body[9145]   셀 색인 폭  4 · 격자 폭  8 · data
+   88556f1dbf9bbb826ddad180f8 body[259]    셀 색인 폭  5 · 격자 폭  6 · data
+   9b699ede8725000b25cc7af550 body[15]     셀 색인 폭  6 · 격자 폭  7 · data
+   9b699ede8725000b25cc7af550 body[22]     셀 색인 폭  5 · 격자 폭  6 · data
+   a57732c3537d9d458a0f8b7b7c body[37]     셀 색인 폭  6 · 격자 폭  9 · data
+   a57732c3537d9d458a0f8b7b7c body[41]     셀 색인 폭  9 · 격자 폭 10 · data
+   a93b5d624f59136580c85ebab6 body[15]     셀 색인 폭  2 · 격자 폭  6 · data
+   c3bc6a14c7c2a8d9d7562b8f56 body[1]      셀 색인 폭  6 · 격자 폭  8 · data
+   c3bc6a14c7c2a8d9d7562b8f56 body[37]     셀 색인 폭  4 · 격자 폭  9 · data
+   d341b469b034a583f0bd55acf1 body[1]      셀 색인 폭 12 · 격자 폭 14 · data
+   d7bdf2fa9f11b77b0a0592d5b8 body[0]      셀 색인 폭  7 · 격자 폭 11 · data
+   eb1eea3a774fdeaf29f907c077 body[0]      셀 색인 폭  3 · 격자 폭  4 · data
+   eb1eea3a774fdeaf29f907c077 body[4]      셀 색인 폭 10 · 격자 폭 13 · data
+   finance_019.docx           body[317]    셀 색인 폭  7 · 격자 폭  9 · data
+   finance_019.docx           body[671]    셀 색인 폭  2 · 격자 폭  3 · data
+   table_gridbefore.docx      body[0]      셀 색인 폭 10 · 격자 폭 11 · data
+   table_variable_width.docx  body[0]      셀 색인 폭  5 · 격자 폭  6 · data
+   이력서_작성본.docx               body[0]      셀 색인 폭  5 · 격자 폭  8 · data
