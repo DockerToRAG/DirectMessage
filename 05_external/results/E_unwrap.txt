@@ -1,0 +1,96 @@
+# 묶음 E · 표 풀기 정책 — "확실할 때만 푼다"
+
+문서 324개 · 파싱 실패 1개
+
+## ① 현행에서 풀리는 표
+
+현행이 푼다                        207
+  (가)·(나) 만족 — 유지             169
+  **표로 돌아간다**                  38
+현행이 표로 둔다                     470
+  **새로 풀린다**                    1
+
+문서 — 정렬용 후보 16 · 표로 돌아간다 25 · 현행이 푼다 49
+
+## ② 원래 2행 n열 표 — 지금 어떻게 나가는가
+
+원래 2행                          74
+  가장자리 떼기                      18
+  표로 남는다                       56
+
+## ③ 정렬용 후보 — 퇴화가 아니고 선·음영·머리가 없다
+
+정렬용 후보                         26
+**이번에는 풀지 않고 기록만 한다** (나중에 LLM 판정 후보).
+
+### 2행 가장자리 떼기 — 5개
+
+   sample.docx                body[1]            2x3  data           canon=레코드 후보         퇴화가 아니다
+      첫 행  보고 | 팀장 | 담당임원
+   tdf81345.docx              body[75]           2x2  data           canon=레코드 후보         퇴화가 아니다
+      첫 행  ·
+   14908a53de2c26e28f122cc89c body[3]            2x6  data           canon=레코드 후보         퇴화가 아니다
+      첫 행   производственной 
+   308229d2e64f342cc010c9f5b8 body[69]           2x2  data           canon=레코드 후보         퇴화가 아니다
+      첫 행  Quantitative Diffe | Qualitative Descri
+   3256166d0e927547d3d5281dff body[8]            2x1  degenerate_col canon=퇴화             보이는 선 1구간
+      첫 행   Using FTP To Move
+
+### 2행 표로 남는다 — 5개
+
+   04_원가_에너지_분석.docx          body[3]            2x2  grid           canon=레코드 후보         퇴화가 아니다
+      첫 행  원가 구성(백만원) | 에너지원별 사용량(TOE)
+   L1_naive_spec.docx         body[44]           2x2  grid           canon=레코드 후보         퇴화가 아니다
+      첫 행  · | ·
+   60329.docx                 body[0].r0c0[0]    2x4  data           canon=레코드 후보         퇴화가 아니다
+      첫 행  Protocol No. (Docu | A5346 (12028) | Version No.: | 1.0 Dated 06/22/20
+   finance_019.docx           body[668]          2x3  data           canon=레코드 후보         퇴화가 아니다
+      첫 행  No. scheduled meet | Board: Ordinary bo |   Committees: Audi
+   technical_006.docx         body[15]           2x2  data           canon=레코드 후보         퇴화가 아니다
+      첫 행  Temperature | Relative Humidity
+
+### 새로 풀린다 — 1개
+
+   471e57def91fca4c871381e3bd body[72]           3x2  data           canon=퇴화             (나) 정렬용 · 가장자리를 뗀 뒤 본문 0행
+      첫 행  · | ·
+
+### 유지 — 5개
+
+   L1_spec02.docx             body[38]           1x2  degenerate_row canon=퇴화             (나) 정렬용 · 원래 1행 또는 격자 검사 실패
+      첫 행   그림 2-1. 하중-변형 곡선 |  그림 2-2. 응력 분포 해석 
+   L1_spec02.docx             body[62]           3x1  degenerate_col canon=퇴화             (나) 정렬용 · 가장자리를 뗀 뒤 본문 0행
+      첫 행   그림 3-1. 기밀 시험 지그
+   L2_complex_spec.docx       body[45]           1x2  degenerate_row canon=퇴화             (나) 정렬용 · 원래 1행 또는 격자 검사 실패
+      첫 행   그림 2. 압력별 출력 특성 |  그림 3. 공기 소비량 특성
+   L2_complex_spec.docx       body[77]           1x1  degenerate_row canon=퇴화             (가) 1×1
+      첫 행  주의: 분해 전에 공급 압력을 차
+   tdf81345.docx              body[5]            1x1  degenerate_row canon=퇴화             (가) 1×1
+      첫 행  “All our core prod
+
+### 정렬용 후보 — 5개
+
+   L1_naive_spec.docx         body[44]           2x2  grid           canon=레코드 후보         선·음영·머리 없음
+      첫 행  · | ·
+   sample.docx                body[3]            7x3  key_value      canon=레코드 후보         선·음영·머리 없음
+      첫 행  문서번호 | : | Tech-2026-12121
+   sample.docx                body[5]            4x2  data           canon=레코드 후보         선·음영·머리 없음
+      첫 행  Abstract :
+   60329.docx                 body[0]            5x2  data           canon=레코드 후보         선·음영·머리 없음
+      첫 행  · | ·
+   60329.docx                 body[0].r0c0[0]    2x4  data           canon=레코드 후보         선·음영·머리 없음
+      첫 행  Protocol No. (Docu | A5346 (12028) | Version No.: | 1.0 Dated 06/22/20
+
+### 표로 돌아간다 — 5개
+
+   60329.docx                 body[0].r2c0[0]    3x1  degenerate_col canon=퇴화             보이는 선 8구간
+      첫 행  Study Design:
+   tdf81345.docx              body[77]           1x2  degenerate_row canon=퇴화             보이는 선 1구간
+      첫 행  © 2006 Microsoft C | ·
+   testTrackChangesInsertedTa body[0]            3x1  degenerate_col canon=퇴화             보이는 선 10구간
+      첫 행  First row
+   textbox-table.docx         body[0]            1x2  degenerate_row canon=퇴화             보이는 선 7구간
+      첫 행  Outer A1  | Outer B1
+   textbox-table.docx         body[0].r0c0[1]    1x2  degenerate_row canon=퇴화             보이는 선 7구간
+      첫 행  Inner A1 | Inner B1
+
+실패 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
