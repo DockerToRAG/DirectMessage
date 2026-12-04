@@ -184,7 +184,9 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
         put(item.path, "table", item.kind, why=item.evidence,
             provenance=prov, evidence=1 if prov == "schema" else 2,
             attrs=(("rows", str(item.rows)), ("cols", str(item.cols))
-                   ) + ((("unwrap", "1"),) if item.unwrap else ()))
+                   ) + ((("unwrap", "1"),) if item.unwrap else ())
+                  + ((("head_src", item.head_src),) if item.head_src
+                     else ()))
     for item in captions:
         # D7a 는 스타일 **선언**, D7b 는 글자 **패턴**이다. `source` 가
         # 그것을 가르고, I3 은 `style` 만 보호한다.

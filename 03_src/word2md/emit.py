@@ -698,7 +698,8 @@ def _marks(plan: Dict[str, str], key: str) -> List[int]:
 
 
 def _segment(table: ir0.Table, rows: List[int], head: List[int],
-             once: set, pen: _Pen, owner: str) -> List[str]:
+             once: set, pen: _Pen, owner: str,
+             head_src: str = "") -> List[str]:
     """행 부분집합을 GFM 표 하나로. `head` 는 **앞에 붙일** 행이다.
 
     논리 열을 **이 조각만으로** 다시 잡는다 (D-42 규칙 5). 붙일 머리 행도
@@ -725,14 +726,18 @@ def _segment(table: ir0.Table, rows: List[int], head: List[int],
             cells = [cells[0]] + ["" for _ in cells[1:]]
         lines.append(cells)
     _plain(lines, width)
-    # **한 행뿐이면 빈 머리 행을 앞에 둔다** (D-91 · 사용자 결정
-    # 2026-12-04). GFM 표는 첫 행이 머리글이므로 그대로 내면 **머리만
-    # 있고 데이터가 없는 표**가 된다. 그 한 행은 데이터이고 머리글이
-    # 아니므로, 빈 머리 행을 앞세워 데이터 자리에 둔다.
+    # **한 행뿐이면 머리 근거를 본다** (D-92 · 사용자 결정 2026-12-04).
     #
-    # 전에는 퇴화 표를 모두 풀어 이 자리에 올 일이 없었다 — D-91 이
-    # 선·음영·머리가 있는 퇴화 표를 표로 돌리면서 생긴 자리다
-    if len(lines) == 1:
+    #     근거 있다  `tblHeader` 또는 표 스타일 조건부의 머리 서식
+    #                → 그 행을 **머리 행**으로 둔다 (지금 모양 그대로)
+    #     근거 없다  → **빈 머리 행 + 데이터 행**. GFM 은 첫 행이
+    #                머리글이라 그대로 내면 머리만 있고 데이터가 없다
+    #
+    # **가장자리 떼기 뒤에 1행이 된 표도 여기 온다** — `_data_table` 이
+    # 조각마다 `_segment` 를 부르므로 조각이 1행이면 같은 규칙이 걸린다.
+    # 근거는 DLA 가 판정해 attrs 로 보냈다 (D-05) — 여기서 테두리 층을
+    # 다시 합성하지 않는다
+    if len(lines) == 1 and not head_src:
         lines.insert(0, ["" for _ in range(width)])
     out = ["| %s |" % " | ".join(lines[0])]
     out.append("| %s |" % " | ".join(
@@ -752,10 +757,12 @@ def _data_table(group: tree.Group, pen: _Pen) -> List[str]:
     table = pen.tables.get(group.head)
     if table is None:
         return []
-    plan = _r1(pen.node.get(group.head))
+    node = pen.node.get(group.head)
+    said = _attr(node, "head_src")
+    plan = _r1(node)
     if not plan:
         return _segment(table, list(range(len(table.rows))), [], set(),
-                        pen, group.head)
+                        pen, group.head, said)
 
     once = set(_marks(plan, "r1_keep"))
     stop = set(_marks(plan, "r1_cut")) | set(_marks(plan, "r1_drop"))
@@ -768,7 +775,8 @@ def _data_table(group: tree.Group, pen: _Pen) -> List[str]:
             run.append(index)
             continue
         if run:
-            out.extend(_segment(table, run, [], once, pen, group.head))
+            out.extend(_segment(table, run, [], once, pen, group.head,
+                                said))
             run = []
         if index in drop:
             continue
@@ -794,7 +802,7 @@ def _data_table(group: tree.Group, pen: _Pen) -> List[str]:
                        if first is not None and first.tag == "heading"
                        else got.strip())
     if run:
-        out.extend(_segment(table, run, [], once, pen, group.head))
+        out.extend(_segment(table, run, [], once, pen, group.head, said))
     return out
 
 

@@ -441,10 +441,15 @@ def _rowwise(nodes: List[refined.Node]) -> List[refined.Node]:
         if node.tag == "table":
             if node.detail == "key_value":
                 extra = (("row_join", "1"),)
-            elif node.detail in _DEGEN:
+            elif node.detail in _DEGEN and _attr(node, "unwrap"):
                 # **퇴화 표도 행을 묶는다** (U-2 규칙 ② · D-73). `row_pipe`
                 # 가 "이을 때 `' | '` 로 잇는다" 를 말한다 — 이을지 말지는
                 # Emitter 가 칸마다의 블록 수를 보고 정한다
+                #
+                # **`unwrap` 을 함께 본다** (D-91 · D-92). U-2 ② 는
+                # **(가)·(나)로 풀리는 표에만** 적용된다 — 표로 남는 퇴화
+                # 표에 이 표시를 실으면 행이 `' | '` 로 이어진 **한 칸**이
+                # 되어 GFM 표가 깨진다
                 extra = (("row_join", "1"), ("row_pipe", "1"))
         out.append(dataclasses.replace(
             node, attrs=tuple(sorted(node.attrs + extra))) if extra else node)

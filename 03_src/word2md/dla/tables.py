@@ -122,6 +122,11 @@ class TableLabel:
     # "퇴화인데 풀지 않는다" 를 적을 자리가 없다
     unwrap: bool = False
     unwrap_why: str = ""            # 풀거나 두는 사유
+    # **머리 행의 근거** (D-92). `tblHeader` · 표 스타일 조건부의 머리
+    # 서식 · 빈 글자(근거 없음). 1행으로 출력되는 표가 그 행을 머리로
+    # 둘지 정하는 데 쓴다 — Emitter 는 이 값만 보고 층을 다시 합성하지
+    # 않는다 (D-05)
+    head_src: str = ""
     # **DC** — 띠와 본문 구간, 구간마다의 띠 제목 행 (`dla/segments.py`).
     # 자르는 것은 **분석용**이고 출력용이 아니다 (D-48 의 A~D). Emit 과
     # Materialize 는 이 셋을 읽지 않는다
@@ -336,6 +341,22 @@ def _header_rows(table: ir0.Table) -> int:
                if row.props.get("trPr/tblHeader") is not None)
 
 
+def head_source(table: ir0.Table, sheet) -> str:
+    """머리 행의 **근거**. 없으면 빈 글자 (D-92).
+
+    둘을 본다 — 행의 `w:tblHeader` 선언과 표 스타일 조건부의 머리 서식
+    (`firstRow`·`firstCol`, `tblLook` 이 켠 것만). 둘 다 없으면 그 표의
+    첫 행은 **데이터**이고 머리글이 아니다.
+
+    `tblHeader` 가 **여러 행**에 붙을 수 있으므로 "첫 행에 붙었는가" 를
+    따로 본다 — 둘째 행에만 붙은 선언은 첫 행을 머리로 만들지 않는다.
+    """
+    if table.rows and table.rows[0].props.get("trPr/tblHeader") is not None:
+        return "tblHeader"
+    got = _borders.analyze(table, sheet)
+    return got.head_kind
+
+
 def unwrap_of(table: ir0.Table, shape, sheet) -> Tuple[bool, str]:
     """**풀어도 되는가** (D-91 · 사용자 결정 2026-12-04).
 
@@ -400,6 +421,7 @@ def classify(sites: Tuple[TableSite, ...],
             kind, source, why = "data", "inferred", "증거 없음"
         shape = _canon.analyze(table)
         can, why = unwrap_of(table, shape, sheet)
+        head_src = head_source(table, sheet)
         # **DC** — 띠·구간·띠 제목. 분석용 라벨이고 출력은 바꾸지 않는다
         band, segs, titles = _segments.split(table, shape)
         found.append(TableLabel(path=site.path, kind=kind, source=source,
@@ -409,5 +431,6 @@ def classify(sites: Tuple[TableSite, ...],
                                 edge=shape.edge, full=shape.full,
                                 logical=shape.logical,
                                 bands=band, segs=segs, titles=titles,
-                                unwrap=can, unwrap_why=why))
+                                unwrap=can, unwrap_why=why,
+                                head_src=head_src))
     return tuple(found)
