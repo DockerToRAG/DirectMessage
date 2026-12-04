@@ -27,8 +27,10 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 WORKER = '''
 import json, os, sys
 sys.path.insert(0, os.path.join(__ROOT__, "03_src"))
+sys.path.insert(0, os.path.join(__ROOT__, "05_external", "tools"))
 from word2md import ir0, parse
 from word2md.dla import pipeline, stats, walk
+import fullrow
 
 
 def cell_text(cell):
@@ -79,27 +81,27 @@ try:
         if table is None:
             continue
         tally += 1
-        width = 0
-        for row in table.rows:
-            width = max(width, sum(c.grid_span for c in row.cells))
+        # 전폭 행의 정의는 `fullrow` 한 곳에 있다. 덮은 칸은 그 행의
+        # 행 밖이 아닌 칸의 수이고 격자 폭이 아니다
+        width = fullrow.width_of(table)
+        wide = fullrow.full_cells(table)
         if width > 1:
-            for r, row in enumerate(table.rows):
-                for cell in row.cells:
-                    if cell.grid_span == width:
-                        text = cell_text(cell)
-                        other = [len(cell_text(c))
-                                 for rr, row2 in enumerate(table.rows)
-                                 for c in row2.cells
-                                 if c.grid_span != width]
-                        other.sort()
-                        full.append({"path": label.path, "row": r,
-                                     "rows": len(table.rows),
-                                     "span": cell.grid_span, "width": width,
-                                     "chars": len(text),
-                                     "text": text[:80],
-                                     "median_other": (other[len(other) // 2]
-                                                      if other else 0),
-                                     "added": (cell.grid_span - 1) * len(text)})
+            seats = {id(cell) for _r, cell, _s in wide}
+            for r, cell, span in wide:
+                text = cell_text(cell)
+                other = [len(cell_text(c))
+                         for row2 in table.rows
+                         for c in row2.cells
+                         if id(c) not in seats]
+                other.sort()
+                full.append({"path": label.path, "row": r,
+                             "rows": len(table.rows),
+                             "span": span, "width": width,
+                             "chars": len(text),
+                             "text": text[:80],
+                             "median_other": (other[len(other) // 2]
+                                              if other else 0),
+                             "added": (span - 1) * len(text)})
         rows = table.rows
         flags = [heady(r) for r in rows]
         prefix = 0

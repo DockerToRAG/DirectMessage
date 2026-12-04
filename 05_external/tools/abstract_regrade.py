@@ -24,9 +24,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
+sys.path.insert(0, HERE)
 
 from word2md import ir0, parse                           # noqa: E402
 from word2md.dla import tables as dtab, walk             # noqa: E402
+import fullrow                                           # noqa: E402
 
 
 # ── `91db7a2^` 에서 그대로 옮긴 세 함수 ──────────────────────────────
@@ -67,14 +69,14 @@ def reaches_abstract(table: ir0.Table) -> bool:
 # ── 기준 S · H · D ──────────────────────────────────────────────────
 
 def full_width_rows(table: ir0.Table):
-    """(전폭 병합 행의 번호, 표의 폭). 기준 S."""
-    spans = [sum(cell.grid_span for cell in row.cells) for row in table.rows]
-    width = max(spans) if spans else 0
-    found = []
-    for index, row in enumerate(table.rows):
-        if (len(row.cells) == 1 and row.cells[0].grid_span >= 2
-                and row.cells[0].grid_span == width):
-            found.append(index)
+    """(전폭 병합 행의 번호, 표의 폭). 기준 S.
+
+    전폭 행의 정의는 `fullrow` **한 곳**에 있다. `덮은 칸 ≥ 2` 는 이 기준이
+    따로 요구하는 것이다 — **병합이 실제로 있는** 행만 S 로 센다.
+    """
+    width = fullrow.width_of(table)
+    found = [index for index, _cell, span in fullrow.full_cells(table)
+             if span >= 2]
     return found, width
 
 

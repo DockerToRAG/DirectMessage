@@ -12,9 +12,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.environ.get("W2M_ROOT") or os.path.dirname(
     os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
+sys.path.insert(0, HERE)
 
 from word2md import emit, ir0, parse                       # noqa: E402
 from word2md.dla import pipeline, stats, walk              # noqa: E402
+import fullrow                                             # noqa: E402
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
@@ -115,9 +117,9 @@ def coords(table):
 
 def analyze(table):
     rows, width, declared, extent = coords(table)
-    full = [i for i, r in enumerate(rows)
-            if len(r["cells"]) == 1 and r["cells"][0][0] == 0
-            and r["cells"][0][1] == width and width > 0]
+    # 전폭 행의 정의는 `fullrow` **한 곳**에 있다 — 전에는 선언이 `0` 에서
+    # 격자 폭까지인 행만 전폭으로 봐서 양 끝이 행 밖인 행을 놓쳤다
+    full = list(fullrow.full_rows(table))
     fullset = set(full)
 
     pieces, run = [], []
@@ -228,15 +230,13 @@ def picture_repeat(table):
 def sketch_cells(table, got):
     """R1…R4 를 적용한 뒤의 칸. 글자 보존 대조용."""
     rows, width, _, _ = coords(table)
-    full = {i for i, r in enumerate(rows)
-            if len(r["cells"]) == 1 and r["cells"][0][0] == 0
-            and r["cells"][0][1] == width and width > 0}
+    full = {i: cell for i, cell, _span in fullrow.full_cells(table)}
     out = []
     for i, row in enumerate(rows):
         if row["empty"]:
             continue                                   # R1 · 빈 행 제거
         if i in full:
-            out.append([cell_text(row["cells"][0][2])])   # R1 · 문단
+            out.append([cell_text(full[i])])              # R1 · 문단
             continue
         out.append([cell_text(c) for (_, _, c) in row["cells"]])
     return out

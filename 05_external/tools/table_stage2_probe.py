@@ -27,6 +27,7 @@ sys.path.insert(0, HERE)
 from word2md import grid, ir0, parse                       # noqa: E402
 from word2md.dla import pipeline, stats, walk              # noqa: E402
 import table_stage1_worker as W                            # noqa: E402
+import fullrow                                             # noqa: E402
 
 NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
@@ -41,9 +42,8 @@ def _attr(node, name):
 def pieces(table):
     """전폭 행으로 자른 조각. 각 조각은 행 색인 열이다."""
     rows, width, _, _ = W.coords(table)
-    full = {i for i, r in enumerate(rows)
-            if len(r["cells"]) == 1 and r["cells"][0][0] == 0
-            and r["cells"][0][1] == width and width > 0}
+    # 전폭 행의 정의는 `fullrow` 한 곳에 있다
+    full = set(fullrow.full_rows(table))
     out, run = [], []
     for index in range(len(rows)):
         if index in full:
@@ -131,11 +131,8 @@ def probe(table):
                                "prev_head": heads[n - 1]})
 
     # A-2 전폭 행이 **D3 로 넘어가면** 제목이 되는가 — 지금 라벨을 읽는다
-    got["full_rows"] = [i for i in range(len(rows))
-                        if len(rows[i]["cells"]) == 1
-                        and rows[i]["cells"][0][0] == 0
-                        and rows[i]["cells"][0][1] == width and width > 0
-                        and not rows[i]["empty"]]
+    got["full_rows"] = [i for i in fullrow.full_rows(table)
+                        if not rows[i]["empty"]]
     return got
 
 

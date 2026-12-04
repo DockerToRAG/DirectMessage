@@ -26,6 +26,7 @@ from word2md.dla import pipeline, walk                      # noqa: E402
 
 sys.path.insert(0, HERE)
 import table_stage1_worker as W                             # noqa: E402,E402
+import fullrow                                              # noqa: E402
 
 
 def gfm(lines):
@@ -45,9 +46,8 @@ def current(table):
 
 def sketch(table):
     rows, width, _, _ = W.coords(table)
-    full = {i for i, r in enumerate(rows)
-            if len(r["cells"]) == 1 and r["cells"][0][0] == 0
-            and r["cells"][0][1] == width and width > 0}
+    # 전폭 행의 정의는 `fullrow` 한 곳에 있다
+    full = {i: cell for i, cell, _span in fullrow.full_cells(table)}
     out, run = [], []
 
     def flush(cols):
@@ -131,7 +131,7 @@ def sketch(table):
             flush(run)
             run = []
             if not rows[i]["empty"]:                          # R1
-                out.append(W.cell_text(rows[i]["cells"][0][2]).strip())
+                out.append(W.cell_text(full[i]).strip())
             continue
         run.append(i)
     flush(run)

@@ -1,0 +1,799 @@
+# Q-45 — 전폭 행 정의를 `fullrow` 한 곳으로 모은 자리의 **전후 값**
+
+도구 `05_external/tools/fullrow.py` (측정 쪽 공용 함수 · 제품을 import 하지
+않는다). 모인 자리 **여덟** — `f21_split.py` · `table_stage1_worker.py` 둘 ·
+`table_stage1_sketch.py` · `table_stage2_probe.py` 둘 · `abstract_regrade.py` ·
+`table_merge_header.py`.
+
+측정 조건: 2026-12-04 · 기준 커밋 **5c907d9** (`전` 은 그 커밋의 worktree,
+`후` 는 같은 커밋에 모으기만 더한 작업 트리) · 325경로 가운데 읽은 것 324
+(`alternate_document_path.docx` 는 F-11 로 파싱 실패) · 경로 목록
+`05_external/results/Q22_paths.txt`.
+
+전폭 정의 둘.
+
+    전   선언이 `0` 에서 격자 폭까지 (또는 `gridSpan == 폭`)
+    후   그 행의 `·`(행 밖)가 아닌 칸 전부를 원점 하나가 덮는다
+
+`04_check/fullrow.py` 가 325경로 전수에서 `후` 와 `canon.is_full` 의 답이
+**모든 행에서 같음**을 확인한다 (표 677 · 행 5,905 · 전폭 583 · 어긋남 0).
+
+## 전수 전폭 행 수 — 두 정의
+
+    후(= canon.is_full)   583행
+    전                    454행
+    차                    129행 — **전부 `data` 라벨 표**다
+
+재현: `PYTHONPATH=03_src python3 04_check/fullrow.py $(cat 05_external/results/Q22_paths.txt)`
+(변이로 `전` 쪽을 되돌리면 어긋난 행 129건이 뜬다)
+
+## 자리별 전후
+
+| 자리 | 재는 값 | 전 | 후 |
+|---|---|---:|---:|
+| `table_stage1_worker.py:118` (조각) | 조각 수 | 535 | **657** |
+| | 전폭 행 | 216 | **345** |
+| | 그중 빈 전폭 행 | 19 | **132** |
+| | 전폭 행을 가진 표 · 문서 | 87 · 47 | **93 · 50** |
+| | `gridSpan>1` 셀 | 1,790 | **1,774** |
+| | 그중 가짜 병합(ℓ=1) | 180 (10.1%) | **1,089 (61.4%)** |
+| | 가짜 병합이 되풀이한 글자 | 6,919 | **40,293** |
+| | 가짜 병합을 가진 표 · 문서 | 12 · 12 | **16 · 15** |
+| | R1 발화 표 | 87 | **93** |
+| | 꼬리 행 · 꼬리 있는 조각 | 97 · 40 | **84 · 38** |
+| `table_stage1_worker.py:231` (스케치 칸) | 잃은 칸 · 늘어난 칸 | 0 · 0 | **0 · 0** |
+| `table_stage1_sketch.py:48` | 두 표의 사례 출력 | — | **바이트 같다** |
+| `table_stage2_probe.py:44` (조각) | 살아 있는 행 ≥ 2 조각 | 475 | **589** |
+| | R2 발화 조각 | 12 | **11** |
+| | R2′ 발화 조각 | 7 | **6** |
+| | 머리 없는 뒤쪽 조각 | 58 | **173** |
+| | 그중 물려받는다 | 5 | **7** |
+| `table_stage2_probe.py:134` (`full_rows`) | 전폭 행의 문단 | 437 | **497** |
+| `abstract_regrade.py:69` (기준 S) | S성립 · S불성립 | 12 · 36 | **13 · 35** |
+| | 기준 H | C 5 · 우리 1 | **C 6 · 우리 1** |
+| `table_merge_header.py:88` | F-21 전폭 병합 행 | 329 | **345** |
+| | 그 문서 수 | 47 | **50** |
+| | 더해진 글자 | 62,781 | **73,227** |
+| `f21_split.py:96` | 두 정의를 함께 찍는다 | — | `F21_split.txt` |
+
+**`가짜 병합 180 → 1,089` 를 제품 수치로 읽지 않는다.** 이 도구의 `ℓ` 은
+**조각**(전폭 행 사이 구간) 안에서 센다. 전폭 행이 늘면 조각이 잘게 쪼개지고
+한 행뿐인 조각에서는 `gridSpan>1` 셀이 모두 `ℓ=1` 이 된다. 제품은 D-39·D-48
+뒤로 **조각을 쓰지 않고** `grid.layout` 이 표 전체에서 논리 열을 잡으므로,
+두 수 **어느 쪽도** 지금 제품의 되풀이 양이 아니다.
+
+## 전문 — 모으기 전
+
+===== table_stage1.py (before) =====
+
+경로 325개 · 잰 것 324개 · 실패 1개
+   실패 alternate_document_path.docx — ValueError: word/document.xml 이 없다: /Users/minssu_kim/Desktop/word2md/05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
+`data` 표 466개 · 조각 535개
+
+## 1. 포장
+   sdt_tr        0개 ·   0문서
+   sdt_tc        6개 ·   3문서
+   cx_tr         0개 ·   0문서
+   cx_tc         0개 ·   0문서
+   binding      11개 ·   3문서
+   xpath 대상 7종
+      ×4    /ns0:Properties[1]/ns0:Company[1]
+      ×2    /ns0:coreProperties[1]/ns1:title[1]
+      ×1    /ns0:CoverPageProperties[1]/ns0:PublishDate[1]
+      ×1    /ns0:coreProperties[1]/ns1:creator[1]
+      ×1    /ns0:coreProperties[1]/ns1:subject[1]
+      ×1    /ns1:coreProperties[1]/ns0:subject[1]
+      ×1    /ns1:coreProperties[1]/ns0:title[1]
+
+## 2. 논리 열
+   gridSpan>1 셀 1790개 · 그중 가짜 병합(ℓ=1) **180개 (10.1%)**
+   가짜 병합이 되풀이한 글자 **6919자**
+   가짜 병합을 가진 표 12개 · 12문서
+   논리 열 < 격자 열 인 표 13개
+   (격자 열, 논리 열 최대) 상위
+       2 →  2  ×148
+       3 →  3  ×90
+       4 →  4  ×73
+       5 →  5  ×50
+       6 →  6  ×34
+       9 →  9  ×18
+       7 →  7  ×17
+       8 →  8  ×10
+   tblGrid 선언 ≠ 실측 extent 인 표 0개
+
+## 3. 조각
+   표당 조각 수 {1: 440, 2: 13, 3: 5, 4: 2, 5: 2, 6: 2, 10: 1, 14: 1}
+   전폭 행 216행 · 그중 빈 전폭 행 **19행**
+   전폭 행을 가진 표 87개 · 47문서
+   빈 행 402행 · 그것을 가진 표 73개
+
+## 4. 판정 분포
+   R1 발화 87표 · R2 발화 52표 · R3 발화 68표 · 변화 없음 278표
+   교차표 (R1, R2, R3) → 표 수
+      (False, False, False) 299
+      (False, False, True) 52
+      (True, False, False) 48
+      (False, True, False) 28
+      (True, True, False) 23
+      (True, False, True) 15
+      (True, True, True) 1
+   글자 보존 — 잃은 칸 0 · 늘어난 칸 0
+   칸 수 31228 → 23318 · 글자 868324 → 608041 (−260283자)
+
+## 5. 머리
+   현행 header_row 참 **179표**
+   새 정의로 머리가 잡힌 조각 **280개** (전체 535조각)
+   그중 2행 이상 **51조각** · 빈 모서리로 잡힌 것 **20조각**
+   머리 행 수 분포 {0: 255, 1: 229, 2: 25, 3: 14, 4: 3, 5: 2, 6: 5, 7: 1, 8: 1}
+   현행 거짓인데 새 정의가 머리를 잡은 표 94개
+
+## 6. 꼬리
+   꼬리 행 97행 · 꼬리가 있는 조각 40개
+   꼬리 첫 칸 글자 상위 20 (**관찰용. 판정에 쓰지 않는다**)
+      ×6   ОБЩЕЕ КОЛИЧЕСТВО ЧАСОВ ПО ПРОГРАММЕ
+      ×2   Total out of pocket expenses
+      ×2   Итого:
+      ×2   학부모/보호자 서명:
+      ×1   (Должность Руководителя организацииили лица, действующего по
+      ×1   0
+      ×1   2.
+      ×1   2. ФИО члена команды*
+      ×1   3. Образование*
+      ×1   3.2. Видео о проекте
+      ×1   4. Образовательные организации и специальности
+      ×1   5. Опыт работы*
+      ×1   6. Дополнительные сведения
+      ×1   All other values are reserved.
+      ×1   Citation:
+      ×1   Director-General, DTIS – Andrew Hopper
+      ×1   Electoral Amendment (Finance and Other Matters) Act 2023 Pt.
+      ×1   Fraser Coast*
+      ×1   LOA No.:
+      ×1   Local Government Amendment Act 2024 Pt. 2 (other than s. 4(1
+
+## 7. 그림 칸
+   세로 병합된 그림 칸(restart) 2개 · 그림을 가진 표 9개
+   그림 셀 17개가 격자 슬롯 20개를 차지한다 → 되풀이 **3칸**
+
+## 8. 문서 전체가 표인 문서
+   본문 글자 중 표 안 글자 비율 — 분위 0.000 · 0.000 · 0.000 · 0.271 · 0.974 · 1.000
+   0.9 이상 40문서 · 0.5 이상 69문서 · 0 인 문서 179개
+   상위 10문서
+      1.0000  16de187abbb5aca878248ece205da13d7e850ca8e0b69bb562913141d85285
+      1.0000  1f2668ba99b6b34a62f7c79ce4b09319e4400b1ee42cce3b2041515c1ef11c
+      1.0000  331965935cf7526ee1e24ac5ef22474f626038cf7b9fb5bf1e00b377a1024a
+      1.0000  39f82de29c3b81f18990a73968d1f8e502a791c7967bce033d2aa9f0a021e2
+      1.0000  4a2b2bd6f3a4b512e0d6f35d917d0ffe3b758d37b9bade44b45807acdd150b
+      1.0000  528b6aebd096705347eaf972160ccc2fbb49e7d85744d21769c0e327a89fe2
+      1.0000  60329.docx
+      1.0000  6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706
+      1.0000  70539a6c24b2f7c04ad117f5ae4d45ffde79d11a09b407195859fa2882b237
+      1.0000  7168c3b2b6fedf997961ba26808cde9db5e9e144655d6ce5206f0c3094ebfd
+===== table_stage2_probe.py (before) =====
+
+문서 324 (실패 1) · `data` 표 466 · 조각 535
+
+## R2′ 위상 서명 (τ = 행의 셀 수)
+   살아 있는 행 ≥ 2 인 조각 475개
+   기하 서명으로 열 의미 없음 (R2 발화)   12조각
+   위상 서명으로 열 의미 없음 (R2′ 발화)  **7조각**
+   R2 는 발화하는데 R2′ 는 안 하는 조각   **5조각** (표로 남는다)
+   R2′ 가 발화하는데 R2 는 안 하는 조각   0조각 (있으면 부분집합이 깨진다)
+   R2′ 발화 전수 (살아 있는 행 ≥ 2)
+      57ba29f01d0c3931e0f5ff9e1c79850e5e body[804]   3r/6c  τ=[3, 2, 5]
+      a57732c3537d9d458a0f8b7b7c73a47e8c body[41]    3r/10c  τ=[5, 9, 7]
+      eb1eea3a774fdeaf29f907c07703fb4976 body[2]     3r/10c  τ=[6, 9, 10]
+      table_variable_width.docx          body[0]     3r/6c  τ=[5, 3, 4]
+      60329.docx                         body[0].r0c0[0] 2r/4c  τ=[4, 2]
+      finance_019.docx                   body[668]   2r/3c  τ=[3, 2]
+      c3bc6a14c7c2a8d9d7562b8f56ac54137d body[37]    2r/4c  τ=[4, 1]
+
+## 꼬리′ (셀 둘 · 첫 칸 ℓ=1 · 둘째 칸이 남은 열 전부 ≥2)
+   발화 행 **12행** · 9표 · 7문서
+      16de187abbb5aca878248ece205da1 body[0]     r3   4열  참석자                                | 
+      342a9a307ebf61d86ca754bb97f18a body[157]   r13  6열  2.                                 | Раздел 2. Показатели эффекти
+      60329.docx                     body[0].r0c0[0] r1   4열  LOA No.:                           | LOA 1(10/08/2015)
+      6fdbcb0e5df376235093094c63d511 body[67]    r2   4열  사용습도                               | 5~95%, 이슬 맺힘이 없을 것
+      6fdbcb0e5df376235093094c63d511 body[67]    r3   4열  주위환경                               | .부식성 가스 및 먼지가 없는 곳에서 사용.전기 자
+      c3bc6a14c7c2a8d9d7562b8f56ac54 body[1]     r8   8열  작가약력                               | 경력(학력/전시/수상/소장처)
+      c3bc6a14c7c2a8d9d7562b8f56ac54 body[1]     r9   8열                                     | (연도별로 기재)
+      finance_019.docx               body[622]   r10  4열  Director-General, DTIS – Andrew Ho | Permanent Ex-Officio member 
+      finance_019.docx               body[668]   r1   3열  Total out of pocket expenses       | $510.07
+      finance_019.docx               body[674]   r8   6열  No. scheduled meetings/sessions    | 6
+      finance_019.docx               body[674]   r9   6열  Total out of pocket expenses       | 0
+      sample.docx                    body[31]    r4   5열  비고                                 | 1. 측정 재료는 최 외곽 층 Wind 측정 결과로
+
+## A-2 머리 물려받기 (구현하지 않았다 — 발화 수만 센다)
+   머리가 없는 뒤쪽 조각 **58개**
+   그중 앞 조각의 본문 τ 와 같고 앞 조각에 머리가 있다 → **물려받는다 5개**
+   물려받지 못한다 **53개**
+      이력서_작성본.docx                     body[0]     조각4  τ 2 vs 앞 4 · 앞 머리 1행
+      06e81d54488de26e85451215c16a5f56 body[2]     조각2  τ 4 vs 앞 4 · 앞 머리 0행
+      06e81d54488de26e85451215c16a5f56 body[2]     조각3  τ 4 vs 앞 4 · 앞 머리 0행
+      06e81d54488de26e85451215c16a5f56 body[2]     조각4  τ 4 vs 앞 4 · 앞 머리 0행
+      06e81d54488de26e85451215c16a5f56 body[2]     조각5  τ 4 vs 앞 4 · 앞 머리 0행
+      1f1910fc44079d614e8bda137522c728 body[1]     조각3  τ 2 vs 앞 3 · 앞 머리 1행
+      1f1910fc44079d614e8bda137522c728 body[1]     조각4  τ 6 vs 앞 2 · 앞 머리 0행
+      1f1910fc44079d614e8bda137522c728 body[1]     조각5  τ 2 vs 앞 6 · 앞 머리 0행
+
+## A-2 전폭 행을 D3 로 넘기면 (지금 라벨을 읽는다)
+   전폭 행의 문단 **437개**
+      text       detail -          ×290
+      artifact   detail empty      ×139
+      heading    detail 3          ×4
+      list       detail ordered    ×2
+      caption    detail table      ×1
+      heading    detail 5          ×1
+
+## 머리 판정 하한 — `tblStylePr type="firstRow"`
+   실제 서식(굵게·음영)을 만드는 firstRow 스타일을 **가진 문서** 22개
+   그 스타일을 **쓰는** `data` 표 **23개**
+   그중 현행 `header_row` 가 거짓인 표 **14개** ← 늘어날 수 있는 상한
+      ×11  LightShading-Accent3         굵게 True · 음영 False
+      ×10  LightShading                 굵게 True · 음영 False
+      ×9   ColorfulGrid                 굵게 True · 음영 True
+      ×9   ColorfulGrid-Accent1         굵게 True · 음영 True
+      ×9   ColorfulGrid-Accent2         굵게 True · 음영 True
+      ×9   ColorfulGrid-Accent3         굵게 True · 음영 True
+      ×9   ColorfulGrid-Accent4         굵게 True · 음영 True
+      ×9   ColorfulGrid-Accent5         굵게 True · 음영 True
+      ×9   ColorfulGrid-Accent6         굵게 True · 음영 True
+      ×9   ColorfulList                 굵게 True · 음영 True
+===== table_merge_header.py (before) =====
+
+경로 325개 · 잰 것 324개 · 실패 1개
+`data` 표 466개
+
+F-21 전폭 병합 행 329행 · 47문서 · 더해진 글자 62781자
+     최대 되풀이 12/12 ( body[1] 행5)
+     한 행이 더한 글자 최대 6255자 (body[0] 행4 · 2085자 × 3)
+F-22 머리 행 연속 2행 이상 59표 · 29문서
+     그중 `header_row` 거짓 55표 · 본문 행이 남는 것 37표
+     최대 머리 3행 / 13행 (body[222])
+===== abstract_regrade.py (before) =====
+## 분모
+
+| 집합 | 파일 | 잰 것 | 재지 못한 것 |
+|---|---:|---:|---:|
+| A | 93 | 92 | 1 |
+| B | 7 | 7 | 0 |
+| C | 205 | 205 | 0 |
+| 우리 | 20 | 20 | 0 |
+
+모집단 P (삭제된 `abstract` 분기에 닿는 표): **48건 · 26문서**
+
+## 기준 D × 기준 S 교차표
+
+| 집합 | 기준 D | S성립 (전폭 행 있다) | S불성립 | 합 |
+|---|---|---:|---:|---:|
+| B | 키-값 | 1 | 1 | 2 |
+| B | 모호 | 0 | 1 | 1 |
+| C | 한절포장 | 1 | 0 | 1 |
+| C | 키-값 | 7 | 8 | 15 |
+| C | 모호 | 1 | 26 | 27 |
+| 우리 | 키-값 | 1 | 0 | 1 |
+| 우리 | 모호 | 1 | 0 | 1 |
+| **합** | | **12** | **36** | **48** |
+
+기준 H (전폭 행이 문단 2개 이상을 담았다): C 5건 · 우리 1건
+
+## 예시 — 원문 그대로
+
+### S성립 (12건 중 8건)
+
+    B finance_019.docx body[661]  5x2 폭=2 전폭행=[0]  D=키-값 H=아니오
+        r0  전폭 span=2   TOURISM AND EVENTS QUEENSLAND BOARD
+        r1       span=2   Act or instrument | Tourism and Events Queensland Act 2012
+        r2       span=2   Functions | The primary role of TEQ’s Board is to provide strategic direction, eff… (총 376자 · 문단 1개)
+        r3       span=2   Achievements | During 2022-23, the TEQ Board supported the development of The TEQ Blu… (총 1783자 · 문단 6개)
+        r4       span=2   Financial reporting | The transactions of the entity are accounted for in the financial stat… (총 139자 · 문단 1개)
+
+    C 07eecf7ad737871ca1956758fba71910a6ad9fcf463d52 body[33]  3x2 폭=2 전폭행=[0]  D=키-값 H=아니오
+        r0  전폭 span=2   2023년도 제4회 계약심의위원회 회의록
+        r1       span=2   발언자 | 발언내용
+        r2       span=2   위원장간사위원장간사위원장구매팀장위원장●●●위원구매팀장●●●위원구매팀장★★★위원★★★위원★★★위원구매팀장구매팀원◑◑◑위원◑◑◑위… (총 145자 · 문단 35개) | 제4회 계약심의위원회 개최를 위해 성원보고 해 주시기 바랍니다.공사 계약심의위원회 설치 및 운영에 관한 내규 제6조에 의거, … (총 8478자 · 문단 53개)
+
+    C 28dd0ac0cbcccd32bebfd6584c67c9363adb84d01006cd body[0]  3x2 폭=2 전폭행=[1]  D=한절포장 H=예
+        r0       span=2   (빔) | (빔)
+        r1  전폭 span=2   고교학점제 전면 도입 대비맞춤형 진로·학업 설계 상담 신청 방법 안내 매뉴얼
+        r2       span=2   (빔) | (빔)
+
+    C 4a2b2bd6f3a4b512e0d6f35d917d0ffe3b758d37b9bade body[0]  10x3 폭=6 전폭행=[3, 9]  D=키-값 H=예
+        r0       span=6   (빔) | (빔) | (빔)
+        r1       span=6   성남시 분당구 대왕판교로606번길 58 | 공증인 이문수 사무소 | TEL 031-778-7009
+        r2       span=6   2층 제2-25호(판교푸르지오월드마크) | (빔) | FAX 031-624-5292
+        r3  전폭 span=6   확   인   서
+        r4       span=6   법    인    명 | (빔)
+        r5       span=6   회  의  종  류 | 이사회
+        r6       span=6   소  집  일  시 | 20    년      월      일
+        r7       span=6   소집통지발송일 | □ 발송일 : □ 상법 제390조 제4항에 의거 소집통지를 생략함  (이사 및 감사 전원의 동의가 있는 경우)
+        r8       span=6   회  의  안  건 | (빔)
+        r9  전폭 span=6   본인은 위 의사록에 관하여 위 법인의 대표자로서 위 회의가       적법하게 소집되었으며, 결의의 절차와 내용이 진실에 부합… (총 232자 · 문단 7개)
+
+    C 8de00ce0b1edea00e7a98138b95fe13906cd17c3b706c6 body[3]  4x3 폭=3 전폭행=[0, 2, 3]  D=키-값 H=예
+        r0  전폭 span=3   (빔)
+        r1       span=3   23.09.2025 | № | 1505
+        r2  전폭 span=3   г.  Новоалтайск
+        r3  전폭 span=3   Об усилении мер пожарной безопасностина объектах жизнеобеспечения в ос… (총 133자 · 문단 4개)
+
+    C b6f6c7d44b86d0974df06500a8816c9a08b211057493f6 body[136]  3x2 폭=2 전폭행=[0]  D=키-값 H=아니오
+        r0  전폭 span=2   2022년도 제12회 계약심의위원회 회의록
+        r1       span=2   발언자 | 발언내용
+        r2       span=2   위원장간사위원장간사(구매팀장)위원장위원들위원장제안부서장(설비자재팀장)위원장 | 성원이 되었는지 보고해주십시오. 공사 계약심의위원회 설치 및 운영에 관한 내규 제6조에 의거, 재적위원 8명 중 8명 참석으로… (총 679자 · 문단 12개)
+
+    C c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd53 body[1]  11x6 폭=8 전폭행=[10]  D=키-값 H=예
+        r0       span=8   (빔) | (빔) | 접수번호 | (빔)
+        r1       span=8   (빔) | (빔) | (빔)
+        r2       span=8   출품자 | 성    명 | 한글                   영문 | 휴대폰
+        r3       span=8   (빔) | (빔) | (빔) | (빔)
+        r4       span=8   (빔) | 생년월일 | 년      월      일 | 성 별 | 남 · 여
+        r5       span=8   (빔) | 주    소 | (빔)
+        r6       span=8   (빔) | E-mail | (빔) | 전 화 | (빔)
+        r7       span=8   (빔) | (빔) | (빔) | (빔) | (빔) | (빔)
+        r8       span=8   작가약력 | 경력(학력/전시/수상/소장처)
+        r9       span=8   (빔) | (연도별로 기재)
+        r10 전폭 span=8   본인은 단원미술제 공모요강을 준수하며 반출 기간 내에 작품을 반출하지 않을 때는 손·망실에 대한 책임을 주최측에 묻지 않음에 … (총 152자 · 문단 4개)
+
+    C c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd53 body[3]  6x3 폭=3 전폭행=[2, 3, 4, 5]  D=모호 H=예
+        r0       span=3   (빔) | <개인정보 수집 • 이용 동의서> | (빔)
+        r1       span=3   (빔) | (빔) | (빔)
+        r2  전폭 span=3   (빔)
+        r3  전폭 span=3   재단법인 안산문화재단은 단원미술제 작품접수를 위해 아래와 같은 개인정보를 수집합니다.1. 개인정보 수집 · 이용 목적- 단원미… (총 362자 · 문단 11개)
+        r4  전폭 span=3   개인정보 수집 및 이용에 동의하십니까?     동의함(    )     동의하지 않음(    )
+        r5  전폭 span=3   2019년    월     일성 명 :            (서명) 재단법인 안산문화재단 귀하
+
+### S불성립 (36건 중 4건)
+
+    B finance_019.docx body[668]  2x3 폭=3 전폭행=없음  D=모호 H=아니오
+        r0       span=3   No. scheduled meetings/sessions | Board:Ordinary board meetings: 5Special board meetings: 0 | Committees:Audit and Remuneration Committee meetings: 4Events Committe… (총 142자 · 문단 4개)
+        r1       span=3   Total out of pocket expenses | $510.07
+
+    B finance_019.docx body[671]  5x2 폭=3 전폭행=없음  D=키-값 H=아니오
+        r0       span=3   GOLD COAST EVENTS MANAGEMENT LTD | (빔)
+        r1       span=3   Act or instrument | Corporations Act 2001
+        r2       span=3   Functions | Gold Coast Events Management Ltd (GCEM) trades as Events Management Qu… (총 244자 · 문단 1개)
+        r3       span=3   Achievements | During 2022-23 the company delivered the 2022 Gold Coast Marathon and … (총 1456자 · 문단 5개)
+        r4       span=3   Financial reporting | The transactions of the entity are accounted for in the financial stat… (총 139자 · 문단 1개)
+
+    C 0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3 body[17]  2x6 폭=7 전폭행=없음  D=모호 H=아니오
+        r0       span=7   (빔) | (빔) | (빔) | (빔) | (빔) | «____» ___________ 20__ г.
+        r1       span=7   (Должность Руководителя организацииили лица, действующего по доверенно… (총 74자 · 문단 2개) | (빔) | (подпись) | (빔) | (Фамилия И.О.) | М.П.
+
+    C 0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3 body[39]  2x6 폭=6 전폭행=없음  D=모호 H=아니오
+        r0       span=6   (빔) | (빔) | (빔) | (빔) | (빔) | «____» ___________ 20__ г.
+        r1       span=6   (Должность Руководителя организацииили лица, действующего по доверенно… (총 74자 · 문단 2개) | (빔) | (подпись) | (빔) | (Фамилия И.О.) | М.П.
+
+===== table_stage1_sketch.py 7eddd8e4 body[0] (before) =====
+========================================================================
+7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx  body[0]  (퇴화가 아니다)
+-- 현재 --
+|  | Qualitative and quantitative analysis of prednisone chemical content in rheumatic herbs in Magelang RegionRiza Nur Afifah1, Arief Kusuma Wardani1*, Tiara Mega Kusuma11 Program Studi Farmasi, Fakultas Ilmu Kesehatan, Universitas Muhammadiyah Magelang, Magelang, Indonesia | Qualitative and quantitative analysis of prednisone chemical content in rheumatic herbs in Magelang RegionRiza Nur Afifah1
+| --- | --- | --- | --- | --- | --- | --- |
+|  | DOI: https://doi.org/10.29303/sjp.v6i1.358 | DOI: https://doi.org/10.29303/sjp.v6i1.358 | DOI: https://doi.org/10.29303/sjp.v6i1.358 | DOI: https://doi.org/10.29303/sjp.v6i1.358 | DOI: https://doi.org/10.29303/sjp.v6i1.358 |  |
+| Article Info | Article Info | Article Info | Article Info | Article Info | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, name
+| Received | Received | : | : | 2024-01-18 | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, namely samples of herbs A, B, C, D a
+| Revised | Revised | : | : | 2024-11-29 | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, namely samples of herbs A, B, C, D and
+| Accepted | Accepted | : | : | 2024-12-24 | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, namely samples of herbs A, B, C, D a
+|  |  |  |  |  | Keywords: BKO Prednisone; KLT; UV-Vis Spectrophotometry. | Keywords: BKO Prednisone; KLT; UV-Vis Spectrophotometry. |
+|  |  |  |  |  |  |  |
+| Citation: | Citation: | Citation: | Afifah, R. N., Wardani, A. K., & Kusuma, T. M. (2025). Qualitative and quantitative analysis of prednisone chemical content in rheumatic herbs in Magelang Region. Sasambo Journal of Pharmacy, 6(1), 1-6. doi: https://doi.org/10.29303/sjp.v6i1.358 | Afifah, R. N., Wardani, A. K., & Kusuma, T. M. (2025). Qualitative and quantitative analysis of prednisone chemica
+-- R1…R4 --
+|  |  |  |  |  |  |  |
+| --- | --- | --- | --- | --- | --- | --- |
+|  | Qualitative and quantitative analysis of prednisone chemical content in rheumatic herbs in Magelang RegionRiza Nur Afifah1, Arief Kusuma Wardani1*, Tiara Mega Kusuma11 Program Studi Farmasi, Fakultas Ilmu Kesehatan, Universitas Muhammadiyah Magelang, Magelang, Indonesia | Qualitative and quantitative analysis of prednisone chemical content in rheumatic herbs in Magelang RegionRiza Nur Afifah1
+|  | DOI: https://doi.org/10.29303/sjp.v6i1.358 | DOI: https://doi.org/10.29303/sjp.v6i1.358 | DOI: https://doi.org/10.29303/sjp.v6i1.358 | DOI: https://doi.org/10.29303/sjp.v6i1.358 | DOI: https://doi.org/10.29303/sjp.v6i1.358 |  |
+| Article Info | Article Info | Article Info | Article Info | Article Info | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, name
+| Received | Received | : | : | 2024-01-18 | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, namely samples of herbs A, B, C, D a
+| Revised | Revised | : | : | 2024-11-29 | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, namely samples of herbs A, B, C, D and
+| Accepted | Accepted | : | : | 2024-12-24 | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, namely samples of herbs A, B, C, D a
+Keywords: BKO Prednisone; KLT; UV-Vis Spectrophotometry.
+Citation: Afifah, R. N., Wardani, A. K., & Kusuma, T. M. (2025). Qualitative and quantitative analysis of prednisone chemical content in rheumatic herbs in Magelang Region. Sasambo Journal of Pharmacy, 6(1), 1-6. doi: https://doi.org/10.29303/sjp.v6i1.358
+
+===== table_stage1_sketch.py table_gridbefore body[0] (before) =====
+========================================================================
+table_gridbefore.docx  body[0]  (퇴화가 아니다)
+-- 현재 --
+|  | Bits | Bits | Bits | Bits | Bits | Bits | Bits | Bits |  |  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 |  |  |
+|  |  |  |  |  |  |  |  |  |  |  |
+|  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |  | TEXT |
+|  | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |  | BINARY |
+|  | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |  | HYPERLINKS |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |  | FILEURL |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |  | LOCATION |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 |  | ENHANCED STATUS |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 |  | Value allocated for use in interworking (NOTE) |
+|  | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |  | LOCATION ALTITUDE |
+|  | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |  | LOCATION TIMESTAMP |
+| 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |  | CODED TEXT |
+|  |  |  |  |  |  |  |  |  |  |  |
+|  | All other values are reserved. | All other values are reserved. | All other values are reserved. | All other values are reserved. | All other values are reserved. | All other values are reserved. | All other values are reserved. | All other values are reserved. | All other values are reserved. | All other values are reserved. |
+|  | NOTE:	Usage of this value is described in 3GPP TS 29.582 [48]. | NOTE:	Usage of this value is described in 3GPP TS 29.582 [48]. | NOTE:	Usage of this value is described in 3GPP TS 29.582 [48]. | NOTE:	Usage of this value is described in 3GPP TS 29.582 [48]. | NOTE:	Usage of this value is described in 3GPP TS 29.582 [48]. | NOTE:	Usage of this value is described in 3GPP TS 29.582 [48]. | NOTE:
+-- R1…R4 --
+|  |  |  |  |  |  |  |  |  |  |  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | Bits | Bits | Bits | Bits | Bits | Bits | Bits | Bits |  |  |
+|  | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 |  |  |
+|  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |  | TEXT |
+|  | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |  | BINARY |
+|  | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |  | HYPERLINKS |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |  | FILEURL |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |  | LOCATION |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 |  | ENHANCED STATUS |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 |  | Value allocated for use in interworking (NOTE) |
+|  | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |  | LOCATION ALTITUDE |
+|  | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |  | LOCATION TIMESTAMP |
+0 1 CODED TEXT
+All other values are reserved.
+NOTE:	Usage of this value is described in 3GPP TS 29.582 [48].
+
+
+
+## 전문 — 모은 뒤
+
+===== table_stage1.py (after) =====
+
+경로 325개 · 잰 것 324개 · 실패 1개
+   실패 alternate_document_path.docx — ValueError: word/document.xml 이 없다: /Users/minssu_kim/Desktop/word2md/05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
+`data` 표 466개 · 조각 657개
+
+## 1. 포장
+   sdt_tr        0개 ·   0문서
+   sdt_tc        6개 ·   3문서
+   cx_tr         0개 ·   0문서
+   cx_tc         0개 ·   0문서
+   binding      11개 ·   3문서
+   xpath 대상 7종
+      ×4    /ns0:Properties[1]/ns0:Company[1]
+      ×2    /ns0:coreProperties[1]/ns1:title[1]
+      ×1    /ns0:CoverPageProperties[1]/ns0:PublishDate[1]
+      ×1    /ns0:coreProperties[1]/ns1:creator[1]
+      ×1    /ns0:coreProperties[1]/ns1:subject[1]
+      ×1    /ns1:coreProperties[1]/ns0:subject[1]
+      ×1    /ns1:coreProperties[1]/ns0:title[1]
+
+## 2. 논리 열
+   gridSpan>1 셀 1774개 · 그중 가짜 병합(ℓ=1) **1089개 (61.4%)**
+   가짜 병합이 되풀이한 글자 **40293자**
+   가짜 병합을 가진 표 16개 · 15문서
+   논리 열 < 격자 열 인 표 15개
+   (격자 열, 논리 열 최대) 상위
+       2 →  2  ×148
+       3 →  3  ×90
+       4 →  4  ×73
+       5 →  5  ×50
+       6 →  6  ×33
+       9 →  9  ×18
+       7 →  7  ×16
+       8 →  8  ×10
+   tblGrid 선언 ≠ 실측 extent 인 표 0개
+
+## 3. 조각
+   표당 조각 수 {1: 437, 2: 13, 3: 6, 4: 2, 5: 2, 6: 2, 8: 1, 10: 1, 14: 1, 114: 1}
+   전폭 행 345행 · 그중 빈 전폭 행 **132행**
+   전폭 행을 가진 표 93개 · 50문서
+   빈 행 402행 · 그것을 가진 표 73개
+
+## 4. 판정 분포
+   R1 발화 93표 · R2 발화 54표 · R3 발화 67표 · 변화 없음 278표
+   교차표 (R1, R2, R3) → 표 수
+      (False, False, False) 299
+      (True, False, False) 48
+      (False, False, True) 46
+      (False, True, False) 28
+      (True, True, False) 24
+      (True, False, True) 19
+      (True, True, True) 2
+   글자 보존 — 잃은 칸 0 · 늘어난 칸 0
+   칸 수 31228 → 23318 · 글자 868324 → 608041 (−260283자)
+
+## 5. 머리
+   현행 header_row 참 **179표**
+   새 정의로 머리가 잡힌 조각 **291개** (전체 657조각)
+   그중 2행 이상 **53조각** · 빈 모서리로 잡힌 것 **23조각**
+   머리 행 수 분포 {0: 366, 1: 238, 2: 25, 3: 13, 4: 3, 5: 2, 6: 5, 7: 1, 8: 1, 16: 1, 17: 1, 28: 1}
+   현행 거짓인데 새 정의가 머리를 잡은 표 95개
+
+## 6. 꼬리
+   꼬리 행 84행 · 꼬리가 있는 조각 38개
+   꼬리 첫 칸 글자 상위 20 (**관찰용. 판정에 쓰지 않는다**)
+      ×6   ОБЩЕЕ КОЛИЧЕСТВО ЧАСОВ ПО ПРОГРАММЕ
+      ×2   Total out of pocket expenses
+      ×2   Итого:
+      ×2   학부모/보호자 서명:
+      ×1   (Должность Руководителя организацииили лица, действующего по
+      ×1   0
+      ×1   2.
+      ×1   3.2. Видео о проекте
+      ×1   Citation:
+      ×1   Director-General, DTIS – Andrew Hopper
+      ×1   Electoral Amendment (Finance and Other Matters) Act 2023 Pt.
+      ×1   Fraser Coast*
+      ×1   LOA No.:
+      ×1   Local Government Amendment Act 2024 Pt. 2 (other than s. 4(1
+      ×1   Mackay*
+      ×1   No. scheduled meetings/sessions
+      ×1   Outback Queensland*
+      ×1   TOTAL SCORE
+      ×1   Total Number of Practicum Hours:
+      ×1   Workers Compensation and Injury Management Act 2023 Pt. 15 D
+
+## 7. 그림 칸
+   세로 병합된 그림 칸(restart) 2개 · 그림을 가진 표 9개
+   그림 셀 17개가 격자 슬롯 20개를 차지한다 → 되풀이 **3칸**
+
+## 8. 문서 전체가 표인 문서
+   본문 글자 중 표 안 글자 비율 — 분위 0.000 · 0.000 · 0.000 · 0.271 · 0.974 · 1.000
+   0.9 이상 40문서 · 0.5 이상 69문서 · 0 인 문서 179개
+   상위 10문서
+      1.0000  16de187abbb5aca878248ece205da13d7e850ca8e0b69bb562913141d85285
+      1.0000  1f2668ba99b6b34a62f7c79ce4b09319e4400b1ee42cce3b2041515c1ef11c
+      1.0000  331965935cf7526ee1e24ac5ef22474f626038cf7b9fb5bf1e00b377a1024a
+      1.0000  39f82de29c3b81f18990a73968d1f8e502a791c7967bce033d2aa9f0a021e2
+      1.0000  4a2b2bd6f3a4b512e0d6f35d917d0ffe3b758d37b9bade44b45807acdd150b
+      1.0000  528b6aebd096705347eaf972160ccc2fbb49e7d85744d21769c0e327a89fe2
+      1.0000  60329.docx
+      1.0000  6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706
+      1.0000  70539a6c24b2f7c04ad117f5ae4d45ffde79d11a09b407195859fa2882b237
+      1.0000  7168c3b2b6fedf997961ba26808cde9db5e9e144655d6ce5206f0c3094ebfd
+===== table_stage2_probe.py (after) =====
+
+문서 324 (실패 1) · `data` 표 466 · 조각 657
+
+## R2′ 위상 서명 (τ = 행의 셀 수)
+   살아 있는 행 ≥ 2 인 조각 589개
+   기하 서명으로 열 의미 없음 (R2 발화)   11조각
+   위상 서명으로 열 의미 없음 (R2′ 발화)  **6조각**
+   R2 는 발화하는데 R2′ 는 안 하는 조각   **5조각** (표로 남는다)
+   R2′ 가 발화하는데 R2 는 안 하는 조각   0조각 (있으면 부분집합이 깨진다)
+   R2′ 발화 전수 (살아 있는 행 ≥ 2)
+      57ba29f01d0c3931e0f5ff9e1c79850e5e body[804]   3r/6c  τ=[3, 2, 5]
+      a57732c3537d9d458a0f8b7b7c73a47e8c body[41]    3r/10c  τ=[5, 9, 7]
+      eb1eea3a774fdeaf29f907c07703fb4976 body[2]     3r/10c  τ=[6, 9, 10]
+      table_variable_width.docx          body[0]     3r/6c  τ=[5, 3, 4]
+      60329.docx                         body[0].r0c0[0] 2r/4c  τ=[4, 2]
+      finance_019.docx                   body[668]   2r/3c  τ=[3, 2]
+
+## 꼬리′ (셀 둘 · 첫 칸 ℓ=1 · 둘째 칸이 남은 열 전부 ≥2)
+   발화 행 **12행** · 9표 · 7문서
+      16de187abbb5aca878248ece205da1 body[0]     r3   4열  참석자                                | 
+      342a9a307ebf61d86ca754bb97f18a body[157]   r13  6열  2.                                 | Раздел 2. Показатели эффекти
+      60329.docx                     body[0].r0c0[0] r1   4열  LOA No.:                           | LOA 1(10/08/2015)
+      6fdbcb0e5df376235093094c63d511 body[67]    r2   4열  사용습도                               | 5~95%, 이슬 맺힘이 없을 것
+      6fdbcb0e5df376235093094c63d511 body[67]    r3   4열  주위환경                               | .부식성 가스 및 먼지가 없는 곳에서 사용.전기 자
+      c3bc6a14c7c2a8d9d7562b8f56ac54 body[1]     r8   8열  작가약력                               | 경력(학력/전시/수상/소장처)
+      c3bc6a14c7c2a8d9d7562b8f56ac54 body[1]     r9   8열                                     | (연도별로 기재)
+      finance_019.docx               body[622]   r10  4열  Director-General, DTIS – Andrew Ho | Permanent Ex-Officio member 
+      finance_019.docx               body[668]   r1   3열  Total out of pocket expenses       | $510.07
+      finance_019.docx               body[674]   r8   6열  No. scheduled meetings/sessions    | 6
+      finance_019.docx               body[674]   r9   6열  Total out of pocket expenses       | 0
+      sample.docx                    body[31]    r4   5열  비고                                 | 1. 측정 재료는 최 외곽 층 Wind 측정 결과로
+
+## A-2 머리 물려받기 (구현하지 않았다 — 발화 수만 센다)
+   머리가 없는 뒤쪽 조각 **173개**
+   그중 앞 조각의 본문 τ 와 같고 앞 조각에 머리가 있다 → **물려받는다 7개**
+   물려받지 못한다 **166개**
+      이력서_작성본.docx                     body[0]     조각4  τ 2 vs 앞 4 · 앞 머리 1행
+      06e81d54488de26e85451215c16a5f56 body[2]     조각2  τ 4 vs 앞 4 · 앞 머리 0행
+      06e81d54488de26e85451215c16a5f56 body[2]     조각3  τ 4 vs 앞 4 · 앞 머리 0행
+      06e81d54488de26e85451215c16a5f56 body[2]     조각4  τ 4 vs 앞 4 · 앞 머리 0행
+      06e81d54488de26e85451215c16a5f56 body[2]     조각5  τ 4 vs 앞 4 · 앞 머리 0행
+      1f1910fc44079d614e8bda137522c728 body[1]     조각3  τ 2 vs 앞 3 · 앞 머리 1행
+      1f1910fc44079d614e8bda137522c728 body[1]     조각4  τ 6 vs 앞 2 · 앞 머리 0행
+      1f1910fc44079d614e8bda137522c728 body[1]     조각5  τ 2 vs 앞 6 · 앞 머리 0행
+
+## A-2 전폭 행을 D3 로 넘기면 (지금 라벨을 읽는다)
+   전폭 행의 문단 **497개**
+      text       detail -          ×310
+      artifact   detail empty      ×176
+      heading    detail 3          ×4
+      list       detail ordered    ×4
+      caption    detail table      ×2
+      heading    detail 5          ×1
+
+## 머리 판정 하한 — `tblStylePr type="firstRow"`
+   실제 서식(굵게·음영)을 만드는 firstRow 스타일을 **가진 문서** 22개
+   그 스타일을 **쓰는** `data` 표 **23개**
+   그중 현행 `header_row` 가 거짓인 표 **14개** ← 늘어날 수 있는 상한
+      ×11  LightShading-Accent3         굵게 True · 음영 False
+      ×10  LightShading                 굵게 True · 음영 False
+      ×9   ColorfulGrid                 굵게 True · 음영 True
+      ×9   ColorfulGrid-Accent1         굵게 True · 음영 True
+      ×9   ColorfulGrid-Accent2         굵게 True · 음영 True
+      ×9   ColorfulGrid-Accent3         굵게 True · 음영 True
+      ×9   ColorfulGrid-Accent4         굵게 True · 음영 True
+      ×9   ColorfulGrid-Accent5         굵게 True · 음영 True
+      ×9   ColorfulGrid-Accent6         굵게 True · 음영 True
+      ×9   ColorfulList                 굵게 True · 음영 True
+===== table_merge_header.py (after) =====
+
+경로 325개 · 잰 것 324개 · 실패 1개
+`data` 표 466개
+
+F-21 전폭 병합 행 345행 · 50문서 · 더해진 글자 73227자
+     최대 되풀이 12/12 ( body[1] 행5)
+     한 행이 더한 글자 최대 6255자 (body[0] 행4 · 2085자 × 3)
+F-22 머리 행 연속 2행 이상 59표 · 29문서
+     그중 `header_row` 거짓 55표 · 본문 행이 남는 것 37표
+     최대 머리 3행 / 13행 (body[222])
+===== abstract_regrade.py (after) =====
+## 분모
+
+| 집합 | 파일 | 잰 것 | 재지 못한 것 |
+|---|---:|---:|---:|
+| A | 93 | 92 | 1 |
+| B | 7 | 7 | 0 |
+| C | 205 | 205 | 0 |
+| 우리 | 20 | 20 | 0 |
+
+모집단 P (삭제된 `abstract` 분기에 닿는 표): **48건 · 26문서**
+
+## 기준 D × 기준 S 교차표
+
+| 집합 | 기준 D | S성립 (전폭 행 있다) | S불성립 | 합 |
+|---|---|---:|---:|---:|
+| B | 키-값 | 1 | 1 | 2 |
+| B | 모호 | 0 | 1 | 1 |
+| C | 한절포장 | 1 | 0 | 1 |
+| C | 키-값 | 8 | 7 | 15 |
+| C | 모호 | 1 | 26 | 27 |
+| 우리 | 키-값 | 1 | 0 | 1 |
+| 우리 | 모호 | 1 | 0 | 1 |
+| **합** | | **13** | **35** | **48** |
+
+기준 H (전폭 행이 문단 2개 이상을 담았다): C 6건 · 우리 1건
+
+## 예시 — 원문 그대로
+
+### S성립 (13건 중 8건)
+
+    B finance_019.docx body[661]  5x2 폭=2 전폭행=[0]  D=키-값 H=아니오
+        r0  전폭 span=2   TOURISM AND EVENTS QUEENSLAND BOARD
+        r1       span=2   Act or instrument | Tourism and Events Queensland Act 2012
+        r2       span=2   Functions | The primary role of TEQ’s Board is to provide strategic direction, eff… (총 376자 · 문단 1개)
+        r3       span=2   Achievements | During 2022-23, the TEQ Board supported the development of The TEQ Blu… (총 1783자 · 문단 6개)
+        r4       span=2   Financial reporting | The transactions of the entity are accounted for in the financial stat… (총 139자 · 문단 1개)
+
+    C 07eecf7ad737871ca1956758fba71910a6ad9fcf463d52 body[33]  3x2 폭=2 전폭행=[0]  D=키-값 H=아니오
+        r0  전폭 span=2   2023년도 제4회 계약심의위원회 회의록
+        r1       span=2   발언자 | 발언내용
+        r2       span=2   위원장간사위원장간사위원장구매팀장위원장●●●위원구매팀장●●●위원구매팀장★★★위원★★★위원★★★위원구매팀장구매팀원◑◑◑위원◑◑◑위… (총 145자 · 문단 35개) | 제4회 계약심의위원회 개최를 위해 성원보고 해 주시기 바랍니다.공사 계약심의위원회 설치 및 운영에 관한 내규 제6조에 의거, … (총 8478자 · 문단 53개)
+
+    C 28dd0ac0cbcccd32bebfd6584c67c9363adb84d01006cd body[0]  3x2 폭=2 전폭행=[1]  D=한절포장 H=예
+        r0       span=2   (빔) | (빔)
+        r1  전폭 span=2   고교학점제 전면 도입 대비맞춤형 진로·학업 설계 상담 신청 방법 안내 매뉴얼
+        r2       span=2   (빔) | (빔)
+
+    C 4a2b2bd6f3a4b512e0d6f35d917d0ffe3b758d37b9bade body[0]  10x3 폭=6 전폭행=[3, 9]  D=키-값 H=예
+        r0       span=6   (빔) | (빔) | (빔)
+        r1       span=6   성남시 분당구 대왕판교로606번길 58 | 공증인 이문수 사무소 | TEL 031-778-7009
+        r2       span=6   2층 제2-25호(판교푸르지오월드마크) | (빔) | FAX 031-624-5292
+        r3  전폭 span=6   확   인   서
+        r4       span=6   법    인    명 | (빔)
+        r5       span=6   회  의  종  류 | 이사회
+        r6       span=6   소  집  일  시 | 20    년      월      일
+        r7       span=6   소집통지발송일 | □ 발송일 : □ 상법 제390조 제4항에 의거 소집통지를 생략함  (이사 및 감사 전원의 동의가 있는 경우)
+        r8       span=6   회  의  안  건 | (빔)
+        r9  전폭 span=6   본인은 위 의사록에 관하여 위 법인의 대표자로서 위 회의가       적법하게 소집되었으며, 결의의 절차와 내용이 진실에 부합… (총 232자 · 문단 7개)
+
+    C 7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef81 body[0]  9x4 폭=7 전폭행=[0, 1]  D=키-값 H=예
+        r0  전폭 span=5   Qualitative and quantitative analysis of prednisone chemical content i… (총 270자 · 문단 3개)
+        r1  전폭 span=5   DOI: https://doi.org/10.29303/sjp.v6i1.358
+        r2       span=7   Article Info | Abstract: Currently, there is a phenomenon that shows that many herbs … (총 962자 · 문단 1개)
+        r3       span=7   Received | : | 2024-01-18 | (빔)
+        r4       span=7   Revised | : | 2024-11-29 | (빔)
+        r5       span=7   Accepted | : | 2024-12-24 | (빔)
+        r6       span=7   (빔) | Keywords: BKO Prednisone; KLT; UV-Vis Spectrophotometry.
+        r7       span=7   (빔) | (빔)
+        r8       span=7   Citation: | Afifah, R. N., Wardani, A. K., & Kusuma, T. M. (2025). Qualitative and… (총 245자 · 문단 1개)
+
+    C 8de00ce0b1edea00e7a98138b95fe13906cd17c3b706c6 body[3]  4x3 폭=3 전폭행=[0, 2, 3]  D=키-값 H=예
+        r0  전폭 span=3   (빔)
+        r1       span=3   23.09.2025 | № | 1505
+        r2  전폭 span=3   г.  Новоалтайск
+        r3  전폭 span=3   Об усилении мер пожарной безопасностина объектах жизнеобеспечения в ос… (총 133자 · 문단 4개)
+
+    C b6f6c7d44b86d0974df06500a8816c9a08b211057493f6 body[136]  3x2 폭=2 전폭행=[0]  D=키-값 H=아니오
+        r0  전폭 span=2   2022년도 제12회 계약심의위원회 회의록
+        r1       span=2   발언자 | 발언내용
+        r2       span=2   위원장간사위원장간사(구매팀장)위원장위원들위원장제안부서장(설비자재팀장)위원장 | 성원이 되었는지 보고해주십시오. 공사 계약심의위원회 설치 및 운영에 관한 내규 제6조에 의거, 재적위원 8명 중 8명 참석으로… (총 679자 · 문단 12개)
+
+    C c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd53 body[1]  11x6 폭=8 전폭행=[10]  D=키-값 H=예
+        r0       span=8   (빔) | (빔) | 접수번호 | (빔)
+        r1       span=8   (빔) | (빔) | (빔)
+        r2       span=8   출품자 | 성    명 | 한글                   영문 | 휴대폰
+        r3       span=8   (빔) | (빔) | (빔) | (빔)
+        r4       span=8   (빔) | 생년월일 | 년      월      일 | 성 별 | 남 · 여
+        r5       span=8   (빔) | 주    소 | (빔)
+        r6       span=8   (빔) | E-mail | (빔) | 전 화 | (빔)
+        r7       span=8   (빔) | (빔) | (빔) | (빔) | (빔) | (빔)
+        r8       span=8   작가약력 | 경력(학력/전시/수상/소장처)
+        r9       span=8   (빔) | (연도별로 기재)
+        r10 전폭 span=8   본인은 단원미술제 공모요강을 준수하며 반출 기간 내에 작품을 반출하지 않을 때는 손·망실에 대한 책임을 주최측에 묻지 않음에 … (총 152자 · 문단 4개)
+
+### S불성립 (35건 중 4건)
+
+    B finance_019.docx body[668]  2x3 폭=3 전폭행=없음  D=모호 H=아니오
+        r0       span=3   No. scheduled meetings/sessions | Board:Ordinary board meetings: 5Special board meetings: 0 | Committees:Audit and Remuneration Committee meetings: 4Events Committe… (총 142자 · 문단 4개)
+        r1       span=3   Total out of pocket expenses | $510.07
+
+    B finance_019.docx body[671]  5x2 폭=3 전폭행=없음  D=키-값 H=아니오
+        r0       span=3   GOLD COAST EVENTS MANAGEMENT LTD | (빔)
+        r1       span=3   Act or instrument | Corporations Act 2001
+        r2       span=3   Functions | Gold Coast Events Management Ltd (GCEM) trades as Events Management Qu… (총 244자 · 문단 1개)
+        r3       span=3   Achievements | During 2022-23 the company delivered the 2022 Gold Coast Marathon and … (총 1456자 · 문단 5개)
+        r4       span=3   Financial reporting | The transactions of the entity are accounted for in the financial stat… (총 139자 · 문단 1개)
+
+    C 0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3 body[17]  2x6 폭=7 전폭행=없음  D=모호 H=아니오
+        r0       span=7   (빔) | (빔) | (빔) | (빔) | (빔) | «____» ___________ 20__ г.
+        r1       span=7   (Должность Руководителя организацииили лица, действующего по доверенно… (총 74자 · 문단 2개) | (빔) | (подпись) | (빔) | (Фамилия И.О.) | М.П.
+
+    C 0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3 body[39]  2x6 폭=6 전폭행=없음  D=모호 H=아니오
+        r0       span=6   (빔) | (빔) | (빔) | (빔) | (빔) | «____» ___________ 20__ г.
+        r1       span=6   (Должность Руководителя организацииили лица, действующего по доверенно… (총 74자 · 문단 2개) | (빔) | (подпись) | (빔) | (Фамилия И.О.) | М.П.
+
+===== table_stage1_sketch.py 7eddd8e4 body[0] (after) =====
+========================================================================
+7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx  body[0]  (퇴화가 아니다)
+-- 현재 --
+|  | Qualitative and quantitative analysis of prednisone chemical content in rheumatic herbs in Magelang RegionRiza Nur Afifah1, Arief Kusuma Wardani1*, Tiara Mega Kusuma11 Program Studi Farmasi, Fakultas Ilmu Kesehatan, Universitas Muhammadiyah Magelang, Magelang, Indonesia | Qualitative and quantitative analysis of prednisone chemical content in rheumatic herbs in Magelang RegionRiza Nur Afifah1
+| --- | --- | --- | --- | --- | --- | --- |
+|  | DOI: https://doi.org/10.29303/sjp.v6i1.358 | DOI: https://doi.org/10.29303/sjp.v6i1.358 | DOI: https://doi.org/10.29303/sjp.v6i1.358 | DOI: https://doi.org/10.29303/sjp.v6i1.358 | DOI: https://doi.org/10.29303/sjp.v6i1.358 |  |
+| Article Info | Article Info | Article Info | Article Info | Article Info | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, name
+| Received | Received | : | : | 2024-01-18 | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, namely samples of herbs A, B, C, D a
+| Revised | Revised | : | : | 2024-11-29 | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, namely samples of herbs A, B, C, D and
+| Accepted | Accepted | : | : | 2024-12-24 | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, namely samples of herbs A, B, C, D a
+|  |  |  |  |  | Keywords: BKO Prednisone; KLT; UV-Vis Spectrophotometry. | Keywords: BKO Prednisone; KLT; UV-Vis Spectrophotometry. |
+|  |  |  |  |  |  |  |
+| Citation: | Citation: | Citation: | Afifah, R. N., Wardani, A. K., & Kusuma, T. M. (2025). Qualitative and quantitative analysis of prednisone chemical content in rheumatic herbs in Magelang Region. Sasambo Journal of Pharmacy, 6(1), 1-6. doi: https://doi.org/10.29303/sjp.v6i1.358 | Afifah, R. N., Wardani, A. K., & Kusuma, T. M. (2025). Qualitative and quantitative analysis of prednisone chemica
+-- R1…R4 --
+Qualitative and quantitative analysis of prednisone chemical content in rheumatic herbs in Magelang RegionRiza Nur Afifah1, Arief Kusuma Wardani1*, Tiara Mega Kusuma11 Program Studi Farmasi, Fakultas Ilmu Kesehatan, Universitas Muhammadiyah Magelang, Magelang, Indonesia
+DOI: https://doi.org/10.29303/sjp.v6i1.358
+| Article Info | Article Info | Article Info | Article Info | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, namely samples of h
+| --- | --- | --- | --- | --- |
+| Received | : | : | 2024-01-18 | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, namely samples of herbs A, B, C, D and E, which
+| Revised | : | : | 2024-11-29 | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, namely samples of herbs A, B, C, D and E, which 
+| Accepted | : | : | 2024-12-24 | Abstract: Currently, there is a phenomenon that shows that many herbs consumed by the public contain medicinal chemicals (BKO). This study aims to identify the presence of BKO prednisone in rheumatic herbs and its levels. This study took five types of samples of rheumatic herbs in Magelang area with different brands, namely samples of herbs A, B, C, D and E, which
+Keywords: BKO Prednisone; KLT; UV-Vis Spectrophotometry.
+Citation: Afifah, R. N., Wardani, A. K., & Kusuma, T. M. (2025). Qualitative and quantitative analysis of prednisone chemical content in rheumatic herbs in Magelang Region. Sasambo Journal of Pharmacy, 6(1), 1-6. doi: https://doi.org/10.29303/sjp.v6i1.358
+
+===== table_stage1_sketch.py table_gridbefore body[0] (after) =====
+========================================================================
+table_gridbefore.docx  body[0]  (퇴화가 아니다)
+-- 현재 --
+|  | Bits | Bits | Bits | Bits | Bits | Bits | Bits | Bits |  |  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 |  |  |
+|  |  |  |  |  |  |  |  |  |  |  |
+|  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |  | TEXT |
+|  | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |  | BINARY |
+|  | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |  | HYPERLINKS |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |  | FILEURL |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |  | LOCATION |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 |  | ENHANCED STATUS |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 |  | Value allocated for use in interworking (NOTE) |
+|  | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |  | LOCATION ALTITUDE |
+|  | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |  | LOCATION TIMESTAMP |
+| 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |  | CODED TEXT |
+|  |  |  |  |  |  |  |  |  |  |  |
+|  | All other values are reserved. | All other values are reserved. | All other values are reserved. | All other values are reserved. | All other values are reserved. | All other values are reserved. | All other values are reserved. | All other values are reserved. | All other values are reserved. | All other values are reserved. |
+|  | NOTE:	Usage of this value is described in 3GPP TS 29.582 [48]. | NOTE:	Usage of this value is described in 3GPP TS 29.582 [48]. | NOTE:	Usage of this value is described in 3GPP TS 29.582 [48]. | NOTE:	Usage of this value is described in 3GPP TS 29.582 [48]. | NOTE:	Usage of this value is described in 3GPP TS 29.582 [48]. | NOTE:	Usage of this value is described in 3GPP TS 29.582 [48]. | NOTE:
+-- R1…R4 --
+|  |  |  |  |  |  |  |  |  |  |  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | Bits | Bits | Bits | Bits | Bits | Bits | Bits | Bits |  |  |
+|  | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 |  |  |
+|  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |  | TEXT |
+|  | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |  | BINARY |
+|  | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |  | HYPERLINKS |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |  | FILEURL |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |  | LOCATION |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 |  | ENHANCED STATUS |
+|  | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 |  | Value allocated for use in interworking (NOTE) |
+|  | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |  | LOCATION ALTITUDE |
+|  | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |  | LOCATION TIMESTAMP |
+0 1 CODED TEXT
+All other values are reserved.
+NOTE:	Usage of this value is described in 3GPP TS 29.582 [48].
+

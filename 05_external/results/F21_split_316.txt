@@ -1,0 +1,54 @@
+## 입력
+   받은 경로 **316** · 읽은 문서 **315** · 읽지 못한 것 **1**
+   읽지 못한 것: alternate_document_path.docx
+
+## 되풀이의 갈래 — 칸 수 · 더해진 글자 · 문서 · 전 정의 (ℓ = 표의 논리 열 수)
+   갈래           출력 경로                           칸      더한 글자     문서
+   부분 병합        GFM 행으로 낸다                   2496     135662     47
+   전폭 병합        꺼냈다 (r1_cut·drop)             296      37574     38
+   전폭 병합        한 번만 낸다 (r1_keep)             541      23671     19
+   부분 병합        한 번만 낸다 (r1_keep)              44       7556      2
+   부분 병합        꺼냈다 (r1_cut·drop)              36       2880      4
+
+## 되풀이의 갈래 — 칸 수 · 더해진 글자 · 문서 · 새 정의 (그 행의 살아 있는 칸 전부)
+   갈래           출력 경로                           칸      더한 글자     문서
+   부분 병합        GFM 행으로 낸다                   2496     135662     47
+   전폭 병합        꺼냈다 (r1_cut·drop)             332      40454     40
+   전폭 병합        한 번만 낸다 (r1_keep)             585      31227     21
+
+## **F-21** — 전폭 병합이 GFM 행으로 나가는 자리 · 전 정의 (ℓ = 표의 논리 열 수)
+   칸 **0** · 더한 글자 **0자** · 문서 **0개** · 행 0개
+
+## **F-21** — 전폭 병합이 GFM 행으로 나가는 자리 · 새 정의 (그 행의 살아 있는 칸 전부)
+   칸 **0** · 더한 글자 **0자** · 문서 **0개** · 행 0개
+
+## 갈래가 달라진 칸 — 전 정의 → 새 정의
+   칸 **16개**
+
+   문서                         표               행    n     폭    살아    글자  전 갈래                               새 갈래                               글자
+   7eddd8e4884fe1954f2cbdf0b5 body[0]      r0      5     7     5   270  부분 병합 × 꺼냈다 (r1_cut·drop)          전폭 병합 × 꺼냈다 (r1_cut·drop)          'Qualitative and quantitative analysis of'
+   7eddd8e4884fe1954f2cbdf0b5 body[0]      r1      5     7     5    42  부분 병합 × 꺼냈다 (r1_cut·drop)          전폭 병합 × 꺼냈다 (r1_cut·drop)          'DOI: https://doi.org/10.29303/sjp.v6i1.3'
+   85cb35fdf7932714261a91d7fc body[9145]   r14     6     8     6   139  부분 병합 × 한 번만 낸다 (r1_keep)          전폭 병합 × 한 번만 낸다 (r1_keep)          'Reprint of the Local Government Act\xa01995'
+   85cb35fdf7932714261a91d7fc body[9145]   r22     6     8     6   205  부분 병합 × 한 번만 낸다 (r1_keep)          전폭 병합 × 한 번만 낸다 (r1_keep)          'Reprint 2: The Local Government Act\xa01995'
+   85cb35fdf7932714261a91d7fc body[9145]   r28     6     8     6   164  부분 병합 × 한 번만 낸다 (r1_keep)          전폭 병합 × 한 번만 낸다 (r1_keep)          'Reprint 3: The Local Government Act\xa01995'
+   85cb35fdf7932714261a91d7fc body[9145]   r39     6     8     6   214  부분 병합 × 한 번만 낸다 (r1_keep)          전폭 병합 × 한 번만 낸다 (r1_keep)          'Reprint 4: The Local Government Act\xa01995'
+   85cb35fdf7932714261a91d7fc body[9145]   r45     6     8     6   184  부분 병합 × 한 번만 낸다 (r1_keep)          전폭 병합 × 한 번만 낸다 (r1_keep)          'Reprint 5: The Local Government Act\xa01995'
+   85cb35fdf7932714261a91d7fc body[9145]   r54     6     8     6   317  부분 병합 × 한 번만 낸다 (r1_keep)          전폭 병합 × 한 번만 낸다 (r1_keep)          'Reprint 6: The Local Government Act\xa01995'
+   85cb35fdf7932714261a91d7fc body[9145]   r59     6     8     6   149  부분 병합 × 한 번만 낸다 (r1_keep)          전폭 병합 × 한 번만 낸다 (r1_keep)          'Reprint 7: The Local Government Act 1995'
+   88556f1dbf9bbb826ddad180f8 body[259]    r0      5     6     5   120  부분 병합 × 꺼냈다 (r1_cut·drop)          전폭 병합 × 꺼냈다 (r1_cut·drop)          'Table 1.Money-Value Divisions andMaximum'
+   a93b5d624f59136580c85ebab6 body[15]     r1      4     6     4    20  부분 병합 × 한 번만 낸다 (r1_keep)          전폭 병합 × 한 번만 낸다 (r1_keep)          'Руководитель проекта'
+   a93b5d624f59136580c85ebab6 body[15]     r35     4     6     4    15  부분 병합 × 한 번만 낸다 (r1_keep)          전폭 병합 × 한 번만 낸다 (r1_keep)          'Команда проекта'
+   a93b5d624f59136580c85ebab6 body[15]     r36     4     6     4   197  부분 병합 × 한 번만 낸다 (r1_keep)          전폭 병합 × 한 번만 낸다 (r1_keep)          'В данном разделе следует заполнить нижеп'
+   c3bc6a14c7c2a8d9d7562b8f56 body[37]     r4      7     9     7    54  부분 병합 × 꺼냈다 (r1_cut·drop)          전폭 병합 × 꺼냈다 (r1_cut·drop)          '※ 15줄 내외로 간략하게 작성 (바탕체 12폰트)※ 작품설명 작성 시 '
+   table_gridbefore.docx      body[0]      r14    10    11    10    30  부분 병합 × 꺼냈다 (r1_cut·drop)          전폭 병합 × 꺼냈다 (r1_cut·drop)          'All other values are reserved.'
+   table_gridbefore.docx      body[0]      r15    10    11    10    62  부분 병합 × 꺼냈다 (r1_cut·drop)          전폭 병합 × 꺼냈다 (r1_cut·drop)          'NOTE:\tUsage of this value is described i'
+
+## 전폭 **행** 대조표 — 새 정의 대 `canon.is_full`
+   둘 다 전폭          573행
+   새 정의만             0행
+   canon 만           0행
+   어긋난 행 **0개**
+
+## 이 도구가 묻지 않는 것
+   세는 것은 **더해진 글자**뿐이다. 글자가 출력에 **한 번도 나가지
+   않는 것**을 묻는 칸이 없다 — 어느 갈래에도 그 수가 없다.
