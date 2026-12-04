@@ -17,6 +17,28 @@
 **출력용으로 이름을 바꿔 적기** 때문이고(원본은 `fig_b.jpg`), 그 이름 정책은
 Emitter 소관이다. 그래서 여기서는 해결률만 본다.
 
+**③ `Target` 네 꼴이 어떻게 풀리는가** — 합성 증인 (F-40).
+
+OPC 에서 `Target` 은 두 가지다. `/` 로 시작하면 **패키지 뿌리** 기준이고,
+그렇지 않으면 그 `.rels` 를 가진 파트의 디렉터리 기준이다. 앞의 것을 상대
+경로로 다루면 `base="word"` 와 이어 `word/word/footer1.xml` 이 되고, 그
+파일이 없으므로 `parse` 가 **파트를 통째로 건너뛴다** (F-40).
+
+우리 코퍼스는 `Target` 이 **전부 상대 경로**다 — 절대 경로는 외부 1문서에만
+있고 그 문서는 `00_test` 밖이다. `04_check` 는 `00_test/**/*.docx` 만 보므로
+(D-25) 전수만으로는 **초록**이고 변이를 잡지 못한다. 그래서 기댓값을 **글자로
+적은** 증인을 둔다 (§6.5) — `once`·`fields`·`tocs` 와 같은 방식이다.
+
+증인은 넷이고, 뒤의 둘이 **고치면서 지금 되는 것을 깨뜨리지 않았음**을
+증언한다.
+
+    (가) 절대 경로        `/word/footer1.xml`     → `word/footer1.xml`
+    (나) 상대 경로        `footer1.xml`           → `word/footer1.xml`
+    (다) 뿌리의 절대 경로  `/customXml/item1.xml`  → `customXml/item1.xml`
+    (라) 바깥 링크        `TargetMode="External"` → `url` 그대로
+
+(가)와 (나)는 **파트를 되찾는가**까지 본다 — 그것이 F-40 의 증상이다.
+
 사용법:
 
     PYTHONPATH=03_src python3 04_check/rels.py
@@ -28,14 +50,65 @@ import glob
 import os
 import re
 import sys
+import tempfile
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import ir0, parse                      # noqa: E402
+from word2md import rels as product                 # noqa: E402
 from word2md.dla import walk                        # noqa: E402
 
 _LINK = re.compile(r"\]\((https?://[^)\s]+)\)")
+
+# ── 합성 증인의 기댓값. **글자로 적는다** — 제품 코드에서 유도하지 않는다 ──
+#
+# `(rId, kind, path, url, external)`
+WITNESS = (
+    ("rAbs", "footer", "word/footer1.xml", "", False),          # (가)
+    ("rRel", "footer", "word/footer1.xml", "", False),          # (나)
+    ("rRoot", "customXml", "customXml/item1.xml", "", False),   # (다)
+    ("rOut", "hyperlink", "",                                   # (라)
+     "https://standards.example.co.kr/GR-HS-0311", True),
+)
+# 파트 증인 — 되찾아야 하는 파트와 그 안의 글자
+PART_NAME = "word/footer1.xml"
+PART_KIND = "footer"
+PART_TEXT = "꼬리말 글자"
+
+_RT = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
+_HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+         '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
+         '2006/relationships">')
+_WITNESS_RELS = (
+    _HEAD
+    + '<Relationship Id="rAbs" Type="%sfooter" '
+      'Target="/word/footer1.xml"/>' % _RT
+    + '<Relationship Id="rRel" Type="%sfooter" '
+      'Target="footer1.xml"/>' % _RT
+    + '<Relationship Id="rRoot" Type="%scustomXml" '
+      'Target="/customXml/item1.xml"/>' % _RT
+    + '<Relationship Id="rOut" Type="%shyperlink" TargetMode="External" '
+      'Target="https://standards.example.co.kr/GR-HS-0311"/>' % _RT
+    + "</Relationships>")
+
+_TYPES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+          'content-types"><Default Extension="xml" ContentType='
+          '"application/xml"/><Override PartName="/word/document.xml" '
+          'ContentType="application/vnd.openxmlformats-officedocument.'
+          'wordprocessingml.document.main+xml"/></Types>')
+_PKG_RELS = (_HEAD + '<Relationship Id="rId1" Type="%sofficeDocument" '
+             'Target="word/document.xml"/>' % _RT + "</Relationships>")
+_W = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/'
+      '2006/main"')
+_DOC = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:document %s><w:body><w:p><w:r><w:t>본문</w:t></w:r></w:p>'
+        "</w:body></w:document>" % _W)
+_FOOTER = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+           '<w:ftr %s><w:p><w:r><w:t xml:space="preserve">%s</w:t></w:r>'
+           "</w:p></w:ftr>" % (_W, PART_TEXT))
 
 
 def _refs(doc: ir0.Document):
@@ -80,8 +153,70 @@ def _report(case: str, docx: str, golden: str) -> bool:
     return resolved == images + links and not missing
 
 
+def _made(name: str, target: str) -> str:
+    """최소 `.docx` 를 임시 자리에 쓴다. 저장소에 파일을 넣지 않는다.
+
+    `target` 은 꼬리말 관계의 `Target` 원문이다 — (가)는 `/word/footer1.xml`,
+    (나)는 `footer1.xml`.
+    """
+    where = os.path.join(tempfile.gettempdir(), "w2m_rels")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, name + ".docx")
+    doc_rels = (_HEAD + '<Relationship Id="rId1" Type="%sfooter" '
+                'Target="%s"/>' % (_RT, target) + "</Relationships>")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", _TYPES)
+        zf.writestr("_rels/.rels", _PKG_RELS)
+        zf.writestr("word/document.xml", _DOC)
+        zf.writestr("word/_rels/document.xml.rels", doc_rels)
+        zf.writestr("word/footer1.xml", _FOOTER)
+    return path
+
+
+def targets(bad: list) -> None:
+    """증인 (가)~(라) — `Target` 네 꼴이 어떻게 풀리는가 (F-40)."""
+    got = product.Rels(
+        {"word/_rels/document.xml.rels": _WITNESS_RELS.encode("utf-8")})
+    rows = []
+    for rid, kind, path, url, external in WITNESS:
+        one = got.target(rid)
+        rows.append((rid, one.kind, one.path, one.url, one.external))
+        if (one.kind, one.path, one.url, one.external) != (kind, path, url,
+                                                           external):
+            bad.append("증인 %s — (kind %r · path %r · url %r · 외부 %r) 다"
+                       " (기대 %r · %r · %r · %r)"
+                       % (rid, one.kind, one.path, one.url, one.external,
+                          kind, path, url, external))
+    print("  %-18s %s" % ("증인 Target 4꼴",
+                          " · ".join("%s→%s" % (r[0], r[2] or r[3])
+                                     for r in rows)))
+
+
+def parts(bad: list) -> None:
+    """증인 (가)·(나) — 그 관계로 **파트를 되찾는가** (F-40 의 증상)."""
+    for name, label, target in (("abs", "가 절대", "/word/footer1.xml"),
+                                ("rel", "나 상대", "footer1.xml")):
+        doc = parse.parse(_made(name, target))
+        got = tuple((part.name, part.kind) for part in doc.parts)
+        text = ""
+        if doc.parts and doc.parts[0].blocks:
+            text = getattr(doc.parts[0].blocks[0], "text", "")
+        print("  %-18s Target=%-20r 파트 %s" % ("증인 " + label, target,
+                                                list(got)))
+        if got != ((PART_NAME, PART_KIND),):
+            bad.append("증인 (%s) — Target=%r 의 파트가 %s 다 (기대 %s)"
+                       % (label, target, list(got),
+                          [(PART_NAME, PART_KIND)]))
+        elif text != PART_TEXT:
+            bad.append("증인 (%s) — 파트의 글자가 %r 다 (기대 %r)"
+                       % (label, text, PART_TEXT))
+
+
 def main() -> int:
     good = True
+    bad: list = []
+    targets(bad)
+    parts(bad)
     for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
                                                 "*.golden.md"))):
         case = os.path.basename(golden)[:-len(".golden.md")]
@@ -92,8 +227,11 @@ def main() -> int:
     if os.path.exists(extra):
         _report("sample", extra, "")
     print()
+    for line in bad:
+        print("   %s" % line)
+    print("증인 — Target 4꼴 · 파트 2 · 어긋남 %d건" % len(bad))
     print("참조 해결과 정답지 URL: %s" % ("전부 일치" if good else "불일치 있음"))
-    return 0 if good else 1
+    return 0 if good and not bad else 1
 
 
 if __name__ == "__main__":
