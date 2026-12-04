@@ -921,7 +921,7 @@ if node.tag == "quote": → "> " 접두어      # :501
 | 블록 종류 (DB) | `list` `math` `chart` `figure` `artifact` `text` | 82·55·26·32·254·782 |
 | 평면 태그 (DR) | `text` `artifact` `heading` `list` `math` `table` `caption` `figure` `chart` `quote` | 779·254·107·82·55·52·49·32·26·3 |
 | 트리 묶음 | `root` `part` `section` `list` `table` `row` `figure` | 20·34·107·38·52·15·29 |
-| 컨테이너 | 명세 **9종** `body` `cell` `textbox` `footnote` `endnote` `header` `footer` `comment` `altChunk` (`ir1_schema.md:273`) | 때리는 것 **6종**: `cell` 729 · `body` 607 · `footnotes` 18 · `endnotes` 14 · `header` 11 · `footer` 8. **`comments`·`altChunk` 는 0건** · `textbox` 는 본문으로 펼친다 (D-53, 18문단) |
+| 컨테이너 | 명세 **9종** `body` `cell` `textbox` `footnote` `endnote` `header` `footer` `comment` `altChunk` (`ir1_schema.md:273`) | 때리는 것 **6종**: `cell` 729 · `body` 607 · `footnotes` 18 · `endnotes` 14 · `header` 11 · `footer` 8. **`comments`·`altChunk` 는 0건** · `textbox` 는 본문으로 펼친다 (D-53, 18문단). **`body` 는 `tag == "table"` 노드 52개를 뺀 값이다** — 그냥 세면 659 이고 여섯 수의 합 1,387 이 전체 1,439 와 다른 까닭이 그것이다 (Q-07 검증이 지적했다) |
 | provenance | `schema` `style` `heuristic` `""` | 404·131·125·779 |
 | Move reason | `caption_of` `anchor` `nested_table` `grid` | 14·5·6·**0** |
 
