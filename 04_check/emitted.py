@@ -388,7 +388,15 @@ def main(argv=()) -> int:
           % ("겨눈 집합" if argv else "상시 집합", len(docs), total,
              "전부 보존" if not bad else "**%d개 어긋남**" % bad,
              "" if not broken else "  (변환 실패 %d개)" % broken))
-    return 1 if bad or broken or check_witness() or check_f30() else 0
+    # **증인을 `or` 뒤에 두지 않는다.** 앞의 셈이 0 이 아니면 `or` 가
+    # 증인을 **부르지도 않는다** — 문서 집합에 거짓 경보가 하나라도 있는
+    # 동안 증인은 아무것도 지키지 못하고, 그 사이 증인이 겨눈 규칙이
+    # 깨져도 이 검사는 같은 줄만 찍는다. 둘을 각각 부른 뒤 합친다
+    witness = check_witness() + check_f30()
+    print()
+    print("합성 증인 2종 — %s"
+          % ("전부 통과" if not witness else "**%d종 어긋남**" % witness))
+    return 1 if bad or broken or witness else 0
 
 
 if __name__ == "__main__":
