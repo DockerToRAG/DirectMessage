@@ -1,0 +1,242 @@
+# Q-22 · `(가) 라벨 글자가 비었다` 전수 — 60줄
+
+05_external/data/docx-corpus/files/38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx
+   body[54]                       라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'Настоящийпорядокпринятия' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx
+   body[55]                       라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'Органомместногосамоуправ' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx
+   body[57]                       라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'Заинтересованноелицо–зас' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx
+   body[58]                       라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'Уведомлениеподаетсязаинт' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx
+   body[66]                       라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'Уведомлениеопланируемомс' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx
+   body[74]                       라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'Переченьдокументов,предо' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx
+   body[75]                       라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'КУведомлениюопланируемом' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx
+   body[84]                       라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'ПриемУведомленияосуществ' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx
+   body[85]                       라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'Входеличногоприемазаинте' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx
+   body[92]                       라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'ПрипоступленииУведомлени' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx
+   body[98]                       라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'ПрипоступленииУведомлени' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx
+   body[103]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'Специалист(сотрудник)Май' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx
+   body[109]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'Специалист(сотрудник)Май' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx
+   body[111]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'Специалист(сотрудник)Май' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[140]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'S.Specifications' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[141]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'S.1.IndicatingandRecordi' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[171]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'S.1.4.Graduations.' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[186]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'S.1.5.Indicators.' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[207]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'S.1.6.AdditionalOperatin' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[337]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'S.1.7.AdditionalOperatin' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[342]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'S.2.MeasuringElements.' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[364]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'S.2.4.StopMechanism.' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[391]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'S.2.7.WholesaleDevicesEq' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[409]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'S.3.DischargeLinesandVal' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[442]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'S.4.MarkingRequirements.' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[454]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'S.4.3.WholesaleDevices.' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[460]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'S.4.4.RetailDevices.' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[478]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'N.Notes' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[480]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'N.1.TestLiquid.' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[488]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'N.3.TestDrafts.' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[506]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'N.4.TestingProcedures.' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[542]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'N.4.3.Money-ValueComputa' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[550]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'N.4.4.PourandDrainTimes.' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[561]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'T.Tolerances' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[578]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'UR.UserRequirements' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[580]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'UR.1.SelectionRequiremen' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[581]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'UR.1.1.DischargeHose.' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[595]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'UR.2.InstallationRequire' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[604]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'UR.2.5.ProductStorageIde' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[610]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'UR.3.UseofDevice.' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[616]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'UR.3.2.UnitPriceandProdu' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[663]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'UR.3.6.TemperatureCompen' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[689]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'UR.4.MaintenanceRequirem' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+   body[702]                      라벨=''         numFmt=none           본문 · DB=(라벨 없음)/—
+   꼬리 'Liquid-MeasuringDeviceCo' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/8a6ee8e99fd4ecd484ee97c30ff3af081fb44e8405527831459bcb0651d85b5d.docx
+   body[206]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'Intheprogrammeasawhole,t' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[142]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'category1Astressormeanso' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[153]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'clinicallysignificantdis' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[172]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'DSM-5meanstheAmericanPsy' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[174]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'inhalantsmeansbreathable' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[176]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'MRCAmeanstheMilitaryReha' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[177]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'organicsolventsmeans:' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[182]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'relatedchildmeansyourbio' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[183]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'relevantservicemeans:' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[188]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'schizophrenia—seesubsect' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[189]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'severechildhoodabusemean' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[192]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'wheresuchseriousharmorne' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[193]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'SpecifiedList1ofdrugsmea' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[197]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'SpecifiedList2ofdrugsmea' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[215]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 'terminaleventmeansthepro' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+   body[221]                      라벨=''         numFmt=none           본문 · DB=list/ordered
+   꼬리 "VEAmeanstheVeterans'Enti" · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
