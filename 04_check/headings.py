@@ -43,7 +43,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
-from word2md import parse                                    # noqa: E402
+from word2md import emit, materialize, parse                 # noqa: E402
 from word2md.dla import headings, pipeline, stats, walk      # noqa: E402
 
 _HEAD = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
@@ -116,10 +116,13 @@ LONG = ("이 문단은 본문이다. 길이 관문의 바탕이 되는 중위 �
         "충분히 길게 적었고 제목 신호는 하나도 주지 않았다.")
 
 
-def _para(body: str, style: str = "", bold: bool = False) -> str:
+def _para(body: str, style: str = "", bold: bool = False,
+          outline: int = -1) -> str:
     pr = "<w:pPr>"
     if style:
         pr += '<w:pStyle w:val="%s"/>' % style
+    if outline >= 0:
+        pr += '<w:outlineLvl w:val="%d"/>' % outline
     pr += "</w:pPr>"
     rpr = "<w:rPr><w:b/></w:rPr>" if bold else ""
     return ("<w:p>" + pr + "<w:r>" + rpr
@@ -155,6 +158,71 @@ def _witness_doc() -> str:
         zf.writestr("word/styles.xml", STYLES)
         zf.writestr("word/document.xml", HEAD + body + TAIL)
     return path
+
+
+# h7 이상 접힘 증인의 기대값. **글자로 적는다** (AGENTS §6.5) —
+# `emit` 의 상한을 읽어 만들면 그 상수를 바꾼 변이를 놓친다
+FOLD_EXPECT = (("body[8]", 7), ("body[9]", 8))
+FOLD_FORBIDDEN = "#######"
+
+
+def _fold_doc() -> str:
+    """접힘 증인. `outlineLvl` 0~7 을 선언한 문단 여덟을 담는다.
+
+    `headings.label` 이 **상대 수준**을 주므로 단계를 여럿 둬야 7·8 이
+    나온다. 한둘만 두면 압축돼 h7 이 생기지 않는다.
+
+    **코퍼스에는 이 현상이 0 건이다** — `00_test` 20문서에서 h7 이상이
+    하나도 없다(실측). 외부 324경로에서도 26개·6문서뿐이고 검사기는
+    `00_test` 만 본다 (D-25). 그래서 합성 증인이 Red 를 만든다
+    (`once` 가 `w:sdt` 본문 블록에 쓴 것과 같은 방식).
+    """
+    body = "".join([_para(LONG), _para(LONG)]
+                   + [_para("수준 %d 제목" % (k + 1), outline=k)
+                      for k in range(8)])
+    where = os.path.join(tempfile.gettempdir(), "w2m_headings")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "fold_h7.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", TYPES)
+        zf.writestr("_rels/.rels", RELS)
+        zf.writestr("word/styles.xml", STYLES)
+        zf.writestr("word/document.xml", HEAD + body + TAIL)
+    return path
+
+
+def check_fold(bad: list) -> None:
+    """D-63 (a)② · D-85 — **접히는 것을 드러낸다.**
+
+    Markdown 에 `#` 이 여섯까지만 있으므로 접는 것 자체는 피할 수 없다.
+    요구는 **조용히 접지 않는 것**이고, `Output.folded` 가 그 자리를
+    적는다. 이 검사는 세 가지를 본다.
+
+        ① 접힌 자리가 기대와 같은가
+        ② 출력에 `#######` 이 **없는가** (일곱 개를 내면 GFM 이 제목으로
+           읽지 않는다)
+        ③ 접힌 블록의 글자가 출력에 **남아 있는가**
+    """
+    doc = parse.parse(_fold_doc())
+    labels = pipeline.run(doc)
+    result = materialize.apply(labels.refined, labels.tables,
+                               walk.tables(doc), pages=labels.pages1)
+    out = emit.render(doc, labels, result)
+    print()
+    print("## 증인 — h7 이상 접힘 (D-63 (a)② · D-85)")
+    for path, raw in out.folded:
+        print("   %-20s 원래 h%d → `######`" % (path, raw))
+    if not out.folded:
+        print("   (접힌 자리 없음)")
+    if out.folded != FOLD_EXPECT:
+        bad.append("접힘 증인 — 접힌 자리가 %s 다 (기대 %s)"
+                   % (list(out.folded), list(FOLD_EXPECT)))
+    if FOLD_FORBIDDEN in out.markdown:
+        bad.append("접힘 증인 — 출력에 `%s` 가 있다" % FOLD_FORBIDDEN)
+    for _path, raw in FOLD_EXPECT:
+        text = "수준 %d 제목" % raw
+        if text not in out.markdown:
+            bad.append("접힘 증인 — 접힌 블록의 글자가 사라졌다: %r" % text)
 
 
 def check_witness(bad: list) -> None:
@@ -211,6 +279,7 @@ def main() -> int:
 
     bad = []
     check_witness(bad)
+    check_fold(bad)
     if bad:
         print()
         for line in bad:

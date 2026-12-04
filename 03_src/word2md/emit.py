@@ -87,6 +87,11 @@ class Output:
     markdown: str = ""
     # (IR₀ 의 원본 경로, 내보낼 이름). 미디어를 쓰는 쪽이 이 짝을 쓴다
     media: Tuple[Tuple[str, str], ...] = ()
+    # **h7 이상이 `######` 로 접힌 자리** (D-63 (a)② · D-85).
+    # `(경로, 원래 수준)` 이고 문서 순서다. Markdown 에 `#` 이 여섯까지만
+    # 있으므로 접는 것 자체는 피할 수 없다 — **조용히 접지 않는 것**이
+    # 그 결정의 요구다
+    folded: Tuple[Tuple[str, int], ...] = ()
 
 
 class _Pen:
@@ -98,6 +103,8 @@ class _Pen:
         # 자동 번호의 글자 (S-2). `DN` 이 만든 라벨이고 **여기서 만들지
         # 않는다** — 표지를 두 곳에서 세면 한쪽만 고쳐진다
         self.numbers = {one.path: one for one in numbers}
+        # h7 이상이 접힌 자리. `_heading_line` 한 곳에서만 적는다
+        self.folded: List[Tuple[str, int]] = []
         self.source = source            # path → ir0.Paragraph
         self.node = {n.path: n for n in nodes}   # path → refined.Node
         self.tables = tables            # path → ir0.Table
@@ -340,19 +347,25 @@ def _pictures(para: ir0.Paragraph):
 
 
 def _heading_line(node: refined.Node, body: str,
-                  number: str = "") -> str:
+                  number: str = "", pen: Optional["_Pen"] = None) -> str:
     """제목 한 줄. **`#` 의 개수를 내는 자리는 여기 하나다.**
 
     `_paragraph` 와 `_data_table`(꺼낸 전폭 행 · F-30)이 함께 쓴다. 두 곳이
     따로 세면 한쪽만 고쳐질 수 있다 — F-30 이 바로 그 꼴이었다.
 
-    수준이 6 을 넘으면 `######` 로 접힌다. **접히는 것을 드러내는 일**은
-    D-63 (a) ② 의 몫이고 그 자리도 여기 하나다.
+    수준이 6 을 넘으면 `######` 로 접힌다. Markdown 에 `#` 이 여섯까지만
+    있으므로 접는 것 자체는 피할 수 없다. D-63 (a)② 가 요구한 것은
+    **조용히 접지 않는 것**이므로 `pen.folded` 에 적는다 (D-85) — 적는
+    자리도 여기 하나다.
     """
+    raw = 1
     try:
-        level = max(1, min(6, int(node.detail or 1)))
+        raw = int(node.detail or 1)
     except ValueError:
-        level = 1
+        raw = 1
+    level = max(1, min(6, raw))
+    if pen is not None and raw > 6:
+        pen.folded.append((node.path, raw))
     # **번호가 있으면 앞에 붙인다** (S-2). `1.1.2 측정 방법` 처럼 번호가
     # 제목의 일부로 읽히게 한다 — 번호는 꾸밈이 아니라 내용이다
     if number:
@@ -447,7 +460,7 @@ def _emit_paragraph(node: refined.Node, pen: _Pen, indent: str = "",
         # **구조적 굵게를 벗긴다.** `#` 가 이미 제목을 말한다. 정답지도
         # `#### 4.2.1 시험 장비` 로 적는다 (`L1_spec02:123`, 원문은 굵다)
         return ([_heading_line(node, _unmark(body),
-                              pen.number_of(node.path))]
+                              pen.number_of(node.path), pen)]
                 if body else [])
 
     # **떠 있지 않은 그림은 글자와 한 줄에 둔다.** 정답지가
@@ -768,7 +781,7 @@ def _data_table(group: tree.Group, pen: _Pen) -> List[str]:
             # 0건) — 0건이라는 사실과 규칙이 성립한다는 사실은 다르다
             first = pen.node.get(paths[0]) if len(paths) == 1 else None
             out.append(_heading_line(first, _unmark(got.strip()),
-                                     pen.number_of(first.path))
+                                     pen.number_of(first.path), pen)
                        if first is not None and first.tag == "heading"
                        else got.strip())
     if run:
@@ -1060,7 +1073,8 @@ def render(doc: ir0.Document, labels, result,
             out.append("")
     while out and not out[-1].strip():
         out.pop()
-    return Output(markdown="\n".join(out) + "\n", media=tuple(pen.media))
+    return Output(markdown="\n".join(out) + "\n", media=tuple(pen.media),
+                  folded=tuple(pen.folded))
 
 
 def _sites(doc: ir0.Document):
