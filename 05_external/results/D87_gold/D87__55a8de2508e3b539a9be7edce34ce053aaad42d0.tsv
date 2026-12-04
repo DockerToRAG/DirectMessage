@@ -1,0 +1,18 @@
+# 05_external/data/docx-corpus/files/55a8de2508e3b539a9be7edce34ce053aaad42d08c8222b0dcf65b5ef17bc85f.docx
+# 흐름 블록 690 · 보여 주는 줄 11 · **판정 대상 5**
+# 정답수준 — 0 본문 · 1~n 상대 수준 · ? 판정 불가
+# `대상` 이 `O` 인 줄이 D-87 로 평문이 된 블록이다.
+# 나머지 줄은 **주변 제목**이고 지금 수준을 보여 준다 —
+# 상대 수준을 매길 자리로만 쓴다 (정답 칸은 비워 둔다).
+블록ID	글자앞부분	대상	지금판정	출처	선언출처	outlineLvl	스타일	정답수준	판정필요
+body[635]	1  What this Schedule does		5	declared	스타일outlineLvl	4	ActHead5		참고
+body[638]	2  State, ACT and NT Acts, and parts of such Acts, t		5	declared	스타일outlineLvl	4	ActHead5		참고
+body[658]	Endnotes	O	평문	-	-	9	ENotesHeading1		판정 필요
+body[659]	Endnote 1—About the endnotes	O	평문	-	-	9	ENotesHeading2		판정 필요
+body[666]	Abbreviation key—Endnote 2		1	inferred	-				참고
+body[668]	Legislation history and amendment history—Endnotes 3		1	inferred	-				참고
+body[672]	Editorial changes		1	inferred	-				참고
+body[675]	Misdescribed amendments		1	inferred	-				참고
+body[679]	Endnote 2—Abbreviation key	O	평문	-	-	9	ENotesHeading2		판정 필요
+body[683]	Endnote 3—Legislation history	O	평문	-	-	9	ENotesHeading2		판정 필요
+body[689]	Endnote 4—Amendment history	O	평문	-	-	9	ENotesHeading2		판정 필요

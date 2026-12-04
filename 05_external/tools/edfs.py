@@ -182,8 +182,32 @@ def _depth(one):
 
 def step_format(one, two, band):
     """서식 — σ2 의 부분 순서. 크기 미상은 비교에서 뺀다."""
+    return _format(one, two, pair_unknown=False)
+
+
+def step_format_pair(one, two, band):
+    """C1 변형 — **둘 다 미상이면 "크기 같음"** 으로 본다.
+
+    미정의 주된 원인이 크기 미상이다 (E-2 의 상위 네 조합 중 셋). 그런데
+    **둘 다 미상인 것**은 "크기를 비교할 수 없다" 가 아니라 "둘이 같은
+    기본 크기를 쓴다" 로 읽을 수도 있다 — `docDefaults` 가 그 크기를
+    준다.
+
+    **미상과 명시 크기는 지금처럼 비교 불가로 둔다** (사용자 결정
+    2026-12-04). 한쪽만 미상이면 그 둘의 대소를 말할 근거가 없다.
+    """
+    return _format(one, two, pair_unknown=True)
+
+
+def _format(one, two, pair_unknown):
     left, right = one.sigma2, two.sigma2
-    if left[0] is None or right[0] is None:
+    blind = (left[0] is None, right[0] is None)
+    if all(blind):
+        if not pair_unknown:
+            return None
+        # 크기를 뺀 나머지(굵음)로 견준다. 그것도 같으면 "같음" 이다
+        return _cmp_bold(left[1], right[1])
+    if any(blind):
         return None
     if left == right:
         return SAME
@@ -194,6 +218,17 @@ def step_format(one, two, band):
     return None
 
 
+def _cmp_bold(left, right):
+    """굵음만으로 견준다. **굵은 쪽이 위다.**
+
+    `h1_decl.dominates` 의 σ2 순서와 같은 방향이다 — 크기가 같을 때
+    굵음이 위를 가린다. 둘 다 `None` 이면 선언이 없으므로 같음이다.
+    """
+    if bool(left) == bool(right):
+        return SAME
+    return ABOVE if left else BELOW
+
+
 LADDERS = {
     "C0": (step_current,),
     "C1": (step_declared,),
@@ -202,6 +237,10 @@ LADDERS = {
     "C4": (step_number, step_format),
     "C5": (step_declared_trusted, step_number, step_format),
     "C6": (step_number, step_declared, step_format),
+    # C1 변형 — **둘 다 미상이면 크기 같음** (사용자 결정 2026-12-04).
+    # C3·C5 의 서식 단계만 바꾼 쌍이고 다른 단계는 그대로다
+    "C3u": (step_declared, step_number, step_format_pair),
+    "C5u": (step_declared_trusted, step_number, step_format_pair),
 }
 CONFIGS = tuple(sorted(LADDERS))
 UNDECIDED_RULES = ("A", "B", "C")

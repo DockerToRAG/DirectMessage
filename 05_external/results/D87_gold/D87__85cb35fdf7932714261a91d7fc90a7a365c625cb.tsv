@@ -1,0 +1,118 @@
+# 05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx
+# 흐름 블록 9719 · 보여 주는 줄 111 · **판정 대상 43**
+# 정답수준 — 0 본문 · 1~n 상대 수준 · ? 판정 불가
+# `대상` 이 `O` 인 줄이 D-87 로 평문이 된 블록이다.
+# 나머지 줄은 **주변 제목**이고 지금 수준을 보여 준다 —
+# 상대 수준을 매길 자리로만 쓴다 (정답 칸은 비워 둔다).
+블록ID	글자앞부분	대상	지금판정	출처	선언출처	outlineLvl	스타일	정답수준	판정필요
+body[1088]	1.2. Commencement		5	declared	스타일outlineLvl	4	Heading5		참고
+body[1090]	1.3. Content and intent		5	declared	스타일outlineLvl	4	Heading5		참고
+body[1101]	[(3) deleted]	O	평문	-	-	9	Ednotesubsection		판정 필요
+body[1103]	1.4. Terms used		5	declared	스타일outlineLvl	4	Heading5		참고
+body[1181]	1.4A. Caretaker period		5	declared	스타일outlineLvl	4	Heading5		참고
+body[1604]	2.26. Election to council terminates employment with		5	declared	스타일outlineLvl	4	Heading5		참고
+body[1607]	2.27. Procedure to determine qualification to retain		5	declared	스타일outlineLvl	4	Heading5		참고
+body[1625]	[(8) deleted]	O	평문	-	-	9	Ednotesubsection		판정 필요
+body[1630]	Division 6 — Terms of office on the council and vaca		3	declared	스타일outlineLvl	2	Heading3		참고
+body[1631]	2.28. Days on which terms begin and end		5	declared	스타일outlineLvl	4	Heading5		참고
+body[1804]	3.9. Model local laws		5	declared	스타일outlineLvl	4	Heading5		참고
+body[1809]	3.10. Creating offences and prescribing penalties		5	declared	스타일outlineLvl	4	Heading5		참고
+body[1816]	[(5) deleted]	O	평문	-	-	9	Ednotesubsection		판정 필요
+body[1819]	Subdivision 2 — Local laws made under any Act		4	declared	스타일outlineLvl	3	Heading4		참고
+body[1820]	3.11. Subdivision applies to local laws made under a		5	declared	스타일outlineLvl	4	Heading5		참고
+body[1876]	3.15. Local laws to be publicised		5	declared	스타일outlineLvl	4	Heading5		참고
+body[1878]	3.16. Periodic review of local laws		5	declared	스타일outlineLvl	4	Heading5		참고
+body[1884]	[(2a) deleted]	O	평문	-	-	9	Ednotesubsection		판정 필요
+body[1887]	* Absolute majority required.		1	inferred	-		MiscellaneousBody		참고
+body[1899]	3.17. Governor may amend or repeal local laws		5	declared	스타일outlineLvl	4	Heading5		참고
+body[2153]	[3.49. Deleted: No. 64 of 1998 s. 14(1).]		5	declared	스타일outlineLvl	4	Ednotesection		참고
+body[2154]	3.50. Closing certain thoroughfares to vehicles		5	declared	스타일outlineLvl	4	Heading5		참고
+body[2158]	[(3) deleted]	O	평문	-	-	9	Ednotesubsection		판정 필요
+body[2168]	[(7) deleted]	O	평문	-	-	9	Ednotesubsection		판정 필요
+body[2172]	3.50A. Partial closure of thoroughfare for repairs o		5	declared	스타일outlineLvl	4	Heading5		참고
+body[2177]	3.51. Affected owners to be notified of certain prop		5	declared	스타일outlineLvl	4	Heading5		참고
+body[2247]	3.59. Commercial enterprises by local governments		5	declared	스타일outlineLvl	4	Heading5		참고
+body[2284]	* Absolute majority required.		1	inferred	-		MiscellaneousBody		참고
+body[2285]	[(5a) deleted]	O	평문	-	-	9	Ednotesubsection		판정 필요
+body[2294]	3.60. No capacity to form or acquire control of body		5	declared	스타일outlineLvl	4	Heading5		참고
+body[2297]	Division 4 — Regional local governments and regional		3	declared	스타일outlineLvl	2	Heading3		참고
+body[2593]	4.16. Postponement of elections to allow consolidati		5	declared	스타일outlineLvl	4	Heading5		참고
+body[2605]	4.17. Cases in which vacant offices can remain unfil		5	declared	스타일outlineLvl	4	Heading5		참고
+body[2611]	[(3)-(4) deleted]	O	평문	-	-	9	Ednotesubsection		판정 필요
+body[2613]	4.18. Certain elections to be held as one		5	declared	스타일outlineLvl	4	Heading5		참고
+body[2619]	Division 7 — Provisions about electoral officers and		3	declared	스타일outlineLvl	2	Heading3		참고
+body[3304]	4.87. Printing and publication of electoral material		5	declared	스타일outlineLvl	4	Heading5		참고
+body[3314]	4.88. Offence to print, publish or distribute mislea		5	declared	스타일outlineLvl	4	Heading5		참고
+body[3320]	[(3) deleted]	O	평문	-	-	9	Ednotesubsection		판정 필요
+body[3327]	4.89. Canvassing in or near polling places, offence		5	declared	스타일outlineLvl	4	Heading5		참고
+body[3337]	4.90. False statements, offence		5	declared	스타일outlineLvl	4	Heading5		참고
+body[4372]	5.88. Register of financial interests		5	declared	스타일outlineLvl	4	Heading5		참고
+body[4381]	5.89A. Register of gifts		5	declared	스타일outlineLvl	4	Heading5		참고
+body[4390]	[(4) deleted]	O	평문	-	-	9	Ednotesubsection		판정 필요
+body[4398]	[5.89B. Deleted: No. 16 of 2019 s. 41.]		5	declared	스타일outlineLvl	4	Ednotesection		참고
+body[4399]	5.89. Offence to give false or misleading informatio		5	declared	스타일outlineLvl	4	Heading5		참고
+body[4460]	5.94. Public can inspect certain local government in		5	declared	스타일outlineLvl	4	Heading5		참고
+body[4497]	5.95. Further provisions relating to right to inspec		5	declared	스타일outlineLvl	4	Heading5		참고
+body[4506]	[(5) deleted]	O	평문	-	-	9	Ednotesubsection		판정 필요
+body[4517]	5.96. Copies of information to be available		5	declared	스타일outlineLvl	4	Heading5		참고
+body[4520]	5.96A. Information published on official website		5	declared	스타일outlineLvl	4	Heading5		참고
+body[4546]	Division 8 — Local government payments and gifts to 		3	declared	스타일outlineLvl	2	Heading3		참고
+body[4548]	5.98. Fees, reimbursements and allowances for counci		5	declared	스타일outlineLvl	4	Heading5		참고
+body[4574]	[(7) deleted]	O	평문	-	-	9	Ednotesubsection		판정 필요
+body[4576]	5.98A. Allowance for deputy mayor or deputy presiden		5	declared	스타일outlineLvl	4	Heading5		참고
+body[4578]	* Absolute majority required.		1	inferred	-		MiscellaneousBody		참고
+body[4944]	5.122. Standards panels		5	declared	스타일outlineLvl	4	Heading5		참고
+body[4949]	5.123. Confidentiality		5	declared	스타일outlineLvl	4	Heading5		참고
+body[4966]	[(3) deleted]	O	평문	-	-	9	Ednotesubsection		판정 필요
+body[4968]	5.124. Giving false or misleading information		5	declared	스타일outlineLvl	4	Heading5		참고
+body[4975]	5.125. Review of certain decisions		5	declared	스타일outlineLvl	4	Heading5		참고
+body[6836]	9.43. Certificate of returning officer about electio		5	declared	스타일outlineLvl	4	Heading5		참고
+body[6842]	9.44. Spouses and de facto partners presumed to be l		5	declared	스타일outlineLvl	4	Heading5		참고
+body[6844]	[(2) deleted]	O	평문	-	-	9	Ednotesubsection		판정 필요
+body[6846]	9.45. Evidence of authorisation or approval		5	declared	스타일outlineLvl	4	Heading5		참고
+body[6849]	9.46. Things may be alleged to be property of local 		5	declared	스타일outlineLvl	4	Heading5		참고
+body[7324]	* Absolute majority required.		1	inferred	-		MiscellaneousBody		참고
+body[7325]	6. Local government with wards to review periodicall		5	declared	스타일outlineLvl	4	yHeading5		참고
+body[7331]	[(2) deleted]	O	평문	-	-	9	yEdnotesubsection		판정 필요
+body[7334]	7. Reviews		5	declared	스타일outlineLvl	4	yHeading5		참고
+body[7339]	8. Matters to be considered in respect of wards		5	declared	스타일outlineLvl	4	yHeading5		참고
+body[8437]	3. Power of sale		5	declared	스타일outlineLvl	4	yHeading5		참고
+body[8446]	4. Power of local government to transfer or convey l		5	declared	스타일outlineLvl	4	yHeading5		참고
+body[8452]	[(3) deleted]	O	평문	-	-	9	yEdnotesubsection		판정 필요
+body[8454]	5. Application of purchase money		5	declared	스타일outlineLvl	4	yHeading5		참고
+body[8473]	6. Receipt by local government sufficient discharge		5	declared	스타일outlineLvl	4	yHeading5		참고
+body[8475]	7. If sale not completed within 12 months after comm		5	declared	스타일outlineLvl	4	yHeading5		참고
+body[8478]	8. Transfer of land to Crown or local government und		5	declared	스타일outlineLvl	4	yHeading5		참고
+body[8480]	[(2) deleted]	O	평문	-	-	9	yEdnotesubsection		판정 필요
+body[8488]	Schedule 8.1 — Provisions about Inquiry Panels		2	declared	스타일outlineLvl	1	yScheduleHeading		참고
+body[8490]	1. Constitution of Inquiry Panel		5	declared	스타일outlineLvl	4	yHeading5		참고
+body[9156]	6 Footnote no longer applicable.		1	inferred	-		nNote		참고
+body[9157]	7 Footnote no longer applicable.		1	inferred	-		nNote		참고
+body[9160]	Part VIA — Employee Superannuation	O	평문	-	-	9	nzHeading2		판정 필요
+body[9161]	170A. Interpretation	O	평문	-	-	9	nzHeading5		판정 필요
+body[9171]	[Section 170A amended: Gazette 26 May 2006 p. 1877.]	O	평문	-	-	9	nzEdnotesection		판정 필요
+body[9172]	170B. Municipalities to use industry scheme	O	평문	-	-	9	nzHeading5		판정 필요
+body[9188]	[Section 170B amended: Gazette 26 May 2006 p. 1878; 	O	평문	-	-	9	nzEdnotesection		판정 필요
+body[9189]	170C. City of Perth scheme	O	평문	-	-	9	nzHeading5		판정 필요
+body[9194]	[Section 170C amended: No. 2 of 2016 s. 32.]	O	평문	-	-	9	nzEdnotesection		판정 필요
+body[9195]	170D. City of Perth scheme members who become employ	O	평문	-	-	9	nzHeading5		판정 필요
+body[9201]	170E. Other superannuation schemes	O	평문	-	-	9	nzHeading5		판정 필요
+body[9206]	36. Payment in place of local government rates	O	평문	-	-	9	nzHeading5		판정 필요
+body[9218]	67. Presence of pipeline does not constitute occupat	O	평문	-	-	9	nzHeading5		판정 필요
+body[9225]	7. Transitional matters relating to bylaws	O	평문	-	-	9	nzHeading5		판정 필요
+body[9243]	8. Transitional regulations	O	평문	-	-	9	nzHeading5		판정 필요
+body[9262]	2. Commencement	O	평문	-	-	9	nzHeading5		판정 필요
+body[9265]	3. Interpretation	O	평문	-	-	9	nzHeading5		판정 필요
+body[9270]	4. Validation	O	평문	-	-	9	nzHeading5		판정 필요
+body[9289]	14. Transitional and validation provisions — Schedul	O	평문	-	-	9	nzHeading5		판정 필요
+body[9294]	Schedule 2 — Transitional and validation provisions 	O	평문	-	-	9	nzHeading2		판정 필요
+body[9296]	1. Interpretation	O	평문	-	-	9	nzHeading5		판정 필요
+body[9302]	2. WALGA successor in law to bodies previously const	O	평문	-	-	9	nzHeading5		판정 필요
+body[9310]	3. Agreements and instruments	O	평문	-	-	9	nzHeading5		판정 필요
+body[9317]	4. Validation	O	평문	-	-	9	nzHeading5		판정 필요
+body[9319]	5. Interpretation Act 1984 not affected	O	평문	-	-	9	nzHeading5		판정 필요
+body[9324]	73. Schedule 9.3 amended and validation	O	평문	-	-	9	nzHeading5		판정 필요
+body[9335]	56. Local Government Act 1995	O	평문	-	-	9	nzHeading5		판정 필요
+body[9344]	22. Superseded provisions to be deleted	O	평문	-	-	9	nzHeading5		판정 필요
+body[9366]	Defined terms		2	declared	스타일outlineLvl	1	nHeading2		참고
+body[9369]	Defined term Provision(s)		1	inferred	-				참고

@@ -1,0 +1,10 @@
+# 05_external/data/pandoc/repo/test/docx/nested_anchors_in_header.docx
+# 흐름 블록 17 · 보여 주는 줄 3 · **판정 대상 1**
+# 정답수준 — 0 본문 · 1~n 상대 수준 · ? 판정 불가
+# `대상` 이 `O` 인 줄이 D-87 로 평문이 된 블록이다.
+# 나머지 줄은 **주변 제목**이고 지금 수준을 보여 준다 —
+# 상대 수준을 매길 자리로만 쓴다 (정답 칸은 비워 둔다).
+블록ID	글자앞부분	대상	지금판정	출처	선언출처	outlineLvl	스타일	정답수준	판정필요
+body[0]sdt[0]	Оглавление	O	평문	-	-	9	TOCHeading		판정 필요
+body[1]	Short instructions		1	declared	스타일outlineLvl	0	Heading1		참고
+body[5]	Some instructions		1	declared	스타일outlineLvl	0	Heading1		참고

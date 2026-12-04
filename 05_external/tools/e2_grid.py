@@ -128,17 +128,27 @@ def run_one(blocks, band, ladder, rule, degenerate, heads):
 
 
 def depths(parent_of, heads):
-    """`{제목 경로: 깊이}`. 뿌리의 자식이 1 이다."""
+    """`{제목 경로: 깊이}`. 뿌리의 자식이 1 이다.
+
+    **재귀로 쓰면 안 된다.** F2 `B`("아래로 본다")는 스택을 닫지 않으므로
+    제목이 쌓이는 만큼 깊이가 깊어진다 — 제목 1,256개인 문서에서 파이썬
+    재귀 한도를 넘겼다(실측). 깊은 트리는 그 구성의 **성질**이지 결함이
+    아니므로 한도를 올리는 대신 반복문으로 센다.
+    """
     memo = {edfs.ROOT_NAME: 0}
-
-    def deep(path):
-        if path in memo:
-            return memo[path]
-        memo[path] = 1
-        memo[path] = deep(parent_of.get(path, edfs.ROOT_NAME)) + 1
-        return memo[path]
-
-    return {one: deep(one) for one in heads}
+    for start in heads:
+        if start in memo:
+            continue
+        chain = []
+        cursor = start
+        while cursor not in memo:
+            chain.append(cursor)
+            memo[cursor] = 0            # 고리를 끊는다
+            cursor = parent_of.get(cursor, edfs.ROOT_NAME)
+        base = memo[cursor]
+        for step, path in enumerate(reversed(chain), 1):
+            memo[path] = base + step
+    return {one: memo[one] for one in heads}
 
 
 def runs_of(blocks, parent_of, heads):
@@ -267,6 +277,14 @@ def disagree(blocks, ladder, rule, band, heads, cases, undecided):
             got, chosen, seen = edfs.rel_full(one, stack[-1], ladder, band)
             if got == edfs.UNDECIDED:
                 out["미정"] += 1
+                # C1 — 미정 쌍 가운데 **둘 다 크기 미상**인 것
+                blind = (one.size is None, stack[-1].size is None)
+                if all(blind):
+                    out["미정 · 미상 × 미상"] += 1
+                elif any(blind):
+                    out["미정 · 미상 × 명시"] += 1
+                else:
+                    out["미정 · 둘 다 명시"] += 1
                 combo = " · ".join(
                     edfs.why_none(n, one, stack[-1], band)
                     for n, v in seen if v is None)
@@ -454,13 +472,16 @@ def main(argv=None):
     print()
     print("## E5 — 단계 불일치와 미정 쌍")
     print()
-    print("%-4s %-2s %-4s %10s %12s %12s"
-          % ("구성", "F2", "F3", "미정 쌍", "단계 불일치", "스택 불일치"))
+    print("%-4s %-2s %-4s %10s %12s %12s   %12s %12s %12s"
+          % ("구성", "F2", "F3", "미정 쌍", "단계 불일치", "스택 불일치",
+             "미상×미상", "미상×명시", "둘 다 명시"))
     for combo in combos:
-        print("%-4s %-2s %-4s %10d %12d %12d"
-              % (combo[0], combo[1], combo[2], fights[combo]["미정"],
-                 fights[combo]["단계 불일치"],
-                 fights[combo]["스택 불일치"]))
+        got = fights[combo]
+        print("%-4s %-2s %-4s %10d %12d %12d   %12d %12d %12d"
+              % (combo[0], combo[1], combo[2], got["미정"],
+                 got["단계 불일치"], got["스택 불일치"],
+                 got["미정 · 미상 × 미상"], got["미정 · 미상 × 명시"],
+                 got["미정 · 둘 다 명시"]))
     print()
     print("## E5 — 미정의 근거 조합 (상위 8 · C3/A/off 기준)")
     print()
