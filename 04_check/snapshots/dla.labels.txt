@@ -165,7 +165,7 @@ L1_naive_spec | body[9] | list | bullet | lvl=0,lvl_text=•,num_id=2
 L1_naive_spec | body[10] | text | - | -
 L1_naive_spec | body[11] | heading | 3 | -
 L1_naive_spec | body[12] | caption | table | number=1
-L1_naive_spec | body[13] | table | data | cols=2,rows=5
+L1_naive_spec | body[13] | table | data | cols=2,head_src=tblHeader,rows=5
 L1_naive_spec | body[13].r0c0[0] | text | - | -
 L1_naive_spec | body[13].r0c1[0] | text | - | -
 L1_naive_spec | body[13].r1c0[0] | text | - | -
@@ -189,7 +189,7 @@ L1_naive_spec | body[23] | figure | - | -
 L1_naive_spec | body[24] | caption | figure | number=1
 L1_naive_spec | body[25] | text | - | -
 L1_naive_spec | body[26] | heading | 3 | -
-L1_naive_spec | body[27] | table | data | cols=3,rows=6
+L1_naive_spec | body[27] | table | data | cols=3,head_src=tblHeader,rows=6
 L1_naive_spec | body[27].r0c0[0] | text | - | -
 L1_naive_spec | body[27].r0c1[0] | text | - | -
 L1_naive_spec | body[27].r0c2[0] | text | - | -
@@ -216,7 +216,7 @@ L1_naive_spec | body[32] | artifact | page_break | -
 L1_naive_spec | body[33] | heading | 2 | -
 L1_naive_spec | body[34] | text | - | -
 L1_naive_spec | body[35] | caption | table | number=3
-L1_naive_spec | body[36] | table | data | cols=5,rows=6
+L1_naive_spec | body[36] | table | data | cols=5,head_src=tblHeader,rows=6
 L1_naive_spec | body[36].r0c0[0] | text | - | -
 L1_naive_spec | body[36].r0c1[0] | text | - | -
 L1_naive_spec | body[36].r0c2[0] | text | - | -
@@ -262,7 +262,7 @@ L1_naive_spec | body[44].r1c1[0] | caption | figure | number=4
 L1_naive_spec | body[45] | text | - | -
 L1_naive_spec | body[46] | heading | 3 | -
 L1_naive_spec | body[47] | text | - | -
-L1_naive_spec | body[48] | table | data | cols=3,rows=3
+L1_naive_spec | body[48] | table | data | cols=3,head_src=tblHeader,rows=3
 L1_naive_spec | body[48].r0c0[0] | text | - | -
 L1_naive_spec | body[48].r0c1[0] | text | - | -
 L1_naive_spec | body[48].r0c2[0] | text | - | -
@@ -273,7 +273,7 @@ L1_naive_spec | body[48].r2c0[0] | text | - | -
 L1_naive_spec | body[48].r2c1[0] | text | - | -
 L1_naive_spec | body[48].r2c2[0] | text | - | -
 L1_naive_spec | body[49] | text | - | -
-L1_naive_spec | body[50] | table | data | cols=3,rows=3
+L1_naive_spec | body[50] | table | data | cols=3,head_src=tblHeader,rows=3
 L1_naive_spec | body[50].r0c0[0] | text | - | -
 L1_naive_spec | body[50].r0c1[0] | text | - | -
 L1_naive_spec | body[50].r0c2[0] | text | - | -
@@ -302,7 +302,7 @@ L1_naive_spec | body[66] | list | ordered | lvl=0,lvl_text=[%1],num_id=5
 L1_naive_spec | body[67] | list | ordered | lvl=0,lvl_text=[%1],num_id=5
 L1_naive_spec | body[68] | text | - | -
 L1_naive_spec | body[69] | heading | 2 | -
-L1_naive_spec | body[70] | table | data | cols=3,rows=4
+L1_naive_spec | body[70] | table | data | cols=3,head_src=tblHeader,rows=4
 L1_naive_spec | body[70].r0c0[0] | text | - | -
 L1_naive_spec | body[70].r0c1[0] | text | - | -
 L1_naive_spec | body[70].r0c2[0] | text | - | -
@@ -522,7 +522,7 @@ L2_complex_spec | body[13] | figure | - | -
 L2_complex_spec | body[14] | caption | figure | number=1
 L2_complex_spec | body[15] | heading | 3 | -
 L2_complex_spec | body[16] | text | - | -
-L2_complex_spec | body[17] | table | data | cols=4,rows=6
+L2_complex_spec | body[17] | table | data | cols=4,head_src=tblHeader,rows=6
 L2_complex_spec | body[17].r0c0[0] | text | - | -
 L2_complex_spec | body[17].r0c1[0] | text | - | -
 L2_complex_spec | body[17].r1c0[0] | artifact | empty | -
@@ -565,7 +565,7 @@ L2_complex_spec | body[21].r3c3[0] | text | - | -
 L2_complex_spec | body[22] | caption | table | number=2
 L2_complex_spec | body[23] | heading | 2 | -
 L2_complex_spec | body[24] | text | - | -
-L2_complex_spec | body[25] | table | data | cols=4,rows=7
+L2_complex_spec | body[25] | table | data | cols=4,head_src=tblHeader,rows=7
 L2_complex_spec | body[25].r0c0[0] | text | - | -
 L2_complex_spec | body[25].r0c1[0] | text | - | -
 L2_complex_spec | body[25].r0c2[0] | text | - | -
@@ -621,7 +621,7 @@ L2_complex_spec | body[45].r0c1[1] | caption | figure | number=3
 L2_complex_spec | body[46] | heading | 2 | -
 L2_complex_spec | body[47] | heading | 3 | -
 L2_complex_spec | body[48] | text | - | -
-L2_complex_spec | body[49] | table | data | cols=4,rows=5
+L2_complex_spec | body[49] | table | data | cols=4,head_src=tblHeader,rows=5
 L2_complex_spec | body[49].r0c0[0] | text | - | -
 L2_complex_spec | body[49].r0c1[0] | text | - | -
 L2_complex_spec | body[49].r0c2[0] | text | - | -
@@ -650,7 +650,7 @@ L2_complex_spec | body[56] | list | ordered | lvl=0,lvl_text=%1.,num_id=2
 L2_complex_spec | body[57] | list | bullet | lvl=1,lvl_text=–,num_id=2
 L2_complex_spec | body[58] | heading | 3 | -
 L2_complex_spec | body[59] | text | - | -
-L2_complex_spec | body[60] | table | data | cols=3,rows=4
+L2_complex_spec | body[60] | table | data | cols=3,head_src=tblHeader,rows=4
 L2_complex_spec | body[60].r0c0[0] | text | - | -
 L2_complex_spec | body[60].r0c1[0] | text | - | -
 L2_complex_spec | body[60].r0c2[0] | text | - | -
@@ -677,14 +677,14 @@ L2_complex_spec | body[71] | list | bullet | lvl=0,lvl_text=•,num_id=3
 L2_complex_spec | body[72] | list | bullet | lvl=1,lvl_text=–,num_id=3
 L2_complex_spec | body[73] | heading | 3 | -
 L2_complex_spec | body[74] | text | - | -
-L2_complex_spec | body[75] | table | data | cols=2,rows=3
+L2_complex_spec | body[75] | table | data | cols=2,head_src=tblHeader,rows=3
 L2_complex_spec | body[75].r0c0[0] | text | - | -
 L2_complex_spec | body[75].r0c1[0] | text | - | -
 L2_complex_spec | body[75].r1c0[0] | text | - | -
 L2_complex_spec | body[75].r1c1[0] | text | - | -
 L2_complex_spec | body[75].r2c0[0] | text | - | -
 L2_complex_spec | body[75].r2c1[0] | text | - | -
-L2_complex_spec | body[75].r2c1[1] | table | data | cols=2,rows=4
+L2_complex_spec | body[75].r2c1[1] | table | data | cols=2,head_src=tblHeader,rows=4
 L2_complex_spec | body[75].r2c1[1].r0c0[0] | text | - | -
 L2_complex_spec | body[75].r2c1[1].r0c1[0] | text | - | -
 L2_complex_spec | body[75].r2c1[1].r1c0[0] | text | - | -
@@ -794,7 +794,7 @@ L2_math_spec | body[75] | text | - | -
 L2_math_spec | body[76] | math | inline | -
 L2_math_spec | body[77] | math | inline | -
 L2_math_spec | body[78] | text | - | -
-L2_math_spec | body[79] | table | data | cols=2,rows=4
+L2_math_spec | body[79] | table | data | cols=2,head_src=tblHeader,rows=4
 L2_math_spec | body[79].r0c0[0] | text | - | -
 L2_math_spec | body[79].r0c1[0] | text | - | -
 L2_math_spec | body[79].r1c0[0] | text | - | -
