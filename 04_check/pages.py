@@ -102,6 +102,23 @@ def source(path):
     return out
 
 
+# `Boundary.evidence` 의 원천 구분자. `pages._bounds` 가
+# `" + ".join(sorted(...))` 로 **묶음을 한 줄에 적는다** — 글자로 적는다
+EVIDENCE_JOIN = " + "
+
+
+def _sources(bound) -> list:
+    """경계 하나의 원천들. **묶음을 쪼갠다.**
+
+    전에는 `evidence.startswith("sectPr")` 로 봤다. 묶음이 생기면
+    `sorted()` 가 `sectPr` 를 뒤로 밀어 `page_marks[0] + sectPr@2
+    nextPage` 가 되고 그 검사가 **절 경계를 통째로 놓쳤다** — 실측
+    `tdf81345` 에서 경계는 올바르게 있는데 "원문 1 / P₀ 0" 으로 나왔고
+    F-38 로 **제품 결함으로 잘못 등록했다.**
+    """
+    return bound.evidence.split(EVIDENCE_JOIN)
+
+
 def check(case: str, path: str, bad: list) -> None:
     doc = parse.parse(path)
     labels = pipeline.run(doc)
@@ -110,17 +127,19 @@ def check(case: str, path: str, bad: list) -> None:
     bounds = tuple(getattr(labels, "bounds0", ()) or ())
 
     # ① 마지막 절이 만든 경계
-    tail = sum(1 for b in bounds if b.evidence.startswith("sectPr@-1"))
+    tail = sum(1 for b in bounds for piece in _sources(b)
+               if piece.startswith("sectPr@-1"))
     if tail:
         bad.append("%s — 본문 끝 sectPr 이 경계 %d개를 만들었다" % (case, tail))
 
     # ② 경계를 만든 절의 수 (열거값별)
     by_kind = {}
     for b in bounds:
-        if not b.evidence.startswith("sectPr"):
-            continue
-        key = b.evidence.split()[-1]
-        by_kind[key] = by_kind.get(key, 0) + 1
+        for piece in _sources(b):
+            if not piece.startswith("sectPr"):
+                continue
+            key = piece.split()[-1]
+            by_kind[key] = by_kind.get(key, 0) + 1
     for key, n in sorted(want["부착"].items()):
         got = by_kind.get(key, 0)
         expect = 0 if key in NO_BREAK else n
