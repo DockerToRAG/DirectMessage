@@ -112,6 +112,37 @@ def declared_tier(site: Site) -> Optional[Tuple[int, str]]:
     return None
 
 
+def blocked_by_outline(site: Site) -> bool:
+    """실효 `outlineLvl 9` 가 **추론까지** 막는가 (D-87).
+
+    D-63 (b)는 "선언을 따른다" 를 확정했다. `outlineLvl 9` 는 "이 문단은
+    제목이 아니다" 라는 **문서의 명시적 선언**이므로, 그 선언이 있는
+    블록을 서식·간격 추론으로 제목으로 만드는 것은 그 원칙과 어긋난다.
+    선례는 목차 항목의 `toc N` 으로, 그쪽도 선언 경로까지 막았다.
+
+    **예외 — 스타일 이름이 `heading N` 이나 `Title` 이면 막지 않는다.**
+    그 경우는 선언끼리 충돌하는 것이고(이름은 제목, `outlineLvl` 은
+    아니라고 말한다) 어느 쪽이 이기는지는 따로 정할 일이다. 지금은 현행을
+    유지한다 (사용자 결정 2026-12-04).
+
+    실측 324경로에서 **예외는 0건**이다 (53블록 전부 이름이 제목을
+    가리키지 않는다 — `nzHeading5` 는 `styleId` 이고 `w:name` 은 다르다).
+    0건이라고 분기를 빼지 않는다 (D-79): 예외에 드는 문서를 만나면
+    선언끼리의 충돌이 조용히 한쪽으로 기운다.
+    """
+    para = site.para
+    if para.outline == NOT_A_HEADING:
+        pass
+    elif para.outline is None and para.style.outline == NOT_A_HEADING:
+        pass
+    else:
+        return False
+    key = para.style.key
+    if _HEADING_N.match(key) or key == "title":
+        return False
+    return True
+
+
 def is_candidate(site: Site, stat: _stats.Stats) -> bool:
     """추론 후보인가.
 
@@ -144,6 +175,10 @@ def is_candidate(site: Site, stat: _stats.Stats) -> bool:
     **진짜 제목**이다. 우리 코퍼스 10문서는 **출력이 바뀌지 않는다** —
     이 신호 하나만으로 생긴 제목이 0건이었다.
     """
+    # **선언이 '제목 아님' 이면 추론도 막는다** (D-87). 다른 관문보다
+    # 앞에 둔다 — 뒤에 두면 신호를 먼저 세고 버리게 된다
+    if blocked_by_outline(site):
+        return False
     para, text = site.para, site.text.strip()
     if not text:
         return False

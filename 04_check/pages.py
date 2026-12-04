@@ -102,21 +102,20 @@ def source(path):
     return out
 
 
-# `Boundary.evidence` 의 원천 구분자. `pages._bounds` 가
-# `" + ".join(sorted(...))` 로 **묶음을 한 줄에 적는다** — 글자로 적는다
-EVIDENCE_JOIN = " + "
-
-
-def _sources(bound) -> list:
-    """경계 하나의 원천들. **묶음을 쪼갠다.**
+def _sources(bound) -> tuple:
+    """경계 하나의 원천들. **구조를 그대로 읽는다** (D-88).
 
     전에는 `evidence.startswith("sectPr")` 로 봤다. 묶음이 생기면
     `sorted()` 가 `sectPr` 를 뒤로 밀어 `page_marks[0] + sectPr@2
     nextPage` 가 되고 그 검사가 **절 경계를 통째로 놓쳤다** — 실측
     `tdf81345` 에서 경계는 올바르게 있는데 "원문 1 / P₀ 0" 으로 나왔고
     F-38 로 **제품 결함으로 잘못 등록했다.**
+
+    그 뒤 `Boundary` 가 `sources` 를 목록으로 담게 됐다. 문자열을 쪼개는
+    대신 **구조를 읽는다** — 쪼개는 쪽은 구분자가 바뀌면 다시 조용히
+    틀린다.
     """
-    return bound.evidence.split(EVIDENCE_JOIN)
+    return tuple(bound.sources)
 
 
 def check(case: str, path: str, bad: list) -> None:

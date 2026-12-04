@@ -41,6 +41,18 @@ import h1_decl as H1                                        # noqa: E402
 # 측정도 같이 움직여 변이를 못 잡는다 (AGENTS §6.5)
 NOT_A_HEADING = 9
 
+# 추론 차단의 **예외** — 스타일 이름이 제목을 가리키면 선언끼리 충돌이다
+# (사용자 결정 2026-12-04). 꼴을 글자로 적는다
+_HEADING_NAME = __import__("re").compile(r"^heading(\d+)$")
+
+
+def _declares_heading(para) -> str:
+    """스타일 **이름**이 제목을 가리키는가. 가리키면 그 이름."""
+    key = getattr(para.style, "key", "")
+    if _HEADING_NAME.match(key) or key == "title":
+        return key
+    return ""
+
 
 def measure(path):
     doc = parse.parse(path)
@@ -61,6 +73,11 @@ def measure(path):
         if got is not None:
             out["지금 제목"] += 1
             out["지금 제목 · " + where] += 1
+        out["이름이 제목을 가리킨다" if _declares_heading(para)
+            else "이름이 제목이 아니다"] += 1
+        if got is not None:
+            out[("제목 · 이름 제목" if _declares_heading(para)
+                 else "제목 · 이름 아님")] += 1
         rows.append((site.path, where,
                      getattr(para.style, "ident", "") or "(없음)",
                      getattr(para.style, "key", ""),
@@ -107,6 +124,17 @@ def main(argv=None):
     print("%-18s %8d" % ("**지금 제목으로 판정**", total["지금 제목"]))
     print("%-18s %8d" % ("  문단 직접", total["지금 제목 · 문단 직접"]))
     print("%-18s %8d" % ("  스타일 사슬", total["지금 제목 · 스타일 사슬"]))
+    print()
+    print("## 추론 차단의 예외 — 스타일 **이름**이 제목을 가리키는가")
+    print()
+    print("%-26s %8d" % ("이름이 제목 (예외 · 막지 않는다)",
+                         total["이름이 제목을 가리킨다"]))
+    print("%-26s %8d" % ("이름이 제목 아님 (막는다)",
+                         total["이름이 제목이 아니다"]))
+    print("%-26s %8d" % ("  그중 지금 제목 · 이름 제목",
+                         total["제목 · 이름 제목"]))
+    print("%-26s %8d" % ("  그중 지금 제목 · 이름 아님",
+                         total["제목 · 이름 아님"]))
     print()
     print("문서 — %s" % (" · ".join("%s %d" % (k, v)
                                    for k, v in sorted(docs.items()))

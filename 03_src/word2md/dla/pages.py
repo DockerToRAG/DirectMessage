@@ -53,15 +53,34 @@ TUNED_ON: Dict[str, Tuple[str, ...]] = {
 }
 
 
+# `evidence` 를 사람이 읽을 한 줄로 이을 때 쓰는 구분자. **읽는 쪽은
+# `sources` 를 봐야 한다** — 아래 주석의 사고가 그 때문에 났다
+EVIDENCE_JOIN = " + "
+
+
 @dataclasses.dataclass(frozen=True)
 class Boundary:
-    """쪽 경계 하나. `I3-P` 가 `(block, inside)` 로 집합 비교를 한다."""
+    """쪽 경계 하나. `I3-P` 가 `(block, inside)` 로 집합 비교를 한다.
+
+    **원천은 `sources` 에 목록으로 담는다** (D-88). `evidence` 는 그것을
+    한 줄로 이은 **표시용 값**이고 판정에 쓰면 안 된다.
+
+    전에는 `evidence` 문자열만 있었다. 같은 자리에 원천이 둘 이상이면
+    `sorted()` 가 순서를 정하므로 `page_marks[0] + sectPr@2 nextPage` 가
+    되고, 앞부분으로 판정하는 쪽이 **절 경계를 통째로 놓쳤다** — F-38 이
+    그 사고이고 제품이 아니라 검사기를 고쳐야 했다.
+    """
 
     block: str        # 최상위 block 경로 (`body[N]`)
     inside: int       # 0 = 이 block 이 새 쪽에서 시작 · k≥1 = block 안 k 번째
     page: int         # 이 경계가 **여는** 쪽 번호
     source: str       # schema | cached
-    evidence: str
+    sources: Tuple[str, ...] = ()     # 원천 목록 — **판정은 이것으로**
+
+    @property
+    def evidence(self) -> str:
+        """표시용 한 줄. `sources` 에서 유도한다 — 두 곳에 담지 않는다."""
+        return EVIDENCE_JOIN.join(self.sources)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -217,13 +236,13 @@ def label(doc: ir0.Document):
             page = _advance(page, _kind_of(head[index]))
             bounds.append(Boundary(
                 block=path, inside=0, page=page, source=source,
-                evidence=" + ".join(sorted({e for _, e in head[index]}))))
+                sources=tuple(sorted({e for _, e in head[index]}))))
             page_source = source
         start = page
         for order, (source, evidence) in enumerate(body[index], 1):
             page = _advance(page, "nextPage")
             bounds.append(Boundary(block=path, inside=order, page=page,
-                                   source=source, evidence=evidence))
+                                   source=source, sources=(evidence,)))
         marks.append(PageLabel(path=path, page=start, span=(start, page),
                                source=page_source))
     return tuple(marks), tuple(bounds)
@@ -334,8 +353,8 @@ def refine(doc: ir0.Document, bounds, scale):
                 extra.append(Boundary(
                     block="body[%d]" % index, inside=0, page=page_no,
                     source="estimated",
-                    evidence="height %d+%d>%d" % (filled, tall[index],
-                                                  limit)))
+                    sources=("height %d+%d>%d" % (filled, tall[index],
+                                                  limit),)))
                 filled = 0
             filled += tall[index]
             # 한 블록이 쪽 높이를 넘으면 그 블록이 여러 쪽에 걸친다
