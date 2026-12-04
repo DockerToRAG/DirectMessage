@@ -10,3 +10,17 @@ __pycache__/
 # 와 `regen_md.sh` 로 언제든 다시 만든다.
 08_output/md/
 08_output/*.dla.txt
+
+# 외부 데이터셋 (05_external). **받은 것은 저장소에 두지 않는다.**
+# - 믿을 수 없는 입력이다 (과제 규칙 5)
+# - pandoc·BizDocBench 은 중첩 git 저장소이고 라이선스가 각자 다르다
+# - docx-corpus 는 공개 웹에서 긁은 문서다 (35 MB)
+# 받는 방법은 05_external/REPORT.md §1 의 명령에 적혀 있다
+05_external/data/
+05_external/results/_out_*/
+05_external/results/*_out/
+
+# 외부 테스트셋 변환 결과 (08_output/external/). 받은 원본과 그 변환
+# 결과를 문서마다 한 폴더에 모은 것이다 — 검토용뿐이고(D-23) 저장소에
+# 두지 않는다(D-26 과 같은 이유). `sh 08_output/regen_external.sh` 로 만든다
+08_output/external/

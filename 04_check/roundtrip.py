@@ -4,6 +4,22 @@
 단위 테스트가 아니라 **왕복 검사**다. 파서는 전사만 하므로, 원문에 있는
 글자·그림·수식·속성이 IR0 에도 그대로 있어야 한다. 하나라도 줄면 전사가
 아니라 해석을 한 것이다.
+
+## 비교 목록에 없는 key 가 있으면 실패한다
+
+`tally()` 는 IR0 를 돌며 `out[type(item).__name__] += 1` 로 key 를
+**자동 생성한다.** 그런데 비교 목록이 고정 tuple 이어서, 목록에 없는 key 는
+**조용히 무시됐다.** 실측으로 `Run`·`Break`·`FootnoteRef`·`Hyperlink`·
+`속성` 다섯이 그 상태였다 — 그중 `Hyperlink` 는 양쪽이 이미 세고 값도
+맞는데 목록에만 없었다.
+
+그래서 두 집합으로 가른다.
+
+    CHECK   원문과 대조한다
+    ALLOW   대조하지 않는다 — key 마다 **사유를 적는다**
+
+`set(tally) - CHECK - ALLOW` 가 비지 않으면 실패한다. 새 전사가 들어올
+때 **처분을 미룰 수 없게** 하는 것이 목적이다.
 """
 
 from __future__ import annotations
@@ -13,6 +29,7 @@ import glob
 import os
 import re
 import sys
+import tempfile
 import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
@@ -26,6 +43,62 @@ W = parse.W
 M = parse.M
 A = parse.A
 C = parse.C
+# **`MC` 가 빠져 있었다.** `source()` 의 `mc:Fallback` 분기(D-53)가 이것을
+# 쓰는데 정의가 없어서, 그 분기에 닿는 순간 `NameError` 로 터졌다. 우리
+# 코퍼스에 `mc:AlternateContent` 를 담은 문서가 **하나도 없어서** 닿은 적이
+# 없었고(D-53 측정: "우리 11문서는 상자 0개"), `textbox_sample.docx` 가
+# 처음 닿았다. 이름공간 URI 는 OOXML 이 정한 외부 상수이므로 위 넷과 같이
+# `parse` 에서 받는다 — 두 벌로 적으면 어긋났을 때 대조가 무의미해진다
+MC = parse.MC
+
+# 원문과 대조하는 key. 순서대로 출력한다
+CHECK = ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열", "차트점",
+         "Math", "Sdt", "Hyperlink", "Break", "FootnoteRef", "PageMark",
+         "Embed", "표스타일", "표스타일조건부",
+         "Field", "BookStart", "BookEnd", "NoteId", "NoteIdSum",
+         "절", "절-붙은곳", "절-단", "절-단간격", "상자글자")
+
+# **알려진 실패** (D-61 과 같은 꼴). `(문서, key, 손실 폭, F 번호)` 이고
+# **그 폭까지만** 봐준다 — 폭을 넘으면 빨간불이다. 수치를 빼면 손실이
+# 4 에서 400 으로 늘어도 통과한다.
+#
+# 목록에 **없는** 손실만 빨간불이 되게 하는 것이 이 장치의 뜻이다.
+# 고친 뒤 지우는 것을 잊으면 `stale` 이 드러낸다.
+KNOWN = (
+    # VML 그림을 `ir0.Math` 로 담는다 (F-4 · 19건·12문서)
+    ("tdf81345", "Math", -10, "F-4"),
+    ("tdf164065", "Math", -1, "F-4"),
+)
+
+
+def known_as(stem: str, key: str, gap: int) -> str:
+    """그 손실이 **알려진 실패**인가. 맞으면 F 번호, 아니면 빈 글자.
+
+    `gap` 은 `원문 − IR₀` 다. 부호까지 본다 — `Math` 는 IR₀ 가 **더**
+    세므로 음수이고, 그 방향이 뒤집히면 다른 결함이다.
+    """
+    for want_stem, want_key, want_gap, code in KNOWN:
+        if stem == want_stem and key == want_key and gap == want_gap:
+            return code
+    return ""
+
+
+def stale_known(seen) -> list:
+    """발화하지 않은 `KNOWN` 항목 — **낡은 항목**.
+
+    결함을 고친 뒤 지우는 것을 잊으면 그 항목이 조용히 남아, 뒤에 같은
+    자리가 **다른 원인**으로 깨질 때 알려진 실패로 숨긴다 (D-61).
+    """
+    return [one for one in KNOWN if one[:3] not in seen]
+
+
+# 대조하지 않는 key. **사유 없이 넣지 않는다.**
+ALLOW = {
+    "Run": "`_run` 이 한 `w:r` 을 여러 인라인으로 쪼갠다 (글자·그림·탭·br)"
+           " — 원문 `w:r` 수와 분모가 다르다. 글자는 `글자` 가 센다",
+    "속성": "`_props` 의 `pPr/rPr` 평탄화 규칙을 원문 쪽에서 복제해야"
+            " 한다. 선언 수는 `속성` 으로 출력만 한다",
+}
 
 def _docs():
     """`00_test/` 전체에서 **자동으로** 찾는다. 다른 검사기와 같은 규칙이다.
@@ -74,16 +147,85 @@ def inlines(para):
                     yield from inlines(block)
 
 
+def with_marks(para):
+    """문단과 **그 안의 인라인 `Sdt` 가 감싼 문단**들.
+
+    `_sdt_inline` 이 인라인 `w:sdt` 의 내용을 문단 하나로 감싸므로, 그
+    문단은 `doc.body` 의 block 이 **아니다.** `walk()` 로는 닿지 않아
+    `page_marks` 가 집계에서 빠진다 — 그러면 파서가 제대로 담았는데도
+    이 검사가 손실로 읽는다 (실측 합성 입력에서 원문 1 / IR0 0).
+
+    `D-33` 비용 2 가 "인라인 `w:sdt` 안의 캐시는 그 안쪽 문단에 담는다" 고
+    정했으므로, 집계도 거기까지 내려가야 설계와 맞는다.
+    """
+    yield para
+    for item in para.inlines:
+        if isinstance(item, ir0.Sdt):
+            for block in walk(item.blocks):
+                if isinstance(block, ir0.Paragraph):
+                    yield from with_marks(block)
+
+
 def tally_blocks(blocks):
     return collections.Counter()
 
 
+def _deep_text(block) -> int:
+    """블록 하나가 담은 **모든** 글자 수. 상자 안 표의 셀까지 센다."""
+    if isinstance(block, ir0.Paragraph):
+        return len(block.text)
+    if isinstance(block, ir0.Table):
+        return sum(_deep_text(b) for r in block.rows for c in r.cells
+                   for b in c.blocks)
+    if isinstance(block, ir0.Sdt):
+        return sum(_deep_text(b) for b in block.blocks)
+    return 0
+
+
+def _note_key(ident) -> int:
+    """`w:id` 를 더할 수 있는 수로. 숫자가 아니면 0 이다.
+
+    합을 세는 이유는 **개수만으로는 id 가 바뀌어도 통과**하기 때문이다.
+    id 를 버리고 0,1,2… 로 다시 매기면 개수는 같고 합이 달라진다.
+    """
+    try:
+        return int(ident)
+    except (TypeError, ValueError):
+        return 0
+
+
 def tally(doc):
     out = collections.Counter()
+    # 붙일 문단이 없던 책갈피 (F8-1). 빼면 원문보다 적게 세어진다
+    for mark in doc.bookmarks:
+        out["BookStart" if mark.kind == "start" else "BookEnd"] += 1
+    # **각주 묶음의 `w:id`** (D-62 · F-1). 래퍼를 펴면서 버리던 값이고,
+    # 세지 않으면 다시 버려져도 이 검사가 통과한다
+    for part in doc.parts:
+        for note in part.notes:
+            out["NoteId"] += 1
+            out["NoteIdSum"] += _note_key(note.ident)
     for part in (doc.body,) + tuple(p.blocks for p in doc.parts):
         for block in walk(part):
             if isinstance(block, ir0.Paragraph):
                 out["문단"] += 1
+                # **출처 속성으로 센다** (D-53) — 펼친 뒤에는 원문 자리를
+                # 알 수 없으므로 블록에 적힌 출처가 유일한 근거다
+                if getattr(block, "origin", "") == "textbox":
+                    out["상자글자"] += len(block.text)
+                # **속성이라 `type().__name__` 으로 자동 생성되지 않는다.**
+                # 명시적으로 세지 않으면 전사가 틀려도 이 검사가 통과한다
+                out["PageMark"] += sum(len(p.page_marks)
+                                       for p in with_marks(block))
+                # **필드와 책갈피도 속성이다** (F8-1). 필드는 조각이 여러
+                # 문단에 걸리므로 **`opens` 로 센다** — 필드 하나가 정확히
+                # 한 번 열린다. `ident` 로 세면 루트마다 번호가 1 부터
+                # 다시 시작해 본문과 파트가 겹친다
+                for one in with_marks(block):
+                    out["Field"] += sum(1 for f in one.fields if f.opens)
+                    for mark in one.bookmarks:
+                        out["BookStart" if mark.kind == "start"
+                            else "BookEnd"] += 1
                 for item in inlines(block):
                     out[type(item).__name__] += 1
                     if isinstance(item, ir0.Sdt):
@@ -102,6 +244,10 @@ def tally(doc):
                 out["속성"] += len(block.props)
             elif isinstance(block, ir0.Table):
                 out["표"] += 1
+                if getattr(block, "origin", "") == "textbox":
+                    # **상자 안 표의 글자는 셀에 있다.** 셀 문단에는 출처가
+                    # 붙지 않으므로(최상위 블록만 붙는다) 통째로 센다
+                    out["상자글자"] += _deep_text(block)
                 out["속성"] += len(block.props)
                 for row in block.rows:
                     out["속성"] += len(row.props)
@@ -113,7 +259,49 @@ def tally(doc):
             elif isinstance(block, ir0.Sdt):
                 out["Sdt"] += 1
                 out.update(tally_blocks(block.blocks))
+
+    # 절. `kind` 는 **쪽을 나누는지**를 가르는 값이다 — `continuous` 는
+    # 나누지 않는다. `at` 은 그 절이 어느 block 에서 끝나는가다
+    for section in doc.sections:
+        out["절"] += 1
+        out["절-%s" % section.kind] += 1
+        if section.at != -1:
+            out["절-붙은곳"] += 1
+        # **합으로 센다.** 있는지만 보면 값이 틀려도 통과한다
+        out["절-단"] += section.columns
+        out["절-단간격"] += section.gutter
+    # **표 스타일의 테두리 선언** (D-90). 조건부는 **합으로** 센다 —
+    # 있는지만 보면 종류 하나가 빠져도 통과한다
+    for one in doc.table_styles:
+        out["표스타일"] += 1
+        out["표스타일조건부"] += len(one.cond)
     return out
+
+
+def offsets(doc):
+    """`page_marks` 의 불변식 — `0 ≤ off ≤ len(para.text)` · 단조 증가.
+
+    속성으로 담는 대신 치르는 값이 이것이다 (`DECISIONS.md` D-33 비용 3).
+    글자를 세는 경로가 둘이 되면 어긋나는데, 어긋나면 여기서 잡힌다.
+    """
+    bad = []
+    for part in (doc.body,) + tuple(p.blocks for p in doc.parts):
+        for block in walk(part):
+            if not isinstance(block, ir0.Paragraph):
+                continue
+            for para in with_marks(block):
+                marks = para.page_marks
+                if not marks:
+                    continue
+                limit = len(para.text)
+                for index, off in enumerate(marks):
+                    if not 0 <= off <= limit:
+                        bad.append("off=%d 가 [0, %d] 밖이다 (%r)"
+                                   % (off, limit, para.text[:24]))
+                    if index and off < marks[index - 1]:
+                        bad.append("off 가 줄어든다 %s (%r)"
+                                   % (list(marks), para.text[:24]))
+    return bad
 
 
 def source(path):
@@ -125,26 +313,107 @@ def source(path):
                  if n == "word/document.xml" or n in wanted]
         for name in names:
             root = ET.fromstring(z.read(name))
+            # **각주 묶음의 `w:id`** (D-62 · F-1). 개수와 **합**을 함께
+            # 센다 — 개수만 보면 id 를 0,1,2… 로 다시 매겨도 통과한다
+            for tag in ("footnote", "endnote", "comment"):
+                for node in root.findall(W + tag):
+                    out["NoteId"] += 1
+                    out["NoteIdSum"] += _note_key(node.get(W + "id"))
             body = root.find(W + "body") if name.endswith("document.xml") else root
             if body is None:
                 continue
-            out["문단"] += len(list(body.iter(W + "p")))
-            out["표"] += len(list(body.iter(W + "tbl")))
-            out["셀"] += len(list(body.iter(W + "tc")))
+
+            # **`mc:Fallback` 안은 집계에서 전부 뺀다** (D-53).
+            #
+            # `mc:AlternateContent` 는 같은 상자를 `Choice`(DrawingML)와
+            # `Fallback`(VML) 로 **두 벌** 적고, `parse` 는 `Choice` 만
+            # 읽는다. 그래서 원문 쪽도 `Fallback` 을 빼야 분모가 같다.
+            #
+            # 전에는 `상자글자` 하나만 뺐고 나머지 집계는 두 벌을 셌다.
+            # 그 결함이 **우리 코퍼스에 `mc:AlternateContent` 가 0건**
+            # 이어서 드러나지 않았다. `textbox_sample.docx` 가 처음
+            # 드러냈다 — 문단 `38 → 23` · 표 `2 → 1` · 셀 `12 → 6` ·
+            # 글자 `452 → 381` 이 전부 "손실" 로 나왔고, `Fallback` 안
+            # (문단 15 · 표 1 · 셀 6 · 글자 71)을 빼면 **전부 일치**한다.
+            blocked = set()
+            for shadow in body.iter(MC + "Fallback"):
+                for node in shadow.iter():
+                    blocked.add(id(node))
+
+            def scan(tag, _body=body, _blocked=blocked):
+                """`mc:Fallback` 밖의 요소만 낸다."""
+                return [node for node in _body.iter(tag)
+                        if id(node) not in _blocked]
+
+            # **상자 글자** — `w:txbxContent` 의 글자 수 (D-53). 본문
+            # 파트만 센다 — 머리말·꼬리말의 상자는 전사하지 않는 정책이다
+            if name.endswith("document.xml"):
+                for box in scan(W + "txbxContent"):
+                    # **탭도 글자다** — `_run` 이 `w:tab` 을 `"\t"` 로
+                    # 전사하므로 `w:t` 만 세면 IR₀ 쪽이 더 많아진다
+                    out["상자글자"] += sum(len(t.text or "")
+                                        for t in box.iter(W + "t"))
+                    out["상자글자"] += len(list(box.iter(W + "tab")))
+            out["문단"] += len(list(scan(W + "p")))
+            out["표"] += len(list(scan(W + "tbl")))
+            out["셀"] += len(list(scan(W + "tc")))
             # 차트도 `w:drawing` 안에 있다. 가르지 않으면 `Chart` 가 늘고
             # `Drawing` 이 줄어 **양쪽이 동시에 틀린다.**
-            for node in body.iter(W + "drawing"):
+            for node in scan(W + "drawing"):
                 out["Chart" if node.find(".//" + C + "chart") is not None
                     else "Drawing"] += 1
             # `oMath` 가 `oMathPara` 안에 중첩된다. 둘 다 세면 두 번 센다.
-            para = list(body.iter(M + "oMathPara"))
+            para = list(scan(M + "oMathPara"))
             nested = sum(len(list(x.iter(M + "oMath"))) for x in para)
-            out["Math"] += (len(para) + len(list(body.iter(M + "oMath")))
+            out["Math"] += (len(para) + len(list(scan(M + "oMath")))
                             - nested)
-            out["Hyperlink"] += len(list(body.iter(W + "hyperlink")))
-            out["Sdt"] += len(list(body.iter(W + "sdt")))
-            for t in body.iter(W + "t"):
+            out["Hyperlink"] += len(list(scan(W + "hyperlink")))
+            out["Sdt"] += len(list(scan(W + "sdt")))
+            # `w:br` 은 종류를 가리지 않고 센다 — IR0 의 `Break` 가 그렇다
+            out["Break"] += len(list(scan(W + "br")))
+            out["FootnoteRef"] += len(scan(W + "footnoteReference"))
+            # **`o:OLEObject` 가 있는 `w:object` 만 개체다** (D-83).
+            # VML 도형만 든 `w:object` 는 개체가 아니고 그 경로는 F-4 다
+            out["Embed"] += sum(
+                1 for node in scan(W + "object")
+                if node.find("{urn:schemas-microsoft-com:office:office}"
+                             "OLEObject") is not None)
+            out["PageMark"] += len(scan(W + "lastRenderedPageBreak"))
+            # 복합 필드는 `begin` 하나가 필드 하나다. 간단 필드는 그 원소가
+            # 필드 하나다
+            out["Field"] += sum(1 for node in scan(W + "fldChar")
+                                if node.get(W + "fldCharType") == "begin")
+            out["Field"] += len(list(scan(W + "fldSimple")))
+            out["BookStart"] += len(list(scan(W + "bookmarkStart")))
+            out["BookEnd"] += len(list(scan(W + "bookmarkEnd")))
+            for t in scan(W + "t"):
                 out["글자"] += len(t.text or "")
+            if name.endswith("document.xml"):
+                # 절은 본문에만 있다. 머리말·꼬리말 파트에서 세면 두 번 센다
+                for node in scan(W + "sectPr"):
+                    out["절"] += 1
+                    found = node.find(W + "type")
+                    out["절-%s" % (found.get(W + "val", "nextPage")
+                                   if found is not None else "nextPage")] += 1
+                for node in scan(W + "sectPr"):
+                    cols = node.find(W + "cols")
+                    if cols is None:
+                        out["절-단"] += 1          # 선언 없으면 1 단
+                        continue
+                    try:
+                        out["절-단"] += int(cols.get(W + "num", "1") or 1)
+                    except ValueError:
+                        out["절-단"] += 1
+                    try:
+                        out["절-단간격"] += int(cols.get(W + "space", "0")
+                                             or 0)
+                    except ValueError:
+                        pass
+                for para in scan(W + "p"):
+                    props = para.find(W + "pPr")
+                    if (props is not None
+                            and props.find(W + "sectPr") is not None):
+                        out["절-붙은곳"] += 1
 
         for name in sorted(z.namelist()):
             if not (name.startswith("word/charts/chart")
@@ -160,29 +429,240 @@ def source(path):
                 if tx is not None:
                     name_pts = len(list(tx.iter(C + "pt")))
                 out["차트점"] += len(list(ser.iter(C + "pt"))) - name_pts
+    # **표 스타일** — `w:tblPr` 나 `w:tblStylePr` 를 든 `w:style` 만 센다.
+    # IR₀ 쪽(`parse._table_styles`)이 그 조건으로 모은다
+    try:
+        with zipfile.ZipFile(path) as box:
+            if "word/styles.xml" in box.namelist():
+                root = ET.fromstring(box.read("word/styles.xml"))
+                for node in root.findall(W + "style"):
+                    if (node.find(W + "tblPr") is None
+                            and node.find(W + "tblStylePr") is None):
+                        continue
+                    out["표스타일"] += 1
+                    out["표스타일조건부"] += sum(
+                        1 for part in node.findall(W + "tblStylePr")
+                        if part.get(W + "type"))
+    except (zipfile.BadZipFile, KeyError, OSError, ET.ParseError):
+        pass
     return out
+
+
+def probe() -> list:
+    """합성 증인 — **`mc:Choice` 만 읽고 `Fallback` 은 안 읽는가** (D-53).
+
+    기댓값을 글자로 적는다 (§6.5). `mc:AlternateContent` 는 같은 상자를
+    두 벌 적으므로 둘 다 읽으면 글자가 **두 벌**이 된다.
+
+        <w:p>
+          <w:r><mc:AlternateContent>
+            <mc:Choice>  …<w:txbxContent><w:p>CHOICE</w:p></w:txbxContent>
+            <mc:Fallback>…<w:txbxContent><w:p>FALLBACK</w:p></w:txbxContent>
+          </mc:AlternateContent></w:r>
+          <w:r><w:t>본문</w:t></w:r>
+        </w:p>
+
+    기대 — 상자 블록 **1개** · 글자 `"CHOICE"` · 앵커 `"0"`(바로 앞 문단).
+    """
+    xml = (
+        '<w:p xmlns:w="%s" xmlns:mc="%s">'
+        '<w:r><mc:AlternateContent>'
+        '<mc:Choice Requires="wps"><w:drawing><w:txbxContent>'
+        '<w:p><w:r><w:t>CHOICE</w:t></w:r></w:p>'
+        '</w:txbxContent></w:drawing></mc:Choice>'
+        '<mc:Fallback><w:pict><w:txbxContent>'
+        '<w:p><w:r><w:t>FALLBACK</w:t></w:r></w:p>'
+        '</w:txbxContent></w:pict></mc:Fallback>'
+        '</mc:AlternateContent></w:r>'
+        '<w:r><w:t>본문</w:t></w:r></w:p>'
+        % (W[1:-1], parse.MC[1:-1]))
+    holder = ET.fromstring('<w:body xmlns:w="%s">%s</w:body>'
+                           % (W[1:-1], xml.split("?>")[-1]))
+    got = parse._blocks(holder, True)
+    bad = []
+    boxed = [b for b in got if getattr(b, "origin", "") == "textbox"]
+    if len(boxed) != 1:
+        bad.append("증인 — 상자 블록이 %d개다 (기대 1). **`Fallback` 을 함께"
+                   " 읽으면 2개가 된다**" % len(boxed))
+        return bad
+    if boxed[0].text != "CHOICE":
+        bad.append("증인 — 상자 글자가 %r 다 (기대 'CHOICE')" % boxed[0].text)
+    if boxed[0].anchor != "0":
+        bad.append("증인 — 앵커가 %r 다 (기대 '0' — 바로 앞 문단)"
+                   % boxed[0].anchor)
+    if len(got) != 2 or got[0].text != "본문":
+        bad.append("증인 — 블록 열이 %s 다 (기대 [앵커 문단, 상자])"
+                   % [getattr(b, "text", "?")[:8] for b in got])
+    return bad
+
+
+# ── 원문 집계 쪽 증인의 기댓값. **글자로 적는다** (§6.5) ─────────────
+#
+# 합성 문서는 `probe()` 와 같은 꼴이다 — 앵커 문단 하나가 `mc:Choice`
+# (`CHOICE`)와 `mc:Fallback`(`FALLBACK`)을 두 벌 담고 본문 글자 `본문` 을
+# 가진다. D-53 이 `Fallback` 을 읽지 않으므로 **원문 집계에서도 빼야**
+# 양쪽 분모가 같다.
+#
+#     문단   앵커 1 + Choice 안 1            = 2
+#     글자   "CHOICE"(6) + "본문"(2)         = 8
+#     상자글자 "CHOICE"                      = 6
+#
+# `Fallback` 을 함께 세면 문단 **3** · 글자 **16** 이 된다.
+#
+# **`Drawing` 은 보지 않는다.** 처음에 `1` 로 적었다가 IR₀ 가 `0` 을 내는
+# 것을 봤다. 합성한 `<w:drawing>` 에 그림 구조(`a:graphic`·`r:embed`)가
+# 없어서 `parse` 가 미디어로 담지 않는 것이고 **그쪽이 옳다** — 텍스트
+# 상자를 감싼 `w:drawing` 은 그림이 아니다. 실제 문서에서는 맞는다
+# (`textbox_sample.docx` 가 `Drawing 11 = 11`). 이 증인의 질문은
+# "원문 집계가 `Fallback` 을 빼는가" 하나이고 `Drawing` 은 그와 무관하다.
+SOURCE_WITNESS = (("문단", 2), ("글자", 8), ("상자글자", 6))
+
+
+def _witness_docx() -> str:
+    """`mc:AlternateContent` 를 담은 최소 문서. 원문 집계용이라 **파일**이
+    필요하다 — `source()` 가 경로를 받아 zip 을 연다.
+    """
+    inner = (
+        '<w:r><mc:AlternateContent>'
+        '<mc:Choice Requires="wps"><w:drawing><w:txbxContent>'
+        '<w:p><w:r><w:t>CHOICE</w:t></w:r></w:p>'
+        '</w:txbxContent></w:drawing></mc:Choice>'
+        '<mc:Fallback><w:pict><w:txbxContent>'
+        '<w:p><w:r><w:t>FALLBACK</w:t></w:r></w:p>'
+        '</w:txbxContent></w:pict></mc:Fallback>'
+        '</mc:AlternateContent></w:r>'
+        '<w:r><w:t>\ubcf8\ubb38</w:t></w:r>')
+    head = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<w:document xmlns:w="%s" xmlns:mc="%s"><w:body>'
+            % (W[1:-1], parse.MC[1:-1]))
+    types = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+             'content-types"><Default Extension="xml" ContentType='
+             '"application/xml"/><Override PartName="/word/document.xml" '
+             'ContentType="application/vnd.openxmlformats-officedocument.'
+             'wordprocessingml.document.main+xml"/></Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
+            '2006/relationships"><Relationship Id="rId1" Type="http://schemas.'
+            'openxmlformats.org/officeDocument/2006/relationships/'
+            'officeDocument" Target="word/document.xml"/></Relationships>')
+    where = os.path.join(tempfile.gettempdir(), "w2m_roundtrip")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "alt_content.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", types)
+        zf.writestr("_rels/.rels", rels)
+        zf.writestr("word/document.xml",
+                    head + "<w:p>" + inner + "</w:p></w:body></w:document>")
+    return path
+
+
+def probe_source() -> list:
+    """**원문 집계도 `mc:Fallback` 을 빼는가** (D-53).
+
+    `probe()` 는 `parse._blocks` 만 불러 **IR₀ 쪽**을 본다. 그래서 원문
+    집계가 `Fallback` 을 함께 세는 결함을 볼 수 없었다 — 대조의 한쪽에만
+    증인이 있었던 것이다. 실측으로 겪었다: `textbox_sample.docx` 가 문단
+    `38 → 23` 으로 "손실" 로 나왔고, `Fallback` 안 15개를 빼면 `23 = 23`
+    이다.
+
+    여기서는 `source()` 와 `tally()` 를 **둘 다** 부르고 양쪽을 기댓값과
+    견준다.
+    """
+    path = _witness_docx()
+    want = dict(SOURCE_WITNESS)
+    got_src = source(path)
+    got_ir0 = tally(parse.parse(path))
+    bad = []
+    print()
+    print("## 증인 — 원문 집계가 `mc:Fallback` 을 빼는가 (D-53)")
+    print("   %-10s %6s %6s %6s" % ("항목", "기대", "원문", "IR0"))
+    for key, want_n in SOURCE_WITNESS:
+        print("   %-10s %6d %6d %6d"
+              % (key, want_n, got_src.get(key, 0), got_ir0.get(key, 0)))
+    for key, want_n in SOURCE_WITNESS:
+        if got_src.get(key, 0) != want_n:
+            bad.append("증인 — 원문 집계 %s 가 %d 다 (기대 %d). "
+                       "**`mc:Fallback` 을 함께 세고 있다**"
+                       % (key, got_src.get(key, 0), want_n))
+        if got_ir0.get(key, 0) != want_n:
+            bad.append("증인 — IR₀ 집계 %s 가 %d 다 (기대 %d)"
+                       % (key, got_ir0.get(key, 0), want_n))
+    return bad
 
 
 def main():
     bad = 0
-    print("%-22s %-8s %8s %8s  %s" % ("문서", "항목", "원문", "IR0", ""))
-    print("-" * 62)
+    loose = {}
+    fired = set()
+    broken = list(probe()) + list(probe_source())
+    print("%-22s %-12s %8s %8s  %s" % ("문서", "항목", "원문", "IR0", ""))
+    print("-" * 66)
     found = _docs()
     for path in found:
-        got, want = tally(parse.parse(path)), source(path)
+        doc = parse.parse(path)
+        got, want = tally(doc), source(path)
         stem = unicodedata.normalize("NFC", os.path.basename(path))[:-5]
-        for key in ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열",
-                    "차트점", "Math", "Sdt"):
+
+        # `절-<kind>` 는 문서마다 다르므로 고정 목록에 못 적는다. 양쪽에
+        # 나타난 것을 전부 본다.
+        #
+        # **`CHECK` 에 이미 있는 것을 빼야 한다.** `절-붙은곳`·`절-단`·
+        # `절-단간격` 이 같은 접두사를 쓰므로, 빼지 않으면 **한 줄이 두 번
+        # 출력되고 손실도 두 번 세어진다** — 실측으로 겪었다
+        dynamic = sorted(k for k in set(got) | set(want)
+                         if k.startswith("절-") and k not in CHECK)
+        for key in tuple(CHECK) + tuple(dynamic):
             # oMath 가 oMathPara 안에 중첩되면 원문 집계가 두 번 센다
             ok = got[key] == want[key]
-            if not ok:
+            code = "" if ok else known_as(stem, key,
+                                          want[key] - got[key])
+            if code:
+                fired.add((stem, key, want[key] - got[key]))
+            if not ok and not code:
                 bad += 1
-            print("%-22s %-8s %8d %8d  %s"
-                  % (stem, key, want[key], got[key], "" if ok else "<<< 손실"))
-        print("%-22s %-8s %8s %8d" % ("", "속성", "-", got["속성"]))
+            print("%-22s %-12s %8d %8d  %s"
+                  % (stem, key, want[key], got[key],
+                     "" if ok else ("KNOWN %s" % code if code
+                                    else "<<< 손실")))
+        print("%-22s %-12s %8s %8d" % ("", "속성", "-", got["속성"]))
+
+        # **처분하지 않은 key.** 비교 목록에도 없고 허용 목록에도 없으면
+        # 전사가 조용히 검사 밖으로 나간다
+        for key in got:
+            if key in CHECK or key in ALLOW or key in dynamic:
+                continue
+            loose.setdefault(key, []).append(stem)
+
+        broken.extend("%s — %s" % (stem, line) for line in offsets(doc))
         print()
-    print("문서 %d개 · 손실 %d건" % (len(found), bad))
-    return 1 if bad else 0
+
+    print("문서 %d개 · **목록 밖** 손실 %d건 · KNOWN 발화 %d건"
+          % (len(found), bad, len(fired)))
+    stale = stale_known(fired)
+    if stale:
+        print()
+        print("── 낡은 KNOWN — 발화하지 않았다 ──")
+        for want_stem, want_key, want_gap, code in stale:
+            print("   %-22s %-12s 폭 %+d  %s" % (want_stem, want_key,
+                                                 want_gap, code))
+        print("**고친 뒤 지우는 것을 잊으면 다른 원인을 숨긴다** (D-61).")
+    print()
+    print("── 대조하지 않는 key (사유 있음) ──")
+    for key in sorted(ALLOW):
+        print("   %-8s %s" % (key, ALLOW[key]))
+    if loose:
+        print()
+        print("── **처분하지 않은 key** ──")
+        for key in sorted(loose):
+            print("   %-14s %d문서 — `CHECK` 에 넣거나 `ALLOW` 에 사유를"
+                  " 적어야 한다" % (key, len(loose[key])))
+    if broken:
+        print()
+        print("── **`page_marks` 불변식 위반** ──")
+        for line in broken[:12]:
+            print("   %s" % line)
+    return 1 if (bad or loose or broken or stale) else 0
 
 
 if __name__ == "__main__":

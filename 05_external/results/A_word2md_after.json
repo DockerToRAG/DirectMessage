@@ -1,0 +1,3951 @@
+[
+ {
+  "case": "0_level_headers",
+  "engine": "word2md",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 0.6142,
+   "overall_3layer": 0.5478,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 0.8,
+   "text": 0.8712,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 3,
+    "actual": 8
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 14
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 15
+    }
+   },
+   "text_blocks_compared": 14,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "adjacent_codeblocks",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.9267,
+   "overall_3layer": 0.9083,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.6334,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 8
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 31
+    }
+   },
+   "text_blocks_compared": 8,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "already_auto_ident",
+  "engine": "word2md",
+  "wall": 0.1,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "alternate_document_path",
+  "engine": "word2md",
+  "wall": 0.05,
+  "error": "종료코드 1 · __.py\", line 1639, in open\n    zinfo = self.getinfo(name)\n  File \"/opt/anaconda3/lib/python3.13/zipfile/__init__.py\", line 1567, in getinfo\n    raise KeyError(\n        'There is no item named %r in the archive' % name)\nKeyError: \"There is no item named 'word/_rels/document.xml.rels' in the archive\""
+ },
+ {
+  "case": "anchor_header_after_anchor",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.85,
+   "overall_3layer": 0.825,
+   "assets": 1.0,
+   "structure": 0.5,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 2
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 5
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 5
+    }
+   },
+   "text_blocks_compared": 5,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "block_quotes",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.7897,
+   "overall_3layer": 0.7546,
+   "assets": 1.0,
+   "structure": 0.5,
+   "block": 0.8,
+   "text": 0.9984,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 2
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 3,
+     "code": 0,
+     "kinds": 8
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 2,
+     "code": 0,
+     "kinds": 8
+    }
+   },
+   "text_blocks_compared": 8,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "char_styles",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.6917,
+   "overall_3layer": 0.6396,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 1.0,
+   "text": 0.9583,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "codeblock",
+  "engine": "word2md",
+  "wall": 0.2,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "comments",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.8341,
+   "overall_3layer": 0.7927,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.1707,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "compact-style-removal",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "cross_reference",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "custom_xml",
+  "engine": "word2md",
+  "wall": 0.04,
+  "error": "종료코드 1 · __.py\", line 1639, in open\n    zinfo = self.getinfo(name)\n  File \"/opt/anaconda3/lib/python3.13/zipfile/__init__.py\", line 1567, in getinfo\n    raise KeyError(\n        'There is no item named %r in the archive' % name)\nKeyError: \"There is no item named 'word/_rels/document.xml.rels' in the archive\""
+ },
+ {
+  "case": "deep_normalize",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.9367,
+   "overall_3layer": 0.9209,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.6836,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "definition_list",
+  "engine": "word2md",
+  "wall": 0.1,
+  "error": null,
+  "scores": {
+   "overall": 0.6303,
+   "overall_3layer": 0.5628,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 1.0,
+   "text": 0.6513,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 4
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 6
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "diagram",
+  "engine": "word2md",
+  "wall": 0.17,
+  "error": null,
+  "scores": {
+   "overall": 0.9,
+   "overall_3layer": 0.875,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.5,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "double_strikeout",
+  "engine": "word2md",
+  "wall": 0.1,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "drop_cap",
+  "engine": "word2md",
+  "wall": 0.1,
+  "error": null,
+  "scores": {
+   "overall": 0.6082,
+   "overall_3layer": 0.5352,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 1.0,
+   "text": 0.5409,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 2
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 6
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "dummy_item_after_list_item",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.7689,
+   "overall_3layer": 0.7211,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.6,
+   "text": 0.4444,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "dummy_item_after_paragraph",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "empty_field",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.9879,
+   "overall_3layer": 0.9848,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.9393,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "enumerated_headings",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 3,
+    "actual": 3
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "field_no_instrText",
+  "engine": "word2md",
+  "wall": 0.13,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "field_no_instrText_codeblock",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "field_tracked_instrText",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "german_styled_lists",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.784,
+   "overall_3layer": 0.735,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.22,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "hanging_indent",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "headers",
+  "engine": "word2md",
+  "wall": 0.15,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 6,
+    "actual": 6
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 13
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 13
+    }
+   },
+   "text_blocks_compared": 13,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "i18n_blocks",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.9703,
+   "overall_3layer": 0.9629,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.8516,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 2,
+    "actual": 2
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 5
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "image_vml",
+  "engine": "word2md",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 0.54,
+   "overall_3layer": 0.455,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 0.8,
+   "text": 0.5,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 1,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "image_vml_as_object",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.54,
+   "overall_3layer": 0.455,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 0.8,
+   "text": 0.5,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 1,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "inline_code",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "inline_formatting",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.9682,
+   "overall_3layer": 0.9603,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.8412,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 5
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 5
+    }
+   },
+   "text_blocks_compared": 5,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "inline_images",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.7293,
+   "overall_3layer": 0.7604,
+   "assets": 0.5,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.3215,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 2,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 1,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 2,
+    "recovered": 1,
+    "missing": [
+     "image2.jpg"
+    ],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 1,
+    "score": 0.5
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "instrText_hyperlink",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "link_in_notes",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.8889,
+   "overall_3layer": 0.8611,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.4444,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "link_tooltips",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.9657,
+   "overall_3layer": 0.9571,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.8285,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    }
+   },
+   "text_blocks_compared": 7,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "links",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.6805,
+   "overall_3layer": 0.6257,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 1.0,
+   "text": 0.9026,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 2,
+    "actual": 2
+   },
+   "heading_level_offset": true,
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    }
+   },
+   "text_blocks_compared": 7,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "lists-compact",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "lists",
+  "engine": "word2md",
+  "wall": 0.47,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "lists_continuing",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.7,
+   "overall_3layer": 0.65,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 2,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 2,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "lists_level_override",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.5768,
+   "overall_3layer": 0.501,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 0.8,
+   "text": 0.6842,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 5
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 6,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 19
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 6,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 13
+    }
+   },
+   "text_blocks_compared": 19,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "lists_restart_8367",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.8877,
+   "overall_3layer": 0.8646,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.7386,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 2,
+    "actual": 2
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 2,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 6
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 11
+    }
+   },
+   "text_blocks_compared": 6,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "lists_restarting",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.64,
+   "overall_3layer": 0.58,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 0.8,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 2,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 2,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "lists_sublist_reset",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 1,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "metadata",
+  "engine": "word2md",
+  "wall": 0.19,
+  "error": null,
+  "scores": {
+   "overall": 0.8151,
+   "overall_3layer": 0.7689,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.0757,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "metadata_after_normal",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.6409,
+   "overall_3layer": 0.5761,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 1.0,
+   "text": 0.7044,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 2
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 6
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 11
+    }
+   },
+   "text_blocks_compared": 6,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "nested_anchors_in_header",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.8733,
+   "overall_3layer": 0.8467,
+   "assets": 1.0,
+   "structure": 0.8,
+   "block": 1.0,
+   "text": 0.6667,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 5,
+    "actual": 4
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 15
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 10
+    }
+   },
+   "text_blocks_compared": 15,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "nested_instrText",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "nested_sdt",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.8,
+   "overall_3layer": 0.75,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 0
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "nested_smart_tags",
+  "engine": "word2md",
+  "wall": 0.13,
+  "error": null,
+  "scores": {
+   "overall": 0.6946,
+   "overall_3layer": 0.6432,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 1.0,
+   "text": 0.9728,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "heading_level_offset": true,
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    }
+   },
+   "text_blocks_compared": 7,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "normalize",
+  "engine": "word2md",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 0.6867,
+   "overall_3layer": 0.6333,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 1.0,
+   "text": 0.9333,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "notes",
+  "engine": "word2md",
+  "wall": 0.14,
+  "error": null,
+  "scores": {
+   "overall": 0.637,
+   "overall_3layer": 0.5712,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 1.0,
+   "text": 0.6849,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "heading_level_offset": true,
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [
+    "각주 정의 — 문단으로 취급됨"
+   ],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "numbered_header",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "overlapping_targets",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.9638,
+   "overall_3layer": 0.9547,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.819,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "pageref",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.9,
+   "overall_3layer": 0.8833,
+   "assets": 1.0,
+   "structure": 0.6667,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 2,
+    "actual": 3
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "relative_indentation_blockquotes",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.94,
+   "overall_3layer": 0.93,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 1,
+     "code": 0,
+     "kinds": 6
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 2,
+     "code": 0,
+     "kinds": 6
+    }
+   },
+   "text_blocks_compared": 6,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "sdt_elements",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "sdt_in_footnote",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.996,
+   "overall_3layer": 0.995,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.98,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [
+    "각주 정의 — 문단으로 취급됨"
+   ],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "special_punctuation",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.9896,
+   "overall_3layer": 0.987,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.9479,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_captions_no_field",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.6,
+   "overall_3layer": 0.525,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 1.0,
+   "text": 0.5,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_captions_with_field",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.5656,
+   "overall_3layer": 0.4845,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 0.9,
+   "text": 0.478,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 2,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 7
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 8
+    }
+   },
+   "text_blocks_compared": 7,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_gridbefore",
+  "engine": "word2md",
+  "wall": 0.2,
+  "error": null,
+  "scores": {
+   "overall": 0.8992,
+   "overall_3layer": 0.874,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.4962,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_header_rowspan",
+  "engine": "word2md",
+  "wall": 0.1,
+  "error": null,
+  "scores": {
+   "overall": 0.9348,
+   "overall_3layer": 0.9235,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.9742,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_one_header_row",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.7753,
+   "overall_3layer": 0.7241,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.1765,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_one_row",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.7631,
+   "overall_3layer": 0.7088,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8,
+   "text": 0.1154,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_variable_width",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.9714,
+   "overall_3layer": 0.9643,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.8571,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "table_with_list_cell",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.9673,
+   "overall_3layer": 0.9592,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.8367,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 1,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "tables",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.5967,
+   "overall_3layer": 0.5225,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 0.9333,
+   "text": 0.5833,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "heading_level_offset": true,
+   "blocks": {
+    "golden": {
+     "tables": 3,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 3,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "tabs",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "task_list",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.8203,
+   "overall_3layer": 0.7787,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 0.8667,
+   "text": 0.3015,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 3,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 2,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "text_in_shape_format",
+  "engine": "word2md",
+  "wall": 0.1,
+  "error": null,
+  "scores": {
+   "overall": 0.8,
+   "overall_3layer": 0.75,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 4
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 0
+    }
+   },
+   "text_blocks_compared": 4,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "textbox_image",
+  "engine": "word2md",
+  "wall": 0.15,
+  "error": null,
+  "scores": {
+   "overall": 0.925,
+   "overall_3layer": 1.0,
+   "assets": 0.5,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 1,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 1,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 2,
+    "recovered": 1,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 1,
+    "score": 0.5
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "textbox_image_duplicate_encoding",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.925,
+   "overall_3layer": 1.0,
+   "assets": 0.5,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 1,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 1,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 2,
+    "recovered": 1,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 1,
+    "score": 0.5
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "track_changes_scrubbed_metadata",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.8151,
+   "overall_3layer": 0.7689,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.0757,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "trailing_spaces_in_formatting",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 1.0,
+   "overall_3layer": 1.0,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 0
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "trim_last_inline",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.7,
+   "overall_3layer": 0.65,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 1.0,
+   "text": 1.0,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 2
+    }
+   },
+   "text_blocks_compared": 2,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "unicode",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.6793,
+   "overall_3layer": 0.6241,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 1.0,
+   "text": 0.8966,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 1
+    }
+   },
+   "text_blocks_compared": 1,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "unused_anchors",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.956,
+   "overall_3layer": 0.9449,
+   "assets": 1.0,
+   "structure": 1.0,
+   "block": 1.0,
+   "text": 0.7798,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 1,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 3
+    }
+   },
+   "text_blocks_compared": 3,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ },
+ {
+  "case": "verbatim_subsuper",
+  "engine": "word2md",
+  "wall": 0.09,
+  "error": null,
+  "scores": {
+   "overall": 0.5308,
+   "overall_3layer": 0.4384,
+   "assets": 1.0,
+   "structure": 0.0,
+   "block": 1.0,
+   "text": 0.1538,
+   "frontmatter": 1.0
+  },
+  "stats": {
+   "headings": {
+    "golden": 0,
+    "actual": 1
+   },
+   "blocks": {
+    "golden": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 8
+    },
+    "actual": {
+     "tables": 0,
+     "images": 0,
+     "lists": 0,
+     "quotes": 0,
+     "code": 0,
+     "kinds": 8
+    }
+   },
+   "text_blocks_compared": 8,
+   "unsupported_constructs": [],
+   "assets": {
+    "expected": 0,
+    "recovered": 0,
+    "missing": [],
+    "reencoded": 0,
+    "decorative_emitted": 0,
+    "files_found": 0,
+    "score": 1.0
+   }
+  },
+  "engine_error": null
+ }
+]

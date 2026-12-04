@@ -58,11 +58,14 @@ _TOP = -1
 # 이 규칙이 **어느 픽스처를 보고 만들어졌는가.** `captions.TUNED_ON` 과 같은
 # 뜻이고 `04_check/labels.py` 가 세 모듈의 것을 모아 낸다.
 TUNED_ON = {
-    # 풀어낸 표의 셀 안에서도 제목을 본다 (D-15 · B-01 재개)
-    "in_table_unwrapped": ("sample body[1]", "sample body[5]"),
     # 번호 없는 추론 제목의 눈금 (D-16)
     "inferred_tier_번호없음": ("sample body[1]", "sample body[5]"),
 }
+# **`in_table_unwrapped` 를 지웠다** (Q-16). D-72 가 그 규칙을 없앴다 —
+# "표에서 풀려 나온 블록은 **선언된 제목만** 제목이 된다" 로 바뀌면서
+# 셀 안에서 추론하는 분기가 사라졌다. 규칙이 없는데 과적합 노출 표가
+# 그것을 세고 있었고, 그러면 `sample` 이 떠받치는 자리가 실제보다
+# 많아 보인다 (Q-07 이 찾았다)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -76,12 +79,33 @@ class Label:
     text: str = ""
 
 
+# **"제목 아님" 의 선언값.** ECMA-376 `ST_DecimalNumber` 에서
+# `w:outlineLvl` 의 0~8 이 제목 1~9 이고 **9 가 제목 아님**이다.
+# 외부 표준 근거 상수다 (D-63 (a)① · D-69)
+NOT_A_HEADING = 9
+
+
 def declared_tier(site: Site) -> Optional[Tuple[int, str]]:
-    """선언에서 오는 눈금. 없으면 `None`."""
+    """선언에서 오는 눈금. 없으면 `None`.
+
+    **값 9 는 "제목 아님" 이고 실효값에 적용한다** (D-69). 우선순위는
+    **문단 직접 지정 > 스타일 사슬**이므로, 문단이 9 를 선언하면 스타일로
+    내려가지 않고 바로 `None` 이다 — 그것이 "실효값" 의 뜻이다.
+
+    전에는 9 를 그대로 돌려줘 `level 10` 짜리 제목이 됐다. 실측
+    **53블록 · 7문서**(문단 직접 7 · 스타일 사슬 46)이고 **전부 제목으로
+    판정됐다**. 값을 선언한 스타일은 `nzHeading5` 21 · `Ednotesubsection`
+    14 · `yEdnotesubsection` 3 · `nzEdnotesection` 3 · `nzHeading2` 2 ·
+    `ac` 1 이다 (`B1_outline9.txt`).
+    """
     para = site.para
     if para.outline is not None:
+        if para.outline == NOT_A_HEADING:
+            return None
         return para.outline, "문단outlineLvl"
     if para.style.outline is not None:
+        if para.style.outline == NOT_A_HEADING:
+            return None
         return para.style.outline, "스타일outlineLvl"
     found = _HEADING_N.match(para.style.key)
     if found:
@@ -91,16 +115,46 @@ def declared_tier(site: Site) -> Optional[Tuple[int, str]]:
     return None
 
 
-def is_candidate(site: Site, stat: _stats.Stats, first: str = "",
-                 layout=()) -> bool:
+def blocked_by_outline(site: Site) -> bool:
+    """실효 `outlineLvl 9` 가 **추론까지** 막는가 (D-87).
+
+    D-63 (b)는 "선언을 따른다" 를 확정했다. `outlineLvl 9` 는 "이 문단은
+    제목이 아니다" 라는 **문서의 명시적 선언**이므로, 그 선언이 있는
+    블록을 서식·간격 추론으로 제목으로 만드는 것은 그 원칙과 어긋난다.
+    선례는 목차 항목의 `toc N` 으로, 그쪽도 선언 경로까지 막았다.
+
+    **예외 — 스타일 이름이 `heading N` 이나 `Title` 이면 막지 않는다.**
+    그 경우는 선언끼리 충돌하는 것이고(이름은 제목, `outlineLvl` 은
+    아니라고 말한다) 어느 쪽이 이기는지는 따로 정할 일이다. 지금은 현행을
+    유지한다 (사용자 결정 2026-12-04).
+
+    실측 324경로에서 **예외는 0건**이다 (53블록 전부 이름이 제목을
+    가리키지 않는다 — `nzHeading5` 는 `styleId` 이고 `w:name` 은 다르다).
+    0건이라고 분기를 빼지 않는다 (D-79): 예외에 드는 문서를 만나면
+    선언끼리의 충돌이 조용히 한쪽으로 기운다.
+    """
+    para = site.para
+    if para.outline == NOT_A_HEADING:
+        pass
+    elif para.outline is None and para.style.outline == NOT_A_HEADING:
+        pass
+    else:
+        return False
+    key = para.style.key
+    if _HEADING_N.match(key) or key == "title":
+        return False
+    return True
+
+
+def is_candidate(site: Site, stat: _stats.Stats) -> bool:
     """추론 후보인가.
 
     **배제는 AND, 인정은 OR** 이다. 배제 관문은 전부 불리언이거나 문서 상대값
     (`median_len`) 이고, 인정 신호도 전부 불리언이거나 문서 내 서열이다.
     상수가 없다.
 
-    인정 신호가 여섯인 이유는 **문서마다 살아 있는 신호가 다르기 때문**이다.
-    실측:
+    인정 신호가 **다섯**인 이유는 **문서마다 살아 있는 신호가 다르기
+    때문**이다. 실측:
 
         L1_spec02        keepNext 12건이 떠받친다. 간격은 전 문서가 None
         L1_naive_spec    keepNext·굵게·크기 **전부 0**. 간격 서열만 남는다
@@ -108,24 +162,42 @@ def is_candidate(site: Site, stat: _stats.Stats, first: str = "",
 
     `L1_naive_spec` 은 서식을 깨진 `Heading N` 스타일에만 맡겨서 문단에
     직접 선언한 것이 하나도 없다. 신호를 하나로 줄이면 이 문서가 0 이 된다.
+
+    **`첫 문단` 신호를 뺐다 (D-30).** 전에는 여섯째 신호로
+    `site.path == first` 가 있었다. 다른 다섯은 문단이 **스스로 내는
+    신호**인데 그것은 **자리**뿐이어서, 글자가 무엇이든 인정했다 —
+    조건식 안에 반증할 조건이 없었다.
+
+    관문을 붙여 남기는 길을 먼저 시험했다. 채택 기준을 측정 전에 적고
+    (`05_external/D12_CRITERION.md`) 관문 7종을 쟀고 **일곱 모두
+    미달**이다. 이 신호에 도달한 문단은 **정의상 스타일 선언이 없는
+    문단**이므로(있으면 `declared_tier` 가 먼저 잡는다) 스타일로 가르려는
+    관문이 작동하지 않는다.
+
+    비용: 외부 70문서에서 제목 68개가 사라지고 그중 실문서 18건은
+    **진짜 제목**이다. 우리 코퍼스 10문서는 **출력이 바뀌지 않는다** —
+    이 신호 하나만으로 생긴 제목이 0건이었다.
     """
+    # **선언이 '제목 아님' 이면 추론도 막는다** (D-87). 다른 관문보다
+    # 앞에 둔다 — 뒤에 두면 신호를 먼저 세고 버리게 된다
+    if blocked_by_outline(site):
+        return False
     para, text = site.para, site.text.strip()
     if not text:
         return False
     if para.numbering is not None:
         return False            # 워드 목록. 번호를 워드가 그린다
-    if site.in_table and not any(site.path.startswith(p + ".")
-                                 for p in layout):
-        # **해체 대상 표의 셀은 본문 흐름이다.** 그 표는 표로 남지 않으므로
-        # 셀 안의 제목이 판정 대상에서 빠지면 splice 뒤에 라벨 없는 제목이
-        # 남는다 (`recursion_contract.md` §2-2).
+    if site.in_table:
+        # **표 안에서는 추론하지 않는다** (U-2 규칙 ① · D-72).
         #
-        # 데이터 표의 셀은 그대로 막는다 — 그 셀은 표의 칸이고 본문 흐름이
-        # 아니다.
+        # 전에는 해체 대상 표의 셀을 통과시켰다 — "그 표는 표로 남지 않으니
+        # 셀은 본문 흐름" 이라는 근거였다. 코퍼스로 재 보니 그 예외가 올린
+        # 제목 **238개 · 21문서**가 **전부 추론**이고, 셋 이상을 낸 표 8개가
+        # 그중 190개를 낸다 — 설문 문항 · 용어집 · 제품 표의 **라벨 목록**
+        # 이다. 진짜 제목 24개를 함께 잃는 것이 받아들인 비용이다.
         #
-        # 실측: 해체 대상 표의 셀 문단 17 개 중 후보 **2 개**, 오탐 0.
-        # 굵게가 둘을 고르고 **아래의 길이 관문**이 긴 본문 셋(859·707·178 자,
-        # 중위 36)을 막는다.
+        # 선언은 막지 않는다. `declared_tier` 가 `label()` 에서 이 함수
+        # **앞에** 있으므로 `heading N` 을 선언한 셀 문단은 그대로 제목이다.
         return False
     if para.style.key in _OTHER_ROLES:
         return False            # 스타일이 다른 역할을 선언했다
@@ -140,8 +212,7 @@ def is_candidate(site: Site, stat: _stats.Stats, first: str = "",
         or _stats.para_bold(para)                               # 전체가 굵음
         or bigger                                               # 본문보다 큼
         or stat.space_tier(_stats.space_before(para)) == 0      # 간격 최상위 서열
-        or _SEGMENT.match(site.text)                            # 번호 세그먼트
-        or site.path == first)                                  # 문서의 첫 문단
+        or _SEGMENT.match(site.text))                           # 번호 세그먼트
 
 
 def inferred_tier(site: Site) -> Tuple[int, str]:
@@ -166,21 +237,32 @@ def inferred_tier(site: Site) -> Tuple[int, str]:
 
 def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
           declared: bool = True, inferred: bool = True,
-          layout=()) -> Tuple[Label, ...]:
+          blocked=()) -> Tuple[Label, ...]:
     """제목 라벨을 문서 순서로 낸다.
 
     `declared`·`inferred` 로 경로를 따로 끌 수 있다. 선언 경로를 끄면 추론만
     남으므로, **같은 정답지로 추론 경로를 채점**할 수 있다 — 추론이 필요한
     제목이 정답지에 0건이라는 측정 결과를 우회하는 유일한 길이다.
+
+    ## `blocked` — 목차 구역 (F8-3 · D-67)
+
+    목차 필드의 결과는 **Word 가 본문 제목을 복사해** 만든 것이므로 그 안의
+    문단은 본문 제목이 아니다. `toc N` 스타일도 같다 — 그 수준은 **목차의
+    수준**이다.
+
+    **선언 경로도 막는다.** 선언을 믿는 원칙(D-63 (b))의 예외가 아니라,
+    목차 항목의 선언이 말하는 것이 "본문의 제목" 이 아니기 때문이다.
+
+    제목 판정은 이 함수 **한 곳**이다 (D-01). 그래서 해제도 여기서만 한다.
     """
-    first = next((s.path for s in sites
-                  if not s.in_table and s.text.strip()), "")
     found = []
     for site in sites:
+        if site.path in blocked:
+            continue
         tier = declared_tier(site) if declared else None
         source = "declared"
         if tier is None:
-            if not inferred or not is_candidate(site, stat, first, layout):
+            if not inferred or not is_candidate(site, stat):
                 continue
             tier, source = inferred_tier(site), "inferred"
         found.append((site, tier[0], tier[1], source))

@@ -1,0 +1,71 @@
+[
+ {
+  "src": "c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx",
+  "leaves": 84,
+  "old": {
+   "absent": 0,
+   "disorder": 0
+  },
+  "new": {
+   "absent": 0,
+   "disorder": 0
+  },
+  "fix": {
+   "absent": 0,
+   "disorder": 0
+  },
+  "absent_examples": [],
+  "disorder_examples": []
+ },
+ {
+  "src": "cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx",
+  "leaves": 501,
+  "old": {
+   "absent": 33,
+   "disorder": 0
+  },
+  "new": {
+   "absent": 33,
+   "disorder": 0
+  },
+  "fix": {
+   "absent": 32,
+   "disorder": 0
+  },
+  "absent_examples": [
+   [
+    "body[21]",
+    "1단계)절차에대해알아보기(p.7)"
+   ],
+   [
+    "body[25]",
+    "2단계)근거자료모으기(p.15)"
+   ],
+   [
+    "body[26]",
+    "기존지원책모아보기(p.17)"
+   ],
+   [
+    "body[27]",
+    "장애물식별하기(p.19)"
+   ],
+   [
+    "body[28]",
+    "조정에대해생각하기(p.21)"
+   ],
+   [
+    "body[29]",
+    "근거자료수집하기(p.24)"
+   ],
+   [
+    "body[30]",
+    "3단계)면담예약하기(p.26)"
+   ],
+   [
+    "body[32]",
+    "4단계)면담준비하기(p.27)"
+   ]
+  ],
+  "disorder_examples": []
+ }
+]

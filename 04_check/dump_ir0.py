@@ -145,6 +145,11 @@ def _block(block, path: str, out, depth: int, opt) -> None:
         style = _style(block.style)
         if style:
             bits.append(style)
+        if block.page_marks:
+            # `w:lastRenderedPageBreak` 의 `text` 기준 글자 offset.
+            # **속성이라 인라인 줄에 안 나온다** — 여기 싣지 않으면 덤프에
+            # 보이지 않는다
+            bits.append("page_marks=%s" % list(block.page_marks))
         _row(out, path, depth, "%s%s" % (_cut(block.text, opt.width),
              "   « " + " ".join(bits) if bits else ""))
         _props(block.props, "pPr", out, depth, opt.props)

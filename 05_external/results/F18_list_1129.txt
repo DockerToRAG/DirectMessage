@@ -1,0 +1,241 @@
+## 규모
+   선언 **184개 · 41문서** — 추론이 제목 아님 **109** · 수준 다름 **49** · 일치 **26**
+
+## ① 추론은 **제목이 아니다** 라고 한다 — 109개 (문서별)
+   문서                          개  val 분포
+   9a535a9efaab9eb1168f9f     16  0:6 · 1:10
+   342a9a307ebf61d86ca754     15  0:15
+   387919cfe04f114abb0972     13  1:7 · 4:1 · 7:5
+   18ba82c96de0e05bc38625      7  2:7
+   38c3e7a94efe9ca14adf7a      7  0:2 · 1:5
+   40a5a26ac918d763be0dd9      7  0:7
+   0322da5b7508006be3cdad      5  0:5
+   3f0585fac165eafb63e6a9      5  0:3 · 8:2
+   lists_level_override.d      5  2:5
+   b8f3950d0b66624c95df3a      4  4:4
+   dd2425f70a8e9fa126faf1      4  0:4
+   0ed0d60bb04b8b0a96f492      3  0:3
+   4d35634eefe9d4849e9eb3      2  0:2
+   82446fbd40ea63013b4dee      2  0:2
+   b4942b5b461390250c4596      2  3:2
+   06e81d54488de26e854512      1  6:1
+   308229d2e64f342cc010c9      1  9:1
+   537d0696b188c8745fd757      1  1:1
+   5447e54e900acb2b3b1517      1  0:1
+   75edd9084ec9aa981de1d4      1  3:1
+   79d8711a86e34c821ccafc      1  2:1
+   8406f1c0cc7f5a9fa82aa0      1  2:1
+   8941a35510208eefb46b31      1  0:1
+   8a6ee8e99fd4ecd484ee97      1  0:1
+   dc388899988415e73828f8      1  1:1
+   f75e766484ce5d8f9fbb11      1  0:1
+   legal_019.docx              1  0:1
+
+## ② 추론은 제목이 아니다 — 전수 109개
+   문서                     경로                        val    선언    추론    지금    길이  글자
+   legal_019.docx         body[194]                   0  h1    —     h1     211  'For additional information concerning this Public No'
+   0322da5b7508006be3cdad body[38].r2c2[0]            0  h1    —     h2      47  'Постоянная комиссии Думы по МСУ (Маркелов\xa0А.Л.)'
+   0322da5b7508006be3cdad body[62]                    0  h1    —     h2     206  'За кандидата Буцко Жанну Юрьевну проголосовало больш'
+   0322da5b7508006be3cdad body[71]                    0  h1    —     h2     134  'По второму вопросу слушали Первухину Т.А. о досрочно'
+   0322da5b7508006be3cdad body[73]                    0  h1    —     h2     184  'Первухина Т.А. председатель, о решении депутатов на '
+   0322da5b7508006be3cdad body[79]                    0  h1    —     h2       0  ''
+   06e81d54488de26e854512 body[2].r37c0[0]            6  h6    —     h7     114  'Sign up for the RDM Mentoring Schemehttps://www.rdm.'
+   0ed0d60bb04b8b0a96f492 body[18]                    0  h1    —     h1     182  'Данные о подписанте заполняются только при предостав'
+   0ed0d60bb04b8b0a96f492 body[40]                    0  h1    —     h1     182  'Данные о подписанте заполняются только при предостав'
+   0ed0d60bb04b8b0a96f492 body[59]                    0  h1    —     h1     182  'Данные о подписанте заполняются только при предостав'
+   18ba82c96de0e05bc38625 body[103]                   2  h3    —     h3     166  '1.Приобщение детей к культурному наследию, праздника'
+   18ba82c96de0e05bc38625 body[104]                   2  h3    —     h3       0  ''
+   18ba82c96de0e05bc38625 body[105]                   2  h3    —     h3       0  ''
+   18ba82c96de0e05bc38625 body[106]                   2  h3    —     h3     311  '2.Знакомство с семьей, ее историей, родственниками, '
+   18ba82c96de0e05bc38625 body[107]                   2  h3    —     h3       0  ''
+   18ba82c96de0e05bc38625 body[108]                   2  h3    —     h3     252  '3.Организация творческой, продуктивной, игровой, дея'
+   18ba82c96de0e05bc38625 body[109]                   2  h3    —     h3       0  ''
+   308229d2e64f342cc010c9 body[4]                     9  h6    —     h10      0  ''
+   342a9a307ebf61d86ca754 body[193]                   0  h1    —     h1       0  ''
+   342a9a307ebf61d86ca754 body[194]                   0  h1    —     h1     649  'Для реализации рабочей программы воспитания техникум'
+   342a9a307ebf61d86ca754 body[195]                   0  h1    —     h1       0  ''
+   342a9a307ebf61d86ca754 body[197]                   0  h1    —     h1       0  ''
+   342a9a307ebf61d86ca754 body[198]                   0  h1    —     h1     349  'Для реализации рабочей программы воспитания привлека'
+   342a9a307ebf61d86ca754 body[206]                   0  h1    —     h1     212  'Информационное обеспечение воспитательной работы име'
+   342a9a307ebf61d86ca754 body[207]                   0  h1    —     h1      63  'Информационное обеспечение воспитательной работы нап'
+   342a9a307ebf61d86ca754 body[208]                   0  h1    —     h1      90  '- информирование о возможностях для участия обучающи'
+   342a9a307ebf61d86ca754 body[209]                   0  h1    —     h1      64  '- информационную и методическую поддержку воспитател'
+   342a9a307ebf61d86ca754 body[210]                   0  h1    —     h1      65  '- планирование воспитательной работы и её ресурсного'
+   342a9a307ebf61d86ca754 body[211]                   0  h1    —     h1      35  '- мониторинг воспитательной работы;'
+   342a9a307ebf61d86ca754 body[212]                   0  h1    —     h1     144  '- дистанционное взаимодействие всех участников (обуч'
+   342a9a307ebf61d86ca754 body[213]                   0  h1    —     h1      72  '- дистанционное взаимодействие с другими организация'
+   342a9a307ebf61d86ca754 body[214]                   0  h1    —     h1     219  'Информационное обеспечение воспитательной работы вкл'
+   342a9a307ebf61d86ca754 body[215]                   0  h1    —     h1      98  'Система воспитательной деятельности техникума предст'
+   387919cfe04f114abb0972 body[326]                   7  h6    —     h9     103  'Supervising Practitioner (initial): ________________'
+   387919cfe04f114abb0972 body[329].r0c0[0]           1  h2    —     h3      43  'Standard B – Delivers Effective Instruction'
+   387919cfe04f114abb0972 body[342]                   7  h6    —     h9      94  'Supervising Practitioner (initial): ________________'
+   387919cfe04f114abb0972 body[346].r0c0[0]           1  h2    —     h3      52  'Standard C – Manages Classroom Climate and Operation'
+   387919cfe04f114abb0972 body[351].r0c0[0]           1  h2    —     h3      28  'Standard D – Promotes Equity'
+   387919cfe04f114abb0972 body[356]                   7  h6    —     h9      87  'Candidate’s Name: __________________________________'
+   387919cfe04f114abb0972 body[358]                   7  h6    —     h9      93  'Supervising Practitioner (initial): ________________'
+   387919cfe04f114abb0972 body[363].r0c0[0]           1  h2    —     h3      48  'Standard E – Meets Professional Responsibilities'
+   387919cfe04f114abb0972 body[386]                   4  h5    —     h6      89  'Candidate (sign): __________________________________'
+   387919cfe04f114abb0972 body[403].r0c0[0]           1  h2    —     h3      38  'Section F – License Specific Questions'
+   387919cfe04f114abb0972 body[403].r0c1[0]           1  h2    —     h3       0  ''
+   387919cfe04f114abb0972 body[403].r0c2[0]           1  h2    —     h3       0  ''
+   387919cfe04f114abb0972 body[412]                   7  h6    —     h9      99  'Supervising Practitioner (initial): ________________'
+   38c3e7a94efe9ca14adf7a body[1].r0c0[5]             0  h1    —     h1      17  'Горæтгæрон районы'
+   38c3e7a94efe9ca14adf7a body[1].r0c0[6]             0  h1    —     h1      14  'Майскийы хъæуы'
+   38c3e7a94efe9ca14adf7a body[1].r0c2[5]             1  h2    —     h2      13  'Администрация'
+   38c3e7a94efe9ca14adf7a body[1].r0c2[6]             1  h2    —     h2      23  'местного самоуправления'
+   38c3e7a94efe9ca14adf7a body[1].r0c2[7]             1  h2    —     h2       8  'Майского'
+   38c3e7a94efe9ca14adf7a body[1].r0c2[8]             1  h2    —     h2      19  'сельского поселения'
+   38c3e7a94efe9ca14adf7a body[1].r0c2[9]             1  h2    —     h2      19  'Пригородного района'
+   3f0585fac165eafb63e6a9 body[11]                    8  h6    —     h9      21  'Госпоже Дубцовой Е,А.'
+   3f0585fac165eafb63e6a9 body[12]                    0  h1    —     h1       0  ''
+   3f0585fac165eafb63e6a9 body[6]                     0  h1    —     h1      29  'Запрос на получение комплекта'
+   3f0585fac165eafb63e6a9 body[7]                     0  h1    —     h1      12  'Документации'
+   3f0585fac165eafb63e6a9 body[8]                     8  h6    —     h9      21  'Директору по закупкам'
+   40a5a26ac918d763be0dd9 body[0].r0c0[0]             0  h1    —     h1      10  'Приложение'
+   40a5a26ac918d763be0dd9 body[0].r0c0[1]             0  h1    —     h1      35  'к приказу НИУ ВШЭ - Санкт-Петербург'
+   40a5a26ac918d763be0dd9 body[0].r0c0[2]             0  h1    —     h1      32  'от _________ № _________________'
+   40a5a26ac918d763be0dd9 body[0].r1c0[0]             0  h1    —     h1       0  ''
+   40a5a26ac918d763be0dd9 body[0].r2c0[0]             0  h1    —     h1      10  'УТВЕРЖДЕНО'
+   40a5a26ac918d763be0dd9 body[0].r3c0[0]             0  h1    —     h1      40  'учёным советом НИУ ВШЭ - Санкт-Петербург'
+   40a5a26ac918d763be0dd9 body[0].r3c0[1]             0  h1    —     h1      43  '(протокол от 29.10.2020 № 8.3.1.8-07/41/20)'
+   4d35634eefe9d4849e9eb3 body[28]                    0  h1    —     h1      14  'Приложение N 1'
+   4d35634eefe9d4849e9eb3 body[94]                    0  h1    —     h1      14  'Приложение N 2'
+   537d0696b188c8745fd757 body[0]                     1  h2    —     h2       7  'Памятка'
+   5447e54e900acb2b3b1517 body[8]                     0  h1    —     h1     100  'Any and all other business to properly come before t'
+   75edd9084ec9aa981de1d4 body[184]                   3  h4    —     h4      13  'The Halo Code'
+   79d8711a86e34c821ccafc body[740]                   2  h3    —     h3     187  'Справочные материалы, включая соответствие показаний'
+   82446fbd40ea63013b4dee body[0]                     0  h1    —     h2      53  'Благословение Епископа Ейского и Тимашевского Герман'
+   82446fbd40ea63013b4dee body[4]                     0  h1    —     h2      39  'Русский монастырь св. вмч. Пантелеимона'
+   8406f1c0cc7f5a9fa82aa0 body[0]                     2  h3    —     h3     136  'КГУ «Средняя общеобразовательная школа имени Мухтара'
+   8941a35510208eefb46b31 body[3]                     0  h1    —     h1       0  ''
+   8a6ee8e99fd4ecd484ee97 body[33]                    0  h1    —     h1      30  'The Aims of the Course are to:'
+   9a535a9efaab9eb1168f9f body[101]                   1  h2    —     h2      82  'Для участия в аукционе (на каждый лот) претендент мо'
+   9a535a9efaab9eb1168f9f body[102]                   1  h2    —     h2     458  'Претендент вправе отозвать заявку на участие в элект'
+   9a535a9efaab9eb1168f9f body[10]                    0  h1    —     h1      85  'Прием заявок с 01.08.2022\xa0г. 09:00 ч. по 31.08.2022\xa0'
+   9a535a9efaab9eb1168f9f body[112]                   1  h2    —     h2       0  ''
+   9a535a9efaab9eb1168f9f body[113]                   1  h2    —     h2     299  'Не позднее 1 (одного) рабочего дня до даты проведени'
+   9a535a9efaab9eb1168f9f body[122]                   1  h2    —     h2       0  ''
+   9a535a9efaab9eb1168f9f body[124]                   1  h2    —     h2     113  'не было подано ни одной заявки на участие в аукционе'
+   9a535a9efaab9eb1168f9f body[125]                   1  h2    —     h2      52  'к участию в аукционе допущен только один Претендент;'
+   9a535a9efaab9eb1168f9f body[126]                   1  h2    —     h2      71  'ни один из Участников аукциона не сделал предложения'
+   9a535a9efaab9eb1168f9f body[13]                    0  h1    —     h1      55  'не позднее 31.08.2022 г. до 23:59\xa0ч. (время московск'
+   9a535a9efaab9eb1168f9f body[14]                    0  h1    —     h1       0  ''
+   9a535a9efaab9eb1168f9f body[16]                    0  h1    —     h1      65  'Организатором торгов 02.09.2022 г. до 11:00\xa0ч. (врем'
+   9a535a9efaab9eb1168f9f body[17]                    0  h1    —     h1       0  ''
+   9a535a9efaab9eb1168f9f body[48]                    1  h2    —     h2     247  'Для участия в аукционе, проводимом в электронной фор'
+   9a535a9efaab9eb1168f9f body[49]                    1  h2    —     h2     131  'Заявка подписывается электронной подписью Претендент'
+   9a535a9efaab9eb1168f9f body[8]                     0  h1    —     h1       0  ''
+   b4942b5b461390250c4596 body[115]                   3  h4    —     h4     415  'Продолжается реализация\xa0программ «Субсидирование зат'
+   b4942b5b461390250c4596 body[116]                   3  h4    —     h4       0  ''
+   b8f3950d0b66624c95df3a body[1]                     4  h5    —     h5       0  ''
+   b8f3950d0b66624c95df3a body[2]                     4  h5    —     h5       0  ''
+   b8f3950d0b66624c95df3a body[3]                     4  h5    —     h5       0  ''
+   b8f3950d0b66624c95df3a body[4]                     4  h5    —     h5      13  'ПРОТОКОЛ №390'
+   dc388899988415e73828f8 body[14]                    1  h2    —     h2       0  ''
+   dd2425f70a8e9fa126faf1 body[1]                     0  h1    —     h1      10  'ИНСТРУКЦИЯ'
+   dd2425f70a8e9fa126faf1 body[2]                     0  h1    —     h1      51  'ПО МЕДИЦИНСКОМУ ПРИМЕНЕНИЮ ЛЕКАРСТВЕННОГО ПРЕПАРАТА'
+   dd2425f70a8e9fa126faf1 body[470]                   0  h1    —     h1       0  ''
+   dd2425f70a8e9fa126faf1 body[5]                     0  h1    —     h1      36  'Регистрационный номер – П N015674/01'
+   f75e766484ce5d8f9fbb11 body[13].r4c0[0]            0  h1    —     h1      35  'Значок сигнальный (диаметр 5,8 см):'
+   lists_level_override.d body[12]                    2  h3    —     h1      98  'Goal:         Feedback on basic violations in second'
+   lists_level_override.d body[13]                    2  h3    —     h1       0  ''
+   lists_level_override.d body[16]                    2  h3    —     h1       0  ''
+   lists_level_override.d body[19]                    2  h3    —     h1       0  ''
+   lists_level_override.d body[3]                     2  h3    —     h1      84  'Goal:         Baseline and ongoing metrics tracking '
+
+## ③ 수준이 다르다 — 전수 49개 (근거별 가르기는 뒤 측정)
+   문서                     경로                        val    선언    추론    지금    길이  글자
+   L1_spec02.docx         body[47]                    3  h4    h3    h4      11  '4.2.1 시험 장비'
+   L2_complex_spec.docx   body[78]                    3  h4    h3    h4      11  '6.2.1 분해 순서'
+   24098b5e567f03a9ff2fd4 body[103]                   3  h4    h1    h4       8  'КОНДАК 7'
+   24098b5e567f03a9ff2fd4 body[105]                   3  h4    h1    h4       6  'ИКОС 7'
+   24098b5e567f03a9ff2fd4 body[120]                   3  h4    h1    h4       8  'КОНДАК 8'
+   24098b5e567f03a9ff2fd4 body[122]                   3  h4    h1    h4       6  'ИКОС 8'
+   24098b5e567f03a9ff2fd4 body[137]                   3  h4    h1    h4       8  'КОНДАК 9'
+   24098b5e567f03a9ff2fd4 body[139]                   3  h4    h1    h4       6  'ИКОС 9'
+   24098b5e567f03a9ff2fd4 body[154]                   3  h4    h1    h4       9  'КОНДАК 10'
+   24098b5e567f03a9ff2fd4 body[156]                   3  h4    h1    h4       7  'ИКОС 10'
+   24098b5e567f03a9ff2fd4 body[171]                   3  h4    h1    h4       9  'КОНДАК 11'
+   24098b5e567f03a9ff2fd4 body[173]                   3  h4    h1    h4       7  'ИКОС 11'
+   24098b5e567f03a9ff2fd4 body[188]                   3  h4    h1    h4       9  'КОНДАК 12'
+   24098b5e567f03a9ff2fd4 body[18]                    3  h4    h1    h4       8  'КОНДАК 2'
+   24098b5e567f03a9ff2fd4 body[190]                   3  h4    h1    h4       7  'ИКОС 12'
+   24098b5e567f03a9ff2fd4 body[1]                     3  h4    h1    h4       8  'КОНДАК 1'
+   24098b5e567f03a9ff2fd4 body[204]                   3  h4    h1    h4       9  'КОНДАК 13'
+   24098b5e567f03a9ff2fd4 body[207]                   3  h4    h1    h4       6  'ИКОС 1'
+   24098b5e567f03a9ff2fd4 body[20]                    3  h4    h1    h4       6  'ИКОС 2'
+   24098b5e567f03a9ff2fd4 body[222]                   3  h4    h1    h4       8  'КОНДАК 1'
+   24098b5e567f03a9ff2fd4 body[35]                    3  h4    h1    h4       8  'КОНДАК 3'
+   24098b5e567f03a9ff2fd4 body[37]                    3  h4    h1    h4       6  'ИКОС 3'
+   24098b5e567f03a9ff2fd4 body[3]                     3  h4    h1    h4       6  'ИКОС 1'
+   24098b5e567f03a9ff2fd4 body[52]                    3  h4    h1    h4       8  'КОНДАК 4'
+   24098b5e567f03a9ff2fd4 body[54]                    3  h4    h1    h4       6  'ИКОС 4'
+   24098b5e567f03a9ff2fd4 body[69]                    3  h4    h1    h4       8  'КОНДАК 5'
+   24098b5e567f03a9ff2fd4 body[71]                    3  h4    h1    h4       6  'ИКОС 5'
+   24098b5e567f03a9ff2fd4 body[86]                    3  h4    h1    h4       8  'КОНДАК 6'
+   24098b5e567f03a9ff2fd4 body[88]                    3  h4    h1    h4       6  'ИКОС 6'
+   342a9a307ebf61d86ca754 body[192]                   0  h1    h2    h1      47  '3.2. Кадровое обеспечение воспитательной работы'
+   342a9a307ebf61d86ca754 body[199]                   0  h1    h2    h1      62  '3.3. Материально-техническое обеспечение воспитатель'
+   342a9a307ebf61d86ca754 body[205]                   0  h1    h2    h1      53  '3.4. Информационное обеспечение воспитательной работ'
+   387919cfe04f114abb0972 body[94]                    1  h2    h1    h3      21  'I. Contextual Factors'
+   55a8de2508e3b539a9be7e body[658]                   9  h6    h1    h10      8  'Endnotes'
+   55a8de2508e3b539a9be7e body[659]                   9  h6    h1    h10     28  'Endnote 1—About the endnotes'
+   55a8de2508e3b539a9be7e body[679]                   9  h6    h1    h10     26  'Endnote 2—Abbreviation key'
+   55a8de2508e3b539a9be7e body[683]                   9  h6    h1    h10     29  'Endnote 3—Legislation history'
+   55a8de2508e3b539a9be7e body[689]                   9  h6    h1    h10     27  'Endnote 4—Amendment history'
+   6a0269f65756bb016fe475 body[31]                    3  h4    h1    h5      18  'Теплоход “Абхазия”'
+   97fa04b54f35c0865a9d09 body[26]                    1  h2    h1    h2       9  'About WEG'
+   9a535a9efaab9eb1168f9f body[123]                   1  h2    h1    h2      66  'Электронный аукцион признается несостоявшимся в след'
+   bb62067c9f5cf121cad86b body[0]                     1  h2    h1    h2      22  'eternity/永恒(Yǒng Héng)'
+   e07c4d6468750e91446ecd body[0]                     1  h2    h1    h2      46  'Китайские ежедневные прокладки Fukang (Фуканг)'
+   f1dc64d49d4435f4839b7a body[0]                     3  h4    h1    h1      86  'The 88th Annual Meeting of the American Association '
+   f1dc64d49d4435f4839b7a body[2]                     3  h4    h1    h1      75  'The application of histomorphometry to puberty in th'
+   f6e3d1e4a6f8c67bb73a9f body[241]                   9  h6    h1    h10     26  'Endnote 2—Abbreviation key'
+   lists_level_override.d body[15]                    2  h3    h1    h1      56  'Goal:        Useful, consistent, tool supported comm'
+   lists_level_override.d body[18]                    2  h3    h1    h1      62  'Goal:        Broad, discoverable channels for update'
+   lists_level_override.d body[9]                     2  h3    h1    h1      82  'Goal:         Useful documentation that is archived,'
+
+## ④ 일치 — 26개 (문서별)
+   0322da5b7508006be3cdad      6
+   82446fbd40ea63013b4dee      3
+   8941a35510208eefb46b31      3
+   9a535a9efaab9eb1168f9f      3
+   85cb35fdf7932714261a91      2
+   dd2425f70a8e9fa126faf1      2
+   24098b5e567f03a9ff2fd4      1
+   387919cfe04f114abb0972      1
+   4d35634eefe9d4849e9eb3      1
+   5447e54e900acb2b3b1517      1
+   c5d2df19b791aea8189aec      1
+   db822096314e52bdad631d      1
+   df3968f8a62828dc566b2a      1
+
+## ⑤ **지금** 무엇이 나가는가 — `labels.headings` 를 그대로 읽는다
+   갈래                             제목이 된다     안 된다        계
+   추론은 제목이 아니다                       109        0      109
+   수준이 다르다                            49        0       49
+   일치                                 26        0       26
+
+   `지금` 의 수준 분포 (선언 갈래 전체) — **h7 이상은 Emit 이 h6 으로 조용히 자른다**
+   h1                                 76
+   h2                                 38
+   h3                                 17
+   h4                                 32
+   h5                                  5
+   h6                                  1
+   h7                                  1   ← 잘린다
+   h9                                  7   ← 잘린다
+   h10                                 7   ← 잘린다
+
+## ⑥ 갈래를 **지금 수준**으로 다시 센다
+   §①~④ 의 `선언` 칸은 `max(1, min(6, val + 1))` 이다. 제품은
+   그렇게 매기지 않는다 — `label()` 이 문서 내 **상대 수준**을
+   준다. 그래서 `수준 다름` 의 수는 기준에 따라 달라진다.
+   (`제목 아님` 은 추론 쪽만 보므로 기준과 무관하다)
+
+   갈래                             val+1 기준      지금 기준
+   추론은 제목이 아니다                         109        109
+   수준이 다르다                              49         54
+   일치                                   26         21
+
+   두 기준이 **다르게 재는** 선언 15개

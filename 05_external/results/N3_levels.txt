@@ -1,0 +1,49 @@
+# N-3 · 자동 번호와 제목 계층
+
+문서 322개 · 파싱 실패 1개
+대상은 **다단 꼴**(`lvlText` 가 다른 수준을 참조하는 꼴)의 번호가 붙은 문단이다.
+
+## 1. 다단 꼴 번호가 붙은 문단의 현행 판정
+
+판정                   직접         스타일 사슬        합
+선언 제목                18            164      182
+추론 제목                 0              0        0
+목록                   59              0       59
+본문                    0              0        0
+합                    77            164      241
+
+## 2. 제목이 못 된 문단 — **왜 못 됐나**
+
+사유                                         문단
+관문이 아니어도 아니다 / 직접                          56
+관문에 걸렸다 / 직접                                3
+
+**`numPr` 관문 때문에 제목 후보에서 빠진 문단 3개** — 관문을 지우면
+곧바로 후보가 되는 것들이다 (제품의 `is_candidate` 를 번호만 지워 다시 불렀다).
+
+## 3. 번호 깊이 × 현행 제목 수준
+
+깊이       h2    h3    h4   
+2        20    67    0    
+3        0     1     94   
+
+## 4. 수준과 제목 스타일이 선언으로 묶인 자리
+
+   맞는다                                             154
+   제목 스타일인데 outlineLvl 선언 없음                        11
+   어긋난다 (ilvl 0 ↔ outlineLvl 1)                      5
+   어긋난다 (ilvl 0 ↔ outlineLvl 2)                      3
+   어긋난다 (ilvl 0 ↔ outlineLvl 3)                      1
+   어긋난다 (ilvl 1 ↔ outlineLvl 2)                      1
+   어긋난다 (ilvl 2 ↔ outlineLvl 3)                      1
+   어긋난다 (ilvl 2 ↔ outlineLvl 1)                      1
+
+## 5. H-1 문서 분류별 — 다단 꼴 번호를 쓰는 문서
+
+분류                 문서         다단 꼴 씀
+선언없음              202              3
+일관                 51              1
+정보추가               21              2
+충돌                 48              5
+
+실패 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx

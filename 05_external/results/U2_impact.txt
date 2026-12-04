@@ -1,0 +1,456 @@
+# U-2 — 두 규칙의 영향 (측정 전용 · 구현하지 않았다)
+
+도구: `u2_worker.py` · `u2.py`  (`05_external/TOOLS.md` 에 해시 등록)
+경로: 316 (외부 305 + 우리 11) · 잰 것 315 · 실패 1 (F-11)
+
+## 흉내낸 규칙
+
+    ① 표에서 풀려 나온 블록(퇴화 표의 칸, 꺼낸 가장자리 행)은 **선언된
+       제목만** 제목이 되고 추론 판정은 하지 않는다
+    ② 퇴화 표의 한 행은 **칸마다 블록이 하나뿐이면** ' | ' 로 이어 한 줄로
+       낸다. 칸 안에 블록이 여럿이면 지금처럼 칸 순서대로 낸다
+
+①을 둘로 쪼갰다 — 판정에서 빼는 것과 선언을 출력에 내는 것은 다른 사건이고
+뒤의 것이 **F-30** 이다.
+
+    1a  추론 제외   `headings.is_candidate` 가 표 안 문단에서 거짓
+    1b  F-30 수정   `_data_table` 이 꺼낸 행의 **선언** 제목을 `#` 으로 낸다
+    2   행 이음
+    all 셋 다
+
+## 흉내의 자리 (제품 코드는 고치지 않았다)
+
+    1a  dla.headings.is_candidate
+    1b  emit._data_table
+    2   materialize._rowwise  — 퇴화 표에도 `row_join` + `row_pipe` 를 싣는다
+        emit._group           — `row` 묶음에서 `row_pipe` 를 읽어 ' | ' 로 잇는다
+
+`row_join` 은 지금 `key_value` 에만 실린다 (`materialize.py:417`). ②는 그
+표시를 퇴화 표로 넓히는 것과 같다.
+
+## 흉내에서 고친 결함 둘
+
+1. **칸 경계를 잘못 셌다.** 트리에 "칸" 묶음이 없어(`cells[owner]` 에
+   `_nest` 결과가 평평하게 쌓인다) **한 칸의 문단 둘을 칸 둘로** 보았다.
+   실측 `331965935cf7 body[1] r0` — `r0c0` 의 문단 2개를 칸 2개로 세어 잘못
+   이었다. 경로의 `cM` 로 칸을 다시 잡아 고쳤다.
+2. **쪽 표식이 사라졌다.** `key_value` 가 쓰는 `mark=False` 를 그대로 따르니
+   `[Page_n]` 이 빠져 출력이 공짜로 달라졌다. 기본 인자로 한 번만 렌더해
+   **안 이을 때 바이트가 같게** 했다.
+
+경로 316 · 잰 것 315 · 실패 1
+   실패 alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_docum
+
+## 규칙 ① — 풀려 나온 블록은 선언된 제목만
+   사라지는 제목 **238개 · 21문서**
+   출처 {'inferred': 238}
+   소유 표의 D1 {'degenerate_col': 88, 'degenerate_row': 115, 'data': 8, 'grid': 27}
+   계층 {1: 217, 2: 21}
+
+   남는 제목 8319개 · 그중 표 안 72개
+
+   출력에 `#` 으로 **보이는** 것 230개 / 라벨만 있고 안 보이는 것 8개
+   안 보이는 것은 **중첩 `data` 표의 칸**이다 — 바깥 표가 풀리는
+   표이면 `is_candidate` 의 `layout` 관문이 통과시키지만, 그 칸은
+   `_segment` 가 GFM 칸으로 내므로 `#` 이 붙지 않는다 (F-30 과 같은 꼴)
+
+   ### 소유 표마다의 제목 수 — **표 44개**
+   한 표가 제목을 여럿 내면 그것은 제목 목록이 아니라 **라벨 목록**이다
+   문서             표                          D1/행             제목  첫 글자 셋
+   331965935cf752 body[1]                    degenerate/29행   62  Пример индивидуально · «Оценка движимого им · Вопрос 11.
+   c5fa5b6a59c594 body[2]                    degenerate/1행    48  BMI · BOR · C/0
+   f75e766484ce5d body[13]                   grid/8행          27  Наименование продукц · Стоимость,   руб · Изображение
+   331965935cf752 body[1].r1c0[1]            degenerate/8행    20  Вопрос 1. · Варианты ответов: · Вопрос 2.
+   9b699ede872500 body[73]                   degenerate/1행    17  Sexual orientation · Heterosexual · Gay Man
+   850810a01fbdc4 body[223]                  degenerate/1행     7  No expectation of pr · Security · Web Services - Acces
+   80b2f61a7e712d body[1].r0c0[13]           data/2행           6  1. 일반정보의 수집항목 및 이용에  · □ · □
+   d7bdf2fa9f11b7 body[10]                   degenerate/1행     3  [ 개인정보의 이용 및 수집 목적 ] · [ 개인정보의 수집 항목 ] · [ 개인정보의 보유 및 이용기간 ]
+   14908a53de2c26 body[12]                   degenerate/1행     2  Руководитель органа  · Т.А. Николаева
+   20b336afb741a7 body[0]sdt[3]              degenerate/1행     2  중앙대학교 · 창조경영과 지속가능성
+   387919cfe04f11 body[319]                  degenerate/1행     2  Rating: · Explanation of Ratin
+   387919cfe04f11 body[335]                  degenerate/1행     2  Rating: · Explanation of Ratin
+   387919cfe04f11 body[348]                  degenerate/1행     2  Rating: · Explanation of Ratin
+   387919cfe04f11 body[353]                  degenerate/1행     2  Rating: · Explanation of Ratin
+   387919cfe04f11 body[365]                  degenerate/1행     2  Rating: · Explanation of Ratin
+   387919cfe04f11 body[405]                  degenerate/1행     2  Rating: · Explanation of Ratin
+   621e0b4ec2e534 body[7].r0c0[0]            data/2행           2  8 · 4.28
+   850810a01fbdc4 body[11]                   degenerate/1행     2  Caroline Johnson, Ed · The Haven School Pri
+   a57732c3537d9d body[35]                   degenerate/1행     2  지    원    서 · HANDONG GLOBAL UNIVE
+   cb8b7087a9613c body[277]                  degenerate/2행     2  여러분의 지원책을 마련하기 위해 아래 · 지원을 받기 위해, 내가 준비해야 하
+   0ed0d60bb04b8b body[11]                   degenerate/3행     1  Заполняются:
+   14908a53de2c26 body[2]                    degenerate/1행     1  ОБЛАСТЬ АККРЕДИТАЦИИ
+   20b336afb741a7 body[0]sdt[1]              degenerate/1행     1  20120838 백지은 | 브랜드 디
+   3256166d0e9275 body[8]                    degenerate/2행     1  Using FTP To Move Fi
+   331965935cf752 body[1].r28c0[2]           degenerate/1행     1  Варианты ответов:
+   387919cfe04f11 body[397]                  degenerate/1행     1  Summary Comments (in
+   3db55962180e98 body[0]                    degenerate/1행     1  Нижегородская районн
+   6f9e084da0c073 body[0].r0c0[0].r0c0[0].r1 degenerate/1행     1  Newsletter
+   6f9e084da0c073 body[0].r0c0[0].r0c0[0].r2 degenerate/1행     1  This newsletter - se
+   6f9e084da0c073 body[0].r0c0[0].r0c0[0].r2 degenerate/1행     1  In this update: Tell
+   6fdbcb0e5df376 body[20]                   degenerate/3행     1  품 질 보 증 서
+   6fdbcb0e5df376 body[22]                   degenerate/2행     1  A/S 및 연락처
+   a57732c3537d9d body[39]                   degenerate/1행     1  보훈여부
+   a57732c3537d9d body[66]                   degenerate/1행     1  자기소개서
+   a93b5d624f5913 body[11]                   degenerate/1행     1  Качественные результ
+   b5de15e4a6fb00 body[537]                  degenerate/1행     1  Defence Force Income
+   bb62067c9f5cf1 body[1]                    degenerate/1행     1  31 Mai 2022
+   cb8b7087a9613c body[0]                    degenerate/1행     1  Workbook
+   cb8b7087a9613c body[103]                  degenerate/1행     1  장애 지원 서비스(Disability
+   cb8b7087a9613c body[105]                  degenerate/1행     1  장애 지원 서비스(Disability
+   cb8b7087a9613c body[13]                   degenerate/1행     1  언어에 대한 참고 사항
+   cb8b7087a9613c body[162]                  degenerate/1행     1  장애물이란 무엇입니까?
+   cb8b7087a9613c body[231]                  degenerate/1행     1  안전하게 이야기 공유하기
+   d7bdf2fa9f11b7 body[8]                    degenerate/1행     1  개인정보 수집 및 이용 동의서
+
+   제목 1~2개를 낸 표 36개 · 제목 48개
+   제목 3개 이상인 표 8개 · 제목 190개
+
+   ### 사라지는 제목 전수 — (1행) 은 1행 표의 제목이다
+   문서             경로                         h   출처        소유 표          글자
+   0ed0d60bb04b8b body[11].r2c0[0]           h1  inferred  degenerat/3행  'Заполняются:'
+   14908a53de2c26 body[12].r0c0[0]           h1  inferred  degenerat/1행  (1행) 'Руководитель органа                     '
+   14908a53de2c26 body[12].r0c1[0]           h1  inferred  degenerat/1행  (1행) 'Т.А. Николаева'
+   14908a53de2c26 body[2].r0c0[0]            h1  inferred  degenerat/1행  (1행) 'ОБЛАСТЬ АККРЕДИТАЦИИ от 30 марта 2025 го'
+   20b336afb741a7 body[0]sdt[1].r0c0[0]      h1  inferred  degenerat/1행  (1행) '20120838 백지은 | 브랜드 디자인 매니지먼트'
+   20b336afb741a7 body[0]sdt[3].r0c0[0]      h1  inferred  degenerat/1행  (1행) '중앙대학교'
+   20b336afb741a7 body[0]sdt[3].r0c1[0]      h1  inferred  degenerat/1행  (1행) '창조경영과 지속가능성'
+   3256166d0e9275 body[8].r0c0[1]            h1  inferred  degenerat/2행  'Using FTP To Move Files To And From iSer'
+   331965935cf752 body[1].r0c0[0]            h1  inferred  degenerat/29행 'Пример индивидуального задания по направ'
+   331965935cf752 body[1].r0c0[1]            h1  inferred  degenerat/29행 '«Оценка движимого имущества»'
+   331965935cf752 body[1].r10c0[0]           h1  inferred  degenerat/29행 'Вопрос 19.'
+   331965935cf752 body[1].r10c0[4]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r11c0[0]           h1  inferred  degenerat/29행 'Вопрос 20.'
+   331965935cf752 body[1].r11c0[8]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r12c0[0]           h1  inferred  degenerat/29행 'Вопрос 21.'
+   331965935cf752 body[1].r12c0[4]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r13c0[1]           h1  inferred  degenerat/29행 'Вопрос 22.'
+   331965935cf752 body[1].r13c0[6]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r14c0[0]           h1  inferred  degenerat/29행 'Вопрос 23.'
+   331965935cf752 body[1].r14c0[4]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r15c0[0]           h1  inferred  degenerat/29행 'Вопрос 24.'
+   331965935cf752 body[1].r15c0[4]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r16c0[0]           h1  inferred  degenerat/29행 'Вопрос 25.'
+   331965935cf752 body[1].r16c0[4]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r17c0[1]           h1  inferred  degenerat/29행 'Вопрос 26.'
+   331965935cf752 body[1].r17c0[5]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r18c0[0]           h1  inferred  degenerat/29행 'Вопрос 27.'
+   331965935cf752 body[1].r18c0[4]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r19c0[0]           h1  inferred  degenerat/29행 'Вопрос 28.'
+   331965935cf752 body[1].r19c0[12]          h1  inferred  degenerat/29행 'Вопрос 29.'
+   331965935cf752 body[1].r19c0[16]          h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r19c0[4]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r1c0[1].r0c0[0]    h1  inferred  degenerat/8행  'Вопрос 1.'
+   331965935cf752 body[1].r1c0[1].r0c0[8]    h1  inferred  degenerat/8행  'Варианты ответов:'
+   331965935cf752 body[1].r1c0[1].r1c0[13]   h1  inferred  degenerat/8행  'Вопрос 3.'
+   331965935cf752 body[1].r1c0[1].r1c0[20]   h1  inferred  degenerat/8행  'Варианты ответов:'
+   331965935cf752 body[1].r1c0[1].r1c0[2]    h1  inferred  degenerat/8행  'Вопрос 2.'
+   331965935cf752 body[1].r1c0[1].r1c0[6]    h1  inferred  degenerat/8행  'Варианты ответов:'
+   331965935cf752 body[1].r1c0[1].r2c0[1]    h1  inferred  degenerat/8행  'Вопрос 4.'
+   331965935cf752 body[1].r1c0[1].r2c0[9]    h1  inferred  degenerat/8행  'Варианты ответов:'
+   331965935cf752 body[1].r1c0[1].r3c0[0]    h1  inferred  degenerat/8행  'Вопрос 5.'
+   331965935cf752 body[1].r1c0[1].r3c0[14]   h1  inferred  degenerat/8행  'Вопрос 6.'
+   331965935cf752 body[1].r1c0[1].r3c0[18]   h1  inferred  degenerat/8행  'Варианты ответов:'
+   331965935cf752 body[1].r1c0[1].r3c0[8]    h1  inferred  degenerat/8행  'Варианты ответов:'
+   331965935cf752 body[1].r1c0[1].r4c0[0]    h1  inferred  degenerat/8행  'Вопрос 7.'
+   331965935cf752 body[1].r1c0[1].r4c0[8]    h1  inferred  degenerat/8행  'Варианты ответов:'
+   331965935cf752 body[1].r1c0[1].r5c0[0]    h1  inferred  degenerat/8행  'Вопрос 8.'
+   331965935cf752 body[1].r1c0[1].r5c0[8]    h1  inferred  degenerat/8행  'Варианты ответов:'
+   331965935cf752 body[1].r1c0[1].r6c0[1]    h1  inferred  degenerat/8행  'Вопрос 9.'
+   331965935cf752 body[1].r1c0[1].r6c0[5]    h1  inferred  degenerat/8행  'Варианты ответов:'
+   331965935cf752 body[1].r1c0[1].r7c0[0]    h1  inferred  degenerat/8행  'Вопрос 10.'
+   331965935cf752 body[1].r1c0[1].r7c0[4]    h1  inferred  degenerat/8행  'Варианты ответов:'
+   331965935cf752 body[1].r20c0[0]           h1  inferred  degenerat/29행 'Вопрос 30.'
+   331965935cf752 body[1].r20c0[4]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r21c0[0]           h1  inferred  degenerat/29행 'Вопрос 31.'
+   331965935cf752 body[1].r21c0[4]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r22c0[0]           h1  inferred  degenerat/29행 'Вопрос 32.'
+   331965935cf752 body[1].r22c0[4]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r23c0[1]           h1  inferred  degenerat/29행 'Вопрос 33.'
+   331965935cf752 body[1].r23c0[5]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r24c0[0]           h1  inferred  degenerat/29행 'Вопрос 34.'
+   331965935cf752 body[1].r24c0[6]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r25c0[12]          h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r25c0[20]          h1  inferred  degenerat/29행 'Вопрос 36.'
+   331965935cf752 body[1].r25c0[24]          h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r25c0[2]           h1  inferred  degenerat/29행 'Вопрос 35.'
+   331965935cf752 body[1].r26c0[0]           h1  inferred  degenerat/29행 'Вопрос 37.'
+   331965935cf752 body[1].r26c0[4]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r27c0[0]           h1  inferred  degenerat/29행 'Вопрос 38.'
+   331965935cf752 body[1].r27c0[10]          h1  inferred  degenerat/29행 'опрос 39.'
+   331965935cf752 body[1].r27c0[14]          h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r27c0[2]           h1  inferred  degenerat/29행 '5 токарных станков марки 1К40 и 4 сверли'
+   331965935cf752 body[1].r27c0[4]           h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r28c0[0]           h1  inferred  degenerat/29행 'Вопрос 40.'
+   331965935cf752 body[1].r28c0[2].r0c0[18]  h1  inferred  degenerat/1행  (1행) 'Варианты ответов:'
+   331965935cf752 body[1].r2c0[1]            h1  inferred  degenerat/29행 'Вопрос 11.'
+   331965935cf752 body[1].r2c0[9]            h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r3c0[0]            h1  inferred  degenerat/29행 'Вопрос 12.'
+   331965935cf752 body[1].r3c0[4]            h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r4c0[0]            h1  inferred  degenerat/29행 'Вопрос 13.'
+   331965935cf752 body[1].r4c0[4]            h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r5c0[0]            h1  inferred  degenerat/29행 'Вопрос 14.'
+   331965935cf752 body[1].r5c0[4]            h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r6c0[1]            h1  inferred  degenerat/29행 'Вопрос 15.'
+   331965935cf752 body[1].r6c0[9]            h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r7c0[1]            h1  inferred  degenerat/29행 'Вопрос 16.'
+   331965935cf752 body[1].r7c0[5]            h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r8c0[0]            h1  inferred  degenerat/29행 'Вопрос 17.'
+   331965935cf752 body[1].r8c0[4]            h1  inferred  degenerat/29행 'Варианты ответов:'
+   331965935cf752 body[1].r9c0[2]            h1  inferred  degenerat/29행 'Вопрос 18.'
+   331965935cf752 body[1].r9c0[6]            h1  inferred  degenerat/29행 'Варианты ответов:'
+   387919cfe04f11 body[319].r0c0[0]          h2  inferred  degenerat/1행  (1행) 'Rating:'
+   387919cfe04f11 body[319].r0c1[0]          h2  inferred  degenerat/1행  (1행) 'Explanation of Rating for Standard A - P'
+   387919cfe04f11 body[335].r0c0[0]          h2  inferred  degenerat/1행  (1행) 'Rating:'
+   387919cfe04f11 body[335].r0c1[0]          h2  inferred  degenerat/1행  (1행) 'Explanation of Rating for Standard B – D'
+   387919cfe04f11 body[348].r0c0[0]          h2  inferred  degenerat/1행  (1행) 'Rating:'
+   387919cfe04f11 body[348].r0c1[0]          h2  inferred  degenerat/1행  (1행) 'Explanation of Rating for Standard C – M'
+   387919cfe04f11 body[353].r0c0[0]          h2  inferred  degenerat/1행  (1행) 'Rating:'
+   387919cfe04f11 body[353].r0c1[0]          h2  inferred  degenerat/1행  (1행) 'Explanation of Rating for Standard D – P'
+   387919cfe04f11 body[365].r0c0[0]          h2  inferred  degenerat/1행  (1행) 'Rating:'
+   387919cfe04f11 body[365].r0c1[0]          h2  inferred  degenerat/1행  (1행) 'Explanation of Rating for Standard E – M'
+   387919cfe04f11 body[397].r0c0[0]          h2  inferred  degenerat/1행  (1행) 'Summary Comments (integrated assessment '
+   387919cfe04f11 body[405].r0c0[0]          h2  inferred  degenerat/1행  (1행) 'Rating:'
+   387919cfe04f11 body[405].r0c1[0]          h2  inferred  degenerat/1행  (1행) 'Explanation of Rating for Standard E – L'
+   3db55962180e98 body[0].r0c0[0]            h1  inferred  degenerat/1행  (1행) 'Нижегородская районная организация Нижег'
+   621e0b4ec2e534 body[7].r0c0[0].r1c0[0]    h1  inferred  data/2행       '8'
+   621e0b4ec2e534 body[7].r0c0[0].r1c1[0]    h1  inferred  data/2행       '4.28'
+   6f9e084da0c073 body[0].r0c0[0].r0c0[0].r1 h1  inferred  degenerat/1행  (1행) 'Newsletter'
+   6f9e084da0c073 body[0].r0c0[0].r0c0[0].r2 h1  inferred  degenerat/1행  (1행) 'This newsletter - sent on Mondays, Wedne'
+   6f9e084da0c073 body[0].r0c0[0].r0c0[0].r2 h1  inferred  degenerat/1행  (1행) 'In this update: Tell MPs the impact of m'
+   6fdbcb0e5df376 body[20].r0c0[0]           h1  inferred  degenerat/3행  '품 질 보 증 서'
+   6fdbcb0e5df376 body[22].r0c0[0]           h1  inferred  degenerat/2행  'A/S 및 연락처'
+   80b2f61a7e712d body[1].r0c0[13].r0c0[0]   h1  inferred  data/2행       '1. 일반정보의 수집항목 및 이용에 관한 동의'
+   80b2f61a7e712d body[1].r0c0[13].r0c1[1]   h1  inferred  data/2행       '□'
+   80b2f61a7e712d body[1].r0c0[13].r0c2[1]   h1  inferred  data/2행       '□'
+   80b2f61a7e712d body[1].r0c0[13].r1c0[0]   h1  inferred  data/2행       '2. 개인정보의 제3자 제공에 관한 동의'
+   80b2f61a7e712d body[1].r0c0[13].r1c1[1]   h1  inferred  data/2행       '□'
+   80b2f61a7e712d body[1].r0c0[13].r1c2[1]   h1  inferred  data/2행       '□'
+   850810a01fbdc4 body[11].r0c0[14]          h1  inferred  degenerat/1행  (1행) 'Caroline Johnson, Ed.S., LCSW'
+   850810a01fbdc4 body[11].r0c0[15]          h1  inferred  degenerat/1행  (1행) 'The Haven School Principal'
+   850810a01fbdc4 body[223].r0c0[11]         h1  inferred  degenerat/1행  (1행) 'No expectation of privacy'
+   850810a01fbdc4 body[223].r0c0[38]         h1  inferred  degenerat/1행  (1행) 'Security'
+   850810a01fbdc4 body[223].r0c0[41]         h1  inferred  degenerat/1행  (1행) 'Web Services - Access and Use'
+   850810a01fbdc4 body[223].r0c0[44]         h1  inferred  degenerat/1행  (1행) 'Vandalism'
+   850810a01fbdc4 body[223].r0c0[47]         h1  inferred  degenerat/1행  (1행) 'Unauthorized software'
+   850810a01fbdc4 body[223].r0c0[57]         h1  inferred  degenerat/1행  (1행) 'Student use is an expectation'
+   850810a01fbdc4 body[223].r0c0[64]         h1  inferred  degenerat/1행  (1행) 'Terms and Conditions'
+   9b699ede872500 body[73].r0c0[0]           h1  inferred  degenerat/1행  (1행) 'Sexual orientation'
+   9b699ede872500 body[73].r0c0[10]          h1  inferred  degenerat/1행  (1행) 'Yes\t No\t Prefer not to state'
+   9b699ede872500 body[73].r0c0[2]           h1  inferred  degenerat/1행  (1행) 'Heterosexual'
+   9b699ede872500 body[73].r0c0[3]           h1  inferred  degenerat/1행  (1행) 'Gay Man'
+   9b699ede872500 body[73].r0c0[4]           h1  inferred  degenerat/1행  (1행) 'Gay Woman / Lesbian'
+   9b699ede872500 body[73].r0c0[5]           h1  inferred  degenerat/1행  (1행) 'Bisexual'
+   9b699ede872500 body[73].r0c0[6]           h1  inferred  degenerat/1행  (1행) 'Prefer not to state'
+   9b699ede872500 body[73].r0c1[0]           h1  inferred  degenerat/1행  (1행) 'Religion/Belief'
+   9b699ede872500 body[73].r0c1[10]          h1  inferred  degenerat/1행  (1행) 'Prefer not to state'
+   9b699ede872500 body[73].r0c1[2]           h1  inferred  degenerat/1행  (1행) 'Buddhist'
+   9b699ede872500 body[73].r0c1[3]           h1  inferred  degenerat/1행  (1행) 'Christian'
+   9b699ede872500 body[73].r0c1[4]           h1  inferred  degenerat/1행  (1행) 'Hindu'
+   9b699ede872500 body[73].r0c1[5]           h1  inferred  degenerat/1행  (1행) 'Jewish'
+   9b699ede872500 body[73].r0c1[6]           h1  inferred  degenerat/1행  (1행) 'Muslim'
+   9b699ede872500 body[73].r0c1[7]           h1  inferred  degenerat/1행  (1행) 'Sikh'
+   9b699ede872500 body[73].r0c1[8]           h1  inferred  degenerat/1행  (1행) 'None'
+   9b699ede872500 body[73].r0c1[9]           h1  inferred  degenerat/1행  (1행) 'Other'
+   a57732c3537d9d body[35].r0c1[0]           h1  inferred  degenerat/1행  (1행) '지    원    서'
+   a57732c3537d9d body[35].r0c1[1]           h1  inferred  degenerat/1행  (1행) 'HANDONG GLOBAL UNIVERSITY'
+   a57732c3537d9d body[39].r0c0[0]           h1  inferred  degenerat/1행  (1행) '보훈여부'
+   a57732c3537d9d body[66].r0c0[1]           h1  inferred  degenerat/1행  (1행) '자기소개서'
+   a93b5d624f5913 body[11].r0c0[0]           h1  inferred  degenerat/1행  (1행) 'Качественные результаты и способы их изм'
+   b5de15e4a6fb00 body[537].r0c1[0]          h1  inferred  degenerat/1행  (1행) 'Defence Force Income Support Allowance'
+   bb62067c9f5cf1 body[1].r0c2[0]            h1  inferred  degenerat/1행  (1행) '31 Mai 2022'
+   c5fa5b6a59c594 body[2].r0c0[0]            h1  inferred  degenerat/1행  (1행) 'BMI'
+   c5fa5b6a59c594 body[2].r0c0[10]           h1  inferred  degenerat/1행  (1행) 'ECG'
+   c5fa5b6a59c594 body[2].r0c0[11]           h1  inferred  degenerat/1행  (1행) 'eGFR'
+   c5fa5b6a59c594 body[2].r0c0[12]           h1  inferred  degenerat/1행  (1행) 'ENT'
+   c5fa5b6a59c594 body[2].r0c0[13]           h1  inferred  degenerat/1행  (1행) 'fbc'
+   c5fa5b6a59c594 body[2].r0c0[14]           h1  inferred  degenerat/1행  (1행) 'FROM'
+   c5fa5b6a59c594 body[2].r0c0[15]           h1  inferred  degenerat/1행  (1행) 'f/u'
+   c5fa5b6a59c594 body[2].r0c0[16]           h1  inferred  degenerat/1행  (1행) 'ihd'
+   c5fa5b6a59c594 body[2].r0c0[17]           h1  inferred  degenerat/1행  (1행) 'lbp'
+   c5fa5b6a59c594 body[2].r0c0[18]           h1  inferred  degenerat/1행  (1행) 'lft'
+   c5fa5b6a59c594 body[2].r0c0[19]           h1  inferred  degenerat/1행  (1행) 'ligs'
+   c5fa5b6a59c594 body[2].r0c0[1]            h1  inferred  degenerat/1행  (1행) 'BOR'
+   c5fa5b6a59c594 body[2].r0c0[20]           h1  inferred  degenerat/1행  (1행) 'map'
+   c5fa5b6a59c594 body[2].r0c0[21]           h1  inferred  degenerat/1행  (1행) 'MED 3'
+   c5fa5b6a59c594 body[2].r0c0[22]           h1  inferred  degenerat/1행  (1행) 'MED 4'
+   c5fa5b6a59c594 body[2].r0c0[23]           h1  inferred  degenerat/1행  (1행) 'MED 5'
+   c5fa5b6a59c594 body[2].r0c0[24]           h1  inferred  degenerat/1행  (1행) 'MI'
+   c5fa5b6a59c594 body[2].r0c0[25]           h1  inferred  degenerat/1행  (1행) 'MSSU'
+   c5fa5b6a59c594 body[2].r0c0[26]           h1  inferred  degenerat/1행  (1행) 'MVA'
+   c5fa5b6a59c594 body[2].r0c0[27]           h1  inferred  degenerat/1행  (1행) 'NAD'
+   c5fa5b6a59c594 body[2].r0c0[28]           h1  inferred  degenerat/1행  (1행) 'NSAID'
+   c5fa5b6a59c594 body[2].r0c0[29]           h1  inferred  degenerat/1행  (1행) 'O/e'
+   c5fa5b6a59c594 body[2].r0c0[2]            h1  inferred  degenerat/1행  (1행) 'C/0'
+   c5fa5b6a59c594 body[2].r0c0[30]           h1  inferred  degenerat/1행  (1행) 'PRN'
+   c5fa5b6a59c594 body[2].r0c0[31]           h1  inferred  degenerat/1행  (1행) 'PT'
+   c5fa5b6a59c594 body[2].r0c0[32]           h1  inferred  degenerat/1행  (1행) 'R/V'
+   c5fa5b6a59c594 body[2].r0c0[33]           h1  inferred  degenerat/1행  (1행) 'R/V 1/12'
+   c5fa5b6a59c594 body[2].r0c0[34]           h1  inferred  degenerat/1행  (1행) 'R/V 1/52'
+   c5fa5b6a59c594 body[2].r0c0[35]           h1  inferred  degenerat/1행  (1행) 'R/V 3/7'
+   c5fa5b6a59c594 body[2].r0c0[36]           h1  inferred  degenerat/1행  (1행) 'RX'
+   c5fa5b6a59c594 body[2].r0c0[37]           h1  inferred  degenerat/1행  (1행) 'SN'
+   c5fa5b6a59c594 body[2].r0c0[38]           h1  inferred  degenerat/1행  (1행) 'SOB'
+   c5fa5b6a59c594 body[2].r0c0[39]           h1  inferred  degenerat/1행  (1행) 'SX'
+   c5fa5b6a59c594 body[2].r0c0[3]            h1  inferred  degenerat/1행  (1행) 'C2H5OH'
+   c5fa5b6a59c594 body[2].r0c0[40]           h1  inferred  degenerat/1행  (1행) 'TATT'
+   c5fa5b6a59c594 body[2].r0c0[41]           h1  inferred  degenerat/1행  (1행) 'TFT'
+   c5fa5b6a59c594 body[2].r0c0[42]           h1  inferred  degenerat/1행  (1행) 'TIA'
+   c5fa5b6a59c594 body[2].r0c0[43]           h1  inferred  degenerat/1행  (1행) 'TM'
+   c5fa5b6a59c594 body[2].r0c0[44]           h1  inferred  degenerat/1행  (1행) 'TOP'
+   c5fa5b6a59c594 body[2].r0c0[45]           h1  inferred  degenerat/1행  (1행) 'U+E'
+   c5fa5b6a59c594 body[2].r0c0[46]           h1  inferred  degenerat/1행  (1행) 'USS OR U/S'
+   c5fa5b6a59c594 body[2].r0c0[47]           h1  inferred  degenerat/1행  (1행) 'UTI'
+   c5fa5b6a59c594 body[2].r0c0[4]            h1  inferred  degenerat/1행  (1행) 'CHD'
+   c5fa5b6a59c594 body[2].r0c0[5]            h1  inferred  degenerat/1행  (1행) 'CIBH'
+   c5fa5b6a59c594 body[2].r0c0[6]            h1  inferred  degenerat/1행  (1행) 'CN 2-12'
+   c5fa5b6a59c594 body[2].r0c0[7]            h1  inferred  degenerat/1행  (1행) 'COPD'
+   c5fa5b6a59c594 body[2].r0c0[8]            h1  inferred  degenerat/1행  (1행) 'DP'
+   c5fa5b6a59c594 body[2].r0c0[9]            h1  inferred  degenerat/1행  (1행) 'EC'
+   cb8b7087a9613c body[0].r0c0[0]            h2  inferred  degenerat/1행  (1행) 'Workbook'
+   cb8b7087a9613c body[103].r0c0[0]          h2  inferred  degenerat/1행  (1행) '장애 지원 서비스(Disability Services) – TAFE'
+   cb8b7087a9613c body[105].r0c0[0]          h2  inferred  degenerat/1행  (1행) '장애 지원 서비스(Disability Services) – 대학교'
+   cb8b7087a9613c body[13].r0c0[0]           h2  inferred  degenerat/1행  (1행) '언어에 대한 참고 사항'
+   cb8b7087a9613c body[162].r0c0[0]          h2  inferred  degenerat/1행  (1행) '장애물이란 무엇입니까?'
+   cb8b7087a9613c body[231].r0c0[0]          h2  inferred  degenerat/1행  (1행) '안전하게 이야기 공유하기'
+   cb8b7087a9613c body[277].r0c0[0]          h2  inferred  degenerat/2행  '여러분의 지원책을 마련하기 위해 아래 여백을 사용할 수 있습니다.'
+   cb8b7087a9613c body[277].r1c0[0]          h2  inferred  degenerat/2행  '지원을 받기 위해, 내가 준비해야 하는 지원책은'
+   d7bdf2fa9f11b7 body[10].r0c0[0]           h1  inferred  degenerat/1행  (1행) '[ 개인정보의 이용 및 수집 목적 ]'
+   d7bdf2fa9f11b7 body[10].r0c0[10]          h1  inferred  degenerat/1행  (1행) '[ 개인정보의 수집 항목 ]'
+   d7bdf2fa9f11b7 body[10].r0c0[16]          h1  inferred  degenerat/1행  (1행) '[ 개인정보의 보유 및 이용기간 ]'
+   d7bdf2fa9f11b7 body[8].r0c0[0]            h1  inferred  degenerat/1행  (1행) '개인정보 수집 및 이용 동의서'
+   f75e766484ce5d body[13].r0c0[0]           h1  inferred  grid/8행       'Наименование продукции'
+   f75e766484ce5d body[13].r0c1[0]           h1  inferred  grid/8행       'Стоимость,   руб'
+   f75e766484ce5d body[13].r0c2[0]           h1  inferred  grid/8행       'Изображение'
+   f75e766484ce5d body[13].r1c0[0]           h1  inferred  grid/8행       'СВЕТОСИГНАЛЬНЫЙ НАБОР'
+   f75e766484ce5d body[13].r1c0[1]           h1  inferred  grid/8행       'ПОВЯЗКА+ПОВЯЗКА'
+   f75e766484ce5d body[13].r1c0[2]           h1  inferred  grid/8행       '«Евростандарта»:.'
+   f75e766484ce5d body[13].r1c1[5]           h1  inferred  grid/8행       '110'
+   f75e766484ce5d body[13].r2c0[1]           h1  inferred  grid/8행       'СИГНАЛЬНЫЙ СЛЭП-БРАСЛЕТ'
+   f75e766484ce5d body[13].r2c0[2]           h1  inferred  grid/8행       '(22 см * 3 см):'
+   f75e766484ce5d body[13].r2c1[1]           h1  inferred  grid/8행       '55'
+   f75e766484ce5d body[13].r3c0[1]           h1  inferred  grid/8행       'СИГНАЛЬНАЯ ПОДВЕСКА:'
+   f75e766484ce5d body[13].r3c0[5]           h1  inferred  grid/8행       'Цвет-лимонный.'
+   f75e766484ce5d body[13].r3c0[6]           h1  inferred  grid/8행       'Размер 7,0 см по диагонали'
+   f75e766484ce5d body[13].r3c1[5]           h1  inferred  grid/8행       '50'
+   f75e766484ce5d body[13].r4c1[5]           h1  inferred  grid/8행       '50'
+   f75e766484ce5d body[13].r5c0[1]           h1  inferred  grid/8행       'НАБОР СИГНАЛЬНЫХ НАКЛЕЕК'
+   f75e766484ce5d body[13].r5c0[2]           h1  inferred  grid/8행       '(диаметр смайла 6,5 см):'
+   f75e766484ce5d body[13].r5c1[4]           h1  inferred  grid/8행       '65'
+   f75e766484ce5d body[13].r6c0[0]           h1  inferred  grid/8행       'Мешок сигнальный для'
+   f75e766484ce5d body[13].r6c0[1]           h1  inferred  grid/8행       'обуви'
+   f75e766484ce5d body[13].r6c1[5]           h1  inferred  grid/8행       '120'
+   f75e766484ce5d body[13].r7c0[0]           h1  inferred  grid/8행       'СИГНАЛЬНЫЕ  ЖИЛЕТЫ'
+   f75e766484ce5d body[13].r7c1[1]           h1  inferred  grid/8행       '290'
+   f75e766484ce5d body[13].r7c1[2]           h1  inferred  grid/8행       '150'
+   f75e766484ce5d body[13].r7c1[3]           h1  inferred  grid/8행       'детский рост 110-145 см'
+   f75e766484ce5d body[13].r7c1[4]           h1  inferred  grid/8행       '350'
+   f75e766484ce5d body[13].r7c1[5]           h1  inferred  grid/8행       'взрослый'
+
+## 규칙 ① — 새로 제목이 되는 **선언** 제목 (F-30 수정 쪽)
+   **5개 · 2문서**
+   387919cfe04f11 body[329]    r0   h3 'Standard B – Delivers Effective Instruction'
+   387919cfe04f11 body[346]    r0   h3 'Standard C – Manages Classroom Climate and Opera'
+   387919cfe04f11 body[351]    r0   h3 'Standard D – Promotes Equity'
+   387919cfe04f11 body[363]    r0   h3 'Standard E – Meets Professional Responsibilities'
+   cb8b7087a9613c body[68]     r0   h5 '유사한 기회 예'
+
+## 규칙 ② — 한 줄로 합쳐지는 행
+   **19행 · 19표 · 12문서**
+   칸 수 분포 {2: 11, 3: 5, 4: 3}
+   표마다 이어진 행 수 분포 {1: 19}
+
+   예시 (문서마다 하나)
+   14908a53de2c26 body[12]     r0   칸2
+      '# Руководитель органа по аккредитации Республики Беларусь - директор государственного пр'
+   1ae79e4ea12741 body[98]     r0   칸2
+      'Приложение: | 1. План работы Комитета по аудиту Совета директоров ПАО «МРСК Северного Ка'
+   387919cfe04f11 body[319]    r0   칸2
+      '## Rating: | ## Explanation of Rating for Standard A - Plans Curriculum and Instruction'
+   6f9e084da0c073 body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0] r0   칸4
+      '![](media/img010.png) | ![](media/img011.png) | ![](media/img012.png) | ![](media/img013'
+   9b699ede872500 body[10]     r0   칸2
+      'Please list any dates you are unavailable for interview: | Continuous Local Government s'
+   a93b5d624f5913 body[11]     r0   칸2
+      '# Качественные результаты и способы их измерения* | *В поле «Качественные результаты и с'
+   b5de15e4a6fb00 body[533]    r0   칸4
+      '5A.1 | **Defence Force Income Support Allowance**: the social security pension or social'
+   bb62067c9f5cf1 body[1]      r0   칸3
+      'European Perspective | Tilo Weber | # 31 Mai 2022'
+   cb8b7087a9613c body[0]      r0   칸2
+      '## Workbook | Disability Standards\nfor Education'
+   table_captions body[4]      r0   칸3
+      'One | Two | Three'
+   table_one_head body[0]      r0   칸3
+      'One | Row | Table'
+   table_one_row. body[0]      r0   칸3
+      'One | Row | Table'
+
+## 출력이 바뀌는 문서
+   1a   **19문서** / 315
+   1b   **2문서** / 315
+   2    **12문서** / 315
+   all  **23문서** / 315
+
+   규칙별 겹침
+   (변화 없음)              292문서
+   1a                   11문서
+   1a + 2               6문서
+   2                    4문서
+   1a + 1b + 2          2문서
+
+## 정답지 변화
+   L1_naive_spec.docx   1a=True  1b=True  2=True  all=True 
+   L1_spec02.docx       1a=True  1b=True  2=True  all=True 
+   L2_complex_spec.docx 1a=True  1b=True  2=True  all=True 
+   L2_math_spec.docx    1a=True  1b=True  2=True  all=True 
+   골든 문서 4개 가운데 출력이 바뀌는 것 **0개**
+
+## 손으로 분류한 것 — 진짜 제목 vs 라벨
+
+기계 규칙이 아니다. **문서 제목 또는 절 제목으로 읽히는가**로 손으로
+갈랐고, 감사할 수 있게 전수를 적는다. 사라지는 238개 가운데 **24개**가 진짜
+제목으로 읽힌다.
+
+| 문서 | 표 | h | 글자 |
+|---|---|---|---|
+| `14908a53` | `body[2]` | 1 | `ОБЛАСТЬ АККРЕДИТАЦИИ от 30 марта 2025 года` |
+| `3db55962` | `body[0]` | 1 | `Нижегородская районная организация …` |
+| `6fdbcb0e` | `body[20]` | 1 | `품 질 보 증 서` |
+| `6fdbcb0e` | `body[22]` | 1 | `A/S 및 연락처` |
+| `a57732c3` | `body[35]` | 1 | `지    원    서` |
+| `a57732c3` | `body[35]` | 1 | `HANDONG GLOBAL UNIVERSITY` |
+| `a57732c3` | `body[66]` | 1 | `자기소개서` |
+| `d7bdf2fa` | `body[8]` | 1 | `개인정보 수집 및 이용 동의서` |
+| `d7bdf2fa` | `body[10]` | 1 | `[ 개인정보의 이용 및 수집 목적 ]` |
+| `d7bdf2fa` | `body[10]` | 1 | `[ 개인정보의 수집 항목 ]` |
+| `d7bdf2fa` | `body[10]` | 1 | `[ 개인정보의 보유 및 이용기간 ]` |
+| `cb8b7087` | `body[0]` | 2 | `Workbook` |
+| `cb8b7087` | `body[13]` | 2 | `언어에 대한 참고 사항` |
+| `cb8b7087` | `body[103]` | 2 | `장애 지원 서비스(Disability Services) – TAFE` |
+| `cb8b7087` | `body[105]` | 2 | `장애 지원 서비스(Disability Services) – 대학교` |
+| `cb8b7087` | `body[162]` | 2 | `장애물이란 무엇입니까?` |
+| `cb8b7087` | `body[231]` | 2 | `안전하게 이야기 공유하기` |
+| `3256166d` | `body[8]` | 1 | `Using FTP To Move Files To And From iSeries` |
+| `6f9e084d` | `body[0]…` | 1 | `Newsletter` |
+| `387919cf` | `body[397]` | 2 | `Summary Comments (integrated assessment of performance)` |
+| `20b336af` | `body[0]sdt[3]` | 1 | `중앙대학교` |
+| `20b336af` | `body[0]sdt[3]` | 1 | `창조경영과 지속가능성` |
+| `80b2f61a` | `body[1].r0c0[13]` | 1 | `1. 일반정보의 수집항목 및 이용에 관한 동의` |
+| `f75e7664` | `body[13]` | 1 | `Наименование продукции` |
+
+나머지 **214개**는 진짜 제목으로 읽히지 않는다. 가장 큰 덩어리 넷.
+
+| 문서 · 표 | 제목 | 무엇 |
+|---|---:|---|
+| `331965935cf7 body[1]` + `body[1].r1c0[1]` | 82 | 설문 문항과 `Варианты ответов:` |
+| `c5fa5b6a body[2]` | 48 | **의학 약어 용어집** — `BMI` · `ECG` · `eGFR` · `fbc` … |
+| `f75e7664 body[13]` | 27 | 제품 표의 머리글과 칸 (`grid` 표) |
+| `9b699ede body[73]` | 17 | 설문 선택지 — `Heterosexual` · `Buddhist` · `None` … |
+
+`387919cf` 의 `Rating:` ×5 와 `Explanation of Rating …` ×5, `850810a0
+body[11]` 의 서명란(`Caroline Johnson, Ed.S., LCSW`), `14908a53 body[12]` 의
+서명란(`Руководитель органа` · `Т.А. Николаева`), `bb62067c body[1]` 의 날짜
+(`31 Mai 2022`), `a57732c3 body[39]` 의 `보훈여부`, `621e0b4e` 의 숫자
+(`8` · `4.28`)가 그 뒤를 잇는다.
+
+**잃는 것과 얻는 것의 비는 24 : 214 다.**

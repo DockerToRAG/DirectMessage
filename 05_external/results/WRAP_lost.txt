@@ -1,0 +1,42 @@
+## 규모
+   글자가 다른 문단 **181개** · 문서 **11개** · 글자 차이 합 **2607자**
+
+## 가린 원소별 (한 문단이 여럿에 걸릴 수 있다)
+   원소                                       문단       문서
+   smartTag                                143        5
+   ins                                      29        4
+   (가린 원소를 못 찾았다)                            5        3
+   moveTo                                    2        2
+   moveFrom                                  2        2
+   customXml                                 1        1
+
+## 문서 목록 — **어떤 문서가 글자를 잃는가**
+   55a8de2508e3b539a9be7edce34ce053aaad42d08c8222b0dcf65b5ef17bc85f.docx
+   8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx
+   9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx
+   a87a83f5065bdfab0ad131718679b39fb966b6d384238419c2c716c9df56b7c2.docx
+   b0878cb800b5d83c26e1293a7a250439c32260745ccd7411b9f3ed0b324ac98d.docx
+   custom_xml.docx
+   nested_smart_tags.docx
+   track_changes_edge_spaces.docx
+   track_changes_insertion.docx
+   track_changes_move.docx
+   track_changes_scrubbed_metadata.docx
+
+## 정렬·읽기 실패 (셈에서 뺀 문서) — **1개**
+   20b336afb741a720701a2dc38546c8cae4ef218a 정렬 실패 (XML 37 · IR₀ 39)
+
+## 예시
+   문서                       경로               가린 원소                  IR₀ 글자                             원문 글자
+   custom_xml.docx          body[0]          customXml                                                 'This is some sample content that w'
+   nested_smart_tags.docx   body[2]          smartTag               “And it came to pass in the course '“And it came to pass in the course'
+   nested_smart_tags.docx   body[3]          smartTag               But we can see that they were sayi 'But we can see that they were sayi'
+   nested_smart_tags.docx   body[4]          smartTag               The thing is that, indeed, they we 'The thing is that, indeed, they we'
+   nested_smart_tags.docx   body[5]          smartTag               So what did the Creator do? “The k 'So what did the Creator do? “The k'
+   nested_smart_tags.docx   body[6]          —                      This is the meaning of “the king o 'This is the meaning of “the king o'
+   track_changes_edge_space body[0]          —                      start-up grow.                     'start-ups grow.'
+   track_changes_edge_space body[2]          ins                    the.                               'the new.'
+   track_changes_edge_space body[3]          ins                    an word.                           'an italic word.'
+   track_changes_insertion. body[0]          ins                    This is a text with insertions.    'This is a text with two exciting i'
+   track_changes_move.docx  body[2]          moveTo                                                    'Here is the text to be moved.'
+   track_changes_move.docx  body[6]          moveFrom                                                  'Here is the text to be moved.'

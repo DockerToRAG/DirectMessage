@@ -1,0 +1,12 @@
+# 05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+# 흐름 블록 251 · 보여 주는 줄 5 · **판정 대상 1**
+# 정답수준 — 0 본문 · 1~n 상대 수준 · ? 판정 불가
+# `대상` 이 `O` 인 줄이 D-87 로 평문이 된 블록이다.
+# 나머지 줄은 **주변 제목**이고 지금 수준을 보여 준다 —
+# 상대 수준을 매길 자리로만 쓴다 (정답 칸은 비워 둔다).
+블록ID	글자앞부분	대상	지금판정	출처	선언출처	outlineLvl	스타일	정답수준	판정필요
+body[232]	Abbreviation key—Endnote 2		1	inferred	-				참고
+body[238]	Misdescribed amendments		1	inferred	-				참고
+body[241]	Endnote 2—Abbreviation key	O	평문	-	-	9	ENotesHeading2		판정 필요
+body[244]	Endnote 3—Legislation history		3	declared	스타일outlineLvl	2	ENotesHeading2		참고
+body[248]	Endnote 4—Amendment history		3	declared	스타일outlineLvl	2	ENotesHeading2		참고

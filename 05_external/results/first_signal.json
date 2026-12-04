@@ -1,0 +1,50 @@
+[
+ {
+  "src": "01_상반기_생산실적_보고서.docx",
+  "only_first": []
+ },
+ {
+  "src": "02_품질불량_분석보고서.docx",
+  "only_first": []
+ },
+ {
+  "src": "03_설비가동_모니터링_리포트.docx",
+  "only_first": []
+ },
+ {
+  "src": "04_원가_에너지_분석.docx",
+  "only_first": []
+ },
+ {
+  "src": "05_차트_엣지케이스_모음.docx",
+  "only_first": []
+ },
+ {
+  "src": "L1_naive_spec.docx",
+  "only_first": []
+ },
+ {
+  "src": "L1_spec02.docx",
+  "only_first": []
+ },
+ {
+  "src": "L2_complex_spec.docx",
+  "only_first": []
+ },
+ {
+  "src": "L2_math_spec.docx",
+  "only_first": []
+ },
+ {
+  "src": "sample.docx",
+  "only_first": []
+ },
+ {
+  "src": "~$sample.docx",
+  "error": "BadZipFile"
+ },
+ {
+  "src": "~$_naive_spec.docx",
+  "error": "BadZipFile"
+ }
+]

@@ -1,0 +1,20 @@
+# T-3 · 문단 직계의 모르는 자식
+
+문서 324개 · 파싱 실패 1개
+
+`parse._inlines` 가 아는 자식 11종의 **여집합**이고, 그 가지에 `w:t` 가 있는 것만 센다.
+
+태그                  건수     문서       글자    IR₀없음       본문    표 칸    글상자   머리꼬리     각주    용어집
+smartTag           172      7     1519        6       20    141     11      0      0      0
+moveFrom             2      2      138      115        2      0      0      0      0      0
+customXml            1      1       85        0        1      0      0      0      0      0
+
+## IR₀ 에 닿지 않은 문단 — 예시
+
+### moveFrom
+   a87a83f5065bdfab0ad131718679b39fb9 본문     document.xml               '“Gonnamissyoubeboppingaroundthepropertysnappingphotosofeverythingyouse'
+
+### smartTag
+   tdf81345.docx                      본문     document.xml               'Foundedin1999,OpiaVisionisanembeddedoriginaleq“Allourcoreproductsareno'
+
+실패 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx

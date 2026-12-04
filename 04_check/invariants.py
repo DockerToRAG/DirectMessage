@@ -31,12 +31,17 @@ import glob
 import re
 import os
 import sys
+import tempfile
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
+from word2md import canon as _canon                    # noqa: E402
+from word2md import emit                               # noqa: E402
 from word2md import ir0, materialize, numbering, parse  # noqa: E402
-from word2md.dla import pipeline, walk                 # noqa: E402
+from word2md.dla import pipeline
+from word2md.dla import tables as _tables, walk                 # noqa: E402
 from word2md.ir1 import tree                           # noqa: E402
 
 _DECLARED = ("schema", "style")
@@ -312,9 +317,343 @@ def _d_fields(doc, out) -> str:
 # 블록`, `두 번` 은 I2 의 `라벨 둘 이상`, `정제 열에 없는 경로` 는 I2 의
 # `IR₀ 에 없는 경로` 다. 변이 실험으로 확인했다: `tree.build` 가 파트를
 # 버리게 바꾸니 I1·I2·I4 가 3 문서에서 동시에 걸렸다.
+def _fake(rows):
+    """합성 표. `rows` 는 행마다 `(셀 수, gridSpan 합)` 이다.
+
+    **왜 합성인가**: "사이의 전폭 행을 자르지 않는다" 를 어기는 문서가
+    `00_test` 에 **없다** (어겨야 생기는 일이므로 당연하다). 실패를 확인
+    하지 못한 검사는 유효하지 않으므로 (AGENTS.md §6-1) 증인을 만든다.
+    """
+    made = []
+    for place, (count, total) in enumerate(rows):
+        span = [1] * count
+        span[-1] += total - count
+        cells = []
+        for index, width in enumerate(span):
+            runs = (ir0.Run(text="r%dc%d" % (place, index)),)
+            cells.append(ir0.Cell(blocks=(ir0.Paragraph(inlines=runs),),
+                                  grid_span=width))
+        made.append(ir0.Row(cells=tuple(cells)))
+    return ir0.Table(rows=tuple(made))
+
+
+def probe() -> List[str]:
+    """합성 증인. **사이의 전폭 행이 잘리지 않고, 양 끝은 잘리는가.**"""
+    bad = []
+    # 전폭(0) · 본문(1) · 전폭(2) · 본문(3) · 전폭(4)
+    table = _fake([(1, 2), (2, 2), (1, 2), (2, 2), (1, 2)])
+    shape = _canon.analyze(table)
+    if list(shape.full) != [0, 2, 4] or list(shape.body) != [1, 3]:
+        bad.append("합성 — 전폭 %s · 본문 %s (기대 [0,2,4] · [1,3])"
+                   % (list(shape.full), list(shape.body)))
+        return bad
+    if list(shape.edge) != [0, 4]:
+        bad.append("합성 — 가장자리 %s (기대 [0, 4])" % list(shape.edge))
+    got = materialize._plan(table, set(shape.edge), set(shape.full))
+    cut = {int(x) for x in got.get("r1_cut", "").split(",") if x}
+    keep = {int(x) for x in got.get("r1_keep", "").split(",") if x}
+    if cut != {0, 4}:
+        bad.append("합성 — 맨 앞·맨 뒤가 안 잘린다. r1_cut=%s" % sorted(cut))
+    if keep != {2}:
+        bad.append("합성 — 사이의 전폭 행이 표 안에 남지 않는다. r1_keep=%s"
+                   % sorted(keep))
+    for key in ("r1_head", "r1_line"):
+        if key in got:
+            bad.append("합성 — 없애야 할 `%s` 가 아직 실린다 (D-48)" % key)
+    return bad
+
+
+# ── 합성 증인 ② — **글자가 출력에 몇 번 나오는가** ───────────────────────
+#
+# 증인 ① 은 `_plan` 의 계획만 본다. 계획이 맞아도 **내는 쪽**이 글자를
+# 떨어뜨릴 수 있고 계획만 보는 검사는 그것을 못 본다. 그래서 같은 정책의
+# 끝단 — 출력 글자 — 을 따로 본다 (D-48 규칙 3 · F-21).
+#
+# 전폭 행의 칸이 **0열에서 시작하지 않는** 모양을 쓴다. `gridBefore` 가
+# 앞쪽 격자 칸을 행 밖(`·`)으로 비우는 꼴이고, 전폭 판정이 행 밖 칸을
+# 고려하므로(D-50) 이 모양이 전폭 행으로 들어온다.
+#
+#     (가) 사이의 전폭 행 · 내용 있음 → 글자가 출력에 **정확히 한 번**
+#     (나) 사이의 전폭 행 · 빈 행     → 아무 표시 없음 (표 안의 빈 행)
+#     (다) 가장자리 전폭 행           → 문단으로 꺼낸다 (A-4). **지금 그대로**
+#
+# 기댓값은 **글자로 적는다** — 제품 코드의 상수에서 끌어오지 않는다
+# (AGENTS.md §6-5).
+EMIT_PLAN = {"r1_cut": "0,6", "r1_keep": "2"}
+EMIT_MIDDLE = "사이-전폭-내용"
+EMIT_MIDDLE_ROW = "|  | 사이-전폭-내용 |  |  |"
+EMIT_BLANK_ROW = "|  |  |  |  |"
+EMIT_BLANK_COUNT = 1
+EMIT_EDGE = ("가장자리-전폭", "끝-전폭")
+EMIT_TYPES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+              '<Types xmlns="http://schemas.openxmlformats.org/package/'
+              '2006/content-types"><Default Extension="xml" ContentType='
+              '"application/xml"/><Override PartName="/word/document.xml" '
+              'ContentType="application/vnd.openxmlformats-officedocument.'
+              'wordprocessingml.document.main+xml"/></Types>')
+EMIT_RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<Relationships xmlns="http://schemas.openxmlformats.org/'
+             'package/2006/relationships"><Relationship Id="rId1" Type='
+             '"http://schemas.openxmlformats.org/officeDocument/2006/'
+             'relationships/officeDocument" Target="word/document.xml"/>'
+             '</Relationships>')
+EMIT_HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<w:document xmlns:w="http://schemas.openxmlformats.org/'
+             'wordprocessingml/2006/main"><w:body>')
+EMIT_TAIL = "</w:body></w:document>"
+
+
+def _emit_doc() -> str:
+    """증인 ② 의 `.docx` 를 임시 자리에 쓴다. 저장소에 파일을 넣지 않는다.
+
+    격자는 4열이고 전폭 행은 `gridBefore=1` + `gridSpan=3` 이라 **1열에서**
+    시작한다. 본문 행이 1·3·5 이므로 가장자리는 0·6 이고 2·4 가 사이다.
+    """
+    def para(text):
+        if not text:
+            return "<w:p/>"
+        return ('<w:p><w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
+                % text)
+
+    def cell(text, span=1):
+        head = ('<w:tcPr><w:gridSpan w:val="%d"/></w:tcPr>' % span
+                if span > 1 else "")
+        return "<w:tc>%s%s</w:tc>" % (head, para(text))
+
+    def full(text):
+        return ('<w:tr><w:trPr><w:gridBefore w:val="1"/>'
+                '<w:wBefore w:w="1000" w:type="dxa"/></w:trPr>%s</w:tr>'
+                % cell(text, 3))
+
+    def body(mark):
+        return "<w:tr>%s</w:tr>" % "".join(
+            cell("%s%d" % (mark, index)) for index in range(4))
+
+    table = ("<w:tbl><w:tblPr/><w:tblGrid>"
+             + '<w:gridCol w:w="1000"/>' * 4 + "</w:tblGrid>"
+             + full(EMIT_EDGE[0]) + body("a")
+             + full(EMIT_MIDDLE) + body("b")
+             + full("") + body("c")
+             + full(EMIT_EDGE[1]) + "</w:tbl>")
+    where = os.path.join(tempfile.gettempdir(), "w2m_invariants")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "fullrow.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", EMIT_TYPES)
+        zf.writestr("_rels/.rels", EMIT_RELS)
+        zf.writestr("word/document.xml",
+                    EMIT_HEAD + para("머리") + table + para("꼬리")
+                    + EMIT_TAIL)
+    return path
+
+
+def probe_emit() -> List[str]:
+    """합성 증인 ②. **전폭 행의 글자가 출력에 정확히 한 번 나오는가.**"""
+    bad = []
+    doc = parse.parse(_emit_doc())
+    out = pipeline.run(doc)
+    done = materialize.apply(out.refined, out.tables, walk.tables(doc),
+                             pages=out.pages1)
+    plan = {}
+    for node in done.nodes:
+        if node.tag == "table":
+            plan = {key: value for key, value in node.attrs
+                    if key.startswith("r1_")}
+    if plan != EMIT_PLAN:
+        bad.append("합성② — 계획이 %s 다 (기대 %s)" % (plan, EMIT_PLAN))
+        return bad
+    text = emit.render(doc, out, done).markdown
+    lines = text.split("\n")
+    got = text.count(EMIT_MIDDLE)
+    if got != 1:
+        bad.append("합성② (가) — 사이의 전폭 행 글자 %r 가 출력에 %d번이다 "
+                   "(기대 1번)" % (EMIT_MIDDLE, got))
+    if EMIT_MIDDLE_ROW not in lines:
+        bad.append("합성② (가) — 기대한 줄 %r 가 출력에 없다"
+                   % EMIT_MIDDLE_ROW)
+    blank = lines.count(EMIT_BLANK_ROW)
+    if blank != EMIT_BLANK_COUNT:
+        bad.append("합성② (나) — 빈 칸만 있는 표 줄 %r 가 %d줄이다 (기대 "
+                   "%d줄)" % (EMIT_BLANK_ROW, blank, EMIT_BLANK_COUNT))
+    for mark in EMIT_EDGE:
+        if text.count(mark) != 1 or mark not in lines:
+            bad.append("합성② (다) — 가장자리 전폭 행 %r 가 문단으로 "
+                       "꺼내지지 않았다 (출력 %d번 · 단독 줄 %s)"
+                       % (mark, text.count(mark), mark in lines))
+    return bad
+
+
+def _r1_middle(doc, out) -> str:
+    """**사이의 전폭 행은 자르지 않는다** (D-48).
+
+    `r1_cut`·`r1_drop` 에 **본문 행 사이의** 행이 들어 있으면 실패다.
+    `r1_head`·`r1_line` 이 실려 있으면 그것도 실패다 — A-4 가 없앤 것이다.
+
+    ## 전임 검사를 무엇이 대신하는가
+
+    A-3 의 `R1 줄 조건`(한 줄 조각의 τ 가 앞 조각과 같으면 실패)을 지운
+    자리다. 그 검사가 지킨 대상(`r1_line`)이 **사라졌으므로** 흡수가 아니라
+    **대상의 소멸**이다. 대신 이 검사가 더 센 것을 지킨다 — 사이에서 아예
+    자르지 않으므로 "한 줄 조각" 이 생기지 않는다.
+    """
+    roles = {label.path: tuple(label.roles or ()) for label in out.tables}
+    done = materialize.apply(out.refined, out.tables, walk.tables(doc))
+    bad = []
+    for node in done.nodes:
+        if node.tag != "table":
+            continue
+        plan = {key: value for key, value in node.attrs
+                if key.startswith("r1_")}
+        if not plan:
+            continue
+        for key in ("r1_head", "r1_line"):
+            if key in plan:
+                bad.append("%s 에 `%s` 가 실렸다 (D-48 이 없앴다)"
+                           % (node.path, key))
+        # **꺼낸 행은 맨 앞의 토막 ∪ 맨 뒤의 토막이어야 한다** (D-48 규칙 1).
+        #
+        # 전에는 `roles` 로 "사이" 를 셌는데, **제품은 `canon.edge` 로 읽는다**
+        # (D-50 이 가장자리 판정을 격자로 옮겼다). 두 벌이 갈려 거짓 빨간불이
+        # 났다 — 실측 `7eddd8e4 body[0]`: `roles` 는 r0·r1 을 `body` 로 보고
+        # `canon` 은 **전폭**으로 본다 (`·` 를 뺀 원점이 하나다). 그 표의
+        # `r1_cut` 은 `0,1` 이고 **맞다**.
+        #
+        # `canon.edge` 를 그대로 읽으면 `_plan` 이 `edge` 를 그대로 자르므로
+        # **자명하게 통과한다** (§6.5 가 금지하는 꼴이다). 그래서 기하만으로
+        # 센다 — 꺼낸 자리가 앞 토막과 뒤 토막뿐인가. 사이에서 자르면
+        # 토막이 셋이 되어 걸린다
+        rows = len(roles.get(node.path, ())) or 0
+        cut = set()
+        for key in ("r1_cut", "r1_drop"):
+            cut |= {int(x) for x in plan.get(key, "").split(",") if x}
+        if not cut or not rows:
+            continue
+        head = 0
+        while head in cut:
+            head += 1
+        tail = rows - 1
+        while tail in cut:
+            tail -= 1
+        middle = sorted(x for x in cut if head <= x <= tail)
+        if middle:
+            bad.append("%s 의 꺼낸 행이 앞·뒤 토막이 아니다 — 사이 r%s 가 "
+                       "`r1_cut`·`r1_drop` 에 있다 (꺼낸 행 %s · %d행)"
+                       % (node.path, middle[:3], sorted(cut), rows))
+    return " · ".join(bad[:3])
+
+
 _INVARIANTS = (("I1\u2032 텍스트 보존 + σ", _i1), ("I2 라벨 하나", _i2),
                ("I3 선언 불변", _i3), ("I4 추적성", _i4),
-               ("I6 트리 적형성", _i6))
+               ("I6 트리 적형성", _i6), ("R1 사이 자르기 없음", _r1_middle))
+
+# ── 알려진 실패 ─────────────────────────────────────────────────────
+#
+# `05_external/DEFECTS.md` §4 가 가진 **불변식 위반 목록**이다. 목록에 있는
+# 위반은 `알려진` 으로 표시하고 **종료코드에 넣지 않는다.** 목록 밖 위반만
+# 빨간불이다.
+#
+# **왜 필요한가**: 외부 문서에서 `invariants.py` 가 상시 빨간불이라 **새
+# 위반이 가려졌다** (DEFECTS.md §4 머리글이 적은 그 문제다). F-29 가 그렇게
+# 가려져 있었다 — `I1′ (c)` 가 그것을 잡고 있었는데 아무도 못 봤다.
+#
+# 우리 11문서는 위반이 **0건**이므로 이 목록은 외부 문서를 겨눌 때만 발화한다
+# (`invariants.py <경로...>`). 표시 논리 자체는 **합성 증인**이 지킨다.
+#
+#     (불변식 이름의 앞 조각, 글 조각) → F 번호
+#
+# 글 조각으로 좁히는 이유: 같은 불변식이 **다른 원인**으로 깨질 수 있다.
+# `I1′` 은 F-14(파트 안 표의 칸)와 F-16(σ 어긋남)이 함께 쓰므로, 원인을
+# 가리는 글 조각이 없으면 새 원인이 알려진 실패로 숨는다.
+KNOWN = (
+    ("I6", "부모", "F-13"),           # 표 셀 안 제목이 트리 적형성을 깬다
+    ("I1′", "word/", "F-14"),    # 파트 안 표의 칸이 트리에 없다
+    ("I2", "word/", "F-14"),
+    ("I4", "word/", "F-14"),
+    ("I1′", "(b) σ", "F-16"),    # σ 가 실제 재배치를 적지 못한다
+)
+
+
+def known_as(name: str, note: str) -> str:
+    """그 위반이 **알려진 실패**인가. 맞으면 F 번호, 아니면 빈 글자."""
+    head = name.split()[0]
+    for want, piece, code in KNOWN:
+        if head == want and piece in note:
+            return code
+    return ""
+
+
+def stale_of(seen) -> list:
+    """어느 위반과도 맞지 않은 `KNOWN` 항목 — **낡은 항목**.
+
+    결함을 고친 뒤 목록에서 지우는 것을 잊으면 그 항목이 조용히 남아, 뒤에
+    같은 불변식이 **다른 원인**으로 깨질 때 알려진 실패로 숨긴다. 그것을
+    드러낸다.
+
+    `seen` 은 실제로 발화한 `(불변식 앞 조각, 글 조각)` 모음이다. 전수에
+    문서가 몇 개뿐일 때도 "낡았다" 고 말하게 되므로 **경고 수준**으로만 내고
+    종료코드에 넣지 않는다.
+    """
+    return [(want, piece, code) for want, piece, code in KNOWN
+            if (want, piece) not in seen]
+
+
+def witness_known() -> list:
+    """합성 증인 — **표시 논리**를 글자로 못 박는다.
+
+    우리 코퍼스는 위반이 0건이라 전수로는 이 논리가 한 번도 실행되지 않는다.
+    기댓값을 글자로 적는다 (AGENTS.md §6.5).
+
+        ("I6 트리 적형성", "부모2 ≥ 자식2")                 → F-13
+        ("I1′ 텍스트 보존 + σ", "word/header1.xml[0]…")     → F-14
+        ("I1′ 텍스트 보존 + σ", "(b) σ ↔ 최종 열 — …")       → F-16
+        ("I1′ 텍스트 보존 + σ", "(c) 최종 열 ↔ 트리 잎 — …")  → **빈 글자**
+        ("I3 선언 불변", "무엇이든")                         → **빈 글자**
+
+    넷째가 핵심이다 — `F-29` 를 잡은 것이 `I1′ (c)` 이고, 그것이 알려진
+    실패로 숨으면 안 된다.
+    """
+    bad = _witness_marks()
+    bad.extend(_witness_stale())
+    return bad
+
+
+def _witness_marks() -> list:
+    want = (("I6 트리 적형성", "부모2 ≥ 자식2", "F-13"),
+            ("I1′ 텍스트 보존 + σ",
+             "word/header1.xml[0].r0c0[0] 에 라벨이 없다", "F-14"),
+            ("I1′ 텍스트 보존 + σ", "(b) σ ↔ 최종 열 — 어긋났다",
+             "F-16"),
+            ("I1′ 텍스트 보존 + σ",
+             "(c) 최종 열 ↔ 트리 잎 — 5개 → 0개", ""),
+            ("I3 선언 불변", "선언이 바뀌었다", ""))
+    bad = []
+    for name, note, code in want:
+        got = known_as(name, note)
+        if got != code:
+            bad.append("알려진 실패 표시 — (%s, %r) 가 %r 다 (기대 %r)"
+                       % (name.split()[0], note[:34], got, code))
+    return bad
+
+
+def _witness_stale() -> list:
+    """합성 증인 — **낡은 항목** 셈. 기댓값을 글자로 적는다.
+
+        발화한 것 = { ("I6","부모"), ("I1′","word/") }
+        기대 낡은 항목 = 3개  — ("I2","word/") · ("I4","word/") ·
+                               ("I1′","(b) σ")
+        발화한 것 = KNOWN 전부  → 낡은 항목 0개
+    """
+    bad = []
+    seen = {("I6", "부모"), ("I1\u2032", "word/")}
+    got = stale_of(seen)
+    if len(got) != 3:
+        bad.append("낡은 항목 셈 — %d개 다 (기대 3개) %s"
+                   % (len(got), [(a, b) for a, b, _ in got]))
+    got = stale_of({(a, b) for a, b, _ in KNOWN})
+    if got:
+        bad.append("낡은 항목 셈 — 전부 발화했는데 %d개를 낡았다고 한다"
+                   % len(got))
+    return bad
 
 def _d_list_boundary(doc, out) -> str:
     """목록 런 안의 `numId` 변경 + `abstractNumId` 공유.
@@ -409,10 +748,12 @@ _DIAGNOSTICS = (("수준 건너뜀", _d_skip),
                 ("Materialize 미해결", _d_materialize))
 
 
-def main() -> int:
-    docs = sorted(p for p in glob.glob(
+def main(argv=()) -> int:
+    # 경로를 주면 **그 문서들**을 본다. 외부 문서를 겨눌 때 쓴다 —
+    # 알려진 실패 표시가 거기서 뜻을 갖는다
+    docs = (sorted(argv) if argv else sorted(p for p in glob.glob(
         os.path.join(ROOT, "00_test", "**", "*.docx"), recursive=True)
-        if not os.path.basename(p).startswith("~$"))
+        if not os.path.basename(p).startswith("~$")))
     results = []
     for path in docs:
         doc = parse.parse(path)
@@ -426,25 +767,83 @@ def main() -> int:
     print("── Invariant — 게이트 ──")
     print(width % (("문서",) + tuple(n.split()[0] for n, _ in _INVARIANTS)))
     bad = collections.Counter()
+    old = collections.Counter()
+    fired = set()
     for path, inv, _ in results:
         marks = []
         for name, note in inv:
-            marks.append("OK" if not note else "**")
-            if note:
-                bad[name] += 1
+            if not note:
+                marks.append("OK")
+                continue
+            code = known_as(name, note)
+            # **알려진 실패는 종료코드에 넣지 않는다.** 그래야 목록 밖의
+            # 새 위반이 빨간불로 보인다 (DEFECTS.md §4)
+            marks.append(code if code else "**")
+            (old if code else bad)[name if not code else code] += 1
+            if code:
+                head = name.split()[0]
+                for want, piece, got in KNOWN:
+                    if head == want and piece in note:
+                        fired.add((want, piece))
         print(width % ((os.path.basename(path)[:26],) + tuple(marks)))
     for path, inv, _ in results:
         for name, note in inv:
-            if note:
-                print("     %s · %s — %s"
-                      % (os.path.basename(path)[:22], name, note))
+            if not note:
+                continue
+            code = known_as(name, note)
+            print("     %s %s · %s — %s"
+                  % ("알려진" if code else "   새   ",
+                     os.path.basename(path)[:22], name, note))
     print()
+    # 셈의 단위는 **문서가 아니라 (문서 × 불변식) 건**이다. F-14 하나가
+    # `I1′`·`I2`·`I4` 셋을 쓰므로 한 문서가 3건을 낸다
+    if old:
+        print("알려진 실패: %s" % ", ".join("%s %d건" % kv
+                                            for kv in sorted(old.items())))
     if bad:
-        print("**위반**: %s" % ", ".join("%s %d문서" % kv
-                                        for kv in bad.items()))
+        print("**목록 밖 위반**: %s" % ", ".join("%s %d건" % kv
+                                                 for kv in bad.items()))
+    # **목록이 실제로 발화한 실행에서만 낸다.** 우리 11문서는 위반이 0건이라
+    # 모든 항목이 "낡았다" 고 나와 소음이 된다 — 그때는 코퍼스가 그 경우를
+    # 담지 않은 것이고 항목이 낡은 것이 아니다
+    stale = stale_of(fired) if old else []
+    if stale:
+        # **경고 수준이다** — 전수에 문서가 몇 개뿐이면 발화하지 않는 항목이
+        # 당연히 생긴다. 종료코드에 넣지 않는다
+        print("낡은 항목 %d개 (경고 — 종료코드에 넣지 않는다): %s"
+              % (len(stale), ", ".join("%s %s/%r" % (c, a, b)
+                                       for a, b, c in stale)))
+    elif old:
+        print("목록 밖 위반 **없음** (%d문서)" % len(docs))
     else:
-        print("I1\u2032 · I2 · I3 · I4 · I6 — 전부 만족 (%d문서)" % len(docs))
+        print("%s — 전부 만족 (%d문서)"
+              % (" · ".join(n.split()[0] for n, _ in _INVARIANTS),
+                 len(docs)))
     print("I5′(선형 확장 불변)은 04_check/order.py 가 확인한다")
+    note = witness_known()
+    if note:
+        print()
+        print("── 합성 증인 (알려진 실패 표시) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 통과 — 목록에 있는 위반만 알려진 실패로 표시한다")
+    note = probe()
+    if note:
+        print()
+        print("── 합성 증인 — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 통과 — 사이의 전폭 행은 표 안에 남고 양 끝만 꺼낸다")
+    note = probe_emit()
+    if note:
+        print()
+        print("── 합성 증인 ② (출력 글자) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ② 통과 — 사이의 전폭 행 글자가 출력에 정확히 한 번")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")
@@ -461,4 +860,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

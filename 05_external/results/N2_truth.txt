@@ -1,0 +1,82 @@
+# N-2 · Word 정답과의 번호 글자 대조
+
+문서 `05_external/data/au_gov/pc_productivity_vol3.docx`
+정답 `05_external/data/au_gov/pc_productivity_vol3 copy.txt`  (인코딩 **mac-roman** · 줄 1337)
+
+번호가 붙은 문단 가운데 정답에서 꼬리를 찾은 것 **162개**, 못 찾은 것 **65개**.
+못 찾은 것은 Word 의 평문 저장이 그 문단을 빼먹었거나 글자가 달라진 경우다 —
+**대조에서 빼고 그 수를 적는다.**
+
+## 1. 분류
+
+분류                   문단       비율
+일치                    3     1.9%
+전체 손실                52    32.1%
+글머리표                103    63.6%
+번호 없음                 4     2.5%
+
+## 2. 분류 × 번호의 출처
+
+분류                       직접         스타일 사슬
+일치                        0              3
+전체 손실                    13             39
+글머리표                     14             89
+번호 없음                     0              4
+
+## 3. 분류마다 예시 5개
+
+### 일치 — 3개
+
+   body[41]           Word='1.'         우리='1.'       스타일 사슬
+      lvlText=''         numFmt=''         'Competitive and dynamic markets'
+   body[342]          Word='2.'         우리='2.'       스타일 사슬
+      lvlText=''         numFmt=''         'A better environment for productive investment'
+   body[549]          Word='3.'         우리='3.'       스타일 사슬
+      lvlText=''         numFmt=''         'Openness to trade and foreign investment'
+
+### 전체 손실 — 52개
+
+   body[42].r2c1[1]   Word='•'          우리=''         직접
+      lvlText='•'        numFmt='bullet'   'Promoting competition and dynamism will requir'
+   body[42].r3c1[1]   Word='•'          우리=''         직접
+      lvlText='•'        numFmt='bullet'   'There are risks in designing specific competit'
+   body[42].r4c1[2]   Word='•'          우리=''         직접
+      lvlText='•'        numFmt='bullet'   "More broadly, reform of Australia's risk prote"
+   body[178]          Word='•'          우리=''         스타일 사슬
+      lvlText=''         numFmt=''         'Small groups of contractors would lack bargain'
+   body[179]          Word='•'          우리=''         스타일 사슬
+      lvlText=''         numFmt=''         'Large groups of contractors are less likely to'
+
+### 글머리표 — 103개
+
+   body[44]           Word='•'          우리='-'        스타일 사슬
+      lvlText=''         numFmt=''         'the links between competition and productivity'
+   body[45]           Word='•'          우리='-'        스타일 사슬
+      lvlText=''         numFmt=''         'the current state of competition in the Austra'
+   body[46]           Word='•'          우리='-'        스타일 사슬
+      lvlText=''         numFmt=''         'the regulation of competition by governments ('
+   body[50]           Word='•'          우리='-'        스타일 사슬
+      lvlText=''         numFmt=''         'innovate and experiment with new ways of doing'
+   body[51]           Word='•'          우리='-'        스타일 사슬
+      lvlText=''         numFmt=''         'invest in improved means of production'
+
+### 번호 없음 — 4개
+
+   body[9]            Word=''           우리=''         스타일 사슬
+      lvlText=''         numFmt=''         'Contents'
+   body[32]           Word=''           우리=''         스타일 사슬
+      lvlText=''         numFmt=''         'Preface'
+   body[763]          Word=''           우리=''         스타일 사슬
+      lvlText=''         numFmt=''         'Abbreviations'
+   body[766]          Word=''           우리=''         스타일 사슬
+      lvlText=''         numFmt=''         'References'
+
+## 4. 출력에서 그 문단을 아예 못 찾은 경우
+
+우리 출력에 꼬리가 없는 문단 **52개** — 번호뿐 아니라 **글자가 사라졌을** 수 있다.
+   body[42].r2c1[1]   Word='•'          'Promoting competition and dynamism will requir'
+   body[42].r3c1[1]   Word='•'          'There are risks in designing specific competit'
+   body[42].r4c1[2]   Word='•'          "More broadly, reform of Australia's risk prote"
+   body[178]          Word='•'          'Small groups of contractors would lack bargain'
+   body[179]          Word='•'          'Large groups of contractors are less likely to'
+

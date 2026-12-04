@@ -1,0 +1,197 @@
+# Q-22 · `측정 불가 — 꼬리가 출력에 없다` 전수 — 39줄
+
+05_external/data/docx-corpus/files/a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx
+   body[15].r35c0[0]              라벨='3.'       numFmt=decimal        표 칸 · DB=list/ordered
+   꼬리 'Командапроекта' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[17]                       라벨='\uf0b7'   numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '이워크북사용하기(p.4)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[18]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '여러분의권리(p.4)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[19]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '필요충족하기(p.6)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[20]                       라벨='\uf0b7'   numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '행동계획세우기(p.7)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[22]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '등록하기전(p.7)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[24]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '기록을위한팁(p.15)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[26]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '기존지원책모아보기(p.17)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[27]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '장애물식별하기(p.19)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[28]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '조정에대해생각하기(p.21)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[29]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '근거자료수집하기(p.24)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[31]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '면담세부사항(p.27)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[33]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '경험공유계획하기(p.29)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[34]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '면담상황써보기(p.32)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[35]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '지원책마련하기(p.36)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[36]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '편안한마음갖기(p.37)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[37]                       라벨='\uf0b7'   numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '5단계)면담하기(p.39)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[38]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '다음단계(p.40)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[39]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '다른접근방법(p.42)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[40]                       라벨='\uf0b7'   numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '6단계)조치취하기(p.43)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[41]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '실천하기(p.43)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[42]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '점검하기(p.47)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[56]                       라벨='\uf0b7'   numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '추가자료(p.50)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[57]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '일반메모를위한여백(p.50)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[58]                       라벨='o'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '의사소통추적표(p.52)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[82]                       라벨='1.'       numFmt=decimal        본문 · DB=list/ordered
+   꼬리 '절차에대해알아보기(p.7)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[83]                       라벨='2.'       numFmt=decimal        본문 · DB=list/ordered
+   꼬리 '근거자료수집하기(p.15)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[84]                       라벨='3.'       numFmt=decimal        본문 · DB=list/ordered
+   꼬리 '면담예약하기(p.26)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[85]                       라벨='4.'       numFmt=decimal        본문 · DB=list/ordered
+   꼬리 '면담준비하기(p.27)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[86]                       라벨='5.'       numFmt=decimal        본문 · DB=list/ordered
+   꼬리 '면담하기(p.39)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[87]                       라벨='6.'       numFmt=decimal        본문 · DB=list/ordered
+   꼬리 '조치취하기(p.43)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[149]                      라벨='a)'       numFmt=lowerLetter    본문 · DB=list/ordered
+   꼬리 '기존지원책모아보기(p.17)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[150]                      라벨='b)'       numFmt=lowerLetter    본문 · DB=list/ordered
+   꼬리 '장애물식별하기(p.19)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[151]                      라벨='c)'       numFmt=lowerLetter    본문 · DB=list/ordered
+   꼬리 '조정에대해생각하기(p.21)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[152]                      라벨='d)'       numFmt=lowerLetter    본문 · DB=list/ordered
+   꼬리 '근거자료수집하기(p.24)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[220]                      라벨='a)'       numFmt=lowerLetter    본문 · DB=list/ordered
+   꼬리 '경험공유계획하기(p.29)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[221]                      라벨='b)'       numFmt=lowerLetter    본문 · DB=list/ordered
+   꼬리 '면담상황글로써보기(p.32)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[222]                      라벨='c)'       numFmt=lowerLetter    본문 · DB=list/ordered
+   꼬리 '지원책마련하기(p.36)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[223]                      라벨='d)'       numFmt=lowerLetter    본문 · DB=list/ordered
+   꼬리 '편안한마음갖기(p.37)' · 둘째 신호 안 드러난다
+   앞자리 (자리를 찾지 못했다)
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)

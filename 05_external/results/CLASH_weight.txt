@@ -1,0 +1,25 @@
+## 구간의 충돌 분해
+   선 대 없음                                 765
+   실선 대 실선 · 다르다                          988
+      그중 무게가 다르다                          979
+      그중 무게는 같고 종류만 다르다                     9
+      가르지 못한다                               9
+      지금 층의 선택과 같다                        134
+      지금 층의 선택과 다르다                       845
+   실선 대 실선 · 같다                         27159
+   없음 대 없음                              13794
+
+## `선 대 없음` 에서 가중치 비교의 결과
+   무게 = OR            765
+   무게 ≠ OR              0
+   무게 = AND             0
+   무게 ≠ AND           765
+
+## 예시
+   문서             표          구간   자리     한쪽             다른쪽            무게 승자
+   sample.docx    body[31]   V    r0 c1  single/4       nil/-          선
+   sample.docx    body[31]   V    r0 c3  single/4       nil/-          선
+   sample.docx    body[31]   V    r1 c1  single/4       nil/-          선
+   sample.docx    body[31]   V    r1 c2  single/4       nil/-          선
+   sample.docx    body[31]   V    r1 c3  single/4       nil/-          선
+   sample.docx    body[31]   V    r1 c4  single/4       nil/-          선

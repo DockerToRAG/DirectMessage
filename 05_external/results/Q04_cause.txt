@@ -1,0 +1,149 @@
+# Q-04 · F-36 · F-37 · F-4 의 원인 (전문)
+
+도구 `05_external/tools/q04_cause.py` · 기준 커밋 `f1b619c` · **측정 전용**
+(제품 코드·정답지·결정 기록을 아무것도 바꾸지 않았다).
+
+    python3 -I 05_external/tools/q04_cause.py $(cat /tmp/e1_paths317.txt) \
+        00_test/witness/*.docx
+
+분모는 **325경로**(코퍼스 317 + 증인 8)이고 `alternate_document_path.docx`
+는 `word/document.xml` 이 없어 실패한다 — 읽은 것 **324경로**다. 같은
+명령을 두 번 돌려 출력이 **바이트 단위로 같음**을 확인했다.
+
+## 사전 기대와 다른 것 셋
+
+(가) **F-36 의 경로가 하나가 아니다.** 돌아오는 201문단 가운데 기록이
+     적은 `_blocks_of` 의 문단 분기로 설명되는 것은 **198**이고, 나머지
+     셋은 다른 분기다 — **파트 표 칸 2** (`_blocks_of` 가
+     `_table(child)` 를 `boxes` 없이 부른다 · 증인 `tdf81345`) ·
+     **파트 sdt 1** (`_sdt(child)` 도 같다 · 증인 `33f8f96c…`). 각주·
+     미주·주석 래퍼 경로(`_part_blocks` 의 `_blocks(child)`)는 **0건**
+     이지만 분기는 따로 있다.
+
+(나) **F-37 의 1차 관문은 기록된 줄이 아니다.** 기록은
+     `members = tuple(n for n in nodes if n.parent == node.parent)` 를
+     적었는데, 빠지는 노드는 그 줄에 **닿지도 못한다.** 바깥 조건
+     `node.container in _PART_CONTAINERS` 가 먼저 걸러낸다 —
+     `walk.py:39` 가 표 안 문단의 `container` 를 **`"cell"`** 로 적기
+     때문이다. 전수에서 빠진 458노드가 **전부** `container=cell` 이다.
+
+(다) **F-4 의 11건은 VML 그림이 아니다.** `roundtrip` 의 KNOWN 이
+     F-4 로 적은 `tdf81345` −10 · `tdf164065` −1 은 **하나도**
+     `v:imagedata/@r:id` 를 갖지 않는다. 10건은 `v:textbox` 를 감싼
+     **VML 글상자**이고 1건은 `v:line` 이다. 바이트가 딸린 VML 은 그 두
+     문서에 **0건**이다 — KNOWN 의 숫자는 F-4 의 바이트 손실과 **다른
+     집합**을 세고 있다.
+
+---
+
+# Q-04 — F-36 · F-37 · F-4 의 기제와 규모
+
+경로 325개 · 읽은 것 324개 · 실패 1개
+
+# ① F-36 — 파트 안 글상자 문단
+
+## 고치면 돌아오는 문단 — 파트 종류별
+
+   header                                            129
+   footer                                             72
+
+## 상자가 앉은 경로별 문단 (원문 XML)
+
+   파트 직속 문단                                          198
+   파트 표 칸                                              2
+   파트 sdt                                              1
+
+## 펼친 뒤에도 남는 어긋남 (원문 w:p − IR₀ 문단)
+
+   0
+
+   상자를 가진 문서 — 외부 15 · 우리 1
+   출력되는 파트(footnotes)로 돌아오는 문단 — 0
+
+# ② F-37 — 파트 안 표의 칸 문단
+
+## 트리에서 빠진 노드의 자리
+
+   파트 표 칸 · container=cell                           452
+   파트 중첩 표 칸 · container=cell                          4
+   파트 표 칸+sdt · container=cell                         2
+
+   빠진 글자 6843자 · 어긋난 문서 16개
+   파트 `w:sdt` 노드 52개 가운데 빠진 것 2개
+
+## 파트 안 표 — 종류별 `table` 라벨 유무
+
+   footer · 라벨 없다                                     47
+   header · 라벨 없다                                     31
+   comments · 라벨 없다                                    1
+
+   출력되는 파트(footnotes)의 표 — 0개
+
+   문서별 (miss · stray)
+      14908a53de2c26e28f122cc89c19ce57150e02050adf   16 · 0
+      55a8de2508e3b539a9be7edce34ce053aaad42d08c82   69 · 0
+      60329.docx                                     25 · 0
+      7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef    9 · 0
+      85cb35fdf7932714261a91d7fc90a7a365c625cb11a3  118 · 0
+      a2545f5af0c0970fa1ce2204e0b01d70c6c70ee4fc4d   36 · 0
+      ae1567e585827f6cbfe40b46dd0ddee69479c08318dc   16 · 0
+      b5de15e4a6fb00a0092a85e3ba9d40113f707a5f0072   60 · 0
+      b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f    2 · 0
+      comments_warning.docx                           9 · 0
+      dd6db879208a1bfc31bbe5fb40bd073360506942c58d    9 · 0
+      df3968f8a62828dc566b2ada0a9f0167a2fa1a871004   15 · 0
+      eb1eea3a774fdeaf29f907c07703fb4976ae90c13732    3 · 0
+      f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc   48 · 0
+      german_styled_lists.docx                        2 · 0
+      tdf81345.docx                                  21 · 0
+
+# ③ F-4 — VML 을 `ir0.Math` 로 담는다
+
+## `ir0.Math` 의 원문 뿌리 태그
+
+   본문 · oMathPara · tex                               37   (4문서)
+   본문 · pict · 바이트 없다 · 도형만 · 빈 tex                   19   (6문서)
+   본문 · oMath · tex                                   14   (3문서)
+   본문 · pict · 바이트 없다 · 글상자 · 빈 tex                   10   (5문서)
+   본문 · pict · 바이트 있다 · 도형만 · 빈 tex                    7   (5문서)
+   파트 · pict · 바이트 없다 · 글상자 · 빈 tex                    6   (3문서)
+   파트 · pict · 바이트 없다 · 도형만 · 빈 tex                    4   (3문서)
+   파트 · pict · 바이트 있다 · 도형만 · 빈 tex                    2   (1문서)
+
+## 바이트가 딸린 VML — 꼴 · 자리 · 사본 (원문 XML)
+
+   object · 본문 · 표 밖 · OLEObject 있다                   12   (8문서)
+   pict · 본문 · 표 밖                                     4   (2문서)
+   pict · 본문 · 표 밖 · Fallback 사본                       3   (1문서)
+   pict · 본문 · 표 안                                     3   (3문서)
+   object · 파트 · 표 밖 · OLEObject 있다                    2   (2문서)
+   pict · 파트 · 표 밖                                     2   (1문서)
+
+## `VML_census.txt` 와의 대조
+
+                                              pict object
+   census 방식 (document.xml · 사본 포함)             10     12
+   이번 (324경로 · 사본 제외 · 겹침 제거)                    9     14
+   census 방식 문서 14개 · 이번 문서 16개
+
+## 바이트가 딸린 VML 을 가진 문서
+
+   14908a53de2c26e28f122cc89c19ce57 pict 파트 표 밖 ×2
+   1f2668ba99b6b34a62f7c79ce4b09319 pict 본문 표 안 ×1
+   387919cfe04f114abb0972f0018607b2 object 본문 표 밖 OLEObject 있다 ×1
+   55a8de2508e3b539a9be7edce34ce053 object 본문 표 밖 OLEObject 있다 ×1
+   6e6d444be20d085e4be6c811a4d49783 pict 본문 표 밖 ×3
+   70539a6c24b2f7c04ad117f5ae4d45ff pict 본문 표 안 ×1
+   72f1c735fb1fc888e4450787dae60660 object 파트 표 밖 OLEObject 있다 ×1
+   8a6ee8e99fd4ecd484ee97c30ff3af08 object 본문 표 밖 OLEObject 있다 ×4
+   EmbeddedDocument.docx            object 본문 표 밖 OLEObject 있다 ×1
+   a2545f5af0c0970fa1ce2204e0b01d70 object 본문 표 밖 OLEObject 있다 ×1
+   a57732c3537d9d458a0f8b7b7c73a47e pict 본문 표 안 ×1
+   b5de15e4a6fb00a0092a85e3ba9d4011 object 본문 표 밖 OLEObject 있다 ×1
+   b5ef83c02b1d8782106ce6b74bd6ea82 object 파트 표 밖 OLEObject 있다 ×1
+   embedded-xlsx.docx               object 본문 표 밖 OLEObject 있다 ×2
+   f85d001f56a72eab46a8d6cf5c792f0a pict 본문 표 밖 Fallback 사본 ×3
+   image_vml.docx                   pict 본문 표 밖 ×1
+   image_vml_as_object.docx         object 본문 표 밖 OLEObject 있다 ×1
+
+실패 alternate_document_path.docx — ValueError: word/document.xml 이 없다: /Users/minssu_kim/Desktop/word2md/05_external/data/pandoc/repo/test/docx/alternate_document_path.docx

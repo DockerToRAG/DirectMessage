@@ -1,0 +1,26 @@
+# 05_external/data/docx-corpus/files/68e9f4e87a5c40e258cb4bec528287f2a3e5722f998d1fb9dd4280cc06b00e31.docx
+# 층 외부 / 선언없음 (σ3 기준) · 줄 22
+# 정답수준 — 0 본문 · 1~n 상대 수준 · ? 판정 불가
+블록ID	글자앞부분	현행수준	d(b)와출처	σ2	σ3	정답수준	판정필요
+body[0]		0	—	(?,0)	(?,0,0)	0	기본값
+body[1]	Pershing Square Holdings, Ltd. Releases	1	—	(22,1)	(22,1,0)		판정 필요
+body[2]	Regular Weekly Net Asset Value and Year-To-Date Return As Of	1	—	(22,1)	(22,1,0)		판정 필요
+body[3]		0	—	(?,0)	(?,0,0)	0	기본값
+body[4]	London, 17 July 2024 //- Pershing Square Holdings, Ltd. (LN:	0	—	(22,0)	(22,0,0)	0	기본값
+body[5]		0	—	(22,0)	(22,0,0)	0	기본값
+body[6]	PSH NAV per share as of close of business on 16 July 2024 wa	0	—	(22,0)	(22,0,0)	0	기본값
+body[7]		0	—	(22,0)	(22,0,0)	0	기본값
+body[8]	Weekly net asset value (“NAV”) is calculated as of the close	0	—	(22,0)	(22,0,0)	0	기본값
+body[9]		0	—	(?,0)	(?,0,0)	0	기본값
+body[10]	Performance is presented on a net-of-fees basis and reflects	0	—	(22,0)	(22,0,0)	0	기본값
+body[11]		0	—	(?,0)	(?,0,0)	0	기본값
+body[12]	Past performance is not necessarily indicative of future res	0	—	(22,0)	(22,0,0)	0	기본값
+body[13]		0	—	(?,0)	(?,0,0)	0	기본값
+body[14]	About Pershing Square Holdings, Ltd.	1	—	(22,1)	(22,1,0)		판정 필요
+body[15]	Pershing Square Holdings, Ltd. (LN:PSH) (LN:PSHD) (NA:PSH) i	0	—	(22,0)	(22,0,0)	0	기본값
+body[16]		0	—	(?,0)	(?,0,0)	0	기본값
+body[17]	Category: (PSH:WeeklyNAV)	0	—	(22,0)	(22,0,0)	0	기본값
+body[18]		0	—	(?,0)	(?,0,0)	0	기본값
+body[19]	Media Contact	1	—	(22,1)	(22,1,0)		판정 필요
+body[20]	Camarco	1	—	(22,1)	(22,1,0)		판정 필요
+body[21]	Ed Gascoigne-Pees / Julia Tilley +44 (0)20 3781 8339, media-	0	—	(20,0)	(20,0,0)	0	기본값

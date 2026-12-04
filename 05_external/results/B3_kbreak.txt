@@ -1,0 +1,25 @@
+# B3 · `pageBreakBefore` 의 출처
+
+문서 324개 · 파싱 실패 1개
+
+문단 직접                       101
+문단 직접 · 끔                     0
+스타일 사슬                       35
+스타일 사슬 · 끔                    3
+문단이 스타일을 덮는다                  0
+
+스타일 사슬이 든 문서 — 외부 4
+
+## 스타일 사슬 예시
+
+   85cb35fdf7932714261a91d7fc90a7 body[1077] Heading2                 'Part\xa01\xa0—\xa0Introductory matters'
+   85cb35fdf7932714261a91d7fc90a7 body[1213] Heading2                 'Part\xa02\xa0—\xa0Constitution of local governmen'
+   85cb35fdf7932714261a91d7fc90a7 body[1741] Heading2                 'Part\xa03\xa0—\xa0Functions of local governments'
+   ae1567e585827f6cbfe40b46dd0dde body[0   ] IAlphabetDivider         'A'
+   b718caa5122a1b4dbe4fa4f43f098c body[79  ] 1                        '기본활용편'
+   b718caa5122a1b4dbe4fa4f43f098c body[491 ] 1                        '응용활용편'
+   0_level_headers.docx           body[8   ] Heading0                 'FIGURES'
+   0_level_headers.docx           body[11  ] Heading0                 'TABLES'
+   0_level_headers.docx           body[15  ] Heading1                 'Introduction'
+
+실패 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx

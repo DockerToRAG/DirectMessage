@@ -1,0 +1,37 @@
+# B1 · 실효 `outlineLvl 9`
+
+문서 324개 · 파싱 실패 1개
+
+문단 직접                     7
+스타일 사슬                   46
+합                        53
+
+**지금 제목으로 판정**            0
+  문단 직접                   0
+  스타일 사슬                  0
+
+## 추론 차단의 예외 — 스타일 **이름**이 제목을 가리키는가
+
+이름이 제목 (예외 · 막지 않는다)              0
+이름이 제목 아님 (막는다)                  53
+  그중 지금 제목 · 이름 제목                0
+  그중 지금 제목 · 이름 아님                0
+
+문서 — 외부 7
+
+## 값을 선언한 스타일 (스타일 사슬 가지)
+
+   nzHeading5                                   21
+   Ednotesubsection                             14
+   yEdnotesubsection                            3
+   nzEdnotesection                              3
+   nzHeading2                                   2
+   ac                                           1
+   TOC                                          1
+   TOCHeading                                   1
+
+## 영향 블록 — 지금 제목으로 판정되는 것만 (D-69 가 요구한 목록)
+
+   0개
+
+실패 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx

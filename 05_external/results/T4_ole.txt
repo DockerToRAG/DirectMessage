@@ -1,0 +1,26 @@
+# T-4 · OLE 개체 안의 표
+
+## embedded-xlsx.docx
+
+   `w:object` 2개 · `embeddings` 파일 2개
+   ProgID Excel.Sheet.12         개체 embeddings/Microsoft_Excel_Worksheet1.xlsx     미리보기 media/image1.emf
+   ProgID Excel.Sheet.12         개체 embeddings/Microsoft_Excel_Worksheet2.xlsx     미리보기 media/image2.emf
+
+   출력 — 그림 파일 0개 · 본문 1줄
+      | This is some text under the table.
+   그림·자리 표시 흔적: 없음
+
+   안 Microsoft_Excel_Worksheet1.xlsx                zipfile+XML  시트 1 · 칸 16 (글자 칸 16 · 숫자 칸 0 · 빈칸 0) · 글자 32
+   안 Microsoft_Excel_Worksheet2.xlsx                zipfile+XML  시트 1 · 칸 19 (글자 칸 5 · 숫자 칸 5 · 빈칸 9) · 글자 20
+
+## EmbeddedDocument.docx
+
+   `w:object` 1개 · `embeddings` 파일 1개
+   ProgID Excel.Sheet.8          개체 embeddings/Microsoft_Office_Excel_97-2003_Worksheet1.xls 미리보기 media/image1.emf
+
+   출력 — 그림 파일 0개 · 본문 1줄
+      | Let me see what happens if I insert a worksheet.
+   그림·자리 표시 흔적: 없음
+
+   안 Microsoft_Office_Excel_97-2003_Worksheet1.xls  OLE2+BIFF8  시트 3 · 칸 4 (글자 칸 0 · 숫자 칸 4 · 빈칸 0) · 글자 0
+

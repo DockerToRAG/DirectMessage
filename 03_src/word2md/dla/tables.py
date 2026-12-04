@@ -4,12 +4,33 @@
 ## 판정 순서
 
     R_eff = 1                      →  degenerate_row   퇴화. 구조에서 바로 나옴
-    글자 있는 행 = 1                 →  degenerate_row   퇴화. 빈 행은 상대가 아니다
     C_eff = 1 ∧ R_eff ≥ 2          →  degenerate_col   퇴화
     모든 열에 그림 또는 차트            →  grid             배치용 격자
-    최대 셀 > 나머지 합 ∧ 문단 2+      →  abstract         격자가 한 절을 포장
     구분자 열 ∧ 관계 신호 없음          →  key_value        키-값 정렬 표
     그 외                           →  data             표로 남는다
+
+## `abstract` 판정을 없앴다 (D-28)
+
+선언된 목적은 **"격자가 한 절을 포장"** 이었다. 그런데 이 분기는
+`rows ≥ 2 ∧ cols ≥ 2` 일 때만 닿는다 — 한 절을 포장한 격자는 셀이
+사실상 하나이므로 **앞 분기(1행·1열)에서 걸리고 여기까지 오지 않는다.**
+구조적으로 목적에 닿을 수 없었다.
+
+외부 299문서에서 41건 발화했고 **한 절 포장은 0건**, 키-값 표가 15건이다.
+규칙의 근거는 우리 코퍼스의 표 하나(`sample body[5]`)였고 **그 표가 자기
+자신이 키-값 표**다 (`Abstract :` → 산문, `Keywords :` → 목록). 규칙
+이름이 `abstract` 인 것은 그 표에 그 낱말이 있었기 때문이다.
+
+## `글자 있는 행=1` 규칙을 뺐다 (D-27)
+
+전에는 규칙이 셋이었고 그중 하나가 **셀 글자를 읽었다.** 명세
+(`02_docs/spec/ir1_schema.md` §퇴화)는 규칙을 둘만 적고 "이 판정은 셀
+글자를 읽지 않고 테두리도 보지 않는다" 고 못 박았다 — **명세를 지키는
+쪽으로 정했다.**
+
+외부 300문서에서 그 규칙 **하나만으로** 퇴화가 된 표가 13건이고
+**13/13 이 전부 빈 양식 표**였다 (머리글 행에 열 라벨, 본문 행은 빔).
+해체하면 열 라벨이 문단으로 흩어져 격자 관계가 사라진다.
 
 퇴화를 먼저 보는 이유는 **그 분기에서는 판정이 필요 없기 때문**이다. 행이
 하나거나 열이 하나면 행·열 관계가 없으므로 포장을 벗겨도 잃는 정보가 없다.
@@ -64,7 +85,10 @@ import dataclasses
 import unicodedata
 from typing import Optional, Tuple
 
-from .. import ir0
+from .. import canon as _canon
+from . import segments as _segments
+from .. import grid, ir0
+from . import borders as _borders
 from .stats import header_row
 from .walk import TableSite
 
@@ -74,11 +98,41 @@ class TableLabel:
     """표 하나에 붙은 분류 라벨."""
 
     path: str
-    kind: str          # degenerate_row | degenerate_col | grid | abstract | data
+    kind: str          # degenerate_row | degenerate_col | grid | key_value | data
     source: str        # structural | inferred
     evidence: str
     rows: int = 0      # R_eff
     cols: int = 0      # C_eff
+    # 행마다의 역할. `w:tr` 수와 길이가 같다 (D-42)
+    #   full   전폭 행이고 내용이 있다
+    #   void   전폭 행이고 비었다
+    #   blank  전폭이 아니고 비었다
+    #   body   그 밖
+    roles: Tuple[str, ...] = ()
+    # 정규형 격자의 판별 (D-49). **기존 `kind` 를 바꾸지 않는다** — 나란히
+    # 둔 둘째 의견이고, 이관은 T2-2 이후의 일이다
+    canon: str = ""                 # 퇴화 | 레코드 후보 | 서식 후보
+    cprime: Optional[int] = None    # 본문 행 사이의 변화점
+    repeat: Optional[bool] = None   # 같은 서명의 되풀이
+    edge: Tuple[int, ...] = ()      # 가장자리로 떼는 행
+    full: Tuple[int, ...] = ()      # 전폭 행 (`·` 를 고려한 정의)
+    logical: int = 0                # 논리 열 수
+    # **풀어도 되는가** (D-91 · "확실할 때만 푼다"). `kind` 는 분석용으로
+    # 그대로 두고, 푸는 결정만 여기서 낸다 — 두 뜻을 한 칸에 담으면
+    # "퇴화인데 풀지 않는다" 를 적을 자리가 없다
+    unwrap: bool = False
+    unwrap_why: str = ""            # 풀거나 두는 사유
+    # **머리 행의 근거** (D-92). `tblHeader` · 표 스타일 조건부의 머리
+    # 서식 · 빈 글자(근거 없음). 1행으로 출력되는 표가 그 행을 머리로
+    # 둘지 정하는 데 쓴다 — Emitter 는 이 값만 보고 층을 다시 합성하지
+    # 않는다 (D-05)
+    head_src: str = ""
+    # **DC** — 띠와 본문 구간, 구간마다의 띠 제목 행 (`dla/segments.py`).
+    # 자르는 것은 **분석용**이고 출력용이 아니다 (D-48 의 A~D). Emit 과
+    # Materialize 는 이 셋을 읽지 않는다
+    bands: Tuple[Tuple[int, ...], ...] = ()     # 이어진 전폭 행 묶음
+    segs: Tuple[Tuple[int, ...], ...] = ()      # 본문 구간
+    titles: Tuple[int, ...] = ()                # 구간마다의 제목 행 (-1 없음)
 
 
 def _text(blocks) -> str:
@@ -113,12 +167,6 @@ def _has_picture(blocks) -> bool:
     return False
 
 
-def _paragraphs(cell: ir0.Cell) -> int:
-    """셀에 **직접** 담긴 글자 있는 문단의 수."""
-    return sum(1 for block in cell.blocks
-               if isinstance(block, ir0.Paragraph) and block.text.strip())
-
-
 def dimensions(table: ir0.Table) -> Tuple[int, int]:
     """실효 행·열. 병합을 푼 뒤의 격자에서 센다.
 
@@ -133,35 +181,10 @@ def dimensions(table: ir0.Table) -> Tuple[int, int]:
     return rows, cols
 
 
-def filled_rows(table: ir0.Table) -> int:
-    """**내용이 있는 행**의 수. 글자 **또는 그림·차트**다.
-
-    빈 행은 관계를 맺을 상대가 아니다. 격자의 행 수가 2 여도 글자가 한 행에만
-    있으면 행·열 관계가 없고, `R_eff = 1` 과 **같은 처지**다.
-
-    실측: 이 조건에 걸리는 7 건 중 **6 건이 이미 해체 대상**이고(`grid` 2 ·
-    `degenerate` 4) 새로 걸리는 것은 `sample body[1]`(결재란 2×3, 둘째 행이
-    전부 빔) 하나다. 오탐 0.
-
-    임계값이 아니다 — 세는 것뿐이다. "빈칸 비율 40% 미만" 같은 수치를 쓰지
-    않는 이유가 그것이다.
-
-    **글자만 세면 회귀한다.** 그림만 든 행은 글자가 없어 "빈 행" 으로 세어지고,
-    2×2 이미지·차트 격자가 `grid` 대신 `degenerate_row` 가 된다. 그러면 D7b 의
-    격자 규칙(`table/grid` 안에서만 같은 열 위 셀을 본다)이 걸리지 않아
-    **캡션 귀속 2 건이 깨졌다** — 실측 `caption_of` 9/9 → 7/7.
-    """
-    return sum(1 for row in table.rows
-               if any(_text(cell.blocks).strip() or _has_picture(cell.blocks)
-                      for cell in row.cells))
-
-
 # 이 규칙이 **어느 픽스처를 보고 만들어졌는가.** `captions.TUNED_ON` 과 같은
 # 뜻이고, `04_check/labels.py` 가 세 모듈의 것을 한자리에 모아 출력한다 —
 # 한 픽스처가 여러 규칙의 근거로 올라오면 그것이 **보여야** 한다.
 TUNED_ON = {
-    # 글자 없는 행이 있는 표. 새로 걸리는 것은 결재란 하나다 (D-14)
-    "filled_rows": ("sample body[1]",),
     # 구분자 열이 있는 표제부. 코퍼스 전체 1 건 (D-17)
     "separator_column": ("sample body[3]",),
 }
@@ -257,43 +280,157 @@ def _all_columns_have_picture(table: ir0.Table) -> bool:
     return True
 
 
-def _one_cell_outweighs_rest(table: ir0.Table) -> bool:
-    cells = [cell for row in table.rows for cell in row.cells]
-    lengths = sorted((len(_text(cell.blocks).strip()) for cell in cells),
-                     reverse=True)
-    if len(lengths) < 2:
-        return False                 # 셀이 하나면 비교할 나머지가 없다
-    return lengths[0] > sum(lengths[1:])
+def _empty_cell(cell: ir0.Cell) -> bool:
+    """글자·그림·중첩 표가 **하나도** 없는 칸."""
+    if _text(cell.blocks).strip():
+        return False
+    if _has_picture(cell.blocks):
+        return False
+    return not any(isinstance(block, ir0.Table) for block in cell.blocks)
 
 
-def _holds_a_section(table: ir0.Table) -> bool:
-    return any(_paragraphs(cell) >= 2
-               for row in table.rows for cell in row.cells)
+def roles(table: ir0.Table) -> Tuple[str, ...]:
+    """행마다의 역할. **구조만 본다** — 글자의 뜻을 읽지 않는다 (D-42).
+
+    전폭 행은 `grid.spans` 의 좌표로 판정한다 — 셀이 하나이고 `0` 에서
+    시작해 격자 끝에서 끝난다. `gridBefore` 를 쓰지 않는 규약은 `grid.py`
+    docstring 에 있다 (F-25).
+
+    **왜 DLA 가 내는가**: 조각 나누기는 "표를 어디서 끊는가" 라는 정책의
+    입력이고, 그 판정은 라벨이 할 일이다. Materialize 는 이 라벨로 맥락을
+    만들고, Emit 은 그 맥락만 읽는다 (D-05).
+    """
+    every = grid.spans(table)
+    width = max((row[-1][1] for row in every if row), default=0)
+    out = []
+    for row, cells in zip(table.rows, every):
+        void = all(_empty_cell(cell) for cell in row.cells)
+        full = (len(cells) == 1 and cells[0][0] == 0
+                and cells[0][1] == width and width > 0)
+        if full:
+            out.append("void" if void else "full")
+        else:
+            out.append("blank" if void else "body")
+    return tuple(out)
 
 
-def classify(sites: Tuple[TableSite, ...]) -> Tuple[TableLabel, ...]:
-    """표 라벨을 문서 순서로 낸다. 전역 통계를 쓰지 않는다 — 증거가 표 안에 있다."""
+# 음영이 칠하지 않는 값. **글자로 적는다** — `w:fill="auto"` 와
+# `w:val="clear"` 는 칠이 없다는 뜻이다 (ECMA-376 `ST_Shd`)
+_NO_FILL = ("auto", "")
+_NO_SHADE = ("clear", "nil", "")
+
+
+def _shaded(table: ir0.Table) -> int:
+    """칸 음영(`w:shd`)이 **칠하는** 칸 수."""
+    got = 0
+    for row in table.rows:
+        for cell in row.cells:
+            prop = cell.props.get("tcPr/shd")
+            if prop is None:
+                continue
+            if (prop.get("fill", "auto") in _NO_FILL
+                    and prop.get("val", "clear") in _NO_SHADE):
+                continue
+            got += 1
+    return got
+
+
+def _header_rows(table: ir0.Table) -> int:
+    """`w:tblHeader` 선언이 있는 행 수."""
+    return sum(1 for row in table.rows
+               if row.props.get("trPr/tblHeader") is not None)
+
+
+def head_source(table: ir0.Table, sheet) -> str:
+    """머리 행의 **근거**. 없으면 빈 글자 (D-92).
+
+    둘을 본다 — 행의 `w:tblHeader` 선언과 표 스타일 조건부의 머리 서식
+    (`firstRow`·`firstCol`, `tblLook` 이 켠 것만). 둘 다 없으면 그 표의
+    첫 행은 **데이터**이고 머리글이 아니다.
+
+    `tblHeader` 가 **여러 행**에 붙을 수 있으므로 "첫 행에 붙었는가" 를
+    따로 본다 — 둘째 행에만 붙은 선언은 첫 행을 머리로 만들지 않는다.
+    """
+    if table.rows and table.rows[0].props.get("trPr/tblHeader") is not None:
+        return "tblHeader"
+    got = _borders.analyze(table, sheet)
+    return got.head_kind
+
+
+def unwrap_of(table: ir0.Table, shape, sheet) -> Tuple[bool, str]:
+    """**풀어도 되는가** (D-91 · 사용자 결정 2026-12-04).
+
+    표로 남기는 것이 기본이다. 풀어도 **열 이름과 값의 결합을 잃지
+    않는다**는 근거가 있을 때만 푼다. 판정은 **정규형 격자**와 **테두리
+    층**으로만 하고 고정 수치를 쓰지 않는다.
+
+        (가) 1×1          묶을 열이 없으므로 풀어도 잃는 것이 없다
+        (나) 정렬용 표     아래를 **모두** 만족한다
+             · 정규형 격자에서 퇴화 (D-52)
+             · **보이는 선이 하나도 없다** — 표 스타일과 조건부가 그리는
+               선을 포함한다 (D-90 의 층 합성)
+             · 칸 음영이 없다
+             · `tblHeader` 가 없고 표 스타일이 머리 서식을 켜지 않았다
+
+    가장자리 전폭 행을 꺼내는 것(A-4)은 이 판정과 무관하게 그대로다 —
+    전폭 행은 칸이 하나여서 결합을 잃지 않는다.
+    """
+    rows = len(table.rows)
+    width = shape.width
+    if rows == 1 and width == 1:
+        return True, "(가) 1×1"
+    if shape.kind != _canon.DEGENERATE:
+        return False, "퇴화가 아니다"
+    got = _borders.analyze(table, sheet)
+    if got.lines:
+        return False, "보이는 선 %d구간" % got.lines
+    shade = _shaded(table)
+    if shade:
+        return False, "칸 음영 %d칸" % shade
+    head = _header_rows(table)
+    if head:
+        return False, "tblHeader %d행" % head
+    if got.head_kind:
+        return False, "스타일 머리 서식 %s" % got.head_kind
+    return True, "(나) 정렬용"
+
+
+def classify(sites: Tuple[TableSite, ...],
+             doc: Optional[ir0.Document] = None
+             ) -> Tuple[TableLabel, ...]:
+    """표 라벨을 문서 순서로 낸다. 전역 통계를 쓰지 않는다 — 증거가 표 안에 있다.
+
+    `doc` 은 **표 스타일의 테두리**를 읽는 데만 쓴다 (D-90). 문서 단위로
+    한 번 합성하고 표마다 조회한다 — `D0` 이 `Stats` 를 그렇게 쓴다.
+    """
+    sheet = _borders.sheet_of(doc) if doc is not None else {}
     found = []
     for site in sites:
         table = site.table
         rows, cols = dimensions(table)
-        filled = filled_rows(table)
         if rows == 1:
             kind, source, why = "degenerate_row", "structural", "R_eff=1"
-        elif filled == 1:
-            kind, source, why = ("degenerate_row", "structural",
-                                 "글자 있는 행=1")
         elif cols == 1 and rows >= 2:
             kind, source, why = "degenerate_col", "structural", "C_eff=1"
         elif _all_columns_have_picture(table):
             kind, source, why = "grid", "inferred", "모든 열에 그림 또는 차트"
-        elif _one_cell_outweighs_rest(table) and _holds_a_section(table):
-            kind, source, why = "abstract", "inferred", "최대 셀>나머지 합 ∧ 문단2+"
         elif separator_column(table) is not None:
             kind, source, why = ("key_value", "inferred",
                                  "구분자 열 c%d" % separator_column(table))
         else:
             kind, source, why = "data", "inferred", "증거 없음"
+        shape = _canon.analyze(table)
+        can, why = unwrap_of(table, shape, sheet)
+        head_src = head_source(table, sheet)
+        # **DC** — 띠·구간·띠 제목. 분석용 라벨이고 출력은 바꾸지 않는다
+        band, segs, titles = _segments.split(table, shape)
         found.append(TableLabel(path=site.path, kind=kind, source=source,
-                                evidence=why, rows=rows, cols=cols))
+                                evidence=why, rows=rows, cols=cols,
+                                roles=roles(table), canon=shape.kind,
+                                cprime=shape.cprime, repeat=shape.repeat,
+                                edge=shape.edge, full=shape.full,
+                                logical=shape.logical,
+                                bands=band, segs=segs, titles=titles,
+                                unwrap=can, unwrap_why=why,
+                                head_src=head_src))
     return tuple(found)

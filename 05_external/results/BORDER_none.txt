@@ -1,0 +1,259 @@
+# L-1 — 선 없는 표 측정 (측정 전용)
+
+도구: `border_worker.py` · `borderless.py` · `border_diff_worker.py` ·
+`border_sample.py`  (`05_external/TOOLS.md` 에 해시 등록)
+경로: 316 (외부 305 + 우리 11) · 잰 것 315 · 실패 1 (F-11)
+
+## 정의
+
+    실효 테두리 = ① 표 스타일(w:basedOn 사슬 겹침) → ② w:tbl/w:tblBorders
+                 → ③ w:tc/w:tcBorders   (약한 쪽 → 강한 쪽)
+    보이는 선 없음 = 모든 칸의 모든 변이 none / nil / 지정 없음
+    w:tblStyle 도 w:tblBorders 도 없으면 ①②가 빈 묶음 → 기본 표 스타일
+                 (테두리 없음) 을 따른다
+
+**칸마다 ①②③을 겹친 뒤 판정한다.** ②에서 `any()` 로 조기 반환하면 표가
+선을 선언하고 모든 칸이 `none` 으로 덮는 경우를 "선 있음" 으로 잘못 때린다
+— `sample body[1]` 이 그 반대 방향의 실례다 (표가 끄고 칸이 켠다).
+
+## 1. `sample body[5]` — 보이는 선 **없음**
+
+    body[5] — 보이는 선 False · 층 (없음) · val []
+      ① 스타일 'a6' (= Table Grid) : 여섯 변 전부 single sz=4
+         조건 서식(tblStylePr)이 선을 주는가: False  (a6 의 tblStylePr 0개)
+      ② 표 선언    : 여섯 변 전부 val="none"   ← 스타일을 전부 덮어 끈다
+      ③ 칸 선언    : 이 표 안에 w:tcBorders 가 0개다
+
+    문서 전체의 val="dotted"·val="dashed" 수: 0
+
+스크린샷의 점선은 **Word 의 표 눈금선**이다 — OOXML 에 적히지 않고 인쇄되지
+않는 화면 보조선이다. 실제 점선 테두리(`dotted`·`dashed`)는 이 문서에 하나도
+없다.
+
+같은 문서 안에 대조가 있다. 셋 다 스타일 `a6` 를 쓴다.
+
+| 표 | ② 표 선언 | ③ 칸 | 보이는 선 | 선을 준 층 |
+|---|---|---|---|---|
+| `body[1]` | 여섯 변 `none` | `single` 로 되살림 | **있음** | `cell` |
+| `body[3]` | 여섯 변 `none` | 없음 | 없음 | — |
+| `body[5]` | 여섯 변 `none` | 없음 | **없음** | — |
+| `body[12]` | **선언 없음** | 없음 | 있음 | `style` |
+
+## 2. 보이는 선 없는 표
+   보이는 선 **없음  121표 · 35문서**
+   보이는 선  있음  540표 · 128문서
+
+   선을 준 층 (선 있는 표)
+   cell                      166표
+   table                     158표
+   style                     102표
+   cell + table               67표
+   cell + style               44표
+   cell + style + table        2표
+   style + table               1표
+
+   변의 `val` (선 있는 표. `dotted`·`dashed` 는 실제 점선 테두리다)
+   single                    540표
+   double                     40표
+   dashed                      1표
+
+   선 없는 표의 격자 분류 × D1 라벨
+                             data degenerate_row degenerate_col           grid      key_value
+   퇴화                           2             89              5              0              0
+   레코드 후보                      23              0              0              1              1
+
+   (대조) 선 있는 표의 격자 분류 × D1 라벨
+                             data degenerate_row degenerate_col           grid      key_value
+   퇴화                           0             94             12              0              0
+   레코드 후보                     409              0              0              2              0
+   서식 후보                       23              0              0              0              0
+
+   정의의 사각 — `w:tblStylePr`(조건 서식)이 선을 주는 스타일을 쓴 표
+   선 없음으로 때린 121표 가운데 **0표**
+   선 있음으로 때린 540표 가운데 22표
+
+## 3. D-52 의 반례 — 본문 행 ≤ 1 인 `data` 표
+   본문 1개 · 퇴화 아님 (D-52 의 23표에 대응)  **23표**
+   그중 보이는 선 **없음**                     **2표**
+   본문 0개 · 퇴화 (D-52 의 남는 퇴화 2표)      2표
+   그중 보이는 선 없음                        2표
+
+   21/2 의 재현 — D-52 는 `빈칸 양식 20` 과 `나뉜 표의 머리 1` 로 갈랐다.
+   기계로 가르면 **빈 행이 있는가**가 그 선이다 (빈 행 = 전폭도 본문도
+   아닌 행). 20 / 3 으로 갈리고, 빈 행 없는 3표 가운데 하나가 D-52 가
+   이름을 적은 `14908a53 body[3]` 이다
+   빈 행 **있음  20표** (D-52 의 `빈칸 양식 20`)
+   빈 행  없음  3표
+
+   본문 1개 표의 전수 (선 · 격자 분류 · 전폭 · 빈 행 · 머리 글자)
+   14908a53de2c body[3]    선=False 레코드 후보   전폭[0]        빈행[]         производственной лаборатории производств
+   308229d2e64f body[69]   선=True  레코드 후보   전폭[]         빈행[1]        Quantitative Differences in Student Achi
+   8406f1c0cc7f body[73]   선=True  레코드 후보   전폭[]         빈행[1]        Наименование учебного заведения | Период
+   8406f1c0cc7f body[77]   선=True  레코드 후보   전폭[]         빈행[1]        Общий | Педагогический | Стажгосударстве
+   8de00ce0b1ed body[3]    선=True  레코드 후보   전폭[0, 2, 3]  빈행[]         
+   9b699ede8725 body[19]   선=True  레코드 후보   전폭[]         빈행[1]        Level |  | Subject/Course Title | Result
+   9b699ede8725 body[2]    선=True  레코드 후보   전폭[]         빈행[1]        Teachers Job ApplicationJob Reference Nu
+   9b699ede8725 body[89]   선=True  레코드 후보   전폭[0, 1, 3]  빈행[]         Disability Act 2010Do you think that you
+   a57732c3537d body[45]   선=True  레코드 후보   전폭[]         빈행[1, 2, 3, 4] 경 력사 항 | 근 무 처 | 직 위 | 담당업무 | 근무기간 | 퇴직사
+   a57732c3537d body[48]   선=True  레코드 후보   전폭[]         빈행[1, 2, 3]  자 격면 허 | 종 류 | 시행기관 | 취득일자 | 비 고
+   a57732c3537d body[54]   선=True  레코드 후보   전폭[]         빈행[1, 2]     외국어 능력 | 언어 | 공인시험명 | 시행일 | 점수
+   a93b5d624f59 body[48]   선=True  레코드 후보   전폭[]         빈행[1, 2, 3, 4, 5, 6] №п\п | Решаемая задача* | Мероприятие, е
+   c1fe3806ed24 body[21]   선=True  레코드 후보   전폭[]         빈행[1]        № | Орган, выдавший уведомление | Номер 
+   c3bc6a14c7c2 body[3]    선=True  레코드 후보   전폭[2, 3, 4, 5] 빈행[1]         | <개인정보 수집 • 이용 동의서> | 
+   cb8b7087a961 body[158]  선=True  레코드 후보   전폭[]         빈행[1, 2, 3, 4, 5] 내가 가지고 있는 기존 지원책은 … | 이것이/이 사람이 나를 돕는 방식
+   cb8b7087a961 body[180]  선=True  레코드 후보   전폭[]         빈행[1, 2, 3, 4, 5] 나의 학습에 대한 장애물은… | 도움이 될 수 있는 잠재적 조정안은…
+   cb8b7087a961 body[218]  선=True  레코드 후보   전폭[0]        빈행[2, 3, 4, 5, 6] 면담 사안
+   cb8b7087a961 body[306]  선=True  레코드 후보   전폭[]         빈행[1]        이 면담 후에 내가 해야 하는 일은 무엇입니까? | 교육 기관이 하는 일
+   cb8b7087a961 body[375]  선=True  레코드 후보   전폭[]         빈행[1]        효과가 있는 것은 무엇입니까? | 효과가 없는 것은 무엇입니까? | 변경
+   cb8b7087a961 body[388]  선=True  레코드 후보   전폭[]         빈행[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] 시간과 날짜 | 면담자 | 의사소통 유형 | 핵심 면담 사항
+   legal_021.do body[331]  선=True  레코드 후보   전폭[]         빈행[1, 2, 3, 4, 5] Member |  | Organization |  | Role or Po
+   sample.docx  body[1]    선=True  레코드 후보   전폭[]         빈행[1]        보고 | 팀장 | 담당임원
+   sample.docx  body[5]    선=False 레코드 후보   전폭[0, 1]     빈행[3]        Abstract :
+
+## 4. 퇴화 정의에 `보이는 선 없음 ∧ 본문 행 ≤ 1` 을 더하면
+   새로 퇴화가 되는 표 **2표 · 2문서**
+   14908a53de2c body[3]    d1=data         행2 본문[1] 레코드 후보
+      격자 ■←←←←← ■■■■■■
+   sample.docx  body[5]    d1=data         행4 본문[2] 레코드 후보
+      격자 ■← ■← ■■ □□
+
+   그중 **출력이 실제로 바뀌는 것**은 D1 이 `data` 인 표뿐이다
+   `data` 2표 · 그 밖 0표 (이미 풀려 나온다)
+
+   ### sample.docx  body[5]
+   --- 전
+   +++ 후
+   @@ -23,10 +23,13 @@
+    보 고 자 : 연구1 팀 박철수
+    
+   -**Abstract :**
+   +# Abstract :
+    
+   -The purpose of this project is to optimize the Crispiness Retention Rate (CRR) for zero-gravity baked croissants. The Global Culinary Union (GCU) is planning to replace the existing proofing standard (NEDC) with the newly developed Orbital Baking Protocol (OBP) in 2017. The target calorie limit for standard pastries is set at 95 kcal/serving for 2020–2021. Converting this into nutritional density under European pastry regulations, the required sugar absorption rate for chocolate fillings is 24.5 g/100mL, and for almond paste, it is 30.5 g/100mL. At this point in time, typical pastry caloric density remains at 130 kcal/serving under the old protocol. This also translates into structural density: plain croissants average 20 flaky layers/cm, while whole-wheat croissants achieve only 22.2 layers/cm. Flakiness efficiency must be improved by 20% to 35%.<br>The OBP testing cycle accounts for cosmic ambient moisture, microgravity expansion, and high-heat vacuum chambers. Compared with the conventional testing method, it imposes severe structural stress on pastry layers. Because of this, master bakeries face massive accreditation fines for non-compliance. Space exploration agencies will strictly mandate Grade-A ultra-crisp pastries from suppliers. In conclusion, we urgently need to enhance the CRR of lamination dough. In this project, I analyze the thermodynamic parameters governing crust brittleness and formulate structural design techniques—specifically optimizing cross-sectional curvature, butter-to-flour layer architecture, and hybrid fat compounds.
+   +The purpose of this project is to optimize the Crispiness Retention Rate (CRR) for zero-gravity baked croissants. The Global Culinary Union (GCU) is planning to replace the existing proofing standard (NEDC) with the newly developed Orbital Baking Protocol (OBP) in 2017. The target calorie limit for standard pastries is set at 95 kcal/serving for 2020–2021. Converting this into nutritional density under European pastry regulations, the required sugar absorption rate for chocolate fillings is 24.5 g/100mL, and for almond paste, it is 30.5 g/100mL. At this point in time, typical pastry caloric density remains at 130 kcal/serving under the old protocol. This also translates into structural density: plain croissants average 20 flaky layers/cm, while whole-wheat croissants achieve only 22.2 layers/cm. Flakiness efficiency must be improved by 20% to 35%.
+    
+   -| Keywords : | Ultra-light Pastry, Crispiness Coefficient (CrC), Zero-Gravity (ZG) Crumble Resistance, Space Croissant, OBP (Orbital Baking Protocol), Aramid-Infused Butter Layer, $, 40 - \circ .$ Folding Angle |
+   -| --- | --- |
+   +The OBP testing cycle accounts for cosmic ambient moisture, microgravity expansion, and high-heat vacuum chambers. Compared with the conventional testing method, it imposes severe structural stress on pastry layers. Because of this, master bakeries face massive accreditation fines for non-compliance. Space exploration agencies will strictly mandate Grade-A ultra-crisp pastries from suppliers. In conclusion, we urgently need to enhance the CRR of lamination dough. In this project, I analyze the thermodynamic parameters governing crust brittleness and formulate structural design techniques—specifically optimizing cross-sectional curvature, butter-to-flour layer architecture, and hybrid fat compounds.
+   +
+   +# Keywords :
+   +
+   +Ultra-light Pastry, Crispiness Coefficient (CrC), Zero-Gravity (ZG) Crumble Resistance, Space Croissant, OBP (Orbital Baking Protocol), Aramid-Infused Butter Layer, $, 40 - \circ .$ Folding Angle
+    
+    # 1. 연구 배경
+
+   ### 14908a53de2c26e28f122cc89c19ce57150e02050adf4c5ff4dc9edde6441e03.docx  body[3]
+   --- 전
+   +++ 후
+   @@ -16,8 +16,37 @@
+    # **ОБЛАСТЬ АККРЕДИТАЦИИ** от 30 марта 2025 года
+    
+   -производственной лаборатории производственного цеха "Скидель"<br>Открытого акционерного общества "Молочный Мир"
+   +# производственной лаборатории производственного цеха "Скидель"
+    
+   -| № п/п | Наименование объекта | Код | Наименование<br>характеристики (показатель,<br>параметры) | Обозначение<br>документа,<br>устанавливающего требования к<br>объекту | Обозначение<br>документа,<br>устанавливающего метод исследований (испытаний) и<br>измерений, в том числе правила<br>отбора образцов |
+   -| :---: | :---: | :---: | :---: | :---: | :---: |
+   +# Открытого акционерного общества "Молочный Мир"
+   +
+   +№ п/п
+   +
+   +Наименование объекта
+   +
+   +Код
+   +
+   +Наименование
+   +
+   +характеристики (показатель,
+   +
+   +параметры)
+   +
+   +Обозначение
+   +
+   +документа,
+   +
+   +устанавливающего требования к
+   +
+   +объекту
+   +
+   +Обозначение
+   +
+   +документа,
+   +
+   +устанавливающего метод исследований (испытаний) и
+   +
+   +измерений, в том числе правила
+   +
+   +отбора образцов
+    
+    [Page_2]
+
+## 5. 선 없음 ∧ 본문 행 ≥ 2 인 표 — 예시 5개
+   해당 표 **23개 · 16문서**
+
+   ### 097e02ee2e25a0a06a3006926f13137cd9611875 body[3] — d1=data · 레코드 후보 · 행5 · 논리3열 · 본문[0, 2, 4]
+   스타일 '' · 조건서식선=False
+   r0  ■□■            [1, 1, 1]
+   r1  □□□            [1, 1, 1]
+   r2  ■□■            [1, 1, 1]
+   r3  □□□            [1, 1, 1]
+   r4  ■□■            [1, 1, 1]
+   r0   January 14, 2021 |  | Le 14 janvier 2021
+   r1    |  | 
+   r2   BETWEEN:Swegon North America Inc.Applica |  | ENTRE :Swegon North America Inc.Demander
+
+   ### 7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c body[0] — d1=data · 레코드 후보 · 행9 · 논리7열 · 본문[0, 1, 2, 3, 4, 5, 6, 8]
+   스타일 '' · 조건서식선=False
+   r0  ·■←←←←·        [1, 5, 1]
+   r1  ·■←←←←·        [1, 5, 1]
+   r2  ■←←←←■←        [5, 2]
+   r3  ■←■←■↑↑        [2, 2, 1, 2]
+   r4  ■←■←■↑↑        [2, 2, 1, 2]
+   r5  ■←■←■↑↑        [2, 2, 1, 2]
+   r6  □←←←←■←        [5, 2]
+   r7  □←←←←□←        [5, 2]
+   r8  ■←←■←←←        [3, 4]
+   r0   Qualitative and quantitative analysis of
+   r1   DOI: https://doi.org/10.29303/sjp.v6i1.3
+   r2   Article Info | Abstract: Currently, there is a phenomen
+
+   ### ab1e9a3d59a8d7f5c0ef28594babf11ff8f17bf5 body[30] — d1=data · 레코드 후보 · 행5 · 논리2열 · 본문[0, 1, 2, 3, 4]
+   스타일 '' · 조건서식선=False
+   r0  ■■             [1, 1]
+   r1  ■■             [1, 1]
+   r2  ■■             [1, 1]
+   r3  ■■             [1, 1]
+   r4  ■■             [1, 1]
+   r0   Title: | BSc (Hons) Wildlife & Conservation
+   r1   Awarding Institution: | Kingston University
+   r2   Teaching Institution: | Activate Learning
+
+   ### c63f32d2f36e34fe920f31bbf48fb640e5904a25 body[65] — d1=data · 레코드 후보 · 행15 · 논리2열 · 본문[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+   스타일 'Table' · 조건서식선=False
+   r0  ■■             [1, 1]
+   r1  ■■             [1, 1]
+   r2  ■■             [1, 1]
+   r3  ■■             [1, 1]
+   r4  ■■             [1, 1]
+   r5  ■■             [1, 1]
+   r6  ■■             [1, 1]
+   r7  ■■             [1, 1]
+   r8  ■■             [1, 1]
+   r9  ■■             [1, 1]
+   r10 ■■             [1, 1]
+   r11 ■■             [1, 1]
+   r12 ■■             [1, 1]
+   r13 ■■             [1, 1]
+   r14 ■■             [1, 1]
+   r0   4.1.1 | Система должна поддерживать работу на сл
+   r1   4.1.2 | Система должна поддерживать работу на ре
+   r2   4.1.3 | Система не должна требовать обязательног
+
+   ### c63f32d2f36e34fe920f31bbf48fb640e5904a25 body[73] — d1=data · 레코드 후보 · 행4 · 논리2열 · 본문[0, 1, 2, 3]
+   스타일 'Table' · 조건서식선=False
+   r0  ■■             [1, 1]
+   r1  ■■             [1, 1]
+   r2  ■■             [1, 1]
+   r3  ■■             [1, 1]
+   r0   4.5.1 | Модуль должен позволять выявление из общ
+   r1   4.5.2 | Модуль должен отображать консолидированн
+   r2   4.5.3 | Модуль должен позволять обработку данных

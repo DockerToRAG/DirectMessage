@@ -1,0 +1,70 @@
+경로 316 · 잰 것 315 · 실패 1
+`w:tblHeader` 가 있는 표 **74개 · 26문서**
+
+## M1. 선언된 머리 행의 근거
+   분할                      표
+   (a)와 (b) 둘 다           21
+   (a)만                   43
+   (b)만                    3
+   **둘 다 아님**              7
+
+   문서 단위 — 한 문서가 수를 독점하는가
+   문서                                      둘다    a만    b만  둘다아님
+   e374310fdb53db51d541c4dedd0f2a7eef71     2    12     0     0
+   6e85d31a6b4be7920f2bc4a0e7d99ce9e78f     0    13     0     0
+   L1_naive_spec.docx                       1     2     1     2
+   L2_complex_spec.docx                     3     3     0     0
+   a2545f5af0c0970fa1ce2204e0b01d70c6c7     5     0     0     0
+   85cb35fdf7932714261a91d7fc90a7a365c6     2     1     0     1
+   55a8de2508e3b539a9be7edce34ce053aaad     3     0     0     0
+   b5de15e4a6fb00a0092a85e3ba9d40113f70     1     1     1     0
+   8d4f581bb5a39dcccdb0975595948bff09ba     0     1     1     0
+   f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7     2     0     0     0
+   06e81d54488de26e85451215c16a5f56045c     0     1     0     0
+   14908a53de2c26e28f122cc89c19ce57150e     0     1     0     0
+   3f0585fac165eafb63e6a91412693091e6ad     0     0     0     1
+   43e0fe2175cfbe176e8ab55f8f5848c37d2a     0     1     0     0
+   5d23778106a93364e995c54886421673d20e     1     0     0     0
+   82446fbd40ea63013b4dee3de783f20b6e76     1     0     0     0
+   8a6ee8e99fd4ecd484ee97c30ff3af081fb4     0     0     0     1
+   L2_math_spec.docx                        0     1     0     0
+   b718caa5122a1b4dbe4fa4f43f098c71e425     0     0     0     1
+   d252130bf1b226006937f2806397c0c9f59e     0     1     0     0
+   df3968f8a62828dc566b2ada0a9f0167a2fa     0     1     0     0
+   eb1eea3a774fdeaf29f907c07703fb4976ae     0     1     0     0
+   efcb80a748ba4be3c5086a199b156e2b4470     0     1     0     0
+   finance_019.docx                         0     1     0     0
+   sdt_elements.docx                        0     1     0     0
+   table_one_header_row.docx                0     0     0     1
+
+   **둘 다 아님** 전수
+   L1_naive_spec.docx                   body[48]    머리 1행
+      항목 | -40 °C | 단위
+      사유 a=머리 행 안에서 f 가 다르거나 칸이 2개 미만 · b=침묵
+   L1_naive_spec.docx                   body[50]    머리 1행
+      항목 | +85 °C | 단위
+      사유 a=머리 행 안에서 f 가 다르거나 칸이 2개 미만 · b=침묵
+   3f0585fac165eafb63e6a91412693091e6ad body[17]    머리 1행
+      № п/п | Наименование | [заполняются Участником]
+      사유 a=머리 행 안에서 f 가 다르거나 칸이 2개 미만 · b=침묵
+   85cb35fdf7932714261a91d7fc90a7a365c6 body[6757]  머리 3행
+      s. 4.46A(4) | s. 4.85(1) and (2)
+      사유 a=머리와 본문의 f 가 같다 · b=침묵
+   8a6ee8e99fd4ecd484ee97c30ff3af081fb4 body[332]   머리 2행
+       |  |  | Level 7
+      사유 a=머리 행 안에서 f 가 다르거나 칸이 2개 미만 · b=침묵
+   b718caa5122a1b4dbe4fa4f43f098c71e425 body[144]   머리 1행
+      유형 구분 | 개인정보 항목
+      사유 a=머리 행 안에서 f 가 다르거나 칸이 2개 미만 · b=침묵
+   table_one_header_row.docx            body[0]     머리 1행
+      One | Row | Table
+      사유 a=머리 또는 본문이 비었다 · b=머리 또는 본문이 비었다
+
+## M3. 서식의 출처 — 실효 정렬로 등급 2 를 다시 계산
+   `data` 표 457개 · **등급이 바뀐 표 0개**
+
+   정렬 출처의 전체 분포 (`data` 표의 모든 칸)
+      없음             54246칸
+      직접             33507칸
+      docDefaults    277칸
+      문단 스타일         127칸

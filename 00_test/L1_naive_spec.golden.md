@@ -7,6 +7,8 @@ issued: 2026-03-14
 classification: 사내 기밀
 ---
 
+[Page_1]
+
 # SAT-EDGE-100 엣지 추론 모듈 기술 규격서
 
 문서번호: DOC-SE100-SPEC-012 | 개정: Rev. 1.2 | 작성일: 2026-03-14
@@ -48,6 +50,8 @@ classification: 사내 기밀
 
 상기 규격과 본 문서의 내용이 상충하는 경우, 본 문서의 규정을 우선 적용한다. 다만 안전 관련 요구사항은 예외로 하며, 이 경우 상위 규격을 따른다.
 
+[Page_2]
+
 ## 2. 시스템 구성
 
 모듈의 신호 처리 경로는 네 개의 기능 블록으로 구성된다. 각 블록은 독립된 클럭 도메인을 가지며, 블록 간 데이터 전달은 비동기 FIFO를 경유한다.
@@ -75,6 +79,8 @@ classification: 사내 기밀
 ![그림 2. 공급 전압 V_DD의 시간에 따른 변동 (상온, 무부하)](media/img002.png)
 
 *그림 2. 공급 전압 V_DD의 시간에 따른 변동 (상온, 무부하)*
+
+[Page_3]
 
 ## 3. 전기적 특성
 
@@ -130,6 +136,8 @@ classification: 사내 기밀
 
 클럭 편차가 ±50 ppm을 초과하는 경우 통신 링크의 비트 오류율이 급격히 상승하므로, 고온 구간에서는 온도 보상 발진기의 사용을 권장한다.
 
+[Page_4]
+
 ## 4. 전력 소비
 
 동작 상태별 평균 전류는 아래 그림과 같다. 통신 상태의 전류가 지배적이므로, 전송 주기 설계가 전체 소비 전력을 결정한다.
@@ -154,9 +162,11 @@ PWM 듀티는 기본값 50 %로 설정되며, DVFS 활성화 시 부하에 따�
 
 ## 5. 참고 문헌
 
-1. ECSS-Q-ST-60C, Space product assurance — Electrical, electronic and electromechanical components.
-2. ARM Ltd., *Cortex-M7 Technical Reference Manual*, 2018.
-3. CommonMark 규격, [https://spec.commonmark.org/0.31.2/](https://spec.commonmark.org/0.31.2/) (2024).
+[1] ECSS-Q-ST-60C, Space product assurance — Electrical, electronic and electromechanical components.
+[2] ARM Ltd., *Cortex-M7 Technical Reference Manual*, 2018.
+[3] CommonMark 규격, [https://spec.commonmark.org/0.31.2/](https://spec.commonmark.org/0.31.2/) (2024).
+
+[Page_5]
 
 본 규격의 측정 불확도는 ±2 %이며, 온도 계수는 -0.03 %/°C, 누설 전류는 0.8 μA 이하이다(상온 기준).
 

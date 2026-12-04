@@ -36,6 +36,7 @@ import dataclasses
 import re
 from typing import Dict, List, Sequence, Tuple
 
+from . import canon as _canon
 from . import ir0
 from .dla import refined
 from .dla import stats as _stats
@@ -286,6 +287,13 @@ def _extract_nested(nodes: List[refined.Node], tables, tsites,
     `attrs` 가 (이름, 값) 쌍이므로 `origin` 을 평평하게 펴서 적는다. 덤프에서
     읽기 쉽고 정렬이 결정적이다.
     """
+    # **표로 나가는 표**의 경로. `data` 와, 풀지 않기로 한 퇴화 표다
+    # (D-91). 전에는 `data` 뿐이어서 퇴화 표가 표로 남자 그 안의 중첩
+    # 표가 꺼내지지 않고 **글자가 사라졌다** — I8 이 2건으로 잡았다
+    # (`textbox-table` 의 `InnerA1`·`InnerB1`)
+    as_table = {item.path for item in tables
+                if item.kind == "data"
+                or (item.kind in _DEGEN and not item.unwrap)}
     kind = {item.path: item.kind for item in tables}
     shape = {site.path: site.table for site in tsites}
     number = {node.target: _attr(node, "number")
@@ -302,8 +310,8 @@ def _extract_nested(nodes: List[refined.Node], tables, tsites,
         if not cell:
             continue                       # 셀 안이 아니다 — 최상위 표
         outer = cell.group(1)
-        if kind.get(outer) != "data":
-            continue                       # 명세는 `data` 만 다룬다
+        if outer not in as_table:
+            continue                       # 풀리는 표 — 셀이 블록이 된다
         seen[outer] += 1
         plan.append((node, outer, int(cell.group(2)), int(cell.group(3)),
                      seen[outer]))
@@ -399,8 +407,13 @@ def _serve(nodes: List[refined.Node]) -> List[refined.Node]:
     return out
 
 
+# 퇴화 표 — 격자가 사라지고 칸이 블록이 되는 표다. `grid` 는 **들지 않는다**
+# (그림 격자는 칸마다 그림 하나이고 한 줄로 이으면 그림이 한 줄에 몰린다)
+_DEGEN = ("degenerate_row", "degenerate_col")
+
+
 def _rowwise(nodes: List[refined.Node]) -> List[refined.Node]:
-    """M6 — `key_value` 표에 **한 줄 렌더링 표시**를 싣는다 (D-18).
+    """M6 — 한 행을 **한 줄로 낼 표**에 표시를 싣는다 (D-18 · D-73).
 
     풀기만 하면 `문서번호` · `:` · `Tech-2026-12121` 이 **블록 셋**이 되어 키와
     값이 끊긴다. 청킹에서 서로를 잃으므로 한 행을 한 줄로 내야 한다.
@@ -411,19 +424,173 @@ def _rowwise(nodes: List[refined.Node]) -> List[refined.Node]:
 
     `attrs` 로 가는 이유는 경계 원칙(D-05)이다 — Emitter 와 IR₁ 이 DLA 의 라벨
     어휘를 다시 읽지 않게, 판정 결과를 노드에 실어 보낸다.
+
+    ## 퇴화 표 (U-2 규칙 ② · D-73)
+
+    퇴화 표의 칸도 풀면 블록이 되므로 같은 손해를 본다 — `One` · `Row` ·
+    `Table` 이 블록 셋이 되어 한 행이었다는 사실이 사라진다. 그래서
+    `row_join` 을 함께 싣고, **`' | '` 로 이으라**는 뜻의 `row_pipe` 를
+    더한다. `key_value` 는 공백으로 잇는다 (D-18 의 `문서번호 : 값`).
+
+    **이을지 말지는 여기서 정하지 않는다.** 칸마다 블록이 하나뿐인지는
+    렌더링 결과를 세어야 알 수 있고 그것은 Emitter 의 일이다.
     """
     out = []
     for node in nodes:
-        if node.tag == "table" and node.detail == "key_value":
-            out.append(dataclasses.replace(
-                node, attrs=tuple(sorted(node.attrs + (("row_join", "1"),)))))
-        else:
-            out.append(node)
+        extra = ()
+        if node.tag == "table":
+            if node.detail == "key_value":
+                extra = (("row_join", "1"),)
+            elif node.detail in _DEGEN and _attr(node, "unwrap"):
+                # **퇴화 표도 행을 묶는다** (U-2 규칙 ② · D-73). `row_pipe`
+                # 가 "이을 때 `' | '` 로 잇는다" 를 말한다 — 이을지 말지는
+                # Emitter 가 칸마다의 블록 수를 보고 정한다
+                #
+                # **`unwrap` 을 함께 본다** (D-91 · D-92). U-2 ② 는
+                # **(가)·(나)로 풀리는 표에만** 적용된다 — 표로 남는 퇴화
+                # 표에 이 표시를 실으면 행이 `' | '` 로 이어진 **한 칸**이
+                # 되어 GFM 표가 깨진다
+                extra = (("row_join", "1"), ("row_pipe", "1"))
+        out.append(dataclasses.replace(
+            node, attrs=tuple(sorted(node.attrs + extra))) if extra else node)
     return out
 
 
+def _plan(table, edge, full, reasons=None) -> Dict[str, str]:
+    """R1 의 계획. **사이의 전폭 행에서는 자르지 않는다** (D-48).
+
+    자르려면 뒤 조각의 **머리**를 알아야 하고, 머리 판정이 불안정한 한
+    자르기는 추론을 늘린다. 실측으로 겪은 네 갈래가 전부 "사이에서 자른다"
+    에서 나왔다 (`DECISIONS.md` D-48 의 A~D).
+
+    싣는 것 셋. `own`·`carry`·`thin`·`r1_head`·`r1_line` 은 **없다.**
+
+        r1_cut    문단으로 꺼낼 행 — 맨 앞·맨 뒤의 전폭 행 (내용 있음)
+        r1_drop   버릴 행 — 맨 앞·맨 뒤의 전폭 행 (빈 행)
+        r1_keep   표 안에 남기고 **글자를 한 번만** 낼 전폭 행 (사이의 전부)
+
+    사이의 **빈** 전폭 행은 아무 표시도 하지 않는다 — 표 안의 빈 행으로
+    그대로 둔다. 되풀이해도 전부 빈 칸이라 출력이 같다.
+
+    `reasons` 를 주면 `(행, 사유)` 를 담는다. `edge`·`keep` **둘**이고
+    측정용이다.
+
+    ## 가장자리를 **읽는다** (T2-2 · D-50)
+
+    전에는 `roles` 로 "맨 앞·맨 뒤" 를 다시 셌다. 이제 **격자가 낸 것을
+    읽는다** — `canon.analyze` 가 내고 D1 이 `TableLabel.edge`·`full` 로
+    적고 여기서 읽는다. 판정이 두 벌이면 한쪽만 고쳐져 갈린다.
+
+    바뀐 것 둘.
+
+        · **가장자리의 완전히 빈 행도 버린다** (결정 1 — 떼어 낸다)
+        · 전폭 행을 **행 밖 칸(`·`)을 고려해** 인식한다 (F-25 의 4표)
+    """
+    cut, drop, keep = [], [], []
+    for index in range(len(table.rows)):
+        content = any(_canon.filled(cell)
+                      for cell in table.rows[index].cells)
+        if index in edge:                                   # 규칙 1
+            (cut if content else drop).append(index)
+            if reasons is not None:
+                reasons.append((index, "edge"))
+            continue
+        if index not in full:
+            continue
+        if reasons is not None:                             # 규칙 2
+            reasons.append((index, "keep"))
+        if content:
+            keep.append(index)                              # 규칙 3 · F-21
+
+    out = {}
+    if cut:
+        out["r1_cut"] = ",".join(str(i) for i in cut)
+    if drop:
+        out["r1_drop"] = ",".join(str(i) for i in drop)
+    if keep:
+        out["r1_keep"] = ",".join(str(i) for i in keep)
+    return out
+
+
+def _split_full(nodes: List[refined.Node], tables, tsites
+                ) -> List[refined.Node]:
+    """`data` 표에 R1 의 조각 계획을 싣는다 (D-42). **순서를 바꾸지 않는다.**"""
+    sites = {getattr(site, "path", ""): getattr(site, "table", None)
+             for site in tsites}
+    want = {}
+    for label in tables:
+        if getattr(label, "kind", "") != "data":
+            continue
+        table = sites.get(label.path)
+        if table is None:
+            continue
+        edge = set(getattr(label, "edge", ()) or ())
+        full = set(getattr(label, "full", ()) or ())
+        if not edge and not full:
+            continue
+        got = _plan(table, edge, full)
+        if got:
+            want[label.path] = got
+    if not want:
+        return nodes
+    out = []
+    for node in nodes:
+        got = want.get(node.path)
+        if got is None or node.tag != "table":
+            out.append(node)
+            continue
+        out.append(dataclasses.replace(
+            node, attrs=tuple(sorted(node.attrs + tuple(got.items())))))
+    return out
+
+
+def _carry_pages(nodes, pages):
+    """쪽 라벨을 **노드 속성으로 싣는다** (D-35). 쪽을 바꾸지 않는다.
+
+    `page` 는 **쪽을 여는 블록에만** 붙인다 — 모든 노드에 붙이면 `attrs` 가
+    무거워지고 Emit 이 이웃을 견줘야 한다. 여는 자리에만 있으면 Emit 은
+    "속성이 있으면 표식을 낸다" 로 끝난다 (D-05 폴드 원칙).
+
+    `page_span` 은 **두 쪽 이상 걸친 블록에만** 붙인다. 실측으로 402 개다.
+
+    **자리를 옮긴 노드는 원래 위치의 쪽을 유지한다** — 여기서 싣는 값이
+    `P₁` 이 준 그대로이고, `_arrange`·`_anchor` 가 옮겨도 속성은 따라간다.
+    """
+    if not pages:
+        return nodes
+    opens: Dict[str, Tuple[str, str]] = {}
+    previous = 0
+    for label in pages:
+        extra = []
+        if label.page > previous:
+            extra.append(("page", str(label.page)))
+        if label.span[1] > label.span[0]:
+            extra.append(("page_span", "%d-%d" % label.span))
+        if extra:
+            opens[label.path] = tuple(extra)
+        # **`page` 로 올린다. `span[1]` 로 올리면 안 된다** (F-28 · D-54).
+        #
+        # 표식의 뜻은 "다음 블록이 이 쪽에서 **시작한다**" 다. `span[1]` 로
+        # 올리면 1~2쪽에 걸친 블록이 `previous` 를 2 로 밀어, 실제로 2쪽을
+        # 여는 다음 블록이 `2 > 2` 로 걸러진다. 실측 — 표식 395개가
+        # 사라졌다 (우리 1 · 외부 394).
+        #
+        # 블록 **안에서만** 지나간 쪽은 지금처럼 건너뛴다 (D-35) — 그 쪽에서
+        # 시작하는 블록이 없으므로 표식을 낼 자리가 없다.
+        previous = max(previous, label.page)
+    out = []
+    for node in nodes:
+        extra = opens.get(node.path)
+        if extra:
+            node = dataclasses.replace(
+                node, attrs=tuple(sorted(node.attrs + extra)))
+        out.append(node)
+    return tuple(out)
+
+
 def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
-          tsites: Sequence[object] = ()) -> Result:
+          tsites: Sequence[object] = (),
+          pages: Sequence[object] = ()) -> Result:
     """평면 열을 배치한다. **선언적이다** — 최종 순서를 먼저 계산한다.
 
     σ 는 원문 순서와 최종 순서의 차이에서 도출한다. 기록하는 것은 **규칙이
@@ -433,6 +600,7 @@ def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
     그래서 기록은 `before == after` 일 수 있다. "규칙이 여기 놓았고 자리는
     그대로" 라는 뜻이다. 규칙이 바뀌면 움직일 자리이므로 적어 둔다.
     """
+    nodes = _carry_pages(nodes, pages)
     pairs = _pairs(nodes)
     moved: List[str] = []
     final = _arrange(nodes, pairs, moved)
@@ -442,6 +610,7 @@ def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
     notes: List[str] = []
     final = _extract_nested(final, tables, tsites, nested, notes)
     final = _rowwise(final)
+    final = _split_full(final, tables, tsites)
     final = _serve(final)
 
     first = {node.path: index for index, node in enumerate(nodes)}

@@ -1,0 +1,3592 @@
+[
+ {
+  "src": "0_level_headers.docx",
+  "d9": [],
+  "d10": [
+   {
+    "path": "body[8]",
+    "style": "heading0",
+    "by_name": -1,
+    "outline": 7,
+    "text": "FIGURES"
+   },
+   {
+    "path": "body[11]",
+    "style": "heading0",
+    "by_name": -1,
+    "outline": 7,
+    "text": "TABLES"
+   }
+  ],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "adjacent_codeblocks.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "already_auto_ident.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "alternate_document_path.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [],
+  "error": "ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx"
+ },
+ {
+  "src": "anchor_header_after_anchor.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "block_quotes.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "char_styles.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "This is all in an italic style.",
+    "chars": 31,
+    "median_len": 47,
+    "paras": 8
+   }
+  ]
+ },
+ {
+  "src": "codeblock.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "This is some code:",
+    "chars": 18,
+    "median_len": 38,
+    "paras": 3
+   }
+  ]
+ },
+ {
+  "src": "comments.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "I want some text to have a comment on it.",
+    "chars": 41,
+    "median_len": 41,
+    "paras": 4
+   }
+  ]
+ },
+ {
+  "src": "comments_warning.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "This is a comment with some formatting that we probably won’t be able to handle. Here we g",
+    "chars": 92,
+    "median_len": 92,
+    "paras": 1
+   }
+  ]
+ },
+ {
+  "src": "compact-style-removal.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "cross_reference.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "custom-style-reference.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "custom_xml.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "deep_normalize.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "definition_list.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "diagram.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "double_strikeout.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "This is single strikethrough, and this is double strikethrough.",
+    "chars": 63,
+    "median_len": 66,
+    "paras": 3
+   }
+  ]
+ },
+ {
+  "src": "drop_cap.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "dummy_item_after_list_item.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "One",
+    "chars": 3,
+    "median_len": 3,
+    "paras": 2
+   }
+  ]
+ },
+ {
+  "src": "dummy_item_after_paragraph.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "empty_field.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "enumerated_headings.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "field_no_instrText.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "field_no_instrText_codeblock.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "int x;",
+    "chars": 6,
+    "median_len": 6,
+    "paras": 1
+   }
+  ]
+ },
+ {
+  "src": "field_tracked_instrText.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Target A",
+    "chars": 8,
+    "median_len": 8,
+    "paras": 5
+   }
+  ]
+ },
+ {
+  "src": "german-reference.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "german_styled_lists.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "One level of the list.",
+    "chars": 22,
+    "median_len": 22,
+    "paras": 4
+   }
+  ]
+ },
+ {
+  "src": "hanging_indent.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "This is a hanging indent, with the left side set to the left margin, and it wraps around t",
+    "chars": 98,
+    "median_len": 98,
+    "paras": 3
+   }
+  ]
+ },
+ {
+  "src": "headers.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "i18n_blocks.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "image.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "An image:",
+    "chars": 9,
+    "median_len": 9,
+    "paras": 2
+   }
+  ]
+ },
+ {
+  "src": "image_vml.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "image_vml_as_object.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "image_with_textbox_caption.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "inline_code.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "This is an example of inline   code with three spaces.",
+    "chars": 54,
+    "median_len": 54,
+    "paras": 1
+   }
+  ]
+ },
+ {
+  "src": "inline_formatting.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Regular text italics bold bold italics.",
+    "chars": 39,
+    "median_len": 46,
+    "paras": 10
+   }
+  ]
+ },
+ {
+  "src": "inline_images.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "This picture  is an identicon.",
+    "chars": 30,
+    "median_len": 30,
+    "paras": 3
+   }
+  ]
+ },
+ {
+  "src": "instrText_hyperlink.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "希望深入了解的读者可以去看David French Belding和Kevin J. Mitchell的Foundations of Analysis, 2nd Edition,可",
+    "chars": 202,
+    "median_len": 202,
+    "paras": 2
+   }
+  ]
+ },
+ {
+  "src": "link_in_notes.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "This is a test.",
+    "chars": 15,
+    "median_len": 15,
+    "paras": 1
+   }
+  ]
+ },
+ {
+  "src": "link_tooltips.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "An external link with a ScreenTip.",
+    "chars": 34,
+    "median_len": 34,
+    "paras": 7
+   }
+  ]
+ },
+ {
+  "src": "links.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "lists-compact.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "lists.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "lists_continuing.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "lists_level_override.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "lists_restart_8367.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "lists_restarting.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "lists_sublist_reset.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "mendeley_citations.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "This is a Mendeley test (prefix Hadwen-Bennett et al., 2018, p. 123 suffix).",
+    "chars": 76,
+    "median_len": 211,
+    "paras": 12
+   }
+  ]
+ },
+ {
+  "src": "metadata.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "metadata_after_normal.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "nested_anchors_in_header.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "nested_instrText.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "希望深入了解的读者可以去看David French Belding和Kevin J. Mitchell的Foundations of Analysis, 1/16/18 8:40:",
+    "chars": 222,
+    "median_len": 222,
+    "paras": 2
+   }
+  ]
+ },
+ {
+  "src": "nested_sdt.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]sdt[0]",
+    "text": "Test Paragraph1",
+    "chars": 15,
+    "median_len": 15,
+    "paras": 5
+   }
+  ]
+ },
+ {
+  "src": "nested_smart_tags.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "normalize.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "These are different fonts.",
+    "chars": 26,
+    "median_len": 26,
+    "paras": 5
+   }
+  ]
+ },
+ {
+  "src": "notes.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "ns0-reference.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "ref",
+    "chars": 3,
+    "median_len": 3,
+    "paras": 1
+   }
+  ]
+ },
+ {
+  "src": "numbered_header.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "overlapping_targets.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "One link to one target.",
+    "chars": 23,
+    "median_len": 32,
+    "paras": 5
+   }
+  ]
+ },
+ {
+  "src": "pageref.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "paragraph_insertion_deletion.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "This is a",
+    "chars": 9,
+    "median_len": 9,
+    "paras": 3
+   }
+  ]
+ },
+ {
+  "src": "relative_indentation_blockquotes.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "sdt_elements.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "sdt_in_footnote.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Lorem ipsum dolor sit amet.",
+    "chars": 27,
+    "median_len": 27,
+    "paras": 3
+   }
+  ]
+ },
+ {
+  "src": "special_punctuation.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Soft hyphen: []",
+    "chars": 15,
+    "median_len": 23,
+    "paras": 2
+   }
+  ]
+ },
+ {
+  "src": "table_captions_no_field.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "See Table 5.1.",
+    "chars": 14,
+    "median_len": 14,
+    "paras": 3
+   }
+  ]
+ },
+ {
+  "src": "table_captions_with_field.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "See Table 1.",
+    "chars": 12,
+    "median_len": 12,
+    "paras": 9
+   }
+  ]
+ },
+ {
+  "src": "table_gridbefore.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "table_header_rowspan.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "table_one_header_row.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "table_one_row.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "table_variable_width.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "table_with_list_cell.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "tables.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "tabs.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Some text separated\tby a tab.",
+    "chars": 29,
+    "median_len": 29,
+    "paras": 2
+   }
+  ]
+ },
+ {
+  "src": "task_list.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "text_in_shape_format.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "textbox_image.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "The image is below.",
+    "chars": 19,
+    "median_len": 19,
+    "paras": 5
+   }
+  ]
+ },
+ {
+  "src": "textbox_image_duplicate_encoding.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "The image is below.",
+    "chars": 19,
+    "median_len": 19,
+    "paras": 5
+   }
+  ]
+ },
+ {
+  "src": "track_changes_deletion.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "This is a text with a deletion.",
+    "chars": 31,
+    "median_len": 31,
+    "paras": 1
+   }
+  ]
+ },
+ {
+  "src": "track_changes_edge_spaces.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "track_changes_insertion.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "This is a text with insertions.",
+    "chars": 31,
+    "median_len": 31,
+    "paras": 1
+   }
+  ]
+ },
+ {
+  "src": "track_changes_move.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Here is some text.",
+    "chars": 18,
+    "median_len": 23,
+    "paras": 9
+   }
+  ]
+ },
+ {
+  "src": "track_changes_paragraph_mark_in_note.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "A note whose paragraph mark is deleted.",
+    "chars": 39,
+    "median_len": 39,
+    "paras": 4
+   }
+  ]
+ },
+ {
+  "src": "track_changes_scrubbed_metadata.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Here is a  document.",
+    "chars": 20,
+    "median_len": 20,
+    "paras": 1
+   }
+  ]
+ },
+ {
+  "src": "trailing_spaces_in_formatting.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Turn my formatting   off after the spaces.",
+    "chars": 42,
+    "median_len": 42,
+    "paras": 1
+   }
+  ]
+ },
+ {
+  "src": "trim_last_inline.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "unicode.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "unused_anchors.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "verbatim_subsuper.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "zotero_citations.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "This is a citation (Smith et al., 2013)",
+    "chars": 39,
+    "median_len": 112,
+    "paras": 9
+   }
+  ]
+ },
+ {
+  "src": "01d2072372ded73500eef1c7f7e92fbc444e3922c741c0b32696b5e3c71c1524.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "0322da5b7508006be3cdad8b918f6315f1e2b8699283f9974b404449b23355f5.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "03cd29dc2f67a29e0fb011b58e6c07ab377c3b677a38fa29710e735a3bb43575.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "06e81d54488de26e85451215c16a5f56045c9953be15ded97e7d552a89f6e700.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "07a07e2b47ec84e07c1d4f80f8085a820d99be30cd01ef1a3d7b090227656a5b.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "07eecf7ad737871ca1956758fba71910a6ad9fcf463d521400c010736a533505.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[33]",
+    "rows": 3,
+    "cols": 2,
+    "nonempty_cells": 5,
+    "first_col": [
+     "2023년도 제4회 계약심의위원회 회의록",
+     "발언자",
+     "위원장간사위원장간사위원장구매팀장위원장●●●위원구매팀장●●●위원구매팀장★★"
+    ],
+    "texts": [
+     "2023년도 제4회 계약심의위원회 회의록",
+     "발언자",
+     "발언내용",
+     "위원장간사위원장간사위원장구매팀장위원장●●●위원구매팀장●●●위원구매팀장★★★위원★★★위원★★★위원구매팀장구매팀",
+     "제4회 계약심의위원회 개최를 위해 성원보고 해 주시기 바랍니다.공사 계약심의위원회 설치 및 운영에 관한 내규"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "08c4879d10a6d77960836102e2bf758bcd9e3a1a906c798085ec8666d82bed53.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "097e02ee2e25a0a06a3006926f13137cd9611875a1c66365bc2c922818385cd9.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "0b3859a721fac2e8ed83558d9bcc8126de81f317739c3fb78e7fbe42e26e6284.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "제1회 계약심의위원회 회의록",
+    "chars": 15,
+    "median_len": 16,
+    "paras": 66
+   }
+  ]
+ },
+ {
+  "src": "0b68e761e0f3fd8b1d2de82219ced54645157b4534aa70f655bba5e0bf6e383c.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "0caff6f78d4ee1f122a6ba4a48739befdecb95d007c761dd6a2fda50aefda0c5.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "‘할 수 있다 믿는다 괜찮다’ 를 읽고",
+    "chars": 21,
+    "median_len": 410,
+    "paras": 6
+   }
+  ]
+ },
+ {
+  "src": "0cbd600489793bc20f3e340ffc03cc87b68bf1b048870058764e5b53d3404f40.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "0cff3b771c6b2eb20b1833d954e89b41c32b508c146074de1a0e7e36cad23a13.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Dear GPFM members,",
+    "chars": 18,
+    "median_len": 171,
+    "paras": 29
+   }
+  ]
+ },
+ {
+  "src": "0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[17]",
+    "rows": 2,
+    "cols": 6,
+    "nonempty_cells": 5,
+    "first_col": [
+     "(Должность Руководителя организацииили л"
+    ],
+    "texts": [
+     "«____» ___________ 20__ г.",
+     "(Должность Руководителя организацииили лица, действующего по",
+     "(подпись)",
+     "(Фамилия И.О.)",
+     "М.П."
+    ]
+   },
+   {
+    "path": "body[39]",
+    "rows": 2,
+    "cols": 6,
+    "nonempty_cells": 5,
+    "first_col": [
+     "(Должность Руководителя организацииили л"
+    ],
+    "texts": [
+     "«____» ___________ 20__ г.",
+     "(Должность Руководителя организацииили лица, действующего по",
+     "(подпись)",
+     "(Фамилия И.О.)",
+     "М.П."
+    ]
+   },
+   {
+    "path": "body[58]",
+    "rows": 2,
+    "cols": 5,
+    "nonempty_cells": 5,
+    "first_col": [
+     "(Должность Руководителя Участника торгов"
+    ],
+    "texts": [
+     "«____» ________________ 20__ г.",
+     "(Должность Руководителя Участника торговили лица, действующе",
+     "подпись",
+     "(Фамилия И.О.)",
+     "М.П."
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "0ed9e151728340d187f619ff7baa8b332ef9086c6293870976e2066f09d568b3.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "14908a53de2c26e28f122cc89c19ce57150e02050adf4c5ff4dc9edde6441e03.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "16de187abbb5aca878248ece205da13d7e850ca8e0b69bb562913141d852851e.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aaeee3b9c0e331229816bd.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "19e43eef5f3b97f5deca2049e860bde0159f8681c601e2612fc584a22cfdd565.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "1ae79e4ea12741ef3537c40f0a3e3bdabc0ccf333e7dcae51c4d5bf95eb13a8c.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "1c5af9d1d35ceb0e2557fe55a77ada105d69f94fe63bdeac3548d4445311e474.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "1f1910fc44079d614e8bda137522c7285f267c5e5e057e73e8b25c4cb6db091d.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "1f2668ba99b6b34a62f7c79ce4b09319e4400b1ee42cce3b2041515c1ef11c8e.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "20b336afb741a720701a2dc38546c8cae4ef218ac640159cc098bb27b7f27746.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[1]",
+    "rows": 2,
+    "cols": 2,
+    "nonempty_cells": 3,
+    "first_col": [
+     "기획특집SPECIAL"
+    ],
+    "texts": [
+     "기획특집SPECIAL",
+     "창조경영과 지속가능성",
+     "기사입력 2015.04.30                bje0815@naver.com"
+    ]
+   }
+  ],
+  "d12": [
+   {
+    "path": "body[0]sdt[0]",
+    "text": "2015/4/30",
+    "chars": 9,
+    "median_len": 192,
+    "paras": 30
+   }
+  ]
+ },
+ {
+  "src": "24098b5e567f03a9ff2fd420b5f57de9902917e3a79c02779c684808b95c5d8e.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "254b5753718934ec67626ab59b586c85ff0cc5d28ebbd950e9c53808b3305826.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "2711f7c963873a0daf9662c74788935278dd1e571ef8525c83fba0602e215fdc.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "27dd7d89f6ad5f56e6000c686a50ab41d3a54acfa695d9ac77d98f5cfc2d13af.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "2814ca74e1dfe0dc9e94dacdf341385b6273a5e4f23f0d87db301ee1eed39d0b.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Партнерские ссылки:",
+    "chars": 19,
+    "median_len": 51,
+    "paras": 8
+   }
+  ]
+ },
+ {
+  "src": "28dd0ac0cbcccd32bebfd6584c67c9363adb84d01006cd61381f307cb18bf986.docx",
+  "d9": [
+   {
+    "path": "body[0]",
+    "rows": 3,
+    "cols": 2,
+    "filled": 1,
+    "texts": [
+     "고교학점제 전면 도입 대비맞춤형 진로·학업 설계 상담 신청 방법 안내 매뉴얼"
+    ],
+    "nonempty_cells": 1
+   }
+  ],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "2a14fc80019247b86e3307f3eb2bc88175fa0006e8304d9d9455a1c2f6dc667f.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "2f9a53cc769b978f00774ebb1d9f2f72d81b2f54c0208a927e479f731d980510.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[7]",
+    "text": "COPA-DATA의 zenon® 소프트웨어 플랫폼은 전 세계 제조 산업과 에너지 분야의 디지털 혁신 및 성숙을 지원합니다. zenon은 기계, 장비, 빌딩, 전력",
+    "chars": 137,
+    "median_len": 165,
+    "paras": 10
+   }
+  ]
+ },
+ {
+  "src": "308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx",
+  "d9": [
+   {
+    "path": "body[69]",
+    "rows": 2,
+    "cols": 2,
+    "filled": 1,
+    "texts": [
+     "Quantitative Differences in Student Achievement",
+     "Qualitative Description of Differences"
+    ],
+    "nonempty_cells": 2
+   }
+  ],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "311181f8e02dab4f5a71df35c87f6ae8bf949ca47044f279df4c1c8debaa896a.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "31c2390f922eedf78cd9b059e4a46522100b74a09751dbe89ce17090cfd9b1a2.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "331965935cf7526ee1e24ac5ef22474f626038cf7b9fb5bf1e00b377a1024a38.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "3384737a1126d68d1f18b79a8e2636d4e510a9ba80b3526cff227e729b85aa1c.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[5]",
+    "text": "COPA-DATA는 산업 및 에너지 자동화 소프트웨어 제조사입니다. 당사의 제품은 제조 및 에너지 산업분야에서 자동 제어,모니터링, 설비 및 장비 최적화,전력 공",
+    "chars": 189,
+    "median_len": 189,
+    "paras": 7
+   }
+  ]
+ },
+ {
+  "src": "33f8f96c177e828475c85a12282c17bc0eda14bf9fb263ae87358975c5c1106c.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "342a9a307ebf61d86ca754bb97f18adae66531027b8929171537b726ce52c745.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[56]",
+    "rows": 6,
+    "cols": 2,
+    "nonempty_cells": 12,
+    "first_col": [
+     "Название",
+     "Наименование программы",
+     "Основания для разработки программы",
+     "Цель программы",
+     "Сроки реализации программы",
+     "Исполнители  программы"
+    ],
+    "texts": [
+     "Название",
+     "Содержание",
+     "Наименование программы",
+     "Рабочая программа воспитания по профессии 43.01.09 Повар, ко",
+     "Основания для разработки программы",
+     "Настоящая программа разработана на основе следующих норматив"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "3755da88e5d8965b5fc35c159b5cee545e76d75f3d7aafde68b4c752a92b47a9.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "37fe3a2b2278f1ecdb74ad0500a38d62c997031ada34231db72069c063670235.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Fig. S2 Effect of treatment success on quality of life",
+    "chars": 54,
+    "median_len": 54,
+    "paras": 14
+   }
+  ]
+ },
+ {
+  "src": "385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[296]",
+    "rows": 3,
+    "cols": 2,
+    "nonempty_cells": 5,
+    "first_col": [
+     "_____\t_____\t_____\t_____\t\t_____\t_____\t___",
+     "______"
+    ],
+    "texts": [
+     "_____\t_____\t_____\t_____\t\t_____\t_____\t_____\t_____\t_____\t_____",
+     "Dispositional description for TECCAS #1The candidate takes r",
+     "______",
+     "Total Points  (pages 1 and 2)",
+     "TECCAS Outcomes The candidate can describe/explain the centr"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "3915d88815b1c70ec6483ce85d0ca2c3b5dd1348f7b5142e0384be83a8360cb3.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "397cf95664697f5b7024db9584181df4cfb4c9f4830de23afb246c0503708884.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "39f82de29c3b81f18990a73968d1f8e502a791c7967bce033d2aa9f0a021e268.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "3b21e5156c5e8ee02a724ac20350fef4bb0982ec0dd0537d3d7d35e7257fb958.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "3c6cce927bf8bfd2b5e62f8edd1fe2def41e15151553707a1ef2e2ec123a9f51.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "3cce370fbbb7f76c0798a44b0dda525cf09af39eb2618c9d503f1637761c80dc.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "3d162528b5d96053e4bc67db77b43097d10c9e14eb1720bcf959043c4a0fa09d.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[1]",
+    "text": "АДМИНИСТРАЦИЯ  СЕЛЬСКОГО  ПОСЕЛЕНИЯ  МУСОРКА",
+    "chars": 44,
+    "median_len": 121,
+    "paras": 237
+   }
+  ]
+ },
+ {
+  "src": "3d59ed83b9fec145ab0c3a5a7055586116caab58144820f13dcec4589a8b0996.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "3db55962180e98aa0004b1a1b9e671b606b0a1cdc560a3461d3afa4031d6bd4a.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "3e00b9bcfcb0f8adb0eec3461642797af2fe4542ae9158b117f9d13603aa8a38.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "별첨 > 소아응급실 이용 안내문",
+    "chars": 17,
+    "median_len": 81,
+    "paras": 24
+   }
+  ]
+ },
+ {
+  "src": "3f0585fac165eafb63e6a91412693091e6ad1146ee529e9e82444a49d30edee5.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Приложение № 1",
+    "chars": 14,
+    "median_len": 23,
+    "paras": 21
+   }
+  ]
+ },
+ {
+  "src": "40a5a26ac918d763be0dd958f62a41903a1a08b010828318c6cef3281b78f80e.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "433f3bc3aa8ee1a43ab2c6ec96fb5d1d3c2c6dad64adbcf72a448f60b116e368.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "43e0fe2175cfbe176e8ab55f8f5848c37d2ae724b2f8fc6959d0f493fb983b83.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "4545ca326cd8c94c6db06bfb82d5dd392798f87bec50900e0813f20a51dbdee0.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "471e57def91fca4c871381e3bd2f7f84f76c0d707fed146e5c35ab77316a6572.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "47902925dee0e82504c4a0a9f8a9b5d0766db60e3708f00b82dcea55ae60e3af.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "4a2b2bd6f3a4b512e0d6f35d917d0ffe3b758d37b9bade44b45807acdd150b78.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[0]",
+    "rows": 10,
+    "cols": 3,
+    "nonempty_cells": 15,
+    "first_col": [
+     "성남시 분당구 대왕판교로606번길 58",
+     "2층 제2-25호(판교푸르지오월드마크)",
+     "확   인   서",
+     "법    인    명",
+     "회  의  종  류",
+     "소  집  일  시",
+     "소집통지발송일",
+     "회  의  안  건",
+     "본인은 위 의사록에 관하여 위 법인의 대표자로서 위 회의가       적"
+    ],
+    "texts": [
+     "성남시 분당구 대왕판교로606번길 58",
+     "공증인 이문수 사무소",
+     "TEL 031-778-7009",
+     "2층 제2-25호(판교푸르지오월드마크)",
+     "FAX 031-624-5292",
+     "확   인   서"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "4d35634eefe9d4849e9eb3e25bf57e87ba3263ede098ccaabbf2c46480306c54.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "4e3332bcad08625ad74ba3b917caad9e1a7adc625c7440b3e36920528e44fe22.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "528b6aebd096705347eaf972160ccc2fbb49e7d85744d21769c0e327a89fe280.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "531c49f3475a6d4868dc22fe2c2c686f9009517d48bf81ca4b8219742e6b10f3.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "537d0696b188c8745fd7573dd7315f49e4e4cf07c624261e2e345bbdc9978194.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "53b6a2e3e89283b871cb0d11fe63cb02cd749c99f0e726be49bb9588aed4b888.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "5447e54e900acb2b3b151748ad70d0bc2bac33a62987b6d4aa78d530dd1409a4.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "55680978a8a51f054311d578346b1518e75caf84a0dd0295de8c8d5e272c36ce.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[37]",
+    "rows": 2,
+    "cols": 4,
+    "nonempty_cells": 2,
+    "first_col": [],
+    "texts": [
+     "승인 받은 민간 보험이 없으며 본 부서를 통해 모든 휴가 혜택을 제공하고 있습니다.가족의료휴가/병가 혜택 모",
+     "(고용주 명)(민간 보험 명)(민간 보험 전화번호)(민간 보험 주소)(민간 보험 웹사이트)"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "55a8de2508e3b539a9be7edce34ce053aaad42d08c8222b0dcf65b5ef17bc85f.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "5862793bc9058bb271da11a443e3583291475f5494e5e80c05d69718e410e6df.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "5b68e498cd4615e84135e4c549a939c6dacbbf82c162d831340c8a6696181935.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "5c193af36d0cd398a3438372ca1a7939687834dabd662ff8686c49bf8bd517d2.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "5d23778106a93364e995c54886421673d20e43da3b76a6afc8b7af79d3507761.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "별표3",
+    "chars": 3,
+    "median_len": 17,
+    "paras": 4
+   }
+  ]
+ },
+ {
+  "src": "5e6f5744c54d9f34d80e8ddc8e81405e3ca2cea0beb87be490cdaf18857be214.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "60d95c61fea4d2b9717cc1dbd66fdb060bfe028061afb746c69e00c23d9ce5a2.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[1]",
+    "text": "Перед установкой обновления обязательно копируйте базу medctat.dbf",
+    "chars": 66,
+    "median_len": 116,
+    "paras": 7
+   }
+  ]
+ },
+ {
+  "src": "621e0b4ec2e53425c15927e485e84f3f1e42db648bfb3e54dc72e6e94babe676.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "64e08c93dab2400f5381d6bb26f2a3d4e6553942633efe83bdc4eef3a2756dfc.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "654800ddeb92adea6e43d718af3e880628b15b741e09722a2c25ad46a6db3d15.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[4]",
+    "text": "서기 : 공과대학 운영차장 양도균",
+    "chars": 18,
+    "median_len": 26,
+    "paras": 25
+   }
+  ]
+ },
+ {
+  "src": "675d90c17338d207621365058efc53b97fadb8e2df432978a138eeb190ea6483.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Количество жилых помещений в общежитии – 80 комнат.",
+    "chars": 51,
+    "median_len": 51,
+    "paras": 1
+   }
+  ]
+ },
+ {
+  "src": "6846163b6465e4d72c3052a54bf987d5b506a0039adc7c1c6f6025490584dd33.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[25]",
+    "rows": 2,
+    "cols": 3,
+    "nonempty_cells": 6,
+    "first_col": [
+     "수탁업체",
+     "비전교육원"
+    ],
+    "texts": [
+     "수탁업체",
+     "수탁업무",
+     "개인정보 보유 및 이용기간",
+     "비전교육원",
+     "LG CNS AI Genius 대학생 서포터즈 선발 및 관리",
+     "1. 지원자 정보는 LG CNS AI Genius 대학생 서포터즈모집 완료 시기부터 1년간 보유 및 이용 후"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "6860a5fbbfae59403ac1c559ea81a16450b69adb2ef597c84fb4971f86fa5c4a.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "68e9f4e87a5c40e258cb4bec528287f2a3e5722f998d1fb9dd4280cc06b00e31.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "6a0269f65756bb016fe47553af579f1618051a6581e4b0d615c1b62f9f98727b.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Муниципальное общеобразовательное учреждение",
+    "chars": 44,
+    "median_len": 261,
+    "paras": 51
+   }
+  ]
+ },
+ {
+  "src": "6c803247ca09f0b08a52aa2103689f4f6759714fafcf9e3dd27eb4278fa6ce48.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[6]",
+    "rows": 6,
+    "cols": 2,
+    "nonempty_cells": 11,
+    "first_col": [
+     "AGENDA ITEM NO.",
+     "TITLE",
+     "AUTHOR",
+     "EXECUTIVE SUMMARY",
+     "PURPOSE",
+     "DECISION/ACTION REQUIRED"
+    ],
+    "texts": [
+     "AGENDA ITEM NO.",
+     "TITLE",
+     "Sales & Sponsorship Update",
+     "AUTHOR",
+     "Keriann Lee Head of Student Voice & Communications",
+     "EXECUTIVE SUMMARY"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "6d3479dd57da1e7cf32ba558df59721fcc4b6d941b6f10f24700c4992c3e2b95.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "6e6d444be20d085e4be6c811a4d4978318018f7a86d1bfe95431ed66397b7b4e.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "6e85d31a6b4be7920f2bc4a0e7d99ce9e78f1c5c4400f15e750b3bf2c830d1e4.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "6fdbcb0e5df376235093094c63d511e889976c9fb5fbd92bae79bf142e892a2b.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "70539a6c24b2f7c04ad117f5ae4d45ffde79d11a09b407195859fa2882b237af.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "7168c3b2b6fedf997961ba26808cde9db5e9e144655d6ce5206f0c3094ebfdce.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "72696a37328169df2b5f14c737f69479cc38479ff65311270e120c762353d9e9.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "72f1c735fb1fc888e4450787dae60660987a3bbb06408cda5a8a72a25d7d8b0e.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "75edd9084ec9aa981de1d4372655ecaa52c7251f7ae9061dd61083a1dd29dfe9.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "79d8711a86e34c821ccafcea7a24117f60108bda7246055964b5b6f3e8805a82.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[955]",
+    "rows": 3,
+    "cols": 2,
+    "nonempty_cells": 6,
+    "first_col": [
+     "Категория",
+     "Психопатологические нарушения",
+     "Неврологические нарушения"
+    ],
+    "texts": [
+     "Категория",
+     "Проявления",
+     "Психопатологические нарушения",
+     "– влечение к приему препаратов отличается стойкостью, проявл",
+     "Неврологические нарушения",
+     "– умеренный миоз (в интоксикации – мидриаз);– нарушение коор"
+    ]
+   }
+  ],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Приложение к Приказу",
+    "chars": 20,
+    "median_len": 82,
+    "paras": 1064
+   }
+  ]
+ },
+ {
+  "src": "7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[0]",
+    "rows": 9,
+    "cols": 4,
+    "nonempty_cells": 16,
+    "first_col": [
+     "Qualitative and quantitative analysis of",
+     "DOI: https://doi.org/10.29303/sjp.v6i1.3",
+     "Article Info",
+     "Received",
+     "Revised",
+     "Accepted",
+     "Citation:"
+    ],
+    "texts": [
+     "Qualitative and quantitative analysis of prednisone chemical",
+     "DOI: https://doi.org/10.29303/sjp.v6i1.358",
+     "Article Info",
+     "Abstract: Currently, there is a phenomenon that shows that m",
+     "Received",
+     ":"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "80b2f61a7e712db0bf6008e48f5a8339b019e1fd4517210d57a45e54958f5e03.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[1].r0c0[13]",
+    "rows": 2,
+    "cols": 3,
+    "nonempty_cells": 6,
+    "first_col": [
+     "1. 일반정보의 수집항목 및 이용에 관한 동의회사는 지원자의 개인정보 중",
+     "2. 개인정보의 제3자 제공에 관한 동의회사는 위와 같이 수집한 일반정보"
+    ],
+    "texts": [
+     "1. 일반정보의 수집항목 및 이용에 관한 동의회사는 지원자의 개인정보 중 성명, 국적, 주소(거주지), 전화",
+     "동의함□",
+     "동의안함□",
+     "2. 개인정보의 제3자 제공에 관한 동의회사는 위와 같이 수집한 일반정보를 인사교류 및 업무처리를 위해 계열",
+     "동의함□",
+     "동의안함□"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "80cf667e8f9fc57a2fc331fcbf9849f912031a158f04d3d4c111e51922d49e73.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "8152a6be0e2692d463da36ddaf0b2828031c074897b03b195b85e22d7b95f70d.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "EDUCATION CODE",
+    "chars": 14,
+    "median_len": 91,
+    "paras": 147
+   }
+  ]
+ },
+ {
+  "src": "82446fbd40ea63013b4dee3de783f20b6e76ce060d71813aa64606e65fdd0565.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "8260988e5047886a56fe965d33b6ec58fb940d2dd470fd82471cc6fb1fde0bc3.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "8406f1c0cc7f5a9fa82aa067bc1dc2c258fdf214d9093a66d7be4c505b5642e2.docx",
+  "d9": [
+   {
+    "path": "body[73]",
+    "rows": 2,
+    "cols": 3,
+    "filled": 1,
+    "texts": [
+     "Наименование учебного заведения",
+     "Период обучения",
+     "Специальность по диплому"
+    ],
+    "nonempty_cells": 3
+   },
+   {
+    "path": "body[77]",
+    "rows": 2,
+    "cols": 5,
+    "filled": 1,
+    "texts": [
+     "Общий",
+     "Педагогический",
+     "Стажгосударственной службы",
+     "По специальности (дляспециалистов субъектов предпринимательства)",
+     "В данной организацииобразования, в том числе на занимаемой должности"
+    ],
+    "nonempty_cells": 5
+   }
+  ],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[4]",
+    "rows": 2,
+    "cols": 3,
+    "nonempty_cells": 4,
+    "first_col": [
+     "6"
+    ],
+    "texts": [
+     "справка   об   отсутствии   динамического   наблюдениянаркол",
+     "6",
+     "Срок временно вакантной должности",
+     "-"
+    ]
+   },
+   {
+    "path": "body[106]",
+    "rows": 3,
+    "cols": 4,
+    "nonempty_cells": 9,
+    "first_col": [
+     "№",
+     "8**",
+     "Итого:"
+    ],
+    "texts": [
+     "№",
+     "Критерии",
+     "Подтверждающий документ",
+     "Кол-во баллов (от 1 до 20)",
+     "8**",
+     "Курсовая подготовка"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Western Australia",
+    "chars": 17,
+    "median_len": 67,
+    "paras": 9715
+   }
+  ]
+ },
+ {
+  "src": "88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "88db1921ee70ffb9b3e031beafd36e8c4aaa1d80c0b4966fb58260d674e7552f.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Приложение к письму",
+    "chars": 19,
+    "median_len": 40,
+    "paras": 11
+   }
+  ]
+ },
+ {
+  "src": "8941a35510208eefb46b314f488cb5c49d6648b5c4399423bbc9dd79037699a0.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "89de609ec1772bb96a54bc3a9bc9552779c55bccb984702fbd6810a9ebdaa7c8.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "8a6ee8e99fd4ecd484ee97c30ff3af081fb44e8405527831459bcb0651d85b5d.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[19]",
+    "rows": 16,
+    "cols": 2,
+    "nonempty_cells": 32,
+    "first_col": [
+     "Award(s) and Title(s):",
+     "Intermediate Awards:",
+     "FHEQ Level for the Final Award:",
+     "Awarding Institution:",
+     "Teaching Institution:",
+     "Location:",
+     "Language of Delivery:",
+     "Modes of Delivery:",
+     "Available as:",
+     "Minimum period of registration:",
+     "Maximum period of registration:",
+     "Entry Requirements:",
+     "Programme Accredited by:",
+     "QAA Subject Benchmark Statements:",
+     "Approved Variants:",
+     "UCAS Code:"
+    ],
+    "texts": [
+     "Award(s) and Title(s):",
+     "MSc Game Development (Programming)MA Game Development (Desig",
+     "Intermediate Awards:",
+     "PgCert PgDip",
+     "FHEQ Level for the Final Award:",
+     "Masters award level 7"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "8d207764b74a794078a90ec05dcb1bca2e0c2b1a23b99598e937bc64c05669d8.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "8de00ce0b1edea00e7a98138b95fe13906cd17c3b706c683b4c2b4c5c23a2be5.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[3]",
+    "rows": 4,
+    "cols": 3,
+    "nonempty_cells": 5,
+    "first_col": [
+     "23.09.2025",
+     "г.  Новоалтайск",
+     "Об усилении мер пожарной безопасностина "
+    ],
+    "texts": [
+     "23.09.2025",
+     "№",
+     "1505",
+     "г.  Новоалтайск",
+     "Об усилении мер пожарной безопасностина объектах жизнеобеспе"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "8efd7a9d7e009a58216fa5e6f1f926acba5bfc2359a8ae86fca4af46e2c4ebf9.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "8f5289cf0b50f2cf10d8ee511e6e46a7abb30f8bebe5c325aa2276f480bbcd42.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "923153f545d5df7c91f085cc700dae8787e20a67d5eba91df89e4d4ce07125d9.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "963cce32a7108f33923bf5930f1b8dfc8c0263fafdcda1a0c280db3aed334273.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "9769ca0eef2aca3e5471df050ab100ab13734cc3af9ec810a9a0801e474b5641.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "97fa04b54f35c0865a9d0947a880167b7f8e74c4d8141503bc4f5e676f4d5002.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "9a535a9efaab9eb1168f9fe9396a505217f1f70249e7fbe1ac2c5410f1e44416.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx",
+  "d9": [
+   {
+    "path": "body[2]",
+    "rows": 2,
+    "cols": 2,
+    "filled": 1,
+    "texts": [
+     "Teachers Job ApplicationJob Reference Number:                                         Closing Date:                                                                                                                                 Job Title:  \tInterview Date:  Service/Location:  Please note all jobs are open to job share unless otherwise stated",
+     "Return address:School"
+    ],
+    "nonempty_cells": 2
+   },
+   {
+    "path": "body[19]",
+    "rows": 2,
+    "cols": 4,
+    "filled": 1,
+    "texts": [
+     "Level",
+     "Subject/Course Title",
+     "Result"
+    ],
+    "nonempty_cells": 3
+   }
+  ],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "9df5416fd90a06d99c2708ae7d01c68741800fb925c36ada7fad0ea8c1bf4512.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "9f0668b6bffaaf7f498a16a60a9e0607afac047602466979795ba07d56f6a6be.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "a0a38a3d00f0b0b112917ad93f2557253c1e04878356087dd27d0bbad0af81a3.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "a2545f5af0c0970fa1ce2204e0b01d70c6c70ee4fc4dc1192dae7e5451892172.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "a30e2b8292a9e46a01f0960df2556edcd8b379d17b8ec8df8097fce126d43658.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "a57732c3537d9d458a0f8b7b7c73a47e8c83e23f07b4ed4c90ecac290983d9d8.docx",
+  "d9": [
+   {
+    "path": "body[45]",
+    "rows": 5,
+    "cols": 6,
+    "filled": 1,
+    "texts": [
+     "경 력사 항",
+     "근 무 처",
+     "직 위",
+     "담당업무",
+     "근무기간",
+     "퇴직사유"
+    ],
+    "nonempty_cells": 6
+   },
+   {
+    "path": "body[48]",
+    "rows": 4,
+    "cols": 5,
+    "filled": 1,
+    "texts": [
+     "자 격면 허",
+     "종 류",
+     "시행기관",
+     "취득일자",
+     "비 고"
+    ],
+    "nonempty_cells": 5
+   },
+   {
+    "path": "body[54]",
+    "rows": 3,
+    "cols": 5,
+    "filled": 1,
+    "texts": [
+     "외국어 능력",
+     "언어",
+     "공인시험명",
+     "시행일",
+     "점수"
+    ],
+    "nonempty_cells": 5
+   }
+  ],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "a87a83f5065bdfab0ad131718679b39fb966b6d384238419c2c716c9df56b7c2.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Chapter Twenty",
+    "chars": 14,
+    "median_len": 138,
+    "paras": 105
+   }
+  ]
+ },
+ {
+  "src": "a8d093bbda3ac871ebd313d6e7bae1ff62dfdc19d8fa96a3b52b7751e4a2bbf0.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx",
+  "d9": [
+   {
+    "path": "body[48]",
+    "rows": 7,
+    "cols": 6,
+    "filled": 1,
+    "texts": [
+     "№п\\п",
+     "Решаемая задача*",
+     "Мероприятие, его содержание, место проведения",
+     "Дата начала",
+     "Датаокончания",
+     "Ожидаемые результаты"
+    ],
+    "nonempty_cells": 6
+   }
+  ],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[3]",
+    "rows": 5,
+    "cols": 2,
+    "nonempty_cells": 3,
+    "first_col": [
+     "3.3. Теги (ключевые слова, характеризующ"
+    ],
+    "texts": [
+     "Данное поле не обязательно для заполнения. При наличии видео",
+     "3.3. Теги (ключевые слова, характеризующие деятельность по п",
+     "Данное поле не обязательно для заполнения. Всего можно добав"
+    ]
+   },
+   {
+    "path": "body[7]",
+    "rows": 3,
+    "cols": 2,
+    "nonempty_cells": 4,
+    "first_col": [
+     "8.1. Материалы, подтверждающие наличие п",
+     "9. Цель проекта*"
+    ],
+    "texts": [
+     "8.1. Материалы, подтверждающие наличие проблемы",
+     "Подтвердить существование описанной Вами проблемы можно мате",
+     "9. Цель проекта*",
+     "(не более 600 символов)Данное поле обязательно для заполнени"
+    ]
+   },
+   {
+    "path": "body[9]",
+    "rows": 8,
+    "cols": 5,
+    "nonempty_cells": 10,
+    "first_col": [
+     "10.  Ожидаемые результаты проекта*",
+     "Количественные результаты*"
+    ],
+    "texts": [
+     "10.  Ожидаемые результаты проекта*",
+     "Данное поле обязательно для заполнения. Необходимо самостоят",
+     "Целевые группы",
+     "Количественные результаты",
+     "Качественные результаты и способы их измерения",
+     "Наименование показателя"
+    ]
+   },
+   {
+    "path": "body[19]",
+    "rows": 2,
+    "cols": 2,
+    "nonempty_cells": 2,
+    "first_col": [
+     "7. Ссылки на профили в социальных сетях"
+    ],
+    "texts": [
+     "7. Ссылки на профили в социальных сетях",
+     "(не более 1000 символов)Данное поле можно оставить пустым. П"
+    ]
+   },
+   {
+    "path": "body[35]",
+    "rows": 4,
+    "cols": 2,
+    "nonempty_cells": 4,
+    "first_col": [
+     "Дата начала реализации проекта*",
+     "Дата окончания реализации проекта*"
+    ],
+    "texts": [
+     "Дата начала реализации проекта*",
+     "(ДД.ММ.ГГГГ)Данное поле обязательно для заполнения. Реализац",
+     "Дата окончания реализации проекта*",
+     "(ДД.ММ.ГГГГ.)Данное поле обязательно для заполнения. Реализа"
+    ]
+   },
+   {
+    "path": "body[37]",
+    "rows": 2,
+    "cols": 2,
+    "nonempty_cells": 2,
+    "first_col": [
+     "Обоснование необходимости реализации про"
+    ],
+    "texts": [
+     "Обоснование необходимости реализации проекта в пределах срок",
+     "(не более 1000 символов)Данное поле обязательно для заполнен"
+    ]
+   }
+  ],
+  "d12": [
+   {
+    "path": "body[16]",
+    "text": "(не более 2500 символов)",
+    "chars": 24,
+    "median_len": 147,
+    "paras": 55
+   }
+  ]
+ },
+ {
+  "src": "a9dbf0ebd813e06473d539e42171230be6b5e0fd15f367f57801e5851717525b.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "ab1e9a3d59a8d7f5c0ef28594babf11ff8f17bf51974ab2f4e1325caa33b83c6.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "ab781247fbae868b0cdd5fe019fbc209ec7ecd098880d0e389ac4c03963b0e96.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "ac37b8846c95447ff609007b86dce8d361aed30ec0656d311e679728dbcf8821.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "ae1567e585827f6cbfe40b46dd0ddee69479c08318dc355a9a3204c78f324573.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "ae86f617daeeba25272c568f03c436559c0b4b5075baa00a7d08189f15247715.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "b0878cb800b5d83c26e1293a7a250439c32260745ccd7411b9f3ed0b324ac98d.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "b1abd9b0b9f408ca3d503bb846d8007f69f1be8bc33e87f6d4b2fce4f858b303.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "b20242ef890ea86bb0c68b89f9f83385593c1bd360e3026c34ee09e8f1353958.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "b2fdc8ba6c613424a853092ba76593dfbc9b9c13c44dc62532b417cf0d67e63b.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "b4942b5b461390250c459607433b9d08cdf0ee6b9a68e091956326c7131c0a3e.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "b5880dd018a0db0c505979f5ec6198835fdb9edd0cd847918dee1fe97d191c82.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[136]",
+    "rows": 3,
+    "cols": 2,
+    "nonempty_cells": 5,
+    "first_col": [
+     "2022년도 제12회 계약심의위원회 회의록",
+     "발언자",
+     "위원장간사위원장간사(구매팀장)위원장위원들위원장제안부서장(설비자재팀장)위원"
+    ],
+    "texts": [
+     "2022년도 제12회 계약심의위원회 회의록",
+     "발언자",
+     "발언내용",
+     "위원장간사위원장간사(구매팀장)위원장위원들위원장제안부서장(설비자재팀장)위원장",
+     "성원이 되었는지 보고해주십시오. 공사 계약심의위원회 설치 및 운영에 관한 내규 제6조에 의거, 재적위원 8명"
+    ]
+   },
+   {
+    "path": "body[138]",
+    "rows": 2,
+    "cols": 2,
+    "nonempty_cells": 4,
+    "first_col": [
+     "발언자",
+     "○○○위원제안부서장(설비자재팀장)위 원 장감사실장제안부서장(설비자재팀장)"
+    ],
+    "texts": [
+     "발언자",
+     "발언내용",
+     "○○○위원제안부서장(설비자재팀장)위 원 장감사실장제안부서장(설비자재팀장)◆◆◆위원간사◆◆◆위원간사제안부서장(",
+     "앞에 전시된 별첨 샘플 자료를 설명해주시기 바랍니다.별첨 샘플 자료(페트칩, HDPE, 수축필름 등)에 대해"
+    ]
+   },
+   {
+    "path": "body[140]",
+    "rows": 2,
+    "cols": 2,
+    "nonempty_cells": 4,
+    "first_col": [
+     "발언자",
+     "◆◆◆위원간사감사실장제안부서장(설자재팀장)개발사업본부장◐◐◐위원제안부서장"
+    ],
+    "texts": [
+     "발언자",
+     "발언내용",
+     "◆◆◆위원간사감사실장제안부서장(설자재팀장)개발사업본부장◐◐◐위원제안부서장(설자재팀장)◆◆◆위원제안부서장(설자",
+     "국가에서 계약시 단가계약의 경우에는 최대납품요구량의 10%를 받습니다. 코로나로 인해서는 5%를 적용합니다."
+    ]
+   },
+   {
+    "path": "body[142]",
+    "rows": 2,
+    "cols": 2,
+    "nonempty_cells": 4,
+    "first_col": [
+     "발언자",
+     "◆◆◆위원제안부서장(설자재팀장)◆◆◆위원제안부서장(설자재팀장)감사실장제안"
+    ],
+    "texts": [
+     "발언자",
+     "발언내용",
+     "◆◆◆위원제안부서장(설자재팀장)◆◆◆위원제안부서장(설자재팀장)감사실장제안부서장(설자재팀장)○○○위원제안부서장",
+     "앞으로도 물품복수낙찰제로 운영하실 예정인가요네 특별한 사유가 아닌한 물품복수낙찰제로 할 예정입니다.가격적인 "
+    ]
+   },
+   {
+    "path": "body[144]",
+    "rows": 2,
+    "cols": 2,
+    "nonempty_cells": 4,
+    "first_col": [
+     "발언자",
+     "제안부서장(설자재팀장)◆◆◆위원제안부서장(설자재팀장)◆◆◆위원제안부서장("
+    ],
+    "texts": [
+     "발언자",
+     "발언내용",
+     "제안부서장(설자재팀장)◆◆◆위원제안부서장(설자재팀장)◆◆◆위원제안부서장(설자재팀장)◆◆◆위원감사실장위원장위원",
+     "네 그렇게 하도록 하겠습니다.월변동단가는 어떻게 운영되나요국제시시나 국내시세 등 어떠한 기준을 잡고 변동률에"
+    ]
+   },
+   {
+    "path": "body[146]",
+    "rows": 2,
+    "cols": 2,
+    "nonempty_cells": 4,
+    "first_col": [
+     "발언자",
+     "위원장감사실장제안부서장(설자재팀장)위원장위원들위원장위원장위원장제안부서장("
+    ],
+    "texts": [
+     "발언자",
+     "발언내용",
+     "위원장감사실장제안부서장(설자재팀장)위원장위원들위원장위원장위원장제안부서장(설자재팀장)◐◐◐위원",
+     "의안번호 제2022-22호 의안명 “캡 제조용 HDPE CHIP 구매” 계약방법 등 심의안건에 대해 위원님들"
+    ]
+   },
+   {
+    "path": "body[148]",
+    "rows": 2,
+    "cols": 2,
+    "nonempty_cells": 4,
+    "first_col": [
+     "발언자",
+     "제안부서장(설자재팀장)위원장위원들위 원 장위원장위원장위원들위원장위원장감사"
+    ],
+    "texts": [
+     "발언자",
+     "발언내용",
+     "제안부서장(설자재팀장)위원장위원들위 원 장위원장위원장위원들위원장위원장감사실장제안부서장(설자재팀장)",
+     "네 그렇습니다.특별한 의견 없으시면 의안번호 제2022-23호 의안명 “수축필름 제조・구매” 계약방법 등 심"
+    ]
+   },
+   {
+    "path": "body[150]",
+    "rows": 2,
+    "cols": 2,
+    "nonempty_cells": 4,
+    "first_col": [
+     "발언자",
+     "감사실장위원장제안부서장(설자재팀장)위원장◆◆◆위원제안부서장(설자재팀장)◆"
+    ],
+    "texts": [
+     "발언자",
+     "발언내용",
+     "감사실장위원장제안부서장(설자재팀장)위원장◆◆◆위원제안부서장(설자재팀장)◆◆◆위원제안부서장(설자재팀장)◆◆◆위",
+     "입찰 나가기 전까지 정리가 된다고 보면 될까요 입찰이 언제 나갈 예정이죠11월 초에 나갈 예정입니다.그러면 "
+    ]
+   },
+   {
+    "path": "body[153]",
+    "rows": 2,
+    "cols": 2,
+    "nonempty_cells": 4,
+    "first_col": [
+     "발언자",
+     "위원장위원들위원장위원장위원장제안부서장(설자재팀장)위원장위원장위원들위원장"
+    ],
+    "texts": [
+     "발언자",
+     "발언내용",
+     "위원장위원들위원장위원장위원장제안부서장(설자재팀장)위원장위원장위원들위원장",
+     "그러면 의견 없으시면 의안번호 제2022-25호 의안명 “수롤상표 구매” 계약방법 등 심의에 관해서 원안의결"
+    ]
+   },
+   {
+    "path": "body[156]",
+    "rows": 2,
+    "cols": 2,
+    "nonempty_cells": 4,
+    "first_col": [
+     "발언자",
+     "위원장◆◆◆위원제안부서장(설자재팀장)◆◆◆위원제안부서장(설자재팀장)위원장"
+    ],
+    "texts": [
+     "발언자",
+     "발언내용",
+     "위원장◆◆◆위원제안부서장(설자재팀장)◆◆◆위원제안부서장(설자재팀장)위원장위원장위원들위원장",
+     "의안번호 제2022-27호 의안명 “스트레치후드필름 제조․구매” 계약방법 등 심의안건에 대해 위원님들 의견 "
+    ]
+   },
+   {
+    "path": "body[158]",
+    "rows": 2,
+    "cols": 2,
+    "nonempty_cells": 4,
+    "first_col": [
+     "발언자",
+     "위원장위원장위원들위원장위원장제안부서장(개발1팀장)위원장위원장제안부서장(개"
+    ],
+    "texts": [
+     "발언자",
+     "발언내용",
+     "위원장위원장위원들위원장위원장제안부서장(개발1팀장)위원장위원장제안부서장(개발1팀장)",
+     "의안번호 제2022-28호 의안명 “파레트필름 제조․구매” 계약방법 등 심의안건에 대해 위원님들 의견 있으시"
+    ]
+   },
+   {
+    "path": "body[163]",
+    "rows": 4,
+    "cols": 2,
+    "nonempty_cells": 8,
+    "first_col": [
+     "발언자",
+     "○○○위원제안부서장(개발1팀장)○○○위원제안부서장(개발1팀장)■■■위원제",
+     "발언자",
+     "위원장제안부서장(개발1팀장)위원장위원장위원들위원장위원장위원장"
+    ],
+    "texts": [
+     "발언자",
+     "발언내용",
+     "○○○위원제안부서장(개발1팀장)○○○위원제안부서장(개발1팀장)■■■위원제안부서장(개발1팀장)◐◐◐위원제안부서",
+     "입찰시 지역가점에 대해 말씀해 주세요투표제를 원칙으로, 채점제를 운용하고 있는데 채점제 진행시 지역업체 참여",
+     "발언자",
+     "발언내용"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "b79f219ecd73ea30d507d83d68cc49ea1d226917c6af188eb6411e18631800ab.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "b82ad3216a6ebc04676f45379eb279062b630a95b651022f6aa12b9ddc890784.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Приложение",
+    "chars": 10,
+    "median_len": 69,
+    "paras": 95
+   }
+  ]
+ },
+ {
+  "src": "b8f3950d0b66624c95df3a42d7400bb088d04fc3f3660d689e6369314ce12a6f.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "bb62067c9f5cf121cad86b85ad09141d7d98e062b0e6495471527b6e7a8b2505.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "bd665046d19ab2feffca5273de72b26b5958041828a6548db6a492c183f723b6.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "c1b3b97207ddf69f4e6c9342201210ae0bf28613e637348ef6d4cf244b360414.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "S3 Table. General gait training program",
+    "chars": 39,
+    "median_len": 39,
+    "paras": 2
+   }
+  ]
+ },
+ {
+  "src": "c1fe3806ed248787728e8d4556ba35e120ef5ea928214d92247eddbe04521164.docx",
+  "d9": [
+   {
+    "path": "body[21]",
+    "rows": 2,
+    "cols": 4,
+    "filled": 1,
+    "texts": [
+     "№",
+     "Орган, выдавший уведомление",
+     "Номер документа",
+     "Дата документа"
+    ],
+    "nonempty_cells": 4
+   }
+  ],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Приложение №5",
+    "chars": 13,
+    "median_len": 42,
+    "paras": 31
+   }
+  ]
+ },
+ {
+  "src": "c2538dfec0d613d2bf90f276f23373862f9894bed234870d96d6be534baef75e.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "c5d2df19b791aea8189aec79676d04c7716c74e7f225cd5a5d9d3255dbec9d41.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "c5fa5b6a59c5949196b01fe6a6d4718b58b2bc5ce83b4a2c013024070def486c.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "You may view a consultation which has abbreviations in. We hope you find this glossary of ",
+    "chars": 249,
+    "median_len": 249,
+    "paras": 4
+   }
+  ]
+ },
+ {
+  "src": "c63f32d2f36e34fe920f31bbf48fb640e5904a25bdfcc42f935ebc97ccb1d713.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "cce7f075c67020b91f7ef34703686780b0f8c6b6dcfbf7deb3db807030f60355.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "d03d5576fb7eda9aeaf9dde22a01ff3fd409822b1c728427454e541594f2fc8e.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "d16ad0960d4e3666d18b4635f6b1f43234c2377c241ff8c99b068f18de586a5a.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "d252130bf1b226006937f2806397c0c9f59e8d0aaac396331cc0b31a72e00e2d.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "d341b469b034a583f0bd55acf10c9dfe9b6f590fda70c1125f5a4fe0a6279b24.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Over Hall Computing Knowledge and Skills Progression Overview",
+    "chars": 61,
+    "median_len": 61,
+    "paras": 7
+   }
+  ]
+ },
+ {
+  "src": "d63eda996cbe13f6b3004e29b42af2761a6b218b49ebe28380ad6cd2e86cc968.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "d70ca03f952bfc5c32f6306502f9b1853d1e9ad1a37f8f716af158166e4df5fc.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "d7bdf2fa9f11b77b0a0592d5b82db1044effc71ae7f2fe74827a7e6ed557e2be.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "dbd695fedd60877568e0081a6fac57c415953fff5da6d3c1398975f0a5f65c38.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "dc388899988415e73828f8f7d918eb24a0529583b58b40035c2f68174236d81f.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "dc73b28993fa8893faadc55255144f31617436eed2ff73907db25c387acb2357.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "dd2425f70a8e9fa126faf1f5e97d52fc4d59d91340054fee4f3bc8a652d80db0.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "dd6db879208a1bfc31bbe5fb40bd073360506942c58dde0b3901ba6d859ee3ca.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[1]",
+    "text": "귀 교의 무궁한 발전을 기원합니다.",
+    "chars": 19,
+    "median_len": 25,
+    "paras": 24
+   }
+  ]
+ },
+ {
+  "src": "df3968f8a62828dc566b2ada0a9f0167a2fa1a871004af71fbe566ffd030e84d.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[32]",
+    "rows": 4,
+    "cols": 3,
+    "nonempty_cells": 10,
+    "first_col": [
+     "Commencement information",
+     "Column 1",
+     "Provisions",
+     "1.  The whole of this instrument"
+    ],
+    "texts": [
+     "Commencement information",
+     "Column 1",
+     "Column 2",
+     "Column 3",
+     "Provisions",
+     "Commencement"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "dfc8d05f4aa3ba5ea77c0db4429e2d83d991da6cf5192af7ae3b4c46571267b9.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "e07c4d6468750e91446ecd0672a85ea7d694735ed6e90759e4ffecf7b7d19bfb.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "e230134d9e6783bcf87cc8445b15fd6d1b6d26d270216810c4f1460504fd62c3.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[274]",
+    "rows": 2,
+    "cols": 2,
+    "nonempty_cells": 4,
+    "first_col": [
+     "Providers",
+     "Diverse, competitive and relatively stab"
+    ],
+    "texts": [
+     "Providers",
+     "Enabling Environment",
+     "Diverse, competitive and relatively stable range of provider",
+     "High visibility of providersHigh quality market information "
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "e5d228abc8c92d912aba2498a6d34fd2e7eaf2a5007b084755619211b0dee1f1.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "eb1eea3a774fdeaf29f907c07703fb4976ae90c1373267559c6602bd129f9220.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "eb5d873ffed2a68ecd97d0e00a7479834b495c59e1e08138a1d8a3b41469572e.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "eda830930f8f833d881fbc2aafb7eb0fcd73953ce54002b9f65a9c9238c36050.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Утвержден Приказом председателя",
+    "chars": 31,
+    "median_len": 72,
+    "paras": 132
+   }
+  ]
+ },
+ {
+  "src": "ee29578b85ef26c7c80dc5e5a22c16c40e7fac60acbcb7c5cac33bda98952907.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "ee9f244b954dd45f30af4cb2e155a15c062fd0605c32552a71cc8748dfaa1028.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Евгений Замятин. МЫ (1921/1922)",
+    "chars": 31,
+    "median_len": 130,
+    "paras": 127
+   }
+  ]
+ },
+ {
+  "src": "efcb80a748ba4be3c5086a199b156e2b4470cd208d60f7158676ca960ba04e51.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "f12dff0867e3da09528930ea18a1e34c125ef3b5e4ff592516e9b8b3e3adc40b.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "f1dc64d49d4435f4839b7a758520dda668f93f1f39780a61855e2e6af8fff3b7.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "f457e50ccbe747b986224b41a0445811f817962a8c664a9dcb56b531dddea0e8.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "f47d36aec7ea24f637a7bedb869ca2d4c121ee9523d9901acb2d4ea0e8f445c0.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "f53ffa23f5f525834bca3081cfb085ac17e22f82483e68bca46c177c62513ee7.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "f630daa01d169c3bec9b955aff286b5972d9477d4783079cfd1ceb48ef2fee79.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "f75e766484ce5d8f9fbb118860eefa84cfe9ee8150a1f3cfe9a7929bcb0e53a5.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "f85d001f56a72eab46a8d6cf5c792f0a76336f7b8142d50e11578386a02ecca7.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "fabd4f669bc1eb1e624aa761370de4ec47d9bbc5a3df820eb579d551f2645983.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[0]",
+    "text": "Fort Braden PTO Meeting Minutes",
+    "chars": 31,
+    "median_len": 49,
+    "paras": 16
+   }
+  ]
+ },
+ {
+  "src": "fd70c4d542b35994ac8eabf2ec79279ad57c61f5da0fbb23feb4b5ae05305ffd.docx",
+  "d9": [
+   {
+    "path": "body[3]",
+    "rows": 2,
+    "cols": 1,
+    "filled": 1,
+    "texts": [
+     "(название дисциплины)"
+    ],
+    "nonempty_cells": 1
+   }
+  ],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "fdd29d940a45bd722bd08b6cbe2cc0f85e5278d3a5958cf65862c81347c13aeb.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "academic_008.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "finance_019.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [
+   {
+    "path": "body[638]",
+    "rows": 5,
+    "cols": 2,
+    "nonempty_cells": 9,
+    "first_col": [
+     "TOURISM AND EVENTS QUEENSLAND BOARD",
+     "Act or instrument",
+     "Functions",
+     "Achievements",
+     "Financial reporting"
+    ],
+    "texts": [
+     "TOURISM AND EVENTS QUEENSLAND BOARD",
+     "Act or instrument",
+     "Tourism and Events Queensland Act 2012",
+     "Functions",
+     "The primary role of TEQ’s Board is to provide strategic dire",
+     "Achievements"
+    ]
+   },
+   {
+    "path": "body[645]",
+    "rows": 2,
+    "cols": 3,
+    "nonempty_cells": 5,
+    "first_col": [
+     "No. scheduled meetings/sessions",
+     "Total out of pocket expenses"
+    ],
+    "texts": [
+     "No. scheduled meetings/sessions",
+     "Board:Ordinary board meetings: 5Special board meetings: 0",
+     "Committees:Audit and Remuneration Committee meetings: 4Event",
+     "Total out of pocket expenses",
+     "$510.07"
+    ]
+   },
+   {
+    "path": "body[648]",
+    "rows": 5,
+    "cols": 2,
+    "nonempty_cells": 9,
+    "first_col": [
+     "GOLD COAST EVENTS MANAGEMENT LTD",
+     "Act or instrument",
+     "Functions",
+     "Achievements",
+     "Financial reporting"
+    ],
+    "texts": [
+     "GOLD COAST EVENTS MANAGEMENT LTD",
+     "Act or instrument",
+     "Corporations Act 2001",
+     "Functions",
+     "Gold Coast Events Management Ltd (GCEM) trades as Events Man",
+     "Achievements"
+    ]
+   }
+  ],
+  "d12": []
+ },
+ {
+  "src": "legal_007.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "legal_019.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "legal_021.docx",
+  "d9": [
+   {
+    "path": "body[331]",
+    "rows": 6,
+    "cols": 5,
+    "filled": 1,
+    "texts": [
+     "Member",
+     "Organization",
+     "Role or Position"
+    ],
+    "nonempty_cells": 3
+   }
+  ],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ },
+ {
+  "src": "policy_001.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": [
+   {
+    "path": "body[4]",
+    "text": "PURPOSE:\tThe purpose of this policy is to provide policies and procedures related to trave",
+    "chars": 121,
+    "median_len": 184,
+    "paras": 26
+   }
+  ]
+ },
+ {
+  "src": "technical_006.docx",
+  "d9": [],
+  "d10": [],
+  "d2": [],
+  "d12": []
+ }
+]

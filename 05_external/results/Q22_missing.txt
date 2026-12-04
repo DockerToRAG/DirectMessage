@@ -1,0 +1,172 @@
+# Q-22 · `(다) 꼬리는 출력에 있는데 앞자리에 라벨이 없다` 전수 — 25줄
+
+05_external/data/docx-corpus/files/43e0fe2175cfbe176e8ab55f8f5848c37d2ae724b2f8fc6959d0f493fb983b83.docx
+   body[18].r2c1[1]               라벨='\uf0b7'   numFmt=bullet         표 칸 · DB=list/bullet
+   꼬리 'Belonging,BeingandBecomi' · 둘째 신호 드러난다
+   앞자리[0] '에나와있습니다.<br>-['               창 안에 라벨 없다
+   출력 줄[0] '| **조기 교육 및 보육 정책과 장애인차별금지법 일치시키기** | 조기 교육 및 보육 기관에서 장애 아동을 지원하는 방법에 대한 상세내용이 2022년 개정된 국가 공인 학습 프레'
+05_external/data/docx-corpus/files/43e0fe2175cfbe176e8ab55f8f5848c37d2ae724b2f8fc6959d0f493fb983b83.docx
+   body[18].r2c1[2]               라벨='\uf0b7'   numFmt=bullet         표 칸 · DB=list/bullet
+   꼬리 'MyTime,OurPlace:Framewor' · 둘째 신호 드러난다
+   앞자리[0] 'meworks)<br>-['               창 안에 라벨 없다
+   출력 줄[0] '| **조기 교육 및 보육 정책과 장애인차별금지법 일치시키기** | 조기 교육 및 보육 기관에서 장애 아동을 지원하는 방법에 대한 상세내용이 2022년 개정된 국가 공인 학습 프레'
+05_external/data/docx-corpus/files/57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx
+   body[426]                      라벨='(a)'      numFmt=lowerLetter    본문 · DB=list/ordered
+   꼬리 '1.Aswornlawenforcementof' · 둘째 신호 드러난다
+   앞자리[0] 'siteandis:(a)\\'              창 안에 라벨 있다
+   앞자리[1] 'siteandis:(a)\\'              창 안에 라벨 있다
+   출력 줄[0] '(a) \\1. A sworn law enforcement officer; or'
+   출력 줄[1] '(a) \\1. A sworn law enforcement officer; or'
+05_external/data/docx-corpus/files/57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx
+   body[480]                      라벨='(a)'      numFmt=lowerLetter    본문 · DB=list/ordered
+   꼬리 '1.Aswornlawenforcementof' · 둘째 신호 드러난다
+   앞자리[0] 'siteandis:(a)\\'              창 안에 라벨 있다
+   앞자리[1] 'siteandis:(a)\\'              창 안에 라벨 있다
+   출력 줄[0] '(a) \\1. A sworn law enforcement officer; or'
+   출력 줄[1] '(a) \\1. A sworn law enforcement officer; or'
+05_external/data/docx-corpus/files/a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx
+   body[15].r1c0[0]               라벨='2.'       numFmt=decimal        표 칸 · DB=list/ordered
+   꼬리 'Руководительпроекта' · 둘째 신호 안 드러난다
+   앞자리[0] 'ты.||||||||10.'               창 안에 라벨 없다
+   앞자리[1] '.||||||||18.1.'               창 안에 라벨 없다
+   출력 줄[0] '| **10. Руководитель организации*** | Фамилия | Имя | Отчество | Должность |'
+   출력 줄[1] '| **18.1.** **Руководители коллегиального органа управления организации** | Фамилия | Имя | Отчество'
+05_external/data/docx-corpus/files/b2fdc8ba6c613424a853092ba76593dfbc9b9c13c44dc62532b417cf0d67e63b.docx
+   body[22]                       라벨='\uf0b7'   numFmt=bullet         본문 · DB=list/bullet
+   꼬리 'OncologyCenterofExcellen' · 둘째 신호 드러난다
+   앞자리[0] '이원주민및기타태평양섬주민)'               창 안에 라벨 없다
+   앞자리[1] '하십시오.##추가사항:-['               창 안에 라벨 없다
+   출력 줄[0] 'Oncology Center of Excellence (OCE)의 ASIATICA 프로젝트는 암이 발병한 아시아계 미국인 (Asian American, AA), 하와이 원주민 및 '
+   출력 줄[1] '- [Oncology Center of Excellence](https://www.fda.gov/about-fda/fda-organization/oncology-center-exc'
+05_external/data/docx-corpus/files/b2fdc8ba6c613424a853092ba76593dfbc9b9c13c44dc62532b417cf0d67e63b.docx
+   body[24]                       라벨='\uf0b7'   numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '암에관한대화(ConversationsonCa' · 둘째 신호 안 드러난다
+   앞자리[0] '다.-2021년7월29일:'               창 안에 라벨 없다
+   앞자리[1] '))-2023년3월28일:'               창 안에 라벨 없다
+   출력 줄[0] '- 2021 년 7 월 29 일: 암에 관한 대화 (Conversations on Cancer) - 아시아계 미국인 및 태평양 섬 주민 공동체의 형평성 향상: 인종차별과 불평등 ('
+   출력 줄[1] '- 2023 년 3 월 28 일: 암에 관한 대화 (Conversations on Cancer) – 암에 걸린 AA&NHPI 환자를 위한 보다 평등한 미래를 위하여 ([Advanc'
+05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx
+   body[303]                      라벨='②'        numFmt=decimalEnclosedCircle 본문 · DB=list/ordered
+   꼬리 '하이퍼링크걸기:-링크종류:주소(URL),이메' · 둘째 신호 안 드러난다
+   앞자리[0] 'ia/img017.png)'               창 안에 라벨 없다
+   출력 줄 (꼬리 앞 10자를 담은 줄이 없다)
+05_external/data/docx-corpus/files/c63f32d2f36e34fe920f31bbf48fb640e5904a25bdfcc42f935ebc97ccb1d713.docx
+   body[5]                        라벨='•'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '1.Целисоздания' · 둘째 신호 드러난다
+   앞자리[0] '##Содержание-['               창 안에 라벨 없다
+   앞자리[1] 's.xhtml#id5)##'               창 안에 라벨 없다
+   출력 줄[0] '- [1. Цели создания](#goals.xhtml)'
+   출력 줄[1] '## 1. Цели создания'
+05_external/data/docx-corpus/files/c63f32d2f36e34fe920f31bbf48fb640e5904a25bdfcc42f935ebc97ccb1d713.docx
+   body[6]                        라벨='•'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '2.Условныеобозначения' · 둘째 신호 드러난다
+   앞자리[0] 'goals.xhtml)-['               창 안에 라벨 없다
+   앞자리[1] 'рганизацией.##'               창 안에 라벨 없다
+   출력 줄[0] '- [2. Условные обозначения](#glossary.xhtml)'
+   출력 줄[1] '## 2. Условные обозначения'
+05_external/data/docx-corpus/files/c63f32d2f36e34fe920f31bbf48fb640e5904a25bdfcc42f935ebc97ccb1d713.docx
+   body[7]                        라벨='•'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '3.Стандартныепроцессы' · 둘째 신호 드러난다
+   앞자리[0] 'ssary.xhtml)-['               창 안에 라벨 없다
+   앞자리[1] 'окамтаблицы.##'               창 안에 라벨 없다
+   출력 줄[0] '- [3. Стандартные процессы](#processes.xhtml)'
+   출력 줄[1] '## 3. Стандартные процессы'
+05_external/data/docx-corpus/files/c63f32d2f36e34fe920f31bbf48fb640e5904a25bdfcc42f935ebc97ccb1d713.docx
+   body[8]                        라벨='•'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '4.ТребованиякразработкеИ' · 둘째 신호 드러난다
+   앞자리[0] 'esses.xhtml)-['               창 안에 라벨 없다
+   앞자리[1] 'показателями##'               창 안에 라벨 없다
+   출력 줄[0] '- [4. Требования к разработке ИС «Synergy Experience»](#requirements.xhtml)'
+   출력 줄[1] '- [4.4. Требования к модулю «Анализ впечатлений» (CJM, доступно только в Synergy)](#requirements.xht'
+05_external/data/docx-corpus/files/c63f32d2f36e34fe920f31bbf48fb640e5904a25bdfcc42f935ebc97ccb1d713.docx
+   body[9]                        라벨='–'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '4.1.ОбщиетребованиякСист' · 둘째 신호 드러난다
+   앞자리[0] 'ments.xhtml)-['               창 안에 라벨 없다
+   앞자리[1] 'Experience»###'               창 안에 라벨 없다
+   출력 줄[0] '- [4.1. Общие требования к Системе](#requirements.xhtml#id1)'
+   출력 줄[1] '### 4.1. Общие требования к Системе'
+05_external/data/docx-corpus/files/c63f32d2f36e34fe920f31bbf48fb640e5904a25bdfcc42f935ebc97ccb1d713.docx
+   body[10]                       라벨='–'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '4.2.ТребованиякмодулямСи' · 둘째 신호 드러난다
+   앞자리[0] 's.xhtml#id1)-['               창 안에 라벨 없다
+   앞자리[1] 'окументов.|###'               창 안에 라벨 없다
+   출력 줄[0] '- [4.2. Требования к модулям Системы](#requirements.xhtml#id2)'
+   출력 줄[1] '### 4.2. Требования к модулям Системы'
+05_external/data/docx-corpus/files/c63f32d2f36e34fe920f31bbf48fb640e5904a25bdfcc42f935ebc97ccb1d713.docx
+   body[11]                       라벨='–'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '4.3.Требованиякмодулю«От' · 둘째 신호 드러난다
+   앞자리[0] 's.xhtml#id2)-['               창 안에 라벨 없다
+   앞자리[1] 'казателей.|###'               창 안에 라벨 없다
+   출력 줄[0] '- [4.3. Требования к модулю «Отзывы»](#requirements.xhtml#id3)'
+   출력 줄[1] '### 4.3. Требования к модулю «Отзывы»'
+05_external/data/docx-corpus/files/c63f32d2f36e34fe920f31bbf48fb640e5904a25bdfcc42f935ebc97ccb1d713.docx
+   body[12]                       라벨='–'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '4.4.Требованиякмодулю«Ан' · 둘째 신호 드러난다
+   앞자리[0] 's.xhtml#id3)-['               창 안에 라벨 없다
+   앞자리[1] 'нияуслуги.|###'               창 안에 라벨 없다
+   출력 줄[0] '- [4.4. Требования к модулю «Анализ впечатлений» (CJM, доступно только в Synergy)](#requirements.xht'
+   출력 줄[1] '### 4.4. Требования к модулю «Анализ впечатлений» (CJM, доступно только в Synergy)'
+05_external/data/docx-corpus/files/c63f32d2f36e34fe920f31bbf48fb640e5904a25bdfcc42f935ebc97ccb1d713.docx
+   body[13]                       라벨='–'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '4.5.Требованиякмодулю«Пр' · 둘째 신호 드러난다
+   앞자리[0] 'cjm-synergy)-['               창 안에 라벨 없다
+   앞자리[1] 'положение.|###'               창 안에 라벨 없다
+   출력 줄[0] '- [4.5. Требования к модулю «Проблемы»](#requirements.xhtml#id4)'
+   출력 줄[1] '### 4.5. Требования к модулю «Проблемы»'
+05_external/data/docx-corpus/files/c63f32d2f36e34fe920f31bbf48fb640e5904a25bdfcc42f935ebc97ccb1d713.docx
+   body[14]                       라벨='–'        numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '4.6.Требованиякмодулю«Ан' · 둘째 신호 드러난다
+   앞자리[0] 's.xhtml#id4)-['               창 안에 라벨 없다
+   앞자리[1] 'елейнанее.|###'               창 안에 라벨 없다
+   출력 줄[0] '- [4.6. Требования к модулю «Аналитика»](#requirements.xhtml#id5)'
+   출력 줄[1] '### 4.6. Требования к модулю «Аналитика»'
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[21]                       라벨='\uf0b7'   numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '1단계)절차에대해알아보기(p.7)' · 둘째 신호 드러난다
+   앞자리[0] '동계획세우기)(p.7)-['               창 안에 라벨 없다
+   앞자리[1] '을설명한계획안입니다!###'               창 안에 라벨 없다
+   출력 줄[0] '- [1단계) 절차에 대해 알아보기](#_1단계)_절차에_대해)(p. 7)'
+   출력 줄[1] '### 1단계) 절차에 대해 알아보기'
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[25]                       라벨='\uf0b7'   numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '2단계)근거자료모으기(p.15)' · 둘째 신호 드러난다
+   앞자리[0] '기록유지를)(p.15)-['               창 안에 라벨 없다
+   앞자리[1] '(예:편지또는양식).###'               창 안에 라벨 없다
+   출력 줄[0] '- [2단계) 근거 자료 모으기](#_2단계)_근거_자료)(p. 15)'
+   출력 줄[1] '### 2단계) 근거 자료 모으기'
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[30]                       라벨='\uf0b7'   numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '3단계)면담예약하기(p.26)' · 둘째 신호 드러난다
+   앞자리[0] ')근거자료)(p.24)-['               창 안에 라벨 없다
+   앞자리[1] '[3단계)면담예약하기](#'               창 안에 라벨 없다
+   앞자리[2] '5)3.[면담예약하기](#'               창 안에 라벨 없다
+   출력 줄[0] '- [3단계) 면담 예약하기](#_3단계)_면담_예약하기)(p. 26)'
+   출력 줄[1] '3. [면담 예약하기](#_3단계)_면담_예약하기)(p. 26)'
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[32]                       라벨='\uf0b7'   numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '4단계)면담준비하기(p.27)' · 둘째 신호 드러난다
+   앞자리[0] '담세부사항)(p.27)-['               창 안에 라벨 없다
+   앞자리[1] '[4단계)면담준비하기](#'               창 안에 라벨 없다
+   앞자리[2] '6)4.[면담준비하기](#'               창 안에 라벨 없다
+   출력 줄[0] '- [4단계) 면담 준비하기](#_4단계)_면담_준비하기)(p. 27)'
+   출력 줄[1] '4. [면담 준비하기](#_4단계)_면담_준비하기)(p. 27)'
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[53]                       라벨='\uf0b7'   numFmt=bullet         본문 · DB=list/bullet
+   꼬리 '7단계)조정을변경하거나갱신하기(p.48)' · 둘째 신호 드러난다
+   앞자리[0] ')점검하기)(p.47)-['               창 안에 라벨 없다
+   앞자리[1] '니까?[Page47]###'               창 안에 라벨 없다
+   출력 줄[0] '- [7단계) 조정을 변경하거나 갱신하기](#_7단계)_조정을_변경하거나) (p. 48)'
+   출력 줄[1] '7. [조정을 변경하거나 갱신하기](#_7단계)_조정을_변경하거나)(p. 48)'
+05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   body[88]                       라벨='7.'       numFmt=decimal        본문 · DB=list/ordered
+   꼬리 '조정을변경하거나갱신하기(p.48)' · 둘째 신호 드러난다
+   앞자리[0] '기)(p.47)-[7단계)'               창 안에 라벨 없다
+   앞자리[1] '치취하기)(p.43)7.['               창 안에 라벨 있다
+   앞자리[2] 'Page47]###7단계)'               창 안에 라벨 없다
+   출력 줄[0] '- [7단계) 조정을 변경하거나 갱신하기](#_7단계)_조정을_변경하거나) (p. 48)'
+   출력 줄[1] '7. [조정을 변경하거나 갱신하기](#_7단계)_조정을_변경하거나)(p. 48)'
+05_external/data/docx-corpus/files/f85d001f56a72eab46a8d6cf5c792f0a76336f7b8142d50e11578386a02ecca7.docx
+   body[39]                       라벨='3.)'      numFmt=decimal        본문 · DB=list/ordered
+   꼬리 '채널에들어가면화상채팅에참여합니다' · 둘째 신호 안 드러난다
+   앞자리[0] 'ia/img004.png)'               창 안에 라벨 없다
+   출력 줄[0] '3.) ![](media/img004.png) 채널에 들어가면 화상 채팅에 참여합니다'

@@ -10,6 +10,22 @@
 선언하지 않았을 때 서식과 글자만으로 어디까지 되찾는지를 재는 것이고,
 `sample.docx` 처럼 정답지가 없는 실문서에서 기대할 수 있는 상한이다.
 
+## 증인 — **U-2 규칙 ①** (점수와 달리 실패를 만든다)
+
+채점은 정답지 네 문서로만 하므로 **표 안의 판정을 덮지 못한다** — 그 네
+문서에 해체 대상 표의 셀에서 추론으로 올라온 제목이 0건이다. 그래서
+기댓값을 **글자로 적은** 합성 증인을 둔다 (AGENTS.md §6.5).
+
+증인이 묻는 것 셋.
+
+    ① 표 안 · 선언 없음    굵은 짧은 문단   → **제목이 아니다** (규칙 ①)
+    ② 표 안 · 선언 있음    `heading 2`     → **제목이다** (선언은 남는다)
+    ③ 표 밖 · 선언 없음    같은 굵은 문단   → **제목이다**
+
+③ 이 변이를 잡는다 — 추론 경로를 통째로 지우면 ③ 이 깨지고, 표 안의
+예외를 되살리면 ① 이 깨진다. 둘을 한 문서에 담아 **표라는 조건** 하나만
+다르게 뒀다.
+
 사용법:
 
     PYTHONPATH=03_src python3 04_check/headings.py
@@ -21,14 +37,30 @@ import glob
 import os
 import re
 import sys
+import tempfile
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
-from word2md import parse                                    # noqa: E402
-from word2md.dla import headings, stats, walk                # noqa: E402
+from word2md import emit, materialize, parse                 # noqa: E402
+from word2md.dla import headings, pipeline, stats, walk      # noqa: E402
 
 _HEAD = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
+
+# ── 증인의 기댓값. **글자로 적는다** ─────────────────────────────────
+#
+# `(경로, 수준, 출처)` — 제목이 되는 자리 전부다. 표 안의 굵은 문단
+# (`body[3].r0c0[0]`)이 **여기 없다**는 것이 규칙 ① 이다
+# 수준은 **상대값**이다 (`tier - base + 1`). 추론이 올린 `body[2]` 가
+# 최상위를 들고 있고 선언된 `heading 2` 는 그 한 칸 아래이므로 h2 다 —
+# 표 안의 추론 제목이 사라져도 `base` 는 움직이지 않는다 (같은 눈금이었다)
+WITNESS = (
+    ("body[2]", 1, "inferred"),
+    ("body[3].r0c1[0]", 2, "declared"),
+)
+# 표 안에서 추론으로 올라오면 안 되는 자리
+BLOCKED = "body[3].r0c0[0]"
 
 
 def _norm(text: str) -> str:
@@ -55,6 +87,162 @@ def _score(gold, labels):
     missed = sum(1 for k in gold if k not in got)
     extra = sum(1 for k in got if k not in gold)
     return hit, wrong, missed, extra
+
+
+TYPES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+         '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+         'content-types"><Default Extension="xml" ContentType='
+         '"application/xml"/><Override PartName="/word/document.xml" '
+         'ContentType="application/vnd.openxmlformats-officedocument.'
+         'wordprocessingml.document.main+xml"/></Types>')
+RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
+        '2006/relationships"><Relationship Id="rId1" Type="http://schemas.'
+        'openxmlformats.org/officeDocument/2006/relationships/'
+        'officeDocument" Target="word/document.xml"/></Relationships>')
+STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+          'wordprocessingml/2006/main">'
+          '<w:style w:styleId="Heading2"><w:name w:val="heading 2"/>'
+          '</w:style></w:styles>')
+HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/'
+        'wordprocessingml/2006/main"><w:body>')
+TAIL = "</w:body></w:document>"
+
+# 본문 중위 길이를 올리는 긴 문단. `is_candidate` 의 길이 관문이
+# `len(text) > stat.median_len` 이므로 짧은 증인이 통과할 바탕이 필요하다
+LONG = ("이 문단은 본문이다. 길이 관문의 바탕이 되는 중위 길이를 올리려고 "
+        "충분히 길게 적었고 제목 신호는 하나도 주지 않았다.")
+
+
+def _para(body: str, style: str = "", bold: bool = False,
+          outline: int = -1) -> str:
+    pr = "<w:pPr>"
+    if style:
+        pr += '<w:pStyle w:val="%s"/>' % style
+    if outline >= 0:
+        pr += '<w:outlineLvl w:val="%d"/>' % outline
+    pr += "</w:pPr>"
+    rpr = "<w:rPr><w:b/></w:rPr>" if bold else ""
+    return ("<w:p>" + pr + "<w:r>" + rpr
+            + '<w:t xml:space="preserve">%s</w:t>' % body
+            + "</w:r></w:p>")
+
+
+def _cell(body: str) -> str:
+    return "<w:tc>" + body + "</w:tc>"
+
+
+def _witness_doc() -> str:
+    """증인 문서. **표라는 조건 하나만** 다른 굵은 문단 둘을 담는다.
+
+    표는 **1 행**이므로 `degenerate_row` 로 풀린다 — 규칙 ① 이 말하는
+    "풀려 나온 블록" 이 바로 그 칸이다.
+    """
+    body = "".join((
+        _para(LONG),                                   # body[0]
+        _para(LONG),                                   # body[1]
+        _para("표 밖 굵은 문단", bold=True),             # body[2]  ③
+        "<w:tbl><w:tr>"                                # body[3]
+        + _cell(_para("표 안 굵은 문단", bold=True))      #   r0c0  ①
+        + _cell(_para("표 안 선언 제목", style="Heading2"))  # r0c1  ②
+        + "</w:tr></w:tbl>",
+    ))
+    where = os.path.join(tempfile.gettempdir(), "w2m_headings")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "u2_rule1.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", TYPES)
+        zf.writestr("_rels/.rels", RELS)
+        zf.writestr("word/styles.xml", STYLES)
+        zf.writestr("word/document.xml", HEAD + body + TAIL)
+    return path
+
+
+# h7 이상 접힘 증인의 기대값. **글자로 적는다** (AGENTS §6.5) —
+# `emit` 의 상한을 읽어 만들면 그 상수를 바꾼 변이를 놓친다
+FOLD_EXPECT = (("body[8]", 7), ("body[9]", 8))
+FOLD_FORBIDDEN = "#######"
+
+
+def _fold_doc() -> str:
+    """접힘 증인. `outlineLvl` 0~7 을 선언한 문단 여덟을 담는다.
+
+    `headings.label` 이 **상대 수준**을 주므로 단계를 여럿 둬야 7·8 이
+    나온다. 한둘만 두면 압축돼 h7 이 생기지 않는다.
+
+    **코퍼스에는 이 현상이 0 건이다** — `00_test` 20문서에서 h7 이상이
+    하나도 없다(실측). 외부 324경로에서도 26개·6문서뿐이고 검사기는
+    `00_test` 만 본다 (D-25). 그래서 합성 증인이 Red 를 만든다
+    (`once` 가 `w:sdt` 본문 블록에 쓴 것과 같은 방식).
+    """
+    body = "".join([_para(LONG), _para(LONG)]
+                   + [_para("수준 %d 제목" % (k + 1), outline=k)
+                      for k in range(8)])
+    where = os.path.join(tempfile.gettempdir(), "w2m_headings")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "fold_h7.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", TYPES)
+        zf.writestr("_rels/.rels", RELS)
+        zf.writestr("word/styles.xml", STYLES)
+        zf.writestr("word/document.xml", HEAD + body + TAIL)
+    return path
+
+
+def check_fold(bad: list) -> None:
+    """D-63 (a)② · D-85 — **접히는 것을 드러낸다.**
+
+    Markdown 에 `#` 이 여섯까지만 있으므로 접는 것 자체는 피할 수 없다.
+    요구는 **조용히 접지 않는 것**이고, `Output.folded` 가 그 자리를
+    적는다. 이 검사는 세 가지를 본다.
+
+        ① 접힌 자리가 기대와 같은가
+        ② 출력에 `#######` 이 **없는가** (일곱 개를 내면 GFM 이 제목으로
+           읽지 않는다)
+        ③ 접힌 블록의 글자가 출력에 **남아 있는가**
+    """
+    doc = parse.parse(_fold_doc())
+    labels = pipeline.run(doc)
+    result = materialize.apply(labels.refined, labels.tables,
+                               walk.tables(doc), pages=labels.pages1)
+    out = emit.render(doc, labels, result)
+    print()
+    print("## 증인 — h7 이상 접힘 (D-63 (a)② · D-85)")
+    for path, raw in out.folded:
+        print("   %-20s 원래 h%d → `######`" % (path, raw))
+    if not out.folded:
+        print("   (접힌 자리 없음)")
+    if out.folded != FOLD_EXPECT:
+        bad.append("접힘 증인 — 접힌 자리가 %s 다 (기대 %s)"
+                   % (list(out.folded), list(FOLD_EXPECT)))
+    if FOLD_FORBIDDEN in out.markdown:
+        bad.append("접힘 증인 — 출력에 `%s` 가 있다" % FOLD_FORBIDDEN)
+    for _path, raw in FOLD_EXPECT:
+        text = "수준 %d 제목" % raw
+        if text not in out.markdown:
+            bad.append("접힘 증인 — 접힌 블록의 글자가 사라졌다: %r" % text)
+
+
+def check_witness(bad: list) -> None:
+    """규칙 ① — 표에서 풀려 나온 블록은 **선언된 제목만** 제목이 된다."""
+    doc = parse.parse(_witness_doc())
+    labels = pipeline.run(doc)
+    got = tuple((item.path, item.level, item.source)
+                for item in labels.headings)
+    print()
+    print("## 증인 — U-2 규칙 ① (표 안은 선언만)")
+    for row in got:
+        print("   %-20s h%d  %s" % row)
+    if not got:
+        print("   (제목 없음)")
+    if got != WITNESS:
+        bad.append("증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(WITNESS)))
+    if BLOCKED in [one[0] for one in got]:
+        bad.append("증인 ① — 표 안의 굵은 문단이 추론으로 제목이 됐다: %s"
+                   % BLOCKED)
 
 
 def main() -> int:
@@ -88,6 +276,15 @@ def main() -> int:
         part = [r for r in rows if r[1] == name]
         print(width % ("합계", name, *(sum(r[i] for r in part)
                                        for i in range(2, 7))))
+
+    bad = []
+    check_witness(bad)
+    check_fold(bad)
+    if bad:
+        print()
+        for line in bad:
+            print("실패 — %s" % line)
+        return 1
     return 0
 
 

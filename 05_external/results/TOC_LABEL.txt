@@ -1,0 +1,32 @@
+## ① 라벨 분포 — 세 신호의 교차표 (문단 단위)
+   필드       gallery  toc N          문단
+   O        ·        O            1350
+   O        ·        ·             125
+   O        O        ·              87
+   O        O        O              62
+   ·        ·        O              45
+   ·        O        ·               3
+   라벨이 붙은 문단 **1672개** · 문서 **18개**
+
+## ② 두 집합의 **현재 판정** (`labels.refined` 의 태그)
+   필드 구역 안 · `toc N` 아님         quote 70 · heading 69 · text 58 · artifact 15
+   `docPartGallery` 만           heading 3
+   `toc N` 스타일                  heading 1088 · text 367 · artifact 2
+
+   예시 — 필드 구역 안 · `toc N` 아님
+   문서                         경로                     태그         글자
+   0_level_headers.docx       body[7]                artifact   ''
+   0_level_headers.docx       body[10]               text       'No table of figures entries found.'
+   0_level_headers.docx       body[13]               text       'No table of figures entries found.'
+   nested_anchors_in_header.d body[0]sdt[5]          artifact   ''
+   pageref.docx               body[2]                artifact   ''
+
+   예시 — `docPartGallery` 만
+   문서                         경로                     태그         글자
+   nested_anchors_in_header.d body[0]sdt[0]          heading    'Оглавление'
+   2711f7c963873a0daf9662c747 body[15]sdt[0]         heading    '목차'
+   79d8711a86e34c821ccafcea7a body[29]sdt[0]         heading    'Оглавление'
+
+## ③ `toc N` 이름의 출처
+   자신의 `w:name` 이 `toc N`             1457
+   `basedOn` 으로 물려받음                     0

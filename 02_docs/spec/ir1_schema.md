@@ -125,7 +125,7 @@ DocLayNet 라벨에 맞추고 DOCX 전용 확장을 더한다.
 |---|---|---|
 | `KeyValue` | 라벨-값 쌍을 담은 표 | — |
 | `LayoutGrid` | 배치용 격자 표. Materialize 가 splice 한다 | — |
-| `Wrapper` | 포장만 하는 표(퇴화 차원·한 절 포장) | `row` \| `col` \| `section` |
+| `Wrapper` | 포장만 하는 표(퇴화 차원). **"한 절 포장" 은 D-28 로 철회** — 그 모양은 앞 분기에서 걸리므로 별 라벨이 필요하지 않았다 | `row` \| `col` |
 | `Callout` | 주의 박스 | — |
 | `TOC` | 목차 | — |
 | `Comment` | 주석 | — |
@@ -184,7 +184,7 @@ D-17 에 있다.
 
 | 라벨 | `unwrap` | `promote_cells` |
 |---|---|---|
-| `degenerate_row` · `degenerate_col` · `grid` · `abstract` | 예 | 예 |
+| `degenerate_row` · `degenerate_col` · `grid` | 예 | 예 |
 | `key_value` | 예 | **아니다** |
 | `data` | 아니다 | 아니다 |
 
@@ -238,7 +238,8 @@ D-17 에 있다.
 
 측정([`12_table_block_cells.md`](../12_table_block_cells.md)): `R_eff ≥ 2 ∧
 C_eff ≥ 2` 인 31 표 중 블록 셀을 가진 것이 5 건이고, 그중 넷은 이미 다른
-라벨(`grid` 2 · `abstract` 1)이거나 중첩 표 문제다. **진짜 후보는
+라벨(`grid` 2 · `abstract` 1 — `abstract` 는 **D-28 로 철회됐다**)이거나
+중첩 표 문제다. **진짜 후보는
 `sample body[31]` 하나**이고, 그 표는 D6b(수동 입력 목록)의 지지 근거 10 건이
 전부 몰려 있던 바로 그 표다. 한 표가 두 정책의 유일한 근거가 되면 둘 다 일반
 규칙이 아니라 그 표의 사본이 된다.

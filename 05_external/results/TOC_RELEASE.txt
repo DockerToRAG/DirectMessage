@@ -1,0 +1,73 @@
+## ① 해제된 문단
+   해제된 문단                                   1157
+   둘 다 (`toc_field` ∧ `toc_style`)          1077
+   `toc_field` 만                              69
+   `toc_style` 만 — 구역 **밖**                   11
+   라벨 없이 사라졌다 (설명되지 않는다)                       0
+   문서 **16개**
+
+## ② 구역 **밖** `toc N` 제목 — 글자 전부 (11개)
+   문서                         경로                     글자
+   b718caa5122a1b4dbe4fa4f43f body[29]               'I. 기본활용편 5'
+   b718caa5122a1b4dbe4fa4f43f body[30]               '1. CMS 이해 5'
+   b718caa5122a1b4dbe4fa4f43f body[33]               '2. 홈페이지 운영정책 6'
+   b718caa5122a1b4dbe4fa4f43f body[42]               '3. 관리자 로그인 8'
+   b718caa5122a1b4dbe4fa4f43f body[45]               '4. 페이지 관리 １０'
+   b718caa5122a1b4dbe4fa4f43f body[50]               '5. 웹 콘텐츠 디스플레이 １２'
+   b718caa5122a1b4dbe4fa4f43f body[56]               '6. 문서 및 미디어 16'
+   b718caa5122a1b4dbe4fa4f43f body[57]               '7. 게시판 관리 18'
+   b718caa5122a1b4dbe4fa4f43f body[58]               '8. 메인화면 구성 19'
+   b718caa5122a1b4dbe4fa4f43f body[68]               'II. 응용활용편 26'
+   b718caa5122a1b4dbe4fa4f43f body[69]               '1. 권한 26'
+
+## ③ 제목 경로가 바뀐 블록
+   블록 **1954개** · 문서 **16개**
+   문서                                             블록
+   85cb35fdf7932714261a91d7fc90a7a365c625cb     1069
+   b5de15e4a6fb00a0092a85e3ba9d40113f707a5f      126
+   5089ba70d8989dbb1f2e6121aef7fd02b117ae02      102
+   f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f75849       92
+   850810a01fbdc43c52730f8afd3fce1dff42b7b4       88
+   88556f1dbf9bbb826ddad180f8b6aa8a73a85d36       81
+   a2545f5af0c0970fa1ce2204e0b01d70c6c70ee4       74
+   79d8711a86e34c821ccafcea7a24117f60108bda       65
+   e374310fdb53db51d541c4dedd0f2a7eef71b20f       50
+   eda830930f8f833d881fbc2aafb7eb0fcd73953c       47
+   b718caa5122a1b4dbe4fa4f43f098c71e4255bb9       43
+   df3968f8a62828dc566b2ada0a9f0167a2fa1a87       40
+   55a8de2508e3b539a9be7edce34ce053aaad42d0       39
+   2711f7c963873a0daf9662c74788935278dd1e57       30
+   0_level_headers.docx                            5
+   pageref.docx                                    3
+
+   예시 — 사슬의 끝 세 칸
+   0_level_headers.docx       body[4]             
+       전 ['CONTENTS', 'FIGURES iv']
+       후 ['CONTENTS']
+   0_level_headers.docx       body[5]             
+       전 ['CONTENTS', 'TABLES v']
+       후 ['CONTENTS']
+   pageref.docx               body[0]             
+       전 ['Title 2']
+       후 []
+   pageref.docx               body[1]             
+       전 ['Title 2']
+       후 []
+   2711f7c963873a0daf9662c747 body[15]sdt[2]      
+       전 ['1. 닷패드 320 (DPA320A) 소개 3']
+       후 ['목차']
+   2711f7c963873a0daf9662c747 body[15]sdt[3]      
+       전 ['1. 닷패드 320 (DPA320A) 소개 3', '1.1 인사말 3']
+       후 ['목차']
+   5089ba70d8989dbb1f2e6121ae body[15]            
+       전 ['Оглавление', '1.1. Лица, входящие в состав органов управления эмитента']
+       후 ['Оглавление']
+   5089ba70d8989dbb1f2e6121ae body[16]            
+       전 ['Оглавление', '1.2. Сведения о банковских счетах эмитента']
+       후 ['Оглавление']
+   55a8de2508e3b539a9be7edce3 body[27]            
+       전 ['1 Short title 1']
+       후 ['Contents']
+   55a8de2508e3b539a9be7edce3 body[28]            
+       전 ['2 Commencement 1']
+       후 ['Contents']

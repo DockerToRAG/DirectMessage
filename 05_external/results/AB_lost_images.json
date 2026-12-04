@@ -1,0 +1,513 @@
+[
+ {
+  "src": "academic_008.docx",
+  "lost": [
+   [
+    "heading",
+    "body[0]",
+    "word/media/image1.png"
+   ]
+  ],
+  "emitted_media": 0
+ },
+ {
+  "src": "finance_019.docx",
+  "lost": [],
+  "emitted_media": 4
+ },
+ {
+  "src": "legal_007.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "legal_019.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "legal_021.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "policy_001.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "technical_006.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "0_level_headers.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "adjacent_codeblocks.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "already_auto_ident.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "alternate_document_path.docx",
+  "error": "ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx"
+ },
+ {
+  "src": "anchor_header_after_anchor.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "block_quotes.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "char_styles.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "codeblock.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "comments.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "comments_warning.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "compact-style-removal.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "cross_reference.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "custom-style-reference.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "custom_xml.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "deep_normalize.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "definition_list.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "diagram.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "double_strikeout.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "drop_cap.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "dummy_item_after_list_item.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "dummy_item_after_paragraph.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "empty_field.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "enumerated_headings.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "field_no_instrText.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "field_no_instrText_codeblock.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "field_tracked_instrText.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "german-reference.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "german_styled_lists.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "hanging_indent.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "headers.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "i18n_blocks.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "image.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "image_vml.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "image_vml_as_object.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "image_with_textbox_caption.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "inline_code.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "inline_formatting.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "inline_images.docx",
+  "lost": [
+   [
+    "heading",
+    "body[0]",
+    "word/media/image1.jpg"
+   ]
+  ],
+  "emitted_media": 0
+ },
+ {
+  "src": "instrText_hyperlink.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "link_in_notes.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "link_tooltips.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "links.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "lists-compact.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "lists.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "lists_continuing.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "lists_level_override.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "lists_restart_8367.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "lists_restarting.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "lists_sublist_reset.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "mendeley_citations.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "metadata.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "metadata_after_normal.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "nested_anchors_in_header.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "nested_instrText.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "nested_sdt.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "nested_smart_tags.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "normalize.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "notes.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "ns0-reference.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "numbered_header.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "overlapping_targets.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "pageref.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "paragraph_insertion_deletion.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "relative_indentation_blockquotes.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "sdt_elements.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "sdt_in_footnote.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "special_punctuation.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_captions_no_field.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_captions_with_field.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_gridbefore.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_header_rowspan.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_one_header_row.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_one_row.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_variable_width.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "table_with_list_cell.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "tables.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "tabs.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "task_list.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "text_in_shape_format.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "textbox_image.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "textbox_image_duplicate_encoding.docx",
+  "lost": [],
+  "emitted_media": 1
+ },
+ {
+  "src": "track_changes_deletion.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "track_changes_edge_spaces.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "track_changes_insertion.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "track_changes_move.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "track_changes_paragraph_mark_in_note.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "track_changes_scrubbed_metadata.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "trailing_spaces_in_formatting.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "trim_last_inline.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "unicode.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "unused_anchors.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "verbatim_subsuper.docx",
+  "lost": [],
+  "emitted_media": 0
+ },
+ {
+  "src": "zotero_citations.docx",
+  "lost": [],
+  "emitted_media": 0
+ }
+]

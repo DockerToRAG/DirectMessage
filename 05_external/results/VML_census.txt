@@ -1,0 +1,27 @@
+문서 316개 · 읽지 못한 것 0개
+VML 을 담은 문서 **56개** · 전수 **300건**
+담는 꼴: object 9건 · pict 291건
+
+== 꼴 × 자리 × 바이트
+   object  표 밖    바이트 있다           9건
+   pict    표 밖    바이트 없다         258건
+   pict    표 밖    바이트 있다           7건
+   pict    표 안    바이트 없다          23건
+   pict    표 안    바이트 있다           3건
+== 바이트가 있는 그림의 크기
+   작다 (두 변 40px 미만)                 1건
+   크다                              18건
+
+== 문서별 (바이트가 있는 것만)
+   8a6ee8e99fd4ecd484ee97c30f     4건 (표 안 0 · 표 밖 4) object 4
+   6e6d444be20d085e4be6c811a4     3건 (표 안 0 · 표 밖 3) pict 3
+   f85d001f56a72eab46a8d6cf5c     3건 (표 안 0 · 표 밖 3) pict 3
+   387919cfe04f114abb0972f001     1건 (표 안 0 · 표 밖 1) object 1
+   1f2668ba99b6b34a62f7c79ce4     1건 (표 안 1 · 표 밖 0) pict 1
+   55a8de2508e3b539a9be7edce3     1건 (표 안 0 · 표 밖 1) object 1
+   70539a6c24b2f7c04ad117f5ae     1건 (표 안 1 · 표 밖 0) pict 1
+   a2545f5af0c0970fa1ce2204e0     1건 (표 안 0 · 표 밖 1) object 1
+   a57732c3537d9d458a0f8b7b7c     1건 (표 안 1 · 표 밖 0) pict 1
+   b5de15e4a6fb00a0092a85e3ba     1건 (표 안 0 · 표 밖 1) object 1
+   image_vml.docx                 1건 (표 안 0 · 표 밖 1) pict 1
+   image_vml_as_object.docx       1건 (표 안 0 · 표 밖 1) object 1

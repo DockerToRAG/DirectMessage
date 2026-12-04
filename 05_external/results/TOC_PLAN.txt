@@ -1,0 +1,152 @@
+## 고른 문서
+   스위치 `\o \h \z \u`                          nested_anchors_in_header.docx      항목    5 · 스위치 h o u z · 연결 수단 없음 20%
+   스위치 `\t \n \w`                             85cb35fdf7932714261a91d7fc90a7a365 항목 1067 · 스위치 n t t w · 연결 수단 없음 17%
+   연결 수단 없는 항목의 비율이 가장 높은 문서                  5089ba70d8989dbb1f2e6121aef7fd02b1 항목   94 · 스위치 (없음) · 연결 수단 없음 100%
+
+## `nested_anchors_in_header.docx` — 스위치 `\o \h \z \u`
+   구역 문단 5개 · 출력에서 자리를 못 찾은 문단 0개
+
+   ### 지금 (F8-3 뒤) — **모양 보기**. 범위라 사이에 본문 줄이 섞일 수 있다
+   | [Short instructions	1](#_Toc459979384)
+   | 
+   | [Some instructions	1](#_Toc459979385)
+   | 
+   | [Remote folder or longlonglonglonglong file with manymanymanymany letters inside opening	2](#_Toc459979386)
+   | 
+   | [Remote folder or longlonglonglonglong file with manymanymanymany letters inside closing	2](#_Toc459979387)
+
+   ### A — 들여쓴 목록 · `PAGEREF` 결과와 앞 탭 제거
+   | - Short instructions
+   | - Some instructions
+   |   - Remote folder or longlonglonglonglong file with manymanymanymany letters inside opening
+   |   - Remote folder or longlonglonglonglong file with manymanymanymany letters inside closing
+   | 
+
+   ### B — 내지 않는다
+   | (줄 없음)
+
+   글자 수 (구역 문단이 담은 글자 기준) — 지금 **217** · A **221** (+4) · B **0** (-217)
+
+## `85cb35fdf7932714261a91d7fc90a7a365c625cb11a3` — 스위치 `\t \n \w`
+   구역 문단 1067개 · 출력에서 자리를 못 찾은 문단 12개
+
+   ### 지금 (F8-3 뒤) — **모양 보기**. 범위라 사이에 본문 줄이 섞일 수 있다
+   | Part 1 — Introductory matters
+   | 
+   | 1.1.	Short title	1
+   | 
+   | 1.2.	Commencement	1
+   | 
+   | 1.3.	Content and intent	1
+   | 
+   | 1.4.	Terms used	1
+   | 
+   | 1.4A.	Caretaker period	1
+   | 
+   | 1.5.	Descriptions in italics not part of the law	1
+   | 
+   | … 2189줄 더
+
+   ### A — 들여쓴 목록 · `PAGEREF` 결과와 앞 탭 제거
+   | - Part 1 — Introductory matters
+   |             - 1.1. Short title
+   |             - 1.2. Commencement
+   |             - 1.3. Content and intent
+   |             - 1.4. Terms used
+   |             - 1.4A. Caretaker period
+   |             - 1.5. Descriptions in italics not part of the law
+   |             - 1.6. Crown not generally bound
+   |             - 1.7. Local public notice
+   |             - 1.8. Statewide public notice
+   |             - 1.9. Decisions by absolute majority
+   | - Part 2 — Constitution of local government
+   |     - Division 1 — Districts and wards
+   |             - 2.1. State divided into districts
+   | … 1053줄 더
+
+   ### B — 내지 않는다
+   | (줄 없음)
+
+   글자 수 (구역 문단이 담은 글자 기준) — 지금 **47416** · A **59266** (+11850) · B **0** (-47416)
+
+## `5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da` — 연결 수단 없는 항목의 비율이 가장 높은 문서
+   구역 문단 94개 · 출력에서 자리를 못 찾은 문단 2개
+
+   ### 지금 (F8-3 뒤) — **모양 보기**. 범위라 사이에 본문 줄이 섞일 수 있다
+   | I. Краткие сведения о лицах, входящих в состав органов управления эмитента, сведения о банковских счетах, об аудиторе, оценщике и о финансовом консультанте эмитента, а также об иных лицах, подписавших ежеквартальный отчет
+   | 
+   | 1.1. 
+   | Лица, входящие в состав органов управления эмитента
+   | 
+   | 1.2. 
+   | Сведения о банковских счетах эмитента
+   | 
+   | 1.3. 
+   | Сведения об аудиторе (аудиторах) эмитента
+   | 
+   | 1.4. 
+   | Сведения об оценщике эмитента
+   | 
+   | … 3053줄 더
+
+   ### A — 들여쓴 목록 · `PAGEREF` 결과와 앞 탭 제거
+   | - I. Краткие сведения о лицах, входящих в состав органов управления эмитента, сведения о банковских счетах, об аудиторе, оценщике и о финансовом консультанте эмитента, а также об иных лицах, подписавших ежеквартальный отчет
+   | - 1.1. Лица, входящие в состав органов управления эмитента
+   | - 1.2. Сведения о банковских счетах эмитента
+   | - 1.3. Сведения об аудиторе (аудиторах) эмитента
+   | - 1.4. Сведения об оценщике эмитента
+   | - 1.5. Сведения о консультантах эмитента
+   | - 1.6. Сведения об иных лицах, подписавших ежеквартальный отчет
+   | - II. Основная информация о финансово-экономическом состоянии эмитента
+   | - 2.1. Показатели финансово-экономической деятельности эмитента
+   | - 2.3. Обязательства эмитента
+   | - 2.3.1. Заемные средства и кредиторская задолженность
+   | - 2.3.2. Кредитная история эмитента
+   | - 2.3.3. Обязательства эмитента из обеспечения, предоставленного третьим лицам
+   | - 2.3.4. Прочие обязательства эмитента
+   | … 80줄 더
+
+   ### B — 내지 않는다
+   | (줄 없음)
+
+   글자 수 (구역 문단이 담은 글자 기준) — 지금 **8157** · A **8345** (+188) · B **0** (-8157)
+
+## 목차 **자신의 제목** 문단 (`docPartGallery` 만 있는 것)
+   문서                             경로                   글자
+   nested_anchors_in_header.docx  body[0]sdt[0]        'Оглавление'
+   2711f7c963873a0daf9662c7478893 body[15]sdt[0]       '목차'
+   79d8711a86e34c821ccafcea7a2411 body[29]sdt[0]       'Оглавление'
+   **3개**. 구역 밖이므로 A·B **어느 쪽에서도 바뀌지 않는다**
+
+## A 로 **쪽 번호가 지워지는 항목** (선언된 범위만 지운다)
+   `PAGEREF` 결과가 있어 **지워진다** 1287 · 없어 **남는다** 382
+   남는 항목의 예시 — 쪽 번호가 평문이면 A 가 지우지 못한다
+   0_level_headers.docx       body[10]             'No table of figures entries found.'
+   0_level_headers.docx       body[13]             'No table of figures entries found.'
+   5089ba70d8989dbb1f2e6121ae body[14]             'I. Краткие сведения о лицах, входящих в сост'
+   5089ba70d8989dbb1f2e6121ae body[15]             '1.1. Лица, входящие в состав органов управле'
+   5089ba70d8989dbb1f2e6121ae body[16]             '1.2. Сведения о банковских счетах эмитента'
+   5089ba70d8989dbb1f2e6121ae body[17]             '1.3. Сведения об аудиторе (аудиторах) эмитен'
+
+## 항목 **안의 줄바꿈** (`w:br`) — A 가 다뤄야 하는 자리
+   항목 **89개 · 4문서**. 목록 항목 안의 줄바꿈은 GFM 에서 항목을 끊는다
+   pageref.docx               body[2]              ''
+   5089ba70d8989dbb1f2e6121ae body[15]             '1.1. Лица, входящие в состав органов управле'
+   5089ba70d8989dbb1f2e6121ae body[16]             '1.2. Сведения о банковских счетах эмитента'
+   5089ba70d8989dbb1f2e6121ae body[17]             '1.3. Сведения об аудиторе (аудиторах) эмитен'
+   5089ba70d8989dbb1f2e6121ae body[18]             '1.4. Сведения об оценщике эмитента'
+
+## A 의 들여쓰기 깊이 분포 (구역 문단 전체)
+   깊이             문단 들여쓰기
+   0             292 (없음)
+   1             141 ··
+   2             148 ····
+   3              82 ······
+   4             110 ········
+   5               3 ··········
+   6             881 ············
+   7              12 ··············
+
+## 캡션 목록 (`\c`·`\a`)
+   0_level_headers.docx           body[10]           지금 'No table of figures entries found.' → A 'No table of figures entries found.'
+   0_level_headers.docx           body[13]           지금 'No table of figures entries found.' → A 'No table of figures entries found.'

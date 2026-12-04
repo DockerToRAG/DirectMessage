@@ -98,7 +98,12 @@ def _sort_key(node) -> Tuple:
     숫자만으로 정렬하면 `body[10]` 이 `body[2]` 보다 앞에 온다. 숫자 **열**로
     비교해야 문서 순서가 된다.
     """
-    head = re.sub(r"\[\d+\]|\.r\d+c\d+", "", node.path)
+    # **`sdt` 도 지운다** (D-57 · F-31). 안 지우면 `body[0]sdt[0]` 의 머리가
+    # `bodysdt` 가 되어 `rank 99` 로 떨어지고 **본문 블록 전체 뒤**로 밀린다.
+    # 중첩은 `bodysdtsdt` 라 또 뒤로 간다. 지우면 머리가 `body` 가 되고
+    # 숫자 열 `(0, 2, 0)` 이 문서 순서를 준다 — `w:sdt` 는 본문 흐름의
+    # 투명한 포장이다 (D-56).
+    head = re.sub(r"\[\d+\]|\.r\d+c\d+|sdt", "", node.path)
     if head == "body":
         rank = 0
     elif node.container in _PART_ORDER:
@@ -173,9 +178,15 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
             evidence=1 if declared else 2)
     for item in tables:
         prov = "schema" if item.source == "structural" else "heuristic"
+        # **`unwrap` 을 싣는다** (D-91). `kind` 는 분석용으로 그대로 두고
+        # 푸는 결정만 따로 전한다 — Emitter 가 라벨 어휘를 다시 읽지
+        # 않게 하는 경계 원칙(D-05)이다
         put(item.path, "table", item.kind, why=item.evidence,
             provenance=prov, evidence=1 if prov == "schema" else 2,
-            attrs=(("rows", str(item.rows)), ("cols", str(item.cols))))
+            attrs=(("rows", str(item.rows)), ("cols", str(item.cols))
+                   ) + ((("unwrap", "1"),) if item.unwrap else ())
+                  + ((("head_src", item.head_src),) if item.head_src
+                     else ()))
     for item in captions:
         # D7a 는 스타일 **선언**, D7b 는 글자 **패턴**이다. `source` 가
         # 그것을 가르고, I3 은 `style` 만 보호한다.

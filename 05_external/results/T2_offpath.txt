@@ -1,0 +1,51 @@
+# ③ 좁힌 측정 — 본문 `w:tbl` 이 아닌 표
+
+문서 319개 · 파싱 실패 1개
+
+세 단계로 본다 — ① XML 에 있는가 ② IR₀ 에 왔는가 ③ Emit 이 봤는가.
+②는 **IR₀ 에서** 본다. 출력과 견주면 `<br>`·링크·각주 표식이
+끼어들어 거짓 양성이 난다 (③ 측정에서 네 번 겪었다).
+
+## (가) OLE 개체 (`w:object`)
+
+   `w:object` **9개** · 문서 6개
+   ProgID 분포
+      Word.Document.12                   5
+      Word.Picture.8                     3
+      Visio.Drawing.11                   1
+
+                              문단         글자
+   XML 에 있다                    0          0
+   **IR₀ 에 없다**                0          0
+   **Emit 이 안 봤다**             0          0
+
+## (나) VML 글상자 안 (`w:pict//v:textbox`)
+
+   `v:textbox` **5개** · 그 안의 표 **0개** · 문서 4개
+   `mc:Fallback` 중복이라 뺀 `w:pict` **272개** (D-53)
+
+                              문단         글자
+   XML 에 있다                    3          8
+   **IR₀ 에 없다**                0          0
+   **Emit 이 안 봤다**             0          0
+
+## (다) 파트 안의 표 (머리말·꼬리말·각주)
+
+   표 **72개** · 글자 **6728** · 문서 14개
+   VML 글상자 **214개** · 글자 **3437** · OLE **2개**
+   **정책상 출력하지 않는다** (머리말·꼬리말 제거 · 미주는 F-5). 기록만 한다.
+
+## (라) 포장 원소 안 (`w:ins`·`w:moveTo`·`customXml`·`smartTag`·`mc:Fallback`)
+
+   포장 안의 표 **2개** · 문서 2개
+
+                              문단         글자
+   XML 에 있다                    8         41
+   **IR₀ 에 없다**                0          0
+   **Emit 이 안 봤다**             0          0
+
+## 한눈에
+
+(가)·(나)·(라) 에서 **출력에 닿지 않는 표 글자 0자**
+
+실패 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx

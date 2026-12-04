@@ -22,7 +22,7 @@
 
 명세가 `D1 ≺ D3` 을 둔 이유("레이아웃 표를 풀어야 안에 숨은 제목이 보인다")는
 **구조를 바꾸는 D1** 을 전제한다. 우리 D1 은 라벨만 내므로 그 의존이 아직
-생기지 않았다. `D3` 이 `degenerate`·`grid`·`abstract` 셀의 문단을 본문으로
+생기지 않았다. `D3` 이 `degenerate`·`grid` 셀의 문단을 본문으로
 취급하기 시작하면 그때 `DEPENDS` 에 적는다.
 
 ## 끄고 켤 수 있다
@@ -38,12 +38,16 @@ from typing import Dict, Mapping, Optional, Sequence, Tuple
 
 from .. import ir0
 from . import blocks as _blocks
+from . import heights as _heights
+from . import pages as _pages
 from . import refined as _refined
 from . import captions as _captions
 from . import headings as _headings
+from . import numbers as _numbers
 from . import quotes as _quotes
 from . import stats as _stats
 from . import tables as _tables
+from . import tocs as _tocs
 from .walk import (Site, TableSite, paragraphs,
                    parts as part_paragraphs, tables as _walk_tables)
 
@@ -78,11 +82,28 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
     # 태그를 **한 열로 합친다.** IR₁ 파서가 경로로 조인하지 않게 하는 것이
     # 목적이고, 묶는 것은 IR₁ 층(`word2md.ir1.tree`)의 일이다.
     "DR": ("D1", "D3", "D7", "D7b", "DB", "DQ"),
+    # 쪽 영역. **IR₀ 만 본다** — 다른 DLA 라벨을 읽지 않는다 (D-35).
+    # 쪽은 원본 렌더링에 관한 사실이므로 변환 결과(표 해체·제목 판정)에
+    # 의존하면 안 된다.
+    #
+    # **`DR` 은 이 둘을 읽지 않는다.** 쪽 라벨은 Materialize 가 노드
+    # 속성으로 싣는다. 그래서 간선이 늘지 않고 I5′ 의 검증력이 유지된다 —
+    # `04_check/order.py` 가 이 전제를 `DEPENDS` 로 확인한다 (D-37).
+    # 번호 글자 (S-1). IR₀ 만 읽는다 — `numbering_defs` 와 문단의
+    # 실효 `numPr` 뿐이다. 다른 패스가 이 라벨을 읽지 않으므로 간선이
+    # 늘지 않는다
+    "DN": (),
+    "P0": (),
+    # 추론. `P₀` 의 경계를 입력으로 받고(`I3-P` 가 **더하기만** 하도록
+    # 묶는다), `D0` 에서 글자 크기의 폴백(`body_size`)을 받는다.
+    #
+    # `DR` 도 이 둘을 읽지 않는다 — `order.py` 가 그 전제를 확인한다 (D-37).
+    "P1": ("P0", "D0"),
 }
 
 # `DEPENDS` 를 만족하는 한 가지 선형화. 바꿔도 출력이 같아야 한다
-ORDER: Tuple[str, ...] = ("D0", "D1", "D3", "D7", "D7b", "DB", "DQ",
-                          "DR")
+ORDER: Tuple[str, ...] = ("D0", "DN", "P0", "P1", "D1", "D3", "D7", "D7b",
+                          "DB", "DQ", "DR")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -91,44 +112,93 @@ class Labels:
 
     stats: Optional[_stats.Stats] = None
     tables: Tuple[_tables.TableLabel, ...] = ()
+    # 목차 신호 (F8-2). `D1` 이 표와 함께 낸다 — 합치지 않고 다른 축의
+    # 라벨 열로 둔다 (I2 는 **블록 태그**의 유일성이고 이것은 다른 축이다)
+    tocs: Tuple[_tocs.TocLabel, ...] = ()
     headings: Tuple[_headings.Label, ...] = ()
     # D7a(선언)와 D7b(패턴)를 한 열로 둔다. `source` 가 둘을 가른다 —
     # `declared` 는 I3 의 보호를 받고 `pattern` 은 받지 않는다.
     captions: Tuple[_captions.CaptionLabel, ...] = ()
     blocks: Tuple[_blocks.BlockLabel, ...] = ()
     quotes: Tuple[_quotes.QuoteLabel, ...] = ()
+    # 자동 번호의 글자 (S-1). `text` 가 비면 보이지 않는 번호다
+    numbers: Tuple[_numbers.NumberLabel, ...] = ()
     # DLA 의 최종 산출물 — 문서 순서의 평면 태그 열. IR₁ 파서의 입력이다.
     refined: Tuple[_refined.Node, ...] = ()
+    # 쪽. `pages0` 은 블록마다의 쪽, `bounds0` 은 경계 집합이다 —
+    # `I3-P`(`B₀ ⊆ B₁`)가 `bounds` 로 비교한다 (D-36).
+    pages0: Tuple[_pages.PageLabel, ...] = ()
+    bounds0: Tuple[_pages.Boundary, ...] = ()
+    # `P₁` — 추론을 더한 뒤. `I3-P`: `bounds0 ⊆ bounds1` (D-36)
+    pages1: Tuple[_pages.PageLabel, ...] = ()
+    bounds1: Tuple[_pages.Boundary, ...] = ()
+    verdict: Optional[_pages.Verdict] = None
 
 
 def _d0(doc, sites, tsites, out):
-    return _stats.measure(_body(sites), doc.default_size)
+    return _stats.measure(_outside_box(sites), doc.default_size)
+
+
+def _dn(doc, sites, tsites, out):
+    """번호 글자 (S-1). **라벨만 낸다** — Emit 은 S-2 에서 읽는다."""
+    return _numbers.label(doc, sites)
 
 
 def _d1(doc, sites, tsites, out):
-    return _tables.classify(tsites)
+    """표 분류와 **목차 라벨**을 함께 낸다 (F8-2).
+
+    `P0` 가 이미 같은 꼴이다 — 패스 하나가 튜플을 내고 `Labels` 가 푼다.
+
+    **패스를 더하지 않는 이유**: 패스를 더하면 `ORDER` 와 선형 확장 수
+    (656 · D-37)가 바뀌고 그것은 **아키텍처 변경**이라 사람의 승인이
+    필요하다 (`AGENTS.md` §4). 사용자 지시가 "D1 이 문단마다 라벨을
+    붙인다" 였으므로 그 자리에 둔다. 정책은 모듈로 갈라 둔다 —
+    표는 `tables.py`, 목차는 `tocs.py` 다.
+    """
+    return _tables.classify(tsites, doc), _tocs.label(doc, sites)
+
+
+def _p0(doc, sites, tsites, out):
+    return _pages.label(doc)
+
+
+def _p1(doc, sites, tsites, out):
+    scale = _heights.Scale(stat=out["D0"], default_size=doc.default_size)
+    return _pages.refine(doc, out["P0"][1], scale)
 
 
 def _body(sites):
     return tuple(s for s in sites if s.container in ("body", "cell"))
 
 
-# **셀 승격**(`promote_cells`) 대상 — 셀 문단을 본문 문단과 같은 자격으로
-# 보는 표다. D3 이 그 안에서도 제목을 판정한다 (D-15).
-#
-# **격자 제거(`unwrap`)와 다른 속성이다.** `key_value` 는 격자 제거만 받고
-# 여기에는 들지 않는다 — 행 묶음이 남아 셀이 자유 블록이 되지 않으므로 셀은
-# 여전히 **키의 값**이다. 두 속성의 표는 `ir1_schema.md` 에 있다.
-#
-# 실측으로 갈라야 했다. `key_value` 를 여기 넣으면 `sample body[3]` 의 값
-# 둘(`2026. 01 ~ 2026. 09` · `2026. 09.30`)이 번호 세그먼트로 읽혀 제목이 됐다.
-_PROMOTE = ("degenerate_row", "degenerate_col", "grid", "abstract")
+def _outside_box(sites):
+    """텍스트 상자에서 펼친 문단을 **뺀다** (D-53).
+
+    `D0`(문서 통계)과 `D3`(제목 후보)에서만 뺀다. 상자 글자는 도형 라벨이
+    섞여 있어 본문 기준값을 흔들고 — 실측 134상자 가운데 **5자 이하가
+    42개** 다 — 제목으로 승격될 이유도 없다. 상자 블록은 **일반 문단으로만**
+    나간다.
+
+    캡션 귀속(`D7`)과 블록 라벨(`DB`)에서는 빼지 않는다. 상자 안에도 캡션이
+    있을 수 있고, 라벨이 없으면 노드가 트리에서 사라진다 (I1′).
+    """
+    return tuple(s for s in _body(sites)
+                 if getattr(s.para, "origin", "") != "textbox")
 
 
 def _d3(doc, sites, tsites, out):
-    layout = frozenset(item.path for item in out["D1"]
-                       if item.kind in _PROMOTE)
-    return _headings.label(_body(sites), out["D0"], layout=layout)
+    # **D3 은 표의 종류를 보지 않는다** (U-2 규칙 ① · D-72). 전에는 해체
+    # 대상 표(`_PROMOTE`)의 셀 경로를 모아 `layout` 으로 넘겼고 그 셀만
+    # 추론 후보가 됐다. 그 예외를 없앴으므로 집합도 사라졌다 — IR₁ 의 셀
+    # 승격(D-15)은 그대로이고 `spec/ir1_schema.md` 가 갖는다.
+    #
+    # **목차 구역의 문단은 제목이 되지 않는다** (F8-3 · D-67).
+    # `toc_field ∨ toc_style` 이고 `toc_gallery` 는 쓰지 않는다 — gallery 만
+    # 있는 문단은 목차 **자신의 제목**이다 (실측 3문단: `목차`·`Оглавление`)
+    blocked = frozenset(item.path for item in out["D1"][1]
+                        if item.field >= 0 or item.style is not None)
+    return _headings.label(_outside_box(sites), out["D0"],
+                           blocked=blocked)
 
 
 def _d7(doc, sites, tsites, out):
@@ -136,7 +206,8 @@ def _d7(doc, sites, tsites, out):
 
 
 def _d7b(doc, sites, tsites, out):
-    return _captions.pattern(_body(sites), tsites, out["D1"], out["D7"])
+    return _captions.pattern(_body(sites), tsites, out["D1"][0],
+                             out["D7"])
 
 
 def _dq(doc, sites, tsites, out):
@@ -149,18 +220,19 @@ def _dq(doc, sites, tsites, out):
 def _dr(doc, sites, tsites, out):
     return _refined.build(sites, tsites, out["D3"],
                           tuple(out["D7"]) + tuple(out["D7b"]),
-                          out["D1"], out["DB"], out["DQ"])
+                          out["D1"][0], out["DB"], out["DQ"])
 
 
 def _db(doc, sites, tsites, out):
     taken = {item.path: "heading" for item in out["D3"]}
     taken.update({item.path: "caption" for item in out["D7"]})
     taken.update({item.path: "caption" for item in out["D7b"]})
-    return _blocks.label(sites, taken)
+    return _blocks.label(sites, taken, doc)
 
 
 _RUN = {"D0": _d0, "D1": _d1, "D3": _d3, "D7": _d7, "D7b": _d7b,
-        "DB": _db, "DQ": _dq, "DR": _dr}
+        "DB": _db, "DQ": _dq, "DR": _dr, "DN": _dn,
+        "P0": _p0, "P1": _p1}
 
 
 def run(doc: ir0.Document, order: Sequence[str] = ORDER,
@@ -186,27 +258,69 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
         out[name] = _RUN[name](doc, sites, tsites, out)
 
     return Labels(stats=out.get("D0"),
-                  tables=tuple(out.get("D1") or ()),
+                  tables=tuple((out.get("D1") or ((), ()))[0]),
+                  tocs=tuple((out.get("D1") or ((), ()))[1]),
                   headings=tuple(out.get("D3") or ()),
                   captions=(tuple(out.get("D7") or ())
                             + tuple(out.get("D7b") or ())),
                   blocks=tuple(out.get("DB") or ()),
+                  numbers=tuple(out.get("DN") or ()),
                   quotes=tuple(out.get("DQ") or ()),
-                  refined=tuple(out.get("DR") or ()))
+                  refined=tuple(out.get("DR") or ()),
+                  pages0=tuple((out.get("P0") or ((), ()))[0]),
+                  bounds0=tuple((out.get("P0") or ((), ()))[1]),
+                  pages1=tuple((out.get("P1") or ((), (), None))[0]),
+                  bounds1=tuple((out.get("P1") or ((), (), None))[1]),
+                  verdict=(out.get("P1") or ((), (), None))[2])
 
 
 def dump(labels: Labels) -> str:
     """결정적 텍스트. 순서를 바꿔 돌린 결과를 바이트로 비교하기 위한 것이다."""
     lines = []
     stat = labels.stats
+    for item in labels.numbers:
+        lines.append("DN %s %r depth=%d %s %s/%d%s"
+                     % (item.path, item.text, item.depth, item.source,
+                        item.num_id, item.ilvl,
+                        " 모르는꼴" if item.unknown_fmt else ""))
     if stat is not None:
         lines.append("D0 body_size=%s median_len=%d size_tiers=%s "
                      "space_tiers=%s" % (stat.body_size, stat.median_len,
                                          stat.size_tiers, stat.space_tiers))
     for item in labels.tables:
-        lines.append("D1 %-24s %-16s %-11s %dx%d %s"
+        lines.append("D1 %-24s %-16s %-11s %dx%d %-24s %-11s c%-4s r%-5s "
+                     "e%-12s L%-3d %s"
                      % (item.path, item.kind, item.source,
-                        item.rows, item.cols, item.evidence))
+                        item.rows, item.cols,
+                        # **행 역할과 정규형 판별을 dump 에 적는다.** 적지
+                        # 않으면 I5′ 가 (`order.py` 가 dump 바이트를 견준다)
+                        # 이 라벨의 순서 무관성을 **검사하지 않는다** (D-37)
+                        ",".join(item.roles), item.canon,
+                        item.cprime if item.cprime is not None else "-",
+                        item.repeat if item.repeat is not None else "-",
+                        ",".join(str(x) for x in item.edge) or "-",
+                        item.logical, item.evidence))
+        lines.append("D1f %-23s %s"
+                     % (item.path,
+                        ",".join(str(x) for x in item.full) or "-"))
+        # **DC 를 dump 에 적는다.** 적지 않으면 `order.py` 가 dump 바이트를
+        # 견주는 자리에서 이 라벨의 **순서 무관성이 검사되지 않는다** (D-37)
+        lines.append("D1s %-23s %-26s %-26s %s"
+                     % (item.path,
+                        " ".join("-".join(str(x) for x in one)
+                                 for one in item.bands) or "-",
+                        " ".join("-".join(str(x) for x in one)
+                                 for one in item.segs) or "-",
+                        ",".join(str(x) for x in item.titles) or "-"))
+    # **목차 라벨을 dump 에 적는다** (F8-2). 적지 않으면 `order.py` 가 dump
+    # 바이트를 견주는 자리에서 이 라벨의 **순서 무관성이 검사되지 않는다**
+    # (D-37). 필드·책갈피(IR₀ **사실**)는 패스 순서에 따라 바뀌지 않으므로
+    # 여기 적지 않고 `snapshot` 이 바이트로 동결한다 (D-65)
+    for item in labels.tocs:
+        lines.append("D1t %-26s f%-5d c%d s%-3s g%d"
+                     % (item.path, item.field, 1 if item.caption else 0,
+                        "-" if item.style is None else item.style,
+                        1 if item.gallery else 0))
     for item in labels.headings:
         lines.append("D3 %-24s h%-3d %-9s %-18s %s"
                      % (item.path, item.level, item.source,
@@ -222,6 +336,26 @@ def dump(labels: Labels) -> str:
     for item in labels.quotes:
         lines.append("DQ %-24s %-9s %s"
                      % (item.path, item.source, item.evidence))
+    # **`order.py` 가 이 글자를 견준다.** 적지 않으면 쪽 패스의 순서
+    # 무관성이 검사되지 않는다 (D-37)
+    for item in labels.pages0:
+        lines.append("P0 %-24s p%-4d span=%d-%d %s"
+                     % (item.path, item.page, item.span[0], item.span[1],
+                        item.source))
+    for item in labels.bounds0:
+        lines.append("P0b %-24s in%-3d p%-4d %-7s %s"
+                     % (item.block, item.inside, item.page, item.source,
+                        item.evidence))
+    told = labels.verdict
+    if told is not None:
+        lines.append("P1 %-10s ce=%.4f tau=%.4f rate=%.4f cached=%d "
+                     "added=%d pages=%d"
+                     % (told.provenance, told.ce, told.tau, told.rate,
+                        told.cached, told.added, told.pages))
+    for item in labels.bounds1:
+        lines.append("P1b %-24s in%-3d p%-4d %-9s %s"
+                     % (item.block, item.inside, item.page, item.source,
+                        item.evidence))
     for node in labels.refined:
         lines.append("DR %-24s %-10s %-7s d%-2d %-20s %-26s %s"
                      % (node.path, node.tag, node.detail or "-", node.depth,

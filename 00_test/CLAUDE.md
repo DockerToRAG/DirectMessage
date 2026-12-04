@@ -9,10 +9,10 @@ AGENTS.md 8절(진행 단계)과 9절(완료 기준)을 확인한다.
 불일치하면 작업을 시작하지 말고 먼저 보고한다.
 
 ```bash
-# 검사기 16종 (불변식 + 정답지 대조 + 개략 기준 + 산출물 최신성)
+# 검사기 17종 (불변식 + 정답지 대조 + 개략 기준 + 산출물 최신성)
 for c in roundtrip headings tables numbering rels order captions \
          invariants snapshot labels ir1 emitted output golden coarse \
-         robust; do
+         robust pages; do
   PYTHONPATH=03_src python3 04_check/$c.py >/dev/null || echo "$c 실패"
 done
 
@@ -63,7 +63,9 @@ Red 단계 증거: 실패한 테스트의 실행 출력을 사용자에게 보�
 reader 또는 writer에 정책 판단이 새어 들어가지 않았는가
 결정성을 깨는 코드가 없는가 (set 순회, 시각, 난수, 환경 의존)
 금지 행동
-00_test/의 정답지와 채점 기준표, harness/ 수정
+00_test/의 채점 기준표(.features.md)와 harness/ 를 테스트 통과 목적으로 수정
+정답지(.golden.md)는 다르다 — 정책 변경으로 바뀌면 같은 커밋에서 갱신하고
+diff 를 보고한다 (AGENTS.md §2-4)
 pip install 등 외부 패키지 설치, 네트워크 접근
 사용자 요청 없는 커밋과 푸시
 실패하는 테스트가 있는 상태에서 다음 요구사항으로 넘어가기

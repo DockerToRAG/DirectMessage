@@ -97,7 +97,8 @@ def _render() -> str:
         doc = parse.parse(path)
         labels = pipeline.run(doc)
         done = materialize.apply(labels.refined, labels.tables,
-                                 walk.tables(doc))
+                                 walk.tables(doc),
+                                 pages=labels.pages1)
         for move in done.moves:
             out.append("%s | move | %s | %d → %d | %s"
                        % (case, move.id, move.before, move.after,

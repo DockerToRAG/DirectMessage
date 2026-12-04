@@ -1,0 +1,106 @@
+[
+ {
+  "src": "01_상반기_생산실적_보고서.docx",
+  "dc_title": "",
+  "hits": [],
+  "first": "2026년 상반기 생산실적 보고서",
+  "lost": false,
+  "label": "-"
+ },
+ {
+  "src": "02_품질불량_분석보고서.docx",
+  "dc_title": "",
+  "hits": [],
+  "first": "품질 불량 원인 분석 보고서 (2026년 9월)",
+  "lost": false,
+  "label": "-"
+ },
+ {
+  "src": "03_설비가동_모니터링_리포트.docx",
+  "dc_title": "",
+  "hits": [],
+  "first": "사출 설비 가동 현황 모니터링 리포트",
+  "lost": false,
+  "label": "-"
+ },
+ {
+  "src": "04_원가_에너지_분석.docx",
+  "dc_title": "",
+  "hits": [],
+  "first": "2026년 3분기 원가 및 에너지 사용 분석",
+  "lost": false,
+  "label": "-"
+ },
+ {
+  "src": "05_차트_엣지케이스_모음.docx",
+  "dc_title": "",
+  "hits": [],
+  "first": "차트 전처리 엣지 케이스 모음",
+  "lost": false,
+  "label": "-"
+ },
+ {
+  "src": "L1_naive_spec.docx",
+  "dc_title": "SAT-EDGE-100 엣지 추론 모듈 기술 규격서",
+  "hits": [
+   {
+    "path": "body[0]",
+    "text": "SAT-EDGE-100 엣지 추론 모듈 기술 규격서",
+    "already": true
+   }
+  ],
+  "first": "SAT-EDGE-100 엣지 추론 모듈 기술 규격서",
+  "lost": false,
+  "label": "-"
+ },
+ {
+  "src": "L1_spec02.docx",
+  "dc_title": "산업용 유성 감속기 하우징 제품 규격서",
+  "hits": [
+   {
+    "path": "body[0]",
+    "text": "산업용 유성 감속기 하우징 제품 규격서",
+    "already": true
+   }
+  ],
+  "first": "산업용 유성 감속기 하우징 제품 규격서",
+  "lost": false,
+  "label": "-"
+ },
+ {
+  "src": "L2_complex_spec.docx",
+  "dc_title": "공압 실린더 사양 규격서",
+  "hits": [
+   {
+    "path": "body[0]",
+    "text": "공압 실린더 사양 규격서",
+    "already": true
+   }
+  ],
+  "first": "공압 실린더 사양 규격서",
+  "lost": false,
+  "label": "-"
+ },
+ {
+  "src": "L2_math_spec.docx",
+  "dc_title": "",
+  "hits": [],
+  "first": "수식 변환 시험 문서",
+  "lost": false,
+  "label": "-"
+ },
+ {
+  "src": "sample.docx",
+  "dc_title": "차세대 크루아상 모델 개발(2026년)",
+  "hits": [
+   {
+    "path": "body[3].r2c2[0]",
+    "text": "차세대 크루아상 모델 개발(2026년)",
+    "already": false
+   }
+  ],
+  "first": "",
+  "lost": false,
+  "label": "-"
+ }
+]

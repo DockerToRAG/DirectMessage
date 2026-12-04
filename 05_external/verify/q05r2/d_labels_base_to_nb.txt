@@ -1,0 +1,40 @@
+996,999c996,998
+< 60329 | word/footnotes.xml[0] | artifact | empty | -
+< 60329 | word/footnotes.xml[1] | artifact | empty | -
+< 60329 | word/endnotes.xml[0] | artifact | empty | -
+< 60329 | word/endnotes.xml[1] | artifact | empty | -
+---
+> 60329 | word/header1.xml[0].r0c0[0].r0c0[0] | text | - | -
+> 60329 | word/header1.xml[0].r0c0[1] | artifact | empty | -
+> 60329 | word/header1.xml[0].r0c1[0] | artifact | empty | -
+1022,1024c1021,1024
+< 60329 | word/header1.xml[0].r0c0[0].r0c0[0] | text | - | -
+< 60329 | word/header1.xml[0].r0c0[1] | artifact | empty | -
+< 60329 | word/header1.xml[0].r0c1[0] | artifact | empty | -
+---
+> 60329 | word/footnotes.xml[0] | artifact | empty | -
+> 60329 | word/footnotes.xml[1] | artifact | empty | -
+> 60329 | word/endnotes.xml[0] | artifact | empty | -
+> 60329 | word/endnotes.xml[1] | artifact | empty | -
+1297,1303d1296
+< tdf81345 | word/header1.xml[1] | artifact | empty | -
+< tdf81345 | word/header2.xml[0] | math | inline | -
+< tdf81345 | word/footer1.xml[0] | figure | - | -
+< tdf81345 | word/footnotes.xml[0] | artifact | empty | -
+< tdf81345 | word/footnotes.xml[1] | artifact | empty | -
+< tdf81345 | word/endnotes.xml[0] | artifact | empty | -
+< tdf81345 | word/endnotes.xml[1] | artifact | empty | -
+1312a1306
+> tdf81345 | word/header1.xml[0].r2c1[1] | artifact | empty | -
+1317a1312
+> tdf81345 | word/header1.xml[0].r3c2[1] | artifact | empty | -
+1324a1320,1328
+> tdf81345 | word/header1.xml[1] | artifact | empty | -
+> tdf81345 | word/header2.xml[0] | math | inline | -
+> tdf81345 | word/header2.xml[1] | artifact | empty | -
+> tdf81345 | word/header2.xml[2] | artifact | empty | -
+> tdf81345 | word/footer1.xml[0] | figure | - | -
+> tdf81345 | word/footnotes.xml[0] | artifact | empty | -
+> tdf81345 | word/footnotes.xml[1] | artifact | empty | -
+> tdf81345 | word/endnotes.xml[0] | artifact | empty | -
+> tdf81345 | word/endnotes.xml[1] | artifact | empty | -

@@ -1,0 +1,171 @@
+## ① `L_ours` 분포
+   수준               블록         문서
+   1              3116        223
+   2               909         68
+   3               302         34
+   4               277         18
+   5              2458          9
+   6                21          6
+   7                 4          2
+   9                22          5
+   10 이상            53          7
+
+## ② `L_ours` ≥ 10 인 블록 전부 (53개)
+   문서                     경로               글자                                 근거        직접    스타일   w:name           출력 `#`
+   308229d2e64f342cc010c9 body[4]                                             declared  9     0     Style1           0
+   55a8de2508e3b539a9be7e body[658]        Endnotes                           declared  9     1     ENotesHeading 1  6
+   55a8de2508e3b539a9be7e body[659]        Endnote 1—About the endnotes       declared  9     2     ENotesHeading 2  6
+   55a8de2508e3b539a9be7e body[679]        Endnote 2—Abbreviation key         declared  9     2     ENotesHeading 2  6
+   55a8de2508e3b539a9be7e body[683]        Endnote 3—Legislation history      declared  9     2     ENotesHeading 2  6
+   55a8de2508e3b539a9be7e body[689]        Endnote 4—Amendment history        declared  9     2     ENotesHeading 2  6
+   79d8711a86e34c821ccafc body[29]sdt[0]   Оглавление                         declared  -     9     TOC Heading      6
+   85cb35fdf7932714261a91 body[1101]       [(3) deleted]                      declared  -     9     Ednote(subsectio 6
+   85cb35fdf7932714261a91 body[1625]       [(8) deleted]                      declared  -     9     Ednote(subsectio 6
+   85cb35fdf7932714261a91 body[1816]       [(5) deleted]                      declared  -     9     Ednote(subsectio 6
+   85cb35fdf7932714261a91 body[1884]       [(2a) deleted]                     declared  -     9     Ednote(subsectio 6
+   85cb35fdf7932714261a91 body[2158]       [(3) deleted]                      declared  -     9     Ednote(subsectio 6
+   85cb35fdf7932714261a91 body[2168]       [(7) deleted]                      declared  -     9     Ednote(subsectio 6
+   85cb35fdf7932714261a91 body[2285]       [(5a) deleted]                     declared  -     9     Ednote(subsectio 6
+   85cb35fdf7932714261a91 body[2611]       [(3)-(4) deleted]                  declared  -     9     Ednote(subsectio 6
+   85cb35fdf7932714261a91 body[3320]       [(3) deleted]                      declared  -     9     Ednote(subsectio 6
+   85cb35fdf7932714261a91 body[4390]       [(4) deleted]                      declared  -     9     Ednote(subsectio 6
+   85cb35fdf7932714261a91 body[4506]       [(5) deleted]                      declared  -     9     Ednote(subsectio 6
+   85cb35fdf7932714261a91 body[4574]       [(7) deleted]                      declared  -     9     Ednote(subsectio 6
+   85cb35fdf7932714261a91 body[4966]       [(3) deleted]                      declared  -     9     Ednote(subsectio 6
+   85cb35fdf7932714261a91 body[6844]       [(2) deleted]                      declared  -     9     Ednote(subsectio 6
+   85cb35fdf7932714261a91 body[7331]       [(2) deleted]                      declared  -     9     yEdnote(subsecti 6
+   85cb35fdf7932714261a91 body[8452]       [(3) deleted]                      declared  -     9     yEdnote(subsecti 6
+   85cb35fdf7932714261a91 body[8480]       [(2) deleted]                      declared  -     9     yEdnote(subsecti 6
+   85cb35fdf7932714261a91 body[9160]       Part VIA — Employee Superannuation declared  -     9     nzHeading 2      6
+   85cb35fdf7932714261a91 body[9161]       170A. Interpretation               declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9171]       [Section 170A amended: Gazette 26  declared  -     9     nzEdnote(section 6
+   85cb35fdf7932714261a91 body[9172]       170B. Municipalities to use indust declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9188]       [Section 170B amended: Gazette 26  declared  -     9     nzEdnote(section 6
+   85cb35fdf7932714261a91 body[9189]       170C. City of Perth scheme         declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9194]       [Section 170C amended: No. 2 of 20 declared  -     9     nzEdnote(section 6
+   85cb35fdf7932714261a91 body[9195]       170D. City of Perth scheme members declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9201]       170E. Other superannuation schemes declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9206]       36. Payment in place of local gove declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9218]       67. Presence of pipeline does not  declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9225]       7. Transitional matters relating t declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9243]       8. Transitional regulations        declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9262]       2. Commencement                    declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9265]       3. Interpretation                  declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9270]       4. Validation                      declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9289]       14. Transitional and validation pr declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9294]       Schedule 2 — Transitional and vali declared  -     9     nzHeading 2      6
+   85cb35fdf7932714261a91 body[9296]       1. Interpretation                  declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9302]       2. WALGA successor in law to bodie declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9310]       3. Agreements and instruments      declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9317]       4. Validation                      declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9319]       5. Interpretation Act 1984 not aff declared  -     9     nzHeading 5      0
+   85cb35fdf7932714261a91 body[9324]       73. Schedule 9.3 amended and valid declared  -     9     nzHeading 5      6
+   85cb35fdf7932714261a91 body[9335]       56. Local Government Act 1995      declared  -     9     nzHeading 5      0
+   85cb35fdf7932714261a91 body[9344]       22. Superseded provisions to be de declared  -     9     nzHeading 5      6
+   b718caa5122a1b4dbe4fa4 body[27]         목차                                 declared  -     9     TOC Heading      6
+   f6e3d1e4a6f8c67bb73a9f body[241]        Endnote 2—Abbreviation key         declared  9     2     ENotesHeading 2  6
+   nested_anchors_in_head body[0]sdt[0]    Оглавление                         declared  -     9     TOC Heading      6
+   근거(evidence) 전문
+   308229d2e64f342cc010c9 body[4]          문단outlineLvl
+   55a8de2508e3b539a9be7e body[658]        문단outlineLvl
+   55a8de2508e3b539a9be7e body[659]        문단outlineLvl
+   55a8de2508e3b539a9be7e body[679]        문단outlineLvl
+   55a8de2508e3b539a9be7e body[683]        문단outlineLvl
+   55a8de2508e3b539a9be7e body[689]        문단outlineLvl
+   79d8711a86e34c821ccafc body[29]sdt[0]   스타일outlineLvl
+   85cb35fdf7932714261a91 body[1101]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[1625]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[1816]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[1884]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[2158]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[2168]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[2285]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[2611]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[3320]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[4390]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[4506]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[4574]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[4966]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[6844]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[7331]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[8452]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[8480]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9160]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9161]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9171]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9172]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9188]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9189]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9194]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9195]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9201]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9206]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9218]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9225]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9243]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9262]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9265]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9270]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9289]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9294]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9296]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9302]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9310]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9317]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9319]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9324]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9335]       스타일outlineLvl
+   85cb35fdf7932714261a91 body[9344]       스타일outlineLvl
+   b718caa5122a1b4dbe4fa4 body[27]         스타일outlineLvl
+   f6e3d1e4a6f8c67bb73a9f body[241]        문단outlineLvl
+   nested_anchors_in_head body[0]sdt[0]    스타일outlineLvl
+
+## ③ `L_ours` 가 7~9 인 블록 — 출력 형태까지
+   블록 **26개** · 문서 **6개**
+   수준       출력 `#` 개수          블록
+   7        (제목 줄 없음)           2
+   7        ######              2
+   9        (제목 줄 없음)           6
+   9        ######             16
+
+## ④ 문서마다 쓰인 서로 다른 제목 수준의 수
+   가지 수           문서
+   1             141
+   2              46
+   3              18
+   4              11
+   5               3
+   6               3
+   8               1
+   6 을 넘는 문서 **1개** · 상대 순위로 압축해도 7 이상으로 남는 블록 **13개**
+
+## ⑤ F-18 — 불일치의 방향
+   D1 — 직접은 제목 · 추론은 본문                    109
+   D3 — 둘 다 제목 · 수준이 다르다                    48
+   일치                                       21
+   D2 — 직접은 본문(값 9) · 추론은 제목                 6
+
+   추론 근거별 (불일치만)
+   D1 — 직접은 제목 · 추론은 본문               (없음)                            109
+   D3 — 둘 다 제목 · 수준이 다르다              번호없음                             43
+   D2 — 직접은 본문(값 9) · 추론은 제목          번호없음                              6
+   D3 — 둘 다 제목 · 수준이 다르다              번호세그먼트                            5
+
+   예시 — D1 — 직접은 제목 · 추론은 본문
+   문서                     경로                    직접     스타일      추론 추론 근거                  글자
+   legal_019.docx         body[194]              0       -       - -                      'For additional information concern'
+   0322da5b7508006be3cdad body[38].r2c2[0]       0       -       - -                      'Постоянная комиссии Думы по МСУ (М'
+   0322da5b7508006be3cdad body[62]               0       -       - -                      'За кандидата Буцко Жанну Юрьевну п'
+
+   예시 — D2 — 직접은 본문(값 9) · 추론은 제목
+   문서                     경로                    직접     스타일      추론 추론 근거                  글자
+   55a8de2508e3b539a9be7e body[658]              9       1       1 번호없음                   'Endnotes'
+   55a8de2508e3b539a9be7e body[659]              9       2       1 번호없음                   'Endnote 1—About the endnotes'
+   55a8de2508e3b539a9be7e body[679]              9       2       1 번호없음                   'Endnote 2—Abbreviation key'
+
+   예시 — D3 — 둘 다 제목 · 수준이 다르다
+   문서                     경로                    직접     스타일      추론 추론 근거                  글자
+   L1_spec02.docx         body[47]               3       -       3 번호세그먼트                 '4.2.1 시험 장비'
+   L2_complex_spec.docx   body[78]               3       -       3 번호세그먼트                 '6.2.1 분해 순서'
+   0322da5b7508006be3cdad body[49]               0       -       1 번호없음                   'Выступили:'
+
