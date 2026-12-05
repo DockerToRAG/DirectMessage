@@ -1,0 +1,16 @@
+# Q-47 · 출력 전수 대조 — 세 갈래 (AGENTS §6.6)
+# 전 3e7f8f5 (제품은 1f08f3d 와 같다) · 후 95e9599
+# 재현:
+#   python3 05_external/tools/q47_dump.py 05_external/results/Q22_paths.txt <전 디렉터리>   (수정 전 판본에서)
+#   python3 05_external/tools/q47_dump.py 05_external/results/Q22_paths.txt <후 디렉터리>   (수정 후 판본에서)
+#   python3 05_external/tools/q47_delta.py 05_external/results/Q22_paths.txt <전> <후>
+#
+목록 325경로 · 양쪽에 출력 있음 324 · 양쪽에 없음 1
+바이트 동일 324문서 · 바이트 다름 0문서
+
+── 글자의 출력 횟수 (세 갈래 · 마크업 뺀 글자) ──
+   손실(0번)      0
+   정상(1번)      4115158
+   중복(2번 이상)  0
+
+바뀐 문서 0개

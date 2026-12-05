@@ -1,0 +1,59 @@
+# Q-47 · 변이 실험 — 색인 읽기로 되돌렸을 때 켜지는 검사기
+#
+# 변이를 넣은 방법: `03_src/word2md/dla/tables.py` 의 `_cover` 를 **작업 트리에서**
+#   선언 읽기로 바꿨다 (PYTHONPATH 로 넣지 않는다 — `04_check/emitted.py` 는
+#   스스로 `sys.path.insert` 로 저장소의 제품을 본다).
+#
+#     width = max((len(row.cells) for row in table.rows), default=0)
+#     at(row, col) = row.cells[col] if col < len(cells) else None
+#
+# 이 되돌림이 수정 전 제품과 같은 동작인지 확인했다 — 변이 상태의 코퍼스 라벨
+# 전수(677표)가 `Q47_cols_before.txt` 본문과 **바이트 동일**하다.
+#
+# 기준: 제품 95e9599 + 위 변이. 상시 24종.
+#
+== 상시 24종 rc — 깨끗(95e9599) → 변이 ==
+   roundtrip    rc=0   → rc=0
+   headings     rc=0   → rc=0
+   tables       rc=0   → rc=1
+   numbering    rc=0   → rc=0
+   rels         rc=0   → rc=0
+   order        rc=0   → rc=0
+   captions     rc=0   → rc=0
+   invariants   rc=0   → rc=0
+   snapshot     rc=0   → rc=0
+   labels       rc=0   → rc=0
+   ir1          rc=0   → rc=0
+   emitted      rc=1   → rc=1
+   output       rc=0   → rc=0
+   golden       rc=0   → rc=0
+   coarse       rc=0   → rc=0
+   robust       rc=1   → rc=1
+   pages        rc=0   → rc=0
+   once         rc=0   → rc=0
+   segs         rc=0   → rc=0
+   fields       rc=0   → rc=0
+   tocs         rc=0   → rc=0
+   borders      rc=0   → rc=0
+   canon        rc=0   → rc=0
+   fullrow      rc=0   → rc=0
+
+== rc 가 움직인 것 ==
+   tables   rc=0 → rc=1
+
+== 전문이 움직인 것 ==
+   tables   합성 증인 어긋남 0건 → 3건
+   robust   경과 시간 칸만 (판정 글자는 같다)
+
+== tables 전문 차이 ==
+   2c2,5
+   <    어긋남 0건
+   ---
+   >    증인 밀린 선언 — 라벨 'data' (기대 'grid')
+   >    증인 덮인 키 칸 — 라벨 'data' (기대 'key_value')
+   >    증인 덮인 키 칸 — 구분자 열 None (기대 2)
+   >    어긋남 3건
+   21c24
+   < 합성 증인: 어긋남 없음
+   ---
+   > 합성 증인: 어긋남 3건
