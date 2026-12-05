@@ -1,0 +1,1201 @@
+# Q-64 · 번호가 붙은 빈 문단이 무엇인가 (F-52)
+
+## 0. 분모와 **짝짓기 검증**
+
+| | 값 |
+|---|---:|
+| 받은 경로 | 331 |
+| 읽은 문서 | 330 |
+| 파싱 실패 | 1 |
+| 글자 있고 글머리표가 아닌 `DN` 라벨 | 1970 |
+
+경로 집합을 맞댄 결과다. **`제품만`·`원문만` 이 0 이어야**
+아래 표의 짝짓기를 믿을 수 있다. `글자 어긋남` 은 짝지어진
+문단 가운데 제품 `para.text` 와 원문 `w:t` 가 다른 수다 —
+0 이 아니어도 괜찮지만 **그 수가 측정의 잡음 상한**이다.
+
+| 문서 | 제품 본문 문단 | 원문 문단 | 제품만 | 원문만 | 짝 | 어긋남 | 그 가운데 글자가 다르다 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `01_상반기_생산실적_보고서.docx` | 68 | 68 | 0 | 0 | 68 | 0 | 0 |
+| `02_품질불량_분석보고서.docx` | 28 | 28 | 0 | 0 | 28 | 0 | 0 |
+| `03_설비가동_모니터링_리포트.docx` | 14 | 14 | 0 | 0 | 14 | 0 | 0 |
+| `04_원가_에너지_분석.docx` | 19 | 19 | 0 | 0 | 19 | 0 | 0 |
+| `05_차트_엣지케이스_모음.docx` | 21 | 21 | 0 | 0 | 21 | 0 | 0 |
+| `L1_naive_spec.docx` | 157 | 157 | 0 | 0 | 157 | 0 | 0 |
+| `L1_spec02.docx` | 161 | 161 | 0 | 0 | 161 | 0 | 0 |
+| `L2_complex_spec.docx` | 204 | 204 | 0 | 0 | 204 | 0 | 0 |
+| `L2_math_spec.docx` | 88 | 88 | 0 | 0 | 88 | 0 | 0 |
+| `sample.docx` | 117 | 117 | 0 | 0 | 117 | 0 | 0 |
+| `textbox_sample.docx` | 23 | 23 | 0 | 0 | 23 | 0 | 0 |
+| `60329.docx` | 32 | 32 | 0 | 0 | 32 | 0 | 0 |
+| `EmbeddedDocument.docx` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| `embedded-xlsx.docx` | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
+| `tdf123054.docx` | 96 | 96 | 0 | 0 | 96 | 0 | 0 |
+| `tdf164065.docx` | 11 | 11 | 0 | 0 | 11 | 0 | 0 |
+| `tdf81345.docx` | 146 | 146 | 0 | 0 | 146 | 0 | 0 |
+| `testTrackChangesInsertedTableRow.docx` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| `textbox-table.docx` | 6 | 6 | 0 | 0 | 6 | 0 | 0 |
+| `이력서_작성본.docx` | 87 | 87 | 0 | 0 | 87 | 0 | 0 |
+| `academic_008.docx` | 31 | 31 | 0 | 0 | 31 | 0 | 0 |
+| `finance_019.docx` | 1809 | 1809 | 0 | 0 | 1809 | 2 | 0 |
+| `legal_007.docx` | 69 | 69 | 0 | 0 | 69 | 9 | 0 |
+| `legal_019.docx` | 198 | 198 | 0 | 0 | 198 | 0 | 0 |
+| `legal_021.docx` | 404 | 404 | 0 | 0 | 404 | 158 | 0 |
+| `policy_001.docx` | 41 | 41 | 0 | 0 | 41 | 2 | 0 |
+| `technical_006.docx` | 93 | 93 | 0 | 0 | 93 | 0 | 0 |
+| `01d2072372ded73500eef1c7f7e92fbc444e3922c741c0b32696b5e3c71c1524.docx` | 35 | 35 | 0 | 0 | 35 | 0 | 0 |
+| `0322da5b7508006be3cdad8b918f6315f1e2b8699283f9974b404449b23355f5.docx` | 89 | 89 | 0 | 0 | 89 | 17 | 0 |
+| `03cd29dc2f67a29e0fb011b58e6c07ab377c3b677a38fa29710e735a3bb43575.docx` | 348 | 348 | 0 | 0 | 348 | 0 | 0 |
+| `06e81d54488de26e85451215c16a5f56045c9953be15ded97e7d552a89f6e700.docx` | 146 | 146 | 0 | 0 | 146 | 2 | 0 |
+| `07a07e2b47ec84e07c1d4f80f8085a820d99be30cd01ef1a3d7b090227656a5b.docx` | 43 | 43 | 0 | 0 | 43 | 0 | 0 |
+| `07eecf7ad737871ca1956758fba71910a6ad9fcf463d521400c010736a533505.docx` | 412 | 412 | 0 | 0 | 412 | 0 | 0 |
+| `08c4879d10a6d77960836102e2bf758bcd9e3a1a906c798085ec8666d82bed53.docx` | 433 | 433 | 0 | 0 | 433 | 0 | 0 |
+| `097e02ee2e25a0a06a3006926f13137cd9611875a1c66365bc2c922818385cd9.docx` | 43 | 43 | 0 | 0 | 43 | 0 | 0 |
+| `0b3859a721fac2e8ed83558d9bcc8126de81f317739c3fb78e7fbe42e26e6284.docx` | 66 | 66 | 0 | 0 | 66 | 2 | 0 |
+| `0b68e761e0f3fd8b1d2de82219ced54645157b4534aa70f655bba5e0bf6e383c.docx` | 60 | 60 | 0 | 0 | 60 | 0 | 0 |
+| `0caff6f78d4ee1f122a6ba4a48739befdecb95d007c761dd6a2fda50aefda0c5.docx` | 6 | 6 | 0 | 0 | 6 | 0 | 0 |
+| `0cbd600489793bc20f3e340ffc03cc87b68bf1b048870058764e5b53d3404f40.docx` | 133 | 133 | 0 | 0 | 133 | 0 | 0 |
+| `0cff3b771c6b2eb20b1833d954e89b41c32b508c146074de1a0e7e36cad23a13.docx` | 29 | 29 | 0 | 0 | 29 | 0 | 0 |
+| `0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx` | 268 | 268 | 0 | 0 | 268 | 0 | 0 |
+| `0ed9e151728340d187f619ff7baa8b332ef9086c6293870976e2066f09d568b3.docx` | 48 | 48 | 0 | 0 | 48 | 0 | 0 |
+| `14908a53de2c26e28f122cc89c19ce57150e02050adf4c5ff4dc9edde6441e03.docx` | 310 | 310 | 0 | 0 | 310 | 0 | 0 |
+| `16de187abbb5aca878248ece205da13d7e850ca8e0b69bb562913141d852851e.docx` | 49 | 49 | 0 | 0 | 49 | 0 | 0 |
+| `18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aaeee3b9c0e331229816bd.docx` | 61 | 61 | 0 | 0 | 61 | 1 | 0 |
+| `18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx` | 111 | 111 | 0 | 0 | 111 | 0 | 0 |
+| `19e43eef5f3b97f5deca2049e860bde0159f8681c601e2612fc584a22cfdd565.docx` | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
+| `1ae79e4ea12741ef3537c40f0a3e3bdabc0ccf333e7dcae51c4d5bf95eb13a8c.docx` | 116 | 116 | 0 | 0 | 116 | 0 | 0 |
+| `1c5af9d1d35ceb0e2557fe55a77ada105d69f94fe63bdeac3548d4445311e474.docx` | 54 | 54 | 0 | 0 | 54 | 0 | 0 |
+| `1f1910fc44079d614e8bda137522c7285f267c5e5e057e73e8b25c4cb6db091d.docx` | 224 | 224 | 0 | 0 | 224 | 0 | 0 |
+| `1f2668ba99b6b34a62f7c79ce4b09319e4400b1ee42cce3b2041515c1ef11c8e.docx` | 11 | 11 | 0 | 0 | 11 | 0 | 0 |
+| `20b336afb741a720701a2dc38546c8cae4ef218ac640159cc098bb27b7f27746.docx` | 40 | 40 | 0 | 0 | 40 | 0 | 0 |
+| `24098b5e567f03a9ff2fd420b5f57de9902917e3a79c02779c684808b95c5d8e.docx` | 227 | 227 | 0 | 0 | 227 | 0 | 0 |
+| `254b5753718934ec67626ab59b586c85ff0cc5d28ebbd950e9c53808b3305826.docx` | 21 | 21 | 0 | 0 | 21 | 0 | 0 |
+| `2711f7c963873a0daf9662c74788935278dd1e571ef8525c83fba0602e215fdc.docx` | 369 | 369 | 0 | 0 | 369 | 19 | 0 |
+| `27dd7d89f6ad5f56e6000c686a50ab41d3a54acfa695d9ac77d98f5cfc2d13af.docx` | 37 | 37 | 0 | 0 | 37 | 0 | 0 |
+| `2814ca74e1dfe0dc9e94dacdf341385b6273a5e4f23f0d87db301ee1eed39d0b.docx` | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
+| `28dd0ac0cbcccd32bebfd6584c67c9363adb84d01006cd61381f307cb18bf986.docx` | 51 | 51 | 0 | 0 | 51 | 0 | 0 |
+| `2a14fc80019247b86e3307f3eb2bc88175fa0006e8304d9d9455a1c2f6dc667f.docx` | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
+| `2f9a53cc769b978f00774ebb1d9f2f72d81b2f54c0208a927e479f731d980510.docx` | 10 | 10 | 0 | 0 | 10 | 0 | 0 |
+| `308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx` | 158 | 158 | 0 | 0 | 158 | 0 | 0 |
+| `311181f8e02dab4f5a71df35c87f6ae8bf949ca47044f279df4c1c8debaa896a.docx` | 32 | 32 | 0 | 0 | 32 | 0 | 0 |
+| `31c2390f922eedf78cd9b059e4a46522100b74a09751dbe89ce17090cfd9b1a2.docx` | 29 | 29 | 0 | 0 | 29 | 0 | 0 |
+| `3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx` | 296 | 296 | 0 | 0 | 296 | 0 | 0 |
+| `331965935cf7526ee1e24ac5ef22474f626038cf7b9fb5bf1e00b377a1024a38.docx` | 493 | 493 | 0 | 0 | 493 | 0 | 0 |
+| `3384737a1126d68d1f18b79a8e2636d4e510a9ba80b3526cff227e729b85aa1c.docx` | 7 | 7 | 0 | 0 | 7 | 0 | 0 |
+| `33f8f96c177e828475c85a12282c17bc0eda14bf9fb263ae87358975c5c1106c.docx` | 40 | 40 | 0 | 0 | 40 | 0 | 0 |
+| `342a9a307ebf61d86ca754bb97f18adae66531027b8929171537b726ce52c745.docx` | 2828 | 2828 | 0 | 0 | 2828 | 0 | 0 |
+| `3755da88e5d8965b5fc35c159b5cee545e76d75f3d7aafde68b4c752a92b47a9.docx` | 9 | 9 | 0 | 0 | 9 | 0 | 0 |
+| `37fe3a2b2278f1ecdb74ad0500a38d62c997031ada34231db72069c063670235.docx` | 25 | 25 | 0 | 0 | 25 | 0 | 0 |
+| `385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx` | 235 | 235 | 0 | 0 | 235 | 0 | 0 |
+| `387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx` | 1453 | 1453 | 0 | 0 | 1453 | 11 | 0 |
+| `38c3e7a94efe9ca14adf7a41c3f9b7ba7810490ea126e87cd9ad1c0b1f4af1dd.docx` | 133 | 133 | 0 | 0 | 133 | 1 | 0 |
+| `3915d88815b1c70ec6483ce85d0ca2c3b5dd1348f7b5142e0384be83a8360cb3.docx` | 57 | 57 | 0 | 0 | 57 | 5 | 0 |
+| `397cf95664697f5b7024db9584181df4cfb4c9f4830de23afb246c0503708884.docx` | 16 | 16 | 0 | 0 | 16 | 0 | 0 |
+| `39f82de29c3b81f18990a73968d1f8e502a791c7967bce033d2aa9f0a021e268.docx` | 94 | 94 | 0 | 0 | 94 | 0 | 0 |
+| `3b21e5156c5e8ee02a724ac20350fef4bb0982ec0dd0537d3d7d35e7257fb958.docx` | 20 | 20 | 0 | 0 | 20 | 0 | 0 |
+| `3c6cce927bf8bfd2b5e62f8edd1fe2def41e15151553707a1ef2e2ec123a9f51.docx` | 22 | 22 | 0 | 0 | 22 | 0 | 0 |
+| `3cce370fbbb7f76c0798a44b0dda525cf09af39eb2618c9d503f1637761c80dc.docx` | 33 | 33 | 0 | 0 | 33 | 0 | 0 |
+| `3d162528b5d96053e4bc67db77b43097d10c9e14eb1720bcf959043c4a0fa09d.docx` | 237 | 237 | 0 | 0 | 237 | 0 | 0 |
+| `3d59ed83b9fec145ab0c3a5a7055586116caab58144820f13dcec4589a8b0996.docx` | 53 | 53 | 0 | 0 | 53 | 0 | 0 |
+| `3db55962180e98aa0004b1a1b9e671b606b0a1cdc560a3461d3afa4031d6bd4a.docx` | 19 | 19 | 0 | 0 | 19 | 0 | 0 |
+| `3e00b9bcfcb0f8adb0eec3461642797af2fe4542ae9158b117f9d13603aa8a38.docx` | 24 | 24 | 0 | 0 | 24 | 0 | 0 |
+| `3f0585fac165eafb63e6a91412693091e6ad1146ee529e9e82444a49d30edee5.docx` | 54 | 54 | 0 | 0 | 54 | 0 | 0 |
+| `40a5a26ac918d763be0dd958f62a41903a1a08b010828318c6cef3281b78f80e.docx` | 99 | 99 | 0 | 0 | 99 | 30 | 0 |
+| `433f3bc3aa8ee1a43ab2c6ec96fb5d1d3c2c6dad64adbcf72a448f60b116e368.docx` | 48 | 48 | 0 | 0 | 48 | 0 | 0 |
+| `43e0fe2175cfbe176e8ab55f8f5848c37d2ae724b2f8fc6959d0f493fb983b83.docx` | 103 | 103 | 0 | 0 | 103 | 0 | 0 |
+| `4545ca326cd8c94c6db06bfb82d5dd392798f87bec50900e0813f20a51dbdee0.docx` | 63 | 63 | 0 | 0 | 63 | 3 | 0 |
+| `471e57def91fca4c871381e3bd2f7f84f76c0d707fed146e5c35ab77316a6572.docx` | 80 | 80 | 0 | 0 | 80 | 0 | 0 |
+| `47902925dee0e82504c4a0a9f8a9b5d0766db60e3708f00b82dcea55ae60e3af.docx` | 23 | 23 | 0 | 0 | 23 | 0 | 0 |
+| `4a007cce5debafe8856f7299266ba3ce485544a54274409dc10de664308b27c3.docx` | 85 | 85 | 0 | 0 | 85 | 0 | 0 |
+| `4a2b2bd6f3a4b512e0d6f35d917d0ffe3b758d37b9bade44b45807acdd150b78.docx` | 35 | 35 | 0 | 0 | 35 | 0 | 0 |
+| `4d35634eefe9d4849e9eb3e25bf57e87ba3263ede098ccaabbf2c46480306c54.docx` | 112 | 112 | 0 | 0 | 112 | 0 | 0 |
+| `4e2000aacda60115be9f401bef6a53258335c8f2f92b9e4c37efb8cfe2c6e3ad.docx` | 61 | 61 | 0 | 0 | 61 | 0 | 0 |
+| `4e3332bcad08625ad74ba3b917caad9e1a7adc625c7440b3e36920528e44fe22.docx` | 176 | 176 | 0 | 0 | 176 | 0 | 0 |
+| `5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx` | 3349 | 3349 | 0 | 0 | 3349 | 4 | 0 |
+| `528b6aebd096705347eaf972160ccc2fbb49e7d85744d21769c0e327a89fe280.docx` | 63 | 63 | 0 | 0 | 63 | 0 | 0 |
+| `531c49f3475a6d4868dc22fe2c2c686f9009517d48bf81ca4b8219742e6b10f3.docx` | 148 | 148 | 0 | 0 | 148 | 0 | 0 |
+| `537d0696b188c8745fd7573dd7315f49e4e4cf07c624261e2e345bbdc9978194.docx` | 10 | 10 | 0 | 0 | 10 | 0 | 0 |
+| `53b6a2e3e89283b871cb0d11fe63cb02cd749c99f0e726be49bb9588aed4b888.docx` | 57 | 57 | 0 | 0 | 57 | 0 | 0 |
+| `5447e54e900acb2b3b151748ad70d0bc2bac33a62987b6d4aa78d530dd1409a4.docx` | 51 | 51 | 0 | 0 | 51 | 0 | 0 |
+| `55680978a8a51f054311d578346b1518e75caf84a0dd0295de8c8d5e272c36ce.docx` | 241 | 241 | 0 | 0 | 241 | 2 | 0 |
+| `55a8de2508e3b539a9be7edce34ce053aaad42d08c8222b0dcf65b5ef17bc85f.docx` | 1817 | 1817 | 0 | 0 | 1817 | 510 | 0 |
+| `57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx` | 1215 | 1215 | 0 | 0 | 1215 | 34 | 0 |
+| `5862793bc9058bb271da11a443e3583291475f5494e5e80c05d69718e410e6df.docx` | 297 | 297 | 0 | 0 | 297 | 0 | 0 |
+| `5b68e498cd4615e84135e4c549a939c6dacbbf82c162d831340c8a6696181935.docx` | 379 | 379 | 0 | 0 | 379 | 0 | 0 |
+| `5c193af36d0cd398a3438372ca1a7939687834dabd662ff8686c49bf8bd517d2.docx` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| `5d23778106a93364e995c54886421673d20e43da3b76a6afc8b7af79d3507761.docx` | 116 | 116 | 0 | 0 | 116 | 0 | 0 |
+| `5e6f5744c54d9f34d80e8ddc8e81405e3ca2cea0beb87be490cdaf18857be214.docx` | 327 | 327 | 0 | 0 | 327 | 0 | 0 |
+| `60d95c61fea4d2b9717cc1dbd66fdb060bfe028061afb746c69e00c23d9ce5a2.docx` | 7 | 7 | 0 | 0 | 7 | 0 | 0 |
+| `621e0b4ec2e53425c15927e485e84f3f1e42db648bfb3e54dc72e6e94babe676.docx` | 71 | 71 | 0 | 0 | 71 | 0 | 0 |
+| `64e08c93dab2400f5381d6bb26f2a3d4e6553942633efe83bdc4eef3a2756dfc.docx` | 32 | 32 | 0 | 0 | 32 | 0 | 0 |
+| `654800ddeb92adea6e43d718af3e880628b15b741e09722a2c25ad46a6db3d15.docx` | 71 | 71 | 0 | 0 | 71 | 0 | 0 |
+| `675d90c17338d207621365058efc53b97fadb8e2df432978a138eeb190ea6483.docx` | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `6846163b6465e4d72c3052a54bf987d5b506a0039adc7c1c6f6025490584dd33.docx` | 112 | 112 | 0 | 0 | 112 | 0 | 0 |
+| `6860a5fbbfae59403ac1c559ea81a16450b69adb2ef597c84fb4971f86fa5c4a.docx` | 31 | 31 | 0 | 0 | 31 | 0 | 0 |
+| `68e9f4e87a5c40e258cb4bec528287f2a3e5722f998d1fb9dd4280cc06b00e31.docx` | 22 | 22 | 0 | 0 | 22 | 0 | 0 |
+| `6a0269f65756bb016fe47553af579f1618051a6581e4b0d615c1b62f9f98727b.docx` | 51 | 51 | 0 | 0 | 51 | 0 | 0 |
+| `6c803247ca09f0b08a52aa2103689f4f6759714fafcf9e3dd27eb4278fa6ce48.docx` | 92 | 92 | 0 | 0 | 92 | 0 | 0 |
+| `6d3479dd57da1e7cf32ba558df59721fcc4b6d941b6f10f24700c4992c3e2b95.docx` | 2693 | 2693 | 0 | 0 | 2693 | 0 | 0 |
+| `6e6d444be20d085e4be6c811a4d4978318018f7a86d1bfe95431ed66397b7b4e.docx` | 117 | 117 | 0 | 0 | 117 | 0 | 0 |
+| `6e85d31a6b4be7920f2bc4a0e7d99ce9e78f1c5c4400f15e750b3bf2c830d1e4.docx` | 941 | 941 | 0 | 0 | 941 | 0 | 0 |
+| `6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx` | 112 | 112 | 0 | 0 | 112 | 0 | 0 |
+| `6fdbcb0e5df376235093094c63d511e889976c9fb5fbd92bae79bf142e892a2b.docx` | 199 | 199 | 0 | 0 | 199 | 0 | 0 |
+| `70539a6c24b2f7c04ad117f5ae4d45ffde79d11a09b407195859fa2882b237af.docx` | 11 | 11 | 0 | 0 | 11 | 0 | 0 |
+| `7168c3b2b6fedf997961ba26808cde9db5e9e144655d6ce5206f0c3094ebfdce.docx` | 36 | 36 | 0 | 0 | 36 | 0 | 0 |
+| `72696a37328169df2b5f14c737f69479cc38479ff65311270e120c762353d9e9.docx` | 110 | 110 | 0 | 0 | 110 | 0 | 0 |
+| `72f1c735fb1fc888e4450787dae60660987a3bbb06408cda5a8a72a25d7d8b0e.docx` | 24 | 24 | 0 | 0 | 24 | 0 | 0 |
+| `75edd9084ec9aa981de1d4372655ecaa52c7251f7ae9061dd61083a1dd29dfe9.docx` | 253 | 253 | 0 | 0 | 253 | 0 | 0 |
+| `79d8711a86e34c821ccafcea7a24117f60108bda7246055964b5b6f3e8805a82.docx` | 1460 | 1460 | 0 | 0 | 1460 | 39 | 0 |
+| `7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx` | 219 | 219 | 0 | 0 | 219 | 0 | 0 |
+| `80b2f61a7e712db0bf6008e48f5a8339b019e1fd4517210d57a45e54958f5e03.docx` | 48 | 48 | 0 | 0 | 48 | 0 | 0 |
+| `80cf667e8f9fc57a2fc331fcbf9849f912031a158f04d3d4c111e51922d49e73.docx` | 73 | 73 | 0 | 0 | 73 | 0 | 0 |
+| `8152a6be0e2692d463da36ddaf0b2828031c074897b03b195b85e22d7b95f70d.docx` | 147 | 147 | 0 | 0 | 147 | 0 | 0 |
+| `82446fbd40ea63013b4dee3de783f20b6e76ce060d71813aa64606e65fdd0565.docx` | 44 | 44 | 0 | 0 | 44 | 0 | 0 |
+| `8260988e5047886a56fe965d33b6ec58fb940d2dd470fd82471cc6fb1fde0bc3.docx` | 90 | 90 | 0 | 0 | 90 | 0 | 0 |
+| `8406f1c0cc7f5a9fa82aa067bc1dc2c258fdf214d9093a66d7be4c505b5642e2.docx` | 360 | 360 | 0 | 0 | 360 | 2 | 0 |
+| `850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx` | 744 | 744 | 0 | 0 | 744 | 85 | 0 |
+| `85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx` | 10140 | 10140 | 0 | 0 | 10140 | 7447 | 0 |
+| `88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx` | 893 | 893 | 0 | 0 | 893 | 452 | 0 |
+| `88db1921ee70ffb9b3e031beafd36e8c4aaa1d80c0b4966fb58260d674e7552f.docx` | 171 | 171 | 0 | 0 | 171 | 0 | 0 |
+| `8941a35510208eefb46b314f488cb5c49d6648b5c4399423bbc9dd79037699a0.docx` | 7 | 7 | 0 | 0 | 7 | 0 | 0 |
+| `89de609ec1772bb96a54bc3a9bc9552779c55bccb984702fbd6810a9ebdaa7c8.docx` | 57 | 57 | 0 | 0 | 57 | 0 | 0 |
+| `8a6ee8e99fd4ecd484ee97c30ff3af081fb44e8405527831459bcb0651d85b5d.docx` | 899 | 899 | 0 | 0 | 899 | 17 | 0 |
+| `8d207764b74a794078a90ec05dcb1bca2e0c2b1a23b99598e937bc64c05669d8.docx` | 57 | 57 | 0 | 0 | 57 | 0 | 0 |
+| `8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx` | 177 | 177 | 0 | 0 | 177 | 0 | 0 |
+| `8de00ce0b1edea00e7a98138b95fe13906cd17c3b706c683b4c2b4c5c23a2be5.docx` | 48 | 48 | 0 | 0 | 48 | 0 | 0 |
+| `8efd7a9d7e009a58216fa5e6f1f926acba5bfc2359a8ae86fca4af46e2c4ebf9.docx` | 62 | 62 | 0 | 0 | 62 | 0 | 0 |
+| `8f5289cf0b50f2cf10d8ee511e6e46a7abb30f8bebe5c325aa2276f480bbcd42.docx` | 43 | 43 | 0 | 0 | 43 | 0 | 0 |
+| `923153f545d5df7c91f085cc700dae8787e20a67d5eba91df89e4d4ce07125d9.docx` | 69 | 69 | 0 | 0 | 69 | 0 | 0 |
+| `963cce32a7108f33923bf5930f1b8dfc8c0263fafdcda1a0c280db3aed334273.docx` | 72 | 72 | 0 | 0 | 72 | 6 | 0 |
+| `9769ca0eef2aca3e5471df050ab100ab13734cc3af9ec810a9a0801e474b5641.docx` | 48 | 48 | 0 | 0 | 48 | 0 | 0 |
+| `97fa04b54f35c0865a9d0947a880167b7f8e74c4d8141503bc4f5e676f4d5002.docx` | 39 | 39 | 0 | 0 | 39 | 0 | 0 |
+| `9a535a9efaab9eb1168f9fe9396a505217f1f70249e7fbe1ac2c5410f1e44416.docx` | 160 | 160 | 0 | 0 | 160 | 0 | 0 |
+| `9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx` | 437 | 437 | 0 | 0 | 437 | 9 | 0 |
+| `9df5416fd90a06d99c2708ae7d01c68741800fb925c36ada7fad0ea8c1bf4512.docx` | 181 | 181 | 0 | 0 | 181 | 0 | 0 |
+| `9f0668b6bffaaf7f498a16a60a9e0607afac047602466979795ba07d56f6a6be.docx` | 211 | 211 | 0 | 0 | 211 | 0 | 0 |
+| `a0a38a3d00f0b0b112917ad93f2557253c1e04878356087dd27d0bbad0af81a3.docx` | 122 | 122 | 0 | 0 | 122 | 7 | 0 |
+| `a2545f5af0c0970fa1ce2204e0b01d70c6c70ee4fc4dc1192dae7e5451892172.docx` | 9225 | 9225 | 0 | 0 | 9225 | 5402 | 0 |
+| `a30e2b8292a9e46a01f0960df2556edcd8b379d17b8ec8df8097fce126d43658.docx` | 54 | 54 | 0 | 0 | 54 | 0 | 0 |
+| `a57732c3537d9d458a0f8b7b7c73a47e8c83e23f07b4ed4c90ecac290983d9d8.docx` | 300 | 300 | 0 | 0 | 300 | 0 | 0 |
+| `a87a83f5065bdfab0ad131718679b39fb966b6d384238419c2c716c9df56b7c2.docx` | 105 | 105 | 0 | 0 | 105 | 1 | 1 |
+| `a8d093bbda3ac871ebd313d6e7bae1ff62dfdc19d8fa96a3b52b7751e4a2bbf0.docx` | 190 | 190 | 0 | 0 | 190 | 13 | 0 |
+| `a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx` | 1209 | 1209 | 0 | 0 | 1209 | 0 | 0 |
+| `a9dbf0ebd813e06473d539e42171230be6b5e0fd15f367f57801e5851717525b.docx` | 1934 | 1934 | 0 | 0 | 1934 | 0 | 0 |
+| `ab1e9a3d59a8d7f5c0ef28594babf11ff8f17bf51974ab2f4e1325caa33b83c6.docx` | 527 | 527 | 0 | 0 | 527 | 5 | 0 |
+| `ab781247fbae868b0cdd5fe019fbc209ec7ecd098880d0e389ac4c03963b0e96.docx` | 29 | 29 | 0 | 0 | 29 | 0 | 0 |
+| `ac37b8846c95447ff609007b86dce8d361aed30ec0656d311e679728dbcf8821.docx` | 63 | 63 | 0 | 0 | 63 | 0 | 0 |
+| `ae1567e585827f6cbfe40b46dd0ddee69479c08318dc355a9a3204c78f324573.docx` | 84 | 84 | 0 | 0 | 84 | 0 | 0 |
+| `ae86f617daeeba25272c568f03c436559c0b4b5075baa00a7d08189f15247715.docx` | 50 | 50 | 0 | 0 | 50 | 0 | 0 |
+| `b0878cb800b5d83c26e1293a7a250439c32260745ccd7411b9f3ed0b324ac98d.docx` | 90 | 90 | 0 | 0 | 90 | 0 | 0 |
+| `b1abd9b0b9f408ca3d503bb846d8007f69f1be8bc33e87f6d4b2fce4f858b303.docx` | 23 | 23 | 0 | 0 | 23 | 0 | 0 |
+| `b20242ef890ea86bb0c68b89f9f83385593c1bd360e3026c34ee09e8f1353958.docx` | 20 | 20 | 0 | 0 | 20 | 0 | 0 |
+| `b2fdc8ba6c613424a853092ba76593dfbc9b9c13c44dc62532b417cf0d67e63b.docx` | 25 | 25 | 0 | 0 | 25 | 0 | 0 |
+| `b4942b5b461390250c459607433b9d08cdf0ee6b9a68e091956326c7131c0a3e.docx` | 118 | 118 | 0 | 0 | 118 | 0 | 0 |
+| `b5880dd018a0db0c505979f5ec6198835fdb9edd0cd847918dee1fe97d191c82.docx` | 9 | 9 | 0 | 0 | 9 | 0 | 0 |
+| `b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx` | 841 | 841 | 0 | 0 | 841 | 322 | 0 |
+| `b5ef83c02b1d8782106ce6b74bd6ea82148ca3099406ead6d9999f0e3963e746.docx` | 33 | 33 | 0 | 0 | 33 | 0 | 0 |
+| `b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx` | 932 | 932 | 0 | 0 | 932 | 0 | 0 |
+| `b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx` | 581 | 581 | 0 | 0 | 581 | 42 | 0 |
+| `b79f219ecd73ea30d507d83d68cc49ea1d226917c6af188eb6411e18631800ab.docx` | 91 | 91 | 0 | 0 | 91 | 0 | 0 |
+| `b82ad3216a6ebc04676f45379eb279062b630a95b651022f6aa12b9ddc890784.docx` | 95 | 95 | 0 | 0 | 95 | 0 | 0 |
+| `b8f3950d0b66624c95df3a42d7400bb088d04fc3f3660d689e6369314ce12a6f.docx` | 89 | 89 | 0 | 0 | 89 | 0 | 0 |
+| `bb62067c9f5cf121cad86b85ad09141d7d98e062b0e6495471527b6e7a8b2505.docx` | 28 | 28 | 0 | 0 | 28 | 0 | 0 |
+| `bd665046d19ab2feffca5273de72b26b5958041828a6548db6a492c183f723b6.docx` | 12 | 12 | 0 | 0 | 12 | 0 | 0 |
+| `c1b3b97207ddf69f4e6c9342201210ae0bf28613e637348ef6d4cf244b360414.docx` | 34 | 34 | 0 | 0 | 34 | 0 | 0 |
+| `c1fe3806ed248787728e8d4556ba35e120ef5ea928214d92247eddbe04521164.docx` | 75 | 75 | 0 | 0 | 75 | 0 | 0 |
+| `c2538dfec0d613d2bf90f276f23373862f9894bed234870d96d6be534baef75e.docx` | 15 | 15 | 0 | 0 | 15 | 0 | 0 |
+| `c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx` | 318 | 318 | 0 | 0 | 318 | 0 | 0 |
+| `c5d2df19b791aea8189aec79676d04c7716c74e7f225cd5a5d9d3255dbec9d41.docx` | 161 | 161 | 0 | 0 | 161 | 0 | 0 |
+| `c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx` | 58 | 58 | 0 | 0 | 58 | 0 | 0 |
+| `c5fa5b6a59c5949196b01fe6a6d4718b58b2bc5ce83b4a2c013024070def486c.docx` | 101 | 101 | 0 | 0 | 101 | 0 | 0 |
+| `c63f32d2f36e34fe920f31bbf48fb640e5904a25bdfcc42f935ebc97ccb1d713.docx` | 190 | 190 | 0 | 0 | 190 | 0 | 0 |
+| `cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx` | 945 | 945 | 0 | 0 | 945 | 0 | 0 |
+| `cce7f075c67020b91f7ef34703686780b0f8c6b6dcfbf7deb3db807030f60355.docx` | 6 | 6 | 0 | 0 | 6 | 0 | 0 |
+| `d03d5576fb7eda9aeaf9dde22a01ff3fd409822b1c728427454e541594f2fc8e.docx` | 57 | 57 | 0 | 0 | 57 | 0 | 0 |
+| `d16ad0960d4e3666d18b4635f6b1f43234c2377c241ff8c99b068f18de586a5a.docx` | 345 | 345 | 0 | 0 | 345 | 0 | 0 |
+| `d252130bf1b226006937f2806397c0c9f59e8d0aaac396331cc0b31a72e00e2d.docx` | 14 | 14 | 0 | 0 | 14 | 0 | 0 |
+| `d341b469b034a583f0bd55acf10c9dfe9b6f590fda70c1125f5a4fe0a6279b24.docx` | 173 | 173 | 0 | 0 | 173 | 0 | 0 |
+| `d63eda996cbe13f6b3004e29b42af2761a6b218b49ebe28380ad6cd2e86cc968.docx` | 34 | 34 | 0 | 0 | 34 | 0 | 0 |
+| `d70ca03f952bfc5c32f6306502f9b1853d1e9ad1a37f8f716af158166e4df5fc.docx` | 338 | 338 | 0 | 0 | 338 | 5 | 0 |
+| `d7bdf2fa9f11b77b0a0592d5b82db1044effc71ae7f2fe74827a7e6ed557e2be.docx` | 157 | 157 | 0 | 0 | 157 | 0 | 0 |
+| `db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx` | 464 | 464 | 0 | 0 | 464 | 2 | 0 |
+| `dbd695fedd60877568e0081a6fac57c415953fff5da6d3c1398975f0a5f65c38.docx` | 63 | 63 | 0 | 0 | 63 | 0 | 0 |
+| `dc388899988415e73828f8f7d918eb24a0529583b58b40035c2f68174236d81f.docx` | 23 | 23 | 0 | 0 | 23 | 0 | 0 |
+| `dc73b28993fa8893faadc55255144f31617436eed2ff73907db25c387acb2357.docx` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| `dd2425f70a8e9fa126faf1f5e97d52fc4d59d91340054fee4f3bc8a652d80db0.docx` | 471 | 471 | 0 | 0 | 471 | 0 | 0 |
+| `dd6db879208a1bfc31bbe5fb40bd073360506942c58dde0b3901ba6d859ee3ca.docx` | 29 | 29 | 0 | 0 | 29 | 0 | 0 |
+| `df3968f8a62828dc566b2ada0a9f0167a2fa1a871004af71fbe566ffd030e84d.docx` | 214 | 214 | 0 | 0 | 214 | 82 | 0 |
+| `dfc8d05f4aa3ba5ea77c0db4429e2d83d991da6cf5192af7ae3b4c46571267b9.docx` | 267 | 267 | 0 | 0 | 267 | 69 | 0 |
+| `e07c4d6468750e91446ecd0672a85ea7d694735ed6e90759e4ffecf7b7d19bfb.docx` | 28 | 28 | 0 | 0 | 28 | 0 | 0 |
+| `e230134d9e6783bcf87cc8445b15fd6d1b6d26d270216810c4f1460504fd62c3.docx` | 16 | 16 | 0 | 0 | 16 | 0 | 0 |
+| `e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx` | 800 | 800 | 0 | 0 | 800 | 38 | 0 |
+| `e5d228abc8c92d912aba2498a6d34fd2e7eaf2a5007b084755619211b0dee1f1.docx` | 10 | 10 | 0 | 0 | 10 | 0 | 0 |
+| `eb1eea3a774fdeaf29f907c07703fb4976ae90c1373267559c6602bd129f9220.docx` | 4775 | 4775 | 0 | 0 | 4775 | 0 | 0 |
+| `eb5d873ffed2a68ecd97d0e00a7479834b495c59e1e08138a1d8a3b41469572e.docx` | 72 | 72 | 0 | 0 | 72 | 0 | 0 |
+| `eda830930f8f833d881fbc2aafb7eb0fcd73953ce54002b9f65a9c9238c36050.docx` | 132 | 132 | 0 | 0 | 132 | 3 | 0 |
+| `ee29578b85ef26c7c80dc5e5a22c16c40e7fac60acbcb7c5cac33bda98952907.docx` | 158 | 158 | 0 | 0 | 158 | 0 | 0 |
+| `ee9f244b954dd45f30af4cb2e155a15c062fd0605c32552a71cc8748dfaa1028.docx` | 127 | 127 | 0 | 0 | 127 | 0 | 0 |
+| `efcb80a748ba4be3c5086a199b156e2b4470cd208d60f7158676ca960ba04e51.docx` | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
+| `f12dff0867e3da09528930ea18a1e34c125ef3b5e4ff592516e9b8b3e3adc40b.docx` | 442 | 442 | 0 | 0 | 442 | 0 | 0 |
+| `f1dc64d49d4435f4839b7a758520dda668f93f1f39780a61855e2e6af8fff3b7.docx` | 11 | 11 | 0 | 0 | 11 | 0 | 0 |
+| `f457e50ccbe747b986224b41a0445811f817962a8c664a9dcb56b531dddea0e8.docx` | 17 | 17 | 0 | 0 | 17 | 0 | 0 |
+| `f47d36aec7ea24f637a7bedb869ca2d4c121ee9523d9901acb2d4ea0e8f445c0.docx` | 189 | 189 | 0 | 0 | 189 | 0 | 0 |
+| `f53ffa23f5f525834bca3081cfb085ac17e22f82483e68bca46c177c62513ee7.docx` | 25 | 25 | 0 | 0 | 25 | 0 | 0 |
+| `f630daa01d169c3bec9b955aff286b5972d9477d4783079cfd1ceb48ef2fee79.docx` | 18 | 18 | 0 | 0 | 18 | 0 | 0 |
+| `f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx` | 328 | 328 | 0 | 0 | 328 | 22 | 0 |
+| `f75e766484ce5d8f9fbb118860eefa84cfe9ee8150a1f3cfe9a7929bcb0e53a5.docx` | 146 | 146 | 0 | 0 | 146 | 0 | 0 |
+| `f85d001f56a72eab46a8d6cf5c792f0a76336f7b8142d50e11578386a02ecca7.docx` | 52 | 52 | 0 | 0 | 52 | 0 | 0 |
+| `fabd4f669bc1eb1e624aa761370de4ec47d9bbc5a3df820eb579d551f2645983.docx` | 16 | 16 | 0 | 0 | 16 | 0 | 0 |
+| `fd70c4d542b35994ac8eabf2ec79279ad57c61f5da0fbb23feb4b5ae05305ffd.docx` | 81 | 81 | 0 | 0 | 81 | 0 | 0 |
+| `fdd29d940a45bd722bd08b6cbe2cc0f85e5278d3a5958cf65862c81347c13aeb.docx` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| `0_level_headers.docx` | 26 | 26 | 0 | 0 | 26 | 6 | 0 |
+| `adjacent_codeblocks.docx` | 38 | 38 | 0 | 0 | 38 | 0 | 0 |
+| `already_auto_ident.docx` | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
+| `anchor_header_after_anchor.docx` | 7 | 7 | 0 | 0 | 7 | 0 | 0 |
+| `block_quotes.docx` | 15 | 15 | 0 | 0 | 15 | 0 | 0 |
+| `char_styles.docx` | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
+| `codeblock.docx` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| `comments.docx` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| `comments_warning.docx` | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `compact-style-removal.docx` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| `cross_reference.docx` | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
+| `custom-style-reference.docx` | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
+| `custom_xml.docx` | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `deep_normalize.docx` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| `definition_list.docx` | 6 | 6 | 0 | 0 | 6 | 0 | 0 |
+| `diagram.docx` | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
+| `double_strikeout.docx` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| `drop_cap.docx` | 11 | 11 | 0 | 0 | 11 | 0 | 0 |
+| `dummy_item_after_list_item.docx` | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
+| `dummy_item_after_paragraph.docx` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| `empty_field.docx` | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
+| `enumerated_headings.docx` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| `field_no_instrText.docx` | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
+| `field_no_instrText_codeblock.docx` | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `field_tracked_instrText.docx` | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
+| `german-reference.docx` | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `german_styled_lists.docx` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| `hanging_indent.docx` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| `headers.docx` | 13 | 13 | 0 | 0 | 13 | 0 | 0 |
+| `i18n_blocks.docx` | 6 | 6 | 0 | 0 | 6 | 0 | 0 |
+| `image.docx` | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
+| `image_vml.docx` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| `image_vml_as_object.docx` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| `image_with_textbox_caption.docx` | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
+| `inline_code.docx` | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `inline_formatting.docx` | 10 | 10 | 0 | 0 | 10 | 0 | 0 |
+| `inline_images.docx` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| `instrText_hyperlink.docx` | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
+| `link_in_notes.docx` | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `link_tooltips.docx` | 7 | 7 | 0 | 0 | 7 | 0 | 0 |
+| `links.docx` | 14 | 14 | 0 | 0 | 14 | 0 | 0 |
+| `lists-compact.docx` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| `lists.docx` | 12 | 12 | 0 | 0 | 12 | 0 | 0 |
+| `lists_continuing.docx` | 9 | 9 | 0 | 0 | 9 | 0 | 0 |
+| `lists_level_override.docx` | 20 | 20 | 0 | 0 | 20 | 0 | 0 |
+| `lists_restart_8367.docx` | 13 | 13 | 0 | 0 | 13 | 0 | 0 |
+| `lists_restarting.docx` | 7 | 7 | 0 | 0 | 7 | 0 | 0 |
+| `lists_sublist_reset.docx` | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
+| `mendeley_citations.docx` | 12 | 12 | 0 | 0 | 12 | 0 | 0 |
+| `metadata.docx` | 9 | 9 | 0 | 0 | 9 | 0 | 0 |
+| `metadata_after_normal.docx` | 18 | 18 | 0 | 0 | 18 | 0 | 0 |
+| `nested_anchors_in_header.docx` | 17 | 17 | 0 | 0 | 17 | 4 | 0 |
+| `nested_instrText.docx` | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
+| `nested_sdt.docx` | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
+| `nested_smart_tags.docx` | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
+| `normalize.docx` | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
+| `notes.docx` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| `ns0-reference.docx` | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `numbered_header.docx` | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `overlapping_targets.docx` | 5 | 5 | 0 | 0 | 5 | 0 | 0 |
+| `pageref.docx` | 5 | 5 | 0 | 0 | 5 | 2 | 0 |
+| `paragraph_insertion_deletion.docx` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| `relative_indentation_blockquotes.docx` | 7 | 7 | 0 | 0 | 7 | 0 | 0 |
+| `sdt_elements.docx` | 7 | 7 | 0 | 0 | 7 | 0 | 0 |
+| `sdt_in_footnote.docx` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| `special_punctuation.docx` | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
+| `table_captions_no_field.docx` | 12 | 12 | 0 | 0 | 12 | 0 | 0 |
+| `table_captions_with_field.docx` | 21 | 21 | 0 | 0 | 21 | 0 | 0 |
+| `table_gridbefore.docx` | 135 | 135 | 0 | 0 | 135 | 1 | 0 |
+| `table_header_rowspan.docx` | 89 | 89 | 0 | 0 | 89 | 0 | 0 |
+| `table_one_header_row.docx` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| `table_one_row.docx` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| `table_variable_width.docx` | 14 | 14 | 0 | 0 | 14 | 0 | 0 |
+| `table_with_list_cell.docx` | 9 | 9 | 0 | 0 | 9 | 0 | 0 |
+| `tables.docx` | 37 | 37 | 0 | 0 | 37 | 0 | 0 |
+| `tabs.docx` | 2 | 2 | 0 | 0 | 2 | 1 | 0 |
+| `task_list.docx` | 7 | 7 | 0 | 0 | 7 | 0 | 0 |
+| `text_in_shape_format.docx` | 6 | 6 | 0 | 0 | 6 | 0 | 0 |
+| `textbox_image.docx` | 6 | 6 | 0 | 0 | 6 | 0 | 0 |
+| `textbox_image_duplicate_encoding.docx` | 6 | 6 | 0 | 0 | 6 | 0 | 0 |
+| `track_changes_deletion.docx` | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `track_changes_edge_spaces.docx` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| `track_changes_insertion.docx` | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `track_changes_move.docx` | 9 | 9 | 0 | 0 | 9 | 1 | 1 |
+| `track_changes_paragraph_mark_in_note.docx` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| `track_changes_scrubbed_metadata.docx` | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `trailing_spaces_in_formatting.docx` | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `trim_last_inline.docx` | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| `unicode.docx` | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| `unused_anchors.docx` | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
+| `verbatim_subsuper.docx` | 8 | 8 | 0 | 0 | 8 | 0 | 0 |
+| `zotero_citations.docx` | 9 | 9 | 0 | 0 | 9 | 0 | 0 |
+| `dgs_annual_2024-25.docx` | 11568 | 11568 | 0 | 0 | 11568 | 415 | 0 |
+| `dtf_annual_2024-25.docx` | 10705 | 10705 | 0 | 0 | 10705 | 79 | 0 |
+| `dtf_model_report_p1.docx` | 4056 | 4056 | 0 | 0 | 4056 | 69 | 0 |
+| `ga_technical_148546.docx` | 446 | 446 | 0 | 0 | 446 | 51 | 0 |
+| `pc_annual_2017-18.docx` | 3397 | 3397 | 0 | 0 | 3397 | 121 | 1 |
+| `pc_productivity_vol3.docx` | 1399 | 1399 | 0 | 0 | 1399 | 19 | 0 |
+
+합계 — 제품 본문 문단 106363 · 원문 문단 106363 · 짝 106363 · 제품만 0 · 원문만 0 · 어긋남 15651 · 그 가운데 글자가 다르다 3
+
+### 글자 어긋남이 **무엇인가** — 보기
+
+`제품` 은 `ir0.Paragraph.text`, `원문` 은 `w:t` 이어 붙인
+것이다. 제품은 `w:tab`·`w:br` 을 글자로 넣고 이 측정은
+`w:t` 만 넣으므로 **구분자만 다른 자리**가 생긴다. 아래는
+공백을 모두 지워도 다른 자리, 즉 **글자가 다른** 자리다.
+
+| 경로 | 제품 | 원문 `w:t` |
+|---|---|---|
+| `a87a83f5065bdfab0ad1` `body[66]` | '' | '“Gonna miss you bebopping around the property snap' |
+| `track_changes_move.d` `body[6]` | '' | 'Here is the text to be moved.' |
+| `pc_annual_2017-18.do` `body[4]` | 'Except for the Commonwealth Coat of Arms and conte' | 'Except for the Commonwealth Coat of Arms and conte' |
+
+- 실패 `05_external/data/pandoc/repo/test/docx/alternate_document_path.docx` — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
+
+## 1. (나) **원문 XML 에 글자가 있는가** — 가장 무거운 칸
+
+`w:t` 만 글자로 센다. `w:instrText`(필드 코드) ·
+`w:delText`(지운 글자)는 따로 센다.
+
+### 출력 횟수 × 원문 `w:t` — 분모 1970문단 · 92문서
+| 출력 횟수 | `w:t` 가 0자 | 글자가 있다 | 합 | 문서 |
+|---|---:|---:|---:|---:|
+| 0번(손실) | 289 | 0 | 289 | 9 |
+| 1번(정상) | 0 | 1673 | 1673 | 90 |
+| 2번 이상(중복) | 0 | 8 | 8 | 1 |
+
+### 0번(손실) 안의 원문 `w:t`
+
+| 원문 쪽 | 문단 | 문서 |
+|---|---:|---:|
+| `w:t` 가 0자 | 289 | 9 |
+
+### 0번(손실) 의 원문 쪽 **다른 내용**
+
+| 칸 | 문단이 그것을 가진 수 | 합계 |
+|---|---:|---:|
+| `w:r` 런 | 1 | 1 |
+| `w:t` | 0 | 0 |
+| `w:r/w:tab` 탭 글자 | 0 | 0 |
+| `w:pPr/w:tabs/w:tab` 탭 정지 선언 | 17 | 17 |
+| `w:br` | 1 | 1 |
+| `w:sym` | 0 | 0 |
+| `w:instrText` | 0 | 0 |
+| `w:fldSimple` | 0 | 0 |
+| `w:bookmarkStart` | 3 | 4 |
+| `w:drawing` | 0 | 0 |
+| `w:pict` | 0 | 0 |
+| `w:object` | 0 | 0 |
+| `c:chart` | 0 | 0 |
+| `m:oMath` | 0 | 0 |
+| `w:txbxContent` | 0 | 0 |
+| `w:footnoteReference` | 0 | 0 |
+| 상자 안 `w:t` | 0 | 0 |
+| `mc:Fallback` 안 `w:t` | 0 | 0 |
+
+| 칸 | 비지 않은 문단 | 보기 |
+|---|---:|---|
+| `w:instrText` 글자 | 0 | '' |
+| `w:delText` 글자 | 0 | '' |
+| 상자 안 글자 | 0 | '' |
+| `mc:Fallback` 안 글자 | 0 | '' |
+
+## 2. (가) IR₀ 안이 정말 비었는가
+
+### 출력 횟수 × IR₀ 안 — 분모 1970문단 · 92문서
+| 출력 횟수 | inlines 0개 | 글자가 있다 | 탭·줄바꿈만 | 합 | 문서 |
+|---|---:|---:|---:|---:|---:|
+| 0번(손실) | 288 | 0 | 1 | 289 | 9 |
+| 1번(정상) | 0 | 1673 | 0 | 1673 | 90 |
+| 2번 이상(중복) | 0 | 8 | 0 | 8 | 1 |
+
+### 0번(손실) × (IR₀ 안, 원문 `w:t`) 교차
+
+| IR₀ 안 | 원문 `w:t` | 문단 | 문서 |
+|---|---|---:|---:|
+| inlines 0개 | `w:t` 가 0자 | 288 | 9 |
+| 탭·줄바꿈만 | `w:t` 가 0자 | 1 | 1 |
+
+`inlines` 종류 모음 (0번 안):
+
+| 종류 | 문단 |
+|---|---:|
+| Break | 1 |
+
+## 3. (라) 분포 — 문서마다 · 자리마다
+
+| 문서 | 분모 | 0번 | 1번 | 2번 이상 | 0번 가운데 셀 안 | 0번 가운데 본문 직속 |
+|---|---:|---:|---:|---:|---:|---:|
+| `05_차트_엣지케이스_모음.do` | 2 | 0 | 2 | 0 | 0 | 0 |
+| `L1_naive_spec.docx` | 6 | 0 | 6 | 0 | 0 | 0 |
+| `L1_spec02.docx` | 8 | 0 | 8 | 0 | 0 | 0 |
+| `L2_complex_spec.docx` | 3 | 0 | 3 | 0 | 0 | 0 |
+| `sample.docx` | 4 | 0 | 4 | 0 | 0 | 0 |
+| `tdf123054.docx` | 5 | 0 | 5 | 0 | 0 | 0 |
+| `dgs_annual_2024-25.docx` | 34 | 3 | 31 | 0 | 0 | 3 |
+| `dtf_annual_2024-25.docx` | 79 | 9 | 70 | 0 | 0 | 9 |
+| `dtf_model_report_p1.docx` | 4 | 0 | 4 | 0 | 0 | 0 |
+| `ga_technical_148546.docx` | 11 | 0 | 11 | 0 | 0 | 0 |
+| `pc_annual_2017-18.docx` | 15 | 0 | 15 | 0 | 0 | 0 |
+| `pc_productivity_vol3.docx` | 16 | 0 | 16 | 0 | 0 | 0 |
+| `academic_008.docx` | 4 | 0 | 4 | 0 | 0 | 0 |
+| `finance_019.docx` | 9 | 0 | 9 | 0 | 0 | 0 |
+| `legal_007.docx` | 16 | 0 | 16 | 0 | 0 | 0 |
+| `legal_021.docx` | 11 | 0 | 11 | 0 | 0 | 0 |
+| `policy_001.docx` | 14 | 0 | 14 | 0 | 0 | 0 |
+| `technical_006.docx` | 75 | 0 | 75 | 0 | 0 | 0 |
+| `0322da5b7508006be3cdad8b918f` | 10 | 2 | 8 | 0 | 2 | 0 |
+| `03cd29dc2f67a29e0fb011b58e6c` | 110 | 1 | 109 | 0 | 0 | 1 |
+| `07eecf7ad737871ca1956758fba7` | 5 | 0 | 5 | 0 | 0 | 0 |
+| `0b3859a721fac2e8ed83558d9bcc` | 15 | 0 | 15 | 0 | 0 | 0 |
+| `0cff3b771c6b2eb20b1833d954e8` | 2 | 0 | 2 | 0 | 0 | 0 |
+| `0ed0d60bb04b8b0a96f492152d3d` | 31 | 17 | 14 | 0 | 17 | 0 |
+| `0ed9e151728340d187f619ff7baa` | 10 | 0 | 10 | 0 | 0 | 0 |
+| `18396e5dd0a7c4ea7d7badfec8fa` | 30 | 0 | 30 | 0 | 0 | 0 |
+| `1ae79e4ea12741ef3537c40f0a3e` | 9 | 0 | 9 | 0 | 0 | 0 |
+| `28dd0ac0cbcccd32bebfd6584c67` | 14 | 0 | 14 | 0 | 0 | 0 |
+| `3256166d0e927547d3d5281dff0a` | 19 | 0 | 19 | 0 | 0 | 0 |
+| `33f8f96c177e828475c85a12282c` | 3 | 0 | 3 | 0 | 0 | 0 |
+| `342a9a307ebf61d86ca754bb97f1` | 231 | 225 | 6 | 0 | 225 | 0 |
+| `385891e38537e960441e499f465a` | 6 | 0 | 6 | 0 | 0 | 0 |
+| `387919cfe04f114abb0972f00186` | 35 | 0 | 35 | 0 | 0 | 0 |
+| `38c3e7a94efe9ca14adf7a41c3f9` | 14 | 0 | 14 | 0 | 0 | 0 |
+| `3915d88815b1c70ec6483ce85d0c` | 2 | 0 | 2 | 0 | 0 | 0 |
+| `3f0585fac165eafb63e6a9141269` | 12 | 8 | 4 | 0 | 8 | 0 |
+| `40a5a26ac918d763be0dd958f62a` | 1 | 0 | 1 | 0 | 0 | 0 |
+| `47902925dee0e82504c4a0a9f8a9` | 4 | 0 | 4 | 0 | 0 | 0 |
+| `4e2000aacda60115be9f401bef6a` | 8 | 0 | 8 | 0 | 0 | 0 |
+| `55680978a8a51f054311d578346b` | 16 | 0 | 16 | 0 | 0 | 0 |
+| `57ba29f01d0c3931e0f5ff9e1c79` | 170 | 0 | 170 | 0 | 0 | 0 |
+| `6860a5fbbfae59403ac1c559ea81` | 9 | 0 | 9 | 0 | 0 | 0 |
+| `6e6d444be20d085e4be6c811a4d4` | 14 | 0 | 14 | 0 | 0 | 0 |
+| `6fdbcb0e5df376235093094c63d5` | 15 | 0 | 15 | 0 | 0 | 0 |
+| `72696a37328169df2b5f14c737f6` | 21 | 21 | 0 | 0 | 21 | 0 |
+| `72f1c735fb1fc888e4450787dae6` | 1 | 0 | 1 | 0 | 0 | 0 |
+| `75edd9084ec9aa981de1d4372655` | 20 | 0 | 20 | 0 | 0 | 0 |
+| `79d8711a86e34c821ccafcea7a24` | 4 | 0 | 4 | 0 | 0 | 0 |
+| `80b2f61a7e712db0bf6008e48f5a` | 10 | 0 | 10 | 0 | 0 | 0 |
+| `8406f1c0cc7f5a9fa82aa067bc1d` | 16 | 0 | 16 | 0 | 0 | 0 |
+| `88556f1dbf9bbb826ddad180f8b6` | 20 | 0 | 20 | 0 | 0 | 0 |
+| `89de609ec1772bb96a54bc3a9bc9` | 3 | 3 | 0 | 0 | 3 | 0 |
+| `8a6ee8e99fd4ecd484ee97c30ff3` | 1 | 0 | 1 | 0 | 0 | 0 |
+| `8d4f581bb5a39dcccdb097559594` | 7 | 0 | 7 | 0 | 0 | 0 |
+| `8efd7a9d7e009a58216fa5e6f1f9` | 59 | 0 | 59 | 0 | 0 | 0 |
+| `9a535a9efaab9eb1168f9fe9396a` | 11 | 0 | 11 | 0 | 0 | 0 |
+| `a0a38a3d00f0b0b112917ad93f25` | 7 | 0 | 7 | 0 | 0 | 0 |
+| `a8d093bbda3ac871ebd313d6e7ba` | 146 | 0 | 146 | 0 | 0 | 0 |
+| `a93b5d624f59136580c85ebab662` | 18 | 0 | 10 | 8 | 0 | 0 |
+| `ab1e9a3d59a8d7f5c0ef28594bab` | 11 | 0 | 11 | 0 | 0 | 0 |
+| `ab781247fbae868b0cdd5fe019fb` | 5 | 0 | 5 | 0 | 0 | 0 |
+| `b1abd9b0b9f408ca3d503bb846d8` | 16 | 0 | 16 | 0 | 0 | 0 |
+| `b5880dd018a0db0c505979f5ec61` | 5 | 0 | 5 | 0 | 0 | 0 |
+| `b5ef83c02b1d8782106ce6b74bd6` | 6 | 0 | 6 | 0 | 0 | 0 |
+| `b718caa5122a1b4dbe4fa4f43f09` | 101 | 0 | 101 | 0 | 0 | 0 |
+| `b8f3950d0b66624c95df3a42d740` | 3 | 0 | 3 | 0 | 0 | 0 |
+| `c63f32d2f36e34fe920f31bbf48f` | 4 | 0 | 4 | 0 | 0 | 0 |
+| `cb8b7087a9613c51f411a43d05ca` | 34 | 0 | 34 | 0 | 0 | 0 |
+| `d16ad0960d4e3666d18b4635f6b1` | 45 | 0 | 45 | 0 | 0 | 0 |
+| `d7bdf2fa9f11b77b0a0592d5b82d` | 7 | 0 | 7 | 0 | 0 | 0 |
+| `dfc8d05f4aa3ba5ea77c0db4429e` | 22 | 0 | 22 | 0 | 0 | 0 |
+| `e374310fdb53db51d541c4dedd0f` | 73 | 0 | 73 | 0 | 0 | 0 |
+| `eda830930f8f833d881fbc2aafb7` | 4 | 0 | 4 | 0 | 0 | 0 |
+| `f457e50ccbe747b986224b41a044` | 4 | 0 | 4 | 0 | 0 | 0 |
+| `f630daa01d169c3bec9b955aff28` | 14 | 0 | 14 | 0 | 0 | 0 |
+| `f6e3d1e4a6f8c67bb73a9f05a1d5` | 100 | 0 | 100 | 0 | 0 | 0 |
+| `f85d001f56a72eab46a8d6cf5c79` | 10 | 0 | 10 | 0 | 0 | 0 |
+| `0_level_headers.docx` | 1 | 0 | 1 | 0 | 0 | 0 |
+| `compact-style-removal.docx` | 4 | 0 | 4 | 0 | 0 | 0 |
+| `deep_normalize.docx` | 3 | 0 | 3 | 0 | 0 | 0 |
+| `dummy_item_after_list_item.d` | 1 | 0 | 1 | 0 | 0 | 0 |
+| `enumerated_headings.docx` | 3 | 0 | 3 | 0 | 0 | 0 |
+| `lists-compact.docx` | 4 | 0 | 4 | 0 | 0 | 0 |
+| `lists.docx` | 4 | 0 | 4 | 0 | 0 | 0 |
+| `lists_continuing.docx` | 4 | 0 | 4 | 0 | 0 | 0 |
+| `lists_level_override.docx` | 6 | 0 | 6 | 0 | 0 | 0 |
+| `lists_restart_8367.docx` | 7 | 0 | 7 | 0 | 0 | 0 |
+| `lists_restarting.docx` | 4 | 0 | 4 | 0 | 0 | 0 |
+| `lists_sublist_reset.docx` | 5 | 0 | 5 | 0 | 0 | 0 |
+| `numbered_header.docx` | 1 | 0 | 1 | 0 | 0 | 0 |
+| `table_with_list_cell.docx` | 3 | 0 | 3 | 0 | 0 | 0 |
+| `task_list.docx` | 1 | 0 | 1 | 0 | 0 | 0 |
+
+### 0번(손실) 의 자리 — 셀 열과 그 행의 다른 칸
+
+| 자리 | 열 | 그 행의 다른 칸 글자 | 그 셀의 블록 수 | 문단 | 문서 |
+|---|---|---|---:|---:|---:|
+| 셀 | c0/8 | 21자 이상 | 1 | 225 | 1 |
+| 셀 | c0/5 | 21자 이상 | 1 | 22 | 3 |
+| 본문 직속 | - | - | - | 13 | 3 |
+| 셀 | c0/3 | 21자 이상 | 1 | 12 | 3 |
+| 셀 | c0/4 | 21자 이상 | 1 | 10 | 1 |
+| 셀 | c0/5 | 1~20자 | 1 | 4 | 2 |
+| 셀 | c0/3 | 1~20자 | 1 | 3 | 2 |
+
+### 셀 안 0번 — 그 표 **첫 행의 같은 열** 글자
+
+`№` 꼴이면 그 열은 **행 번호 열**이고 번호가 그 칸의
+내용이다. 비어 있으면 머리 행이 없는 표다.
+
+| 표 첫 행의 그 열 글자 | 열 수 | 문단 | 문서 |
+|---|---|---:|---:|
+| '№ п/п' | 8 | 225 | 1 |
+| '' | 5 | 23 | 2 |
+| '' | 4 | 10 | 1 |
+| '№ п/п' | 3 | 8 | 1 |
+| '' | 3 | 5 | 1 |
+| '№п/п' | 5 | 3 | 1 |
+| '№ ' | 3 | 2 | 1 |
+
+### 본문 직속 0번 — `w:sectPr` 를 들고 있는가
+
+`w:pPr/w:sectPr` 가 있으면 **구역 끝 문단**이다. 글이 아니라
+구역 경계를 담으려고 존재하는 문단이고, 번호 매기기 스타일이
+걸려 있으면 카운터를 하나 쓴다.
+
+| 자리 | `w:sectPr` | 문단 | 문서 |
+|---|---|---:|---:|
+| 셀 | 없다 | 276 | 6 |
+| 본문 직속 | 있다 | 11 | 2 |
+| 본문 직속 | 없다 | 2 | 2 |
+
+### 0번(손실) 의 번호 선언
+
+| `numFmt` | `lvlText` | 문단 | 문서 |
+|---|---|---:|---:|
+| `decimal` | `%1.` | 277 | 7 |
+| `decimal` | `%1` | 4 | 1 |
+| `decimal` | `%1.%2.%3` | 3 | 1 |
+| `decimal` | `(%1)` | 3 | 1 |
+| `decimal` | `%1.%2` | 2 | 1 |
+
+### 0번(손실) 의 문단 스타일과 `w:spacing`
+
+| 스타일 이름 | 번호 출처 | `w:spacing` | 문단 | 문서 |
+|---|---|---|---:|---:|
+| `` | 문단 `w:numPr` | `{"after": "0", "line": "240", "lineRule": "auto"}` | 225 | 1 |
+| `List Paragraph` | 문단 `w:numPr` | `{}` | 24 | 2 |
+| `` | 문단 `w:numPr` | `{"after": "60", "line": "240", "lineRule": "auto"}` | 15 | 1 |
+| `` | 문단 `w:numPr` | `{"line": "240", "lineRule": "auto"}` | 8 | 1 |
+| `Heading 1 numbered` | 문단 `w:numPr` | `{}` | 3 | 1 |
+| `` | 문단 `w:numPr` | `{"after": "60", "line": "252", "lineRule": "auto"}` | 2 | 1 |
+| `` | 문단 `w:numPr` | `{}` | 2 | 1 |
+| `Heading 3 numbered` | 스타일 `Heading3numbered` | `{}` | 2 | 1 |
+| `AR Table Footnote Indent` | 문단 `w:numPr` | `{"after": "0", "before": "0"}` | 1 | 1 |
+| `AR Table Footnote Indent` | 문단 `w:numPr` | `{"after": "40"}` | 1 | 1 |
+| `AR Table Footnote` | 문단 `w:numPr` | `{"after": "0", "before": "0"}` | 1 | 1 |
+| `Body text|1` | 문단 `w:numPr` | `{"after": "99", "line": "1", "lineRule": "exact"}` | 1 | 1 |
+| `Heading 1 numbered` | 스타일 `Heading1numbered` | `{}` | 1 | 1 |
+| `Heading 2 numbered` | 문단 `w:numPr` | `{}` | 1 | 1 |
+| `Heading 2 numbered` | 스타일 `Heading2numbered` | `{}` | 1 | 1 |
+| `Heading 3 numbered` | 스타일 `Heading3numbered` | `{"before": "240"}` | 1 | 1 |
+
+## 4. (마) 번호 구멍이 출력에 보이는가
+
+| | 값 |
+|---|---:|
+| 구멍 자리 (나간 라벨 둘 사이가 2 이상 벌어졌다) | 4 |
+| 그 구멍이 삼킨 번호 수 | 13 |
+| 묶음의 **끝**에서 버려져 구멍이 보이지 않는 문단 | 276 |
+| 라벨에 정수가 없어 셀 수 없는 문단 (`a.` · `iv)`) | 430 |
+| 구멍이 있는 문서 | 2 |
+
+구멍 보기:
+- `dtf_annual_2024-25.docx` numId=11 ilvl=0 — `2`(2) 다음이 `5`(5)
+  앞 줄: '## 2 Funding delivery of services'
+  뒤 줄: '## 5 Financing operations'
+- `dtf_annual_2024-25.docx` numId=32 ilvl=1 — `8.5`(5) 다음이 `8.7`(7)
+  앞 줄: '### 8.5 Remuneration of auditors'
+  뒤 줄: '### 8.7 Australian Accounting Standards issued that are not yet effective'
+- `dtf_annual_2024-25.docx` numId=32 ilvl=2 — `4.3.4`(4) 다음이 `4.3.7`(7)
+  앞 줄: '#### 4.3.4 Administered superannuation liability'
+  뒤 줄: '#### 4.3.7 Administered contingent assets and contingent liabilities'
+- `342a9a307ebf61d86ca754bb97f1` numId=30 ilvl=0 — `11.`(11) 다음이 `20.`(20)
+  앞 줄: '| 11. 18 | День воссоединения Крыма с Россией<br>- тематические классные часы «Крым наш»;<'
+  뒤 줄: '| 20. Вс | Всемирный день театра | Обучающиеся 1-2 курсов | 27.03.2024 | ДК г. Павлово | З'
+
+### 번호 칸이 **빈 칸**으로 남는가
+
+| 문서 | 0번 가운데 셀 안 | 첫 칸이 빈 표 행 | 표 줄 전체 |
+|---|---:|---:|---:|
+| `dgs_annual_2024-25.docx` | 0 | 164 | 2024 |
+| `dtf_annual_2024-25.docx` | 0 | 205 | 1655 |
+| `0322da5b7508006be3cdad8b918f` | 2 | 2 | 4 |
+| `03cd29dc2f67a29e0fb011b58e6c` | 0 | 0 | 29 |
+| `0ed0d60bb04b8b0a96f492152d3d` | 17 | 21 | 59 |
+| `342a9a307ebf61d86ca754bb97f1` | 225 | 225 | 393 |
+| `3f0585fac165eafb63e6a9141269` | 8 | 8 | 10 |
+| `72696a37328169df2b5f14c737f6` | 21 | 21 | 22 |
+| `89de609ec1772bb96a54bc3a9bc9` | 3 | 3 | 6 |
+
+첫 칸이 빈 표 행 보기:
+- `0322da5b7508006be3cdad8b918f`
+  '|  | О назначении на муниципальную должность председателя Контрольно-счетной палаты Арамильского городского ок'
+  '|  | О досрочном прекращении полномочий депутата Думы Арамильского городского округа Коваляк Т.В. | Постоянная'
+- `0ed0d60bb04b8b0a96f492152d3d`
+  '|  |  |  |  |  |  | «____» ___________ 20__ г. |'
+  '|  | (Ф.И.О., телефон, e-mail) |'
+  '|  | **Торговый идентификатор Участника торгов для ИСД (master-login)(1)** | ☐ установить<br>☐ изменить | ☐ Ос'
+- `342a9a307ebf61d86ca754bb97f1`
+  '|  | Торжественная линейка «День знаний» | Обучающиеся 1- 4 курс | 01.09.2023<br>8.00-9.00 | Прилегающая терри'
+  '|  | День окончания Второй мировой войны | Обучающиеся 1- 4 курс | 03.09.2023<br>9.00-10.00 | Аудитории по рас'
+  '|  | Классный час: знакомство с локальными нормативными актами и документами по организации учебного процесса:'
+- `3f0585fac165eafb63e6a9141269`
+  '|  | Организационно-правовая форма и полное фирменное наименование |  |'
+  '|  | ИНН, КПП, ОКПО, ОКВЭД |  |'
+  '|  | Адрес согласно ЕГРЮЛ |  |'
+- `72696a37328169df2b5f14c737f6`
+  '|  | Головина | Алина | Алексеевна | Учебно-лабораторный корпус, 5 этаж, 433<br>9.30 |'
+  '|  | Дякина | София | Андреевна | Учебно-лабораторный корпус, 5 этаж, 433<br>9.30 |'
+  '|  | Еналдиев | Габриель | Николаевич | Учебно-лабораторный корпус, 5 этаж, 433<br>9.30 |'
+- `89de609ec1772bb96a54bc3a9bc9`
+  '|  | 14:30 | Об утверждении отчета об исполнении местного бюджета города Зеленогорска за 2022 год | Малышева<b'
+  '|  | 15:30* | О внесении изменений в решение Совета депутатов ЗАТО г. Зеленогорска от 26.10.2017 № 44-248р «Об'
+  '|  | 15:45* | О внесении изменений в Прогнозный план (программу) приватизации муниципального имущества г. Зеле'
+
+### 0번이 **카운터를 쓰는가** — 그 뒤에 나간 라벨
+
+우리는 버린 문단에도 카운터를 하나 쓴다. Word 가 쓰지
+않는다면 **그 뒤에 나간 라벨의 값이 그만큼 부풀어 있다.**
+여기서는 Word 가 어떻게 하는지 묻지 않고 **영향을 받는
+자리의 수**만 센다 — Word 쪽은 §7 오라클이 답한다.
+
+| | 값 |
+|---|---:|
+| 0번 뒤에 나간 라벨 (값이 부풀 수 있는 자리) | 29 |
+| 그 문서 | 2 |
+
+## 5. 0번이 든 번호 묶음을 **차례대로** 늘어놓는다
+
+`(numId, ilvl)` 묶음을 문서 순서로 적는다. `·` 는 나간
+라벨, `✗` 는 0번이다. 묶음이 24개를 넘으면 수만 적는다 —
+248행 표 하나가 보고서를 덮지 않게 한다.
+
+- `dgs_annual_2024-25.docx` numId=17 ilvl=0 — 3개 (0번 1)
+  · (1)      'As at 30 June 2025, there were 4 VPS Grade 6 e'
+  · (2)      'Effective from 1 January 2025, all Service Vic'
+  ✗ (3)      ''
+- `dgs_annual_2024-25.docx` numId=19 ilvl=0 — 3개 (0번 1)
+  · (1)      'There were 5 employees employed on a part-time'
+  · (2)      'There was one employee employed on a part-time'
+  ✗ (3)      ''
+- `dgs_annual_2024-25.docx` numId=45 ilvl=0 — 3개 (0번 1)
+  · (1)      'The Board of Inquiry into the McCrae landslide'
+  · (2)      'Gender and age staffing figures have been with'
+  ✗ (3)      ''
+- `dtf_annual_2024-25.docx` numId=11 ilvl=0 — 5개 (0번 3)
+  ✗ 1        ''
+  · 2        'Funding delivery of services'
+  ✗ 3        ''
+  ✗ 4        ''
+  · 5        'Financing operations'
+- `dtf_annual_2024-25.docx` numId=11 ilvl=1 — 2개 (0번 1)
+  ✗ 2.1      ''
+  · 2.2      'Introduction'
+- `dtf_annual_2024-25.docx` numId=32 ilvl=0 — 8개 (0번 1)
+  ✗ 1        ''
+  · 2        'About this report'
+  · 3        'Cost of delivering services'
+  · 4        'Disaggregated financial information by output'
+  · 5        'Key assets available to support output deliver'
+  · 6        'Other assets and liabilities'
+  · 7        'Risks and valuation judgements'
+  · 8        'Other disclosures'
+- `dtf_annual_2024-25.docx` numId=32 ilvl=1 — 31개 (0번 1)
+  (24개를 넘어 생략)
+- `dtf_annual_2024-25.docx` numId=32 ilvl=2 — 18개 (0번 3)
+  · 3.2.1    'Employee benefit expense in the comprehensive '
+  · 3.2.2    'Employee benefit provisions in the balance she'
+  · 3.2.3    'Reconciliation of movement in oncosts provisio'
+  · 4.2.1    'Department outputs – descriptions and objectiv'
+  · 4.2.2    'Departmental outputs – controlled'
+  ✗ 4.2.3    ''
+  · 4.3.1    'Administered grant income'
+  · 4.3.2    'Administered taxation income'
+  · 4.3.3    'Administered other financial assets'
+  · 4.3.4    'Administered superannuation liability'
+  ✗ 4.3.5    ''
+  ✗ 4.3.6    ''
+  · 4.3.7    'Administered contingent assets and contingent '
+  · 5.2.1    'Reconciliation of movements in carrying amount'
+  · 6.2.1    'Reconciliation of net result for the year to c'
+  · 7.2.1    'Categories of financial instruments held by th'
+  · 7.2.2    'Net holding gains/(losses) on financial instru'
+  · 7.2.3    'Financial risk management objective and polici'
+- `0322da5b7508006be3cdad8b918f` numId=36 ilvl=0 — 2개 (0번 2)
+  ✗ 1.       ''
+  ✗ 2.       ''
+- `03cd29dc2f67a29e0fb011b58e6c` numId=1 ilvl=0 — 8개 (0번 1)
+  · 1.       '대회기간 : 2024년 10월 11일（금）부터 10월 13일（일）까지 2박 3일에 '
+  · 2.       '대회장소 : 본 대회는 충청북도 제천시 제천축구센터 제2구장, 제3구장에서 개최한다'
+  · 3.       '참가팀 : K리그 소속 프로구단 여자 아마추어 축구팀 총 25개팀이 참가한다.'
+  · 4.       '경기방식 : 본 대회는 골키퍼를 포함한 6인제 미니축구를 실시한다.'
+  · 5.       '대회방식 : 본 대회는 정규리그（5개 그룹 조별리그） 실시 후 팀리그（순위별 리그）'
+  · 6.       '경기시간 : 전/후반 구분없이 15분 경기가 진행된다'
+  · 7.       '본 대회의 조편성 및 대진표는 아래와 같다.'
+  ✗ 8.       ''
+- `0ed0d60bb04b8b0a96f492152d3d` numId=2 ilvl=0 — 17개 (0번 17)
+  ✗ 1.       ''
+  ✗ 2.       ''
+  ✗ 3.       ''
+  ✗ 4.       ''
+  ✗ 5.       ''
+  ✗ 6.       ''
+  ✗ 7.       ''
+  ✗ 8.       ''
+  ✗ 9.       ''
+  ✗ 10.      ''
+  ✗ 11.      ''
+  ✗ 12.      ''
+  ✗ 13.      ''
+  ✗ 14.      ''
+  ✗ 15.      ''
+  ✗ 16.      ''
+  ✗ 17.      ''
+- `342a9a307ebf61d86ca754bb97f1` numId=24 ilvl=0 — 32개 (0번 32)
+  (24개를 넘어 생략)
+- `342a9a307ebf61d86ca754bb97f1` numId=25 ilvl=0 — 28개 (0번 28)
+  (24개를 넘어 생략)
+- `342a9a307ebf61d86ca754bb97f1` numId=26 ilvl=0 — 20개 (0번 20)
+  ✗ 1.       ''
+  ✗ 2.       ''
+  ✗ 3.       ''
+  ✗ 4.       ''
+  ✗ 5.       ''
+  ✗ 6.       ''
+  ✗ 7.       ''
+  ✗ 8.       ''
+  ✗ 9.       ''
+  ✗ 10.      ''
+  ✗ 11.      ''
+  ✗ 12.      ''
+  ✗ 13.      ''
+  ✗ 14.      ''
+  ✗ 15.      ''
+  ✗ 16.      ''
+  ✗ 17.      ''
+  ✗ 18.      ''
+  ✗ 19.      ''
+  ✗ 20.      ''
+- `342a9a307ebf61d86ca754bb97f1` numId=27 ilvl=0 — 22개 (0번 21)
+  ✗ 1.       ''
+  ✗ 2.       ''
+  ✗ 3.       ''
+  ✗ 4.       ''
+  ✗ 5.       ''
+  ✗ 6.       ''
+  ✗ 7.       ''
+  ✗ 8.       ''
+  ✗ 9.       ''
+  ✗ 10.      ''
+  ✗ 11.      ''
+  ✗ 12.      ''
+  ✗ 13.      ''
+  ✗ 14.      ''
+  ✗ 15.      ''
+  ✗ 16.      ''
+  ✗ 17.      ''
+  ✗ 18.      ''
+  ✗ 19.      ''
+  · 20.      '12'
+  ✗ 21.      ''
+  ✗ 22.      ''
+- `342a9a307ebf61d86ca754bb97f1` numId=28 ilvl=0 — 19개 (0번 17)
+  ✗ 1.       ''
+  ✗ 2.       ''
+  · 3.       'Ак'
+  · 4.       'К'
+  ✗ 5.       ''
+  ✗ 6.       ''
+  ✗ 7.       ''
+  ✗ 8.       ''
+  ✗ 9.       ''
+  ✗ 10.      ''
+  ✗ 11.      ''
+  ✗ 12.      ''
+  ✗ 13.      ''
+  ✗ 14.      ''
+  ✗ 15.      ''
+  ✗ 16.      ''
+  ✗ 17.      ''
+  ✗ 18.      ''
+  ✗ 19.      ''
+- `342a9a307ebf61d86ca754bb97f1` numId=29 ilvl=0 — 20개 (0번 20)
+  ✗ 1.       ''
+  ✗ 2.       ''
+  ✗ 3.       ''
+  ✗ 4.       ''
+  ✗ 5.       ''
+  ✗ 6.       ''
+  ✗ 7.       ''
+  ✗ 8.       ''
+  ✗ 9.       ''
+  ✗ 10.      ''
+  ✗ 11.      ''
+  ✗ 12.      ''
+  ✗ 13.      ''
+  ✗ 14.      ''
+  ✗ 15.      ''
+  ✗ 16.      ''
+  ✗ 17.      ''
+  ✗ 18.      ''
+  ✗ 19.      ''
+  ✗ 20.      ''
+- `342a9a307ebf61d86ca754bb97f1` numId=30 ilvl=0 — 22개 (0번 20)
+  ✗ 1.       ''
+  ✗ 2.       ''
+  ✗ 3.       ''
+  ✗ 4.       ''
+  ✗ 5.       ''
+  ✗ 6.       ''
+  ✗ 7.       ''
+  ✗ 8.       ''
+  ✗ 9.       ''
+  ✗ 10.      ''
+  · 11.      '18'
+  ✗ 12.      ''
+  ✗ 13.      ''
+  ✗ 14.      ''
+  ✗ 15.      ''
+  ✗ 16.      ''
+  ✗ 17.      ''
+  ✗ 18.      ''
+  ✗ 19.      ''
+  · 20.      'Вс'
+  ✗ 21.      ''
+  ✗ 22.      ''
+- `342a9a307ebf61d86ca754bb97f1` numId=31 ilvl=0 — 24개 (0번 24)
+  ✗ 1.       ''
+  ✗ 2.       ''
+  ✗ 3.       ''
+  ✗ 4.       ''
+  ✗ 5.       ''
+  ✗ 6.       ''
+  ✗ 7.       ''
+  ✗ 8.       ''
+  ✗ 9.       ''
+  ✗ 10.      ''
+  ✗ 11.      ''
+  ✗ 12.      ''
+  ✗ 13.      ''
+  ✗ 14.      ''
+  ✗ 15.      ''
+  ✗ 16.      ''
+  ✗ 17.      ''
+  ✗ 18.      ''
+  ✗ 19.      ''
+  ✗ 20.      ''
+  ✗ 21.      ''
+  ✗ 22.      ''
+  ✗ 23.      ''
+  ✗ 24.      ''
+- `342a9a307ebf61d86ca754bb97f1` numId=32 ilvl=0 — 20개 (0번 19)
+  ✗ 1.       ''
+  ✗ 2.       ''
+  ✗ 3.       ''
+  ✗ 4.       ''
+  · 5.       '9'
+  ✗ 6.       ''
+  ✗ 7.       ''
+  ✗ 8.       ''
+  ✗ 9.       ''
+  ✗ 10.      ''
+  ✗ 11.      ''
+  ✗ 12.      ''
+  ✗ 13.      ''
+  ✗ 14.      ''
+  ✗ 15.      ''
+  ✗ 16.      ''
+  ✗ 17.      ''
+  ✗ 18.      ''
+  ✗ 19.      ''
+  ✗ 20.      ''
+- `342a9a307ebf61d86ca754bb97f1` numId=33 ilvl=0 — 6개 (0번 6)
+  ✗ 1.       ''
+  ✗ 2.       ''
+  ✗ 3.       ''
+  ✗ 4.       ''
+  ✗ 5.       ''
+  ✗ 6.       ''
+- `342a9a307ebf61d86ca754bb97f1` numId=34 ilvl=0 — 13개 (0번 13)
+  ✗ 1.       ''
+  ✗ 2.       ''
+  ✗ 3.       ''
+  ✗ 4.       ''
+  ✗ 5.       ''
+  ✗ 6.       ''
+  ✗ 7.       ''
+  ✗ 8.       ''
+  ✗ 9.       ''
+  ✗ 10.      ''
+  ✗ 11.      ''
+  ✗ 12.      ''
+  ✗ 13.      ''
+- `342a9a307ebf61d86ca754bb97f1` numId=38 ilvl=0 — 5개 (0번 5)
+  ✗ 1.       ''
+  ✗ 2.       ''
+  ✗ 3.       ''
+  ✗ 4.       ''
+  ✗ 5.       ''
+- `3f0585fac165eafb63e6a9141269` numId=6 ilvl=0 — 11개 (0번 8)
+  · 1.       '№ п/п'
+  · 2.       'Наименование'
+  · 3.       '[заполняются Участником]'
+  ✗ 4.       ''
+  ✗ 5.       ''
+  ✗ 6.       ''
+  ✗ 7.       ''
+  ✗ 8.       ''
+  ✗ 9.       ''
+  ✗ 10.      ''
+  ✗ 11.      ''
+- `72696a37328169df2b5f14c737f6` numId=3 ilvl=0 — 21개 (0번 21)
+  ✗ 1.       ''
+  ✗ 2.       ''
+  ✗ 3.       ''
+  ✗ 4.       ''
+  ✗ 5.       ''
+  ✗ 6.       ''
+  ✗ 7.       ''
+  ✗ 8.       ''
+  ✗ 9.       ''
+  ✗ 10.      ''
+  ✗ 11.      ''
+  ✗ 12.      ''
+  ✗ 13.      ''
+  ✗ 14.      ''
+  ✗ 15.      ''
+  ✗ 16.      ''
+  ✗ 17.      ''
+  ✗ 18.      ''
+  ✗ 19.      ''
+  ✗ 20.      ''
+  ✗ 21.      ''
+- `89de609ec1772bb96a54bc3a9bc9` numId=2 ilvl=0 — 3개 (0번 3)
+  ✗ 1.       ''
+  ✗ 2.       ''
+  ✗ 3.       ''
+
+## 6. 오라클 대조 — **문서 자신이 적어 둔 Word 번호**
+
+`TOC` 필드의 결과 구역은 Word 가 자기가 그린 제목 줄을
+글자로 적어 둔 것이다. 그 글자에서 제목 본문을 떼면 남는
+머리가 **Word 가 그 제목에 준 번호**다. 우리 라벨과 견준다.
+
+캐시에 그 제목이 없으면 **대조할 수 없다** — 목차는 Word 가
+고른 수준만 담으므로 없다는 것이 틀렸다는 뜻이 아니다.
+
+| 문서 | 캐시 항목 | 대조한 제목 | 일치 | 다름 | 대조 못 함 |
+|---|---:|---:|---:|---:|---:|
+| `05_차트_엣지케이스_모음.do` | 0 | 0 | 0 | 0 | 2 |
+| `L1_naive_spec.docx` | 0 | 0 | 0 | 0 | 6 |
+| `L1_spec02.docx` | 0 | 0 | 0 | 0 | 8 |
+| `L2_complex_spec.docx` | 0 | 0 | 0 | 0 | 3 |
+| `sample.docx` | 0 | 0 | 0 | 0 | 4 |
+| `tdf123054.docx` | 0 | 0 | 0 | 0 | 5 |
+| `dgs_annual_2024-25.docx` | 165 | 0 | 0 | 0 | 34 |
+| `dtf_annual_2024-25.docx` | 74 | 39 | 16 | 23 | 40 |
+| `dtf_model_report_p1.docx` | 30 | 0 | 0 | 0 | 4 |
+| `ga_technical_148546.docx` | 51 | 9 | 9 | 0 | 2 |
+| `pc_annual_2017-18.docx` | 0 | 0 | 0 | 0 | 15 |
+| `pc_productivity_vol3.docx` | 0 | 0 | 0 | 0 | 16 |
+| `academic_008.docx` | 0 | 0 | 0 | 0 | 4 |
+| `finance_019.docx` | 0 | 0 | 0 | 0 | 9 |
+| `legal_007.docx` | 0 | 0 | 0 | 0 | 16 |
+| `legal_021.docx` | 0 | 0 | 0 | 0 | 11 |
+| `policy_001.docx` | 0 | 0 | 0 | 0 | 14 |
+| `technical_006.docx` | 0 | 0 | 0 | 0 | 75 |
+| `0322da5b7508006be3cdad8b918f` | 0 | 0 | 0 | 0 | 10 |
+| `03cd29dc2f67a29e0fb011b58e6c` | 0 | 0 | 0 | 0 | 110 |
+| `07eecf7ad737871ca1956758fba7` | 0 | 0 | 0 | 0 | 5 |
+| `0b3859a721fac2e8ed83558d9bcc` | 0 | 0 | 0 | 0 | 15 |
+| `0cff3b771c6b2eb20b1833d954e8` | 0 | 0 | 0 | 0 | 2 |
+| `0ed0d60bb04b8b0a96f492152d3d` | 0 | 0 | 0 | 0 | 31 |
+| `0ed9e151728340d187f619ff7baa` | 0 | 0 | 0 | 0 | 10 |
+| `18396e5dd0a7c4ea7d7badfec8fa` | 0 | 0 | 0 | 0 | 30 |
+| `1ae79e4ea12741ef3537c40f0a3e` | 0 | 0 | 0 | 0 | 9 |
+| `28dd0ac0cbcccd32bebfd6584c67` | 0 | 0 | 0 | 0 | 14 |
+| `3256166d0e927547d3d5281dff0a` | 0 | 0 | 0 | 0 | 19 |
+| `33f8f96c177e828475c85a12282c` | 0 | 0 | 0 | 0 | 3 |
+| `342a9a307ebf61d86ca754bb97f1` | 0 | 0 | 0 | 0 | 231 |
+| `385891e38537e960441e499f465a` | 0 | 0 | 0 | 0 | 6 |
+| `387919cfe04f114abb0972f00186` | 0 | 0 | 0 | 0 | 35 |
+| `38c3e7a94efe9ca14adf7a41c3f9` | 0 | 0 | 0 | 0 | 14 |
+| `3915d88815b1c70ec6483ce85d0c` | 0 | 0 | 0 | 0 | 2 |
+| `3f0585fac165eafb63e6a9141269` | 0 | 0 | 0 | 0 | 12 |
+| `40a5a26ac918d763be0dd958f62a` | 0 | 0 | 0 | 0 | 1 |
+| `47902925dee0e82504c4a0a9f8a9` | 0 | 0 | 0 | 0 | 4 |
+| `4e2000aacda60115be9f401bef6a` | 0 | 0 | 0 | 0 | 8 |
+| `55680978a8a51f054311d578346b` | 0 | 0 | 0 | 0 | 16 |
+| `57ba29f01d0c3931e0f5ff9e1c79` | 0 | 0 | 0 | 0 | 170 |
+| `6860a5fbbfae59403ac1c559ea81` | 0 | 0 | 0 | 0 | 9 |
+| `6e6d444be20d085e4be6c811a4d4` | 0 | 0 | 0 | 0 | 14 |
+| `6fdbcb0e5df376235093094c63d5` | 0 | 0 | 0 | 0 | 15 |
+| `72696a37328169df2b5f14c737f6` | 0 | 0 | 0 | 0 | 21 |
+| `72f1c735fb1fc888e4450787dae6` | 0 | 0 | 0 | 0 | 1 |
+| `75edd9084ec9aa981de1d4372655` | 0 | 0 | 0 | 0 | 20 |
+| `79d8711a86e34c821ccafcea7a24` | 44 | 0 | 0 | 0 | 4 |
+| `80b2f61a7e712db0bf6008e48f5a` | 0 | 0 | 0 | 0 | 10 |
+| `8406f1c0cc7f5a9fa82aa067bc1d` | 0 | 0 | 0 | 0 | 16 |
+| `88556f1dbf9bbb826ddad180f8b6` | 81 | 0 | 0 | 0 | 20 |
+| `89de609ec1772bb96a54bc3a9bc9` | 0 | 0 | 0 | 0 | 3 |
+| `8a6ee8e99fd4ecd484ee97c30ff3` | 0 | 0 | 0 | 0 | 1 |
+| `8d4f581bb5a39dcccdb097559594` | 0 | 0 | 0 | 0 | 7 |
+| `8efd7a9d7e009a58216fa5e6f1f9` | 0 | 0 | 0 | 0 | 59 |
+| `9a535a9efaab9eb1168f9fe9396a` | 0 | 0 | 0 | 0 | 11 |
+| `a0a38a3d00f0b0b112917ad93f25` | 0 | 0 | 0 | 0 | 7 |
+| `a8d093bbda3ac871ebd313d6e7ba` | 0 | 0 | 0 | 0 | 146 |
+| `a93b5d624f59136580c85ebab662` | 0 | 0 | 0 | 0 | 18 |
+| `ab1e9a3d59a8d7f5c0ef28594bab` | 0 | 0 | 0 | 0 | 11 |
+| `ab781247fbae868b0cdd5fe019fb` | 0 | 0 | 0 | 0 | 5 |
+| `b1abd9b0b9f408ca3d503bb846d8` | 0 | 0 | 0 | 0 | 16 |
+| `b5880dd018a0db0c505979f5ec61` | 0 | 0 | 0 | 0 | 5 |
+| `b5ef83c02b1d8782106ce6b74bd6` | 0 | 0 | 0 | 0 | 6 |
+| `b718caa5122a1b4dbe4fa4f43f09` | 0 | 0 | 0 | 0 | 101 |
+| `b8f3950d0b66624c95df3a42d740` | 0 | 0 | 0 | 0 | 3 |
+| `c63f32d2f36e34fe920f31bbf48f` | 0 | 0 | 0 | 0 | 4 |
+| `cb8b7087a9613c51f411a43d05ca` | 0 | 0 | 0 | 0 | 34 |
+| `d16ad0960d4e3666d18b4635f6b1` | 0 | 0 | 0 | 0 | 45 |
+| `d7bdf2fa9f11b77b0a0592d5b82d` | 0 | 0 | 0 | 0 | 7 |
+| `dfc8d05f4aa3ba5ea77c0db4429e` | 0 | 0 | 0 | 0 | 22 |
+| `e374310fdb53db51d541c4dedd0f` | 38 | 28 | 28 | 0 | 45 |
+| `eda830930f8f833d881fbc2aafb7` | 3 | 0 | 0 | 0 | 4 |
+| `f457e50ccbe747b986224b41a044` | 0 | 0 | 0 | 0 | 4 |
+| `f630daa01d169c3bec9b955aff28` | 0 | 0 | 0 | 0 | 14 |
+| `f6e3d1e4a6f8c67bb73a9f05a1d5` | 0 | 0 | 0 | 0 | 100 |
+| `f85d001f56a72eab46a8d6cf5c79` | 0 | 0 | 0 | 0 | 10 |
+| `0_level_headers.docx` | 0 | 0 | 0 | 0 | 1 |
+| `compact-style-removal.docx` | 0 | 0 | 0 | 0 | 4 |
+| `deep_normalize.docx` | 0 | 0 | 0 | 0 | 3 |
+| `dummy_item_after_list_item.d` | 0 | 0 | 0 | 0 | 1 |
+| `enumerated_headings.docx` | 0 | 0 | 0 | 0 | 3 |
+| `lists-compact.docx` | 0 | 0 | 0 | 0 | 4 |
+| `lists.docx` | 0 | 0 | 0 | 0 | 4 |
+| `lists_continuing.docx` | 0 | 0 | 0 | 0 | 4 |
+| `lists_level_override.docx` | 0 | 0 | 0 | 0 | 6 |
+| `lists_restart_8367.docx` | 0 | 0 | 0 | 0 | 7 |
+| `lists_restarting.docx` | 0 | 0 | 0 | 0 | 4 |
+| `lists_sublist_reset.docx` | 0 | 0 | 0 | 0 | 5 |
+| `numbered_header.docx` | 0 | 0 | 0 | 0 | 1 |
+| `table_with_list_cell.docx` | 0 | 0 | 0 | 0 | 3 |
+| `task_list.docx` | 0 | 0 | 0 | 0 | 1 |
+
+### 다른 줄 전수
+
+| 경로 | 우리 | Word | 제목 |
+|---|---|---|---|
+| `body[924]` | `2` | `1` | About this report |
+| `body[950]` | `2.2` | `2.1` | Introduction |
+| `body[957]` | `2.1` | `2.2` | Summary of compliance with annual parliamentar |
+| `body[984]` | `2.2` | `2.3` | Summary of compliance with special appropriati |
+| `body[1000]` | `2.3` | `2.4` | Annotated income agreements |
+| `body[1009]` | `2.4` | `2.5` | Other income |
+| `body[1331]` | `5` | `7` | Financing operations |
+| `body[1333]` | `6.1` | `7.1` | Introduction |
+| `body[1336]` | `6.2` | `7.2` | Cash flow information and balances |
+| `body[1346]` | `6.3` | `7.3` | Trust account balances |
+| `body[1369]` | `6.4` | `7.4` | Commitments for expenditure |
+| `body[1377]` | `7` | `8` | Risks and valuation judgements |
+| `body[1379]` | `7.1` | `8.1` | Introduction |
+| `body[1381]` | `7.2` | `8.2` | Financial instrument specific disclosures |
+| `body[1432]` | `8` | `9` | Other disclosures |
+| `body[1434]` | `8.1` | `9.1` | Introduction |
+| `body[1436]` | `8.2` | `9.2` | Responsible persons |
+| `body[1448]` | `8.3` | `9.3` | Remuneration of executives |
+| `body[1468]` | `8.4` | `9.4` | Related parties |
+| `body[1494]` | `8.5` | `9.5` | Remuneration of auditors |
+| `body[1500]` | `8.7` | `9.6` | Australian Accounting Standards issued that ar |
+| `body[1510]` | `8.8` | `9.7` | Subsequent events |
+| `body[1513]` | `8.9` | `9.8` | Glossary of technical terms |
+
+## 7. 0번(손실) 전수 보기
+
+- `0322da5b7508006be3cdad8b918f` `body[38].r1c0[0]` 라벨 '1.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/3 · 그 행 다른 칸 158자
+- `0322da5b7508006be3cdad8b918f` `body[38].r2c0[0]` 라벨 '2.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/3 · 그 행 다른 칸 139자
+- `03cd29dc2f67a29e0fb011b58e6c` `body[17]` 라벨 '8.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 None/None · 그 행 다른 칸 None자
+- `0ed0d60bb04b8b0a96f492152d3d` `body[36].r0c0[0]` 라벨 '1.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/5 · 그 행 다른 칸 97자
+- `0ed0d60bb04b8b0a96f492152d3d` `body[36].r1c0[0]` 라벨 '2.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/5 · 그 행 다른 칸 11자
+- `0ed0d60bb04b8b0a96f492152d3d` `body[36].r2c0[0]` 라벨 '3.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/3 · 그 행 다른 칸 58자
+- `0ed0d60bb04b8b0a96f492152d3d` `body[36].r3c0[0]` 라벨 '4.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/4 · 그 행 다른 칸 58자
+- `0ed0d60bb04b8b0a96f492152d3d` `body[36].r4c0[0]` 라벨 '5.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/4 · 그 행 다른 칸 237자
+- `0ed0d60bb04b8b0a96f492152d3d` `body[36].r5c0[0]` 라벨 '6.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/4 · 그 행 다른 칸 22자
+- `342a9a307ebf61d86ca754bb97f1` `body[254].r6c0[0]` 라벨 '1.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/8 · 그 행 다른 칸 335자
+- `342a9a307ebf61d86ca754bb97f1` `body[254].r7c0[0]` 라벨 '2.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/8 · 그 행 다른 칸 245자
+- `342a9a307ebf61d86ca754bb97f1` `body[254].r8c0[0]` 라벨 '3.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/8 · 그 행 다른 칸 501자
+- `342a9a307ebf61d86ca754bb97f1` `body[254].r9c0[0]` 라벨 '4.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/8 · 그 행 다른 칸 294자
+- `342a9a307ebf61d86ca754bb97f1` `body[254].r10c0[0]` 라벨 '5.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/8 · 그 행 다른 칸 382자
+- `342a9a307ebf61d86ca754bb97f1` `body[254].r11c0[0]` 라벨 '6.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/8 · 그 행 다른 칸 478자
+- `3f0585fac165eafb63e6a9141269` `body[17].r1c0[0]` 라벨 '4.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/3 · 그 행 다른 칸 62자
+- `3f0585fac165eafb63e6a9141269` `body[17].r2c0[0]` 라벨 '5.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/3 · 그 행 다른 칸 22자
+- `3f0585fac165eafb63e6a9141269` `body[17].r3c0[0]` 라벨 '6.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/3 · 그 행 다른 칸 20자
+- `3f0585fac165eafb63e6a9141269` `body[17].r4c0[0]` 라벨 '7.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/3 · 그 행 다른 칸 14자
+- `3f0585fac165eafb63e6a9141269` `body[17].r5c0[0]` 라벨 '8.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/3 · 그 행 다른 칸 38자
+- `3f0585fac165eafb63e6a9141269` `body[17].r6c0[0]` 라벨 '9.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/3 · 그 행 다른 칸 23자
+- `72696a37328169df2b5f14c737f6` `body[2].r0c0[0]` 라벨 '1.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/5 · 그 행 다른 칸 66자
+- `72696a37328169df2b5f14c737f6` `body[2].r1c0[0]` 라벨 '2.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/5 · 그 행 다른 칸 20자
+- `72696a37328169df2b5f14c737f6` `body[2].r2c0[0]` 라벨 '3.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/5 · 그 행 다른 칸 26자
+- `72696a37328169df2b5f14c737f6` `body[2].r3c0[0]` 라벨 '4.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/5 · 그 행 다른 칸 28자
+- `72696a37328169df2b5f14c737f6` `body[2].r4c0[0]` 라벨 '5.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/5 · 그 행 다른 칸 25자
+- `72696a37328169df2b5f14c737f6` `body[2].r5c0[0]` 라벨 '6.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/5 · 그 행 다른 칸 26자
+- `89de609ec1772bb96a54bc3a9bc9` `body[18].r2c0[0]` 라벨 '1.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/5 · 그 행 다른 칸 243자
+- `89de609ec1772bb96a54bc3a9bc9` `body[18].r3c0[0]` 라벨 '2.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/5 · 그 행 다른 칸 306자
+- `89de609ec1772bb96a54bc3a9bc9` `body[18].r4c0[0]` 라벨 '3.' 선언 '%1.'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 0/5 · 그 행 다른 칸 356자
+- `dgs_annual_2024-25.docx` `body[2078]` 라벨 '(3)' 선언 '(%1)'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 None/None · 그 행 다른 칸 None자
+- `dgs_annual_2024-25.docx` `body[2089]` 라벨 '(3)' 선언 '(%1)'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 None/None · 그 행 다른 칸 None자
+- `dgs_annual_2024-25.docx` `body[2096]` 라벨 '(3)' 선언 '(%1)'
+  IR₀ 탭·줄바꿈만 · 원문 `w:t` 가 0자 · `w:t` '' · 런 1 · 열 None/None · 그 행 다른 칸 None자
+- `dtf_annual_2024-25.docx` `body[923]` 라벨 '1' 선언 '%1'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 None/None · 그 행 다른 칸 None자
+- `dtf_annual_2024-25.docx` `body[947]` 라벨 '1' 선언 '%1'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 None/None · 그 행 다른 칸 None자
+- `dtf_annual_2024-25.docx` `body[949]` 라벨 '2.1' 선언 '%1.%2'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 None/None · 그 행 다른 칸 None자
+- `dtf_annual_2024-25.docx` `body[1017]` 라벨 '3' 선언 '%1'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 None/None · 그 행 다른 칸 None자
+- `dtf_annual_2024-25.docx` `body[1075]` 라벨 '4' 선언 '%1'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 None/None · 그 행 다른 칸 None자
+- `dtf_annual_2024-25.docx` `body[1101]` 라벨 '4.2.3' 선언 '%1.%2.%3'
+  IR₀ inlines 0개 · 원문 `w:t` 가 0자 · `w:t` '' · 런 0 · 열 None/None · 그 행 다른 칸 None자

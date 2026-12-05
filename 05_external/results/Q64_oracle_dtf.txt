@@ -1,0 +1,266 @@
+# Q-64 · Word 는 번호 붙은 빈 문단을 어떻게 내는가
+
+| | 값 |
+|---|---|
+| 문서 | `05_external/data/au_gov/dtf_annual_2024-25.docx` |
+| 번호 선언이 걸렸고 `w:t` 가 빈 문단 | 88 |
+| 목차 캐시의 `_Toc` 항목 | 74 |
+
+## 오라클 ② — 목차 캐시
+
+| 경로 | `_Toc` 책갈피 | 캐시에 있는가 | 캐시의 글자 |
+|---|---|---|---|
+| `body[538].r0c0[0]` | (없다) | 없다 | - |
+| `body[538].r1c0[0]` | (없다) | 없다 | - |
+| `body[538].r2c0[0]` | (없다) | 없다 | - |
+| `body[585].r2c5[0]` | (없다) | 없다 | - |
+| `body[585].r4c5[0]` | (없다) | 없다 | - |
+| `body[585].r5c5[0]` | (없다) | 없다 | - |
+| `body[585].r6c5[0]` | (없다) | 없다 | - |
+| `body[585].r7c5[0]` | (없다) | 없다 | - |
+| `body[585].r8c5[0]` | (없다) | 없다 | - |
+| `body[585].r10c5[0]` | (없다) | 없다 | - |
+| `body[585].r11c5[0]` | (없다) | 없다 | - |
+| `body[585].r12c5[0]` | (없다) | 없다 | - |
+| `body[585].r13c5[0]` | (없다) | 없다 | - |
+| `body[585].r15c5[0]` | (없다) | 없다 | - |
+| `body[594].r2c5[0]` | (없다) | 없다 | - |
+| `body[594].r3c5[0]` | (없다) | 없다 | - |
+| `body[594].r5c5[0]` | (없다) | 없다 | - |
+| `body[594].r6c5[0]` | (없다) | 없다 | - |
+| `body[594].r7c5[0]` | (없다) | 없다 | - |
+| `body[594].r8c5[0]` | (없다) | 없다 | - |
+| `body[594].r9c5[0]` | (없다) | 없다 | - |
+| `body[594].r10c5[0]` | (없다) | 없다 | - |
+| `body[594].r12c5[0]` | (없다) | 없다 | - |
+| `body[594].r13c5[0]` | (없다) | 없다 | - |
+| `body[594].r14c5[0]` | (없다) | 없다 | - |
+| `body[594].r16c5[0]` | (없다) | 없다 | - |
+| `body[629].r2c5[0]` | (없다) | 없다 | - |
+| `body[629].r3c5[0]` | (없다) | 없다 | - |
+| `body[629].r4c5[0]` | (없다) | 없다 | - |
+| `body[629].r6c5[0]` | (없다) | 없다 | - |
+| `body[629].r7c5[0]` | (없다) | 없다 | - |
+| `body[629].r9c5[0]` | (없다) | 없다 | - |
+| `body[629].r10c5[0]` | (없다) | 없다 | - |
+| `body[629].r11c5[0]` | (없다) | 없다 | - |
+| `body[629].r12c5[0]` | (없다) | 없다 | - |
+| `body[629].r13c5[0]` | (없다) | 없다 | - |
+| `body[629].r15c5[0]` | (없다) | 없다 | - |
+| `body[629].r16c5[0]` | (없다) | 없다 | - |
+| `body[629].r17c5[0]` | (없다) | 없다 | - |
+| `body[629].r19c5[0]` | (없다) | 없다 | - |
+| `body[635].r2c5[0]` | (없다) | 없다 | - |
+| `body[635].r3c5[0]` | (없다) | 없다 | - |
+| `body[635].r4c5[0]` | (없다) | 없다 | - |
+| `body[635].r5c5[0]` | (없다) | 없다 | - |
+| `body[635].r6c5[0]` | (없다) | 없다 | - |
+| `body[635].r7c5[0]` | (없다) | 없다 | - |
+| `body[635].r8c5[0]` | (없다) | 없다 | - |
+| `body[635].r10c5[0]` | (없다) | 없다 | - |
+| `body[635].r12c5[0]` | (없다) | 없다 | - |
+| `body[635].r14c5[0]` | (없다) | 없다 | - |
+| `body[664].r2c5[0]` | (없다) | 없다 | - |
+| `body[664].r3c5[0]` | (없다) | 없다 | - |
+| `body[664].r4c5[0]` | (없다) | 없다 | - |
+| `body[664].r5c5[0]` | (없다) | 없다 | - |
+| `body[664].r6c5[0]` | (없다) | 없다 | - |
+| `body[664].r7c5[0]` | (없다) | 없다 | - |
+| `body[664].r8c5[0]` | (없다) | 없다 | - |
+| `body[664].r9c5[0]` | (없다) | 없다 | - |
+| `body[664].r10c5[0]` | (없다) | 없다 | - |
+| `body[664].r11c5[0]` | (없다) | 없다 | - |
+| `body[664].r12c5[0]` | (없다) | 없다 | - |
+| `body[664].r14c5[0]` | (없다) | 없다 | - |
+| `body[664].r15c5[0]` | (없다) | 없다 | - |
+| `body[664].r17c5[0]` | (없다) | 없다 | - |
+| `body[664].r18c5[0]` | (없다) | 없다 | - |
+| `body[664].r19c5[0]` | (없다) | 없다 | - |
+| `body[664].r21c5[0]` | (없다) | 없다 | - |
+| `body[668].r2c5[0]` | (없다) | 없다 | - |
+| `body[668].r4c5[0]` | (없다) | 없다 | - |
+| `body[668].r6c5[0]` | (없다) | 없다 | - |
+| `body[668].r8c5[0]` | (없다) | 없다 | - |
+| `body[679].r2c5[0]` | (없다) | 없다 | - |
+| `body[679].r3c5[0]` | (없다) | 없다 | - |
+| `body[679].r4c5[0]` | (없다) | 없다 | - |
+| `body[679].r6c5[0]` | (없다) | 없다 | - |
+| `body[679].r7c5[0]` | (없다) | 없다 | - |
+| `body[679].r9c5[0]` | (없다) | 없다 | - |
+| `body[679].r10c5[0]` | (없다) | 없다 | - |
+| `body[679].r12c5[0]` | (없다) | 없다 | - |
+| `body[923]` | _Toc210213992 · _Toc210213939 | 없다 | - |
+| `body[947]` | (없다) | 없다 | - |
+| `body[949]` | (없다) | 없다 | - |
+| `body[1017]` | (없다) | 없다 | - |
+| `body[1075]` | (없다) | 없다 | - |
+| `body[1101]` | (없다) | 없다 | - |
+| `body[1202]` | (없다) | 없다 | - |
+| `body[1211]` | (없다) | 없다 | - |
+| `body[1499]` | _Toc495304312 | 없다 | - |
+
+### 캐시 가운데 **번호만 있는 항목**
+
+| 책갈피 | 글자 |
+|---|---|
+| (없다) | - |
+
+번호만 있는 캐시 항목 **0개**.
+
+### 캐시 전수 — 번호가 보이는가
+
+- `_Toc210213988` 'Comprehensive operating statement53'
+- `_Toc210213989` 'Balance sheet54'
+- `_Toc210213990` 'Statement of changes in equity55'
+- `_Toc210213991` 'Cash flow statement56'
+- `_Toc210213993` '1About this report57'
+- `_Toc210213994` '2Funding delivery of services59'
+- `_Toc210213995` '2.1Introduction59'
+- `_Toc210213996` '2.2Summary of compliance with annual parliamentary appropriations59'
+- `_Toc210213997` '2.3Summary of compliance with special appropriations61'
+- `_Toc210213998` '2.4Annotated income agreements62'
+- `_Toc210213999` '2.5Other income63'
+- `_Toc210214000` '3Cost of delivering services64'
+- `_Toc210214001` '3.1Introduction64'
+- `_Toc210214002` '3.2Employee benefits64'
+- `_Toc210214003` '3.3Grant expenses66'
+- `_Toc210214004` '3.4Other operating expenses67'
+- `_Toc210214005` '4Disaggregated financial information by output68'
+- `_Toc210214006` '4.1Introduction68'
+- `_Toc210214007` '4.2Departmental outputs68'
+- `_Toc210214008` '4.3Administered items71'
+- `_Toc210214009` '5Key assets available to support output delivery85'
+- `_Toc210214010` '5.1Introduction85'
+- `_Toc210214011` '5.2Intangible assets85'
+- `_Toc210214012` '6Other assets and liabilities87'
+- `_Toc210214013` '6.1Introduction87'
+- `_Toc210214014` '6.2Receivables87'
+- `_Toc210214015` '6.3Payables88'
+- `_Toc210214016` '7Financing operations89'
+- `_Toc210214017` '7.1Introduction89'
+- `_Toc210214018` '7.2Cash flow information and balances89'
+- `_Toc210214019` '7.3Trust account balances90'
+- `_Toc210214020` '7.4Commitments for expenditure92'
+- `_Toc210214021` '8Risks and valuation judgements93'
+- `_Toc210214022` '8.1Introduction93'
+- `_Toc210214023` '8.2Financial instrument specific disclosures93'
+- `_Toc210214024` '9Other disclosures96'
+- `_Toc210214025` '9.1Introduction96'
+- `_Toc210214026` '9.2Responsible persons96'
+- `_Toc210214027` '9.3Remuneration of executives97'
+- `_Toc210214028` '9.4Related parties98'
+- `_Toc210214029` '9.5Remuneration of auditors99'
+- `_Toc210214030` '9.6Australian Accounting Standards issued that are not yet effective100'
+- `_Toc210214031` '9.7Subsequent events100'
+- `_Toc210214032` '9.8Glossary of technical terms100'
+- `_Toc210221110` 'Appendix 1Workforce data104'
+- `_Toc210221111` 'Appendix 2DTF occupational health and safety report 30 June 2025119'
+- `_Toc210221112` 'Appendix 3Reporting of environmental data126'
+- `_Toc210221113` 'Appendix 4Statutory compliance and other information135'
+- `_Toc210221114` 'Appendix 5Disclosure index156'
+- `_Toc210221134` 'About DTF1'
+- `_Toc210221135` 'Report of operations11'
+- `_Toc210221136` 'Financial statements47'
+- `_Toc210221137` 'Appendices103'
+- `_Toc210221138` 'Appendix 1Workforce data104'
+- `_Toc210221139` 'Appendix 2DTF occupational health and safety report 30 June 2025119'
+- `_Toc210221140` 'Appendix 3Reporting of environmental data126'
+- `_Toc210221141` 'Appendix 4Statutory compliance and other information135'
+- `_Toc210221142` 'Legislation administered by DTF portfolios'
+- `_Toc210221143` 'Local Jobs First'
+- `_Toc210221144` 'Implementation of the Social Procurement Framework'
+- `_Toc210221145` 'Disclosure of government advertising expenditure'
+- `_Toc210221146` 'Consultancy expenditure'
+- `_Toc210221147` 'Reviews and studies expenditure'
+- `_Toc210221148` 'Information and communication technology expenditure'
+- `_Toc210221149` 'Disclosure of major contracts'
+- `_Toc210221150` 'Freedom of Information'
+- `_Toc210221151` 'Community Support Fund'
+- `_Toc210221152` 'Reporting against competitive neutrality principles'
+- `_Toc210221153` 'Application of Public Interest Disclosures Act'
+- `_Toc210221154` 'Compliance with other legislation'
+- `_Toc210221155` 'Information available on\xa0request'
+- `_Toc210221156` 'Attestation for financial management compliance with Ministerial Standing Direction 5.1.4'
+- `_Toc210221157` 'Compliance with DataVic Access Policy'
+- `_Toc210221158` 'Appendix 5Disclosure index156'
+- `motivating-action-closing-the-gender-pay-gap-in-victorian-businesses-2024` 'https://www.vic.gov.au/equalworkplacesadvisorycouncil#motivatingactionclosingthegenderpaygapinvi'
+
+## 오라클 ② 보강 — 캐시의 번호를 **문서 순서로** 늘어놓는다
+
+번호 선언이 걸린 제목 문단을 문서 순서로 적고, 그 문단의
+`_Toc` 책갈피가 캐시에 있으면 **캐시가 적은 글자**를 붙인다.
+캐시 글자의 머리 숫자가 **Word 가 그 제목에 준 번호**다.
+빈 문단이 번호를 썼다면 뒤 제목의 번호가 그만큼 밀린다 —
+밀렸는지는 **차례를 보면** 안다.
+
+| # | 경로 | 글자 | `w:t` 길이 | 캐시 글자 |
+|---:|---|---|---:|---|
+| 1 | `body[923]` | '' | 0 | **(캐시에 없다)** |
+| 2 | `body[924]` | 'About this report' | 17 | '1About this report57' |
+| 3 | `body[947]` | '' | 0 | **(캐시에 없다)** |
+| 4 | `body[948]` | 'Funding delivery of services' | 28 | '2Funding delivery of services59' |
+| 5 | `body[949]` | '' | 0 | **(캐시에 없다)** |
+| 6 | `body[950]` | 'Introduction' | 12 | '2.1Introduction59' |
+| 7 | `body[957]` | 'Summary of compliance with annual ' | 62 | '2.2Summary of compliance with annual parliam' |
+| 8 | `body[984]` | 'Summary of compliance with special' | 49 | '2.3Summary of compliance with special approp' |
+| 9 | `body[1000]` | 'Annotated income agreements' | 27 | '2.4Annotated income agreements62' |
+| 10 | `body[1009]` | 'Other income' | 12 | '2.5Other income63' |
+| 11 | `body[1017]` | '' | 0 | **(캐시에 없다)** |
+| 12 | `body[1018]` | 'Cost of delivering services' | 27 | '3Cost of delivering services64' |
+| 13 | `body[1020]` | 'Introduction' | 12 | '3.1Introduction64' |
+| 14 | `body[1024]` | 'Employee benefits' | 17 | '3.2Employee benefits64' |
+| 15 | `body[1025]` | 'Employee benefit expense in the co' | 65 | **(캐시에 없다)** |
+| 16 | `body[1035]` | 'Employee benefit provisions in the' | 48 | **(캐시에 없다)** |
+| 17 | `body[1040]` | 'Reconciliation of movement in onco' | 48 | **(캐시에 없다)** |
+| 18 | `body[1056]` | 'Grant expenses' | 14 | '3.3Grant expenses66' |
+| 19 | `body[1065]` | 'Other operating expenses' | 24 | '3.4Other operating expenses67' |
+| 20 | `body[1075]` | '' | 0 | **(캐시에 없다)** |
+| 21 | `body[1076]` | 'Disaggregated financial informatio' | 45 | '4Disaggregated financial information by outp' |
+| 22 | `body[1078]` | 'Introduction' | 12 | '4.1Introduction68' |
+| 23 | `body[1085]` | 'Departmental outputs' | 20 | '4.2Departmental outputs68' |
+| 24 | `body[1086]` | 'Department outputs – descriptions ' | 48 | **(캐시에 없다)** |
+| 25 | `body[1098]` | 'Departmental outputs – controlled' | 33 | **(캐시에 없다)** |
+| 26 | `body[1101]` | '' | 0 | **(캐시에 없다)** |
+| 27 | `body[1106]` | 'Administered items ' | 19 | '4.3Administered items71' |
+| 28 | `body[1136]` | 'Administered grant income' | 25 | **(캐시에 없다)** |
+| 29 | `body[1146]` | 'Administered taxation income' | 28 | **(캐시에 없다)** |
+| 30 | `body[1163]` | 'Administered other financial asset' | 35 | **(캐시에 없다)** |
+| 31 | `body[1174]` | 'Administered borrowings' | 23 | **(캐시에 없다)** |
+| 32 | `body[1189]` | 'Administered superannuation liabil' | 37 | **(캐시에 없다)** |
+| 33 | `body[1202]` | '' | 0 | **(캐시에 없다)** |
+| 34 | `body[1211]` | '' | 0 | **(캐시에 없다)** |
+| 35 | `body[1238]` | 'Administered contingent assets and' | 57 | **(캐시에 없다)** |
+| 36 | `body[1274]` | 'Key assets available to support ou' | 47 | '5Key assets available to support output deli' |
+| 37 | `body[1276]` | 'Introduction' | 12 | '5.1Introduction85' |
+| 38 | `body[1280]` | 'Intangible assets' | 17 | '5.2Intangible assets85' |
+| 39 | `body[1285]` | 'Reconciliation of movements in car' | 67 | **(캐시에 없다)** |
+| 40 | `body[1308]` | 'Other assets and liabilities' | 28 | '6Other assets and liabilities87' |
+| 41 | `body[1310]` | 'Introduction' | 12 | '6.1Introduction87' |
+| 42 | `body[1314]` | 'Receivables' | 11 | '6.2Receivables87' |
+| 43 | `body[1323]` | 'Payables' | 8 | '6.3Payables88' |
+| 44 | `body[1331]` | 'Financing operations' | 20 | '7Financing operations89' |
+| 45 | `body[1333]` | 'Introduction' | 12 | '7.1Introduction89' |
+| 46 | `body[1336]` | 'Cash flow information and balances' | 34 | '7.2Cash flow information and balances89' |
+| 47 | `body[1342]` | 'Reconciliation of net result for t' | 81 | **(캐시에 없다)** |
+| 48 | `body[1346]` | 'Trust account balances' | 22 | '7.3Trust account balances90' |
+| 49 | `body[1369]` | 'Commitments for expenditure' | 27 | '7.4Commitments for expenditure92' |
+| 50 | `body[1377]` | 'Risks and valuation judgements' | 30 | '8Risks and valuation judgements93' |
+| 51 | `body[1379]` | 'Introduction' | 12 | '8.1Introduction93' |
+| 52 | `body[1381]` | 'Financial instrument specific disc' | 41 | '8.2Financial instrument specific disclosures' |
+| 53 | `body[1383]` | 'Categories of financial instrument' | 58 | **(캐시에 없다)** |
+| 54 | `body[1409]` | 'Net holding gains/(losses) on fina' | 51 | **(캐시에 없다)** |
+| 55 | `body[1411]` | 'Financial risk management objectiv' | 48 | **(캐시에 없다)** |
+| 56 | `body[1432]` | 'Other disclosures' | 17 | '9Other disclosures96' |
+| 57 | `body[1434]` | 'Introduction' | 12 | '9.1Introduction96' |
+| 58 | `body[1436]` | 'Responsible persons' | 19 | '9.2Responsible persons96' |
+| 59 | `body[1448]` | 'Remuneration of executives' | 26 | '9.3Remuneration of executives97' |
+| 60 | `body[1468]` | 'Related parties' | 15 | '9.4Related parties98' |
+| 61 | `body[1494]` | 'Remuneration of auditors' | 24 | '9.5Remuneration of auditors99' |
+| 62 | `body[1499]` | '' | 0 | **(캐시에 없다)** |
+| 63 | `body[1500]` | 'Australian Accounting Standards is' | 65 | '9.6Australian Accounting Standards issued th' |
+| 64 | `body[1510]` | 'Subsequent events' | 17 | '9.7Subsequent events100' |
+| 65 | `body[1513]` | 'Glossary of technical terms' | 27 | '9.8Glossary of technical terms100' |
+
+## 오라클 ① — Word 평문 정답
+
+정답 파일을 주지 않았다.

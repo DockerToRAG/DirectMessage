@@ -1,0 +1,59 @@
+# Q-64 · Word 는 번호 붙은 빈 문단을 어떻게 내는가
+
+| | 값 |
+|---|---|
+| 문서 | `05_external/data/au_gov/pc_productivity_vol3.docx` |
+| 번호 선언이 걸렸고 `w:t` 가 빈 문단 | 0 |
+| 목차 캐시의 `_Toc` 항목 | 0 |
+
+## 오라클 ② — 목차 캐시
+
+목차 캐시가 **없다.** 이 오라클로는 답할 수 없다.
+
+## 오라클 ② 보강 — 캐시의 번호를 **문서 순서로** 늘어놓는다
+
+번호 선언이 걸린 제목 문단을 문서 순서로 적고, 그 문단의
+`_Toc` 책갈피가 캐시에 있으면 **캐시가 적은 글자**를 붙인다.
+캐시 글자의 머리 숫자가 **Word 가 그 제목에 준 번호**다.
+빈 문단이 번호를 썼다면 뒤 제목의 번호가 그만큼 밀린다 —
+밀렸는지는 **차례를 보면** 안다.
+
+| # | 경로 | 글자 | `w:t` 길이 | 캐시 글자 |
+|---:|---|---|---:|---|
+| 1 | `body[41]` | 'Competitive and dynamic markets' | 31 | **(캐시에 없다)** |
+| 2 | `body[48]` | 'Competition, dynamism and producti' | 38 | **(캐시에 없다)** |
+| 3 | `body[63]` | 'The state of competition' | 24 | **(캐시에 없다)** |
+| 4 | `body[134]` | 'The regulation of competition ' | 30 | **(캐시에 없다)** |
+| 5 | `body[211]` | 'Competition, dynamism and the expa' | 63 | **(캐시에 없다)** |
+| 6 | `body[342]` | 'A better environment for productiv' | 47 | **(캐시에 없다)** |
+| 7 | `body[344]` | 'The investment challenge' | 24 | **(캐시에 없다)** |
+| 8 | `body[411]` | 'Taxation, investment and productiv' | 37 | **(캐시에 없다)** |
+| 9 | `body[433]` | 'Improving the business environment' | 57 | **(캐시에 없다)** |
+| 10 | `body[461]` | 'Ensuring efficient public investme' | 37 | **(캐시에 없다)** |
+| 11 | `body[549]` | 'Openness to trade and foreign inve' | 40 | **(캐시에 없다)** |
+| 12 | `body[551]` | 'Introduction' | 12 | **(캐시에 없다)** |
+| 13 | `body[561]` | 'Building trade resilience' | 25 | **(캐시에 없다)** |
+| 14 | `body[611]` | 'Addressing barriers to trade in go' | 37 | **(캐시에 없다)** |
+| 15 | `body[694]` | 'Avoiding undue constraints to fore' | 56 | **(캐시에 없다)** |
+| 16 | `body[737]` | 'Facilitating trade in services' | 30 | **(캐시에 없다)** |
+
+## 오라클 ① — Word 평문 정답
+
+| | 값 |
+|---|---:|
+| 정답 파일 | `05_external/data/au_gov/pc_productivity_vol3 copy.txt` |
+| 줄 (빈 줄 포함) | 1344 |
+| **번호만 있는 줄** | 10 |
+| 그 문서의 번호 붙은 빈 문단 | 0 |
+
+번호만 있는 줄 보기:
+- '1'
+- '1'
+- '1'
+- '1'
+- '1'
+- '1'
+- '1'
+- '1'
+- '1'
+- '1'
