@@ -24,6 +24,12 @@
 인코딩은 자동으로 고른다 — 맥 Word 의 기본값이 **Mac Roman + CR** 이다.
 
     python3 05_external/tools/n2_truth.py <문서.docx> <정답.txt>
+
+## 세는 갈래 — **손실 쪽만** (AGENTS.md §6.6)
+
+0번(손실)은 센다. 1번과 **2번 이상(중복)은 세지 않는다** — 같은 자리에서
+글자가 두 번 나가도 이 도구의 어느 칸에도 나타나지 않는다. 이 도구의 수로
+말할 수 있는 것은 손실뿐이다.
 """
 
 from __future__ import annotations

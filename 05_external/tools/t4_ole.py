@@ -17,6 +17,11 @@
 쓴다 (`.xlsx` 의 `<v>`).
 
     python3 -I 05_external/tools/t4_ole.py <문서...>
+
+## 세는 갈래 — **손실 쪽만** (AGENTS.md §6.6)
+
+안의 내용이 출력에 **닿는가**만 센다 — 0번 쪽이다. **2번 이상(중복)은 세지
+않는다.**
 """
 
 from __future__ import annotations

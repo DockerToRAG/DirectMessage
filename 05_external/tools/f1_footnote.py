@@ -26,6 +26,11 @@
 `footnotes.xml` 에서 `w:footnote/@w:id` 와 그 안의 글자 있는 `w:p` 수를 세고,
 `document.xml` 에서 `w:footnoteReference/@w:id` 를 거둔다. 그 둘로 **올바른
 매핑**을 만들고, `emit` 의 위치 매핑과 견준다.
+
+## 세는 갈래 — **누락과 바뀜만** (AGENTS.md §6.6)
+
+0번(빈 글자)과 '다른 각주의 글자로 바뀜'을 센다. **2번 이상(중복)은 세지
+않는다** — 같은 각주 글자가 두 번 나가도 어느 칸에도 나타나지 않는다.
 """
 from __future__ import annotations
 

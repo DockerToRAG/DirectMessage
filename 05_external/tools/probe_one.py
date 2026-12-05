@@ -18,6 +18,11 @@
 부모가 60 초 상한으로 죽인다. 여기서는 시간을 재기만 한다.
 
     python3 05_external/tools/probe_one.py <docx> [--roundtrip] [--leaves]
+
+## 세는 갈래 — **손실 쪽만** (AGENTS.md §6.6)
+
+I8 과 **같은 눈**이다 — 0번(손실)만 보고 1번과 **2번 이상(중복)은 세지
+않는다.** 그러므로 이 줄의 수로 중복을 말할 수 없다.
 """
 
 from __future__ import annotations
