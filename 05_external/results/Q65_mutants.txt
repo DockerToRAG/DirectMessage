@@ -1,0 +1,82 @@
+# Q-65 · 모래상자 변이 두 벌 — **저장소의 제품은 한 줄도 바꾸지 않았다**
+
+기준 제품(`post`): `git archive b9ec7aa97df969518616e9c0c0b6a46bec727624 03_src`
+정정 전 제품(`pre`): `git archive bbea3f3^ 03_src` (= `1d9c69ab247dadd5acf71a418a3fb68866816ae5`)
+
+변이는 `03_src/word2md/dla/numbers.py` 의 `label()` 한 함수에만 넣었다.
+적재는 `q65_judge.py` 가 `numbers.__file__` 로 출력 머리에 찍는다.
+
+**이것은 고친 것이 아니다.** 어느 결함이 어느 자리의 값에 들어 있는지
+재기 위한 탐침이다. 반례가 있으므로 수정안이 아니다 — 보고서
+`05_external/reports/Q-65.report.md` 주장 7 을 보라.
+
+## 변이 NB — 글자 없는 문단이 카운터를 쓰지 않는다 (F-54 쪽)
+
+```diff
+--- post/word2md/dla/numbers.py
++++ nb/word2md/dla/numbers.py
+@@ -175,6 +175,10 @@
+             family.setdefault(one.abstract, []).append(one.num_id)
+     found = []
+     for site in sites:
++        # ** 변이 NB (Q-65 측정용) ** — 글자가 없는 문단은 카운터를 쓰지
++        # 않는다. F-54 가설을 재기 위한 모래상자 변이다
++        if not site.para.text.strip():
++            continue
+         got = effective(site.para)
+         if got is None:
+             continue
+```
+
+## 변이 SH — 카운터를 `abstractNumId` 마다 둔다 (F-51 쪽)
+
+```diff
+--- post/word2md/dla/numbers.py
++++ sh/word2md/dla/numbers.py
+@@ -189,7 +189,12 @@
+         if here is None:
+             continue
+ 
+-        seats = counter.setdefault(num_id, {})
++        # ** 변이 SH (Q-65 측정용) ** — 카운터를 numId 가 아니라
++        # abstractNumId 마다 둔다. F-51 가설을 재기 위한 모래상자 변이다.
++        # 키에 갈래 표시를 붙인다 — 그냥 글자로 두면 abstractNumId 와
++        # numId 의 이름이 부딪혀 **다른 집안의 카운터를 지운다**
++        seats = counter.setdefault(
++            (chr(65), one.abstract) if one.abstract else (chr(78), num_id), {})
+         start = here.start if here.start is not None else 1
+         seats[ilvl] = seats.get(ilvl, start - 1) + 1
+         if one.abstract:
+```
+
+## 변이 NBSH — 둘을 함께
+
+```diff
+--- post/word2md/dla/numbers.py
++++ nbsh/word2md/dla/numbers.py
+@@ -175,6 +175,10 @@
+             family.setdefault(one.abstract, []).append(one.num_id)
+     found = []
+     for site in sites:
++        # ** 변이 NB (Q-65 측정용) ** — 글자가 없는 문단은 카운터를 쓰지
++        # 않는다. F-54 가설을 재기 위한 모래상자 변이다
++        if not site.para.text.strip():
++            continue
+         got = effective(site.para)
+         if got is None:
+             continue
+@@ -189,7 +193,12 @@
+         if here is None:
+             continue
+ 
+-        seats = counter.setdefault(num_id, {})
++        # ** 변이 SH (Q-65 측정용) ** — 카운터를 numId 가 아니라
++        # abstractNumId 마다 둔다. F-51 가설을 재기 위한 모래상자 변이다.
++        # 키에 갈래 표시를 붙인다 — 그냥 글자로 두면 abstractNumId 와
++        # numId 의 이름이 부딪혀 **다른 집안의 카운터를 지운다**
++        seats = counter.setdefault(
++            (chr(65), one.abstract) if one.abstract else (chr(78), num_id), {})
+         start = here.start if here.start is not None else 1
+         seats[ilvl] = seats.get(ilvl, start - 1) + 1
+         if one.abstract:
+```
