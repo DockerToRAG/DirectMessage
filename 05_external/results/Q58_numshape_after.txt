@@ -1,0 +1,239 @@
+# Q-58 · 번호 꼴이 출력에 닿는가
+
+## 0. 분모
+
+| | 값 |
+|---|---:|
+| 받은 경로 | 325 |
+| 읽은 문서 | 324 |
+| 파싱 실패 | 1 |
+| `DN` 라벨 (전부) | 3753 |
+| 글자 있고 글머리표가 아닌 라벨 | 1811 |
+| 표지 치환으로 줄 수가 달라진 문서 | 0 |
+
+### 파싱 실패
+- `05_external/data/pandoc/repo/test/docx/alternate_document_path.docx` — ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
+
+## 1. 선언 꼴 — **문단** 기준
+
+| 자리표시 개수 | 문단 | 문서 |
+|---:|---:|---:|
+| 1 | 1641 | 86 |
+| 2 | 92 | 8 |
+| 3 | 78 | 4 |
+
+## 2. 두 갈래의 분모
+
+| 갈래 | 뜻 | 문단 | 문서 |
+|---|---|---:|---:|
+| ㉮ | 자리표시 2개 이상 | 170 | 8 |
+| ㉯ | 선언에 `)` 가 있다 | 274 | 20 |
+| 겹침 | 둘 다 | 0 | 0 |
+
+## 3. 출력 횟수 — 세 갈래 (§6.6)
+
+### (전체) 글자 있는 라벨 — 분모 1811문단 · 86문서
+| 출력 횟수 | 문단 | 문서 |
+|---|---:|---:|
+| 0번(손실) | 277 | 7 | 
+| 1번(정상) | 1526 | 84 | 
+| 2번 이상(중복) | 8 | 1 | 
+
+### ㉮ 여러 단계 — 분모 170문단 · 8문서
+| 출력 횟수 | 문단 | 문서 |
+|---|---:|---:|
+| 0번(손실) | 0 | 0 | 
+| 1번(정상) | 170 | 8 | 
+| 2번 이상(중복) | 0 | 0 | 
+
+### ㉯ 닫는 괄호 — 분모 274문단 · 20문서
+| 출력 횟수 | 문단 | 문서 |
+|---|---:|---:|
+| 0번(손실) | 0 | 0 | 
+| 1번(정상) | 274 | 20 | 
+| 2번 이상(중복) | 0 | 0 | 
+
+## 4. 꼴 보존 — 라벨이 선언의 뼈대를 지키는가
+
+| 갈래 | 분모 | 꼴 보존 | 꼴 어긋남 | 어긋난 문서 |
+|---|---:|---:|---:|---:|
+| ㉮ 여러 단계 | 170 | 170 | 0 | 0 |
+| ㉯ 닫는 괄호 | 274 | 274 | 0 | 0 |
+
+어긋난 줄 전수:
+
+## 5. 0번(손실)의 자리
+
+| 파트 | 노드 태그 | detail | 문단 글자 | 문단 | 문서 |
+|---|---|---|---|---:|---:|
+| body | list | ordered | 비었다 | 277 | 7 |
+
+갈래별 — ㉮ 와 ㉯ 안의 0번:
+
+| 갈래 | 0번 | 그 가운데 문단 글자가 비었다 |
+|---|---:|---:|
+| ㉮ 여러 단계 | 0 | 0 |
+| ㉯ 닫는 괄호 | 0 | 0 |
+
+## 6. 2번 이상(중복)의 자리
+
+| 파트 | 노드 태그 | detail | 문단 글자 | 문단 | 문서 | 최대 횟수 |
+|---|---|---|---|---:|---:|---:|
+| body | list | ordered | 있다 | 8 | 1 | 2 |
+
+갈래별 — ㉮ 와 ㉯ 안의 2번 이상:
+
+| 갈래 | 2번 이상 | 최대 횟수 |
+|---|---:|---:|
+| ㉮ 여러 단계 | 0 | 0 |
+| ㉯ 닫는 괄호 | 0 | 0 |
+
+## 7. 앞자리 카운터를 기본값으로 채운 라벨
+
+앞 수준의 문단을 **그 전에 한 번도 보지 못한** 라벨이다.
+
+| 갈래 | 분모 | 기본값으로 채운 것 | 문서 |
+|---|---:|---:|---:|
+| ㉮ 여러 단계 | 170 | 54 | 3 |
+| ㉯ 닫는 괄호 | 274 | 0 | 0 |
+
+### 7-1. 그 자리를 **형제 `numId`** 가 들고 있었나
+
+형제는 같은 `abstractNumId` 를 가리키는 다른 `numId` 다.
+형제가 그 수준의 카운터를 이미 올려 두었는데 우리가 `numId`
+마다 카운터를 두어 못 본 자리다.
+
+| 갈래 | 기본값으로 채운 것 | 형제가 들고 있었다 | 문서 | 그 묶음에 `w:lvlOverride` 가 있다 |
+|---|---:|---:|---:|---:|
+| ㉮ 여러 단계 | 54 | 0 | 0 | 0 |
+| ㉯ 닫는 괄호 | 0 | 0 | 0 | 0 |
+
+카운터 키를 `numId` 에서 `abstractNumId` 로 바꾸면 영향을
+받는 자리 — **형제가 하나라도 있는 문단 전부**다.
+
+| | 문단 | 문서 |
+|---|---:|---:|
+| 형제가 있는 문단 | 260 | 13 |
+| 그 가운데 묶음에 `w:lvlOverride` 가 있다 | 257 | 11 |
+
+형제가 들고 있던 줄 보기:
+
+## 8. 라벨이 출력 줄에서 **어디**에 있는가
+
+`줄 머리`는 라벨 앞에 공백만 있는 줄이다. 그 줄에 대해
+CommonMark 0.30 §5.2 의 번호 표지 규칙(숫자 1~9자 + `.`
+또는 `)` + 공백)이 라벨의 **어디까지** 먹는지 센다.
+
+| 갈래 | 분모 | 줄 머리 | 제목(`#`) 안 | 표(`\|`) 안 | 그 밖 |
+|---|---:|---:|---:|---:|---:|
+| ㉮ 여러 단계 | 170 | 58 | 111 | 1 | 0 |
+| ㉯ 닫는 괄호 | 274 | 207 | 34 | 33 | 0 |
+
+| 갈래 | 줄 머리 | 표지가 라벨 전체 | 표지가 라벨 앞 조각만 | 표지로 안 먹는다 | 줄 머리 가운데 들여쓰기 4칸 이상 |
+|---|---:|---:|---:|---:|---:|
+| ㉮ 여러 단계 | 58 | 0 | 0 | 58 | 2 |
+| ㉯ 닫는 괄호 | 207 | 29 | 0 | 178 | 2 |
+
+앞 조각만 먹는 줄 보기:
+
+## 9. 출력 줄 보기
+
+### ㉮ 여러 단계
+- `legal_021.docx` `body[78]` 선언 '%1.%2.%3' 라벨 '2.7.5' 횟수 1
+  출력: '2.7.5 Members holding a majority of the ownership interests in LAW FIRM must be present for quorum. If quorum does not exist, no votes at the Member meeting shall be effective. Further, Member compensation and expulsions may only be considered at a Member meeting if those items are listed on an agenda provided to Members at least one business day prior to a Member meeting.'
+- `legal_021.docx` `body[80]` 선언 '%1.%2.%3' 라벨 '2.7.6' 횟수 1
+  출력: '2.7.6 Members holding a majority of the ownership interests in LAW FIRM may determine that non-Members should receive notice of and be permitted to attend all or part of a Member meeting. In other circumstances, however, non-Members shall have no right to attend or speak at Member meetings, and in no circumstances shall a non-Member have any right to vote on any matter at a Member meeting.'
+- `legal_021.docx` `body[261]` 선언 '%1.%2' 라벨 '10.3' 횟수 1
+  출력: "10.3 Continuation Upon Loss of Final Member. If a terminating event leaves LAW FIRM with no Member who is alive and competent, the personal representative, statutory or otherwise, of the final competent, surviving Member shall have the power unilaterally to (a) select a non-Member attorney then associated with LAW FIRM to become a Member of LAW FIRM; (b) sell LAW FIRM in a manner consistent with applicable law and ethics rules, including but not limited to [ORGANIZING STATE'S] Rule of Professional Conduct 1.17, or (c) wind down the operation of LAW FIRM in a manner consistent with this Operating Agreement."
+- `legal_021.docx` `body[262]` 선언 '%1.%2' 라벨 '10.4' 횟수 1
+  출력: '10.4 Claims for Unfinished Business. LAW FIRM on behalf of its successors and assigns hereby waives and releases to the maximum extent permitted by law any claims that it may have upon its dissolution against any Member or former Member, or any firm with whom a Member or former Member associates, related to unfinished business commenced when the Member or former Member was at LAW FIRM. This Article 10.4 is intended to, and should be interpreted to, waive, release, and otherwise prevent so-called *Jewel v. Boxer* claims.'
+- `technical_006.docx` `body[5]` 선언 '%1.%2' 라벨 '1.1' 횟수 1
+  출력: '### 1.1 Purpose. This specification covers the procedure for testing the conductivity and resistivity of the water stored and used in the laboratory for gravimetric calibrations. This specification also covers the procedure for adjustment of a digital conductivity meter used for conductivity and resistivity testing. The conductivity meter may have a probe to dip into the water or may have an integrated cell to receive the sample. Note: conductivity is a relative indicator of purity and is not specific for density measurements of water. An in-line conductivity sensor with a suitable probe may be evaluated with this procedure with appropriate modifications.'
+- `technical_006.docx` `body[6]` 선언 '%1.%2' 라벨 '1.2' 횟수 1
+  출력: '### 1.2 Applicable References:'
+- `technical_006.docx` `body[7]` 선언 '%1.%2.%3' 라벨 '1.2.1' 횟수 1
+  출력: '#### 1.2.1 Good Laboratory Practice (GLP) 10, Purity of Water.'
+- `technical_006.docx` `body[8]` 선언 '%1.%2.%3' 라벨 '1.2.2' 횟수 1
+  출력: '#### 1.2.2 Operation manual and instructions for conductivity meter.'
+- `technical_006.docx` `body[9]` 선언 '%1.%2' 라벨 '1.3' 횟수 1
+  출력: '### 1.3 Prerequisites'
+- `technical_006.docx` `body[10]` 선언 '%1.%2.%3' 라벨 '1.3.1' 횟수 1
+  출력: '#### 1.3.1 Ensure staff have suitable on-the-job training and have demonstrated proficiency with this procedure.'
+- `57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx` `body[1]` 선언 '%1.%2' 라벨 '02.1' 횟수 1
+  출력: '        02.1 Recruitment and Appointment of Superintendent'
+- `57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx` `body[2]` 선언 '%1.%2' 라벨 '02.11' 횟수 1
+  출력: '02.11 Qualifications of Superintendent'
+- `57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx` `body[3]` 선언 '%1.%2' 라벨 '02.12' 횟수 1
+  출력: '02.12 Duties of Superintendent'
+- `57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx` `body[217]` 선언 '%1.%2' 라벨 '1.1' 횟수 1
+  출력: '1.1 With direction from the Board, the Superintendent facilitates a community process to develop and implement a shared vision that focuses on improving student achievement.'
+- `57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx` `body[218]` 선언 '%1.%2' 라벨 '1.2' 횟수 1
+  출력: "1.2 Empowers all stakeholders to reach high levels of performance and achieve the District's vision."
+- `57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx` `body[219]` 선언 '%1.%2' 라벨 '1.3' 횟수 1
+  출력: '1.3 Communicates high expectations for student achievement while promoting academic rigor that focuses on learning and excellence.'
+- `9a535a9efaab9eb1168f9fe9396a505217f1f70249e7fbe1ac2c5410f1e44416.docx` `body[55]` 선언 '%1.%2.' 라벨 '2.1.' 횟수 1
+  출력: '        2.1. **Физические лица:**'
+- `9a535a9efaab9eb1168f9fe9396a505217f1f70249e7fbe1ac2c5410f1e44416.docx` `body[67]` 선언 '%1.%2.' 라벨 '2.2.' 횟수 1
+  출력: '2.2. **Российские юридические лица:**'
+- `9a535a9efaab9eb1168f9fe9396a505217f1f70249e7fbe1ac2c5410f1e44416.docx` `body[77]` 선언 '%1.%2.' 라벨 '2.3.' 횟수 1
+  출력: '2.3. **Иностранные юридические лица:**'
+- `a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx` `body[21].r4c0[0]` 선언 '%1.%2.' 라벨 '1.1.' 횟수 1
+  출력: '| 1.1. **Сведения из ЕГРЮЛ*** | *Сведения о юридическом лице из единого государственного реестра юридических лиц включаются в состав заявки автоматически (после нажатия «Добавить организацию» в специальной форме после ввода ОГРН или ИНН соответственно). Следует ознакомиться с загруженным файлом и убедиться в корректности представленных сведений.* |'
+- `e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx` `body[62]` 선언 '%1.%2' 라벨 '1.1' 횟수 1
+  출력: '### 1.1 Performance framework'
+- `e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx` `body[70]` 선언 '%1.%2' 라벨 '1.2' 횟수 1
+  출력: '### 1.2 Strategic guidance'
+- `e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx` `body[76]` 선언 '%1.%2' 라벨 '1.3' 횟수 1
+  출력: '### 1.3 Financial sustainability of the NDIS'
+- `e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx` `body[79]` 선언 '%1.%2' 라벨 '2.1' 횟수 1
+  출력: '### 2.1 Our purpose – the why'
+
+### ㉯ 닫는 괄호
+- `sample.docx` `body[23]` 선언 '%1)' 라벨 '1)' 횟수 1
+  출력: '1) 초경량화 및 CrC A 등급 달성 우주 정거장용 크루아상 개발'
+- `sample.docx` `body[24]` 선언 '%1)' 라벨 '2)' 횟수 1
+  출력: '2) 경량화에 따른 트레이드오프(Trade-off)인 무중력 환경 내 섭취 내구성(ZG 부스러기 방지) 확보'
+- `sample.docx` `body[25]` 선언 '%1)' 라벨 '3)' 횟수 1
+  출력: '3) 크러스트 곡률(Profile) 및 다층 적층 구조, 버터 점탄성 물성 설계 기술 개발'
+- `sample.docx` `body[26]` 선언 '%1)' 라벨 '4)' 횟수 1
+  출력: '4) 신규 고분자 버터-도우 래미네이션 공정 설계 표준 프로세스 제안'
+- `legal_021.docx` `body[96]` 선언 '(%1)' 라벨 '(a)' 횟수 1
+  출력: '(a) Admit new Members to LAW FIRM as provided in Article 1.9;'
+- `legal_021.docx` `body[98]` 선언 '(%1)' 라벨 '(b)' 횟수 1
+  출력: '(b) Issue new ownership interests to an existing Member of LAW FIRM, and require a capital contribution as payment for receipt of such ownership interests as Members holding at least two-third of the ownership interests in LAW FIRM may establish;'
+- `legal_021.docx` `body[100]` 선언 '(%1)' 라벨 '(c)' 횟수 1
+  출력: '(c) Except as otherwise provided in Article 9, demote or expel any person from Member;'
+- `legal_021.docx` `body[102]` 선언 '(%1)' 라벨 '(d)' 횟수 1
+  출력: '(d) Remove a Manager or person from the Executive Committee, other than by ordinary election;'
+- `legal_021.docx` `body[104]` 선언 '(%1)' 라벨 '(e)' 횟수 1
+  출력: '(e) Change the name of the law firm;'
+- `legal_021.docx` `body[106]` 선언 '(%1)' 라벨 '(f)' 횟수 1
+  출력: '(f) Voluntarily dissolve the law firm; or'
+- `0b3859a721fac2e8ed83558d9bcc8126de81f317739c3fb78e7fbe42e26e6284.docx` `body[11]` 선언 '(%2)' 라벨 '(1)' 횟수 1
+  출력: '(1) 위원장 ooo'
+- `0b3859a721fac2e8ed83558d9bcc8126de81f317739c3fb78e7fbe42e26e6284.docx` `body[13]` 선언 '(%2)' 라벨 '(2)' 횟수 1
+  출력: '(2) 외부위원 ooo'
+- `0b3859a721fac2e8ed83558d9bcc8126de81f317739c3fb78e7fbe42e26e6284.docx` `body[15]` 선언 '(%2)' 라벨 '(3)' 횟수 1
+  출력: '(3) 외부위원 ooo'
+- `0b3859a721fac2e8ed83558d9bcc8126de81f317739c3fb78e7fbe42e26e6284.docx` `body[17]` 선언 '(%2)' 라벨 '(4)' 횟수 1
+  출력: '(4) 외부위원 ooo'
+- `0b3859a721fac2e8ed83558d9bcc8126de81f317739c3fb78e7fbe42e26e6284.docx` `body[19]` 선언 '(%2)' 라벨 '(5)' 횟수 1
+  출력: '(5) 외부위원 ooo'
+- `0b3859a721fac2e8ed83558d9bcc8126de81f317739c3fb78e7fbe42e26e6284.docx` `body[21]` 선언 '(%2)' 라벨 '(6)' 횟수 1
+  출력: '(6) 내부위원 ooo'
+- `0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx` `body[42]` 선언 '(%1)' 라벨 '(1)' 횟수 1
+  출력: '(1) *Необходимо указать один Торговый идентификатор (основной) или два Торговых идентификатора (основной и резервный). Указываемый(е) Торговый(е) идентификатор(ы) должны быть подключены с помощью программного обеспечения, которое вызывает транзакцию USER_HEARTBEAT не реже одного раза в HEARTBEATINTERVAL (в текущей реализации - 10 секунд), но не чаще одного раза в секунду в случае отсутствия других транзакций. Участник торгов сам определяет, какой идентификатор является основным. В случае ограничения Торговых идентификаторов по ТКС Участник торгов обеспечивает подачу поручений с использованием ИСД только в рамках ТКС, разрешенных Торговому(ым) идентификатору(ам) (master-login).*'
+- `0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx` `body[43]` 선언 '(%1)' 라벨 '(2)' 횟수 1
+  출력: '(2) *Указываются Краткие коды зарегистрированных Клиентов, которым будут передан(ы) ИСД.*'
+- `0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx` `body[44]` 선언 '(%1)' 라벨 '(3)' 횟수 1
+  출력: '(3) *Полномочия на подачу отчетов на исполнение в клиринговую систему.*'
+- `0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx` `body[45]` 선언 '(%1)' 라벨 '(4)' 횟수 1
+  출력: '(4) *Полномочия на осуществление переводов ценных бумаг/денежных средств между Разделами/Счетами обеспечения в клиринговой системе.*'
+- `0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx` `body[61]` 선언 '(%1)' 라벨 '(1)' 횟수 1
+  출력: '(1) *Тип подключения (MOEX Trade SE, Универсальное рабочее место CMA, DFServer, Personal ASTSBridge, MFIX Transactional, Hosted ASTSBridge) не может быть изменен, и ни один из перечисленных типов не может быть скомбинирован с другими.*'
+- `0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx` `body[62]` 선언 '(%1)' 라벨 '(2)' 횟수 1
+  출력: '(2) *Данный способ подключения невозможен для универсального рабочего места СМА.*'
+- `3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx` `body[20]` 선언 '%1)' 라벨 '1)' 횟수 1
+  출력: '1) **FileZilla FTP Server Setup:** How to install the FileZilla software'
+- `3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx` `body[22]` 선언 '%1)' 라벨 '2)' 횟수 1
+  출력: '2) **STATIC IP Address:** When setting up your FTP Server on your PC or Server, you will want that computer to have a "Static IP Address". We will discuss this in more details at the end of this document.'

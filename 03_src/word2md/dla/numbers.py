@@ -22,11 +22,25 @@ N-2 의 전체 손실 146건 가운데 131건이 그 경로다.
 다시 시작하지 않는다.
 
 **카운터는 `numId` 마다 둔다.** ECMA-376 에서 `w:num` 하나가 목록 하나의
-**실례**이고, 같은 `w:abstractNum` 을 가리켜도 서로 다른 실례다. 같은
-`abstractNumId` 를 둘 이상이 가리키는 경우가 코퍼스에 85개·40문서 있는데
-(N-1), **그 사이에 번호가 이어지는지는 Word 정답으로 확인하지 못했다** —
-`pc_productivity_vol3` 에 그 꼴이 없다. 명세 해석을 따르고 그 사실을
-결정 기록에 남긴다.
+**실례**이고, 같은 `w:abstractNum` 을 가리켜도 서로 다른 실례다.
+
+**그런데 `%n` 이 가리키는 수준을 자기 `numId` 가 아직 올리지 않았으면
+형제를 본다.** 형제는 같은 `w:abstractNum` 을 가리키는 다른 `w:num` 이다.
+전에는 그 자리를 `w:start` 로 채웠는데, 그것은 선언된 사실이 아니라
+**추측**이다 — 형제가 올려 둔 값은 같은 추상 정의의 **그 수준**이 실제로
+닿은 값이다. 자기 `numId` 가 그 수준을 올린 적이 있으면 **자기 것이
+이긴다** (형제가 덮지 않는다).
+
+같은 이유로 **깊은 수준의 재시작도 형제에게 전한다.** 얕은 수준이
+올라갔으면 그 추상 정의의 깊은 수준은 전부 처음부터다 — 자기 `numId`
+쪽만 지우면 형제가 장을 넘어 번호를 이어 간다.
+
+둘 다 Word 정답으로 확인했다 (`04_check/numcount.py` 증인 ①·④). 전에 이
+자리에 "그 사이에 번호가 이어지는지는 확인하지 못했다 — `pc_productivity_vol3`
+에 그 꼴이 없다" 고 적혀 있었는데 **그 문서에 그 꼴이 있었다.**
+
+`w:startOverride` 를 선언한 형제는 **잇지 않는다** — 카운터를 `numId`
+마다 두는 것이 그 선언을 지킨다 (증인 ③).
 
 ## `lvlText` 의 `%n`
 
@@ -42,7 +56,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from typing import Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from .. import ir0
 from .walk import Site
@@ -150,6 +164,15 @@ def label(doc: ir0.Document,
     defs = _defs(doc)
     # numId → ilvl → 카운터
     counter: Dict[str, Dict[int, int]] = {}
+    # (abstractNumId, ilvl) → 그 수준을 마지막으로 올린 값. **형제의 창**이다
+    # — 카운터는 `numId` 마다 두고, 자기 `numId` 가 그 수준을 아직 올리지
+    # 않았을 때만 여기를 본다
+    recent: Dict[Tuple[str, int], int] = {}
+    # abstractNumId → 그것을 가리키는 numId 들. **선언 순서**라 결정적이다
+    family: Dict[str, List[str]] = {}
+    for one in doc.numbering_defs:
+        if one.abstract:
+            family.setdefault(one.abstract, []).append(one.num_id)
     found = []
     for site in sites:
         got = effective(site.para)
@@ -169,6 +192,8 @@ def label(doc: ir0.Document,
         seats = counter.setdefault(num_id, {})
         start = here.start if here.start is not None else 1
         seats[ilvl] = seats.get(ilvl, start - 1) + 1
+        if one.abstract:
+            recent[(one.abstract, ilvl)] = seats[ilvl]
         # **깊은 수준을 다시 시작한다.** `lvlRestart = 0` 이면 두고,
         # 값이 있으면 그 수준보다 얕은 것이 나왔을 때만 다시 시작한다
         for deep, lvl in levels.items():
@@ -179,6 +204,16 @@ def label(doc: ir0.Document,
             if lvl.restart is not None and ilvl + 1 < lvl.restart:
                 continue
             seats.pop(deep, None)
+            if not one.abstract:
+                continue
+            # **형제도 함께 다시 시작한다.** 얕은 수준이 올라갔으면 그
+            # 추상 정의의 깊은 수준은 전부 처음부터다 — 한쪽만 지우면
+            # 형제가 장을 넘어 번호를 이어 간다
+            recent.pop((one.abstract, deep), None)
+            for other in family.get(one.abstract, ()):
+                kin = counter.get(other)
+                if kin is not None:
+                    kin.pop(deep, None)
 
         if here.fmt == BULLET:
             text = here.text
@@ -194,6 +229,12 @@ def label(doc: ir0.Document,
                 want = int(mark.group(1)) - 1
                 lvl = levels.get(want)
                 value = seats.get(want)
+                if value is None and one.abstract:
+                    # 자기 `numId` 가 그 수준을 올린 적이 없다. 같은
+                    # `w:abstractNum` 을 가리키는 **형제**가 올려 둔 값이
+                    # 있으면 그것이 선언된 사실이고, `w:start` 로 채우는
+                    # 것은 추측이다
+                    value = recent.get((one.abstract, want))
                 if value is None:
                     value = (lvl.start if lvl is not None
                              and lvl.start is not None else 1)
