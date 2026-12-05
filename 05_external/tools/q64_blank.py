@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import hashlib
 import io
 import json
 import os
@@ -53,10 +54,34 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, os.path.join(ROOT, "03_src"))
+
+
+def _pinned(argv):
+    """`--src <경로>` 를 **import 보다 먼저** 읽는다.
+
+    `SUPERVISOR.md` §4 (2026-12-05 2차 정정) — 측정은 `git archive <커밋>
+    03_src` 로 꺼낸 사본을 겨눈다. 그래야 남이 같은 작업 트리를 고쳐도
+    읽는 제품이 그 커밋에 고정된다.
+
+    `argparse` 를 기다릴 수 없다. 이 파일과 `q58_numshape.py` 가 **둘 다**
+    `sys.path.insert(0, ROOT/03_src)` 를 하므로, 꺼낸 사본을 뒤에서 넣으면
+    작업 트리가 앞에 와서 **거짓된 값**을 본다 (Q-46 이 `emitted.py` 에서
+    겪은 함정과 같은 꼴이다). 그래서 여기서 `sys.argv` 를 먼저 훑는다.
+    """
+    for index, item in enumerate(argv):
+        if item == "--src" and index + 1 < len(argv):
+            return argv[index + 1]
+        if item.startswith("--src="):
+            return item.split("=", 1)[1]
+    return ""
+
+
+SRC = _pinned(sys.argv) or os.path.join(ROOT, "03_src")
+sys.path.insert(0, SRC)
 sys.path.insert(0, HERE)
 
 from word2md import emit, ir0, materialize, parse           # noqa: E402
+from word2md.dla import numbers as _numbers                 # noqa: E402
 from word2md.dla import pipeline as _pipeline               # noqa: E402
 from word2md.dla import walk as _walk                       # noqa: E402
 
@@ -66,6 +91,26 @@ import q64_oracle as ORACLE                                 # noqa: E402
 AXES = Q58.AXES
 _INT = re.compile(r"(\d+)")
 _EMPTY_FIRST_CELL = re.compile(r"^\| *\|")
+
+
+def _src_digest():
+    """적재된 `03_src` 의 **내용** 해시. 디렉터리 자리와 무관하다.
+
+    `(상대 경로, 파일 sha1)` 을 경로로 정렬해 이어 붙인 뒤 한 번 더
+    sha1 한다. 같은 값을 손으로 다시 내는 명령은 보고서에 적는다.
+    """
+    lines = []
+    for here, _dirs, names in os.walk(SRC):
+        for name in sorted(names):
+            if not name.endswith(".py"):
+                continue
+            full = os.path.join(here, name)
+            with io.open(full, "rb") as handle:
+                body = handle.read()
+            lines.append("%s %s" % (hashlib.sha1(body).hexdigest(),
+                                    os.path.relpath(full, SRC)))
+    joined = "\n".join(sorted(lines, key=lambda x: x.split(" ", 1)[1]))
+    return hashlib.sha1(joined.encode("utf-8")).hexdigest()
 
 
 def _ir0_class(para):
@@ -276,6 +321,16 @@ def run(paths, xml_file, examples=6, lost_out=""):
     out.append("| 읽은 문서 | %d |" % len(notes))
     out.append("| 파싱 실패 | %d |" % len(broke))
     out.append("| 글자 있고 글머리표가 아닌 `DN` 라벨 | %d |" % len(rows))
+    # **어느 제품으로 낸 값인가** (SUPERVISOR.md §4). 작업 트리는 남이
+    # 고칠 수 있으므로 결과 파일이 스스로 제품을 가리켜야 한다.
+    #
+    # **자리가 아니라 내용 해시를 적는다** — 꺼낸 사본의 절대 경로를
+    # 적으면 그 경로가 파일 안에 박혀 **다른 사람이 바이트로 다시 낼 수
+    # 없다**. 해시는 디렉터리와 무관하다. 적재된 파일의 **자리**는
+    # 표준오류로 따로 찍는다
+    out.append("| 읽은 제품 — `03_src` 묶음 해시 | `%s` |" % _src_digest())
+    out.append("| 적재 확인 | `%s` |"
+               % os.path.join(*_numbers.__file__.split(os.sep)[-3:]))
     out.append("")
     out.append("경로 집합을 맞댄 결과다. **`제품만`·`원문만` 이 0 이어야**")
     out.append("아래 표의 짝짓기를 믿을 수 있다. `글자 어긋남` 은 짝지어진")
@@ -667,7 +722,11 @@ def run(paths, xml_file, examples=6, lost_out=""):
                 continue
             got = None
             for text in texts:
-                at = text.find(title)
+                # 제목 글자를 **깎아서** 찾는다. 캐시는 `w:t` 를 이어 붙인
+                # 것이므로 양끝 공백이 남지 않는데, 문단 글자에는 남을 수
+                # 있다 — `body[1106]` 의 `'Administered items '` 가 그래서
+                # 못 찾혔고 `대조 못 함` 으로 세어졌다 (검증 2026-12-05)
+                at = text.find(title.strip())
                 if at > 0:
                     got = text[:at]
                     break
@@ -722,6 +781,10 @@ def main(argv=None):
     ap.add_argument("--examples", type=int, default=6)
     ap.add_argument("--lost-out", default="",
                     help="0번(손실) 행을 JSONL 로 적는다. 1차 증거다")
+    ap.add_argument("--src", default="",
+                    help="제품 `03_src` 사본의 자리. `git archive <커밋> "
+                         "03_src` 로 꺼낸 것을 겨눈다. **import 보다 먼저** "
+                         "읽히므로 argparse 는 도움말만 맡는다")
     args = ap.parse_args(argv)
 
     paths = list(args.docx)
@@ -729,6 +792,8 @@ def main(argv=None):
         with io.open(args.paths, encoding="utf-8") as handle:
             paths += [x.rstrip("\n") for x in handle if x.strip()]
 
+    sys.stderr.write("읽은 제품 (자리) %s\n" % _numbers.__file__)
+    sys.stderr.write("읽은 제품 (묶음 해시) %s\n" % _src_digest())
     sys.stdout.write(run(paths, args.xml, args.examples, args.lost_out))
     return 0
 
