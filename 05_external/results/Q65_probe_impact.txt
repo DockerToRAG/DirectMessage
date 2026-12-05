@@ -1,0 +1,48 @@
+# Q-65 · 탐침 NBSH 가 출력을 바꾸는 문서 — **331경로 전수**
+
+**이것은 수정안의 영향 측정이 아니다.** 탐침(변이 NB+SH)이 어디를 건드리는지
+적어 두는 것이고, 반례가 있으므로 그 변이를 제품에 넣자는 말이 아니다
+(보고서 주장 7).
+
+| 칸 | 수 |
+|---|---:|
+| 분모 — `05_external/results/Q64_paths.txt` | 331 |
+| 변환 실패 (두 제품 모두 같다) | 1 |
+| **출력 sha256 이 다른 문서** | **8** |
+| 출력이 같은 문서 | 322 |
+| `00_test` 의 6문서 (골든 4 + 텍스트상자 + 이력서) | **전부 같다** |
+| `pc_productivity_vol3` (B-08 (가) 의 Word 평문 정답 문서) | **같다** |
+
+## 다른 8문서
+
+| 문서 | 오라클 | 탐침이 그 오라클에 대해 |
+|---|---|---|
+| `au_gov/dtf_annual_2024-25.docx` | `TOC` 캐시 40자리 | **17 → 40 로 올린다** |
+| `docx-corpus/files/e374310f….docx` | `TOC` 캐시 33자리 | **33 → 33 그대로** (라벨 33개는 안 움직이고 본문 목록 16줄이 움직인다) |
+| `pandoc/repo/test/docx/lists_restart_8367.docx` | pandoc `.native` (`OrderedList (1,…)` 둘) | **반례** — 둘째 목록 머리가 `1.` → `4.` 로 간다 |
+| `docx-corpus/files/342a9a30….docx` | 없다 | 모름 |
+| `docx-corpus/files/385891e3….docx` | 없다 | 모름 |
+| `docx-corpus/files/8d4f581b….docx` | 없다 | 모름 |
+| `docx-corpus/files/b718caa5….docx` | 없다 | 모름 |
+| `docx-corpus/files/f6e3d1e4….docx` | 없다 | 모름 |
+
+## 재현
+
+```bash
+# 모래상자 두 벌을 꺼내고 변이를 넣는다 (Q65_mutants.txt 의 diff)
+# 그 뒤 경로 목록으로 출력 sha256 을 찍어 견준다.
+# 경로는 **목록 파일**에서 읽는다 — 코퍼스에 공백 든 파일명이 있다
+```
+
+다른 8문서의 경로 (명령 출력 그대로):
+
+```text
+05_external/data/docx-corpus/files/342a9a307ebf61d86ca754bb97f18adae66531027b8929171537b726ce52c745.docx
+05_external/data/docx-corpus/files/385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx
+05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx
+05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx
+05_external/data/docx-corpus/files/e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx
+05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx
+05_external/data/pandoc/repo/test/docx/lists_restart_8367.docx
+05_external/data/au_gov/dtf_annual_2024-25.docx
+```
