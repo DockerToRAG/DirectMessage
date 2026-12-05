@@ -32,7 +32,9 @@
 `w:t` 에 **없으므로**, 앵커가 가리키는 본문 문단의 글자는 **제목뿐**이다.
 
 견주는 상대는 **책갈피 구간의 글자**(`span`)다. 문단 글자가 아니다 — 목차
-항목이 베껴 적는 것이 그 구간이기 때문이다.
+항목이 베껴 적는 것이 그 구간이기 때문이다. 견줄 때는 **공백을 전부 없앤
+꼴**로 본다 — 캐시는 번호와 제목 사이에 탭을 두고 본문은 그 자리에 빈칸
+하나를 두거나 아무것도 두지 않는다.
 
 | 확인 | 뜻 |
 |---|---|
@@ -93,6 +95,18 @@ def norm(text: str) -> str:
     one = unicodedata.normalize("NFC", text)
     one = one.replace(" ", " ").replace("‑", "-")
     return " ".join(one.split())
+
+
+def tight(text: str) -> str:
+    """공백을 **전부** 없앤 꼴. 규칙 C 는 이 꼴로 견준다.
+
+    캐시 항목은 번호와 제목 사이에 `w:tab` 을 두는데 본문은 그 자리에 **빈칸
+    하나**를 두거나 아무것도 두지 않는다 — 실측으로 겪었다:
+    `dgs_annual_2024-25` 의 번호 붙은 항목 10개가 본문 `1. About this report`
+    와 캐시 `1.` + `About this report` 의 **빈칸 하나** 때문에 "어긋남" 으로
+    찍혔다. 묻는 것은 **번호가 자동인가 글자인가**이고 빈칸의 자리가 아니다.
+    """
+    return "".join(norm(text).split())
 
 
 # ── 규칙 N ───────────────────────────────────────────────────────────
@@ -274,9 +288,9 @@ def read(docx: str):
         span = got[0]["span"] if got else None
         if span is None:
             check = "확인 불가"
-        elif norm(title) == norm(span):
+        elif tight(title) == tight(span):
             check = "가름 확인"
-        elif norm(number + title) == norm(span):
+        elif tight(number + title) == tight(span):
             check = "번호가 본문 글자다"
         else:
             check = "어긋남"
@@ -311,6 +325,7 @@ def summarize(docx: str, rows, marks, fields):
             if one["number"] and one["check"] == "가름 확인"]
     typed = [one for one in rows if one["check"] == "번호가 본문 글자다"]
     skew = [one for one in rows if one["check"] == "어긋남"]
+    skew_num = [one for one in skew if one["number"]]
     unknown = [one for one in rows if one["check"] == "확인 불가"]
     anchors = {one["anchor"] for one in rows}
     ghost = sorted(one for one in anchors if one not in marks)
@@ -326,6 +341,7 @@ def summarize(docx: str, rows, marks, fields):
         "confirmed": len(rows) - len(typed) - len(skew) - len(unknown),
         "typed": len(typed),
         "skew": len(skew),
+        "skew_num": len(skew_num),
         "unconfirmed": len(unknown),
         "unsplit": len(typed) + len(skew) + len(unknown),
         "body_marks": len(marks),
@@ -352,7 +368,7 @@ def one_doc(docx: str) -> str:
     out.append("|---|---:|")
     for key in ("toc_fields", "entries", "numbered", "cand",
                 "unnumbered", "confirmed",
-                "typed", "skew", "unconfirmed", "unsplit",
+                "typed", "skew", "skew_num", "unconfirmed", "unsplit",
                 "body_marks", "ghost", "body_only", "holes", "odd_anchor"):
         out.append("| %s | %d |" % (key, got[key]))
     out.append("| rising | %s |" % got["rising"])
@@ -411,6 +427,8 @@ def census(paths) -> str:
     out.append("| — 번호가 본문 글자다 | %d |"
                % sum(one["typed"] for one in have))
     out.append("| — 어긋남 | %d |" % sum(one["skew"] for one in have))
+    out.append("|   — 그 가운데 **번호를 가진** 항목 | %d |"
+               % sum(one["skew_num"] for one in have))
     out.append("| — 확인 불가(본문에 앵커 없음) | %d |"
                % sum(one["unconfirmed"] for one in have))
     out.append("| **낡았다고 판정되는 문서** (유령 또는 어긋남) | %d |"

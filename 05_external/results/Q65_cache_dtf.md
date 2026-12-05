@@ -12,6 +12,7 @@
 | confirmed | 64 |
 | typed | 10 |
 | skew | 0 |
+| skew_num | 0 |
 | unconfirmed | 0 |
 | unsplit | 10 |
 | body_marks | 181 |
