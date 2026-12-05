@@ -1,0 +1,129 @@
+# Q-69 · 변이 네 벌 — 둘은 **Red 확인용**, 둘은 **탐침**이다
+
+## 가. Red 확인용 — 작업 트리를 고치고 **되돌렸다**
+
+1단계 검사(`04_check/startover.py`)가 정말 빨간불이 되는지 보려고
+**저장소의 `03_src/word2md/parse.py` 한 줄**을 고쳤다. `PYTHONPATH` 로 주지
+않았다 — `04_check/emitted.py` 가 자기 `sys.path.insert` 를 해서 거짓 초록이
+난다 (Q-46). 넣은 뒤 `git status --porcelain` 과
+`git diff --stat -- 03_src` 가 빈 출력임을 확인해 복원을 증명했다.
+
+### 변이 M-NONE — `start_override` 를 늘 `None` 으로
+
+```diff
+--- a/03_src/word2md/parse.py
++++ b/03_src/word2md/parse.py
+@@ -605 +605 @@
+-                             start_override=one.start_override,
++                             start_override=None,   # 변이 M-NONE
+```
+
+### 변이 M-ONE — 선언된 자리의 **값만** `1` 로 (= 검증의 M3)
+
+```diff
+--- a/03_src/word2md/parse.py
++++ b/03_src/word2md/parse.py
+@@ -605 +605,3 @@
+-                             start_override=one.start_override,
++                             start_override=(
++                                 1 if one.start_override is not None
++                                 else None),   # 변이 M-ONE
+```
+
+`start_override=1` 을 **무조건** 넣는 쪽이 아니라 **선언이 있는 자리의 값만**
+바꾼다. 무조건 쪽은 선언 없는 자리에 값을 만들어 "유령" 칸으로 쉽게 잡히므로
+**더 약한 변이**다. 여기서는 어려운 쪽을 썼다.
+
+### 켜진 검사기와 결과 — **26종 전부를 돌렸다**
+
+| 변이 | 빨간불이 된 검사 (기준 둘 `emitted`·`robust` 는 뺀다) |
+|---|---|
+| **M-NONE** | `snapshot` · **`startover`** |
+| **M-ONE** | **`startover` 하나뿐** |
+
+기준(변이 없음)은 `emitted` rc=1 · `robust` rc=1 · 나머지 24종 초록이고
+세 상태에서 그대로다 (F-39).
+
+`startover` 가 찍은 수:
+
+```text
+M-NONE  손실 6 · 같다 0 · 유령 0 · 다르다 0   → 어긋남 8건 (증인 2 · 코퍼스 6)
+M-ONE   손실 0 · 같다 6 · 유령 0 · 다르다 0   → 어긋남 2건 (증인 2 · 코퍼스 0)
+```
+
+**M-ONE 에서 코퍼스가 0 이고 증인만 2 다.** `00_test` 선언 여섯이 전부
+값 `1` 이고 `w:start` 와 같아서 코퍼스 대조가 그 변이를 지나간다 — 증인이
+없으면 26종 전부 초록이다.
+
+---
+
+## 나. 탐침 — **모래상자 사본에만** 넣었다. 수정안이 아니다
+
+저장소의 제품은 한 줄도 안 바꿨다. 기준은 `git archive e2cf3b0 03_src`
+(묶음 해시 `36808acd335ae0b1eed7f33b51e331dece375338`).
+
+### 탐침 SH — 카운터를 `abstractNumId` 마다 둔다 (Q-65 의 SH 와 같다)
+
+```diff
+--- s3/word2md/dla/numbers.py
++++ sh/word2md/dla/numbers.py
+@@ -220,7 +220,11 @@
+         if not site.para.text.strip():
+             continue
+
+-        seats = counter.setdefault(num_id, {})
++        # ** 변이 SH (Q-69 측정용) ** — 카운터를 numId 가 아니라
++        # abstractNumId 마다 둔다 (Q-65 의 SH 와 같다)
++        seats = counter.setdefault(
++            (chr(65), one.abstract) if one.abstract
++            else (chr(78), num_id), {})
+         start = here.start if here.start is not None else 1
+         seats[ilvl] = seats.get(ilvl, start - 1) + 1
+         if one.abstract:
+```
+
+### 탐침 SHD — SH + **자기 선언이 공유 카운터를 다시 시작시킨다**
+
+```diff
+--- s3/word2md/dla/numbers.py
++++ shd/word2md/dla/numbers.py
+@@ -192,6 +192,7 @@
+     recent: Dict[Tuple[str, int], int] = {}
++    USED = set()
+     # abstractNumId → 그것을 가리키는 numId 들. **선언 순서**라 결정적이다
+     family: Dict[str, List[str]] = {}
+@@ -220,7 +221,18 @@
+         if not site.para.text.strip():
+             continue
+
+-        seats = counter.setdefault(num_id, {})
++        # ** 변이 SH (Q-69 측정용) ** — 카운터를 numId 가 아니라
++        # abstractNumId 마다 둔다 (Q-65 의 SH 와 같다)
++        seats = counter.setdefault(
++            (chr(65), one.abstract) if one.abstract
++            else (chr(78), num_id), {})
++        # ** 변이 SHD 보탬 ** — 자기 numId 가 이 수준에
++        # w:startOverride 를 선언했고 아직 쓰지 않았으면 공유
++        # 카운터를 그 값에서 다시 시작시킨다
++        if (here.start_override is not None
++                and (num_id, ilvl) not in USED):
++            seats.pop(ilvl, None)
++        USED.add((num_id, ilvl))
+         start = here.start if here.start is not None else 1
+         seats[ilvl] = seats.get(ilvl, start - 1) + 1
+         if one.abstract:
+```
+
+### 왜 이 둘을 쟀는가
+
+카드 §5 #1 이 3단계에서 **84/84** 를 기대했는데 그렇게 되지 않았다
+(45/84). 남은 거리가 **어느 규칙의 몫인가**를 가르려고 돌렸다.
+
+| 제품 | 84자리 | `lists_restart_8367` | `lists_level_override` |
+|---|---:|---|---|
+| `s3` (이 카드의 끝 상태) | **45/84** | 머리 `1.` ✓ · 뒤 `4 5 6` ✗ | ✓ |
+| `sh` | **84/84** | 머리 `4.` ✗ | ✓ |
+| **`shd`** | **80/84** | **`1 2 3 4`** ✓ (글자까지 같다) | ✓ |
+
+**남은 거리는 사슬이 아니라 "카운터를 어디에 두는가" 의 몫이다.** 그것은
+이 카드에 없는 정책이고 사람 결정이다.
