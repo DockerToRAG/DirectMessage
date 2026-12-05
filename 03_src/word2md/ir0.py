@@ -683,7 +683,10 @@ class NumLevel:
     """
 
     ilvl: int = 0
-    start: Optional[int] = None
+    start: Optional[int] = None   # w:start 또는 w:startOverride 의 실효값
+    # `w:startOverride` 선언 자체. `None` = 선언이 없었다. `start` 와 값이
+    # 같아도 뜻이 다르다 — **읽는 패스는 아직 없다** (사실만 남긴다)
+    start_override: Optional[int] = None   # w:startOverride
     fmt: str = ""                 # w:numFmt
     text: str = ""                # w:lvlText
     restart: Optional[int] = None  # w:lvlRestart

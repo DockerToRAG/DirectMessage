@@ -601,10 +601,11 @@ def _num_defs():
             num_id=num_id,
             abstract=_NUMBERING.abstract(num_id),
             levels=tuple(
-                ir0.NumLevel(ilvl=index, start=one.start, fmt=one.fmt,
-                             text=one.text, restart=one.restart,
-                             legal=one.legal, suffix=one.suffix,
-                             style=one.style)
+                ir0.NumLevel(ilvl=index, start=one.start,
+                             start_override=one.start_override,
+                             fmt=one.fmt, text=one.text,
+                             restart=one.restart, legal=one.legal,
+                             suffix=one.suffix, style=one.style)
                 for index, one in sorted(levels.items()))))
     return tuple(out)
 

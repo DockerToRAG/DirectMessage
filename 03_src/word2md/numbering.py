@@ -56,7 +56,12 @@ class Level:
 
     fmt: str = ""                  # w:numFmt    bullet | decimal | upperRoman …
     text: str = ""                 # w:lvlText   '%1.' | '●' | '[%1]'
-    start: Optional[int] = None    # w:start 또는 w:startOverride
+    start: Optional[int] = None    # w:start 또는 w:startOverride 의 **실효값**
+    # `w:startOverride` 선언 **그 자체**다. `None` 은 그 수준에 선언이
+    # 없었다는 뜻이고, 값이 있으면 "여기서 그 값으로 다시 시작" 이 선언됐다는
+    # 뜻이다. `start` 와 값이 같아도 뜻이 다르므로 따로 둔다 — `start` 만
+    # 보면 "원래 그 수부터" 와 구별할 수 없다. **전사이고 해석이 아니다**
+    start_override: Optional[int] = None   # w:startOverride
     # 아래 넷은 **전사다.** 전에는 읽지도 않았다 (N-0) — 번호 글자를
     # 만들려면 셋 다 필요하다 (S-1)
     restart: Optional[int] = None  # w:lvlRestart  0 이면 다시 시작하지 않는다
@@ -143,7 +148,9 @@ class Numbering:
                 else:
                     start = _int(_val(item.find(W + "startOverride")))
                     if start is not None:
-                        over[index] = Level(start=start)   # 시작 번호만
+                        # 실효값과 **선언됐다는 사실**을 함께 둔다
+                        over[index] = Level(start=start,
+                                            start_override=start)
             self._num[ident] = (abstract, over)
 
     def link_of(self, num_id: str) -> str:
@@ -187,8 +194,9 @@ class Numbering:
             if patch.fmt or patch.text:
                 base[index] = patch
             elif index in base:
-                base[index] = dataclasses.replace(base[index],
-                                                  start=patch.start)
+                base[index] = dataclasses.replace(
+                    base[index], start=patch.start,
+                    start_override=patch.start_override)
             else:
                 base[index] = patch
         return base
@@ -205,4 +213,5 @@ class Numbering:
             return base
         if patch.fmt or patch.text:
             return patch                               # 전체를 덮었다
-        return dataclasses.replace(base, start=patch.start)
+        return dataclasses.replace(base, start=patch.start,
+                                   start_override=patch.start_override)
