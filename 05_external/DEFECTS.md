@@ -792,11 +792,17 @@ print([(t.path, t.kind, t.evidence) for t in l.tables if t.kind != 'data'])"
 | | |
 |---|---|
 | **자리** | `03_src/word2md/dla/numbers.py` — `w:startOverride` 로 다시 시작한 목록의 **둘째 항목 이후**가 원래 `numId` 의 카운터를 잇는다 |
-| **측정** | **1문서** — `05_external/data/pandoc/repo/test/docx/lists_restart_8367.docx`. pandoc 정답은 `OrderedList (1,Decimal,Period)` 로 네 항목 `1. 2. 3. 4.` 인데 우리는 `1.` · **빈 줄** · `4. 5. 6.` 을 낸다 |
+| **측정 (2026-12-05 갱신 · Q-62 · 검증자가 독립 구현으로 전부 재현했다)** | 분모는 **1문서가 아니다.** `w:startOverride` 선언 **707 · 32경로**(325경로 중 `numbering.xml` 있는 것 200) 가운데 **실제로 카운터를 잇는 자리가 15 · 5경로**(707 의 2.1% · 쓰인 32 의 46.9%)다. **`00_test` 20문서는 0자리**(형제 있는 선언도 0)이므로 상시 25종이 이것을 볼 수 없다. 눈에 보이는 틀린 값 — `1.`→`3.` · `1)`→`10)` · `(1)`→`(9)` · `(a)`→`(d)`. pandoc 정답이 있는 자리는 `lists_restart_8367.docx` 하나이고 `OrderedList (1,Decimal,Period)` 로 네 항목 `1. 2. 3. 4.` 인데 우리는 `1.` · **빈 줄** · `4. 5. 6.` 을 낸다 |
+| **원인은 `w:startOverride` 를 잘못 읽는 것이 *아니다*** | 그 읽기를 지우는 변이(MUT-B)에서 **`lists_restart_8367` 출력이 0줄 바뀐다** — 그 문서의 override 값이 1 이고 `w:start` 도 1 이기 때문이다. 325경로 해시 전수에서 MUT-B 가 바꾸는 문서는 `lists_level_override.docx` **하나**다. 결함의 자리는 **선언 읽기가 아니라 카운터**(`dla/numbers.py:192`)와 **목록 런 경계**(`ir1/tree.py:261`) 둘이다 |
+| **D-76 정정의 회귀가 *아니다*** | `git archive bbea3f3^` 로 꺼낸 정정 전 제품에서 **5경로 전부 전·후 바이트 동일**이다. 그 문서의 `abstract 0` 은 `multiLevelType=singleLevel` · `w:lvl` 1개라 정정의 두 조건이 발화하지 않는다 |
+| **고치려면 IR₀ 스키마 변경이 먼저다** (가장 무거운 칸) | **IR₀ 가 `w:start` 와 `w:startOverride` 를 구별해 남기지 않는다** — `ir0.NumLevel` 필드 여덟에 override 칸이 없고 `numbering.py:186-191` 이 `dataclasses.replace(base[i], start=patch.start)` 로 합치며 `Document` 에 원문 XML 도 없다. `lists_restart_8367` 의 두 `numId` 는 IR₀ 에서 `num_id` 말고 **완전히 같다.** 우회 추론(“형제와 start 가 다르면 override 였다”)도 **15/15 자리 전부 override 값과 `w:start` 가 같아서 한 자리도 못 건진다.** 그러므로 **어떤 수정도 AGENTS §4 의 사람 승인을 먼저 요구한다** — 검증자가 규칙 S 를 직접 구현해 건드려야 할 파일이 정확히 넷(`ir0.py`·`numbering.py`·`parse.py`·`dla/numbers.py`)임을 확인했다 |
+| **넓은 규칙(규칙 S)은 두 오라클이 함께 기각한다** | `lists_restart_8367` 의 pandoc 정답과 같아지지만 **`dtf_annual_2024-25` 자신의 `TOC` 캐시에서 0/9** 다(Word `1…9` · 지금 제품 5/9 · 규칙 S `2 4 6 8 9 10 11 12 13`). **base 보다 나쁘다.** 그 문서 110줄(55쌍)이 움직이고 작성자 평문 `note N.M` 23건이 전·후 **양쪽과** 어긋난다 |
+| **글자는 잃지 않는다** | `lists_restart_8367` 7묶음에 0번(손실) **0** · 1번 6 · 2번 이상 1(= frontmatter `doc_title`). 목록이 빈 줄로 갈라지는 것은 **표기**이고 글자 손실이 아니다 |
 | **둘째 증상** | **같은 자리에서 목록이 빈 줄로 갈라진다** — `numId` 가 바뀌어 목록 런이 끊긴다 (`body[8]` `numId 2→1` · `abstractNumId=0`). **진단 D4 가 가리키는 바로 그 경계**다 |
 | **D-76 정정과 무관하다** | 전·후 출력이 **바이트 동일**이다. 오히려 그 정정이 **넓은 규칙을 기각한 근거**가 이 문서다 — 카운터를 `abstractNumId` 마다 두면 이 정답과 어긋나고 출력이 바뀌는 문서가 2 → 8개가 된다 |
 | **재현** | `PYTHONPATH=03_src python3 -m word2md 05_external/data/pandoc/repo/test/docx/lists_restart_8367.docx -o /tmp/lr.md` |
-| **과업** | **Q-62** (① · (가)) |
+| **과업** | **Q-62 가 (ㄷ) 결정 사항으로 판정하고 끝났다** (검증 **정정 후 통과**). 제품을 한 줄도 바꾸지 않은 것이 **옳다** — 범위 안에서 고칠 길이 없다. 다음은 **사람 결정 둘**이다: ㉮ 형제가 같은 수준의 카운터를 공유하는가(**B-08 (나)** + IR₀ 스키마 승인) · ㉯ 목록 런 경계가 `numId` 인가 추상 정의인가(`recursion_contract.md` §5-1 · **D4 가 그 1건을 찍었다** — `body[8]` `numId 2→1`). **먼저 할 수 있는 일은 Q-65** 다 — `TOC` 캐시가 깊은 수준까지 답하는지 재면 ㉮ 가 평문 정답 없이 답을 얻는다 |
+| **지키는 검사** | `04_check/numcount.py` **증인 ⑥**(`w:startOverride` 의 **값**으로 시작하는가). **그 증인 전에는 0종이었다** — MUT-B 에서 325경로 출력이 1문서·5줄 바뀌는데 base 25종이 **전부 초록**이었고 증인 ⑥ 을 더하니 `numcount` 만 빨간불이다 |
 
 ### F-53 · **병합 칸의 글자가 논리 열마다 되풀이된다** — 번호 라벨까지 두 번 (2026-12-05 · Q-58 검증)
 
