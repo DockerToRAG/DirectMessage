@@ -18,11 +18,22 @@
 | ② | `abstractNumId` 가 다르다 → **잇지 않는다** | 추상 정의가 다르면 같은 목록이 아니다 (ECMA-376 `w:abstractNum`) |
 | ③ | 형제가 `w:startOverride` 를 선언했다 → **다시 시작한다** | pandoc 정답 `lists_restart_8367.native` — 두 번째 `OrderedList` 의 start 가 1 이다 |
 | ④ | 형제의 **깊은** 수준도 다시 시작한다 | Word 평문 정답 — `pc_productivity_vol3 body[551]` 이 `3.1` 이다 (`3.5` 가 아니다) |
+| ⑥ | `w:startOverride` 의 **값**으로 시작한다 | pandoc 정답 `lists_level_override.native` — 여섯 `OrderedList` 의 start 가 선언된 값 그대로다 |
 
 ②③ 은 **고친 규칙이 넘치지 않는지**를 지킨다. ①④ 만 두면 카운터를
 `numId` 가 아니라 `abstractNumId` 마다 두는 규칙으로도 초록이 되는데,
 그 규칙은 ③ 에서 틀린다 — `w:startOverride` 는 "이 실례는 처음부터" 라는
 선언이고, 카운터를 추상 정의마다 두면 그 선언이 묻힌다.
+
+**③ 은 그 선언을 *읽는가*를 묻지 못한다.** ③ 의 `w:startOverride` 값이
+`w:start` 와 **같아서**, 선언을 아예 무시해도 라벨이 같다. 그래서 ⑥ 은
+값을 `w:start` 와 **다르게** 둔다 — 선언을 읽지 않으면 그 자리에서
+`w:start` 가 나와 어긋난다. ③ 과 ⑥ 은 **다른 물음**이다: ③ 은 형제가
+이어받지 않는가, ⑥ 은 선언된 값이 그대로 나가는가.
+
+**⑤ 는 비워 둔다** — "자기 `numId` 가 그 수준을 올린 적이 있으면 형제보다
+자기 것이 이긴다" 를 묻는 자리이고, 그 기댓값이 **B-08 (나)** 에 걸려
+있다 (Q-61).
 
     PYTHONPATH=03_src python3 04_check/numcount.py
 
@@ -56,6 +67,11 @@ ALIEN = ("1.", "1.1", "2.", "1.1")
 RESTART = ("1.", "1.1", "2.", "1.", "1.1")
 # 증인 ④ — 형제가 얕은 수준을 올리면 **깊은 수준도** 처음부터다
 DEEP = ("1.", "1.1", "2.", "2.1")
+# 증인 ⑥ — `numId` 5 는 `abstractNumId` 0 이고 `w:startOverride` 가 **7** 이다.
+# 선언된 값에서 시작하고 거기서부터 하나씩 올라간다. 깊은 수준의 `%1` 도
+# 그 값을 쓴다. **7 은 `w:start`(= 1)와 다른 수여야 한다** — 같으면 선언을
+# 읽지 않아도 라벨이 같아져서 묻는 것이 사라진다
+VALUE = ("7.", "7.1", "8.")
 
 W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -88,6 +104,9 @@ NUMBERING = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
              '<w:num w:numId="3"><w:abstractNumId w:val="1"/></w:num>'
              '<w:num w:numId="4"><w:abstractNumId w:val="0"/>'
              '<w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/>'
+             '</w:lvlOverride></w:num>'
+             '<w:num w:numId="5"><w:abstractNumId w:val="0"/>'
+             '<w:lvlOverride w:ilvl="0"><w:startOverride w:val="7"/>'
              '</w:lvlOverride></w:num>'
              '</w:numbering>' % (W, LEVELS, LEVELS))
 
@@ -147,14 +166,18 @@ def main() -> int:
     witness(bad, "④ 깊은 수준 재시작",
             (("1", 0, "A"), ("2", 1, "B"), ("1", 0, "C"), ("2", 1, "D")),
             DEEP)
+    # ⑥ `w:startOverride` 의 **값**으로 시작한다
+    witness(bad, "⑥ 재시작 값",
+            (("5", 0, "A"), ("5", 1, "B"), ("5", 0, "C")),
+            VALUE)
 
     print()
     if bad:
         for one in bad:
             print("  " + one)
-        print("증인 4 · 어긋남 %d건" % len(bad))
+        print("증인 5 · 어긋남 %d건" % len(bad))
         return 1
-    print("증인 4 · 어긋남 0건")
+    print("증인 5 · 어긋남 0건")
     return 0
 
 
