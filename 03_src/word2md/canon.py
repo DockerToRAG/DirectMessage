@@ -56,6 +56,8 @@ KINDS = ("퇴화", "레코드 후보", "서식 후보")
 
 # 원점 좌표 또는 `행 밖` 표시
 Origin = Optional[Tuple[int, int]]
+# 원점 좌표 → **그 자리를 선언한 셀**
+Cells = Dict[Tuple[int, int], ir0.Cell]
 
 
 @dataclasses.dataclass(frozen=True)
@@ -128,8 +130,13 @@ def _h_merge(cell: ir0.Cell) -> str:
     return prop.val or "continue"
 
 
-def build(table: ir0.Table):
-    """기호 격자와 원점 지도. `(grid, origin, width, note)`."""
+def build_cells(table: ir0.Table):
+    """기호 격자 · 원점 지도 · 폭 · 메모 · **원점의 셀**.
+
+    `(grid, origin, width, note, cells)`. 격자 좌표를 셀로 잇는 자리는
+    여기 하나다 — 부르는 쪽이 자기 지도를 따로 만들면 좌표계가 또 갈린다
+    (D-98).
+    """
     width = len(table.grid)
     extent = 0
     for row in table.rows:
@@ -148,6 +155,7 @@ def build(table: ir0.Table):
 
     mark: List[List[str]] = [[OUT] * width for _ in table.rows]
     origin: List[List[Origin]] = [[None] * width for _ in table.rows]
+    cells: Cells = {}
     for r, row in enumerate(table.rows):
         before = _int(row.props, "trPr/gridBefore")
         cursor = before
@@ -169,10 +177,33 @@ def build(table: ir0.Table):
                 else:
                     mark[r][column] = FILL if filled(cell) else VOID
                     origin[r][column] = (r, column)
+                    cells[(r, column)] = cell
             if kind != "continue" or prev is None:
                 prev = origin[r][start] if start < width else None
             cursor += wide
-    return mark, origin, width, tuple(note)
+    return mark, origin, width, tuple(note), cells
+
+
+def build(table: ir0.Table):
+    """기호 격자와 원점 지도. `(grid, origin, width, note)`.
+
+    `build_cells` 의 앞 넷이다 — 셀이 필요한 쪽은 그쪽을 부른다.
+    """
+    mark, origin, width, note, _cells = build_cells(table)
+    return mark, origin, width, note
+
+
+def cell_at(mark_row, origin_row, cells: Cells,
+            column: int) -> Optional[ir0.Cell]:
+    """격자 열 하나를 **덮은 셀**. `·`(행 밖)이면 `None`.
+
+    `←`·`↑` 칸에서는 **원점의 셀**을 돌려준다 — 내용을 담은 칸이 그쪽이고,
+    병합은 그 내용이 여러 열에 걸쳐 있다는 선언이다.
+    """
+    if mark_row[column] == OUT:
+        return None
+    base = origin_row[column]
+    return None if base is None else cells.get(base)
 
 
 def check(mark, origin, width: int) -> Tuple[str, ...]:

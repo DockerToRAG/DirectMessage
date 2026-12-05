@@ -205,12 +205,33 @@ def _separator_cell(text: str) -> bool:
     return bool(body) and not _wordy(body)
 
 
-def _cell_text(table: ir0.Table, row: int, col: int) -> str:
-    cells = table.rows[row].cells
-    return _text(cells[col].blocks).strip() if col < len(cells) else ""
+def _cover(table: ir0.Table):
+    """격자 보기 — `(격자 폭, 열 좌표로 덮은 셀을 집는 함수)`.
+
+    폭과 셀이 **정규형 격자**에서 온다. 선언된 셀 수를 폭으로 쓰고 그 번호로
+    셀을 집으면 `gridSpan`·`gridBefore`·`gridAfter`·`hMerge` 가 있는 표에서
+    **열 좌표와 셀 색인이 어긋난다** (F-44). 좌표계를 잇는 자리는
+    `canon.build_cells` 하나다 (D-98).
+    """
+    mark, origin, width, _note, cells = _canon.build_cells(table)
+
+    def at(row: int, col: int) -> Optional[ir0.Cell]:
+        return _canon.cell_at(mark[row], origin[row], cells, col)
+
+    return width, at
 
 
-def _is_separator_column(table: ir0.Table, col: int) -> bool:
+def _covered_text(cell: Optional[ir0.Cell]) -> str:
+    """덮은 셀의 글자. 행 밖(`·`)이면 빈 글자다."""
+    return _text(cell.blocks).strip() if cell is not None else ""
+
+
+def _covered_picture(cell: Optional[ir0.Cell]) -> bool:
+    """덮은 셀에 그림이나 차트가 있는가. 행 밖(`·`)이면 거짓이다."""
+    return cell is not None and _has_picture(cell.blocks)
+
+
+def _is_separator_column(table: ir0.Table, col: int, at) -> bool:
     """한 열이 **구분자 열**인가. 조건 (1) — 완화 + 짝 (D-17).
 
         완화    비어 있지 않은 칸이 **모두** 구분자 셀
@@ -229,8 +250,8 @@ def _is_separator_column(table: ir0.Table, col: int) -> bool:
         return False                      # 왼쪽에 키 칸이 없다
     filled = False
     for row in range(len(table.rows)):
-        here = _cell_text(table, row, col)
-        left = _cell_text(table, row, col - 1)
+        here = _covered_text(at(row, col))
+        left = _covered_text(at(row, col - 1))
         if bool(here) != bool(left):
             return False                  # 짝이 깨졌다
         if here:
@@ -254,28 +275,34 @@ def separator_column(table: ir0.Table) -> Optional[int]:
 
     **번호가 작은 것을 돌려준다** (결정성). 구분자 열이 둘인 표는 코퍼스에
     없다.
+
+    돌려주는 번호는 **격자 열**이다 — 선언된 셀의 번호가 아니다.
     """
-    width = max((len(row.cells) for row in table.rows), default=0)
+    width, at = _cover(table)
     if width < 3 or header_row(table):
         return None
     for col in range(1, width - 1):
-        if not _is_separator_column(table, col):
+        if not _is_separator_column(table, col, at):
             continue
-        if _is_separator_column(table, col - 1) \
-                or _is_separator_column(table, col + 1):
+        if _is_separator_column(table, col - 1, at) \
+                or _is_separator_column(table, col + 1, at):
             continue
         return col
     return None
 
 
 def _all_columns_have_picture(table: ir0.Table) -> bool:
-    width = max((len(row.cells) for row in table.rows), default=0)
+    """**모든 격자 열**에 그림이나 차트가 있는가 (AGENTS §4).
+
+    병합 칸의 그림은 그 칸이 덮은 **열 전부**에 센다 — 병합은 내용이 여러
+    열에 걸쳐 있다는 선언이다.
+    """
+    width, at = _cover(table)
     if not width:
         return False
-    for index in range(width):
-        if not any(index < len(row.cells)
-                   and _has_picture(row.cells[index].blocks)
-                   for row in table.rows):
+    for col in range(width):
+        if not any(_covered_picture(at(row, col))
+                   for row in range(len(table.rows))):
             return False
     return True
 
