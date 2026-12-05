@@ -1,0 +1,148 @@
+# -*- coding: utf-8 -*-
+"""`DN` 카운터 — 형제 `numId` 가 올려 둔 **앞 수준**을 잇는가 (D-76 · B-08).
+
+## 왜 합성 증인인가
+
+`w:lvlText` 가 `%1.%3` 처럼 **자기보다 얕은 수준**을 가리키는데 그 수준을
+같은 `abstractNumId` 의 **다른 `numId`** 가 올려 둔 모양이, `00_test` 20문서에
+**0건**이다. 그래서 코퍼스 동결이 변이를 잡지 못한다. 기댓값을 **글자로
+적은** 증인이 Red 를 만든다 (§6.5 · `once`·`fields` 와 같은 방식).
+
+판정은 `dla/numbers.label` 한 곳이고 이 검사는 그 라벨만 읽는다.
+
+## 증인 셋
+
+    ①  형제가 앞 수준을 들고 있다    잇는다
+    ②  다른 `abstractNumId` 다       잇지 않는다
+    ③  자기 수준이 이미 있다          자기 것을 쓴다 (형제가 덮지 않는다)
+
+증인 ② 와 ③ 은 **고친 규칙이 넘치지 않는지**를 지킨다. ① 만 두면 "전부
+이어 붙이기" 로도 초록이 된다.
+
+    PYTHONPATH=03_src python3 04_check/numcount.py
+
+끝값: 어긋남이 없으면 0, 있으면 1.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import tempfile
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "03_src"))
+
+from word2md import parse                              # noqa: E402
+from word2md.dla import numbers as _numbers            # noqa: E402
+from word2md.dla import walk as _walk                   # noqa: E402
+
+# ── 기댓값. **글자로 적는다** — 제품 상수에서 유도하지 않는다 ──────────
+#
+# 증인 ① — `numId` 1 과 2 가 같은 `abstractNumId` 0 을 가리킨다.
+# 1 이 얕은 수준을 두 번 올린 뒤 2 가 깊은 수준을 쓴다.
+KIN = ("1.", "1.1", "2.", "2.1")
+# 증인 ② — `numId` 3 은 `abstractNumId` 1 이다. 앞 수준을 못 봤으므로
+# 자기 선언의 `w:start`(= 1)로 채운다
+ALIEN = ("1.", "1.1", "2.", "1.1")
+# 증인 ③ — `numId` 2 가 **자기** 얕은 수준을 먼저 올린다. 형제가 2 까지
+# 올라가 있어도 자기 값(= 1)을 쓴다
+OWN = ("1.", "1.1", "2.", "1.", "1.1")
+
+W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:document %s><w:body>' % W)
+TAIL = "</w:body></w:document>"
+TYPES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+         '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+         'content-types"><Default Extension="xml" ContentType='
+         '"application/xml"/><Override PartName="/word/document.xml" '
+         'ContentType="application/vnd.openxmlformats-officedocument.'
+         'wordprocessingml.document.main+xml"/></Types>')
+RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
+        '2006/relationships"><Relationship Id="rId1" Type="http://schemas.'
+        'openxmlformats.org/officeDocument/2006/relationships/'
+        'officeDocument" Target="word/document.xml"/></Relationships>')
+
+# 두 수준만 선언한다. 얕은 수준은 `%1.`, 깊은 수준은 `%1.%2` —
+# **깊은 수준이 얕은 수준을 가리키는 것**이 이 검사가 보는 모양이다
+LEVELS = ('<w:lvl w:ilvl="0"><w:start w:val="1"/>'
+          '<w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl>'
+          '<w:lvl w:ilvl="1"><w:start w:val="1"/>'
+          '<w:numFmt w:val="decimal"/><w:lvlText w:val="%1.%2"/></w:lvl>')
+NUMBERING = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<w:numbering %s>'
+             '<w:abstractNum w:abstractNumId="0">%s</w:abstractNum>'
+             '<w:abstractNum w:abstractNumId="1">%s</w:abstractNum>'
+             '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'
+             '<w:num w:numId="2"><w:abstractNumId w:val="0"/></w:num>'
+             '<w:num w:numId="3"><w:abstractNumId w:val="1"/></w:num>'
+             '</w:numbering>' % (W, LEVELS, LEVELS))
+
+
+def para(num_id: str, ilvl: int, body: str) -> str:
+    return ('<w:p><w:pPr><w:numPr><w:ilvl w:val="%d"/>'
+            '<w:numId w:val="%s"/></w:numPr></w:pPr>'
+            '<w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
+            % (ilvl, num_id, body))
+
+
+def made(name: str, body: str) -> str:
+    """최소 `.docx` 를 임시 자리에 쓴다. 저장소에 파일을 넣지 않는다."""
+    where = os.path.join(tempfile.gettempdir(), "w2m_numcount")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, name + ".docx")
+    with zipfile.ZipFile(path, "w") as handle:
+        handle.writestr("[Content_Types].xml", TYPES)
+        handle.writestr("_rels/.rels", RELS)
+        handle.writestr("word/document.xml", HEAD + body + TAIL)
+        handle.writestr("word/numbering.xml", NUMBERING)
+    return path
+
+
+def labels(path: str):
+    """그 문서의 `DN` 라벨 글자를 문서 순서로."""
+    doc = parse.parse(path)
+    sites = _walk.paragraphs(doc) + _walk.parts(doc)
+    return tuple(one.text for one in _numbers.label(doc, sites))
+
+
+def witness(bad: list, name: str, plan: tuple, want: tuple) -> None:
+    got = labels(made(name, "".join(para(n, i, t) for n, i, t in plan)))
+    print("%-28s 라벨 %s" % ("증인 " + name, list(got)))
+    if got != want:
+        bad.append("증인 %s — 라벨이 %s 다 (기대 %s)"
+                   % (name, list(got), list(want)))
+
+
+def main() -> int:
+    bad: list = []
+    print("%-28s %s" % ("증인", "결과"))
+    # ① 형제가 앞 수준을 들고 있다
+    witness(bad, "① 형제 이어짐",
+            (("1", 0, "A"), ("1", 1, "B"), ("1", 0, "C"), ("2", 1, "D")),
+            KIN)
+    # ② 다른 추상 정의는 잇지 않는다
+    witness(bad, "② 다른 추상 정의",
+            (("1", 0, "A"), ("1", 1, "B"), ("1", 0, "C"), ("3", 1, "D")),
+            ALIEN)
+    # ③ 자기 수준이 있으면 자기 것을 쓴다
+    witness(bad, "③ 자기 수준이 이긴다",
+            (("1", 0, "A"), ("1", 1, "B"), ("1", 0, "C"),
+             ("2", 0, "D"), ("2", 1, "E")),
+            OWN)
+
+    print()
+    if bad:
+        for one in bad:
+            print("  " + one)
+        print("증인 3 · 어긋남 %d건" % len(bad))
+        return 1
+    print("증인 3 · 어긋남 0건")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
