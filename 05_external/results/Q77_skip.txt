@@ -1,0 +1,13 @@
+05_external/data/au_gov/pc_productivity_vol3.docx
+05_external/data/pandoc/repo/test/docx/lists_restart_8367.docx
+05_external/data/pandoc/repo/test/docx/lists_level_override.docx
+05_external/data/pandoc/repo/test/docx/lists_restarting.docx
+05_external/data/pandoc/repo/test/docx/compact-style-removal.docx
+05_external/data/pandoc/repo/test/docx/deep_normalize.docx
+05_external/data/pandoc/repo/test/docx/dummy_item_after_list_item.docx
+05_external/data/pandoc/repo/test/docx/lists-compact.docx
+05_external/data/pandoc/repo/test/docx/lists.docx
+05_external/data/pandoc/repo/test/docx/lists_continuing.docx
+05_external/data/pandoc/repo/test/docx/lists_sublist_reset.docx
+05_external/data/pandoc/repo/test/docx/table_with_list_cell.docx
+05_external/data/pandoc/repo/test/docx/task_list.docx
