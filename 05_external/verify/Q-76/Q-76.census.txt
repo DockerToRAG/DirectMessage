@@ -1,0 +1,36 @@
+경로 읽기 성공 330 · 실패 1
+  실패: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx — ValueError: word/document.xml 없다
+
+선언 합 31
+  ㉠ \h 없다                    12
+  ㉡ 앵커가 _Toc 아니다             1
+  옛 눈이 본다                    18
+선언이 있는 문서 21 · 항목이 있는 문서 21
+항목 합 1971 (구역 밖 링크 144)
+번호 있음 1224 · 오라클(번호∧가름확인) 97
+가름 확인 539 · 번호가 본문 글자 1059 · 어긋남 36 · 확인 불가 337
+길이 0 책갈피로 내린 항목 59
+오라클 자리를 가진 문서 5: [('e374310fdb53db51d541c4de', 33), ('f6e3d1e4a6f8c67bb73a9f05', 12), ('0_level_headers.docx', 1), ('dtf_annual_2024-25.docx', 40), ('ga_technical_148546.docx', 11)]
+
+| 문서 | 선언 | 항목 | 번호 | 오라클 | 구역밖 | 길이0 |
+| dtf_annual_2024-25.docx        | 3 | 74 | 50 | 40 | 0 | 0 |
+| e374310fdb53db51d541c4dedd0f2a | 1 | 38 | 33 | 33 | 0 | 0 |
+| f6e3d1e4a6f8c67bb73a9f05a1d50f | 1 | 13 | 12 | 12 | 0 | 0 |
+| ga_technical_148546.docx       | 3 | 51 | 11 | 11 | 0 | 0 |
+| 0_level_headers.docx           | 3 | 5 | 1 | 1 | 0 | 0 |
+| 2711f7c963873a0daf9662c7478893 | 1 | 19 | 0 | 0 | 0 | 0 |
+| 5089ba70d8989dbb1f2e6121aef7fd | 1 | 93 | 0 | 0 | 0 | 0 |
+| 55a8de2508e3b539a9be7edce34ce0 | 1 | 38 | 30 | 0 | 0 | 0 |
+| 79d8711a86e34c821ccafcea7a2411 | 1 | 39 | 0 | 0 | 0 | 0 |
+| 850810a01fbdc43c52730f8afd3fce | 1 | 84 | 39 | 0 | 0 | 59 |
+| 85cb35fdf7932714261a91d7fc90a7 | 1 | 1066 | 878 | 0 | 0 | 0 |
+| 88556f1dbf9bbb826ddad180f8b6aa | 1 | 82 | 80 | 0 | 0 | 0 |
+| a2545f5af0c0970fa1ce2204e0b01d | 1 | 74 | 0 | 0 | 0 | 0 |
+| b5de15e4a6fb00a0092a85e3ba9d40 | 1 | 40 | 14 | 0 | 0 | 0 |
+| df3968f8a62828dc566b2ada0a9f01 | 1 | 8 | 4 | 0 | 0 | 0 |
+| dgs_annual_2024-25.docx        | 2 | 183 | 48 | 0 | 144 | 0 |
+| dtf_model_report_p1.docx       | 4 | 30 | 0 | 0 | 0 | 0 |
+| eda830930f8f833d881fbc2aafb7eb | 1 | 5 | 3 | 0 | 0 | 0 |
+| nested_anchors_in_header.docx  | 1 | 4 | 0 | 0 | 0 | 0 |
+| pageref.docx                   | 1 | 2 | 0 | 0 | 0 | 0 |
+| pc_annual_2017-18.docx         | 1 | 23 | 21 | 0 | 0 | 0 |

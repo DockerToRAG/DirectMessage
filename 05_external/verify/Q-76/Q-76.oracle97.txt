@@ -1,0 +1,104 @@
+| # | 문서 | 앵커 | 번호 | 제목 | 쪽 | 본문 구간 글자 | 번호가 본문에 | numPr | lvlText |
+| 1 | e374310fdb53db51d541c4 | _Toc520371266 | '1.' | 'Introduction' | 6 | 'Introduction' | 없다 | 스타일 Heading2(numId=2,ilvl=0) | '%1.' |
+| 2 | e374310fdb53db51d541c4 | _Toc520371267 | '1.1' | 'Performance framework' | 6 | 'Performance framework' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 3 | e374310fdb53db51d541c4 | _Toc520371268 | '1.2' | 'Strategic guidance' | 7 | 'Strategic guidance' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 4 | e374310fdb53db51d541c4 | _Toc520371269 | '1.3' | 'Financial sustainability of the NDIS' | 8 | 'Financial sustainability of the NDIS' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 5 | e374310fdb53db51d541c4 | _Toc520371270 | '2.' | 'Purpose' | 9 | 'Purpose' | 없다 | 스타일 Heading2(numId=2,ilvl=0) | '%1.' |
+| 6 | e374310fdb53db51d541c4 | _Toc520371271 | '2.1' | 'Our purpose – the why' | 9 | 'Our purpose – the why' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 7 | e374310fdb53db51d541c4 | _Toc520371272 | '2.2' | 'Our purpose – the how' | 9 | 'Our purpose – the how' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 8 | e374310fdb53db51d541c4 | _Toc520371273 | '2.3' | 'Who benefits' | 10 | 'Who benefits' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 9 | e374310fdb53db51d541c4 | _Toc520371274 | '3.' | 'Values' | 11 | 'Values' | 없다 | 스타일 Heading2(numId=2,ilvl=0) | '%1.' |
+| 10 | e374310fdb53db51d541c4 | _Toc520371275 | '4.' | 'Background to the NDIS and NDIA' | 12 | 'Background to the NDIS and NDIA' | 없다 | 스타일 Heading2(numId=2,ilvl=0) | '%1.' |
+| 11 | e374310fdb53db51d541c4 | _Toc520371276 | '4.1' | 'Scheme overview' | 12 | 'Scheme overview' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 12 | e374310fdb53db51d541c4 | _Toc520371277 | '4.2' | 'A scheme based on insurance principles' | 12 | 'A scheme based on insurance principles' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 13 | e374310fdb53db51d541c4 | _Toc520371278 | '4.3' | 'NDIA overview' | 13 | 'NDIA overview' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 14 | e374310fdb53db51d541c4 | _Toc520371279 | '4.4' | 'What the NDIA has achieved and the opportuni' | 16 | 'What the NDIA has achieved and the opportuni' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 15 | e374310fdb53db51d541c4 | _Toc520371280 | '5.' | 'Environment' | 21 | 'Environment' | 없다 | 스타일 Heading2(numId=2,ilvl=0) | '%1.' |
+| 16 | e374310fdb53db51d541c4 | _Toc520371281 | '5.1' | 'Competitive Market of Providers' | 21 | 'Competitive Market of Providers' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 17 | e374310fdb53db51d541c4 | _Toc520371282 | '5.2' | 'Organisations that receive Information, Link' | 21 | 'Organisations that receive Information, Link' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 18 | e374310fdb53db51d541c4 | _Toc520371283 | '5.3' | 'State and territory governments' | 22 | 'State and territory governments' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 19 | e374310fdb53db51d541c4 | _Toc520371284 | '5.4' | 'DSS' | 22 | 'DSS' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 20 | e374310fdb53db51d541c4 | _Toc520371285 | '5.5' | 'NDIS Quality and Safeguards Commission' | 22 | 'NDIS Quality and Safeguards Commission' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 21 | e374310fdb53db51d541c4 | _Toc520371286 | '5.6' | 'DHS' | 23 | 'DHS' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 22 | e374310fdb53db51d541c4 | _Toc520371287 | '6.' | 'Aspirations, Goals and Achievements' | 24 | 'Aspirations, Goals and Achievements' | 없다 | 스타일 Heading2(numId=2,ilvl=0) | '%1.' |
+| 23 | e374310fdb53db51d541c4 | _Toc520371288 | '6.1' | 'Aspiration 1: A quality experience and outco' | 24 | 'Aspiration 1: A quality experience and outco' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 24 | e374310fdb53db51d541c4 | _Toc520371289 | '6.2' | 'Aspiration 2: A growing and competitive mark' | 28 | 'Aspiration 2: A growing and competitive mark' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 25 | e374310fdb53db51d541c4 | _Toc520371290 | '6.3' | 'Aspiration 3: A financially sustainable sche' | 33 | 'Aspiration 3: A financially sustainable sche' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 26 | e374310fdb53db51d541c4 | _Toc520371291 | '6.4' | 'Aspiration 4: A high-performing NDIA' | 36 | 'Aspiration 4: A high-performing NDIA' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 27 | e374310fdb53db51d541c4 | _Toc520371292 | '7.' | 'Performance metrics and targets' | 38 | 'Performance metrics and targets' | 없다 | 스타일 Heading2(numId=2,ilvl=0) | '%1.' |
+| 28 | e374310fdb53db51d541c4 | _Toc520371293 | '8.' | 'Risk governance' | 42 | 'Risk governance' | 없다 | 스타일 Heading2(numId=2,ilvl=0) | '%1.' |
+| 29 | e374310fdb53db51d541c4 | _Toc520371294 | '8.1' | 'Approach to risk management' | 42 | 'Approach to risk management' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 30 | e374310fdb53db51d541c4 | _Toc520371295 | '8.2' | 'Risk management governance' | 42 | 'Risk management governance' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 31 | e374310fdb53db51d541c4 | _Toc520371296 | '8.3' | 'Risk management framework' | 43 | 'Risk management framework' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 32 | e374310fdb53db51d541c4 | _Toc520371297 | '8.4' | 'Strategic risks' | 43 | 'Strategic risks' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 33 | e374310fdb53db51d541c4 | _Toc520371298 | '8.5' | 'Risk appetite' | 44 | 'Risk appetite' | 없다 | 스타일 Heading3(numId=2,ilvl=1) | '%1.%2' |
+| 34 | f6e3d1e4a6f8c67bb73a9f | _Toc464055609 | '1' | 'Name' | 3 | 'Name' | 없다 | 스타일 LV1(numId=14,ilvl=0) | '%1' |
+| 35 | f6e3d1e4a6f8c67bb73a9f | _Toc464055610 | '2' | 'Commencement' | 3 | 'Commencement' | 없다 | 스타일 LV1(numId=14,ilvl=0) | '%1' |
+| 36 | f6e3d1e4a6f8c67bb73a9f | _Toc464055611 | '3' | 'Authority' | 3 | 'Authority' | 없다 | 스타일 LV1(numId=14,ilvl=0) | '%1' |
+| 37 | f6e3d1e4a6f8c67bb73a9f | _Toc464055612 | '4' | 'Revocation' | 3 | 'Revocation' | 없다 | 스타일 LV1(numId=14,ilvl=0) | '%1' |
+| 38 | f6e3d1e4a6f8c67bb73a9f | _Toc464055613 | '5' | 'Application' | 3 | 'Application' | 없다 | 스타일 LV1(numId=14,ilvl=0) | '%1' |
+| 39 | f6e3d1e4a6f8c67bb73a9f | _Toc464055614 | '6' | 'Definitions' | 3 | 'Definitions' | 없다 | 스타일 LV1(numId=14,ilvl=0) | '%1' |
+| 40 | f6e3d1e4a6f8c67bb73a9f | _Toc464055615 | '7' | 'Kind of injury, disease or death to which th' | 3 | 'Kind of injury, disease or death to which th' | 없다 | 스타일 LV1(numId=14,ilvl=0) | '%1' |
+| 41 | f6e3d1e4a6f8c67bb73a9f | _Toc464055616 | '8' | 'Basis for determining the factors' | 5 | 'Basis for determining the factors' | 없다 | 스타일 LV1(numId=14,ilvl=0) | '%1' |
+| 42 | f6e3d1e4a6f8c67bb73a9f | _Toc464055617 | '9' | 'Factors that must exist' | 5 | 'Factors that must exist' | 없다 | 스타일 LV1(numId=14,ilvl=0) | '%1' |
+| 43 | f6e3d1e4a6f8c67bb73a9f | _Toc464055618 | '10' | 'Relationship to service' | 6 | 'Relationship to service' | 없다 | 스타일 LV1(numId=14,ilvl=0) | '%1' |
+| 44 | f6e3d1e4a6f8c67bb73a9f | _Toc464055619 | '11' | 'Factors referring to an injury or disease co' | 7 | 'Factors referring to an injury or disease co' | 없다 | 스타일 LV1(numId=14,ilvl=0) | '%1' |
+| 45 | f6e3d1e4a6f8c67bb73a9f | _Toc464055621 | '1' | 'Definitions' | 8 | 'Definitions' | 없다 | 스타일 SH1(numId=15,ilvl=0) | '%1' |
+| 46 | 0_level_headers.docx | _Toc489519128 | 'SECTION 1' | 'Introduction' | 2 | 'Introduction' | 없다 | 스타일 Heading1(numId=31,ilvl=0) | 'SECTION %1' |
+| 47 | dtf_annual_2024-25.doc | _Toc210213993 | '1' | 'About this report' | 57 | 'About this report' | 없다 | 스타일 Heading1numbered(numId=32,ilvl=0) | '%1' |
+| 48 | dtf_annual_2024-25.doc | _Toc210213994 | '2' | 'Funding delivery of services' | 59 | 'Funding delivery of services' | 없다 | 문단(numId=11,ilvl=0) | '%1' |
+| 49 | dtf_annual_2024-25.doc | _Toc210213995 | '2.1' | 'Introduction' | 59 | 'Introduction' | 없다 | 문단(numId=11,ilvl=1) | '%1.%2' |
+| 50 | dtf_annual_2024-25.doc | _Toc210213996 | '2.2' | 'Summary of compliance with annual parliament' | 59 | 'Summary of compliance with annual parliament' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 51 | dtf_annual_2024-25.doc | _Toc210213997 | '2.3' | 'Summary of compliance with special appropria' | 61 | 'Summary of compliance with special appropria' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 52 | dtf_annual_2024-25.doc | _Toc210213998 | '2.4' | 'Annotated income agreements' | 62 | 'Annotated income agreements' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 53 | dtf_annual_2024-25.doc | _Toc210213999 | '2.5' | 'Other income' | 63 | 'Other income' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 54 | dtf_annual_2024-25.doc | _Toc210214000 | '3' | 'Cost of delivering services' | 64 | 'Cost of delivering services' | 없다 | 스타일 Heading1numbered(numId=32,ilvl=0) | '%1' |
+| 55 | dtf_annual_2024-25.doc | _Toc210214001 | '3.1' | 'Introduction' | 64 | 'Introduction' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 56 | dtf_annual_2024-25.doc | _Toc210214002 | '3.2' | 'Employee benefits' | 64 | 'Employee benefits' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 57 | dtf_annual_2024-25.doc | _Toc210214003 | '3.3' | 'Grant expenses' | 66 | 'Grant expenses' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 58 | dtf_annual_2024-25.doc | _Toc210214004 | '3.4' | 'Other operating expenses' | 67 | 'Other operating expenses' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 59 | dtf_annual_2024-25.doc | _Toc210214005 | '4' | 'Disaggregated financial information by outpu' | 68 | 'Disaggregated financial information by outpu' | 없다 | 스타일 Heading1numbered(numId=32,ilvl=0) | '%1' |
+| 60 | dtf_annual_2024-25.doc | _Toc210214006 | '4.1' | 'Introduction' | 68 | 'Introduction' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 61 | dtf_annual_2024-25.doc | _Toc210214007 | '4.2' | 'Departmental outputs' | 68 | 'Departmental outputs' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 62 | dtf_annual_2024-25.doc | _Toc210214008 | '4.3' | 'Administered items' | 71 | 'Administered items' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 63 | dtf_annual_2024-25.doc | _Toc210214009 | '5' | 'Key assets available to support output deliv' | 85 | 'Key assets available to support output deliv' | 없다 | 스타일 Heading1numbered(numId=32,ilvl=0) | '%1' |
+| 64 | dtf_annual_2024-25.doc | _Toc210214010 | '5.1' | 'Introduction' | 85 | 'Introduction' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 65 | dtf_annual_2024-25.doc | _Toc210214011 | '5.2' | 'Intangible assets' | 85 | 'Intangible assets' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 66 | dtf_annual_2024-25.doc | _Toc210214012 | '6' | 'Other assets and liabilities' | 87 | 'Other assets and liabilities' | 없다 | 스타일 Heading1numbered(numId=32,ilvl=0) | '%1' |
+| 67 | dtf_annual_2024-25.doc | _Toc210214013 | '6.1' | 'Introduction' | 87 | 'Introduction' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 68 | dtf_annual_2024-25.doc | _Toc210214014 | '6.2' | 'Receivables' | 87 | 'Receivables' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 69 | dtf_annual_2024-25.doc | _Toc210214015 | '6.3' | 'Payables' | 88 | 'Payables' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 70 | dtf_annual_2024-25.doc | _Toc210214016 | '7' | 'Financing operations' | 89 | 'Financing operations' | 없다 | 문단(numId=11,ilvl=0) | '%1' |
+| 71 | dtf_annual_2024-25.doc | _Toc210214017 | '7.1' | 'Introduction' | 89 | 'Introduction' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 72 | dtf_annual_2024-25.doc | _Toc210214018 | '7.2' | 'Cash flow information and balances' | 89 | 'Cash flow information and balances' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 73 | dtf_annual_2024-25.doc | _Toc210214019 | '7.3' | 'Trust account balances' | 90 | 'Trust account balances' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 74 | dtf_annual_2024-25.doc | _Toc210214020 | '7.4' | 'Commitments for expenditure' | 92 | 'Commitments for expenditure' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 75 | dtf_annual_2024-25.doc | _Toc210214021 | '8' | 'Risks and valuation judgements' | 93 | 'Risks and valuation judgements' | 없다 | 스타일 Heading1numbered(numId=32,ilvl=0) | '%1' |
+| 76 | dtf_annual_2024-25.doc | _Toc210214022 | '8.1' | 'Introduction' | 93 | 'Introduction' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 77 | dtf_annual_2024-25.doc | _Toc210214023 | '8.2' | 'Financial instrument specific disclosures' | 93 | 'Financial instrument specific disclosures' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 78 | dtf_annual_2024-25.doc | _Toc210214024 | '9' | 'Other disclosures' | 96 | 'Other disclosures' | 없다 | 스타일 Heading1numbered(numId=32,ilvl=0) | '%1' |
+| 79 | dtf_annual_2024-25.doc | _Toc210214025 | '9.1' | 'Introduction' | 96 | 'Introduction' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 80 | dtf_annual_2024-25.doc | _Toc210214026 | '9.2' | 'Responsible persons' | 96 | 'Responsible persons' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 81 | dtf_annual_2024-25.doc | _Toc210214027 | '9.3' | 'Remuneration of executives' | 97 | 'Remuneration of executives' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 82 | dtf_annual_2024-25.doc | _Toc210214028 | '9.4' | 'Related parties' | 98 | 'Related parties' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 83 | dtf_annual_2024-25.doc | _Toc210214029 | '9.5' | 'Remuneration of auditors' | 99 | 'Remuneration of auditors' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 84 | dtf_annual_2024-25.doc | _Toc210214030 | '9.6' | 'Australian Accounting Standards issued that ' | 100 | 'Australian Accounting Standards issued that ' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 85 | dtf_annual_2024-25.doc | _Toc210214031 | '9.7' | 'Subsequent events' | 100 | 'Subsequent events' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 86 | dtf_annual_2024-25.doc | _Toc210214032 | '9.8' | 'Glossary of technical terms' | 100 | 'Glossary of technical terms' | 없다 | 스타일 Heading2numbered(numId=32,ilvl=1) | '%1.%2' |
+| 87 | ga_technical_148546.do | _Toc135996764 | '1.' | 'Introduction' | 4 | 'Introduction' | 없다 | 문단(numId=15,ilvl=0) | '%1.' |
+| 88 | ga_technical_148546.do | _Toc135996765 | '1.1' | 'Purpose' | 4 | 'Purpose' | 없다 | 문단(numId=15,ilvl=1) | '%1.%2' |
+| 89 | ga_technical_148546.do | _Toc135996766 | '1.2' | 'Background' | 4 | 'Background' | 없다 | 문단(numId=15,ilvl=1) | '%1.%2' |
+| 90 | ga_technical_148546.do | _Toc135996770 | '2.' | 'Method' | 6 | 'Method' | 없다 | 문단(numId=15,ilvl=0) | '%1.' |
+| 91 | ga_technical_148546.do | _Toc135996771 | '2.1' | 'Study Area' | 6 | 'Study Area' | 없다 | 문단(numId=15,ilvl=1) | '%1.%2' |
+| 92 | ga_technical_148546.do | _Toc135996772 | '2.2' | 'Characteristics for the identification of ci' | 7 | 'Characteristics for the identification of ci' | 없다 | 문단(numId=15,ilvl=1) | '%1.%2' |
+| 93 | ga_technical_148546.do | _Toc135996773 | '2.3' | 'Input Data' | 7 | 'Input Data' | 없다 | 문단(numId=15,ilvl=1) | '%1.%2' |
+| 94 | ga_technical_148546.do | _Toc135996777 | '2.4' | 'Feature Extraction' | 9 | 'Feature Extraction' | 없다 | 문단(numId=15,ilvl=1) | '%1.%2' |
+| 95 | ga_technical_148546.do | _Toc135996784 | '3.' | 'Results' | 13 | 'Results' | 없다 | 문단(numId=15,ilvl=0) | '%1.' |
+| 96 | ga_technical_148546.do | _Toc135996788 | '4.' | 'Discussion' | 22 | 'Discussion' | 없다 | 문단(numId=15,ilvl=0) | '%1.' |
+| 97 | ga_technical_148546.do | _Toc135996797 | '5.' | 'References' | 28 | 'References' | 없다 | 문단(numId=15,ilvl=0) | '%1.' |
+
+오라클 자리 합 97
+번호가 본문 글자에 들어 있는 자리 0 []
+본문 문단에 유효 numPr 이 **없는** 자리 0
+길이 0 책갈피 내림을 쓴 오라클 자리 0 []
+구역 밖 링크에서 나온 오라클 자리 0 []
