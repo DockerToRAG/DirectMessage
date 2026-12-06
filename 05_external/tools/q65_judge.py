@@ -17,10 +17,16 @@
 
 ## 짝 맞추기 — **책갈피로** 한다
 
-캐시 항목은 `w:hyperlink/@w:anchor="_Toc…"` 이고 그 앵커는 본문 제목 문단의
-`w:bookmarkStart/@w:name` 이다. 제품 쪽도 `ir0.Paragraph.bookmarks` 에 그
-이름을 들고 있으므로 **이름으로 짝을 맞춘다.** 제목 글자로 맞추지 않는다 —
-`'Introduction'` 이 여덟 번 나온다.
+캐시 항목의 앵커는 본문 제목 문단의 `w:bookmarkStart/@w:name` 이다. 제품
+쪽도 `ir0.Paragraph.bookmarks` 에 그 이름을 들고 있으므로 **이름으로 짝을
+맞춘다.** 제목 글자로 맞추지 않는다 — `'Introduction'` 이 여덟 번 나온다.
+
+**앵커 이름을 앞머리로 고르지 않는다** (2026-12-06 · Q-76 · F-59). `_Toc`
+은 Word 의 관례일 뿐 규격이 아니고, 구글 문서는 `_yoe6vf8d9e6t` 꼴을 쓴다.
+제품 쪽 책갈피를 앞머리로 걸러내면 그런 문서의 자리가 **"라벨 없음" 으로
+분모에서 떨어진다.** 그래서 **이름을 전부 담고** 캐시가 말한 앵커로만
+찾는다. 어느 항목을 캐시로 보는가는 `q65_cache.py` 의 **규칙 P** 가 정한다
+— 이 파일은 그 읽기를 import 해서 쓰고 자기 구현을 두지 않는다.
 
 ## (다) 어느 결함이 그 값에 들어 있는가 — **변이 실험으로** 가른다
 
@@ -110,7 +116,7 @@ def product_labels(src: str, docx: str):
                 continue
             for mark in site.para.bookmarks:
                 name = getattr(mark, "name", "")
-                if not name.startswith(Q.TOC_PREFIX):
+                if not name:
                     continue
                 out.setdefault(name, []).append({
                     "text": one.text, "path": one.path,
@@ -241,6 +247,10 @@ def run(docx: str, products, split=None):
 
     # ── 사다리 ───────────────────────────────────────────────────────
     by_anchor = {}
+    # 앵커를 정하지 못한 항목은 앵커로 모을 수 없다 — 한 칸에 뭉쳐 다른
+    # 항목을 가리므로 **따로 센다**. 짝이 없어 판정 후보도 될 수 없다
+    anchorless = [one for one in rows if not one["anchor"]]
+    rows = [one for one in rows if one["anchor"]]
     for one in rows:
         by_anchor.setdefault(one["anchor"], []).append(one)
     clash = sorted(key for key, val in by_anchor.items()
@@ -257,7 +267,8 @@ def run(docx: str, products, split=None):
     out.append("")
     out.append("| 칸 | 수 |")
     out.append("|---|---:|")
-    out.append("| 캐시 항목 (`_Toc` 하이퍼링크) | %d |" % len(rows))
+    out.append("| 캐시 항목 (규칙 P) | %d |" % (len(rows) + len(anchorless)))
+    out.append("| 앵커를 **정하지 못한** 항목 | %d |" % len(anchorless))
     out.append("| 서로 다른 앵커 | %d |" % len(by_anchor))
     out.append("| 같은 앵커가 서로 다른 번호를 말한다 | %d |" % len(clash))
     out.append("| 번호를 가진 앵커 | %d |"
