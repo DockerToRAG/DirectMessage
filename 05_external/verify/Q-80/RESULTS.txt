@@ -1,0 +1,192 @@
+# Q-80 검증 — 독립 재측정 **날 출력** (검증자, 2026-12-09)
+
+제품 사본 둘: base=7b0cc11(03_src d8f316f9…) · head=0a89769(03_src 132f59f1…)
+변이 사본 넷: m1(범위 무시) · m2(span 만에도 범위) · m3(걸치지 않은 블록의 표식을 잃는다) · m4(끝 쪽 +1)
+
+## 1. 줄 단위 전후 대조 (vdiff.py)
+```
+출력이 바뀐 문서       34 / 450
+지운 줄                70
+더한 줄                70
+지운 줄이 `[Page_n]`   70 / 70
+더한 줄이 `[Page_a-b]` 70 / 70
+
+── 지운 줄 가운데 쪽 표식이 **아닌** 것 (손실 후보) 0건
+── 더한 줄 가운데 범위 표식이 **아닌** 것 0건
+
+범위가 덮은 쪽 (b−a 합) 221
+가장 큰 범위 폭
+   폭 54   [Page_2-56]  0171.md  a9dbf0ebd813e06473d539e42171230be6b5e0fd15f367f57801e5851717525b.docx
+   폭 19   [Page_2-21]  0147.md  88db1921ee70ffb9b3e031beafd36e8c4aaa1d80c0b4966fb58260d674e7552f.docx
+   폭 18   [Page_3-21]  0039.md  07eecf7ad737871ca1956758fba71910a6ad9fcf463d521400c010736a533505.docx
+   폭 15   [Page_2-17]  0071.md  331965935cf7526ee1e24ac5ef22474f626038cf7b9fb5bf1e00b377a1024a38.docx
+   폭 8    [Page_2-10]  0221.md  eb1eea3a774fdeaf29f907c07703fb4976ae90c1373267559c6602bd129f9220.docx
+
+── 바뀐 문서 목록
+   0011.md  /Users/minssu_kim/Desktop/word2md/00_test/witness/60329.docx
+   0021.md  /Users/minssu_kim/Desktop/word2md/05_external/data/au_gov/dtf_annual_2024-25.docx
+   0024.md  /Users/minssu_kim/Desktop/word2md/05_external/data/au_gov/pc_annual_2017-18.docx
+   0025.md  /Users/minssu_kim/Desktop/word2md/05_external/data/au_gov/pc_productivity_vol3 copy.docx
+   0026.md  /Users/minssu_kim/Desktop/word2md/05_external/data/au_gov/pc_productivity_vol3.docx
+   0028.md  /Users/minssu_kim/Desktop/word2md/05_external/data/bizdocbench/files/finance_019.docx
+   0031.md  /Users/minssu_kim/Desktop/word2md/05_external/data/bizdocbench/files/legal_021.docx
+   0039.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/07eecf7ad737871ca1956758fba71910a6ad9fcf463d521400c010736a533505.docx
+   0040.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/08c4879d10a6d77960836102e2bf758bcd9e3a1a906c798085ec8666d82bed53.docx
+   0047.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx
+   0049.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/14908a53de2c26e28f122cc89c19ce57150e02050adf4c5ff4dc9edde6441e03.docx
+   0056.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/1f1910fc44079d614e8bda137522c7285f267c5e5e057e73e8b25c4cb6db091d.docx
+   0071.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/331965935cf7526ee1e24ac5ef22474f626038cf7b9fb5bf1e00b377a1024a38.docx
+   0074.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/342a9a307ebf61d86ca754bb97f18adae66531027b8929171537b726ce52c745.docx
+   0078.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx
+   0093.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/43e0fe2175cfbe176e8ab55f8f5848c37d2ae724b2f8fc6959d0f493fb983b83.docx
+   0102.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx
+   0114.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/5d23778106a93364e995c54886421673d20e43da3b76a6afc8b7af79d3507761.docx
+   0129.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx
+   0137.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx
+   0147.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/88db1921ee70ffb9b3e031beafd36e8c4aaa1d80c0b4966fb58260d674e7552f.docx
+   0152.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx
+   0155.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/8f5289cf0b50f2cf10d8ee511e6e46a7abb30f8bebe5c325aa2276f480bbcd42.docx
+   0159.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/97fa04b54f35c0865a9d0947a880167b7f8e74c4d8141503bc4f5e676f4d5002.docx
+   0170.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx
+   0171.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/a9dbf0ebd813e06473d539e42171230be6b5e0fd15f367f57801e5851717525b.docx
+   0172.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/ab1e9a3d59a8d7f5c0ef28594babf11ff8f17bf51974ab2f4e1325caa33b83c6.docx
+   0185.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx
+   0186.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx
+   0195.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx
+   0200.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   0205.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/d341b469b034a583f0bd55acf10c9dfe9b6f590fda70c1125f5a4fe0a6279b24.docx
+   0219.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx
+   0221.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/eb1eea3a774fdeaf29f907c07703fb4976ae90c1373267559c6602bd129f9220.docx
+```
+## 2. 표식 줄을 뺀 글자 대조 (vstrip.py)
+```
+표식 줄을 뺀 뒤 바이트 동일한 문서 450 / 450
+표식 줄을 뺐는데도 다른 문서 0
+── **줄어든 줄** 0건
+── 늘어난 줄 0건
+```
+## 3. 네 갈래·표식 횟수 (vbranch.py)
+```
+══ 외부 코퍼스 (witness 제외) ══
+문서 429 (주어진 431 · 읽기 실패 2) · 제품 /private/tmp/claude-501/s/401821353321/scratchpad/v80/head/03_src
+쪽 라벨 총수 51273  ← 네 갈래의 분모
+  page         3338 / 51273
+  page+span      69 / 51273
+  span          367 / 51273
+  none        47499 / 51273
+`page` 를 받은 라벨 3407  ·  출력 표식 총수 3350  ·  차 57
+`page+span` 노드의 표식 출력 횟수 (분모 69) — 세 갈래를 같은 표에
+  0   번      0 / 69
+  1   번     69 / 69
+  2+  번      0 / 69
+같은 노드, **구현 전** 출력에서 옛 꼴 `[Page_n]` 의 횟수
+  0   번      0 / 69
+  1   번     69 / 69
+  2+  번      0 / 69
+표식이 바뀌는 문서 33 / 429  ·  걸친 블록(span)이 있는 문서 81 / 429
+`page` 라벨 수 ≠ 출력 표식 수 인 문서 31 — 큰 것부터
+  차 5    03cd29dc2f67a29e0fb011b58e6c07ab377c3b677a38fa29 라벨    9  출력    4
+  차 4    f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd 라벨   17  출력   13
+  차 4    dtf_annual_2024-25.docx                          라벨  204  출력  200
+  차 4    a8d093bbda3ac871ebd313d6e7bae1ff62dfdc19d8fa96a3 라벨    5  출력    1
+  차 4    850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9 라벨   34  출력   30
+  차 3    dtf_model_report_p1.docx                         라벨  102  출력   99
+  차 2    policy_001.docx                                  라벨    4  출력    2
+  차 2    pc_productivity_vol3.docx                        라벨   93  출력   91
+```
+## 4. 상시 00_test 20 · 골든 4 · 합성 증인 1
+```
+══ 상시 00_test 20문서 ══
+문서 20 (주어진 20 · 읽기 실패 0) · 제품 /private/tmp/claude-501/s/401821353321/scratchpad/v80/head/03_src
+쪽 라벨 총수 653  ← 네 갈래의 분모
+  page           55 / 653
+  page+span       1 / 653
+  span            7 / 653
+  none          590 / 653
+`page` 를 받은 라벨 56  ·  출력 표식 총수 56  ·  차 0
+`page+span` 노드의 표식 출력 횟수 (분모 1) — 세 갈래를 같은 표에
+  0   번      0 / 1
+  1   번      1 / 1
+  2+  번      0 / 1
+같은 노드, **구현 전** 출력에서 옛 꼴 `[Page_n]` 의 횟수
+  0   번      0 / 1
+  1   번      1 / 1
+  2+  번      0 / 1
+표식이 바뀌는 문서 1 / 20  ·  걸친 블록(span)이 있는 문서 4 / 20
+`page` 라벨 수 ≠ 출력 표식 수 인 문서 0 — 큰 것부터
+
+══ 골든 4문서 ══
+문서 4 (주어진 4 · 읽기 실패 0) · 제품 /private/tmp/claude-501/s/401821353321/scratchpad/v80/head/03_src
+쪽 라벨 총수 315  ← 네 갈래의 분모
+  page           15 / 315
+  page+span       0 / 315
+  span            0 / 315
+  none          300 / 315
+`page` 를 받은 라벨 15  ·  출력 표식 총수 15  ·  차 0
+`page+span` 노드의 표식 출력 횟수 (분모 0) — 세 갈래를 같은 표에
+  0   번      0 / 0
+  1   번      0 / 0
+  2+  번      0 / 0
+표식이 바뀌는 문서 0 / 4  ·  걸친 블록(span)이 있는 문서 0 / 4
+`page` 라벨 수 ≠ 출력 표식 수 인 문서 0 — 큰 것부터
+
+══ 합성 증인 1문서 ══
+문서 1 (주어진 1 · 읽기 실패 0) · 제품 /private/tmp/claude-501/s/401821353321/scratchpad/v80/head/03_src
+쪽 라벨 총수 3  ← 네 갈래의 분모
+  page            1 / 3
+  page+span       0 / 3
+  span            0 / 3
+  none            2 / 3
+`page` 를 받은 라벨 1  ·  출력 표식 총수 1  ·  차 0
+`page+span` 노드의 표식 출력 횟수 (분모 0) — 세 갈래를 같은 표에
+  0   번      0 / 0
+  1   번      0 / 0
+  2+  번      0 / 0
+표식이 바뀌는 문서 0 / 1  ·  걸친 블록(span)이 있는 문서 0 / 1
+`page` 라벨 수 ≠ 출력 표식 수 인 문서 0 — 큰 것부터
+```
+## 5. 변이 — pages 어긋남
+```
+── M1 (범위 무시 = 정책 되돌리기) ──
+── 어긋남 ──
+   증인③ — body[0] 의 표식이 ['[Page_1]'] 다 (기대 ['[Page_1-2]'])
+   증인③ — 걸친 표 뒤 body[0] 의 표식이 ['[Page_3]'] 다 (기대 ['[Page_3-5]'])
+   60329 — **걸친 블록인데 범위 표지가 없다 ['[Page_1-4]']** (출력 [])
+
+어긋남 3건
+── M2 (span 만인 갈래에도 범위) ──
+── 어긋남 ──
+   증인③ — body[2] 의 표식이 ['[Page_2-4]'] 다 (기대 [])
+   sample — 표지가 오름차순이 아니다 … 1 → 1
+   sample — 표지가 두 번 이상 나온 쪽 [1]
+   sample — 걸치지 않았는데 범위 표지가 있다 ['[Page_1-2]']
+   tdf123054 — 표지가 오름차순이 아니다 … 1 → 1
+   tdf123054 — 표지가 오름차순이 아니다 … 3 → 3
+   tdf123054 — 표지가 오름차순이 아니다 … 4 → 4
+   tdf123054 — 표지가 두 번 이상 나온 쪽 [1, 3, 4]
+   tdf123054 — 걸치지 않았는데 범위 표지가 있다 ['[Page_1-2]', '[Page_3-4]', '[Page_4-5]']
+   tdf81345 — 표지가 오름차순이 아니다 … 2 → 2
+   tdf81345 — 표지가 오름차순이 아니다 … 3 → 3
+   tdf81345 — 표지가 오름차순이 아니다 … 6 → 6
+   tdf81345 — 표지가 두 번 이상 나온 쪽 [2, 3, 6]
+   tdf81345 — 걸치지 않았는데 범위 표지가 있다 ['[Page_2-3]', '[Page_3-4]', '[Page_6-7]']
+
+어긋남 14건
+── M3 (걸치지 않은 블록의 표식을 잃는다) ──
+   tdf123054 — **시작하는 블록이 있는데 표지가 없는 쪽 [1, 2, 3, 4, 5]** (출력 [] · 기대 [1, 2, 3, 4, 5])
+   tdf164065 — **시작하는 블록이 있는데 표지가 없는 쪽 [1]** (출력 [] · 기대 [1])
+   tdf81345 — **시작하는 블록이 있는데 표지가 없는 쪽 [1, 2, 3, 4, 5, 6, 7, 8]** (출력 [] · 기대 [1, 2, 3, 4, 5, 6, 7, 8])
+   testTrackChangesInsertedTableRow — **시작하는 블록이 있는데 표지가 없는 쪽 [1]** (출력 [] · 기대 [1])
+   textbox-table — **시작하는 블록이 있는데 표지가 없는 쪽 [1]** (출력 [] · 기대 [1])
+   이력서_작성본 — **시작하는 블록이 있는데 표지가 없는 쪽 [1]** (출력 [] · 기대 [1])
+
+어긋남 23건
+── M4 (범위의 끝 쪽 +1) ──
+── 어긋남 ──
+   증인③ — body[0] 의 표식이 ['[Page_1-3]'] 다 (기대 ['[Page_1-2]'])
+   증인③ — 걸친 표 뒤 body[0] 의 표식이 ['[Page_3-6]'] 다 (기대 ['[Page_3-5]'])
+   60329 — **걸친 블록인데 범위 표지가 없다 ['[Page_1-4]']** (출력 ['[Page_1-5]'])
+   60329 — 걸치지 않았는데 범위 표지가 있다 ['[Page_1-5]']
+
+어긋남 4건
+```
