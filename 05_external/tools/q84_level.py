@@ -911,6 +911,62 @@ def report(tally, tree, paths_file):
             ["— 뒤집힌 것만 (얕다)", got["pairs"]["우리는 얕다"],
              pairs_total, pct(got["pairs"]["우리는 얕다"], pairs_total)],
         ])
+    # ── §6 M3 × M5 교차 ─────────────────────────────────────────
+    out.append("## 6. M3 × M5 교차 — **오라클이 M3 문서에서 무엇을 말하는가**")
+    out.append("")
+    out.append("카드의 다섯 측정 **밖**이고 **기준 판정에 쓰지 않는다.** M3 이 "
+               "잡은 문서에 오라클이 서면, 두 눈금 가운데 **어느 쪽이 맞는지**를 "
+               "기계로 물을 수 있다 — `지금 눈금`(`base_둘다`)과 "
+               "`선언만 눈금`(`base_선언만`)을 같은 자리에 둘 다 대어 본다.")
+    out.append("")
+    o_at = {one["docx"]: one for one in tally.o_docs}
+    cross_rows = []
+    wide = {"지금 같다": 0, "지금 어긋남": 0, "선언만 같다": 0,
+            "선언만 어긋남": 0, "제목 아님": 0}
+    for one in sorted(tally.m3_docs, key=lambda x: x["docx"]):
+        oracle = o_at.get(one["docx"])
+        if oracle is None or not oracle["seats"]:
+            continue
+        now_same = now_diff = alt_same = alt_diff = nohead = 0
+        for seat in oracle["seats"]:
+            if seat["level"] is None:
+                nohead += 1
+                continue
+            if seat["level"] == seat["toc_n"]:
+                now_same += 1
+            else:
+                now_diff += 1
+            if seat["tier"] - one["base_only"] + 1 == seat["toc_n"]:
+                alt_same += 1
+            else:
+                alt_diff += 1
+        cross_rows.append([one["docx"], oracle["shape"],
+                           one["base_both"], one["base_only"],
+                           now_same, now_diff, alt_same, alt_diff, nohead])
+        wide["지금 같다"] += now_same
+        wide["지금 어긋남"] += now_diff
+        wide["선언만 같다"] += alt_same
+        wide["선언만 어긋남"] += alt_diff
+        wide["제목 아님"] += nohead
+    out.append("M3 문서 **%d** · `\\o` 오라클 문서 **%d** · **둘 다에 든 "
+               "문서 %d**" % (len(tally.m3_docs), len(tally.o_docs),
+                              len(cross_rows)))
+    out.append("")
+    table(out, ["문서", "선언 꼴", "`base_둘다`", "`base_선언만`",
+                "지금 같다", "지금 어긋남", "선언만 같다", "선언만 어긋남",
+                "제목 아님"], cross_rows)
+    table(out, ["눈금", "같다", "어긋남"], [
+        ["지금 눈금 (`base_둘다`)", wide["지금 같다"], wide["지금 어긋남"]],
+        ["선언만 눈금 (`base_선언만`)", wide["선언만 같다"],
+         wide["선언만 어긋남"]],
+        ["— 우리가 제목으로 내지 않은 자리 (어느 쪽에도 넣지 않는다)",
+         wide["제목 아님"], wide["제목 아님"]],
+    ])
+    out.append("**M3 문서 가운데 오라클이 서지 않는 것이 %d** 이다 — 위 표는 "
+               "그 %d문서에 대해 **아무 말도 하지 않는다.**"
+               % (len(tally.m3_docs) - len(cross_rows),
+                  len(tally.m3_docs) - len(cross_rows)))
+    out.append("")
     out.append("### 오라클이 선 자리 전부 (`\\o` 선언 문서)")
     out.append("")
     table(out, ["문서", "선언 꼴", "항목순", "앵커", "`toc N`", "블록",
