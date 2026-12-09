@@ -375,8 +375,12 @@ def witness_rows(bad: list) -> None:
             ("ⓓ", ((((1,), (1, 1), (1,))),), 2, "2-3")):
         got, range_ = made(spec)
         if got != count:
-            bad.append("증인%s — 경계가 %d개다 (기대 %d). **한 행의 같은 "
-                       "넘김을 칸마다 세고 있다**" % (tag, got, count))
+            # 어느 쪽으로 어긋났는지 **글로 가린다** — 많으면 칸마다 세는
+            # 것이고, 적으면 한 칸 안의 둘까지 묶은 것이다
+            why = ("**한 행의 같은 넘김을 칸마다 세고 있다**" if got > count
+                   else "**한 칸 안의 둘까지 묶었다**")
+            bad.append("증인%s — 경계가 %d개다 (기대 %d). %s"
+                       % (tag, got, count, why))
         if range_ != span:
             bad.append("증인%s — 표의 범위가 `%s` 다 (기대 `%s`)"
                        % (tag, range_, span))
