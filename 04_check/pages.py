@@ -49,6 +49,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
+from word2md import ir0                              # noqa: E402
 from word2md import parse                            # noqa: E402
 from word2md.__main__ import convert                 # noqa: E402
 from word2md import emit                             # noqa: E402
@@ -322,6 +323,65 @@ def witness(bad: list) -> None:
                        % (where, shown.get(where), want))
 
 
+def witness_rows(bad: list) -> None:
+    """합성 증인 — **한 행 안의 같은 쪽 넘김을 하나로 묶는다** (F-68).
+
+    Word 는 쪽 넘김이 지나간 **칸마다** `w:lastRenderedPageBreak` 를 적는다.
+    넓은 표의 한 행에서 넘김 **하나**가 캐시 여러 개가 되므로, 캐시를 하나씩
+    경계로 세면 쪽 수가 부풀고 `[Page_a-b]` 의 오른쪽 끝이 실제보다 커진다.
+
+    묶는 단위는 **행**이고 **칸 안에서는 묶지 않는다** — 한 칸에 둘이면 그
+    칸 자신이 두 쪽에 걸친 것이다(높은 칸).
+
+    기댓값을 **글자로 적는다** (§6.5) — 제품 상수에서 끌어오지 않는다.
+
+        ⓐ 한 행 3칸에 각각 하나        경계 1 · 표의 범위 `2-2`
+        ⓑ 서로 다른 2행에 각각 하나     경계 2 · 표의 범위 `2-3`
+        ⓒ 한 칸 안에 2개              경계 2 · 표의 범위 `2-3`
+        ⓓ 행 3칸 + 그 중 한 칸에 2개   경계 2 · 표의 범위 `2-3`
+
+    **ⓐ 만으로는 "모두 묶는" 변이가 초록으로 지나간다** — ⓑⓒⓓ 가 칸과 행을
+    가르는 자리다. 두 변이(모두 묶는다 / 아무것도 묶지 않는다)에서 각각
+    Red 임을 보고에 적는다.
+
+    코퍼스 출력으로는 이 정책이 서지 않는다 — 상시 20문서에는 이 증인이
+    없으면 Red 를 만드는 행이 없다. 그 수는 측정 기록이 가진다
+    (`05_external/results/Q82_row.txt`).
+
+    첫 칸의 캐시는 `seen_text` 가 거짓이라 **쪽을 여는** 경계가 되고 그래서
+    표가 2쪽에서 시작한다 — 범위의 왼쪽 수 `2` 가 그것이다.
+    """
+    def made(spec):
+        """행 명세 → (경계 수, 표의 범위 글자).
+
+        명세는 **행 → 칸 → 문단마다 캐시 몇 개**다. 문단마다 글자를 하나
+        두므로 두 번째 캐시부터는 앞에 글자가 있다.
+        """
+        table = ir0.Table(rows=tuple(
+            ir0.Row(cells=tuple(
+                ir0.Cell(blocks=tuple(
+                    ir0.Paragraph(inlines=(ir0.Run(text="가"),),
+                                  page_marks=(0,) * count)
+                    for count in cell))
+                for cell in row))
+            for row in spec))
+        labels, bounds = _pages.label(ir0.Document(body=(table,)))
+        return len(bounds), "%d-%d" % labels[0].span
+
+    for tag, spec, count, span in (
+            ("ⓐ", ((((1,), (1,), (1,))),), 1, "2-2"),
+            ("ⓑ", (((1,),), ((1,),)), 2, "2-3"),
+            ("ⓒ", (((1, 1),),), 2, "2-3"),
+            ("ⓓ", ((((1,), (1, 1), (1,))),), 2, "2-3")):
+        got, range_ = made(spec)
+        if got != count:
+            bad.append("증인%s — 경계가 %d개다 (기대 %d). **한 행의 같은 "
+                       "넘김을 칸마다 세고 있다**" % (tag, got, count))
+        if range_ != span:
+            bad.append("증인%s — 표의 범위가 `%s` 다 (기대 `%s`)"
+                       % (tag, range_, span))
+
+
 def marks(case: str, path: str, bad: list) -> None:
     """**쪽 표지 완전성** (F-28 · D-54).
 
@@ -393,6 +453,7 @@ def main(argv=()) -> int:
     found = _docs()
     probe(bad)
     witness(bad)
+    witness_rows(bad)
     for path in found:
         case = unicodedata.normalize("NFC",
                                      os.path.basename(path))[:-len(".docx")]

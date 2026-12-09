@@ -20,7 +20,8 @@
 
 쪽 경계가 문단이나 표 중간에 있어도 **블록을 쪼개지 않는다.** 그 블록은
 통째로 시작한 쪽에 속하고, 걸친 범위를 `span` 에 남긴다. 번호 건너뜀을
-허용한다 — 실측으로 두 쪽 이상 걸치는 블록이 358 개이고 최대 **211 쪽**이다.
+허용한다 — 걸치는 블록의 수와 가장 넓은 범위는 **측정 기록**이 가진다
+(`05_external/results/Q82_row.txt` · 그 전은 `Q80_wide.txt`).
 
 쪼개지 않는 이유는 `materialize.py` 의 `_anchor` 가 적어 둔 것과 같다 —
 IR₀ 에 없는 노드가 생기면 I2 와 I4 가 동시에 걸린다.
@@ -119,22 +120,36 @@ def _break_before(block) -> bool:
     return bool(got)
 
 
-def _paragraphs(block):
-    """블록 안의 문단을 **문서 순서로**. 표 셀과 `Sdt` 안까지 내려간다."""
+def _paragraphs(block, row=None, cell=None, seq=None):
+    """블록 안의 문단을 **문서 순서로**, 그 문단이 든 **(행, 칸) 자리**와 함께.
+
+    표 셀과 `Sdt` 안까지 내려간다. 자리는 **가장 안쪽** 행·칸이다 — 중첩 표의
+    칸에 든 문단은 그 안쪽 행에 속한다. 표 밖이면 둘 다 `None` 이고 **묶지
+    않는다**는 뜻이다 (`_signals` 가 그렇게 읽는다).
+
+    자리를 글자로 만드는 이유는 `id()` 를 쓰지 않기 위함이다 — 같은 칸에 표가
+    둘 있으면 자리가 겹치므로 표마다 번호를 매긴다 (`seq`).
+    """
+    if seq is None:
+        seq = [0]
     if isinstance(block, ir0.Paragraph):
-        yield block
+        yield block, row, cell
         for item in block.inlines:
             if isinstance(item, ir0.Sdt):
                 for inner in item.blocks:
-                    yield from _paragraphs(inner)
+                    yield from _paragraphs(inner, row, cell, seq)
     elif isinstance(block, ir0.Table):
-        for row in block.rows:
-            for cell in row.cells:
-                for inner in cell.blocks:
-                    yield from _paragraphs(inner)
+        seq[0] += 1
+        here = "%s/t%d" % (cell or "", seq[0])
+        for r, row_node in enumerate(block.rows):
+            at_row = "%s/r%d" % (here, r)
+            for c, cell_node in enumerate(row_node.cells):
+                at_cell = "%s/c%d" % (at_row, c)
+                for inner in cell_node.blocks:
+                    yield from _paragraphs(inner, at_row, at_cell, seq)
     elif isinstance(block, ir0.Sdt):
         for inner in block.blocks:
-            yield from _paragraphs(inner)
+            yield from _paragraphs(inner, row, cell, seq)
 
 
 def _page_break_in(para: ir0.Paragraph) -> Tuple[int, bool]:
@@ -176,7 +191,19 @@ def _signals(doc: ir0.Document):
             head[index].append(("schema", "pageBreakBefore"))
 
         seen_text = False
-        for para in _paragraphs(block):
+        # ── 한 행 안의 **같은** 넘김을 하나로 묶는다 (F-68) ──
+        #
+        # Word 는 쪽 넘김이 지나간 **칸마다** 캐시를 적는다. 넘김 하나가
+        # 캐시 여러 개가 되므로 캐시를 세면 쪽이 부푼다.
+        #
+        # 묶는 단위는 **(행, 그 칸 안에서 몇 번째인가)** 다.
+        #   · 같은 행의 서로 다른 칸     하나로 묶는다
+        #   · 한 칸 안에 둘 이상        각각 센다 — 그 칸 자신이 두 쪽에
+        #                              걸친 것이다(높은 칸)
+        #   · 서로 다른 행 · 표 밖       각각 센다
+        counted: set = set()
+        nth: Dict[str, int] = {}
+        for para, at_row, at_cell in _paragraphs(block):
             # ── 수동 나눔 ──
             count, trailing = _page_break_in(para)
             for k in range(count):
@@ -187,6 +214,12 @@ def _signals(doc: ir0.Document):
                     body[index].append(("schema", 'br type="page"'))
             # ── 캐시 ──
             for off in para.page_marks:
+                if at_row is not None:
+                    order = nth.get(at_cell, 0)
+                    nth[at_cell] = order + 1
+                    if (at_row, order) in counted:
+                        continue      # 같은 넘김을 다른 칸이 이미 적었다
+                    counted.add((at_row, order))
                 # 앞에 글자가 있었으면 **이 블록 안**이고, 없으면 이
                 # 블록이 새 쪽에서 시작한다. 0 단계가 센 `문단 머리
                 # 2,050 / 문단 중간 472` 가 이 구분이다
