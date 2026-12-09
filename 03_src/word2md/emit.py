@@ -595,18 +595,30 @@ def _cell_text(paths, pen: _Pen) -> str:
 
 
 def _page_mark(node) -> List[str]:
-    """`[Page_n]` 한 블록. **노드 자신의 속성만 본다.**
+    """`[Page_n]` · 걸친 블록은 `[Page_a-b]` 한 블록. **자신의 속성만 본다.**
 
     `page` 속성은 Materialize 가 **쪽을 여는 블록에만** 실었다 (D-35).
     그래서 "속성이 있으면 낸다" 로 끝나고 이웃 노드를 견주지 않는다 —
     D-05 의 폴드 원칙이다.
+
+    **두 쪽 이상에 걸친 블록은 범위로 낸다** (D-35 보강 · 사용자 결정
+    2026-12-09). 그 범위가 `page_span` 이고 시작은 `page` 와 같다
+    (`dla/pages.py` 가 `span=(page, 끝)` 으로 만든다). 범위를 내면 블록
+    **안에서만** 지나간 쪽이 출력에 남는다 — 전에는 번호가 건너뛴 자리로만
+    보였다.
+
+    `page` 가 없으면 **내지 않는다.** `page_span` 만 있는 블록은 쪽이 오르지
+    않은 블록이고, 그 쪽의 표식은 그 쪽을 연 앞 블록이 이미 냈다 — 여기서
+    내면 같은 쪽이 두 번 나간다.
 
     블록 하나로 내므로 `render` 가 앞뒤에 빈 줄을 넣는다. 셀 안 문단에는
     이 속성이 붙지 않으므로(경로가 `body[N]` 뿐이다) 표 안에서는 나오지
     않는다.
     """
     page = _attr(node, "page") if node is not None else ""
-    return ["[Page_%s]" % page] if page else []
+    if not page:
+        return []
+    return ["[Page_%s]" % (_attr(node, "page_span") or page)]
 
 
 def _grid(table: ir0.Table):

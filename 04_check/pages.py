@@ -27,8 +27,9 @@
 
 ### ③ 이 허용하는 것
 
-블록 안에 경계가 여럿이면 번호가 **건너뛴다** (`[Page_3]` → `[Page_6]`).
-감소만 막는다.
+블록 안에 경계가 여럿이면 **여는 번호**가 건너뛴다 (`[Page_3-5]` → `[Page_6]`).
+감소만 막는다. 걸친 블록은 표지를 **범위로** 내므로 그 블록 안에서 지나간
+쪽은 출력에 남는다 — 그것이 `marks()` ④ 다.
 
     PYTHONPATH=03_src python3 04_check/pages.py
 """
@@ -50,6 +51,7 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import parse                            # noqa: E402
 from word2md.__main__ import convert                 # noqa: E402
+from word2md import emit                             # noqa: E402
 from word2md import materialize                      # noqa: E402
 from word2md.dla import pages as _pages              # noqa: E402
 from word2md.dla import pipeline, refined            # noqa: E402
@@ -58,6 +60,10 @@ W = parse.W
 
 # 쪽을 나누지 않는 절 종류. `continuous` 는 같은 쪽에서 이어진다
 NO_BREAK = ("continuous",)
+
+# 출력의 쪽 표지. **두 꼴을 함께 받는다** — 한 쪽에 담긴 블록의 `[Page_n]` 과
+# 걸친 블록의 `[Page_a-b]` 다. 여는 쪽은 둘 다 첫 수(`group(1)`)다
+PAGE = re.compile(r"^\[Page_(\d+)(?:-(\d+))?\]$", re.M)
 
 
 def _docs():
@@ -238,8 +244,21 @@ def witness(bad: list) -> None:
            →  그 블록이 `page=2` 를 받는다
         ② 3~5쪽에 걸친 표 다음에 5쪽에서 시작하는 블록
            →  그 블록이 `page=5` 를 받고 **`page=4` 는 아무도 받지 않는다**
+        ③ **표식의 꼴** — 네 갈래가 각각 무엇을 내는가 (아래 표)
 
     ② 가 D-35 의 "블록 안에서만 지나간 쪽은 건너뛴다" 다.
+
+    ③ 은 **출력 쪽 끝단**이다 — ①② 는 `_carry_pages` 가 실은 속성까지만
+    보므로, 내는 쪽이 그 속성을 무시해도 초록이다. `page_span` 을 읽는 제품
+    코드가 한 곳도 없던 동안 ①② 가 초록이었다 (D-35 보강 · **사용자 결정
+    2026-12-09**). 기댓값은 **글자로 적는다** (§6.5).
+
+        page 만        `[Page_n]`
+        page + span    `[Page_a-b]`      걸친 쪽을 범위로 낸다
+        span 만        **내지 않는다**   쪽이 안 올랐으므로 그 쪽의 표식은
+                                        앞 블록이 이미 냈다 — 여기서 내면
+                                        같은 쪽이 두 번 나온다 (위 ②)
+        둘 다 없음     내지 않는다
     """
     def run(rows):
         nodes = tuple(refined.Node(path=p, tag=t) for p, t, _, _ in rows)
@@ -248,6 +267,15 @@ def witness(bad: list) -> None:
                       for p, _, n, s in rows)
         done = materialize._carry_pages(nodes, pages)
         return {node.path: dict(node.attrs) for node in done}
+
+    def made(rows):
+        """`_carry_pages` → `emit._page_mark`. 한 블록이 내는 줄들."""
+        nodes = tuple(refined.Node(path=p, tag=t) for p, t, _, _ in rows)
+        pages = tuple(_pages.PageLabel(path=p, page=n, span=s,
+                                       source="cached")
+                      for p, _, n, s in rows)
+        done = materialize._carry_pages(nodes, pages)
+        return {node.path: emit._page_mark(node) for node in done}
 
     got = run((("body[0]", "text", 1, (1, 2)),
                ("body[1]", "text", 2, (2, 2))))
@@ -270,27 +298,58 @@ def witness(bad: list) -> None:
         bad.append("증인② — 걸친 표의 page_span 이 %r 다 (기대 '3-5')"
                    % got["body[0]"].get("page_span"))
 
+    # ③ 네 갈래의 표식. **기댓값을 글자로 적는다**
+    shown = made((("body[0]", "text", 1, (1, 2)),      # page + span
+                  ("body[1]", "text", 2, (2, 2)),      # page 만
+                  ("body[2]", "text", 2, (2, 4)),      # span 만
+                  ("body[3]", "text", 4, (4, 4)),      # page 만
+                  ("body[4]", "text", 4, (4, 4))))     # 둘 다 없음
+    for where, want in (("body[0]", ["[Page_1-2]"]),
+                        ("body[1]", ["[Page_2]"]),
+                        ("body[2]", []),
+                        ("body[3]", ["[Page_4]"]),
+                        ("body[4]", [])):
+        if shown.get(where) != want:
+            bad.append("증인③ — %s 의 표식이 %r 다 (기대 %r)"
+                       % (where, shown.get(where), want))
+
+    shown = made((("body[0]", "table", 3, (3, 5)),
+                  ("body[1]", "text", 5, (5, 5))))
+    for where, want in (("body[0]", ["[Page_3-5]"]),
+                        ("body[1]", ["[Page_5]"])):
+        if shown.get(where) != want:
+            bad.append("증인③ — 걸친 표 뒤 %s 의 표식이 %r 다 (기대 %r)"
+                       % (where, shown.get(where), want))
+
 
 def marks(case: str, path: str, bad: list) -> None:
     """**쪽 표지 완전성** (F-28 · D-54).
 
-        ① 출력의 `[Page_n]` 은 **오름차순**이다
+        ① 출력의 표지는 **오름차순**이다
         ② 쪽마다 **한 번만** 나온다
         ③ **어떤 블록이 시작하는 쪽은 모두** 표지를 가진다
+        ④ **범위 표지**(`[Page_a-b]`)와 걸친 블록이 **양쪽으로** 맞는다
 
     블록 **안에서만** 지나간 쪽은 빠져도 된다 — 그 쪽에서 시작하는 블록이
     없기 때문이다 (D-35 의 번호 건너뜀).
 
-    ③ 의 기댓값은 `pages1` 의 **`page`** 로 센다. 제품의 `_carry_pages` 가
-    쓰는 `span[1]` 을 쓰지 않는다 — 그러면 결함을 그대로 베낀다 (§6.5).
+    ①②③ 은 표지의 **여는 쪽**(`a`)으로 센다. 표지가 두 꼴이므로 `PAGE` 가
+    둘을 함께 받는다 — 한 꼴만 받으면 범위 표지가 **없는 것으로 보여** ③ 이
+    거짓 손실을 낸다.
+
+    ③④ 의 기댓값은 `pages1` 에서 **이 검사가 직접 센다**. 제품의 `_carry_pages`
+    분기를 읽어 오면 결함을 그대로 베낀다 (§6.5).
+
+    ④ 는 두 갈래를 **모두** 센다 — 범위로 내야 하는데 안 낸 블록과, 범위로
+    내지 말아야 하는데 낸 블록이다 (§6.6).
     """
     doc = parse.parse(path)
     labels = pipeline.run(doc)
     if not labels.pages1:
         return
     text, _ = convert(path)
-    got = [int(m.group(1)) for m in
-           re.finditer(r"^\[Page_(\d+)\]$", text, re.M)]
+    seen = list(PAGE.finditer(text))
+    got = [int(m.group(1)) for m in seen]
 
     for index in range(1, len(got)):
         if got[index] <= got[index - 1]:
@@ -300,11 +359,22 @@ def marks(case: str, path: str, bad: list) -> None:
     if repeat:
         bad.append("%s — 표지가 두 번 이상 나온 쪽 %s" % (case, sorted(repeat)))
 
-    want, previous = [], 0
+    want, ranges, previous = [], [], 0
     for label in labels.pages1:
         if label.page > previous:
             want.append(label.page)
+            if label.span[1] > label.span[0]:
+                ranges.append("[Page_%d-%d]" % label.span)
         previous = max(previous, label.page)
+    shown = [m.group(0) for m in seen if m.group(2)]
+    lost = [x for x in ranges if x not in shown]
+    if lost:
+        bad.append("%s — **걸친 블록인데 범위 표지가 없다 %s** (출력 %s)"
+                   % (case, lost[:6], shown[:6]))
+    over = [x for x in shown if x not in ranges]
+    if over:
+        bad.append("%s — 걸치지 않았는데 범위 표지가 있다 %s"
+                   % (case, over[:6]))
     missing = [n for n in want if n not in set(got)]
     if missing:
         bad.append("%s — **시작하는 블록이 있는데 표지가 없는 쪽 %s** "
