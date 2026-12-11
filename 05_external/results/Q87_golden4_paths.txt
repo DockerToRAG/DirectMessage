@@ -1,0 +1,4 @@
+00_test/L1_naive_spec.docx
+00_test/L1_spec02.docx
+00_test/L2_complex_spec.docx
+00_test/L2_math_spec.docx
