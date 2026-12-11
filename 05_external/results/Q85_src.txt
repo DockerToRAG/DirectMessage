@@ -1,0 +1,98 @@
+# Q-85 · ③ 의 분모 — 원문 상자를 세 축으로 독립해 센다
+
+문서 371 · 열지 못한 문서 0
+상자 있는 문서 49 / 371
+
+## 자리 × 사본 — 상자 수 · 글자 수 (**0 인 갈래도 적는다**)
+
+   자리               읽을 것(Choice)           읽을 것(단독)       사본(Fallback)
+   body              152상자 7990자         10상자 1748자        152상자 7990자
+   footnotes              0상자 0자             0상자 0자             0상자 0자
+   endnotes               0상자 0자             0상자 0자             0상자 0자
+   part              248상자 4940자             6상자 2자        248상자 4940자
+   comments               0상자 0자             0상자 0자             0상자 0자
+   기타                     0상자 0자             0상자 0자             0상자 0자
+
+## 자리 × 언어 — 상자 수 (**독립 축**이다)
+
+   자리            DrawingML          VML           기타
+   body                151          163            0
+   footnotes             0            0            0
+   endnotes              0            0            0
+   part                248          254            0
+   comments              0            0            0
+   기타                    0            0            0
+
+## 사본 × 언어 — 상자 수
+
+   사본            DrawingML          VML           기타
+   Choice              399            1            0
+   단독                    0           16            0
+   Fallback              0          400            0
+
+## 짝 — `mc:AlternateContent` 원소마다 (구조로 센다)
+
+   원소 545 · Choice 쪽 상자 400 · Fallback 쪽 상자 400
+   짝 없는 사본 (Fallback > Choice) 0
+   짝 없는 읽을 것 (Choice > Fallback) 0
+
+## 원소별 분모 (D-79) — **0 인 갈래도 적는다**
+
+   상자 전체 816
+     표 칸 안          58
+     w:sdt 안          5
+     안긴 상자          0
+     글자 0 인 상자      13
+     문단 수            1347
+
+   읽을 상자 416
+     표 칸 안          30
+     w:sdt 안          3
+     안긴 상자          0
+     글자 0 인 상자      9
+     문단 수            697
+
+## 상자 있는 문서 — 자리마다 (경로로 센다 · F-70)
+
+   body        32문서
+   footnotes    0문서
+   endnotes     0문서
+   part        19문서
+   comments     0문서
+   기타           0문서
+
+## 읽을 본문 상자가 있는 문서 (출력 대조의 대상)
+
+   00_test/textbox_sample.docx                                                8상자     71자
+   00_test/witness/tdf164065.docx                                             1상자      8자
+   00_test/witness/tdf81345.docx                                              5상자   1732자
+   00_test/witness/textbox-table.docx                                         1상자     16자
+   05_external/data/au_gov/dtf_model_report_p1.docx                           7상자    200자
+   05_external/data/au_gov/ga_technical_148546.docx                           6상자    450자
+   05_external/data/bizdocbench/files/finance_019.docx                       22상자    556자
+   05_external/data/docx-corpus/files/03cd29dc2f67a29e0fb011b58e6c07ab377c3b677a38fa29710e735a3bb43575.docx   1상자      5자
+   05_external/data/docx-corpus/files/18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aaeee3b9c0e331229816bd.docx   2상자      4자
+   05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx   1상자     91자
+   05_external/data/docx-corpus/files/20b336afb741a720701a2dc38546c8cae4ef218ac640159cc098bb27b7f27746.docx   1상자     16자
+   05_external/data/docx-corpus/files/3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx   2상자    299자
+   05_external/data/docx-corpus/files/37fe3a2b2278f1ecdb74ad0500a38d62c997031ada34231db72069c063670235.docx   8상자    377자
+   05_external/data/docx-corpus/files/3db55962180e98aa0004b1a1b9e671b606b0a1cdc560a3461d3afa4031d6bd4a.docx   3상자     63자
+   05_external/data/docx-corpus/files/528b6aebd096705347eaf972160ccc2fbb49e7d85744d21769c0e327a89fe280.docx   4상자      8자
+   05_external/data/docx-corpus/files/654800ddeb92adea6e43d718af3e880628b15b741e09722a2c25ad46a6db3d15.docx   1상자     25자
+   05_external/data/docx-corpus/files/6846163b6465e4d72c3052a54bf987d5b506a0039adc7c1c6f6025490584dd33.docx   3상자    102자
+   05_external/data/docx-corpus/files/6fdbcb0e5df376235093094c63d511e889976c9fb5fbd92bae79bf142e892a2b.docx   1상자    857자
+   05_external/data/docx-corpus/files/75edd9084ec9aa981de1d4372655ecaa52c7251f7ae9061dd61083a1dd29dfe9.docx   1상자    511자
+   05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx   1상자    334자
+   05_external/data/docx-corpus/files/8de00ce0b1edea00e7a98138b95fe13906cd17c3b706c683b4c2b4c5c23a2be5.docx   1상자     30자
+   05_external/data/docx-corpus/files/963cce32a7108f33923bf5930f1b8dfc8c0263fafdcda1a0c280db3aed334273.docx   2상자   1077자
+   05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx   1상자      0자
+   05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx  58상자   1771자
+   05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx   1상자      4자
+   05_external/data/docx-corpus/files/db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx  10상자    630자
+   05_external/data/docx-corpus/files/dc73b28993fa8893faadc55255144f31617436eed2ff73907db25c387acb2357.docx   1상자    163자
+   05_external/data/docx-corpus/files/f75e766484ce5d8f9fbb118860eefa84cfe9ee8150a1f3cfe9a7929bcb0e53a5.docx   4상자     36자
+   05_external/data/pandoc/fixtures/text_in_shape_format.docx                 2상자    138자
+   05_external/data/pandoc/fixtures/textbox_image.docx                        1상자      0자
+   05_external/data/pandoc/fixtures/textbox_image_duplicate_encoding.docx     1상자      0자
+   05_external/data/pandoc/repo/test/docx/image_with_textbox_caption.docx     1상자    164자
+

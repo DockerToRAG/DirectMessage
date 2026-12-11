@@ -1,0 +1,359 @@
+# Q-85 · 원문 상자 글자가 출력에 몇 번 나가는가
+
+상자 있는 문서 49 · 변환 실패 0
+
+## 출력 횟수 — 세 갈래를 같은 표에 (AGENTS §6.6)
+
+   단위 = 상자 안 문단 하나 · 괄호 안은 원문 글자 수
+
+   자리/사본                단위      글자     좁힌단위     좁힌글자           0번           1번         2번이상  비고
+   body/Choice         307    7990      179     6965      2( 1357)    176( 5589)      1(   19)  
+   body/단독              41    1748       17     1526      0(    0)     16( 1524)      1(    2)  
+   body/Fallback       307    7990        0        0      0(    0)      0(    0)      0(    0)  사본 — 읽을 쪽과 같은 글자다
+   footnotes/Choice      0       0        0        0      0(    0)      0(    0)      0(    0)  
+   footnotes/단독          0       0        0        0      0(    0)      0(    0)      0(    0)  
+   footnotes/Fallback      0       0        0        0      0(    0)      0(    0)      0(    0)  사본 — 읽을 쪽과 같은 글자다
+   endnotes/Choice       0       0        0        0      0(    0)      0(    0)      0(    0)  
+   endnotes/단독           0       0        0        0      0(    0)      0(    0)      0(    0)  
+   endnotes/Fallback      0       0        0        0      0(    0)      0(    0)      0(    0)  사본 — 읽을 쪽과 같은 글자다
+   part/Choice         343    4940       30      882     26(  868)      3(   12)      1(    2)  정책 몫 — 내보내지 않는다 (AGENTS §5)
+   part/단독               6       2        1        1      0(    0)      1(    1)      0(    0)  정책 몫 — 내보내지 않는다 (AGENTS §5)
+   part/Fallback       343    4940        0        0      0(    0)      0(    0)      0(    0)  정책 몫 — 내보내지 않는다 (AGENTS §5) · 사본 — 읽을 쪽과 같은 글자다
+   comments/Choice       0       0        0        0      0(    0)      0(    0)      0(    0)  
+   comments/단독           0       0        0        0      0(    0)      0(    0)      0(    0)  
+   comments/Fallback      0       0        0        0      0(    0)      0(    0)      0(    0)  사본 — 읽을 쪽과 같은 글자다
+   기타/Choice             0       0        0        0      0(    0)      0(    0)      0(    0)  
+   기타/단독                 0       0        0        0      0(    0)      0(    0)      0(    0)  
+   기타/Fallback           0       0        0        0      0(    0)      0(    0)      0(    0)  사본 — 읽을 쪽과 같은 글자다
+
+## 좁히며 버린 것 — 자리/사본마다
+
+   자리/사본              투영이 빈 단위      유일하지 않다     버린 글자(유일X)        버린 단위 합
+   body/Choice              36           92           1024            128
+   body/단독                  11           13            222             24
+   body/Fallback            36          271           7989            307
+   footnotes/Choice          0            0              0              0
+   footnotes/단독              0            0              0              0
+   footnotes/Fallback          0            0              0              0
+   endnotes/Choice           0            0              0              0
+   endnotes/단독               0            0              0              0
+   endnotes/Fallback          0            0              0              0
+   part/Choice              54          259           4055            313
+   part/단독                   4            1              1              5
+   part/Fallback            54          289           4937            343
+   comments/Choice           0            0              0              0
+   comments/단독               0            0              0              0
+   comments/Fallback          0            0              0              0
+   기타/Choice                 0            0              0              0
+   기타/단독                     0            0              0              0
+   기타/Fallback               0            0              0              0
+
+## 0번 · 2번 이상 — 단위 전문 (사람이 확인할 자리)
+
+   [0번] part/Choice 05_external/data/au_gov/dtf_annual_2024-25.docx 상자#26 앵커p0 0번
+        'Department of Treasury and Finance Annual Report 2023 | 24'
+   [0번] part/Choice 05_external/data/au_gov/dtf_model_report_p1.docx 상자#78 앵커p0 0번
+        'Model Report for Victorian Government Departments\t59'
+   [0번] part/Choice 05_external/data/au_gov/dtf_model_report_p1.docx 상자#80 앵커p0 0번
+        'Department of Technology – Model report of operations'
+   [0번] part/Choice 05_external/data/au_gov/dtf_model_report_p1.docx 상자#82 앵커p0 0번
+        'DEPARTMENT OF TECHNOLOGY – MODEL REPORT OF OPERATIONS'
+   [0번] part/Choice 05_external/data/au_gov/dtf_model_report_p1.docx 상자#84 앵커p0 0번
+        '43\tModel Report for Victorian Government Departments'
+   [0번] part/Choice 05_external/data/bizdocbench/files/legal_019.docx 상자#0 앵커p0 0번
+        '45 L Street NE'
+   [0번] part/Choice 05_external/data/bizdocbench/files/legal_019.docx 상자#0 앵커p0 0번
+        'Washington, DC 20554'
+   [0번] part/Choice 05_external/data/bizdocbench/files/legal_019.docx 상자#2 앵커p7 0번
+        'News Media Information 202 / 418-0500'
+   [0번] part/Choice 05_external/data/bizdocbench/files/legal_019.docx 상자#2 앵커p7 0번
+        'Internet: https://www.fcc.gov'
+   [0번] part/Choice 05_external/data/bizdocbench/files/technical_006.docx 상자#0 앵커p0 0번
+        'This publication is available free of charge from: https://doi.org/10.6028/NIST.IR.8250'
+   [0번] part/Choice 05_external/data/bizdocbench/files/technical_006.docx 상자#2 앵커p0 0번
+        'This publication is available free of charge from: https://doi.org/10.6028/NIST.IR.XXXX'
+   [2번] body/단독 05_external/data/docx-corpus/files/18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aaeee3b9c0e331229816bd.docx 상자#1 앵커p24 2번
+        '18'
+   [0번] part/Choice 05_external/data/docx-corpus/files/3384737a1126d68d1f18b79a8e2636d4e510a9ba80b3526cff227e729b85aa1c.docx 상자#0 앵커p0 0번
+        'COPA-DATA 회사 정보'
+   [0번] part/Choice 05_external/data/docx-corpus/files/3384737a1126d68d1f18b79a8e2636d4e510a9ba80b3526cff227e729b85aa1c.docx 상자#2 앵커p5 0번
+        'Meilensteine der Innovation'
+   [0번] part/Choice 05_external/data/docx-corpus/files/3755da88e5d8965b5fc35c159b5cee545e76d75f3d7aafde68b4c752a92b47a9.docx 상자#2 앵커p5 0번
+        '혁신의 대기록'
+   [0번] part/Choice 05_external/data/docx-corpus/files/57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx 상자#2 앵커p0 0번
+        'Page 11 of 13'
+   [0번] part/Choice 05_external/data/docx-corpus/files/57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx 상자#4 앵커p0 0번
+        'Page 12 of 13'
+   [0번] part/Choice 05_external/data/docx-corpus/files/57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx 상자#6 앵커p0 0번
+        'Page 13 of 13'
+   [0번] part/Choice 05_external/data/docx-corpus/files/57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx 상자#38 앵커p0 0번
+        'Page 3 of 3'
+   [0번] part/Choice 05_external/data/docx-corpus/files/57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx 상자#84 앵커p0 0번
+        'Page 1 of 13'
+   [0번] part/Choice 05_external/data/docx-corpus/files/57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx 상자#86 앵커p0 0번
+        'Page 10 of 13'
+   [0번] part/Choice 05_external/data/docx-corpus/files/57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx 상자#98 앵커p0 0번
+        'GOAL 1:'
+   [0번] part/Choice 05_external/data/docx-corpus/files/57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx 상자#106 앵커p0 0번
+        'GOAL 2:'
+   [0번] part/Choice 05_external/data/docx-corpus/files/57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx 상자#114 앵커p0 0번
+        'GOAL 3:'
+   [0번] part/Choice 05_external/data/docx-corpus/files/57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx 상자#126 앵커p0 0번
+        '02.31 (CONTINUED)'
+   [0번] part/Choice 05_external/data/docx-corpus/files/57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx 상자#152 앵커p0 0번
+        '02.421 (CONTINUED)'
+   [0번] part/Choice 05_external/data/docx-corpus/files/72f1c735fb1fc888e4450787dae60660987a3bbb06408cda5a8a72a25d7d8b0e.docx 상자#0 앵커p0 0번
+        'VeKNI  재독한국과학기술자협회 Verein Koreanischer Naturwissenschaftler u. Ingenieure i.d. BRD e.V. The Korean Scientists and Engineers Association in the FRG'
+   [0번] body/Choice 05_external/data/docx-corpus/files/75edd9084ec9aa981de1d4372655ecaa52c7251f7ae9061dd61083a1dd29dfe9.docx 상자#0 앵커p12 0번
+        'This policy is in line with the DfE’s statutory ‘Cost of school uniforms’ guidance. Schools are expected to be compliant with the majority of this guidance by September 2022; however, there are exceptions, such as where the school is tied into a contract with a supplier and where a competitive tender must be run to set up a new uniform contract. All schools should be fully compliant by September 2023 where possible. Read our Up-to-speed on: Statutory ‘Cost of school uniforms’ Guidance for more information.'
+   [0번] body/Choice 05_external/data/docx-corpus/files/963cce32a7108f33923bf5930f1b8dfc8c0263fafdcda1a0c280db3aed334273.docx 상자#2 앵커p27 0번
+        " The Desert Church of Christ follows and is defined by the New Testament without adding to it or taking away from it (Deuteronomy 4:2; Revelation 22:18-19). The church was built and purchased by the blood of Christ; and He is the head of the church (Matthew 16:18; Acts 20:28; Colossians 1:17-18; Ephesians 5:22-23). This congregation of the Lord's people specializes in being a church where our primary concern is with the spiritual needs of men and women; their need for God, for forgiveness of sins through baptism, for genuine God-pleasing worship, for pure lives that live in accordance with God's Word.  We wholeheartedly embrace the Old Testament because it was written for our learning; to bring us patience, comfort, and hope (Romans 15:4). Also in Galatians 3:24-25, we find that the Old Law is our schoolmaster, to bring us to Christ. "
+   [2번] body/Choice 05_external/data/docx-corpus/files/f75e766484ce5d8f9fbb118860eefa84cfe9ee8150a1f3cfe9a7929bcb0e53a5.docx 상자#2 앵커p29 2번
+        'Супер-распродажа!!!'
+   [2번] part/Choice 05_external/data/pandoc/fixtures/lists_continuing.docx 상자#0 앵커p0 2번
+        '-2'
+
+## 순서 — F-32 를 출력 줄에서 다시 센다
+
+   읽을 본문 상자가 2개 이상인 묶음            28
+   그 묶음이 있는 문서                      11
+   좌표를 견줄 수 있는 묶음 (상자 전부)         23
+   좌표를 견줄 수 없는 묶음                   5
+   글자 있는 상자가 2개 이상인 묶음            28
+   XML 순서 ≠ (y, x) 순서 — 상자 전부          12
+   XML 순서 ≠ (y, x) 순서 — 글자 있는 상자만    12
+   그 가운데 출력 줄에서 자리를 잡은 묶음        9
+   출력 줄 순서 = XML 순서 인 묶음             9
+   출력 줄 순서 ≠ (y, x) 순서 인 묶음  **T3**   8
+
+   좌표를 못 읽은 사유 — 묶음 수
+     align        3
+     inline       1
+     선언 없음        1
+
+### 묶음마다 — XML · (y, x) · 출력 줄
+
+   00_test/textbox_sample.docx word/document.xml 앵커p2 — 상자 4 (글자 있는 것 4)
+     앵커 글자   '작업은 아래 흐름에 따라 왼쪽에서 오른쪽으로 진행한다.'
+     XML        [0, 2, 4, 6]
+     (y, x)     [2, 6, 4, 0]
+     글자 있는 것 XML [0, 2, 4, 6] · (y, x) [2, 6, 4, 0]
+     출력 줄     [0, 2, 4, 6]  (자리 잡은 상자 4)
+     좌표        {'0': (28.8, 356.4), '2': (28.8, 0.0), '4': (28.8, 237.6), '6': (28.8, 118.8)}
+
+   00_test/textbox_sample.docx word/document.xml 앵커p18 — 상자 3 (글자 있는 것 3)
+     앵커 글자   '가동 전 점검은 아래 상자의 기준을 따른다.'
+     XML        [10, 12, 14]
+     (y, x)     [10, 12, 14]
+     글자 있는 것 XML [10, 12, 14] · (y, x) [10, 12, 14]
+     출력 줄     [10, 12, 14]  (자리 잡은 상자 3)
+     좌표        {'10': (28.8, 0.0), '12': (28.8, 244.8), '14': (28.8, 331.2)}
+
+   00_test/witness/tdf81345.docx word/document.xml 앵커p119 — 상자 3 (글자 있는 것 3)
+     앵커 글자   'Microsoft Visual Studio 2005'
+     XML        [2, 3, 4]
+     (y, x)     견줄 수 없다  (선언 없음)
+     글자 있는 것 XML [2, 3, 4] · (y, x) 견줄 수 없다
+     출력 줄     [2, 3, 4]  (자리 잡은 상자 3)
+     좌표        {'2': (None, None), '3': (None, None), '4': (None, None)}
+
+   05_external/data/au_gov/dtf_model_report_p1.docx word/document.xml 앵커p114 — 상자 7 (글자 있는 것 7)
+     앵커 글자   ''
+     XML        [0, 1, 2, 3, 4, 5, 6]
+     (y, x)     견줄 수 없다  (inline)
+     글자 있는 것 XML [0, 1, 2, 3, 4, 5, 6] · (y, x) 견줄 수 없다
+     출력 줄     [1, 2, 3, 4, 6]  (자리 잡은 상자 5)
+     좌표        {'0': (None, None), '1': (None, None), '2': (None, None), '3': (None, None), '4': (None, None), '5': (None, None), '6': (None, None)}
+
+   05_external/data/au_gov/ga_technical_148546.docx word/document.xml 앵커p0 — 상자 5 (글자 있는 것 5)
+     앵커 글자   ''
+     XML        [0, 2, 4, 6, 8]
+     (y, x)     [2, 8, 4, 6, 0]
+     글자 있는 것 XML [0, 2, 4, 6, 8] · (y, x) [2, 8, 4, 6, 0]
+     출력 줄     [0, 2, 4, 6]  (자리 잡은 상자 4)
+     좌표        {'0': (653.3, 23.1), '2': (114.8, 17.0), '4': (309.1, 16.3), '6': (421.6, 18.1), '8': (222.3, 18.4)}
+
+   05_external/data/bizdocbench/files/finance_019.docx word/document.xml 앵커p777 — 상자 3 (글자 있는 것 3)
+     앵커 글자   ''
+     XML        [4, 6, 8]
+     (y, x)     [4, 8, 6]
+     글자 있는 것 XML [4, 6, 8] · (y, x) [4, 8, 6]
+     출력 줄     []  (자리 잡은 상자 0)
+     좌표        {'4': (12.2, 134.9), '6': (14.3, 270.2), '8': (13.2, -2.2)}
+
+   05_external/data/bizdocbench/files/finance_019.docx word/document.xml 앵커p785 — 상자 4 (글자 있는 것 4)
+     앵커 글자   ''
+     XML        [10, 12, 14, 16]
+     (y, x)     [16, 14, 12, 10]
+     글자 있는 것 XML [10, 12, 14, 16] · (y, x) [16, 14, 12, 10]
+     출력 줄     [12, 14, 16]  (자리 잡은 상자 3)
+     좌표        {'10': (75.9, 270.1), '12': (6.6, 270.1), '14': (6.5, -2.2), '16': (4.5, 134.9)}
+
+   05_external/data/bizdocbench/files/finance_019.docx word/document.xml 앵커p796 — 상자 2 (글자 있는 것 2)
+     앵커 글자   ''
+     XML        [18, 20]
+     (y, x)     [18, 20]
+     글자 있는 것 XML [18, 20] · (y, x) [18, 20]
+     출력 줄     [18, 20]  (자리 잡은 상자 2)
+     좌표        {'18': (19.6, -2.1), '20': (19.7, 134.9)}
+
+   05_external/data/bizdocbench/files/finance_019.docx word/document.xml 앵커p804 — 상자 3 (글자 있는 것 3)
+     앵커 글자   ''
+     XML        [24, 26, 28]
+     (y, x)     [26, 28, 24]
+     글자 있는 것 XML [24, 26, 28] · (y, x) [26, 28, 24]
+     출력 줄     [24, 26, 28]  (자리 잡은 상자 3)
+     좌표        {'24': (88.7, -1.7), '26': (13.4, -2.2), '28': (15.1, 134.9)}
+
+   05_external/data/bizdocbench/files/finance_019.docx word/document.xml 앵커p812 — 상자 3 (글자 있는 것 3)
+     앵커 글자   ''
+     XML        [30, 32, 34]
+     (y, x)     [32, 34, 30]
+     글자 있는 것 XML [30, 32, 34] · (y, x) [32, 34, 30]
+     출력 줄     [32, 34]  (자리 잡은 상자 2)
+     좌표        {'30': (16.5, 270.3), '32': (12.7, -2.1), '34': (15.4, 134.9)}
+
+   05_external/data/bizdocbench/files/finance_019.docx word/document.xml 앵커p824 — 상자 2 (글자 있는 것 2)
+     앵커 글자   ''
+     XML        [38, 40]
+     (y, x)     [38, 40]
+     글자 있는 것 XML [38, 40] · (y, x) [38, 40]
+     출력 줄     [40]  (자리 잡은 상자 1)
+     좌표        {'38': (6.8, -2.1), '40': (8.5, 134.9)}
+
+   05_external/data/docx-corpus/files/37fe3a2b2278f1ecdb74ad0500a38d62c997031ada34231db72069c063670235.docx word/document.xml 앵커p1 — 상자 2 (글자 있는 것 2)
+     앵커 글자   ''
+     XML        [0, 2]
+     (y, x)     견줄 수 없다  (align)
+     글자 있는 것 XML [0, 2] · (y, x) 견줄 수 없다
+     출력 줄     [2]  (자리 잡은 상자 1)
+     좌표        {'0': (15.6, 195.4), '2': (0.2, None)}
+
+   05_external/data/docx-corpus/files/37fe3a2b2278f1ecdb74ad0500a38d62c997031ada34231db72069c063670235.docx word/document.xml 앵커p14 — 상자 6 (글자 있는 것 6)
+     앵커 글자   ''
+     XML        [4, 6, 8, 10, 12, 14]
+     (y, x)     견줄 수 없다  (align)
+     글자 있는 것 XML [4, 6, 8, 10, 12, 14] · (y, x) 견줄 수 없다
+     출력 줄     [6, 10]  (자리 잡은 상자 2)
+     좌표        {'4': (59.6, 35.5), '6': (279.1, -17.0), '8': (254.3, -8.2), '10': (40.8, None), '12': (59.5, None), '14': (6.3, -11.3)}
+
+   05_external/data/docx-corpus/files/3db55962180e98aa0004b1a1b9e671b606b0a1cdc560a3461d3afa4031d6bd4a.docx word/document.xml 앵커p1 — 상자 2 (글자 있는 것 2)
+     앵커 글자   ''
+     XML        [0, 2]
+     (y, x)     [0, 2]
+     글자 있는 것 XML [0, 2] · (y, x) [0, 2]
+     출력 줄     [0, 2]  (자리 잡은 상자 2)
+     좌표        {'0': (13.7, 91.1), '2': (14.2, 8.8)}
+
+   05_external/data/docx-corpus/files/528b6aebd096705347eaf972160ccc2fbb49e7d85744d21769c0e327a89fe280.docx word/document.xml 앵커p33 — 상자 4 (글자 있는 것 4)
+     앵커 글자   ''
+     XML        [0, 2, 4, 6]
+     (y, x)     [0, 2, 4, 6]
+     글자 있는 것 XML [0, 2, 4, 6] · (y, x) [0, 2, 4, 6]
+     출력 줄     []  (자리 잡은 상자 0)
+     좌표        {'0': (1.5, 38.0), '2': (58.1, 38.1), '4': (115.0, 39.0), '6': (172.4, 39.8)}
+
+   05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx word/document.xml 앵커p246 — 상자 2 (글자 있는 것 2)
+     앵커 글자   ''
+     XML        [6, 8]
+     (y, x)     [6, 8]
+     글자 있는 것 XML [6, 8] · (y, x) [6, 8]
+     출력 줄     [8]  (자리 잡은 상자 1)
+     좌표        {'6': (9.2, 134.2), '8': (17.5, 264.0)}
+
+   05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx word/document.xml 앵커p257 — 상자 2 (글자 있는 것 2)
+     앵커 글자   ''
+     XML        [10, 12]
+     (y, x)     [10, 12]
+     글자 있는 것 XML [10, 12] · (y, x) [10, 12]
+     출력 줄     []  (자리 잡은 상자 0)
+     좌표        {'10': (46.7, 15.8), '12': (105.3, 14.9)}
+
+   05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx word/document.xml 앵커p268 — 상자 4 (글자 있는 것 4)
+     앵커 글자   ''
+     XML        [16, 18, 20, 22]
+     (y, x)     [22, 20, 18, 16]
+     글자 있는 것 XML [16, 18, 20, 22] · (y, x) [22, 20, 18, 16]
+     출력 줄     [16, 18, 20, 22]  (자리 잡은 상자 4)
+     좌표        {'16': (204.1, 185.7), '18': (71.2, 200.7), '20': (63.4, 317.8), '22': (35.8, 16.4)}
+
+   05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx word/document.xml 앵커p286 — 상자 3 (글자 있는 것 3)
+     앵커 글자   ''
+     XML        [26, 28, 30]
+     (y, x)     [30, 26, 28]
+     글자 있는 것 XML [26, 28, 30] · (y, x) [30, 26, 28]
+     출력 줄     [26, 28, 30]  (자리 잡은 상자 3)
+     좌표        {'26': (137.5, 357.0), '28': (204.8, 144.6), '30': (49.1, 23.3)}
+
+   05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx word/document.xml 앵커p310 — 상자 3 (글자 있는 것 3)
+     앵커 글자   ''
+     XML        [34, 36, 38]
+     (y, x)     [38, 36, 34]
+     글자 있는 것 XML [34, 36, 38] · (y, x) [38, 36, 34]
+     출력 줄     [34, 36, 38]  (자리 잡은 상자 3)
+     좌표        {'34': (70.7, 177.0), '36': (45.9, 177.0), '38': (20.1, 127.5)}
+
+   05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx word/document.xml 앵커p326 — 상자 2 (글자 있는 것 2)
+     앵커 글자   ''
+     XML        [40, 42]
+     (y, x)     [40, 42]
+     글자 있는 것 XML [40, 42] · (y, x) [40, 42]
+     출력 줄     [40, 42]  (자리 잡은 상자 2)
+     좌표        {'40': (305.1, 233.2), '42': (320.1, 29.2)}
+
+   05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx word/document.xml 앵커p347 — 상자 10 (글자 있는 것 10)
+     앵커 글자   ' [그림10. 콘텐츠 관리화면]'
+     XML        [44, 46, 48, 50, 52, 54, 56, 58, 60, 62]
+     (y, x)     [60, 58, 56, 54, 52, 50, 48, 62, 46, 44]
+     글자 있는 것 XML [44, 46, 48, 50, 52, 54, 56, 58, 60, 62] · (y, x) [60, 58, 56, 54, 52, 50, 48, 62, 46, 44]
+     출력 줄     []  (자리 잡은 상자 0)
+     좌표        {'44': (249.3, 321.0), '46': (229.8, 400.5), '48': (181.8, 8.2), '50': (135.3, 8.2), '52': (100.0, 13.5), '54': (47.5, 129.8), '56': (47.5, 78.0), '58': (46.8, 16.5), '60': (28.2, 20.4), '62': (181.8, 8.2)}
+
+   05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx word/document.xml 앵커p421 — 상자 2 (글자 있는 것 2)
+     앵커 글자   ''
+     XML        [68, 70]
+     (y, x)     [68, 70]
+     글자 있는 것 XML [68, 70] · (y, x) [68, 70]
+     출력 줄     [68, 70]  (자리 잡은 상자 2)
+     좌표        {'68': (150.3, 18.8), '70': (160.9, 176.2)}
+
+   05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx word/document.xml 앵커p428 — 상자 2 (글자 있는 것 2)
+     앵커 글자   ''
+     XML        [72, 74]
+     (y, x)     [74, 72]
+     글자 있는 것 XML [72, 74] · (y, x) [74, 72]
+     출력 줄     [72, 74]  (자리 잡은 상자 2)
+     좌표        {'72': (187.9, 178.5), '74': (136.9, 180.8)}
+
+   05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx word/document.xml 앵커p612 — 상자 10 (글자 있는 것 10)
+     앵커 글자   ' [그림28 콘텐츠 관리 화면]'
+     XML        [88, 90, 92, 94, 96, 98, 100, 102, 104, 106]
+     (y, x)     [104, 102, 100, 98, 96, 94, 92, 106, 90, 88]
+     글자 있는 것 XML [88, 90, 92, 94, 96, 98, 100, 102, 104, 106] · (y, x) [104, 102, 100, 98, 96, 94, 92, 106, 90, 88]
+     출력 줄     []  (자리 잡은 상자 0)
+     좌표        {'88': (249.3, 321.0), '90': (229.8, 400.5), '92': (181.8, 8.2), '94': (135.3, 8.2), '96': (100.0, 13.5), '98': (47.5, 129.8), '100': (47.5, 78.0), '102': (46.8, 16.5), '104': (28.2, 20.4), '106': (181.8, 8.2)}
+
+   05_external/data/docx-corpus/files/db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx word/document.xml 앵커p268 — 상자 2 (글자 있는 것 2)
+     앵커 글자   ''
+     XML        [2, 4]
+     (y, x)     [2, 4]
+     글자 있는 것 XML [2, 4] · (y, x) [2, 4]
+     출력 줄     [4]  (자리 잡은 상자 1)
+     좌표        {'2': (6.0, 264.5), '4': (6.6, 166.8)}
+
+   05_external/data/docx-corpus/files/db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx word/document.xml 앵커p275 — 상자 2 (글자 있는 것 2)
+     앵커 글자   ''
+     XML        [6, 8]
+     (y, x)     [6, 8]
+     글자 있는 것 XML [6, 8] · (y, x) [6, 8]
+     출력 줄     [6, 8]  (자리 잡은 상자 2)
+     좌표        {'6': (0.8, 21.6), '8': (0.8, 319.6)}
+
+   05_external/data/pandoc/fixtures/text_in_shape_format.docx word/document.xml 앵커p0 — 상자 2 (글자 있는 것 2)
+     앵커 글자   ''
+     XML        [0, 2]
+     (y, x)     견줄 수 없다  (align)
+     글자 있는 것 XML [0, 2] · (y, x) 견줄 수 없다
+     출력 줄     [0, 2]  (자리 잡은 상자 2)
+     좌표        {'0': (None, None), '2': (None, None)}
+

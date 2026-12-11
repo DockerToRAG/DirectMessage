@@ -1,0 +1,1698 @@
+[
+ {
+  "anchor": 2,
+  "anchor_text": "작업은 아래 흐름에 따라 왼쪽에서 오른쪽으로 진행한다.",
+  "boxes": 4,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "0": [
+    28.8,
+    356.4
+   ],
+   "2": [
+    28.8,
+    0.0
+   ],
+   "4": [
+    28.8,
+    237.6
+   ],
+   "6": [
+    28.8,
+    118.8
+   ]
+  },
+  "flip": true,
+  "flip_text": true,
+  "lines": {
+   "0": 13,
+   "2": 15,
+   "4": 17,
+   "6": 19
+  },
+  "out_is_xml": true,
+  "out_order": [
+   0,
+   2,
+   4,
+   6
+  ],
+  "out_seen": 4,
+  "out_vs_sorted": true,
+  "part": "word/document.xml",
+  "path": "00_test/textbox_sample.docx",
+  "sorted": [
+   2,
+   6,
+   4,
+   0
+  ],
+  "sorted_text": [
+   2,
+   6,
+   4,
+   0
+  ],
+  "with_text": 4,
+  "xml": [
+   0,
+   2,
+   4,
+   6
+  ],
+  "xml_text": [
+   0,
+   2,
+   4,
+   6
+  ]
+ },
+ {
+  "anchor": 18,
+  "anchor_text": "가동 전 점검은 아래 상자의 기준을 따른다.",
+  "boxes": 3,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "10": [
+    28.8,
+    0.0
+   ],
+   "12": [
+    28.8,
+    244.8
+   ],
+   "14": [
+    28.8,
+    331.2
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {
+   "10": 33,
+   "12": 38,
+   "14": 40
+  },
+  "out_is_xml": true,
+  "out_order": [
+   10,
+   12,
+   14
+  ],
+  "out_seen": 3,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "00_test/textbox_sample.docx",
+  "sorted": [
+   10,
+   12,
+   14
+  ],
+  "sorted_text": [
+   10,
+   12,
+   14
+  ],
+  "with_text": 3,
+  "xml": [
+   10,
+   12,
+   14
+  ],
+  "xml_text": [
+   10,
+   12,
+   14
+  ]
+ },
+ {
+  "anchor": 119,
+  "anchor_text": "Microsoft Visual Studio 2005",
+  "boxes": 3,
+  "coord_ok": false,
+  "coord_ok_text": false,
+  "coord_why": [
+   "선언 없음"
+  ],
+  "coords": {
+   "2": [
+    null,
+    null
+   ],
+   "3": [
+    null,
+    null
+   ],
+   "4": [
+    null,
+    null
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {
+   "2": 111,
+   "3": 115,
+   "4": 117
+  },
+  "out_is_xml": true,
+  "out_order": [
+   2,
+   3,
+   4
+  ],
+  "out_seen": 3,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "00_test/witness/tdf81345.docx",
+  "sorted": [],
+  "sorted_text": [],
+  "with_text": 3,
+  "xml": [
+   2,
+   3,
+   4
+  ],
+  "xml_text": [
+   2,
+   3,
+   4
+  ]
+ },
+ {
+  "anchor": 114,
+  "anchor_text": "",
+  "boxes": 7,
+  "coord_ok": false,
+  "coord_ok_text": false,
+  "coord_why": [
+   "inline"
+  ],
+  "coords": {
+   "0": [
+    null,
+    null
+   ],
+   "1": [
+    null,
+    null
+   ],
+   "2": [
+    null,
+    null
+   ],
+   "3": [
+    null,
+    null
+   ],
+   "4": [
+    null,
+    null
+   ],
+   "5": [
+    null,
+    null
+   ],
+   "6": [
+    null,
+    null
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {
+   "1": 214,
+   "2": 216,
+   "3": 218,
+   "4": 220,
+   "6": 224
+  },
+  "out_is_xml": true,
+  "out_order": [
+   1,
+   2,
+   3,
+   4,
+   6
+  ],
+  "out_seen": 5,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/au_gov/dtf_model_report_p1.docx",
+  "sorted": [],
+  "sorted_text": [],
+  "with_text": 7,
+  "xml": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "xml_text": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ]
+ },
+ {
+  "anchor": 0,
+  "anchor_text": "",
+  "boxes": 5,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "0": [
+    653.3,
+    23.05
+   ],
+   "2": [
+    114.8,
+    17.04992125984252
+   ],
+   "4": [
+    309.05,
+    16.3
+   ],
+   "6": [
+    421.62598425196853,
+    18.15
+   ],
+   "8": [
+    222.27393700787403,
+    18.45
+   ]
+  },
+  "flip": true,
+  "flip_text": true,
+  "lines": {
+   "0": 11,
+   "2": 17,
+   "4": 19,
+   "6": 21
+  },
+  "out_is_xml": true,
+  "out_order": [
+   0,
+   2,
+   4,
+   6
+  ],
+  "out_seen": 4,
+  "out_vs_sorted": true,
+  "part": "word/document.xml",
+  "path": "05_external/data/au_gov/ga_technical_148546.docx",
+  "sorted": [
+   2,
+   8,
+   4,
+   6,
+   0
+  ],
+  "sorted_text": [
+   2,
+   8,
+   4,
+   6,
+   0
+  ],
+  "with_text": 5,
+  "xml": [
+   0,
+   2,
+   4,
+   6,
+   8
+  ],
+  "xml_text": [
+   0,
+   2,
+   4,
+   6,
+   8
+  ]
+ },
+ {
+  "anchor": 777,
+  "anchor_text": "",
+  "boxes": 3,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "4": [
+    12.226141732283464,
+    134.86574803149605
+   ],
+   "6": [
+    14.35,
+    270.16267716535435
+   ],
+   "8": [
+    13.25,
+    -2.1873228346456695
+   ]
+  },
+  "flip": true,
+  "flip_text": true,
+  "lines": {},
+  "out_is_xml": false,
+  "out_order": [],
+  "out_seen": 0,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/bizdocbench/files/finance_019.docx",
+  "sorted": [
+   4,
+   8,
+   6
+  ],
+  "sorted_text": [
+   4,
+   8,
+   6
+  ],
+  "with_text": 3,
+  "xml": [
+   4,
+   6,
+   8
+  ],
+  "xml_text": [
+   4,
+   6,
+   8
+  ]
+ },
+ {
+  "anchor": 785,
+  "anchor_text": "",
+  "boxes": 4,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "10": [
+    75.9,
+    270.15
+   ],
+   "12": [
+    6.6,
+    270.15
+   ],
+   "14": [
+    6.55,
+    -2.1873228346456695
+   ],
+   "16": [
+    4.477637795275591,
+    134.86566929133858
+   ]
+  },
+  "flip": true,
+  "flip_text": true,
+  "lines": {
+   "12": 822,
+   "14": 824,
+   "16": 826
+  },
+  "out_is_xml": true,
+  "out_order": [
+   12,
+   14,
+   16
+  ],
+  "out_seen": 3,
+  "out_vs_sorted": true,
+  "part": "word/document.xml",
+  "path": "05_external/data/bizdocbench/files/finance_019.docx",
+  "sorted": [
+   16,
+   14,
+   12,
+   10
+  ],
+  "sorted_text": [
+   16,
+   14,
+   12,
+   10
+  ],
+  "with_text": 4,
+  "xml": [
+   10,
+   12,
+   14,
+   16
+  ],
+  "xml_text": [
+   10,
+   12,
+   14,
+   16
+  ]
+ },
+ {
+  "anchor": 796,
+  "anchor_text": "",
+  "boxes": 2,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "18": [
+    19.6,
+    -2.0873228346456694
+   ],
+   "20": [
+    19.65299212598425,
+    134.86566929133858
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {
+   "18": 830,
+   "20": 832
+  },
+  "out_is_xml": true,
+  "out_order": [
+   18,
+   20
+  ],
+  "out_seen": 2,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/bizdocbench/files/finance_019.docx",
+  "sorted": [
+   18,
+   20
+  ],
+  "sorted_text": [
+   18,
+   20
+  ],
+  "with_text": 2,
+  "xml": [
+   18,
+   20
+  ],
+  "xml_text": [
+   18,
+   20
+  ]
+ },
+ {
+  "anchor": 804,
+  "anchor_text": "",
+  "boxes": 3,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "24": [
+    88.7,
+    -1.7
+   ],
+   "26": [
+    13.45,
+    -2.2
+   ],
+   "28": [
+    15.128346456692913,
+    134.86566929133858
+   ]
+  },
+  "flip": true,
+  "flip_text": true,
+  "lines": {
+   "24": 836,
+   "26": 838,
+   "28": 840
+  },
+  "out_is_xml": true,
+  "out_order": [
+   24,
+   26,
+   28
+  ],
+  "out_seen": 3,
+  "out_vs_sorted": true,
+  "part": "word/document.xml",
+  "path": "05_external/data/bizdocbench/files/finance_019.docx",
+  "sorted": [
+   26,
+   28,
+   24
+  ],
+  "sorted_text": [
+   26,
+   28,
+   24
+  ],
+  "with_text": 3,
+  "xml": [
+   24,
+   26,
+   28
+  ],
+  "xml_text": [
+   24,
+   26,
+   28
+  ]
+ },
+ {
+  "anchor": 812,
+  "anchor_text": "",
+  "boxes": 3,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "30": [
+    16.514173228346458,
+    270.26866141732285
+   ],
+   "32": [
+    12.7,
+    -2.0873228346456694
+   ],
+   "34": [
+    15.439527559055119,
+    134.86566929133858
+   ]
+  },
+  "flip": true,
+  "flip_text": true,
+  "lines": {
+   "32": 844,
+   "34": 846
+  },
+  "out_is_xml": true,
+  "out_order": [
+   32,
+   34
+  ],
+  "out_seen": 2,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/bizdocbench/files/finance_019.docx",
+  "sorted": [
+   32,
+   34,
+   30
+  ],
+  "sorted_text": [
+   32,
+   34,
+   30
+  ],
+  "with_text": 3,
+  "xml": [
+   30,
+   32,
+   34
+  ],
+  "xml_text": [
+   30,
+   32,
+   34
+  ]
+ },
+ {
+  "anchor": 824,
+  "anchor_text": "",
+  "boxes": 2,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "38": [
+    6.85,
+    -2.0873228346456694
+   ],
+   "40": [
+    8.539527559055118,
+    134.86566929133858
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {
+   "40": 852
+  },
+  "out_is_xml": false,
+  "out_order": [
+   40
+  ],
+  "out_seen": 1,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/bizdocbench/files/finance_019.docx",
+  "sorted": [
+   38,
+   40
+  ],
+  "sorted_text": [
+   38,
+   40
+  ],
+  "with_text": 2,
+  "xml": [
+   38,
+   40
+  ],
+  "xml_text": [
+   38,
+   40
+  ]
+ },
+ {
+  "anchor": 1,
+  "anchor_text": "",
+  "boxes": 2,
+  "coord_ok": false,
+  "coord_ok_text": false,
+  "coord_why": [
+   "align"
+  ],
+  "coords": {
+   "0": [
+    15.6,
+    195.4
+   ],
+   "2": [
+    0.2,
+    null
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {
+   "2": 23
+  },
+  "out_is_xml": false,
+  "out_order": [
+   2
+  ],
+  "out_seen": 1,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/37fe3a2b2278f1ecdb74ad0500a38d62c997031ada34231db72069c063670235.docx",
+  "sorted": [],
+  "sorted_text": [],
+  "with_text": 2,
+  "xml": [
+   0,
+   2
+  ],
+  "xml_text": [
+   0,
+   2
+  ]
+ },
+ {
+  "anchor": 14,
+  "anchor_text": "",
+  "boxes": 6,
+  "coord_ok": false,
+  "coord_ok_text": false,
+  "coord_why": [
+   "align"
+  ],
+  "coords": {
+   "10": [
+    40.8,
+    null
+   ],
+   "12": [
+    59.55,
+    null
+   ],
+   "14": [
+    6.260866141732284,
+    -11.2696062992126
+   ],
+   "4": [
+    59.65,
+    35.55
+   ],
+   "6": [
+    279.05,
+    -17.0
+   ],
+   "8": [
+    254.3,
+    -8.25
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {
+   "10": 48,
+   "6": 40
+  },
+  "out_is_xml": true,
+  "out_order": [
+   6,
+   10
+  ],
+  "out_seen": 2,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/37fe3a2b2278f1ecdb74ad0500a38d62c997031ada34231db72069c063670235.docx",
+  "sorted": [],
+  "sorted_text": [],
+  "with_text": 6,
+  "xml": [
+   4,
+   6,
+   8,
+   10,
+   12,
+   14
+  ],
+  "xml_text": [
+   4,
+   6,
+   8,
+   10,
+   12,
+   14
+  ]
+ },
+ {
+  "anchor": 1,
+  "anchor_text": "",
+  "boxes": 2,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "0": [
+    13.65,
+    91.1
+   ],
+   "2": [
+    14.2,
+    8.8
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {
+   "0": 13,
+   "2": 15
+  },
+  "out_is_xml": true,
+  "out_order": [
+   0,
+   2
+  ],
+  "out_seen": 2,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/3db55962180e98aa0004b1a1b9e671b606b0a1cdc560a3461d3afa4031d6bd4a.docx",
+  "sorted": [
+   0,
+   2
+  ],
+  "sorted_text": [
+   0,
+   2
+  ],
+  "with_text": 2,
+  "xml": [
+   0,
+   2
+  ],
+  "xml_text": [
+   0,
+   2
+  ]
+ },
+ {
+  "anchor": 33,
+  "anchor_text": "",
+  "boxes": 4,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "0": [
+    1.5,
+    38.0
+   ],
+   "2": [
+    58.15,
+    38.1
+   ],
+   "4": [
+    114.95,
+    39.05
+   ],
+   "6": [
+    172.45,
+    39.8
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {},
+  "out_is_xml": false,
+  "out_order": [],
+  "out_seen": 0,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/528b6aebd096705347eaf972160ccc2fbb49e7d85744d21769c0e327a89fe280.docx",
+  "sorted": [
+   0,
+   2,
+   4,
+   6
+  ],
+  "sorted_text": [
+   0,
+   2,
+   4,
+   6
+  ],
+  "with_text": 4,
+  "xml": [
+   0,
+   2,
+   4,
+   6
+  ],
+  "xml_text": [
+   0,
+   2,
+   4,
+   6
+  ]
+ },
+ {
+  "anchor": 246,
+  "anchor_text": "",
+  "boxes": 2,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "6": [
+    9.15,
+    134.15
+   ],
+   "8": [
+    17.5,
+    264.0
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {
+   "8": 325
+  },
+  "out_is_xml": false,
+  "out_order": [
+   8
+  ],
+  "out_seen": 1,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx",
+  "sorted": [
+   6,
+   8
+  ],
+  "sorted_text": [
+   6,
+   8
+  ],
+  "with_text": 2,
+  "xml": [
+   6,
+   8
+  ],
+  "xml_text": [
+   6,
+   8
+  ]
+ },
+ {
+  "anchor": 257,
+  "anchor_text": "",
+  "boxes": 2,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "10": [
+    46.7,
+    15.75
+   ],
+   "12": [
+    105.3,
+    14.9
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {},
+  "out_is_xml": false,
+  "out_order": [],
+  "out_seen": 0,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx",
+  "sorted": [
+   10,
+   12
+  ],
+  "sorted_text": [
+   10,
+   12
+  ],
+  "with_text": 2,
+  "xml": [
+   10,
+   12
+  ],
+  "xml_text": [
+   10,
+   12
+  ]
+ },
+ {
+  "anchor": 268,
+  "anchor_text": "",
+  "boxes": 4,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "16": [
+    204.05,
+    185.7
+   ],
+   "18": [
+    71.15,
+    200.7
+   ],
+   "20": [
+    63.35,
+    317.8
+   ],
+   "22": [
+    35.75,
+    16.4
+   ]
+  },
+  "flip": true,
+  "flip_text": true,
+  "lines": {
+   "16": 345,
+   "18": 347,
+   "20": 349,
+   "22": 351
+  },
+  "out_is_xml": true,
+  "out_order": [
+   16,
+   18,
+   20,
+   22
+  ],
+  "out_seen": 4,
+  "out_vs_sorted": true,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx",
+  "sorted": [
+   22,
+   20,
+   18,
+   16
+  ],
+  "sorted_text": [
+   22,
+   20,
+   18,
+   16
+  ],
+  "with_text": 4,
+  "xml": [
+   16,
+   18,
+   20,
+   22
+  ],
+  "xml_text": [
+   16,
+   18,
+   20,
+   22
+  ]
+ },
+ {
+  "anchor": 286,
+  "anchor_text": "",
+  "boxes": 3,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "26": [
+    137.5,
+    357.0
+   ],
+   "28": [
+    204.75,
+    144.55
+   ],
+   "30": [
+    49.1,
+    23.3
+   ]
+  },
+  "flip": true,
+  "flip_text": true,
+  "lines": {
+   "26": 371,
+   "28": 373,
+   "30": 375
+  },
+  "out_is_xml": true,
+  "out_order": [
+   26,
+   28,
+   30
+  ],
+  "out_seen": 3,
+  "out_vs_sorted": true,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx",
+  "sorted": [
+   30,
+   26,
+   28
+  ],
+  "sorted_text": [
+   30,
+   26,
+   28
+  ],
+  "with_text": 3,
+  "xml": [
+   26,
+   28,
+   30
+  ],
+  "xml_text": [
+   26,
+   28,
+   30
+  ]
+ },
+ {
+  "anchor": 310,
+  "anchor_text": "",
+  "boxes": 3,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "34": [
+    70.65,
+    177.0
+   ],
+   "36": [
+    45.9,
+    177.0
+   ],
+   "38": [
+    20.1,
+    127.5
+   ]
+  },
+  "flip": true,
+  "flip_text": true,
+  "lines": {
+   "34": 416,
+   "36": 418,
+   "38": 420
+  },
+  "out_is_xml": true,
+  "out_order": [
+   34,
+   36,
+   38
+  ],
+  "out_seen": 3,
+  "out_vs_sorted": true,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx",
+  "sorted": [
+   38,
+   36,
+   34
+  ],
+  "sorted_text": [
+   38,
+   36,
+   34
+  ],
+  "with_text": 3,
+  "xml": [
+   34,
+   36,
+   38
+  ],
+  "xml_text": [
+   34,
+   36,
+   38
+  ]
+ },
+ {
+  "anchor": 326,
+  "anchor_text": "",
+  "boxes": 2,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "40": [
+    305.1,
+    233.25
+   ],
+   "42": [
+    320.1,
+    29.25
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {
+   "40": 438,
+   "42": 444
+  },
+  "out_is_xml": true,
+  "out_order": [
+   40,
+   42
+  ],
+  "out_seen": 2,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx",
+  "sorted": [
+   40,
+   42
+  ],
+  "sorted_text": [
+   40,
+   42
+  ],
+  "with_text": 2,
+  "xml": [
+   40,
+   42
+  ],
+  "xml_text": [
+   40,
+   42
+  ]
+ },
+ {
+  "anchor": 347,
+  "anchor_text": " [그림10. 콘텐츠 관리화면]",
+  "boxes": 10,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "44": [
+    249.3,
+    321.0
+   ],
+   "46": [
+    229.8,
+    400.5
+   ],
+   "48": [
+    181.8,
+    8.25
+   ],
+   "50": [
+    135.3,
+    8.25
+   ],
+   "52": [
+    100.05,
+    13.5
+   ],
+   "54": [
+    47.55,
+    129.75
+   ],
+   "56": [
+    47.55,
+    78.0
+   ],
+   "58": [
+    46.8,
+    16.5
+   ],
+   "60": [
+    28.25,
+    20.35
+   ],
+   "62": [
+    181.8,
+    8.25
+   ]
+  },
+  "flip": true,
+  "flip_text": true,
+  "lines": {},
+  "out_is_xml": false,
+  "out_order": [],
+  "out_seen": 0,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx",
+  "sorted": [
+   60,
+   58,
+   56,
+   54,
+   52,
+   50,
+   48,
+   62,
+   46,
+   44
+  ],
+  "sorted_text": [
+   60,
+   58,
+   56,
+   54,
+   52,
+   50,
+   48,
+   62,
+   46,
+   44
+  ],
+  "with_text": 10,
+  "xml": [
+   44,
+   46,
+   48,
+   50,
+   52,
+   54,
+   56,
+   58,
+   60,
+   62
+  ],
+  "xml_text": [
+   44,
+   46,
+   48,
+   50,
+   52,
+   54,
+   56,
+   58,
+   60,
+   62
+  ]
+ },
+ {
+  "anchor": 421,
+  "anchor_text": "",
+  "boxes": 2,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "68": [
+    150.35,
+    18.75
+   ],
+   "70": [
+    160.9,
+    176.25
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {
+   "68": 580,
+   "70": 582
+  },
+  "out_is_xml": true,
+  "out_order": [
+   68,
+   70
+  ],
+  "out_seen": 2,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx",
+  "sorted": [
+   68,
+   70
+  ],
+  "sorted_text": [
+   68,
+   70
+  ],
+  "with_text": 2,
+  "xml": [
+   68,
+   70
+  ],
+  "xml_text": [
+   68,
+   70
+  ]
+ },
+ {
+  "anchor": 428,
+  "anchor_text": "",
+  "boxes": 2,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "72": [
+    187.95,
+    178.5
+   ],
+   "74": [
+    136.95,
+    180.75
+   ]
+  },
+  "flip": true,
+  "flip_text": true,
+  "lines": {
+   "72": 588,
+   "74": 590
+  },
+  "out_is_xml": true,
+  "out_order": [
+   72,
+   74
+  ],
+  "out_seen": 2,
+  "out_vs_sorted": true,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx",
+  "sorted": [
+   74,
+   72
+  ],
+  "sorted_text": [
+   74,
+   72
+  ],
+  "with_text": 2,
+  "xml": [
+   72,
+   74
+  ],
+  "xml_text": [
+   72,
+   74
+  ]
+ },
+ {
+  "anchor": 612,
+  "anchor_text": " [그림28 콘텐츠 관리 화면]",
+  "boxes": 10,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "100": [
+    47.55,
+    78.0
+   ],
+   "102": [
+    46.8,
+    16.5
+   ],
+   "104": [
+    28.25,
+    20.35
+   ],
+   "106": [
+    181.8,
+    8.25
+   ],
+   "88": [
+    249.3,
+    321.0
+   ],
+   "90": [
+    229.8,
+    400.5
+   ],
+   "92": [
+    181.8,
+    8.25
+   ],
+   "94": [
+    135.3,
+    8.25
+   ],
+   "96": [
+    100.05,
+    13.5
+   ],
+   "98": [
+    47.55,
+    129.75
+   ]
+  },
+  "flip": true,
+  "flip_text": true,
+  "lines": {},
+  "out_is_xml": false,
+  "out_order": [],
+  "out_seen": 0,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx",
+  "sorted": [
+   104,
+   102,
+   100,
+   98,
+   96,
+   94,
+   92,
+   106,
+   90,
+   88
+  ],
+  "sorted_text": [
+   104,
+   102,
+   100,
+   98,
+   96,
+   94,
+   92,
+   106,
+   90,
+   88
+  ],
+  "with_text": 10,
+  "xml": [
+   88,
+   90,
+   92,
+   94,
+   96,
+   98,
+   100,
+   102,
+   104,
+   106
+  ],
+  "xml_text": [
+   88,
+   90,
+   92,
+   94,
+   96,
+   98,
+   100,
+   102,
+   104,
+   106
+  ]
+ },
+ {
+  "anchor": 268,
+  "anchor_text": "",
+  "boxes": 2,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "2": [
+    6.0130708661417325,
+    264.46740157480315
+   ],
+   "4": [
+    6.639133858267717,
+    166.79771653543307
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {
+   "4": 365
+  },
+  "out_is_xml": false,
+  "out_order": [
+   4
+  ],
+  "out_seen": 1,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx",
+  "sorted": [
+   2,
+   4
+  ],
+  "sorted_text": [
+   2,
+   4
+  ],
+  "with_text": 2,
+  "xml": [
+   2,
+   4
+  ],
+  "xml_text": [
+   2,
+   4
+  ]
+ },
+ {
+  "anchor": 275,
+  "anchor_text": "",
+  "boxes": 2,
+  "coord_ok": true,
+  "coord_ok_text": true,
+  "coord_why": [],
+  "coords": {
+   "6": [
+    0.75,
+    21.55
+   ],
+   "8": [
+    0.75,
+    319.55
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {
+   "6": 367,
+   "8": 369
+  },
+  "out_is_xml": true,
+  "out_order": [
+   6,
+   8
+  ],
+  "out_seen": 2,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/docx-corpus/files/db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx",
+  "sorted": [
+   6,
+   8
+  ],
+  "sorted_text": [
+   6,
+   8
+  ],
+  "with_text": 2,
+  "xml": [
+   6,
+   8
+  ],
+  "xml_text": [
+   6,
+   8
+  ]
+ },
+ {
+  "anchor": 0,
+  "anchor_text": "",
+  "boxes": 2,
+  "coord_ok": false,
+  "coord_ok_text": false,
+  "coord_why": [
+   "align"
+  ],
+  "coords": {
+   "0": [
+    null,
+    null
+   ],
+   "2": [
+    null,
+    null
+   ]
+  },
+  "flip": false,
+  "flip_text": false,
+  "lines": {
+   "0": 6,
+   "2": 11
+  },
+  "out_is_xml": true,
+  "out_order": [
+   0,
+   2
+  ],
+  "out_seen": 2,
+  "out_vs_sorted": false,
+  "part": "word/document.xml",
+  "path": "05_external/data/pandoc/fixtures/text_in_shape_format.docx",
+  "sorted": [],
+  "sorted_text": [],
+  "with_text": 2,
+  "xml": [
+   0,
+   2
+  ],
+  "xml_text": [
+   0,
+   2
+  ]
+ }
+]

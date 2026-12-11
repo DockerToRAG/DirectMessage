@@ -1,0 +1,76 @@
+# Q-85 · ③ 의 순서 오라클 — 후보마다 자리 수
+
+자리의 분모
+   읽을 본문 상자가 있는 문서            32
+   상자가 2개 이상인 묶음 (자리 전체)      28
+   그 가운데 증인 밖                   26
+   XML 순서 ≠ (y, x) 순서 인 묶음        12
+   그 가운데 증인 밖                   11
+
+## ㉠ 골든 4문서 — 상자 수
+
+   00_test/L1_naive_spec.docx               0상자
+   00_test/L1_spec02.docx                   0상자
+   00_test/L2_complex_spec.docx             0상자
+   00_test/L2_math_spec.docx                0상자
+   네 문서의 상자 합 0 → **답하는 자리 0 / 28**
+
+## ㉡ pandoc
+
+   이 기계에 설치됐는가        없다
+   녹음된 점수 파일의 케이스    79
+   그 가운데 상자 문서        3 / 32
+     05_external/data/pandoc/fixtures/text_in_shape_format.docx
+     05_external/data/pandoc/fixtures/textbox_image.docx
+     05_external/data/pandoc/fixtures/textbox_image_duplicate_encoding.docx
+
+   녹음이 상자 글자를 담는가 — 문서마다
+     text_in_shape_format.docx                    text_in_shape_format.golden.md           담은 단위 4 / 4
+     textbox_image.docx                           textbox_image.golden.md                  담은 단위 0 / 0
+     textbox_image_duplicate_encoding.docx        textbox_image_duplicate_encoding.golde   담은 단위 0 / 0
+     image_with_textbox_caption.docx              image_with_textbox_caption.native        담은 단위 1 / 1
+   상자 글자를 담은 녹음 2 · 담긴 단위 합 5
+
+   묶음의 상자를 **전부** 담아 순서를 말하는 녹음
+     text_in_shape_format.docx                p0     text_in_shape_format.golden.   XML
+   **답하는 자리 1 / 28** · 역전 묶음에서 0 / 11
+
+## ㉢ 외부 주석 평문
+
+   녹음이 상자 글자를 담는가 — 문서마다
+     finance_019.docx                             finance_019.tables.json                  담은 단위 5 / 23
+     finance_019.docx                             finance_019.tables.xlsx                  담은 단위 0 / 23
+     text_in_shape_format.docx                    text_in_shape_format.golden.md           담은 단위 4 / 4
+     text_in_shape_format.docx                    text_in_shape_format.native              담은 단위 4 / 4
+     textbox_image.docx                           textbox_image.golden.md                  담은 단위 0 / 0
+     textbox_image.docx                           textbox_image.native                     담은 단위 0 / 0
+     textbox_image_duplicate_encoding.docx        textbox_image_duplicate_encoding.golde   담은 단위 0 / 0
+     textbox_image_duplicate_encoding.docx        textbox_image_duplicate_encoding.nativ   담은 단위 0 / 0
+     image_with_textbox_caption.docx              image_with_textbox_caption.native        담은 단위 1 / 1
+   상자 글자를 담은 녹음 4 · 담긴 단위 합 14
+
+   묶음의 상자를 **전부** 담아 순서를 말하는 녹음
+     text_in_shape_format.docx                p0     text_in_shape_format.golden.   XML
+     text_in_shape_format.docx                p0     text_in_shape_format.native    XML
+   **답하는 자리 2 / 28** · 역전 묶음에서 0 / 11
+
+## ㉣ 작성자가 글자에 적은 차례 — 앞머리 수
+
+   묶음                                               상자   역전            앞머리 수           지지 사다리
+   textbox_sample.docx p2                            4    예          4,1,3,2       (y, x) ⓒ  ← 증인 (우리가 만든 것)
+   b718caa5122a1b4dbe4fa4f43f098c71e4 p257           2  아니오              2,3          XML ⓒ
+   b718caa5122a1b4dbe4fa4f43f098c71e4 p286           3    예            4,3,1      둘 다 아니다 ⓑ
+   b718caa5122a1b4dbe4fa4f43f098c71e4 p347          10    예 9,8,7,6,5,4,3,2,       (y, x) ⓐ
+   b718caa5122a1b4dbe4fa4f43f098c71e4 p612          10    예 9,8,7,6,5,4,3,2,       (y, x) ⓐ
+   db822096314e52bdad631dad5d21055647 p268           2  아니오           83,424          XML ⓑ
+
+   ⓐ 모두 수를 가진다          자리 6 / 28 · 증인 밖 5 · **역전 묶음에서 3 / 11**
+   ⓑ 수가 서로 다르다          자리 4 / 28 · 증인 밖 3 · **역전 묶음에서 1 / 11**
+   ⓒ 다르고 빈틈이 없다         자리 2 / 28 · 증인 밖 1 · **역전 묶음에서 0 / 11**
+
+## ㉤ 증인 — **우리가 일부러 섞어 만든 것이다**
+
+   증인 묶음 2 / 전체 묶음 28 — **일반화 근거가 아니다**
+     p2    상자 4 · 역전 예
+     p18   상자 3 · 역전 아니오
+
