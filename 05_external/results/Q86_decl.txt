@@ -1,0 +1,84 @@
+# Q-86 · 글상자 순서를 말할 수 있는 **선언**
+
+문서 371 · 열지 못한 문서 0
+본문 파트 상자 314 (읽을 것 162 · 사본 152)
+상자 있는 문서 32 / 371
+
+## 선언이 **있는/없는** 상자 — 읽을 본문 상자 162 에 대하여
+
+   자리 선언이 `wp:anchor`                        143 / 162
+   자리 선언이 VML `style`                         11 / 162
+   `wp:inline` (자리 없다)                         8 / 162
+   자리 선언을 못 찾았다                                0 / 162
+   `y` 가 수다                                  143 / 162
+   `y` 가 `align`                               2 / 162
+   `x` 가 수다                                  134 / 162
+   `x` 가 `align`                              11 / 162
+   `@relativeHeight` 또는 `z-index` 가 있다       145 / 162
+   `wp:extent/@cy` 가 있다                      143 / 162
+   `wp:docPr/@id` 가 있다                       145 / 162
+   `wp:docPr/@name` 이 있다                     143 / 162
+   이름에 수가 있다                                 142 / 162
+   도형 쪽 `wps:cNvPr/@name` 이 있다                 7 / 162
+   도형 쪽 `a:xfrm/a:off` 가 있다                  151 / 162
+   그림 묶음 `wpg:wgp` 안                           7 / 162
+   표 칸 안                                      13 / 162
+   안긴 상자                                       0 / 162
+   `wp:docPr/@descr` (대체 글) 이 있다               1 / 162
+   변경 추적 `w:ins` 안 (삽입 시각이 있다)                 0 / 162
+   상자 안에 책갈피가 있다                               3 / 162
+   `w:r/@w:rsidR` 이 있다                        21 / 162
+   앵커 문단에 `@w:rsidR` 이 있다                    151 / 162
+   글자 앞머리에 수가 있다                              46 / 162
+   글자가 0 자                                     4 / 162
+   상자 안에 그림이 있다                               13 / 162
+
+## 기준점 (`@relativeFrom`) — 값의 원점이다
+
+   y: (없음) 8 · margin 2 · page 4 · paragraph 137 · vml 11
+   x: (없음) 8 · column 125 · margin 14 · page 4 · vml 11
+
+## 감싸기 · 참·거짓 선언 — **순서를 말하는가**
+
+   wrap              19 · wrapNone 126 · wrapSquare 7 · wrapTopAndBottom 10
+   behind           0 143 · None 19
+   layout_in_cell   0 1 · 1 142 · None 19
+   allow_overlap    0 2 · 1 141 · None 19
+   simple_pos       0 143 · None 19
+   locked           0 142 · 1 1 · None 19
+
+## 읽을 본문 상자가 있는 문서 (경로로 센다 · F-70)
+
+   00_test/textbox_sample.docx                                                8상자     71자
+   00_test/witness/tdf164065.docx                                             1상자      8자
+   00_test/witness/tdf81345.docx                                              5상자   1732자
+   00_test/witness/textbox-table.docx                                         1상자     16자
+   05_external/data/au_gov/dtf_model_report_p1.docx                           7상자    200자
+   05_external/data/au_gov/ga_technical_148546.docx                           6상자    450자
+   05_external/data/bizdocbench/files/finance_019.docx                       22상자    556자
+   05_external/data/docx-corpus/files/03cd29dc2f67a29e0fb011b58e6c07ab377c3b677a38fa29710e735a3bb43575.docx   1상자      5자
+   05_external/data/docx-corpus/files/18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aaeee3b9c0e331229816bd.docx   2상자      4자
+   05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx   1상자     91자
+   05_external/data/docx-corpus/files/20b336afb741a720701a2dc38546c8cae4ef218ac640159cc098bb27b7f27746.docx   1상자     16자
+   05_external/data/docx-corpus/files/3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx   2상자    299자
+   05_external/data/docx-corpus/files/37fe3a2b2278f1ecdb74ad0500a38d62c997031ada34231db72069c063670235.docx   8상자    377자
+   05_external/data/docx-corpus/files/3db55962180e98aa0004b1a1b9e671b606b0a1cdc560a3461d3afa4031d6bd4a.docx   3상자     63자
+   05_external/data/docx-corpus/files/528b6aebd096705347eaf972160ccc2fbb49e7d85744d21769c0e327a89fe280.docx   4상자      8자
+   05_external/data/docx-corpus/files/654800ddeb92adea6e43d718af3e880628b15b741e09722a2c25ad46a6db3d15.docx   1상자     25자
+   05_external/data/docx-corpus/files/6846163b6465e4d72c3052a54bf987d5b506a0039adc7c1c6f6025490584dd33.docx   3상자    102자
+   05_external/data/docx-corpus/files/6fdbcb0e5df376235093094c63d511e889976c9fb5fbd92bae79bf142e892a2b.docx   1상자    857자
+   05_external/data/docx-corpus/files/75edd9084ec9aa981de1d4372655ecaa52c7251f7ae9061dd61083a1dd29dfe9.docx   1상자    511자
+   05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx   1상자    334자
+   05_external/data/docx-corpus/files/8de00ce0b1edea00e7a98138b95fe13906cd17c3b706c683b4c2b4c5c23a2be5.docx   1상자     30자
+   05_external/data/docx-corpus/files/963cce32a7108f33923bf5930f1b8dfc8c0263fafdcda1a0c280db3aed334273.docx   2상자   1077자
+   05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx   1상자      0자
+   05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx  58상자   1771자
+   05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx   1상자      4자
+   05_external/data/docx-corpus/files/db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx  10상자    630자
+   05_external/data/docx-corpus/files/dc73b28993fa8893faadc55255144f31617436eed2ff73907db25c387acb2357.docx   1상자    163자
+   05_external/data/docx-corpus/files/f75e766484ce5d8f9fbb118860eefa84cfe9ee8150a1f3cfe9a7929bcb0e53a5.docx   4상자     36자
+   05_external/data/pandoc/fixtures/text_in_shape_format.docx                 2상자    138자
+   05_external/data/pandoc/fixtures/textbox_image.docx                        1상자      0자
+   05_external/data/pandoc/fixtures/textbox_image_duplicate_encoding.docx     1상자      0자
+   05_external/data/pandoc/repo/test/docx/image_with_textbox_caption.docx     1상자    164자
+
