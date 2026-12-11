@@ -1,0 +1,116 @@
+# D-91 — 푸는 경로와 `(가)` 의 테두리
+
+문서 359 · 읽지 못한 문서 4 · 표 1055 · 푸는 문서 39
+
+| 판정 | 사유 | 표 |
+|---|---|---:|
+| 둔다 | 보이는 선 10구간 | 6 |
+| 둔다 | 보이는 선 13구간 | 2 |
+| 둔다 | 보이는 선 1구간 | 4 |
+| 둔다 | 보이는 선 22구간 | 1 |
+| 둔다 | 보이는 선 2구간 | 24 |
+| 둔다 | 보이는 선 3구간 | 1 |
+| 둔다 | 보이는 선 4구간 | 5 |
+| 둔다 | 보이는 선 5구간 | 2 |
+| 둔다 | 보이는 선 6구간 | 1 |
+| 둔다 | 보이는 선 7구간 | 15 |
+| 둔다 | 칸 음영 1칸 | 1 |
+| 둔다 | 칸 음영 3칸 | 1 |
+| 둔다 | 칸 음영 5칸 | 1 |
+| 둔다 | 퇴화가 아니다 | 817 |
+| 푼다 | (가) 1×1 | 144 |
+| 푼다 | (나) 정렬용 | 30 |
+
+| 종류 | 푼다 | 둔다 |
+|---|---:|---:|
+| data | 1 | 815 |
+| degenerate_col | 6 | 36 |
+| degenerate_row | 167 | 27 |
+| grid | 0 | 3 |
+
+푼다 174 / 1055 · 둔다 881 / 1055
+
+## `(가) 1×1` 로 풀리는 표의 테두리
+
+보이는 선 있다 71 · 없다 73 · 합 144
+푸는 표 전체에서의 몫: 71 / 174
+
+### 테두리를 가졌는데 풀리는 표 (전수)
+
+   00_test/L2_complex_spec.docx                                             body[77]     선 4구간
+   05_external/data/bizdocbench/files/legal_021.docx                        body[0]      선 4구간
+   05_external/data/docx-corpus/files/07eecf7ad737871ca1956758fba71910a6ad9fcf463d521400c010736a533505.docx body[13]     선 4구간
+   05_external/data/docx-corpus/files/07eecf7ad737871ca1956758fba71910a6ad9fcf463d521400c010736a533505.docx body[17]     선 4구간
+   05_external/data/docx-corpus/files/0b68e761e0f3fd8b1d2de82219ced54645157b4534aa70f655bba5e0bf6e383c.docx body[0]      선 4구간
+   05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx body[27]     선 4구간
+   05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx body[38]     선 4구간
+   05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx body[42]     선 4구간
+   05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx body[48]     선 4구간
+   05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx body[52]     선 4구간
+   05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx body[56]     선 4구간
+   05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx body[60]     선 4구간
+   05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx body[397]    선 4구간
+   05_external/data/docx-corpus/files/3d59ed83b9fec145ab0c3a5a7055586116caab58144820f13dcec4589a8b0996.docx body[14]     선 4구간
+   05_external/data/docx-corpus/files/3d59ed83b9fec145ab0c3a5a7055586116caab58144820f13dcec4589a8b0996.docx body[20]     선 4구간
+   05_external/data/docx-corpus/files/3d59ed83b9fec145ab0c3a5a7055586116caab58144820f13dcec4589a8b0996.docx body[43]     선 4구간
+   05_external/data/docx-corpus/files/621e0b4ec2e53425c15927e485e84f3f1e42db648bfb3e54dc72e6e94babe676.docx body[7]      선 4구간
+   05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx body[0].r0c0[0].r0c0[0].r2c0[16].r0c0[0] 선 4구간
+   05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx body[0].r0c0[0].r0c0[0].r2c0[18].r0c0[0] 선 1구간
+   05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx body[0].r0c0[0].r0c0[0].r2c0[24].r0c0[0] 선 1구간
+   05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx body[0].r0c0[0].r0c0[0].r2c0[30].r0c0[0] 선 1구간
+   05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx body[0].r0c0[0].r0c0[0].r2c0[36].r0c0[0] 선 1구간
+   05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx body[0].r0c0[0].r0c0[0].r2c0[40].r0c0[0] 선 1구간
+   05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx body[0].r0c0[0].r0c0[0].r2c0[4].r0c0[0] 선 1구간
+   05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx body[0].r0c0[0].r0c0[0].r2c0[8].r0c0[0] 선 1구간
+   05_external/data/docx-corpus/files/80b2f61a7e712db0bf6008e48f5a8339b019e1fd4517210d57a45e54958f5e03.docx body[1]      선 4구간
+   05_external/data/docx-corpus/files/80b2f61a7e712db0bf6008e48f5a8339b019e1fd4517210d57a45e54958f5e03.docx body[4]      선 4구간
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx body[11]     선 4구간
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx body[223]    선 4구간
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx body[234]    선 4구간
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx body[459]    선 4구간
+   05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx body[27]     선 4구간
+   05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx body[29]     선 4구간
+   05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx body[31]     선 4구간
+   05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx body[33]     선 4구간
+   05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx body[35]     선 4구간
+   05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx body[37]     선 4구간
+   05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx body[39]     선 4구간
+   05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx body[4]      선 4구간
+   05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx body[8]      선 4구간
+   05_external/data/docx-corpus/files/a57732c3537d9d458a0f8b7b7c73a47e8c83e23f07b4ed4c90ecac290983d9d8.docx body[66]     선 4구간
+   05_external/data/docx-corpus/files/b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx body[124]    선 4구간
+   05_external/data/docx-corpus/files/b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx body[14]     선 4구간
+   05_external/data/docx-corpus/files/b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx body[26]     선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[103]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[105]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[116]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[122]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[128]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[13]     선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[162]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[231]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[236]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[244]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[247]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[250]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[254]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[259]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[283]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[288]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[293]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[297]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[310]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[358]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[369]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[391]    선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[71]     선 4구간
+   05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx body[94]     선 4구간
+   05_external/data/docx-corpus/files/d7bdf2fa9f11b77b0a0592d5b82db1044effc71ae7f2fe74827a7e6ed557e2be.docx body[10]     선 4구간
+   05_external/data/docx-corpus/files/d7bdf2fa9f11b77b0a0592d5b82db1044effc71ae7f2fe74827a7e6ed557e2be.docx body[8]      선 4구간
+   05_external/data/docx-corpus/files/dc388899988415e73828f8f7d918eb24a0529583b58b40035c2f68174236d81f.docx body[13]     선 1구간
+
+### 읽지 못한 문서
+   05_external/data/pandoc/fixtures/alternate_document_path.docx  (ValueError)
+   05_external/data/au_gov/pc_productivity_vol3  (FileNotFoundError)
+   copy.docx  (FileNotFoundError)
+   00_test/~$_naive_spec.docx  (BadZipFile)
