@@ -40,7 +40,6 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import emit, ir0, materialize, parse           # noqa: E402
 from word2md.dla import pipeline, walk                      # noqa: E402
-from word2md.ir1 import tree                                # noqa: E402
 
 # D7b 의 패턴과 **같은 것을 쓴다** — 다른 패턴을 적으면 두 곳이 갈린다
 _CAPTION = re.compile(r"^\s*(표|그림|Table|Figure|도|사진)\s*\d")
@@ -256,10 +255,11 @@ def main(argv=()) -> int:
             doc = parse.parse(path)
             inv._SRC[id(doc)] = path
             out = pipeline.run(doc)
+            # 트리 구성도 이 호출 안에서 일어난다 (`Result.tree`) — 그
+            # 충돌도 이 `try` 가 잡는다
             done = materialize.apply(out.refined, out.tables,
                                      walk.tables(doc))
             page = emit.render(doc, out, done)
-            tree.build(done.nodes)
         except Exception as blow:              # noqa: BLE001
             print("%-26s **충돌**  %s" % (case[:26], blow))
             broken += 1
@@ -285,7 +285,7 @@ def main(argv=()) -> int:
 
         # I8 — 출력이 글자를 잃지 않았는가. 그 자리에서 낸 MD 로 본다
         leaves = [(emitted._family(n.container), n.path, emitted._flat(n.text))
-                  for n in tree.build(done.nodes).nodes()
+                  for n in done.tree.nodes()
                   if n.tag != "artifact" and n.container not in emitted.SKIP
                   and emitted._flat(n.text)]
         flat = emitted._flat(page.markdown)

@@ -4,7 +4,7 @@
 명세: `02_docs/spec/materialize.md`.
 
 ```
-IR₀  →  DLA(라벨)  →  IR₁(평면)  →  **여기**  →  트리  →  Emitter
+IR₀  →  DLA(라벨)  →  태그 열  →  **여기**  →  IR₁(트리)  →  Emitter
 ```
 
 ## 선언적 배치
@@ -15,11 +15,12 @@ IR₀  →  DLA(라벨)  →  IR₁(평면)  →  **여기**  →  트리  →  
 
 인접과 정위치 판정은 **원문 순서** 기준이다.
 
-## 합성 노드를 만들지 않는다
+## 잎은 IR₀ 에서만 온다
 
-IR₀ 에 없는 노드를 만들면 I2 의 `IR₀ 에 없는 경로` 와 I4 의 추적성이 동시에
-걸린다. 필요한 것은 노드가 아니라 **맥락**이고, 맥락은 `attrs` 로 간다
-(명세 §1-1 attrs 경계 원칙).
+**잎은 IR₀ 에서만 온다. 그릇(Section · Title · 나뉜 표 · 상자 묶음)은 만들 수
+있다.** IR₀ 에 없는 잎을 만들면 I2 의 `IR₀ 에 없는 경로` 와 I4 의 추적성이
+동시에 걸린다. 필요한 것은 새 잎이 아니라 **맥락**이고, 맥락은 `attrs` 로
+간다 (명세 §1-1 attrs 경계 원칙).
 
 ## 지금은 항등이다
 
@@ -34,12 +35,13 @@ from __future__ import annotations
 import collections
 import dataclasses
 import re
-from typing import Dict, List, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import canon as _canon
 from . import ir0
 from .dla import refined
 from .dla import stats as _stats
+from .ir1 import tree as _tree
 
 # 셀 경로의 마지막 칸 — `body[75].r2c1` → (`body[75]`, 2, 1)
 _CELL = re.compile(r"^(.*)\.r(\d+)c(\d+)$")
@@ -69,12 +71,15 @@ class Move:
 
 @dataclasses.dataclass(frozen=True)
 class Result:
-    """Materialize 의 산출물. **순서와 그 순서를 설명하는 기록.**"""
+    """Materialize 의 산출물. **순서와 그 순서를 설명하는 기록**, 그리고 트리."""
 
     nodes: Tuple[refined.Node, ...] = ()
     moves: Tuple[Move, ...] = ()
     # 규칙이 자리를 찾지 못한 곳. 진단으로 간다 — 추측으로 메우지 않는다
     notes: Tuple[str, ...] = ()
+    # IR₁ — 최종 태그 열(`nodes`)을 묶은 트리. **여기서 한 번 만든다**
+    # (D-127). Emitter 와 검사기는 다시 만들지 않고 이것을 읽는다
+    tree: Optional[_tree.Group] = None
 
 
 def span(order: Sequence[str], path: str) -> List[str]:
@@ -234,7 +239,7 @@ def _anchor(nodes: List[refined.Node],
 
     ## 왜 노드를 쪼개지 않는가
 
-    쪼개면 IR₀ 에 없는 노드가 생기고 I2 의 `IR₀ 에 없는 경로` 와 I4 의
+    쪼개면 IR₀ 에 없는 잎이 생기고 I2 의 `IR₀ 에 없는 경로` 와 I4 의
     추적성이 동시에 걸린다 (명세 §1-1). 필요한 것은 노드가 아니라 **맥락**이고,
     맥락은 `attrs` 로 간다. Emitter 는 자기 노드의 `attrs` 만 읽어 두 블록으로
     낸다.
@@ -622,7 +627,9 @@ def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
                        reason=reason)
                   for path, reason in sorted(record,
                                              key=lambda x: (last[x[0]], x[1])))
-    return Result(nodes=tuple(final), moves=moves, notes=tuple(notes))
+    done = tuple(final)
+    return Result(nodes=done, moves=moves, notes=tuple(notes),
+                  tree=_tree.build(done))
 
 
 def check(before: Sequence[refined.Node], result: Result) -> str:

@@ -96,7 +96,6 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 from word2md import emit, materialize, parse                # noqa: E402
 from word2md.__main__ import convert                        # noqa: E402
 from word2md.dla import pipeline, walk                      # noqa: E402
-from word2md.ir1 import tree                                # noqa: E402
 
 # 내보내지 않는 컨테이너 (`emitter.md` §2-13)
 SKIP = ("header", "footer")
@@ -164,7 +163,7 @@ def _leaves(doc):
     result = materialize.apply(labels.refined, labels.tables,
                                walk.tables(doc))
     out = []
-    for node in tree.build(result.nodes).nodes():
+    for node in result.tree.nodes():
         if node.tag == "artifact" or node.container in SKIP:
             continue
         body = _flat(node.text)

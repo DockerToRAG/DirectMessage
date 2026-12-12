@@ -32,7 +32,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import ir0, materialize, parse          # noqa: E402
-from word2md.ir1 import tree                         # noqa: E402
 from word2md.dla import pipeline, walk               # noqa: E402
 
 # 증인의 기댓값. **글자로 적는다** — 제품 코드에서 유도하지 않는다
@@ -63,7 +62,7 @@ def once(doc):
     done = materialize.apply(labels.refined, labels.tables,
                              walk.tables(doc), pages=labels.pages1)
     return ([node.path for node in done.nodes],
-            leaves(tree.build(done.nodes), []))
+            leaves(done.tree, []))
 
 
 def witness(bad: list) -> None:

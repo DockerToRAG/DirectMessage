@@ -3,6 +3,10 @@
 이 문서는 승인 없이 수정하지 않는다. 명세에 없는 판단이 필요하면 임의로 정하지
 말고 질문한다.
 
+> **이름이 바뀌었다** (D-121 · D-127 · 2026-12-12). 평평한 열은 **태그 열**이라
+> 부르고, **IR₁ 은 Materialize 가 만든 트리**다. 이 문서는 그 전에 쓰였다 —
+> 이름 때문에 고친 곳은 §1 도식뿐이고, 나머지 본문의 이름은 다시 쓰지 않았다.
+
 관련 문서: [재귀 규약](recursion_contract.md) · [불변식](invariants.md)
 
 ---
@@ -12,8 +16,9 @@
 ```
 IR₀          물리. OOXML 선언의 무손실 전사
   ↓ DLA Pass        apply(IR₀, labels) → labels        구조를 바꾸지 않는다
-IR₁          논리. 라벨이 붙은 노드 집합 (평면)
+태그 열      라벨이 붙은 노드 집합 (평면)
   ↓ Materialize     splice · merge · 트리 구성          구조를 바꾼다
+IR₁          논리. Materialize 가 만든 트리
   ↓ Emitter         → Markdown
 ```
 
@@ -61,8 +66,11 @@ Node {
 }
 
 Edge  contain  부모 → 자식 (Materialize 가 만든다)
-      ref      caption_of | footnote | xref | hyperlink
+      ref      caption_of | nested_table | anchor
 ```
+
+`ref` 간선은 셋이다 (D-139). 각주·하이퍼링크는 IR₀ 인라인 참조이고 하강이
+푼다 (D-131). 상호 참조(`xref`) 간선은 만들지 않는다.
 
 `id` 가 **경로이고 그것이 `container` 와 `order` 를 유도한다.** 별 필드로 두지
 않는 이유: 경로에서 기계적으로 뽑히는 값을 따로 저장하면 둘이 어긋날 수 있다.

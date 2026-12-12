@@ -103,7 +103,7 @@ def _render() -> str:
             out.append("%s | move | %s | %d → %d | %s"
                        % (case, move.id, move.before, move.after,
                           move.reason))
-        _walk(tree.build(done.nodes), 0, case, out)
+        _walk(done.tree, 0, case, out)
     return "\n".join(out) + "\n"
 
 

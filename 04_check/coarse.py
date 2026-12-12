@@ -51,7 +51,6 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 from word2md import emit, materialize, parse            # noqa: E402
 from word2md.__main__ import convert                    # noqa: E402
 from word2md.dla import pipeline, walk                  # noqa: E402
-from word2md.ir1 import tree                            # noqa: E402
 
 _HEAD = re.compile(r"^(#{1,6})\s+(.*)$")
 _MARK = re.compile(r"\*{1,3}|`|~~")
@@ -266,7 +265,7 @@ def _ids(case: str):
     done = materialize.apply(out.refined, out.tables, walk.tables(doc))
     emit.render(doc, out, done)          # 미디어 번호를 매기는 쪽과 같은 경로
     found = {}
-    for node in tree.build(done.nodes).nodes():
+    for node in done.tree.nodes():
         key = _flat(node.text)
         if key and key not in found:
             found[key] = node.path

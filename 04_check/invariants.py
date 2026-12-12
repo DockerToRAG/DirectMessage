@@ -79,7 +79,7 @@ def _leaves(doc, out):
 
     끝단을 봐야 그 구멍이 닫힌다.
     """
-    return tuple(tree.build(_done(doc, out).nodes).nodes())
+    return tuple(_done(doc, out).tree.nodes())
 
 
 def _i1(doc, out) -> str:
@@ -107,7 +107,7 @@ def _i1(doc, out) -> str:
 
     # (c) 묶음이 순서를 바꾸지 않았는가
     left = [node.path for node in done.nodes]
-    right = [node.path for node in tree.build(done.nodes).nodes()]
+    right = [node.path for node in done.tree.nodes()]
     if left != right:
         cut = next((i for i in range(min(len(left), len(right)))
                     if left[i] != right[i]), min(len(left), len(right)))

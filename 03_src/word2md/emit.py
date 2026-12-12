@@ -1101,7 +1101,7 @@ def render(doc: ir0.Document, labels, result,
     pen = _Pen(source, tables, marks, result.nodes, prefix=prefix,
                numbers=labels.numbers)
 
-    root = tree.build(result.nodes)
+    root = result.tree
     body: List[str] = []
     for member in root.members:
         if isinstance(member, tree.Group):
