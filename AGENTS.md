@@ -209,7 +209,7 @@ Layer 2·3 요소를 입력에서 만났을 때의 동작은 요구사항 명세
 for c in roundtrip headings tables numbering rels order captions \
          invariants snapshot labels ir1 emitted output golden coarse \
          robust pages once segs fields tocs borders canon fullrow \
-         numcount startover roster; do
+         numcount startover roster reparse; do
   PYTHONPATH=03_src python3 04_check/$c.py >/dev/null || echo "$c 실패"
 done
 
