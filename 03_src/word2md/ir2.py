@@ -22,13 +22,15 @@ IR₁ 노드가 없으면 빈 값이다. 출력의 한 조각에서 IR₁ 로 �
 남지 않아야 한다.**
 
 ```text
-Unlowered         블록 — 빌린 블록 함수(`emit._group`·`emit._chart_table`)가
-                  낸 문자열 하나. 표 · 그림 묶음 · 차트 · 목록 안의 목록 아닌
-                  묶음 (Q-90c 까지)
 UnloweredInline   인라인 — 서식과 이스케이프가 끝난 글자 (Q-90d 까지)
 UnloweredNest     목록 안에서 **낸 항목 없이** 나온 하위 목록. 붙을 부모
                   항목이 없어 GFM 목록 노드에 못 담는다
+UnloweredGlue     블록 여럿을 **빈 줄로 이은 한 블록**. 목록 항목 · 행 한
+                  줄 안의 차트(제목 + 표)가 지금 그 꼴이다
 ```
+
+블록 임시 노드 `Unlowered`(빌린 블록 함수가 낸 문자열)는 Q-90c 에서 없앴다 —
+표 · 행 묶음 · 그림 묶음 · 차트가 구조 노드로 내려온다.
 
 §7-5 의 `HtmlBlock`·`RawInline` 과 섞지 않는다. 그 둘은 GFM 이 원문을 그대로
 담는 **정식 노드**이고, 이것은 하강이 덜 된 자리다.
@@ -61,14 +63,6 @@ class FootnoteDef:
     """
 
     label: str
-    text: str
-    src: str = ""
-
-
-@dataclasses.dataclass(frozen=True)
-class Unlowered:
-    """**임시 노드** — 아직 내리지 못한 블록. 블록 함수가 낸 문자열 하나다."""
-
     text: str
     src: str = ""
 
@@ -194,16 +188,68 @@ class UnloweredNest:
 class List:
     """목록 — **한 블록**이다(촘촘한 목록).
 
-    `items` 에는 항목 말고 임시 노드 둘이 들어올 수 있다 — 목록 안의 목록
-    아닌 묶음(`Unlowered`)과 `UnloweredNest`.
+    `items` 에는 항목 말고 두 가지가 들어올 수 있다 — `UnloweredNest` 와,
+    목록 안의 목록 아닌 묶음이 낸 **블록**이다. 뒤의 것은 들여 쓰지 않고 한
+    줄씩 붙는다 (GFM 목록 노드에 못 담는 꼴이다). IR₁ 의 목록 묶음은 항목과
+    목록만 담으므로(`tree._nest_list`) 지금 트리에서는 오지 않는다.
     """
 
-    items: Tuple[Union[ListItem, Unlowered, UnloweredNest], ...]
+    items: Tuple[Union[ListItem, UnloweredNest, "Block"], ...]
     src: str = ""
 
 
-Block = Union[Unlowered, FootnoteDef, PageMark, Heading, Paragraph,
-              MathBlock, BlockQuote, List]
+@dataclasses.dataclass(frozen=True)
+class Cell:
+    """표 칸 — **인라인만** 담는다. 여러 문단은 `<br>` 로 이은 한 줄이다.
+
+    글자는 90d 전까지 임시 인라인이다 — 칸 글자를 만드는 판단(목록 표지 ·
+    중첩 표 참조 · 그림 · 머리 굵게 벗기기)이 끝난 글자를 담는다.
+    """
+
+    inlines: Tuple[Inline, ...] = ()
+    src: str = ""
+
+
+@dataclasses.dataclass(frozen=True)
+class Row:
+    """표의 행. 칸 수는 표의 `align` 길이와 같다."""
+
+    cells: Tuple[Cell, ...]
+    src: str = ""
+
+
+@dataclasses.dataclass(frozen=True)
+class Table:
+    """GFM 표 — **한 블록**이다. 행 사이에 빈 줄이 들어가면 표가 끊긴다.
+
+    `align` 은 열마다 하나 — `"center"` 면 `:---:`, 빈 값이면 `---` 다.
+    `head` 는 첫 행(GFM 머리)이고 `rows` 가 그 아래다. 머리를 무엇으로 둘지
+    (빈 머리 행 · D-92)는 ℓ 이 정했다.
+    """
+
+    align: Tuple[str, ...]
+    head: Row
+    rows: Tuple[Row, ...] = ()
+    src: str = ""
+
+
+@dataclasses.dataclass(frozen=True)
+class UnloweredGlue:
+    """**임시 노드** — 블록 여럿을 **빈 줄로 이어 한 블록**으로 찍는다.
+
+    차트(제목 문단 + 표)가 목록 항목이나 행 한 줄 안에 놓이면 지금 출력은
+    둘을 **한 블록**으로 낸다. 항목의 둘째 블록부터는 표지 폭만큼 들여
+    찍히고, 행 한 줄은 블록을 하나씩 세고 잇으므로 둘로 나누면 꼴이
+    바뀐다 — 꼴을 바꾸는 것은 판단 변경이다. 블록 자리(문서 · 인용)에서는
+    ℓ 이 풀어 두 블록으로 둔다 — 찍은 바이트가 같다.
+    """
+
+    blocks: Tuple["Block", ...]
+    src: str = ""
+
+
+Block = Union[FootnoteDef, PageMark, Heading, Paragraph, MathBlock,
+              BlockQuote, List, Table, UnloweredGlue]
 
 
 @dataclasses.dataclass(frozen=True)

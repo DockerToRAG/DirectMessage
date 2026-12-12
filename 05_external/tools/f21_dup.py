@@ -38,6 +38,21 @@ from word2md import canon as _canon                         # noqa: E402
 from word2md import emit, materialize, parse                # noqa: E402
 from word2md.dla import pipeline, walk                      # noqa: E402
 
+# **Q-90c 부터 이 계측은 눈이 먼다 — 멈춘다.** 제품이 표를 ℓ(`lower._table`)
+# 에서 구조 노드로 내리고 `emit._group` 이 없어졌다. 바꿔 끼우면 아무도 부르지
+# 않는 이름을 하나 더할 뿐이라 표의 출력을 하나도 못 집으면서 오류를 내지
+# 않는다. 새 자리를 가로채게 고치면 값을 다시 내야 하므로 고치지 않는다
+# (Q-90c 카드 §3-3)
+try:
+    from word2md import lower as _lower                     # noqa: E402
+except ImportError:                                         # Q-90a 이전 제품
+    _lower = None
+if _lower is not None and hasattr(_lower, "_table"):
+    raise SystemExit(
+        "f21_dup 멈춤 — 표가 `lower._table` 에서 구조 노드로 내려가고 "
+        "`emit._group` 을 지나지 않는다 (Q-90c). 그 입구를 감싸 표의 출력 "
+        "줄을 집는 이 도구는 표를 하나도 못 본다")
+
 
 def row_text(table, index):
     out = []

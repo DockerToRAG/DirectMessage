@@ -43,6 +43,22 @@ import word2md.__main__ as _cli                             # noqa: E402
 from word2md.dla import headings as _headings               # noqa: E402
 from word2md.dla import pipeline, walk                      # noqa: E402
 
+# **Q-90c 부터 이 계측은 눈이 먼다 — 멈춘다.** 제품이 표 · 행 묶음을
+# ℓ(`lower._table` · `lower._row`)에서 구조 노드로 내리고 `emit._group` ·
+# `emit._data_table` 이 없어졌다. 바꿔 끼우면 아무도 부르지 않는 이름을 더할
+# 뿐이라 흉내낸 규칙이 출력에 닿지 않으면서 오류를 내지 않는다. 새 자리를
+# 가로채게 고치면 값을 다시 내야 하므로 고치지 않는다 (Q-90c 카드 §3-3)
+try:
+    from word2md import lower as _lower                     # noqa: E402
+except ImportError:                                         # Q-90a 이전 제품
+    _lower = None
+if _lower is not None and hasattr(_lower, "_table"):
+    raise SystemExit(
+        "u2_worker 멈춤 — 표와 행 묶음이 `lower._table` · `lower._row` 에서 "
+        "구조 노드로 내려가고 `emit._group` · `emit._data_table` 을 지나지 "
+        "않는다 (Q-90c). 그 둘을 바꿔 끼워 규칙을 흉내내는 이 도구는 "
+        "흉내가 출력에 닿지 않는다")
+
 import re                                                   # noqa: E402
 
 DEGEN = ("degenerate_row", "degenerate_col")

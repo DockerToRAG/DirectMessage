@@ -57,6 +57,7 @@ from word2md import ir0                              # noqa: E402
 from word2md import parse                            # noqa: E402
 from word2md.__main__ import convert                 # noqa: E402
 from word2md import emit                             # noqa: E402
+from word2md import lower                            # noqa: E402
 from word2md import materialize                      # noqa: E402
 from word2md.dla import pages as _pages              # noqa: E402
 from word2md.dla import pipeline, refined            # noqa: E402
@@ -274,13 +275,18 @@ def witness(bad: list) -> None:
         return {node.path: dict(node.attrs) for node in done}
 
     def made(rows):
-        """`_carry_pages` → `emit._page_mark`. 한 블록이 내는 줄들."""
+        """`_carry_pages` → ℓ(`lower.page_mark`) → E. 한 블록이 내는 줄들."""
         nodes = tuple(refined.Node(path=p, tag=t) for p, t, _, _ in rows)
         pages = tuple(_pages.PageLabel(path=p, page=n, span=s,
                                        source="cached")
                       for p, _, n, s in rows)
         done = materialize._carry_pages(nodes, pages)
-        return {node.path: emit._page_mark(node) for node in done}
+        shown = {}
+        for node in done:
+            mark = lower.page_mark(node)
+            shown[node.path] = ([emit._BLOCK[type(mark)](mark)]
+                                if mark is not None else [])
+        return shown
 
     got = run((("body[0]", "text", 1, (1, 2)),
                ("body[1]", "text", 2, (2, 2))))
