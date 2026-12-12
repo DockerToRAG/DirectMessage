@@ -69,6 +69,21 @@ D7b 가 간선을 만들지 못한 자리(`미귀속`)는 **틀림이 아니다.
 
 `sample.docx` 는 정답지가 없으므로 채점하지 않고 라벨만 출력한다.
 
+## 합성 증인 — **F-78** (표로 나가는 퇴화 표의 캡션)
+
+캡션을 표 앞뒤로 가르는 것은 **표로 나가는 표**다 — `data` 이거나, 퇴화
+표인데 풀지 않는 것(`unwrap` 이 없다 · D-91). 가르는 조건이 `data` 에만
+묶여 있으면 선이 있어 표로 나가는 퇴화 표의 캡션이 **어느 갈래에서도
+나가지 않는다** — D-92 가 "표로 나가는가" 를 `unwrap` 으로 읽기로 정했는데
+그 한 자리가 빠졌던 것이다. 바뀐 자리가 상시 집합 밖의 문서에만
+있었으므로 합성한다 (`05_external/DEFECTS.md` F-78).
+
+    선이 있는 1행 × 3열 표 · 그 **아래**에 선언된 캡션
+    → `**표 9. 선이 있는 한 행 표**` 가 표 **위에 한 번** 나간다
+
+캡션을 표 아래에 둔 까닭: M2′ 가 옮긴 **배치된 순서**로 가르는지도 함께
+본다. 원문 경로 순서로 가르면 캡션이 표 뒤로 간다.
+
 사용법:
 
     PYTHONPATH=03_src python3 04_check/captions.py
@@ -80,11 +95,14 @@ import glob
 import os
 import re
 import sys
+import tempfile
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import ir0, materialize, parse             # noqa: E402
+from word2md.__main__ import convert                    # noqa: E402
 from word2md.dla import captions, walk                  # noqa: E402
 from word2md.dla import tables as dtables               # noqa: E402
 from word2md.dla import pipeline                        # noqa: E402
@@ -400,6 +418,97 @@ def _placement():
     return good, bad, skip
 
 
+# ── F-78 증인의 기댓값. **글자로 적는다** ────────────────────────────
+#
+# frontmatter 와 쪽 표식을 뺀 뒤의 **빈 줄 아닌 줄** 전부다
+F78 = (
+    "머리 문단이다.",
+    "**표 9. 선이 있는 한 행 표**",
+    "|  |  |  |",
+    "| --- | --- | --- |",
+    "| 하나 | 둘 | 셋 |",
+    "끝 문단.",
+)
+
+_W_TYPES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+            'content-types"><Default Extension="xml" ContentType='
+            '"application/xml"/><Override PartName="/word/document.xml" '
+            'ContentType="application/vnd.openxmlformats-officedocument.'
+            'wordprocessingml.document.main+xml"/></Types>')
+_W_RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+           '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
+           '2006/relationships"><Relationship Id="rId1" Type="http://schemas.'
+           'openxmlformats.org/officeDocument/2006/relationships/'
+           'officeDocument" Target="word/document.xml"/></Relationships>')
+_W_STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+             'wordprocessingml/2006/main">'
+             '<w:style w:styleId="Caption"><w:name w:val="caption"/>'
+             '</w:style></w:styles>')
+_W_HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+           '<w:document xmlns:w="http://schemas.openxmlformats.org/'
+           'wordprocessingml/2006/main"><w:body>')
+_W_TAIL = "</w:body></w:document>"
+# 선을 표 속성에 직접 둔다 — 퇴화 표가 풀리지 않을 근거다 (D-91 (나))
+_W_LINE = '<w:%s w:val="single" w:sz="4" w:space="0" w:color="auto"/>'
+
+
+def _w_para(body: str, style: str = "") -> str:
+    pr = '<w:pPr><w:pStyle w:val="%s"/></w:pPr>' % style if style else ""
+    return ('<w:p>' + pr + '<w:r><w:t xml:space="preserve">%s</w:t>'
+            '</w:r></w:p>' % body)
+
+
+def _w_cell(body: str) -> str:
+    return "<w:tc>" + _w_para(body) + "</w:tc>"
+
+
+def _f78_doc() -> str:
+    """F-78 증인 — 선이 있어 **표로 나가는** 1행 퇴화 표와 그 아래의 캡션."""
+    borders = ("<w:tblBorders>"
+               + "".join(_W_LINE % side for side in (
+                   "top", "left", "bottom", "right", "insideH", "insideV"))
+               + "</w:tblBorders>")
+    grid = "<w:tblGrid>" + '<w:gridCol w:w="2000"/>' * 3 + "</w:tblGrid>"
+    body = "".join((
+        _w_para("머리 문단이다."),
+        "<w:tbl><w:tblPr>" + borders + "</w:tblPr>" + grid
+        + "<w:tr>" + _w_cell("하나") + _w_cell("둘") + _w_cell("셋")
+        + "</w:tr></w:tbl>",
+        _w_para("표 9. 선이 있는 한 행 표", style="Caption"),
+        _w_para("끝 문단."),
+    ))
+    where = os.path.join(tempfile.gettempdir(), "w2m_captions")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "f78.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", _W_TYPES)
+        zf.writestr("_rels/.rels", _W_RELS)
+        zf.writestr("word/styles.xml", _W_STYLES)
+        zf.writestr("word/document.xml", _W_HEAD + body + _W_TAIL)
+    return path
+
+
+def check_f78() -> int:
+    """F-78 — 표로 나가는 퇴화 표의 캡션이 표 **위에 한 번** 나간다."""
+    markdown, _ = convert(_f78_doc())
+    body = markdown.split("---", 2)[-1]
+    got = tuple(line for line in body.split("\n")
+                if line.strip() and not line.startswith("[Page_"))
+    print()
+    print("══ 합성 증인 — F-78 (표로 나가는 퇴화 표의 캡션) ══")
+    for line in got:
+        print("   %s" % line)
+    ok = got == F78
+    if not ok:
+        print()
+        print("실패 — 줄이 %s 다 (기대 %s)" % (list(got), list(F78)))
+    print()
+    print("F-78 증인 일치: %s" % ("예" if ok else "**아니다**"))
+    return 0 if ok else 1
+
+
 def main() -> int:
     print("══ D7a — 스타일 선언 ══")
     rows, total = _run("declared")
@@ -447,7 +556,11 @@ def main() -> int:
     good, miss, none = _placement()
     print()
     print("M2′ 배치 어긋남 0: %s" % ("예" if miss == 0 else "**아니다**"))
-    return 0 if kept and clean and recall and tight and miss == 0 else 1
+    # **증인을 조건식 뒤에 두지 않는다.** `and` 의 앞이 거짓이면 증인을
+    # 부르지도 않는다 — 정답지 채점과 따로 부르고 따로 센다
+    witness = check_f78()
+    return 0 if (kept and clean and recall and tight and miss == 0
+                 and not witness) else 1
 
 
 if __name__ == "__main__":

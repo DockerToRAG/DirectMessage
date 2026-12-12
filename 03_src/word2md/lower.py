@@ -459,22 +459,6 @@ def _table(group: tree.Group, pen: emit._Pen,
     # 표 노드는 `paragraph` 를 거치지 않으므로 여기서 낸다
     out = _marked(pen.node.get(group.head))
     detail = head.detail if head is not None else group.detail
-    # **데이터 표만 캡션을 앞뒤로 가른다.** 표가 한 블록이라 그 바깥에
-    # 둘 자리가 앞 또는 뒤뿐이기 때문이다. 격자와 퇴화 표는 풀어서 블록이
-    # 여럿이 되므로 **배치된 순서 그대로** 내야 한다 — 가르면 격자의
-    # `그림3 · 캡션3 · 그림4 · 캡션4` 가 `그림3 · 그림4 · 캡션3 · 캡션4`
-    # 로 뭉친다 (실측 `L1_naive body[44]`)
-    captions = ([m for m in group.members
-                 if not isinstance(m, tree.Group) and m.tag == "caption"]
-                if detail == "data" else [])
-    # **배치된 순서**로 가른다. 경로 번호로 보면 Materialize 의 M2′ 가
-    # 옮긴 것을 무시한다 — 실측으로 `표 2` 캡션이 표 뒤로 밀렸다
-    order = [m.path for m in group.members if not isinstance(m, tree.Group)]
-    head_at = order.index(group.head) if group.head in order else 0
-    before = [m for m in captions if order.index(m.path) < head_at]
-    after = [m for m in captions if m not in before]
-    for item in before:
-        out.extend(_member(item, pen, notes))
     # **표로 낼지 풀지는 `unwrap` 이 정한다** (D-91).
     #
     #     data                       늘 표다
@@ -487,6 +471,24 @@ def _table(group: tree.Group, pen: emit._Pen,
     degen = detail in ("degenerate_row", "degenerate_col")
     as_table = detail == "data" or (degen
                                     and not emit._attr(head, "unwrap"))
+    # **표로 나가는 표만 캡션을 앞뒤로 가른다.** 표가 한 블록이라 그
+    # 바깥에 둘 자리가 앞 또는 뒤뿐이기 때문이다. 조건이 `data` 가 아니라
+    # `as_table` 이다 (F-78 · D-92) — `data` 로 가르면 표로 나가는 퇴화
+    # 표의 캡션이 어느 갈래에서도 나가지 않는다. 풀리는 표(격자 · 풀리는
+    # 퇴화 표)는 블록이 여럿이 되므로 **배치된 순서 그대로** 내야 한다 —
+    # 가르면 격자의 `그림3 · 캡션3 · 그림4 · 캡션4` 가
+    # `그림3 · 그림4 · 캡션3 · 캡션4` 로 뭉친다 (실측 `L1_naive body[44]`)
+    captions = ([m for m in group.members
+                 if not isinstance(m, tree.Group) and m.tag == "caption"]
+                if as_table else [])
+    # **배치된 순서**로 가른다. 경로 번호로 보면 Materialize 의 M2′ 가
+    # 옮긴 것을 무시한다 — 실측으로 `표 2` 캡션이 표 뒤로 밀렸다
+    order = [m.path for m in group.members if not isinstance(m, tree.Group)]
+    head_at = order.index(group.head) if group.head in order else 0
+    before = [m for m in captions if order.index(m.path) < head_at]
+    after = [m for m in captions if m not in before]
+    for item in before:
+        out.extend(_member(item, pen, notes))
     if as_table:
         label = _nested_label(head) if head is not None else None
         if label is not None:
