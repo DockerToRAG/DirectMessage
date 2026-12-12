@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import collections
 import glob
+import importlib.util
 import re
 import os
 import sys
@@ -592,6 +593,49 @@ def probe_stars() -> List[str]:
     return []
 
 
+# ── 합성 증인 ⑤ — **글자 보존(I8)이 줄 머리 표지의 막음을 되돌리는가** (F-86) ──
+#
+# 증인 ③ 의 문서를 글자 보존 검사(`04_check/emitted.py`)의 셈으로 다시 본다.
+# 막는 `\` 는 Emitter 가 더한 표기이므로 I8 은 견주기 전에 되돌린다 —
+# 되돌리지 못하면 글자가 그대로 나갔는데도 **잃은 것으로** 센다. 막는 자리가
+# 표지 앞(`\1.`)에서 문장부호 앞(`1\.`)으로 옮겨 간 뒤(F-81) 되돌리기가 그
+# 꼴을 몰랐다 (F-86).
+#
+# 출력 꼴(`1\. x`)은 증인 ③ 이 먼저 못 박는다. 여기서는 I8 의 셈만 본다 —
+# 잎(비교용 정규형)과 잃은 잎의 수다. `emitted` 는 상시 집합에서 이미
+# 빨간불이라 그 안의 증인은 종료 코드를 바꾸지 못한다 (F-82). 그래서 초록
+# 검사기인 여기에 둔다. 기댓값을 **글자로 적는다** (AGENTS.md §6-5).
+LEAD_LEAVES = ("머리문단이다.이문서는줄머리가블록표지인본문문단을담는다.",
+               "1.x", "1)x", "x")
+LEAD_LOST = 0
+
+
+def _load_check(name: str):
+    """`04_check/<name>.py` 를 **그 파일에서** 읽는다 (`robust._load` 와 같은 꼴)."""
+    spec = importlib.util.spec_from_file_location(
+        name, os.path.join(ROOT, "04_check", name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def probe_i8_lead() -> List[str]:
+    """합성 증인 ⑤. **증인 ③ 의 문서에서 I8 이 잃은 잎이 없는가.**"""
+    emitted = _load_check("emitted")
+    path = _lead_doc()
+    leaves = tuple(body for _, _, body
+                   in emitted._leaves(parse.parse(path))[3])
+    if leaves != LEAD_LEAVES:
+        return ["합성⑤ — I8 의 잎이 %s 다 (기대 %s)"
+                % (list(leaves), list(LEAD_LEAVES))]
+    markdown, _ = emitted.convert(path)
+    seen, lost = emitted._check("합성⑤", path, markdown)
+    if lost != LEAD_LOST:
+        return ["합성⑤ — 잎 %d개 중 %d개를 잃은 것으로 센다 (기대 %d)"
+                % (seen, lost, LEAD_LOST)]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 자르지 않는다** (D-48).
 
@@ -971,6 +1015,14 @@ def main(argv=()) -> int:
             print("   %s" % line)
         return 1
     print("합성 증인 ④ 통과 — 강조 벗기기가 글자 `*` 를 표지로 세지 않는다")
+    note = probe_i8_lead()
+    if note:
+        print()
+        print("── 합성 증인 ⑤ (I8 · 줄 머리 표지의 막음) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑤ 통과 — 글자 보존(I8)이 `1\\.` · `1\\)` 의 막음을 되돌린다")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

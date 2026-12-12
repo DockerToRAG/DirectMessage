@@ -19,7 +19,7 @@ frontmatter 의 제목. 그래서 "같다" 로 비교할 수 없고, IR₁ 의 �
 
 ```text
 **굵게** · *기울임* · `코드`    표식을 벗긴다
-\\| · \\# 등                     이스케이프를 되돌린다
+\\| · \\# · 1\\. 등               이스케이프를 되돌린다
 <br>                           줄바꿈으로 되돌린다 (다중 문단 셀)
 공백                            전부 지운다
 ```
@@ -132,7 +132,10 @@ def _family(container: str) -> str:
     return "notes" if container in NOTES else "body"
 
 _MARK = re.compile(r"\*{1,3}|`|~~")
-_ESCAPED = re.compile(r"\\([|#>*+\-\[\]])")
+# 둘째 갈래는 줄 머리 번호 표지의 막음이다 — `1\.` · `1\)`. Emitter 는 `\` 를
+# 표지의 **문장부호 앞**에 둔다 (F-81 · D-143). 숫자 뒤의 것만 되돌린다 —
+# 그 자리 밖의 `\.` · `\)` 는 Emitter 가 더하지 않으므로 글자로 둔다 (F-86)
+_ESCAPED = re.compile(r"\\([|#>*+\-\[\]])|(?<=\d)\\([.)])")
 # Emitter 가 **더한** 문법. 글자가 아니라 표기이므로 비교 전에 걷어낸다
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 _NOTE = re.compile(r"\[\^[^\]]+\]")
@@ -153,6 +156,7 @@ def _flat(text: str) -> str:
         \tag{1}      →  (1)         식 번호는 표기가 바뀐 것이다
         **…** · `…`  →  표식만      원문 글자는 남는다
         \| · \#      →  되돌림      이스케이프는 표기다
+        1\. · 1\)    →  1. · 1)    줄 머리 번호 표지의 막음도 표기다
         <br>         →  줄바꿈      다중 문단 셀의 이음새
         문자 정규화    →  Emitter 와 **같은 표**를 쓴다
 
@@ -169,7 +173,7 @@ def _flat(text: str) -> str:
                                        or []), out)
     out = _LINK.sub(r"\1", out)
     out = _NOTE.sub("", out)
-    out = _ESCAPED.sub(r"\1", out)
+    out = _ESCAPED.sub(r"\1\2", out)
     out = _MARK.sub("", out)
     return "".join(out.split())
 
