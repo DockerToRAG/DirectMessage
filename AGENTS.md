@@ -1,6 +1,6 @@
 # AGENTS.md — word2md
 
-> **작업은 `02_docs/plan/QUEUE.md`에서 시작한다.** 메인 세션은 감독(`SUPERVISOR.md`)이고, 작업과 검증은 서브에이전트 `worker`·`verifier`(`.claude/agents/`)가 맡는다. 보고는 멈춤이 아니다 — 멈춤 조건은 `SUPERVISOR.md` 2절뿐이다.
+> **작업은 `02_docs/plan/QUEUE.md`에서 시작한다.** 메인 세션은 감독(`SUPERVISOR.md`)이고, 작업은 서브에이전트 `worker`(`.claude/agents/`)가 맡는다. **독립 검증(`verifier`)은 결정이 그 결과에 달릴 때만 부른다 — 그 밖에는 감독이 기계 관문을 다시 돌린다 (D-117).** 보고는 멈춤이 아니다 — 멈춤 조건은 `SUPERVISOR.md` 2절뿐이다.
 
 모든 코딩 에이전트(Claude Code, Codex 등)가 따르는 공통 규칙이다. 도구별 추가 규칙은 각 도구의 파일(예: CLAUDE.md)에 둔다.
 
