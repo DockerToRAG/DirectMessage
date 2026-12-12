@@ -45,6 +45,20 @@ from word2md import emit, ir0, materialize, parse           # noqa: E402
 from word2md.dla import pipeline as _pipeline               # noqa: E402
 from word2md.dla import walk as _walk                       # noqa: E402
 
+# **Q-90b 부터 이 계측은 눈이 먼다 — 멈춘다.** 제품이 표 밖 문단과 목록
+# 항목을 ℓ(`lower.paragraph`)에서 직접 내리고 `emit._paragraph` 를 지나지
+# 않는다. 감싸 두면 일부만 보면서 오류를 내지 않는다. 새 자리를 가로채게
+# 고치면 값을 다시 내야 하므로 고치지 않는다 (Q-90b 카드 §3-2)
+try:
+    from word2md import lower as _lower                     # noqa: E402
+except ImportError:                                         # Q-90a 이전 제품
+    _lower = None
+if _lower is not None and hasattr(_lower, "paragraph"):
+    raise SystemExit(
+        "t1_lost 멈춤 — 표 안 목록 항목이 `lower.paragraph` 에서 바로 "
+        "내려가 `emit._paragraph` 를 지나지 않는다 (Q-90b). 들여다본 "
+        "경로로 재는 이 도구는 그 문단을 '사라짐' 으로 센다")
+
 import h1_decl as H1                                        # noqa: E402
 
 _SPACE = re.compile(r"\s+")

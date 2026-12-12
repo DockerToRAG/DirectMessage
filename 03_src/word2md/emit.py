@@ -26,12 +26,17 @@ Materialize 가 `attrs` 로 실어 준다 (`emitter.md` §4).
 
 둘 다 **노드를 읽지 않는다.** 세는 것뿐이다.
 
-## IR₂ 를 거쳐 나간다 (D-122 · Q-90a)
+## IR₂ 를 거쳐 나간다 (D-122 · Q-90a · Q-90b)
 
 `render` 는 ℓ(`lower.py`)로 IR₂ 를 만들고 E(`_write`)로 찍는다. E 는 노드
-종류마다 규칙 하나이고 판단하지 않는다. 이 모듈의 블록 함수(`_group`·
-`_paragraph` 와 그 아래)는 **ℓ 이 빌려 쓰는 중**이다 — 그 문자열이 IR₂ 에서
-`Unlowered` 로 흐르고, 판단이 ℓ 로 옮겨 가면(Q-90b·Q-90c) 여기서 없어진다.
+종류마다 규칙 하나이고 판단하지 않는다.
+
+표 밖의 제목 · 문단 · 캡션 · 인용 · 수식 블록 · 쪽 표식 · 목록은 ℓ 이 직접
+내린다 (Q-90b). 이 모듈의 표 함수(`_group` 과 그 아래)는 **ℓ 이 빌려 쓰는
+중**이다 — 그 문자열이 IR₂ 에서 `Unlowered` 로 흐르고, 판단이 ℓ 로 옮겨
+가면(Q-90c) 여기서 없어진다. 표 함수가 문단 · 목록 · 제목 · 쪽 표식을 그릴
+때 부르는 `_paragraph`·`_list`·`_heading_line`·`_page_mark` 는 **ℓ 을 부르고
+E 로 찍는 어댑터**다 — 판단을 두 벌로 두지 않는다.
 """
 
 from __future__ import annotations
@@ -355,29 +360,14 @@ def _pictures(para: ir0.Paragraph):
 
 def _heading_line(node: refined.Node, body: str,
                   number: str = "", pen: Optional["_Pen"] = None) -> str:
-    """제목 한 줄. **`#` 의 개수를 내는 자리는 여기 하나다.**
+    """제목 한 줄 — 꺼낸 전폭 행(`_data_table` · F-30)이 쓰는 **어댑터**다.
 
-    `_paragraph` 와 `_data_table`(꺼낸 전폭 행 · F-30)이 함께 쓴다. 두 곳이
-    따로 세면 한쪽만 고쳐질 수 있다 — F-30 이 바로 그 꼴이었다.
-
-    수준이 6 을 넘으면 `######` 로 접힌다. Markdown 에 `#` 이 여섯까지만
-    있으므로 접는 것 자체는 피할 수 없다. D-63 (a)② 가 요구한 것은
-    **조용히 접지 않는 것**이므로 `pen.folded` 에 적는다 (D-85) — 적는
-    자리도 여기 하나다.
+    수준과 접힘 기록은 ℓ(`lower.heading`) 한 자리가 정하고 `#` 은 E 가
+    찍는다. 표 밖 제목도 같은 `lower.heading` 을 지난다 — 두 곳이 따로 세면
+    한쪽만 고쳐질 수 있다. F-30 이 바로 그 꼴이었다.
     """
-    raw = 1
-    try:
-        raw = int(node.detail or 1)
-    except ValueError:
-        raw = 1
-    level = max(1, min(6, raw))
-    if pen is not None and raw > 6:
-        pen.folded.append((node.path, raw))
-    # **번호가 있으면 앞에 붙인다** (S-2). `1.1.2 측정 방법` 처럼 번호가
-    # 제목의 일부로 읽히게 한다 — 번호는 꾸밈이 아니라 내용이다
-    if number:
-        body = "%s %s" % (number, body)
-    return "%s %s" % ("#" * level, body)
+    from . import lower
+    return _BLOCK[ir2.Heading](lower.heading(node, body, number, pen))
 
 
 def _attr(node: refined.Node, name: str, fallback: str = "") -> str:
@@ -417,143 +407,28 @@ def _chart_table(chart: ir0.Chart) -> List[str]:
 
 def _paragraph(node: refined.Node, pen: _Pen, indent: str = "",
                lead: bool = True, mark: bool = True) -> List[str]:
-    """문단 하나 — **쪽 표식을 앞에 붙인다.**
+    """문단 하나를 문자열로 — **표 안 경로가 쓰는 어댑터**다 (Q-90c 까지).
 
-    표식을 여기 한 자리에서 내는 이유: `_emit_paragraph` 에 `return` 이
-    여럿이라 각각에 붙이면 하나를 빠뜨린다 (실측으로 겪었다). 얇은
-    감싸개가 그 실수를 없앤다.
+    판단은 ℓ(`lower.paragraph`·`lower.page_mark`)이 하고 여기서는 E 로
+    찍기만 한다. 표 밖 문단은 ℓ 이 직접 내리므로 **이 함수를 지나지
+    않는다** (Q-90b).
 
-    `mark=False` 면 **내지 않는다** — 목록 항목이나 행 묶음 **안**이라서
-    표식이 그 항목의 글자 자리를 차지한다. 실측으로 `- [Page_1]\n
-    Unchecked` 가 나왔다. 그 두 자리는 묶음 쪽에서 미리 낸다.
+    쪽 표식을 앞에 붙인다. `mark=False` 면 **내지 않는다** — 목록 항목이나
+    행 묶음 **안**이라서 표식이 그 항목의 글자 자리를 차지한다. 실측으로
+    `- [Page_1]\nUnchecked` 가 나왔다. 그 두 자리는 묶음 쪽에서 미리 낸다.
+
+    `lead=False` 는 이 블록이 줄 머리에 놓이지 않는다는 뜻이다
+    (`lower.paragraph`). `indent` 는 쪽 표식을 끄고 블록마다 앞에 붙는다 —
+    넘기는 곳이 없다.
     """
+    from . import lower
     ahead = _page_mark(node) if mark and lead and not indent else []
-    return ahead + _emit_paragraph(node, pen, indent, lead)
-
-
-def _emit_paragraph(node: refined.Node, pen: _Pen, indent: str = "",
-                    lead: bool = True) -> List[str]:
-    """문단 하나. 그림과 글자가 함께면 **두 블록**으로 낸다 (§2-16).
-
-    `lead=False` 는 **이 블록이 줄 머리에 놓이지 않는다**는 뜻이다. 줄 머리
-    escape 를 건너뛴다 — 행 묶음(D-18)이 뒷칸을 이어 붙일 때 `2026. 01` 이
-    `\2026. 01` 로 나오는 것을 막는다. 부르는 쪽이 자리를 알고, 문단은 자기
-    글자만 본다.
-    """
-    para = pen.source.get(node.path)
-    if para is None:
-        return []
-
-    def _lead(text: str) -> str:
-        return _lead_escape(text) if lead else text
-    body = _squeeze(_inline(para.inlines, pen, False))
-    shots = _pictures(para)
-    alt = _attr(node, "alt")
-    pointer = _attr(node, "ref_label")
-    if pointer:
-        body = ("%s (중첩 표 %s 참조)" % (body, pointer)).strip()
-
-    blocks: List[str] = []
-    if node.tag == "caption":
-        if body:
-            # **겹치지 않는다.** 캡션 문단은 Word 에서 이미 굵은 경우가 많고
-            # 그대로 감싸면 `****…****` 가 된다. 정답지는 표 캡션을 굵게 한
-            # 번, 그림 캡션을 기울임 한 번만 쓴다 (`L1_naive:32 · 57`)
-            mark = "**%s**" if node.detail == "table" else "*%s*"
-            blocks.append(mark % _unmark(body))
-        return [indent + x for x in blocks]
-
-    if node.tag == "heading":
-        # **구조적 굵게를 벗긴다.** `#` 가 이미 제목을 말한다. 정답지도
-        # `#### 4.2.1 시험 장비` 로 적는다 (`L1_spec02:123`, 원문은 굵다)
-        return ([_heading_line(node, _unmark(body),
-                              pen.number_of(node.path), pen)]
-                if body else [])
-
-    # **떠 있지 않은 그림은 글자와 한 줄에 둔다.** 정답지가
-    # `![](media/img005.png) 공기 누설 시험기 …` 로 적는다
-    # (`L1_spec02:125`). 인라인 그림은 글 흐름 **안**에 있다는 선언이므로
-    # 블록으로 떼면 그 선언을 버리는 것이다
-    if (body and shots and not _attr(node, "anchor")
-            and all(isinstance(x, ir0.Drawing) and not x.anchored
-                    for x in shots)):
-        head = " ".join("![%s](%s)" % (alt, pen.image(x.target))
-                        for x in shots)
-        # **줄 머리 escape 를 걸지 않는다.** 글자가 그림 뒤에 오므로 줄
-        # 머리가 아니다 — 목록 표지로 읽힐 자리가 아닌데 피하면 `\1. ` 이
-        # 출력에 남는다 (D-05 의 위치 문맥). 코퍼스에서 이 분기는 아직
-        # 실행되지 않았고, 그래서 **고쳐도 출력이 바뀌지 않는다** (실측)
-        return [("%s %s" % (head, body)).strip()]
-
-    tagged = _tagged(para, pen)
-    if tagged:
-        return [tagged]
-
-    pieces = []
-    for shot in shots:
-        if isinstance(shot, ir0.Chart):
-            pieces.append("\n".join(_chart_table(shot)))
-        else:
-            pieces.append("![%s](%s)" % (alt, pen.image(shot.target)))
-    # `anchor = after_text` 면 글자가 먼저다. 그 밖은 IR₀ 순서를 따른다
-    if body and pieces:
-        if _attr(node, "anchor") == "after_text":
-            blocks.extend([_lead(body)] + pieces)
-        else:
-            blocks.extend(pieces + [_lead(body)])
-    elif pieces:
-        blocks.extend(pieces)
-    elif body:
-        blocks.append(_lead(body))
-    if node.tag == "quote":
-        # **인용은 서식이다.** 구조를 바꾸지 않는다 — 줄 머리에 `> ` 를 붙일
-        # 뿐이고 블록의 자리는 그대로다. 근거: `L1_spec02:29 · 121` ·
-        # `L1_naive:151`. 라벨은 DQ 가 붙였다
-        # **줄 전체를 감싼 강조를 벗긴다.** `> ` 가 이미 인용을 말한다.
-        # 정답지도 `> "모듈은…"` 으로 적는다 (`L1_naive:151`, 원문은 기울임).
-        # 제목과 머리행에서 쓴 것과 같은 규칙이다
-        blocks = ["\n".join("> " + line
-                            for line in _unmark(x).split("\n"))
-                  for x in blocks]
-    return [indent + x if indent else x for x in blocks]
-
-
-_TAG = re.compile(r"^\((\d+)\)$")
-
-
-def _tagged(para: ir0.Paragraph, pen: _Pen) -> str:
-    """수식 **하나와 식 번호**뿐인 문단 → `$$… \tag{N}$$`.
-
-    근거: 정답지가 `$$\sigma = \frac{F}{A} \tag{1}$$` 로 적는다
-    (`L2_math:132`). 원문은 인라인 수식 + 탭 + `(1)` 이고, 번호를 버리면
-    식을 참조할 수 없다.
-
-    **글자 모양으로 판정하지 않는다** — 문단의 **구성**을 본다. 수식 하나,
-    괄호 안 숫자 하나, 그 밖에는 빈 런과 탭뿐이어야 한다.
-    """
-    maths = [x for x in para.inlines if isinstance(x, ir0.Math)]
-    if len(maths) != 1:
-        return ""
-    rest = []
-    for item in para.inlines:
-        if isinstance(item, (ir0.Math, ir0.Tab)):
-            continue
-        if isinstance(item, ir0.Run):
-            if item.text.strip():
-                rest.append(item.text.strip())
-            continue
-        return ""                      # 그림·링크 등이 섞였다
-    if len(rest) != 1:
-        return ""
-    found = _TAG.match(rest[0])
-    if not found:
-        return ""
-    tex = omml.to_latex(maths[0].xml)
-    return "$$%s \\tag{%s}$$" % (tex, found.group(1)) if tex else ""
+    return ahead + [indent + _BLOCK[type(block)](block)
+                    for block in lower.paragraph(node, pen, lead)]
 
 
 def _cell_mark(path: str, pen: _Pen) -> str:
-    """칸 안 목록의 표지. **본문 `_list` 와 같은 규칙이다** (D-77).
+    """칸 안 목록의 표지. **본문 목록(`lower.list_node`)과 같은 규칙이다** (D-77).
 
     번호는 `DN` 이 계산한 글자를 그대로 쓰고 글머리표는 `-` 다. 표지를
     두 곳에서 세지 않는다 — 한쪽만 고쳐지는 사고를 막는다.
@@ -602,30 +477,15 @@ def _cell_text(paths, pen: _Pen) -> str:
 
 
 def _page_mark(node) -> List[str]:
-    """`[Page_n]` · 걸친 블록은 `[Page_a-b]` 한 블록. **자신의 속성만 본다.**
+    """`[Page_n]` · `[Page_a-b]` 한 블록 — 표 노드와 표 안 경로가 쓰는 **어댑터**다.
 
-    `page` 속성은 Materialize 가 **쪽을 여는 블록에만** 실었다 (D-35).
-    그래서 "속성이 있으면 낸다" 로 끝나고 이웃 노드를 견주지 않는다 —
-    D-05 의 폴드 원칙이다.
-
-    **두 쪽 이상에 걸친 블록은 범위로 낸다** (D-35 보강 · 사용자 결정
-    2026-12-09). 그 범위가 `page_span` 이고 시작은 `page` 와 같다
-    (`dla/pages.py` 가 `span=(page, 끝)` 으로 만든다). 범위를 내면 블록
-    **안에서만** 지나간 쪽이 출력에 남는다 — 전에는 번호가 건너뛴 자리로만
-    보였다.
-
-    `page` 가 없으면 **내지 않는다.** `page_span` 만 있는 블록은 쪽이 오르지
-    않은 블록이고, 그 쪽의 표식은 그 쪽을 연 앞 블록이 이미 냈다 — 여기서
-    내면 같은 쪽이 두 번 나간다.
-
-    블록 하나로 내므로 `render` 가 앞뒤에 빈 줄을 넣는다. 셀 안 문단에는
-    이 속성이 붙지 않으므로(경로가 `body[N]` 뿐이다) 표 안에서는 나오지
-    않는다.
+    판단은 ℓ(`lower.page_mark`)이 하고 E 가 찍는다. 표 밖 블록과 목록도
+    같은 `lower.page_mark` 와 E 규칙을 지난다. 블록 하나로 내므로 `_write`
+    가 앞뒤에 빈 줄을 넣는다.
     """
-    page = _attr(node, "page") if node is not None else ""
-    if not page:
-        return []
-    return ["[Page_%s]" % (_attr(node, "page_span") or page)]
+    from . import lower
+    mark = lower.page_mark(node)
+    return [_BLOCK[ir2.PageMark](mark)] if mark is not None else []
 
 
 def _grid(table: ir0.Table):
@@ -1010,47 +870,18 @@ def _nested_label(head: refined.Node) -> str:
 
 
 def _list(group: tree.Group, pen: _Pen, depth: int,
-           pad: str = "") -> List[str]:
-    """목록. `detail` 이 갈래, 들여쓰기는 **부모 표지 너비**다.
+          pad: str = "") -> List[str]:
+    """목록을 문자열로 — **표 안 목록이 쓰는 어댑터**다 (Q-90c 까지).
 
-    근거: 정답지가 불릿 아래는 2칸(`L1_spec02:143`), 번호 아래는 3칸
-    (`L2_complex:150`)으로 들여쓴다. `- ` 는 두 글자, `1. ` 은 세 글자다 —
-    자식이 부모 표지 **뒤**에서 시작하는 것이 CommonMark 의 모양이다.
+    표지는 ℓ(`lower.list_node`)이 고르고 들여쓰기는 E(`_list_lines`)가 한다.
+    `depth` 가 0 이면 **한 블록**으로 잇는다 — 항목 사이에 빈 줄이 들어가면
+    느슨한 목록이 된다.
     """
-    out: List[str] = []
-    count = 0
-    mark = "-"
-    for item in group.members:
-        if isinstance(item, tree.Group):
-            inner = pad + " " * len(mark + " ")
-            out.extend(_list(item, pen, depth + 1, inner)
-                       if item.kind == "list" else
-                       _group(item, pen, depth + 1))
-            continue
-        body = _paragraph(item, pen, mark=False)
-        if not body:
-            continue
-        count += 1
-        # **계산한 번호 글자를 그대로 쓴다** (S-2). Markdown 이 다시
-        # 번호를 매기는 `1.` 표지를 쓰지 않는다 — `3)` 은 CommonMark 에서
-        # 시작 번호가 3 인 목록이라 값이 보존된다.
-        #
-        # 글머리표는 지금처럼 `-` 다. 번호가 없으면(라벨이 없거나 보이지
-        # 않는 번호) 세던 값으로 돌아간다
-        got = pen.numbers.get(item.path)
-        if item.detail != "ordered":
-            mark = "-"
-        elif got is not None and got.text:
-            mark = got.text
-        else:
-            mark = "%d." % count
-        out.append("%s%s %s" % (pad, mark, body[0]))
-        for extra in body[1:]:
-            out.append("%s%s%s" % (pad, " " * len(mark + " "), extra))
+    from . import lower
+    lines = _list_lines(lower.list_node(group, pen, depth), pad)
     if depth:
-        return out
-    # **한 블록이다.** 항목 사이에 빈 줄이 들어가면 느슨한 목록이 된다
-    return ["\n".join(out)] if out else []
+        return lines
+    return ["\n".join(lines)] if lines else []
 
 
 def _write(document: ir2.Document) -> str:
@@ -1083,11 +914,85 @@ def _frontmatter(front: ir2.Front) -> List[str]:
     return out
 
 
+def _inlines(items) -> str:
+    """인라인 열 — 종류마다 규칙 하나를 차례로 잇는다."""
+    return "".join(_INLINE[type(item)](item) for item in items)
+
+
+def _page(node: ir2.PageMark) -> str:
+    """쪽 표식. 한 쪽이면 `[Page_n]`, 걸쳤으면 `[Page_a-b]`."""
+    if node.first == node.last:
+        return "[Page_%d]" % node.first
+    return "[Page_%d-%d]" % (node.first, node.last)
+
+
+def _quote(node: ir2.BlockQuote) -> str:
+    """인용 — 담은 블록을 찍고 **줄마다** `> ` 를 붙인다."""
+    inner = "\n\n".join(_BLOCK[type(block)](block) for block in node.blocks)
+    return "\n".join("> " + line for line in inner.split("\n"))
+
+
+def _list_lines(node: ir2.List, pad: str) -> List[str]:
+    """목록의 줄. `pad` 는 바깥 항목들의 표지 폭을 더한 들여쓰기다.
+
+    줄 하나가 블록 하나다. 블록 **안**의 줄바꿈 뒤는 들여 쓰지 않는다 —
+    지금 출력의 꼴이다. 임시 노드 둘은 지금 꼴 그대로 찍는다 — 목록 안의
+    목록 아닌 묶음(`Unlowered`)은 들여 쓰지 않고, `UnloweredNest` 는 제
+    폭만큼 들여 쓴다.
+    """
+    out: List[str] = []
+    for entry in node.items:
+        if isinstance(entry, ir2.ListItem):
+            out.extend(_item_lines(entry, pad))
+        elif isinstance(entry, ir2.UnloweredNest):
+            out.extend(_list_lines(entry.inner, pad + " " * entry.width))
+        else:
+            out.append(_BLOCK[type(entry)](entry))
+    return out
+
+
+def _item_lines(item: ir2.ListItem, pad: str) -> List[str]:
+    """항목 하나. 첫 블록은 표지 뒤, 나머지 블록과 하위 목록은 **표지 폭**만큼.
+
+    근거: 정답지가 불릿 아래는 2칸(`L1_spec02:143`), 번호 아래는 3칸
+    (`L2_complex:150`)으로 들여쓴다. `- ` 는 두 글자, `1. ` 은 세 글자다 —
+    자식이 부모 표지 **뒤**에서 시작하는 것이 CommonMark 의 모양이다.
+    """
+    width = " " * len(item.marker + " ")
+    out: List[str] = []
+    for index, block in enumerate(item.blocks):
+        if isinstance(block, ir2.List):
+            out.extend(_list_lines(block, pad + width))
+        elif index == 0:
+            out.append("%s%s %s" % (pad, item.marker,
+                                    _BLOCK[type(block)](block)))
+        else:
+            out.append(pad + width + _BLOCK[type(block)](block))
+    return out
+
+
 # 블록 노드를 찍는 규칙 — **종류마다 하나**다. 규칙이 없는 종류는 `KeyError`
-# 로 멈춘다. 조용히 빠뜨리면 그 블록이 출력에서 사라진다
+# 로 멈춘다. 조용히 빠뜨리면 그 블록이 출력에서 사라진다. 목록 안의 노드
+# (`ListItem` · `UnloweredNest`)는 들여쓰기를 받아야 하므로 `_list_lines` 가
+# 찍는다
 _BLOCK = {
     ir2.Unlowered: lambda node: node.text,
     ir2.FootnoteDef: lambda node: "[^%s]: %s" % (node.label, node.text),
+    ir2.PageMark: _page,
+    ir2.Heading: lambda node: "%s %s" % ("#" * node.level,
+                                         _inlines(node.inlines)),
+    ir2.Paragraph: lambda node: _inlines(node.inlines),
+    ir2.MathBlock: lambda node: "$$%s \\tag{%s}$$" % (node.tex, node.tag),
+    ir2.BlockQuote: _quote,
+    ir2.List: lambda node: "\n".join(_list_lines(node, "")),
+}
+
+# 인라인 노드를 찍는 규칙 — 블록과 같은 원칙이다
+_INLINE = {
+    ir2.UnloweredInline: lambda node: node.text,
+    ir2.Strong: lambda node: "**%s**" % _inlines(node.inlines),
+    ir2.Emph: lambda node: "*%s*" % _inlines(node.inlines),
+    ir2.Image: lambda node: "![%s](%s)" % (node.alt, node.url),
 }
 
 
