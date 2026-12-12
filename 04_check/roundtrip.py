@@ -496,6 +496,41 @@ def probe() -> list:
     return bad
 
 
+# ── 상자 번호 증인의 기댓값. **글자로 적는다** (§6.5) ─────────────────
+#
+# 앵커 문단 하나가 상자 **둘**을 담고, 둘째 상자의 문단이 다시 상자 하나를
+# 담는다 (중첩). `box` 는 앵커 문단의 상자 가운데 몇 번째인가다 (D-138).
+# 안쪽 상자의 블록은 **바깥 상자의 번호**를 받는다 — `anchor` 가 바깥
+# 앵커로 덮이는 것과 같은 접힘이다.
+#
+#     글자   box
+#     본문   ""     앵커 문단 — 펼친 블록이 아니다
+#     A      "0"    첫째 상자
+#     B      "1"    둘째 상자
+#     IN     "1"    둘째 상자 안의 상자 — 자기 색인 "0" 이 아니다
+BOX_WITNESS = (("본문", ""), ("A", "0"), ("B", "1"), ("IN", "1"))
+
+
+def probe_box() -> list:
+    """합성 증인 — **펼친 블록이 몇 번째 상자에서 왔는가** (D-138).
+
+    `probe()` 의 증인은 상자가 하나라 번호를 가르지 못한다. 상자 둘과
+    중첩 하나를 둔다.
+    """
+    box = '<w:r><w:drawing><w:txbxContent>%s</w:txbxContent></w:drawing></w:r>'
+    para = '<w:p><w:r><w:t>%s</w:t></w:r>%s</w:p>'
+    nested = box % (para % ("IN", ""))
+    anchor = para % ("본문", box % (para % ("A", ""))
+                     + box % (para % ("B", nested)))
+    holder = ET.fromstring('<w:body xmlns:w="%s">%s</w:body>'
+                           % (W[1:-1], anchor))
+    got = tuple((getattr(b, "text", "?"), getattr(b, "box", "?"))
+                for b in parse._blocks(holder, True))
+    if got != BOX_WITNESS:
+        return ["증인 — (글자, box) 가 %s 다 (기대 %s)" % (got, BOX_WITNESS)]
+    return []
+
+
 # ── 원문 집계 쪽 증인의 기댓값. **글자로 적는다** (§6.5) ─────────────
 #
 # 합성 문서는 `probe()` 와 같은 꼴이다 — 앵커 문단 하나가 `mc:Choice`
@@ -595,7 +630,7 @@ def main():
     bad = 0
     loose = {}
     fired = set()
-    broken = list(probe()) + list(probe_source())
+    broken = list(probe()) + list(probe_box()) + list(probe_source())
     print("%-22s %-12s %8s %8s  %s" % ("문서", "항목", "원문", "IR0", ""))
     print("-" * 66)
     found = _docs()

@@ -5,6 +5,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [
     {
@@ -64,6 +65,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [
     {
@@ -123,6 +125,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [
     {
@@ -170,6 +173,7 @@
   {
    "_": "Table",
    "anchor": "",
+   "box": "",
    "grid": [
     {
      "_": "Length",
@@ -256,6 +260,7 @@
          "_": "Paragraph",
          "anchor": "",
          "bookmarks": [],
+         "box": "",
          "fields": [],
          "inlines": [
           {
@@ -328,6 +333,7 @@
          "_": "Paragraph",
          "anchor": "",
          "bookmarks": [],
+         "box": "",
          "fields": [],
          "inlines": [
           {
@@ -407,6 +413,7 @@
          "_": "Paragraph",
          "anchor": "",
          "bookmarks": [],
+         "box": "",
          "fields": [],
          "inlines": [
           {
@@ -579,6 +586,7 @@
          "_": "Paragraph",
          "anchor": "",
          "bookmarks": [],
+         "box": "",
          "fields": [],
          "inlines": [
           {
@@ -910,6 +918,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [],
    "numbering": null,
@@ -937,6 +946,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [
     {
@@ -996,6 +1006,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [
     {
@@ -1044,6 +1055,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [
     {
@@ -1374,6 +1386,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [
     {
@@ -1443,6 +1456,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [
     {
@@ -1502,6 +1516,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [
     {
@@ -1550,6 +1565,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [
     {
@@ -2042,6 +2058,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [
     {
@@ -2111,6 +2128,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [
     {
@@ -2170,6 +2188,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [
     {
@@ -2381,6 +2400,7 @@
    "_": "Paragraph",
    "anchor": "",
    "bookmarks": [],
+   "box": "",
    "fields": [],
    "inlines": [
     {

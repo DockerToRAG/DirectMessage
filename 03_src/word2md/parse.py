@@ -790,14 +790,18 @@ def _boxed(para: ET.Element, at: int, boxes: bool) -> List[ir0.Block]:
 
     본문(`_blocks`)과 파트(`_blocks_of`)가 **같은 함수를 쓴다.** 두 벌로
     적었을 때 파트 쪽에 분기가 없어 201문단을 잃었다 (F-36).
+
+    `box` 는 `_textboxes` 가 내는 순서의 색인이다 (D-138). 안쪽 상자의
+    블록도 여기서 `anchor` 와 함께 **바깥 번호로 덮인다** — 안쪽 상자는
+    바깥 상자의 내용으로 접힌다.
     """
     out: List[ir0.Block] = []
     if not boxes:
         return out
-    for box in _textboxes(para):
+    for number, box in enumerate(_textboxes(para)):
         for block in _blocks(box, boxes):
             out.append(dataclasses.replace(block, origin="textbox",
-                                           anchor=str(at))
+                                           anchor=str(at), box=str(number))
                        if hasattr(block, "origin") else block)
     return out
 

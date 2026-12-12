@@ -486,6 +486,11 @@ class Paragraph:
     origin: str = ""
     # 앵커 문단의 **같은 컨테이너 안 색인**. 펼친 블록만 채운다
     anchor: str = ""
+    # 앵커 문단의 상자 가운데 **몇 번째 상자**에서 왔는가 (`"0"`, `"1"`, …).
+    # 펼친 블록만 채운다 (D-138). `anchor` 만으로는 한 문단에 상자가 여럿
+    # 앵커됐을 때 상자 경계가 사라진다. 순서는 XML 순서다 (D-115).
+    # 안쪽 상자의 블록은 바깥 상자의 번호를 받는다 — `anchor` 와 같은 접힘
+    box: str = ""
 
     @property
     def text(self) -> str:
@@ -548,6 +553,7 @@ class Table:
     props: Props = dataclasses.field(default_factory=dict)
     origin: str = ""           # D-53 — 텍스트 상자에서 펼친 표
     anchor: str = ""
+    box: str = ""              # D-138 — `Paragraph.box` 와 같은 뜻
 
 
 @dataclasses.dataclass(frozen=True)
