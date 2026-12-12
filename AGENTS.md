@@ -51,7 +51,7 @@
 | `01_notify/` | 보고 문서 (파일 구조·테스트·성과) | — |
 | `02_docs/` | 명세 · **결정 기록**(`DECISIONS.md`) · **인계 메모**(`HANDOFF.md` — 새 세션은 이것부터 읽는다) · **새 문서 투입 절차**(`ONBOARDING_DOCS.md`) · 정답지 작성 가이드(`gold_guide.md`) | — |
 | `03_src/word2md/` | 변환기 | 동작 |
-| `04_check/` | **검사기 27종** (불변식 · 동결 · 정답지 대조 · 개략 기준 · 산출물 최신성 · **정의 대조**). 파일은 **29개**이고 `dump_ir0`·`style_effect` 는 **실패를 만들지 않는 출력 도구**다 — 기준은 **그 검사가 *재는 값*으로 0 이 아닌 값을 낼 수 있는가**다. `return 1` 글자의 유무가 아니고(`captions`·`numbering`·`order`·`rels`·`tables` 는 `return 0 if … else 1` 꼴이라 그 글자가 없다), **`return 1` 이 있어도 그것이 입력 부재나 환경 파손에만 걸리면 출력 도구와 같다.** 이 기준으로 걸리는 것이 **둘**이다 — **`coarse`** 는 불일치를 세어 찍고도 `return 0` 이고(Q-34), **`golden`** 은 결함 줄·유사도·절 경로를 세어 찍고도 `return 0` 이며 `return 1` 은 **입력 `.docx` 가 없을 때뿐**이다 (**F-47** · Q-46). 전에 이 기준을 "`main()` 이 0 이 아닌 값을 낼 수 있는가" 로 적었는데 **`golden` 이 그 눈을 피했다** — 묻는 것은 **무엇에 대해 빨간불이 되는가**다 | 동작 |
+| `04_check/` | **검사기 28종** (불변식 · 동결 · 정답지 대조 · 개략 기준 · 산출물 최신성 · **정의 대조** · **왕복**). 파일은 **30개**이고 `dump_ir0`·`style_effect` 는 **실패를 만들지 않는 출력 도구**다 — 기준은 **그 검사가 *재는 값*으로 0 이 아닌 값을 낼 수 있는가**다. `return 1` 글자의 유무가 아니고(`captions`·`numbering`·`order`·`rels`·`tables` 는 `return 0 if … else 1` 꼴이라 그 글자가 없다), **`return 1` 이 있어도 그것이 입력 부재나 환경 파손에만 걸리면 출력 도구와 같다.** 이 기준으로 걸리는 것이 **둘**이다 — **`coarse`** 는 불일치를 세어 찍고도 `return 0` 이고(Q-34), **`golden`** 은 결함 줄·유사도·절 경로를 세어 찍고도 `return 0` 이며 `return 1` 은 **입력 `.docx` 가 없을 때뿐**이다 (**F-47** · Q-46). 전에 이 기준을 "`main()` 이 0 이 아닌 값을 낼 수 있는가" 로 적었는데 **`golden` 이 그 눈을 피했다** — 묻는 것은 **무엇에 대해 빨간불이 되는가**다 | 동작 |
 | `08_output/` | **검토용 산출물** (`*.dla.txt` · `md/`). 어떤 검사도 **입력으로 쓰지 않는다**(D-23)이고 **저장소에 두지 않는다**(D-26) — `regen` 으로 만든다 | 동작 |
 | `harness/` | 자동 채점기 | 완료, 수정 금지 |
 
@@ -113,7 +113,7 @@ Layer 2·3 요소를 입력에서 만났을 때의 동작은 요구사항 명세
 ### 6.2 테스트 계층
 
 단위 테스트를 두지 않는다. **코퍼스 전체에 대한 검사**로 대신한다 —
-`04_check/` 27종이고, **`roster` 를 뺀 26종이** 전부 `00_test/**/*.docx` 를
+`04_check/` 28종이고, **`roster` 를 뺀 27종이** 전부 `00_test/**/*.docx` 를
 자동으로 찾는다 (D-25). `roster` 는 문서를 읽지 않는 **첫 검사기**다 —
 `AGENTS.md` 와 `04_check/` 만 본다 (D-104).
 `04_check/` 의 나머지 둘(`dump_ir0`·`style_effect`)은 **검사가 아니라
@@ -137,6 +137,7 @@ Layer 2·3 요소를 입력에서 만났을 때의 동작은 요구사항 명세
 | 견고성 | `robust` | 정답지 없는 문서 · **보류의 재개 조건** |
 | 산출물 | `output` | 커밋된 `08_output/` 이 지금 코드의 출력과 같은가 (D-22) |
 | 목록 | `roster` | **§7 상시 묶음 목록과 `04_check/*.py` 가 같은가** (Q-70). 양방향으로 센다 — **목록에 없는 파일**(세워도 아무 때도 켜지지 않는다)과 **파일이 없는 목록 이름**(`|| echo "$c 실패"` 가 조용히 삼킨다). 제외는 `EXCLUDE = ("dump_ir0", "style_effect")` 로 **이름을 적는다** — `return 1` 유무로 추론하면 §3 이 적은 `coarse`·`golden` 함정에 그대로 걸린다. 셋째 갈래로 **제외 목록에 파일이 없는 이름**도 센다(제외가 죽은 글이 되는 길). **§7 파싱이 실패하면 빨간불**이다 — 빈 집합은 전부 통과로 보인다. 기준선: base `154d0a0` 에서 **0건**이었다 |
+| 왕복 | `reparse` | **`G(E(IR₂)) = IR₂`** (D-122 · Q-90e) — 우리 정준형만 읽는 작은 재파서 G 로 출력을 되읽어 IR₂ 와 견준다. **G 는 제품을 import 하지 않는다**(같은 코드면 자명하게 초록). 지금 출력의 비정준 꼴은 **갈래별로 세고 늘면 빨간불**인 래칫이다(F-80 · F-85) — 기준 수는 검사기 안에 글자로. 갈래 밖 어긋남도 빨간불. 합성 증인 17 + 인용 가드 |
 | 통합 | `harness/` | 네 정답지 문서의 점수 |
 | 결정성 | — | 같은 입력 2회 실행, 출력 바이트 비교 |
 
@@ -205,7 +206,7 @@ Layer 2·3 요소를 입력에서 만났을 때의 동작은 요구사항 명세
 ## 7. 명령어
 
 ```bash
-# 검사기 27종. 전부 00_test/**/*.docx 를 자동으로 찾는다
+# 검사기 28종. 전부 00_test/**/*.docx 를 자동으로 찾는다
 for c in roundtrip headings tables numbering rels order captions \
          invariants snapshot labels ir1 emitted output golden coarse \
          robust pages once segs fields tocs borders canon fullrow \
@@ -224,6 +225,9 @@ PYTHONPATH=03_src python3 04_check/emitted.py 05_external/data
 # 전폭 행 정의 대조 677표. **상시로는 00_test 와 증인 1표만 본다** —
 # 두 정의가 갈리는 행이 00_test 에 0개라 전수가 따로 필요하다 (Q-55)
 PYTHONPATH=03_src python3 04_check/fullrow.py $(cat 05_external/results/Q22_paths.txt)
+
+# 왕복 검사 전수 325경로. 지금 rc=0 — 어긋난 단위 734 / 39,900 가 전부 갈래 안이다 (F-85)
+tr '\n' '\0' < 05_external/results/Q22_paths.txt | PYTHONPATH=03_src xargs -0 python3 04_check/reparse.py
 
 # 하나만
 PYTHONPATH=03_src python3 04_check/robust.py
