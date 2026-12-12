@@ -204,11 +204,42 @@ def _attr(node: refined.Node, name: str, fallback: str = "") -> str:
     return fallback
 
 
+def _depths(items: List[refined.Node]) -> List[int]:
+    """항목마다 중첩 깊이 (D-142). `ilvl` 을 그대로 쓰지 않는다.
+
+        부모   앞에 나온 항목 가운데 `ilvl` 이 더 작은 가장 가까운 것
+        깊이   부모의 깊이 + 1 · 부모가 없으면 0 (목록의 맨 위)
+
+    그래서 깊이는 앞 항목보다 **최대 한 단계**만 깊어지고, 항목 없는 겉
+    목록이 생기지 않는다. **빈 부모 항목을 지어내지 않는다** — 문서에 없는
+    구조다. 부모 없는 깊은 항목이 여럿 이어지면 **서로 형제다** — 첫째의
+    자식으로 만들면 그것도 문서에 없는 구조다. 번호 글자는 `DN` 이 `ilvl`
+    로 정했고 여기서 바꾸지 않는다 — 깎는 것은 트리의 중첩뿐이다.
+
+    `chain` 은 부모가 될 수 있는 항목의 `(ilvl, 깊이)` 이고 `ilvl` 이
+    오름차순이다. 새 항목보다 `ilvl` 이 작지 않은 것을 걷어 내면 끝에 남은
+    것이 가장 가까운 부모다.
+    """
+    out: List[int] = []
+    chain: List[Tuple[int, int]] = []
+    for item in items:
+        ilvl = int(_attr(item, "lvl", "0") or 0)
+        while chain and chain[-1][0] >= ilvl:
+            chain.pop()
+        depth = chain[-1][1] + 1 if chain else 0
+        chain.append((ilvl, depth))
+        out.append(depth)
+    return out
+
+
 def _nest_list(items: List[refined.Node]) -> Group:
-    """한 목록을 `ilvl` 로 중첩한다. 스택 하나다.
+    """한 목록을 **깊이**(`_depths`)로 중첩한다. 스택 하나다.
 
     **깊이가 깊어지면 마지막 항목 아래로 들어간다.** 얕아지면 그 깊이까지
     닫는다. 실측: `L2_complex` 의 `numId=3` 이 `lvl 0→1→2→0→1` 로 3 단이다.
+
+    깊이는 0 에서 시작하고 한 번에 한 단계만 깊어지므로 스택의 수준은 늘
+    `0, 1, …` 로 이어진다 — 바닥의 묶음 하나가 목록 전체다.
     """
     root: List[Member] = []
     stack: List[Tuple[int, List[Member], refined.Node]] = []
@@ -220,8 +251,7 @@ def _nest_list(items: List[refined.Node]) -> Group:
                           detail=head.detail, members=tuple(members))
             (stack[-1][1] if stack else root).append(group)
 
-    for item in items:
-        level = int(_attr(item, "lvl", "0") or 0)
+    for item, level in zip(items, _depths(items)):
         if not stack:
             stack.append((level, [item], item))
             continue
@@ -234,10 +264,7 @@ def _nest_list(items: List[refined.Node]) -> Group:
             else:
                 stack.append((level, [item], item))
     close(0)
-    if len(root) == 1 and isinstance(root[0], Group):
-        return root[0]
-    return Group(kind="list", head=items[0].path, detail=items[0].detail,
-                 members=tuple(root))
+    return root[0]
 
 
 def _runs(seq: List[Member]) -> List[Member]:

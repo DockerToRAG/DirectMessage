@@ -29,6 +29,15 @@ I1′ 은 통과한다. 이 스냅샷은 그때 **결과가 달라졌다는 사�
 글자 수가 같아서 개수 비교로 보이지 않았다. 순서를 전문으로 들고 있으면
 `git diff` 가 한 줄씩 보여 준다.
 
+## 합성 증인 — 목록 깊이 (D-142)
+
+스냅샷은 `00_test` 에 있는 꼴만 지키고 묶음의 `level` 은 담지 않는다.
+거기 있는 목록에서 `ilvl` 그대로 중첩한 트리와 깊이로 중첩한 트리의 모양이
+같으면, 중첩 규칙이 바뀌어도 스냅샷은 초록이다. 그래서 `ilvl` 열과 기대
+깊이 열을 **글자로 적은** 증인을 함께 둔다 — 제품 코드에서 유도하지
+않는다 (AGENTS §6.5). 깊이는 그 항목을 담은 `list` 묶음의 수에서 1 을 뺀
+값이다.
+
 ## 갱신
 
     PYTHONPATH=03_src python3 04_check/ir1.py --update
@@ -52,7 +61,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import materialize, parse                  # noqa: E402
-from word2md.dla import pipeline, walk                  # noqa: E402
+from word2md.dla import pipeline, refined, walk         # noqa: E402
 from word2md.ir1 import tree                            # noqa: E402
 
 FROZEN = os.path.join(ROOT, "04_check", "snapshots", "ir1.order.txt")
@@ -60,6 +69,15 @@ FROZEN = os.path.join(ROOT, "04_check", "snapshots", "ir1.order.txt")
 # Materialize 가 붙이는 `attrs`. DLA 의 것은 `labels.py` 가 지킨다.
 MINE = ("anchor", "origin_number", "origin_seq", "origin_row", "origin_col",
         "ref_to")
+
+# 목록 깊이 증인 (D-142) — `(ilvl 열, 기대 깊이 열)`. **글자로 적는다.**
+# 셋째 줄이 기각된 읽기(앞 항목 깊이 + 1 로만 자르기)를 가른다 — 그 읽기는
+# 둘째 항목을 첫째의 자식으로 만든다
+DEPTH_WITNESS = (
+    ((1, 0, 1), (0, 0, 1)),
+    ((0, 2, 1), (0, 1, 1)),
+    ((1, 1, 0), (0, 0, 0)),
+)
 
 
 def _docs():
@@ -88,6 +106,36 @@ def _walk(group, depth, case, out):
         else:
             out.append("%s | %d | node | %s | %s"
                        % (case, depth, member.path, _mine(member)))
+
+
+def _depths(group, inside, out):
+    """목록 항목마다 **담은 `list` 묶음의 수 − 1** 을 문서 순서로."""
+    for member in group.members:
+        if isinstance(member, tree.Group):
+            _depths(member, inside + (member.kind == "list"), out)
+        elif member.tag == "list_item":
+            out.append(inside - 1)
+    return out
+
+
+def _witness():
+    """목록 깊이 증인 (D-142). 어긋난 줄을 돌려준다.
+
+    한 목록(`numId` 하나)의 본문 항목 열을 `tree.build` 에 넣고, 나온
+    트리에서 항목마다 깊이를 읽는다.
+    """
+    bad = []
+    for ilvl, want in DEPTH_WITNESS:
+        nodes = tuple(
+            refined.Node(path="body[%d]" % index, tag="list_item",
+                         detail="ordered", parent="body",
+                         attrs=(("lvl", str(level)), ("num_id", "1")))
+            for index, level in enumerate(ilvl))
+        got = tuple(_depths(tree.build(nodes), 0, []))
+        if got != want:
+            bad.append("ilvl %s → 깊이 %s (기대 %s)"
+                       % (list(ilvl), list(got), list(want)))
+    return bad
 
 
 def _render() -> str:
@@ -119,6 +167,15 @@ def _update() -> int:
 def main(argv) -> int:
     if "--update" in argv:
         return _update()
+    bad = _witness()
+    if bad:
+        print("목록 깊이 증인 (D-142) — **어긋남 %d/%d줄**"
+              % (len(bad), len(DEPTH_WITNESS)))
+        for line in bad:
+            print("   " + line)
+    else:
+        print("목록 깊이 증인 (D-142) — 맞음 %d/%d줄"
+              % (len(DEPTH_WITNESS), len(DEPTH_WITNESS)))
     if not os.path.exists(FROZEN):
         print("IR₁ 스냅샷이 없다. --update 로 만든다")
         return 1
@@ -127,7 +184,7 @@ def main(argv) -> int:
     new = _render().splitlines()
     if old == new:
         print("IR₁ 동결 — 같음 (%d줄, %d문서)" % (len(new), len(_docs())))
-        return 0
+        return 1 if bad else 0
 
     print("IR₁ 동결 — **다름** (%d줄 → %d줄)" % (len(old), len(new)))
     shown = 0
