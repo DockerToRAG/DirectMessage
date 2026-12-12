@@ -23,9 +23,12 @@
 그림 묶음      담은 블록을 차례로
 ```
 
-인라인 글자는 아직 `UnloweredInline` 이다 — `emit` 의 인라인 함수(`_inline`
-· `_squeeze` · `_unmark` · `_lead_escape` · `_escape`)를 빌려 만든 글자다
-(Q-90d). 표 칸의 글자도 그렇다.
+## 인라인도 여기서 내린다 (Q-90d)
+
+IR₀ 의 인라인 열을 `Text` · `Emph` · `Strong` · `Code` · `Link` ·
+`FootnoteRef` · `MathInline` · `RawInline` 으로 (`_inline`). 런 합치기 ·
+공백 접기 · 문자 정규화 · 강조 벗기기는 ℓ 의 판단이다. **이스케이프는 하지
+않는다** — E 가 위치(블록의 줄 머리 · 표 칸 안)만 보고 한다.
 
 ## 행 한 줄은 찍은 글자 위에서 정한다
 
@@ -33,7 +36,12 @@
 규칙 — 빈 글자를 빼고, `[Page_` 로 시작하는 줄을 표식으로 앞에 두고, 칸마다
 한 줄일 때만 `' | '` 로 잇는다 — 이 찍은 글자 위에서 정의돼 있기 때문이다.
 구조로 다시 적으면 판단이 바뀐다. 그래서 **ℓ 이 E 를 부르는 자리가 여기
-하나다**(`_printed`). 이은 글자는 임시 인라인이다.
+하나다**(`_printed`).
+
+이은 줄은 **같은 바이트를 내는 구조**가 있으면 구조로 둔다 — 이은 블록이 모두
+문단이면 그 인라인을 구분자 글자로 잇는다. 없으면(문단 아닌 블록이 끼었거나,
+줄 가운데 붙은 블록의 머리가 따로 피해져 있으면) 이은 글자를 임시 인라인으로
+둔다 (`_joined`).
 
 ## 순서가 출력의 일부다
 
@@ -44,25 +52,481 @@
 하나 안에서는 글자(`_inline`)를 먼저 만들고 그림 이름을 그 뒤에 매긴다.
 표 안에서는 행을 차례로, 행 안에서는 열을 차례로 칸 글자를 만든다 — 칸 안
 그림 이름도 그 순서다. 순서를 바꾸면 이름과 번호가 바뀐다.
-
-## 빌린 함수는 모듈 속성으로 부른다
-
-`emit._inline(…)` 꼴로 부르고 이름을 따로 가져오지 않는다. 측정 도구가
-`emit` 의 함수를 바꿔 끼워 출력을 엿본다. 이름을 가져오면 여기서 부른 몫이
-그 도구를 비켜 간다.
 """
 
 from __future__ import annotations
 
 import dataclasses
+import os
 import re
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
-from . import emit, grid, ir0, ir2, omml
+from . import grid, ir0, ir2, omml
+from .dla import refined
 from .ir1 import tree
 
 
-def lower(doc: ir0.Document, result, pen: emit._Pen) -> ir2.Document:
+class _Pen:
+    """ℓ 의 상태. **세는 것**만 담는다.
+
+    문서 수준 상태는 둘이다 — 그림 번호(내보낸 순서대로 1씩)와 각주 번호
+    (각주 파트의 순서). 둘 다 **노드를 읽지 않는다.** 세는 것뿐이다.
+    """
+
+    def __init__(self, source, tables, footnotes, nodes=(),
+                 prefix: str = "media", numbers=()):
+        self.prefix = prefix            # 이미지 링크 접두사 (D-38)
+        # 자동 번호의 글자 (S-2). `DN` 이 만든 라벨이고 **여기서 만들지
+        # 않는다** — 표지를 두 곳에서 세면 한쪽만 고쳐진다
+        self.numbers = {one.path: one for one in numbers}
+        # h7 이상이 접힌 자리. `heading` 한 곳에서만 적는다
+        self.folded: List[Tuple[str, int]] = []
+        self.source = source            # path → ir0.Paragraph
+        self.node = {n.path: n for n in nodes}   # path → refined.Node
+        self.tables = tables            # path → ir0.Table
+        self.footnotes = footnotes      # ident → 글자
+        self.media: List[Tuple[str, str]] = []
+        self._seen: Dict[str, str] = {}
+        # 각주 — 쓰인 순서와 이미 낸 것. **세는 것뿐**이고 노드를 읽지 않는다
+        self.used: List[str] = []
+        self.done: set = set()
+
+    def number_of(self, path: str) -> str:
+        """그 블록의 번호 글자. 없거나 **보이지 않는 번호**면 빈 값이다.
+
+        글머리표는 빈 값을 돌려준다 — 제목 앞에 `•` 를 붙이지 않는다.
+        목록 표지는 `list_node` 와 `_cell_mark` 가 따로 읽는다.
+        """
+        one = self.numbers.get(path)
+        if one is None or not one.text or one.fmt == "bullet":
+            return ""
+        return one.text
+
+    def pending(self) -> List[str]:
+        """아직 정의를 내지 않은 각주를 **쓰인 순서로** 꺼낸다."""
+        out = [x for x in self.used if x not in self.done]
+        self.done.update(out)
+        return out
+
+    def image(self, target: str) -> str:
+        """미디어 이름을 **내보낸 순서로** 준다. 같은 그림은 같은 이름이다.
+
+        접두사는 `render(prefix=...)` 가 준다 — `--media` 가 가리키는 자리를
+        출력 `.md` 기준 상대 경로로 받는다 (D-38). 못박아 두면 `--media` 에
+        다른 이름을 줬을 때 **링크가 깨진다.**
+        """
+        if target not in self._seen:
+            ext = os.path.splitext(target)[1] or ".png"
+            name = "%s/img%03d%s" % (self.prefix, len(self._seen) + 1, ext)
+            self._seen[target] = name
+            self.media.append((target, name))
+        return self._seen[target]
+
+
+def _attr(node: refined.Node, name: str, fallback: str = "") -> str:
+    for key, value in node.attrs:
+        if key == name:
+            return value
+    return fallback
+
+
+# ── 인라인 ──────────────────────────────────────────────────────────────
+
+# **장식 아이콘을 제거하지 않는다.** 가를 선언 신호가 없다.
+#
+# 측정(2026-11-16): 제거 대상(20×20 · 16×16)과 유지 대상(48×48 · 300×8)을
+# 가르는 선언이 하나도 없다.
+#
+#     wp:inline / wp:anchor   넷 다 inline
+#     같은 문단에 글자          20×20 있음 · 16×16 있음 · **48×48 있음**
+#     같은 미디어 반복 횟수      넷 다 1
+#     docPr/@descr · @title   **문서 전체에서 0 건**
+#
+# "두 변 모두 40px 미만" 은 정답지에 맞춘 **수치 임계값**이고, 그것을 떠받칠
+# 선언이 없다. 그래서 전부 내보내고 정답지와의 차이를 의도적 차이 목록에
+# 등록한다 (`materialize.md` §3-0).
+
+# 고정폭 글꼴 이름. **사전이고 판정이 아니다.**
+#
+# OOXML 에는 "이 글꼴은 고정폭이다" 라는 선언이 없다. 고정폭은 글꼴의 성질이고
+# 문서의 성질이 아니므로, 이름으로 아는 것 말고는 길이 없다 — 수식 기호 표와
+# 같은 종류의 사전이다. 실측: `L1_naive` 는 `Consolas`, `L1_spec02` 는
+# `D2Coding` 을 쓰고 정답지가 둘 다 백틱으로 감싼다 (`:84` · `:18`).
+MONO = frozenset((
+    "consolas", "courier new", "courier", "menlo", "monaco", "d2coding",
+    "nanumgothiccoding", "sourcecodepro", "source code pro", "dejavu sans mono",
+    "lucida console", "sf mono", "roboto mono", "ibm plex mono", "fixedsys",
+))
+
+# 문자 정규화. **표기 대응이고 판정이 아니다.** 정답지가 ASCII 로 적는다 —
+# `-0.03 %/°C`(`L1_naive:161`, 원문은 U+2212)와 `"모듈은…"`(`:151`, 원문은
+# 둥근 따옴표).
+NORMALIZE = {
+    "−": "-",      # 빼기 기호 → 하이픈
+    "“": '"', "”": '"',
+    "‘": "'", "’": "'",
+    " ": " ",      # 줄바꿈 없는 공백
+}
+
+# OLE 개체의 자리 표시. **내용이 아니라 자리와 종류를 알린다** (D-83).
+# 표기를 상수로 둔다 — 두 곳에서 조립하면 한쪽만 고쳐진다. 굵게는
+# `Strong` 노드가 맡는다 (`_embed_mark`)
+EMBED_MARK = "[개체: %s]"
+
+
+def _bold(run: ir0.Run) -> bool:
+    prop = run.props.get("rPr/b")
+    if prop is not None:
+        return prop.val not in ("0", "false")
+    return bool(run.style.bold)
+
+
+def _italic(run: ir0.Run) -> bool:
+    prop = run.props.get("rPr/i")
+    if prop is not None:
+        return prop.val not in ("0", "false")
+    return False
+
+
+def _code(run: ir0.Run) -> bool:
+    """코드 글꼴. `rStyle` 이 코드를 선언했거나 고정폭 글꼴이다."""
+    key = (run.style.name or "").lower().replace(" ", "")
+    if "code" in key or "sourcecode" in key or "verbatim" in key:
+        return True
+    font = run.props.get("rPr/rFonts")
+    if font is None:
+        return False
+    return (font.get("ascii") or font.get("hAnsi") or "").lower() in MONO
+
+
+def _merge(items):
+    """**같은 서식의 인접 런을 합친다.** 합치지 않으면 강조가 깨진다.
+
+    런마다 따로 감싸면 `**1. **` + `**연구 배경**` 이 되어
+    `**1. ****연구 배경**` 가 된다. 가운데 `****` 는 Markdown 에서 **빈
+    강조**이고, 그 줄을 다시 벗기려 해도 겉의 한 쌍만 떨어져 `1. ****연구 배경`
+    이 남는다.
+
+    실측 `sample` 에서 다섯 자리가 그렇게 깨졌다 — `# 1.** **연구 배경` ·
+    `# 2.** **연구** **목적` · `**Abstract** **:**` ·
+    `단계****별 설계전략` · `**225g/45-Layer 점보** **페이스트리**`.
+
+    Word 가 런을 쪼개는 이유는 맞춤법 검사·언어 표시 같은 **서식과 무관한**
+    것이고, 쪼갠 자리가 뜻을 가지지 않는다. 합치는 것이 원문에 더 가깝다.
+
+    런이 아닌 인라인은 그대로 흘려보낸다 — 순서를 지킨다.
+    """
+    out = []
+    for item in items:
+        if not isinstance(item, ir0.Run):
+            out.append(item)
+            continue
+        if not item.text:
+            continue
+        here = (_bold(item), _italic(item), _code(item))
+        if out and isinstance(out[-1], tuple) and out[-1][1:] == here:
+            text, *rest = out[-1]
+            out[-1] = (text + item.text, *rest)
+        else:
+            out.append((item.text, *here))
+    return out
+
+
+def _wrap(text: str, bold: bool, italic: bool,
+          code: bool) -> List[ir2.Inline]:
+    """합친 런 하나를 노드로. **앞뒤 공백은 감싸지 않는다** — 밖에 둔다.
+
+    공백뿐인 런은 서식이 있어도 감싸지 않는다. 감싸는 순서는 안에서부터
+    코드 · 굵게 · 기울임이다.
+    """
+    if not text.strip():
+        return [ir2.Text(text=text)]
+    head = text[:len(text) - len(text.lstrip())]
+    tail = text[len(text.rstrip()):]
+    body = text.strip()
+    node: ir2.Inline = ir2.Code(text=body) if code else ir2.Text(text=body)
+    if bold:
+        node = ir2.Strong(inlines=(node,))
+    if italic:
+        node = ir2.Emph(inlines=(node,))
+    return (([ir2.Text(text=head)] if head else []) + [node]
+            + ([ir2.Text(text=tail)] if tail else []))
+
+
+def _embed_mark(item: ir0.Embed) -> ir2.Inline:
+    """OLE 개체 표시. 종류(ProgID)와 **포함/연결**을 구분해 적는다.
+
+    연결 개체는 묶음 안에 데이터가 **아예 없다.** 그래서 바깥 경로를
+    함께 적는다 — 그것이 그 개체에 대해 묶음이 가진 정보의 전부다.
+    실측 324경로에서 `Link` 는 0 건이나 분기를 빼지 않는다 (D-79).
+
+    `ProgID` 가 비면 종류를 모르는 개체다. 그래도 **자리는 남긴다** —
+    지우면 개체가 있었다는 사실이 조용히 사라진다 (F-4 와 같은 논리).
+    """
+    what = item.prog_id or "종류 미상"
+    if item.kind == "Link" or item.external:
+        where = item.target or "경로 미상"
+        text = EMBED_MARK % ("%s · 연결 → %s" % (what, where))
+    else:
+        text = EMBED_MARK % ("%s · 포함" % what)
+    return ir2.Strong(inlines=(ir2.Text(text=text),))
+
+
+def _spaced(piece: List[ir2.Inline]) -> bool:
+    """그 조각을 찍으면 공백으로 끝나는가. **글자 노드만** 공백으로 끝난다."""
+    return (bool(piece) and isinstance(piece[-1], ir2.Text)
+            and piece[-1].text.endswith(" "))
+
+
+def _inline(items, pen: _Pen, inside_table: bool) -> List[ir2.Inline]:
+    """인라인 열을 노드로. **글자를 버리지 않는다.**
+
+    `inside_table` 은 줄바꿈의 꼴만 정한다 — 칸 안은 `<br>`, 밖은 줄바꿈
+    글자다. `|` 를 피하는 것은 E 다.
+    """
+    out: List[List[ir2.Inline]] = []
+    for item in _merge(items):
+        if isinstance(item, tuple):
+            text, bold, italic, code = item
+            out.append(_wrap(text, bold, italic, code))
+        elif isinstance(item, ir0.Hyperlink):
+            body = _inline(item.children, pen, inside_table)
+            url = item.url or ("#" + item.anchor if item.anchor else "")
+            out.append([ir2.Link(url=url, inlines=tuple(_strip(body)))]
+                       if url else body)
+        elif isinstance(item, ir0.Math):
+            tex = omml.to_latex(item.xml)
+            if tex:
+                # **인라인 수식 뒤에 공백을 둔다.** 정답지가
+                # `$\tau = R C$ 는 시정수이다`(`L2_math:148`) ·
+                # `$A = …$ 로 계산하며`(`L2_complex:89`)로 적는다. 붙여 쓰면
+                # 조사가 수식에 달라붙어 읽기도 나쁘고 토큰도 섞인다
+                out.append([ir2.MathInline(tex=tex, display=True)]
+                           if item.display
+                           else [ir2.MathInline(tex=tex), ir2.Text(text=" ")])
+        elif isinstance(item, ir0.Embed):
+            out.append([_embed_mark(item)])
+        elif isinstance(item, ir0.Break):
+            if item.kind != "page":
+                out.append([ir2.RawInline(html="<br>")] if inside_table
+                           else [ir2.Text(text="\n")])
+        elif isinstance(item, ir0.Tab):
+            # 정답지는 탭을 **한 칸**으로 접는다
+            # (`L1_naive:12` 의 `… | 개정: …`)
+            if out and not _spaced(out[-1]):
+                out.append([ir2.Text(text=" ")])
+        elif isinstance(item, ir0.FootnoteRef):
+            mark = pen.footnotes.get(item.ident)
+            if mark:
+                # **쓰인 것은 `w:id` 로 적는다** (D-62). 전에는 보이는
+                # 번호를 적었는데, 짝짓기를 id 로 바꾸자 둘이 갈려 정의
+                # 하나가 사라졌다 — 실측 `finance_019` 에서 50 → 49
+                out.append([ir2.FootnoteRef(label=mark[0])])
+                if item.ident not in pen.used:
+                    pen.used.append(item.ident)
+        elif isinstance(item, ir0.Sdt):
+            for block in item.blocks:
+                if isinstance(block, ir0.Paragraph):
+                    out.append(_inline(block.inlines, pen, inside_table))
+    return [node for piece in out for node in piece]
+
+
+def _pictures(para: ir0.Paragraph):
+    """그림·차트. **크기로 걸러내지 않는다** (위 장식 아이콘 참조).
+
+    `target` 이 빈 `Drawing` 은 **미디어가 아니다.** `rid` 자체가 없는 도형
+    (선·화살표 등)이고 꺼낼 바이트가 없다. 내보내면 **없는 파일을 가리키는
+    링크**가 생긴다 — 실측 `sample body[4]` 가 655×0 px 앵커 선 도형이고
+    `![](media/img001.png)` 를 냈는데 파일이 없었다.
+
+    `ir0.Drawing` 이 `rid` 와 `target` 을 따로 두는 이유가 여기서 값을 낸다 —
+    조회 실패를 알 수 있다.
+    """
+    out = []
+    for item in para.inlines:
+        if isinstance(item, ir0.Chart):
+            out.append(item)
+        elif isinstance(item, ir0.Drawing) and item.target:
+            out.append(item)
+    return out
+
+
+def _normalize(text: str) -> str:
+    for old, new in NORMALIZE.items():
+        text = text.replace(old, new)
+    return text
+
+
+_SPACES = re.compile(r"[ \t]{2,}")
+
+
+def _fold(text: str) -> str:
+    return _SPACES.sub(" ", _normalize(text))
+
+
+def _merged(nodes) -> List[ir2.Inline]:
+    """이웃한 글자 노드를 하나로 잇는다. 찍은 바이트는 같다."""
+    out: List[ir2.Inline] = []
+    for node in nodes:
+        if (isinstance(node, ir2.Text) and out
+                and isinstance(out[-1], ir2.Text)):
+            out[-1] = ir2.Text(text=out[-1].text + node.text)
+        else:
+            out.append(node)
+    return out
+
+
+def _folded(nodes) -> List[ir2.Inline]:
+    """문자 정규화 + 연속 공백 접기를 **모든 글자 자리**에 건다.
+
+    글자 노드는 먼저 잇는다 — 공백이 두 노드에 걸쳐 이어질 수 있다. 감싼
+    노드의 표지(`*` `` ` `` `[` `](` `$` `<br>`)는 공백이 아니므로 공백이
+    그 너머로는 이어지지 않는다. 링크 주소와 수식도 찍힌 글자의 일부라서
+    같이 접는다.
+    """
+    out: List[ir2.Inline] = []
+    for node in _merged(nodes):
+        if isinstance(node, ir2.Text):
+            out.append(ir2.Text(text=_fold(node.text)))
+        elif isinstance(node, ir2.Code):
+            out.append(ir2.Code(text=_fold(node.text)))
+        elif isinstance(node, (ir2.Strong, ir2.Emph)):
+            out.append(type(node)(inlines=tuple(_folded(node.inlines))))
+        elif isinstance(node, ir2.Link):
+            out.append(ir2.Link(url=_fold(node.url),
+                                inlines=tuple(_folded(node.inlines))))
+        elif isinstance(node, ir2.MathInline):
+            out.append(ir2.MathInline(tex=_fold(node.tex),
+                                      display=node.display))
+        else:
+            out.append(node)       # 각주 번호 · `<br>` — 접을 글자가 없다
+    return out
+
+
+def _strip(nodes) -> List[ir2.Inline]:
+    """앞뒤 공백을 걷는다. **공백으로 시작하거나 끝나는 것은 글자 노드뿐이다.**"""
+    out = list(nodes)
+    while out and isinstance(out[0], ir2.Text):
+        text = out[0].text.lstrip()
+        if text:
+            out[0] = ir2.Text(text=text)
+            break
+        out.pop(0)
+    while out and isinstance(out[-1], ir2.Text):
+        text = out[-1].text.rstrip()
+        if text:
+            out[-1] = ir2.Text(text=text)
+            break
+        out.pop()
+    return out
+
+
+def _squeeze(nodes) -> List[ir2.Inline]:
+    """연속 공백을 한 칸으로. **탭이 만든 간격**을 접는다.
+
+    근거: 정답지가 `문서번호: … | 개정: … | 작성일: …` 로 한 칸씩 띄운다
+    (`L1_naive:12`). 원문은 탭 두 개로 띄워져 있다. 목록의
+    `ECSS-E-ST-20C 전기·전자 시스템 설계`(`:45`)도 같다.
+    """
+    return _strip(_folded(nodes))
+
+
+def _stars(nodes, last: bool) -> Tuple[int, bool]:
+    """찍은 꼴의 맨 앞(`last` 면 맨 뒤)에 이어진 `*` 의 수 · 그 열이 끝까지 가는가.
+
+    감싼 노드의 표지(`Emph` 하나 · `Strong` 둘)와 **글자 노드의 `*` 를 함께
+    센다.** 지금 출력이 그렇게 셌다 — 글자의 `*` 를 빼고 세면 바이트가 바뀐다
+    (`(b)\tthe unit price;*` 는 기울임 + 글자 `;*` 이고, 끝의 글자 `*` 를 닫는
+    표지로 걷어 왔다).
+    """
+    count = 0
+    for node in (reversed(nodes) if last else nodes):
+        if isinstance(node, ir2.Text):
+            bare = node.text.rstrip("*") if last else node.text.lstrip("*")
+            count += len(node.text) - len(bare)
+            if bare:
+                return count, False
+        elif isinstance(node, (ir2.Strong, ir2.Emph)):
+            mark = 2 if isinstance(node, ir2.Strong) else 1
+            inner, whole = _stars(node.inlines, last)
+            count += mark + inner
+            if not whole:
+                return count, False
+            count += mark          # 안이 모두 `*` 면 반대쪽 표지가 이어진다
+        else:
+            return count, False
+    return count, True
+
+
+def _framed(nodes) -> int:
+    """줄 전체를 감싼 강조가 있으면 **걷을 표지 수**(1~3), 없으면 0.
+
+    앞과 뒤에서 같은 수만큼 걷는다 — 둘 가운데 작은 쪽이고 셋을 넘지 않는다.
+    앞의 표지와 뒤의 표지가 **다른 노드**일 수 있다 (`**서명** **날짜**`).
+    걷고 남는 가운데가 비면 걷지 않는다.
+    """
+    body = _strip(nodes)
+    front, whole = _stars(body, False)
+    if whole:                      # 전부 `*` 다
+        return max(0, min(3, (front - 1) // 2))
+    return min(3, front, _stars(body, True)[0])
+
+
+def _peel(nodes, count: int, last: bool) -> List[ir2.Inline]:
+    """맨 앞(뒤)에서 표지 `*` 를 `count` 개 걷는다.
+
+    감싼 노드의 표지를 걷으려면 그 노드를 **푼다** — 여는 표지와 닫는 표지가
+    글자 노드가 되고, 걷을 만큼 걷은 뒤 남은 표지는 글자로 남는다. 찍은
+    바이트는 풀기 전과 같다.
+    """
+    out = list(nodes)
+    end = -1 if last else 0
+    while count:
+        node = out.pop(end)
+        if isinstance(node, ir2.Text):
+            text = node.text
+            rest = text.rstrip("*") if last else text.lstrip("*")
+            take = min(count, len(text) - len(rest))
+            count -= take
+            left = text[:len(text) - take] if last else text[take:]
+            if left:
+                out.insert(len(out) if last else 0, ir2.Text(text=left))
+        else:
+            mark = "**" if isinstance(node, ir2.Strong) else "*"
+            opened = ([ir2.Text(text=mark)] + list(node.inlines)
+                      + [ir2.Text(text=mark)])
+            out = out + opened if last else opened + out
+    return out
+
+
+_GUARDED = re.compile(r"\*\s")
+
+
+def _unmark(nodes, guard: bool = False) -> List[ir2.Inline]:
+    """줄 전체를 감싼 강조를 **벗긴다.** 캡션 · 제목 · 머리행 · 인용이 쓴다.
+
+    **노드 단위로 한다** — 맨 앞과 맨 뒤에서 표지를 같은 수만큼 걷는다. 짝이
+    다른 노드에 있으면 걷고 남은 표지가 글자로 남는다 — `**서명** **날짜**`
+    가 `서명** **날짜` 가 된다 (F-80 · 지금 출력의 바이트이고 여기서 고치지
+    않는다).
+
+    `guard` 는 **줄 머리에 놓이는 인용 줄**이다. 지금 출력은 그 줄의 머리를
+    먼저 피하고 벗겼다(F-79) — 피한 머리 `\*` 는 표지로 세지 않는다. 그래서
+    줄 머리가 글자 `*` 와 공백이면 벗기지 않는다 (`* * * *` 가 강조로 읽혀
+    글자 둘이 사라지는 것을 막는다). 다른 줄 머리 표지는 `*` 로 시작하지
+    않으므로 벗길 것이 원래 없다.
+    """
+    body = _strip(nodes)
+    if (guard and body and isinstance(body[0], ir2.Text)
+            and _GUARDED.match(body[0].text)):
+        return body
+    count = _framed(body)
+    if not count:
+        return body
+    return _strip(_merged(_peel(_peel(body, count, False), count, True)))
+
+
+def lower(doc: ir0.Document, result, pen: _Pen) -> ir2.Document:
     """IR₁ 트리(`result.tree`)를 IR₂ 문서로. **`render` 가 걷던 순서 그대로.**
 
     `pen` 은 세는 상태(그림 이름 · 쓰인 각주 · 접힌 제목)다. 부르는 쪽이
@@ -81,7 +545,7 @@ def lower(doc: ir0.Document, result, pen: emit._Pen) -> ir2.Document:
                         blocks=tuple(_flat(blocks)))
 
 
-def _member(item, pen: emit._Pen,
+def _member(item, pen: _Pen,
             notes: Dict[str, str]) -> List[ir2.Block]:
     """member 하나. 절은 펼치고, 묶음은 종류대로 내리고, 잎은 문단이다.
 
@@ -155,16 +619,16 @@ def page_mark(node) -> Optional[ir2.PageMark]:
     셀 안 문단에는 이 속성이 붙지 않으므로(경로가 `body[N]` 뿐이다) 표
     안에서는 나오지 않는다.
     """
-    page = emit._attr(node, "page") if node is not None else ""
+    page = _attr(node, "page") if node is not None else ""
     if not page:
         return None
-    first, _, last = (emit._attr(node, "page_span") or page).partition("-")
+    first, _, last = (_attr(node, "page_span") or page).partition("-")
     return ir2.PageMark(first=int(first), last=int(last or first),
                         src=node.path)
 
 
-def heading(node, body: str, number: str = "",
-            pen: Optional[emit._Pen] = None) -> ir2.Heading:
+def heading(node, body: List[ir2.Inline], number: str = "",
+            pen: Optional[_Pen] = None) -> ir2.Heading:
     """제목. **수준을 정하는 자리는 여기 하나다.**
 
     문단 제목(`paragraph`)과 꺼낸 전폭 행(`_data_table` · F-30)이 함께
@@ -187,13 +651,12 @@ def heading(node, body: str, number: str = "",
     # **번호가 있으면 앞에 붙인다** (S-2). `1.1.2 측정 방법` 처럼 번호가
     # 제목의 일부로 읽히게 한다 — 번호는 꾸밈이 아니라 내용이다
     if number:
-        body = "%s %s" % (number, body)
-    return ir2.Heading(level=level,
-                       inlines=(ir2.UnloweredInline(text=body),),
+        body = [ir2.Text(text="%s " % number)] + list(body)
+    return ir2.Heading(level=level, inlines=tuple(_merged(body)),
                        src=node.path)
 
 
-def paragraph(node, pen: emit._Pen, lead: bool = True) -> List[ir2.Block]:
+def paragraph(node, pen: _Pen, lead: bool = True) -> List[ir2.Block]:
     """문단 하나. 그림과 글자가 함께면 **두 블록**으로 낸다 (§2-16).
 
     **쪽 표식은 붙이지 않는다** — 부르는 쪽(`_member`)이 앞에 붙인다.
@@ -204,20 +667,22 @@ def paragraph(node, pen: emit._Pen, lead: bool = True) -> List[ir2.Block]:
     차트는 `_chart` 가 내린 블록 하나다 — 표가 있으면 `UnloweredGlue` 이고
     블록 자리에서 풀린다 (`_flat`).
 
-    `lead=False` 는 **이 블록이 줄 머리에 놓이지 않는다**는 뜻이다. 줄 머리
-    escape 를 건너뛴다 — 행 묶음(D-18)이 뒷칸을 이어 붙일 때 `2026. 01` 이
-    `2026\\. 01` 로 나오는 것을 막는다. 부르는 쪽이 자리를 알고, 문단은 자기
-    글자만 본다.
+    **줄 머리 이스케이프는 하지 않는다** — E 가 블록의 자리를 보고 한다.
+
+    `lead=False` 는 **이 블록이 줄 머리에 놓이지 않는다**는 뜻이다 — 행
+    묶음(D-18)이 뒷칸을 이어 붙일 때다. 여기서는 인용 줄의 벗기기
+    가드(`_unmark`)에만 쓴다. 줄 머리를 피하지 않은 줄에는 가드가 없었다.
     """
     para = pen.source.get(node.path)
     if para is None:
         return []
-    body = emit._squeeze(emit._inline(para.inlines, pen, False))
-    shots = emit._pictures(para)
-    alt = emit._attr(node, "alt")
-    pointer = emit._attr(node, "ref_label")
+    body = _squeeze(_inline(para.inlines, pen, False))
+    shots = _pictures(para)
+    alt = _attr(node, "alt")
+    pointer = _attr(node, "ref_label")
     if pointer:
-        body = ("%s (중첩 표 %s 참조)" % (body, pointer)).strip()
+        body = _strip(_merged(
+            body + [ir2.Text(text=" (중첩 표 %s 참조)" % pointer)]))
 
     if node.tag == "caption":
         if not body:
@@ -226,33 +691,31 @@ def paragraph(node, pen: emit._Pen, lead: bool = True) -> List[ir2.Block]:
         # 그대로 감싸면 `****…****` 가 된다. 정답지는 표 캡션을 굵게 한
         # 번, 그림 캡션을 기울임 한 번만 쓴다 (`L1_naive:32 · 57`)
         wrap = ir2.Strong if node.detail == "table" else ir2.Emph
-        text = ir2.UnloweredInline(text=emit._unmark(body))
-        return [ir2.Paragraph(inlines=(wrap(inlines=(text,)),),
+        return [ir2.Paragraph(inlines=(wrap(inlines=tuple(_unmark(body))),),
                               src=node.path)]
 
     if node.tag == "heading":
         # **구조적 굵게를 벗긴다.** `#` 가 이미 제목을 말한다. 정답지도
         # `#### 4.2.1 시험 장비` 로 적는다 (`L1_spec02:123`, 원문은 굵다)
-        return ([heading(node, emit._unmark(body),
-                         pen.number_of(node.path), pen)]
+        return ([heading(node, _unmark(body), pen.number_of(node.path), pen)]
                 if body else [])
 
     # **떠 있지 않은 그림은 글자와 한 줄에 둔다.** 정답지가
     # `![](media/img005.png) 공기 누설 시험기 …` 로 적는다
     # (`L1_spec02:125`). 인라인 그림은 글 흐름 **안**에 있다는 선언이므로
     # 블록으로 떼면 그 선언을 버리는 것이다
-    if (body and shots and not emit._attr(node, "anchor")
+    if (body and shots and not _attr(node, "anchor")
             and all(isinstance(x, ir0.Drawing) and not x.anchored
                     for x in shots)):
-        # **줄 머리 escape 를 걸지 않는다.** 글자가 그림 뒤에 오므로 줄
-        # 머리가 아니다 — 목록 표지로 읽힐 자리가 아닌데 피하면 `1\. ` 이
-        # 출력에 남는다 (D-05 의 위치 문맥)
+        # 글자가 그림 뒤에 오므로 **줄 머리가 아니다** — E 가 피하지 않는다.
+        # 피하면 목록 표지로 읽힐 자리가 아닌데 `1\. ` 이 출력에 남는다
+        # (D-05 의 위치 문맥)
         inlines: List[ir2.Inline] = []
         for shot in shots:
             inlines.append(ir2.Image(url=pen.image(shot.target), alt=alt))
-            inlines.append(ir2.UnloweredInline(text=" "))
-        inlines.append(ir2.UnloweredInline(text=body))
-        return [ir2.Paragraph(inlines=tuple(inlines), src=node.path)]
+            inlines.append(ir2.Text(text=" "))
+        return [ir2.Paragraph(inlines=tuple(_merged(inlines + body)),
+                              src=node.path)]
 
     math = _math_block(para, node.path)
     if math is not None:
@@ -265,18 +728,10 @@ def paragraph(node, pen: emit._Pen, lead: bool = True) -> List[ir2.Block]:
     # 정답지도 `> "모듈은…"` 으로 적는다 (`L1_naive:151`, 원문은 기울임).
     # 제목과 머리행에서 쓴 것과 같은 규칙이다. 그림 블록은 `![` 로
     # 시작하고 `)` 로 끝나므로 벗길 것이 없다
+    #
+    # 벗긴 뒤 줄 머리가 새로 드러나도(`**- 항목**` → `- 항목`) E 가 그 자리를
+    # 피한다 (F-79)
     quote = node.tag == "quote"
-
-    def own(text: str) -> str:
-        if not quote:
-            return text
-        # **벗긴 뒤 한 번 더 피한다** (F-79). 벗기면 줄 머리가 새로 드러난다
-        # — `**- 항목**` 이 `- 항목` 이 되어 인용 안의 목록으로 읽힌다.
-        # 순서만 뒤집으면(벗기기 → 피하기) `* * * *` 가 강조로 읽혀 벗겨지고
-        # 글자 둘이 사라진다. 먼저 피한 줄은 표지에 `\` 가 들어가 다시 걸리지 않는다
-        bare = emit._unmark(text)
-        return emit._lead_escape(bare) if lead else bare
-
     pieces: List[ir2.Block] = []
     for shot in shots:
         if isinstance(shot, ir0.Chart):
@@ -287,12 +742,12 @@ def paragraph(node, pen: emit._Pen, lead: bool = True) -> List[ir2.Block]:
                 src=node.path))
     blocks = pieces
     if body:
-        line = ir2.Paragraph(inlines=(ir2.UnloweredInline(
-            text=own(emit._lead_escape(body) if lead else body)),),
+        line = ir2.Paragraph(
+            inlines=tuple(_unmark(body, guard=lead) if quote else body),
             src=node.path)
         # `anchor = after_text` 면 글자가 먼저다. 그 밖은 IR₀ 순서를 따른다
         blocks = ([line] + pieces
-                  if emit._attr(node, "anchor") == "after_text"
+                  if _attr(node, "anchor") == "after_text"
                   else pieces + [line])
     if quote:
         return [ir2.BlockQuote(blocks=tuple(_flat([one])), src=node.path)
@@ -312,7 +767,7 @@ def _chart(chart: ir0.Chart, quote: bool, src: str) -> ir2.Block:
     것이 없다. 그 규칙을 그대로 옮긴다.
     """
     title = (chart.title or "").strip()
-    text = ir2.UnloweredInline(text="[차트] %s" % title if title else "[차트]")
+    text = ir2.Text(text="[차트] %s" % title if title else "[차트]")
     if quote and not chart.series:
         return ir2.Paragraph(inlines=(text,), src=src)
     head = ir2.Paragraph(inlines=(ir2.Strong(inlines=(text,)),), src=src)
@@ -341,14 +796,14 @@ def _chart(chart: ir0.Chart, quote: bool, src: str) -> ir2.Block:
 
 
 def _text_row(values) -> ir2.Row:
-    """글자 열을 표의 행으로. **`|` 만 피한다** — 차트 캐시의 값이다."""
-    return ir2.Row(cells=tuple(_cell(emit._escape(value))
+    """글자 열을 표의 행으로 — 차트 캐시의 값이다. `|` 는 E 가 피한다."""
+    return ir2.Row(cells=tuple(_cell([ir2.Text(text=value)] if value else [])
                                for value in values))
 
 
-def _cell(text: str) -> ir2.Cell:
-    """판단이 끝난 칸 글자 하나 → `Cell`. 빈 칸은 인라인이 없다."""
-    return ir2.Cell(inlines=(ir2.UnloweredInline(text=text),) if text else ())
+def _cell(inlines) -> ir2.Cell:
+    """판단이 끝난 칸 인라인 → `Cell`. 빈 칸은 인라인이 없다."""
+    return ir2.Cell(inlines=tuple(inlines))
 
 
 _TAG = re.compile(r"^\((\d+)\)$")
@@ -386,7 +841,7 @@ def _math_block(para: ir0.Paragraph, src: str) -> Optional[ir2.MathBlock]:
             if tex else None)
 
 
-def list_node(group: tree.Group, pen: emit._Pen,
+def list_node(group: tree.Group, pen: _Pen,
               notes: Dict[str, str]) -> ir2.List:
     """목록 묶음 → `List`. **표지를 고르는 자리는 여기다** — 들여쓰기는 E 다.
 
@@ -450,7 +905,7 @@ def list_node(group: tree.Group, pen: emit._Pen,
 # ── 표 ──────────────────────────────────────────────────────────────────
 
 
-def _table(group: tree.Group, pen: emit._Pen,
+def _table(group: tree.Group, pen: _Pen,
            notes: Dict[str, str]) -> List[ir2.Block]:
     """표 묶음 하나 — 표로 내거나, 풀어서 칸을 블록으로 낸다."""
     head = next((m for m in group.members
@@ -470,7 +925,7 @@ def _table(group: tree.Group, pen: emit._Pen,
     # 퇴화 표면 표로 내고, `grid`·`key_value` 는 그 판정 대상이 아니다
     degen = detail in ("degenerate_row", "degenerate_col")
     as_table = detail == "data" or (degen
-                                    and not emit._attr(head, "unwrap"))
+                                    and not _attr(head, "unwrap"))
     # **표로 나가는 표만 캡션을 앞뒤로 가른다.** 표가 한 블록이라 그
     # 바깥에 둘 자리가 앞 또는 뒤뿐이기 때문이다. 조건이 `data` 가 아니라
     # `as_table` 이다 (F-78 · D-92) — `data` 로 가르면 표로 나가는 퇴화
@@ -507,22 +962,22 @@ def _table(group: tree.Group, pen: emit._Pen,
 
 def _nested_label(head) -> Optional[ir2.Paragraph]:
     """중첩 표의 라벨 (`emitter.md` §2-17). 원점 정보가 없으면 없다."""
-    seq = emit._attr(head, "origin_seq")
+    seq = _attr(head, "origin_seq")
     if not seq:
         return None
-    number = emit._attr(head, "origin_number")
-    bits = [emit._attr(head, "origin_row"), emit._attr(head, "origin_col")]
+    number = _attr(head, "origin_number")
+    bits = [_attr(head, "origin_row"), _attr(head, "origin_col")]
     tail = " · ".join([x for x in ["표 %s" % number if number else ""]
                        + bits if x])
-    name = ir2.Strong(inlines=(ir2.UnloweredInline(
+    name = ir2.Strong(inlines=(ir2.Text(
         text="중첩 표 %s" % ("%s-%s" % (number, seq) if number else seq)),))
     inlines: List[ir2.Inline] = [name]
     if tail:
-        inlines.append(ir2.UnloweredInline(text=" (%s)" % tail))
+        inlines.append(ir2.Text(text=" (%s)" % tail))
     return ir2.Paragraph(inlines=tuple(inlines), src=head.path)
 
 
-def _data_table(group: tree.Group, pen: emit._Pen) -> List[ir2.Block]:
+def _data_table(group: tree.Group, pen: _Pen) -> List[ir2.Block]:
     """데이터 표. **맨 앞·맨 뒤의 전폭 행만 문단으로 꺼낸다** (D-48).
 
     사이에서는 자르지 않으므로 표가 **하나로** 남는다. 조각 단위 계산도
@@ -532,7 +987,7 @@ def _data_table(group: tree.Group, pen: emit._Pen) -> List[ir2.Block]:
     if table is None:
         return []
     node = pen.node.get(group.head)
-    said = emit._attr(node, "head_src")
+    said = _attr(node, "head_src")
     plan = _r1(node)
     if not plan:
         return _segment(table, list(range(len(table.rows))), [], set(),
@@ -555,8 +1010,8 @@ def _data_table(group: tree.Group, pen: emit._Pen) -> List[ir2.Block]:
         if index in drop:
             continue
         # 꺼낸 전폭 행 — **평문으로** 낸다. 셀 글자 렌더링을 그대로 쓰고
-        # 자리만 표 밖이다. 표 밖에서는 **줄 머리**가 되므로 줄 머리 escape
-        # 를 건다 (F-79) — 안 걸면 `1. …` 이 목록 항목으로 읽힌다.
+        # 자리만 표 밖이다. 표 밖에서는 **줄 머리**가 되므로 E 가 줄 머리를
+        # 피한다 (F-79) — 안 피하면 `1. …` 이 목록 항목으로 읽힌다.
         #
         # **선언된 제목이면 `#` 을 붙인다** (F-30 · D-74). 전에는 평문만
         # 냈으므로 표 안에서 선언한 제목이 출력에서 사라졌다 — 실측 5개 ·
@@ -565,28 +1020,25 @@ def _data_table(group: tree.Group, pen: emit._Pen) -> List[ir2.Block]:
         if cell is None:
             continue
         paths = _cell_index(table, cell, group.head)
-        got = _cell_text(paths, pen)
-        if got.strip():
+        got = _strip(_cell_text(paths, pen))
+        if got:
             # **칸에 문단이 하나일 때만** 제목으로 낸다. 여럿이면 `got` 이
             # `<br>` 로 이어진 글자이고 `#` 이 그 전부를 덮는다. 실측:
             # 꺼낸 행 105개 중 제목은 5개이고 **전부 문단 하나**다 (여럿은
             # 0건) — 0건이라는 사실과 규칙이 성립한다는 사실은 다르다
             first = pen.node.get(paths[0]) if len(paths) == 1 else None
             if first is not None and first.tag == "heading":
-                out.append(heading(first, emit._unmark(got.strip()),
+                out.append(heading(first, _unmark(got),
                                    pen.number_of(first.path), pen))
             else:
-                out.append(ir2.Paragraph(
-                    inlines=(ir2.UnloweredInline(
-                        text=emit._lead_escape(got.strip())),),
-                    src=paths[0]))
+                out.append(ir2.Paragraph(inlines=tuple(got), src=paths[0]))
     if run:
         out.extend(_segment(table, run, [], once, pen, group.head, said))
     return out
 
 
 def _segment(table: ir0.Table, rows: List[int], head: List[int],
-             once: set, pen: emit._Pen, owner: str,
+             once: set, pen: _Pen, owner: str,
              head_src: str = "") -> List[ir2.Table]:
     """행 부분집합을 GFM 표 하나로. `head` 는 **앞에 붙일** 행이다.
 
@@ -611,7 +1063,7 @@ def _segment(table: ir0.Table, rows: List[int], head: List[int],
             cell = line[column] if column < len(line) else None
             paths = (_cell_index(table, cell, owner)
                      if cell is not None else [])
-            cells.append(_cell_text(paths, pen) if paths else "")
+            cells.append(_cell_text(paths, pen) if paths else [])
         if place in once:
             # 자르지 않은 전폭 행 — **글자를 한 번만** 낸다 (규칙 3 · F-21).
             #
@@ -624,7 +1076,7 @@ def _segment(table: ir0.Table, rows: List[int], head: List[int],
             at = next((column for column in range(width)
                        if column < len(line) and line[column] is not None),
                       0)
-            cells = [cells[column] if column == at else ""
+            cells = [cells[column] if column == at else []
                      for column in range(width)]
         lines.append(cells)
     _plain(lines, width)
@@ -640,10 +1092,10 @@ def _segment(table: ir0.Table, rows: List[int], head: List[int],
     # 근거는 DLA 가 판정해 attrs 로 보냈다 (D-05) — 여기서 테두리 층을
     # 다시 합성하지 않는다
     if len(lines) == 1 and not head_src:
-        lines.insert(0, ["" for _ in range(width)])
+        lines.insert(0, [[] for _ in range(width)])
     align = tuple("center" if _centered(table, c, shape) else ""
                   for c in range(width))
-    made = [ir2.Row(cells=tuple(_cell(text) for text in row))
+    made = [ir2.Row(cells=tuple(_cell(inlines) for inlines in row))
             for row in lines]
     # **한 블록이다.** 줄 사이에 빈 줄이 들어가면 GFM 표가 끊긴다
     return [ir2.Table(align=align, head=made[0], rows=tuple(made[1:]),
@@ -667,7 +1119,7 @@ def _centered(table: ir0.Table, column: int, grid) -> bool:
     return seen
 
 
-def _plain(rows: List[List[str]], width: int) -> None:
+def _plain(rows: List[List[List[ir2.Inline]]], width: int) -> None:
     """**구조로 쓰인 굵게를 벗긴다.** 머리 행과 머리 열이다.
 
     근거: 정답지가 `| 약어 | 정의 |`(`L1_naive:34`)와
@@ -678,11 +1130,11 @@ def _plain(rows: List[List[str]], width: int) -> None:
     굵게는 구조를 말한 것이고, GFM 에서는 머리행 문법과 열 위치가 이미 그것을
     말한다. 균일하지 않으면 **뜻이 있는 강조**이므로 그대로 둔다.
     """
-    def marked(cell: str) -> bool:
-        return bool(emit._MARKED.match(cell.strip()))
+    def marked(cell) -> bool:
+        return bool(_framed(cell))
 
-    def filled(cell: str) -> bool:
-        return bool(cell.strip())
+    def filled(cell) -> bool:
+        return bool(_strip(cell))
 
     # **모든 행**에 적용한다. 머리행이 둘인 표가 있다 — `L2_complex` 의
     # `표 1` 은 `vMerge` 로 0·1 행이 함께 머리글이고 정답지가 둘 다 벗긴다
@@ -690,7 +1142,7 @@ def _plain(rows: List[List[str]], width: int) -> None:
     for index, row in enumerate(rows):
         if any(filled(c) for c in row) \
                 and all(marked(c) for c in row if filled(c)):
-            rows[index] = [emit._unmark(c) if filled(c) else c for c in row]
+            rows[index] = [_unmark(c) if filled(c) else c for c in row]
     for column in range(width):
         here = [row[column] for row in rows if column < len(row)]
         if not any(filled(c) for c in here):
@@ -698,7 +1150,7 @@ def _plain(rows: List[List[str]], width: int) -> None:
         if all(marked(c) for c in here if filled(c)):
             for row in rows:
                 if column < len(row) and filled(row[column]):
-                    row[column] = emit._unmark(row[column])
+                    row[column] = _unmark(row[column])
 
 
 def _r1(node) -> Dict[str, str]:
@@ -736,34 +1188,39 @@ def _cell_index(table: ir0.Table, cell: ir0.Cell, head: str) -> List[str]:
     return _INDEX.get(key, [])
 
 
-def _cell_text(paths, pen: emit._Pen) -> str:
-    """셀 하나의 글자. 여러 문단은 `<br>` 로 잇는다 (`emitter.md` §3 Q2)."""
-    out = []
+def _cell_text(paths, pen: _Pen) -> List[ir2.Inline]:
+    """셀 하나의 인라인. 여러 문단은 `<br>` 로 잇는다 (`emitter.md` §3 Q2)."""
+    out: List[ir2.Inline] = []
     for path in paths:
         para = pen.source.get(path)
         if para is None:
             continue
-        body = emit._squeeze(emit._inline(para.inlines, pen, True))
+        body = _squeeze(_inline(para.inlines, pen, True))
         mark = _cell_mark(path, pen)
         if mark and body:
-            body = "%s %s" % (mark, body)
+            body = [ir2.Text(text="%s " % mark)] + body
         # **셀 안에서도 참조를 낸다.** 중첩 표를 꺼낸 자리가 바로 셀이다 —
         # 여기서 빼면 `(중첩 표 6-1 참조)` 가 사라진다 (`L2_complex:195`)
         node = pen.node.get(path)
-        pointer = emit._attr(node, "ref_label") if node is not None else ""
+        pointer = _attr(node, "ref_label") if node is not None else ""
         if pointer:
-            body = ("%s (중첩 표 %s 참조)" % (body, pointer)).strip()
-        for shot in emit._pictures(para):
+            body = _strip(_merged(
+                body + [ir2.Text(text=" (중첩 표 %s 참조)" % pointer)]))
+        for shot in _pictures(para):
             if isinstance(shot, ir0.Chart):
-                body = (body + " **[차트]**").strip()
+                tail: ir2.Inline = ir2.Strong(
+                    inlines=(ir2.Text(text="[차트]"),))
             else:
-                body = (body + " ![](%s)" % pen.image(shot.target)).strip()
+                tail = ir2.Image(url=pen.image(shot.target))
+            body = _strip(body + [ir2.Text(text=" "), tail])
         if body:
-            out.append(body)
-    return "<br>".join(out)
+            if out:
+                out.append(ir2.RawInline(html="<br>"))
+            out.extend(body)
+    return _merged(out)
 
 
-def _cell_mark(path: str, pen: emit._Pen) -> str:
+def _cell_mark(path: str, pen: _Pen) -> str:
     """칸 안 목록의 표지. **본문 목록(`list_node`)과 같은 규칙이다** (D-77).
 
     번호는 `DN` 이 계산한 글자를 그대로 쓰고 글머리표는 `-` 다. 표지를
@@ -788,16 +1245,44 @@ def _cell_mark(path: str, pen: emit._Pen) -> str:
 # ── 행 묶음 ──────────────────────────────────────────────────────────────
 
 
-def _printed(blocks) -> List[str]:
-    """블록마다 E 가 찍는 글자. **행 한 줄만 쓴다** (머리말 참조)."""
-    return [emit._BLOCK[type(block)](block) for block in blocks]
+def _printed(blocks, lead: bool = True) -> List[str]:
+    """블록마다 E 가 찍는 글자. **행 한 줄만 쓴다** (머리말 참조).
+
+    `lead` 가 거짓이면 그 블록들의 첫 줄이 **줄 머리가 아니다** — 행 한 줄의
+    뒷칸이다. E 가 그 자리를 피하지 않는다.
+    """
+    # 함수 안에서 가져온다 — `emit` 이 이 모듈을 가져오므로 모듈 수준에서
+    # 가져오면 순환이다. ℓ 이 E 를 부르는 자리는 행 한 줄 하나다
+    from . import emit
+    return [emit._line(block, lead) for block in blocks]
 
 
-def _row(group: tree.Group, pen: emit._Pen,
+def _joined(blocks, sep: str, line: str, src: str) -> ir2.Paragraph:
+    """이은 한 줄 — **같은 바이트를 내는 구조**가 있으면 구조로 둔다.
+
+    구조는 이은 블록이 **모두 문단**일 때 그 인라인을 `sep` 글자로 이은
+    문단이다. E 가 그 문단을 찍은 글자가 이은 글자(`line`)와 같을 때만 쓴다
+    — 뒷칸 블록의 머리가 따로 피해져 있으면(행 안의 목록 · 절이 낸 문단)
+    줄 가운데에서는 E 가 피하지 않으므로 다르다. 그 밖은 이은 글자를 임시
+    인라인으로 둔다 (`ir2.UnloweredInline`).
+    """
+    if all(isinstance(block, ir2.Paragraph) for block in blocks):
+        inlines: List[ir2.Inline] = []
+        for index, block in enumerate(blocks):
+            if index:
+                inlines.append(ir2.Text(text=sep))
+            inlines.extend(block.inlines)
+        made = ir2.Paragraph(inlines=tuple(_merged(inlines)), src=src)
+        if _printed([made])[0] == line:
+            return made
+    return ir2.Paragraph(inlines=(ir2.UnloweredInline(text=line),), src=src)
+
+
+def _row(group: tree.Group, pen: _Pen,
          notes: Dict[str, str]) -> List[ir2.Block]:
     """행 묶음 하나 — **한 행을 한 줄** (D-18)."""
     owner = pen.node.get(group.head.rsplit(".r", 1)[0])
-    if owner is not None and emit._attr(owner, "row_pipe"):
+    if owner is not None and _attr(owner, "row_pipe"):
         # 퇴화 표 (U-2 규칙 ② · D-73). `key_value` 는 아래로 간다
         return _row_pipe(group, pen, notes)
     # 자식이 낸 블록의 글자를 한 칸 공백으로 이어 붙이기만 한다 — 셀의
@@ -806,22 +1291,29 @@ def _row(group: tree.Group, pen: emit._Pen,
     # `문서번호: 값` 이다 (의도적 차이).
     #
     # 쪽 표식을 붙이지 않고, **뒷칸은 줄 머리가 아니다**(`lead=False`) —
-    # 줄 머리 escape 가 `2026. 01` 을 `2026\. 01` 로 만드는 것을 막는다
-    pieces: List[str] = []
+    # 줄 머리 escape 가 `2026. 01` 을 `2026\. 01` 로 만드는 것을 막는다.
+    # 묶음(목록 · 절 …)이 낸 블록은 지금처럼 줄 머리로 찍는다
+    pieces: List[ir2.Block] = []
+    texts: List[str] = []
     for item in group.members:
-        got = (_member(item, pen, notes) if isinstance(item, tree.Group)
-               else paragraph(item, pen, lead=not pieces))
-        pieces.extend(text for text in _printed(got) if text.strip())
-    if not pieces:
+        if isinstance(item, tree.Group):
+            got, lead = _member(item, pen, notes), True
+        else:
+            lead = not texts
+            got = paragraph(item, pen, lead=lead)
+        for block, text in zip(got, _printed(got, lead)):
+            if text.strip():
+                pieces.append(block)
+                texts.append(text)
+    if not texts:
         return []
-    line = ir2.UnloweredInline(text=" ".join(pieces))
-    return [ir2.Paragraph(inlines=(line,), src=group.head)]
+    return [_joined(pieces, " ", " ".join(texts), group.head)]
 
 
 _CELL = re.compile(r"^\.r(\d+)c(\d+)")
 
 
-def _row_pipe(group: tree.Group, pen: emit._Pen,
+def _row_pipe(group: tree.Group, pen: _Pen,
               notes: Dict[str, str]) -> List[ir2.Block]:
     """퇴화 표의 한 행 — **칸마다 블록이 하나뿐이면** `' | '` 로 잇는다 (D-73).
 
@@ -841,7 +1333,7 @@ def _row_pipe(group: tree.Group, pen: emit._Pen,
     """
     owner = group.head.rsplit(".r", 1)[0]
     order: List[str] = []
-    bag: Dict[str, List[str]] = {}
+    bag: Dict[str, List[Tuple[ir2.Block, str]]] = {}
     flat: List[ir2.Block] = []
     marks: List[ir2.Block] = []
     for item in group.members:
@@ -859,17 +1351,17 @@ def _row_pipe(group: tree.Group, pen: emit._Pen,
             if text.startswith("[Page_"):
                 marks.append(block)
             else:
-                bag[key].append(text)
+                bag[key].append((block, text))
     pieces = [bag[key] for key in order]
     if "?" in bag or len(pieces) < 2 or any(len(one) != 1 for one in pieces):
         return flat                              # 칸 순서대로 — 지금과 같다
-    line = " | ".join(one[0] for one in pieces)
-    return marks + ([ir2.Paragraph(inlines=(ir2.UnloweredInline(text=line),),
-                                   src=group.head)]
+    line = " | ".join(one[0][1] for one in pieces)
+    return marks + ([_joined([one[0][0] for one in pieces], " | ", line,
+                             group.head)]
                     if line.strip() else [])
 
 
-def _notes(pen: emit._Pen,
+def _notes(pen: _Pen,
            notes: Dict[str, str]) -> List[ir2.FootnoteDef]:
     """아직 정의를 내지 않은 각주를 **쓰인 순서로**. 부른 자리가 그 자리다."""
     out: List[ir2.FootnoteDef] = []
@@ -881,7 +1373,7 @@ def _notes(pen: emit._Pen,
     return out
 
 
-def _note_sources(doc: ir0.Document, pen: emit._Pen) -> Dict[str, str]:
+def _note_sources(doc: ir0.Document, pen: _Pen) -> Dict[str, str]:
     """각주 `w:id` → 그 각주에서 **글자가 있는 첫 문단**의 IR₁ 경로.
 
     `FootnoteDef.src` 다 (감독 결정 · Q-90a 질문). 정의의 글자를 만드는

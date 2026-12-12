@@ -16,13 +16,20 @@ IR₁ ──ℓ (lower.py)──▶ IR₂ ──E (emit.py)──▶ Markdown
 IR₁ 노드가 없으면 빈 값이다. 출력의 한 조각에서 IR₁ 로 거슬러 올라가는
 끈이다.
 
+## 인라인은 노드다 (Q-90d)
+
+글자는 `Text` 이고 서식은 `Emph` · `Strong` · `Code` 다. **이스케이프는 E 가
+위치만 보고 한다** — 블록의 줄 머리(`Paragraph` 의 첫 글자)와 표 칸 안
+(`Cell`). 그래서 `Text` 는 이스케이프하지 않은 글자를 담는다.
+
 ## 임시 노드 — 이름이 `Unlowered` 로 시작한다
 
-ℓ 이 아직 구조로 내리지 못한 자리라는 표시다. 3단계가 끝나면(Q-90d) **하나도
-남지 않아야 한다.**
+ℓ 이 아직 구조로 내리지 못한 자리라는 표시다.
 
 ```text
-UnloweredInline   인라인 — 서식과 이스케이프가 끝난 글자 (Q-90d 까지)
+UnloweredInline   인라인 — 서식과 이스케이프가 끝난 글자. **행 한 줄
+                  (D-18 · D-73)에서 구조로 같은 바이트가 안 나오는 자리**만
+                  남는다 (`lower._joined`)
 UnloweredNest     목록 안에서 **낸 항목 없이** 나온 하위 목록. 붙을 부모
                   항목이 없어 GFM 목록 노드에 못 담는다
 UnloweredGlue     블록 여럿을 **빈 줄로 이은 한 블록**. 목록 항목 · 행 한
@@ -72,9 +79,62 @@ class FootnoteDef:
 
 @dataclasses.dataclass(frozen=True)
 class UnloweredInline:
-    """**임시 노드** — 서식과 이스케이프가 이미 끝난 글자 (Q-90d 까지)."""
+    """**임시 노드** — 서식과 이스케이프가 이미 끝난 글자. E 는 그대로 찍는다.
+
+    행 한 줄에서 구조로 같은 바이트가 안 나오는 자리만 쓴다 (`lower._joined`).
+    """
 
     text: str
+    src: str = ""
+
+
+@dataclasses.dataclass(frozen=True)
+class Text:
+    """글자. **이스케이프하지 않은 글자**를 담는다 — E 가 위치를 보고 피한다."""
+
+    text: str
+    src: str = ""
+
+
+@dataclasses.dataclass(frozen=True)
+class Code:
+    """코드 `` `…` ``."""
+
+    text: str
+    src: str = ""
+
+
+@dataclasses.dataclass(frozen=True)
+class Link:
+    """링크 `[…](url)`."""
+
+    url: str
+    inlines: Tuple["Inline", ...] = ()
+    src: str = ""
+
+
+@dataclasses.dataclass(frozen=True)
+class FootnoteRef:
+    """각주 참조 `[^label]`. `label` 은 보이는 번호다 (D-62)."""
+
+    label: str
+    src: str = ""
+
+
+@dataclasses.dataclass(frozen=True)
+class MathInline:
+    """수식 `$tex$`. `display` 면 `$$tex$$` 다 — 문단 안에 든 블록 수식이다."""
+
+    tex: str
+    display: bool = False
+    src: str = ""
+
+
+@dataclasses.dataclass(frozen=True)
+class RawInline:
+    """원문 그대로 찍는 조각 — 표 칸 안의 줄바꿈 `<br>`."""
+
+    html: str
     src: str = ""
 
 
@@ -107,7 +167,8 @@ class Image:
     src: str = ""
 
 
-Inline = Union[UnloweredInline, Strong, Emph, Image]
+Inline = Union[Text, Emph, Strong, Code, Link, Image, FootnoteRef,
+               MathInline, RawInline, UnloweredInline]
 
 
 # ── 블록 ────────────────────────────────────────────────────────────────
@@ -200,10 +261,10 @@ class List:
 
 @dataclasses.dataclass(frozen=True)
 class Cell:
-    """표 칸 — **인라인만** 담는다. 여러 문단은 `<br>` 로 이은 한 줄이다.
+    """표 칸 — **인라인만** 담는다. 여러 문단은 `RawInline("<br>")` 로 잇는다.
 
-    글자는 90d 전까지 임시 인라인이다 — 칸 글자를 만드는 판단(목록 표지 ·
-    중첩 표 참조 · 그림 · 머리 굵게 벗기기)이 끝난 글자를 담는다.
+    칸 글자를 만드는 판단(목록 표지 · 중첩 표 참조 · 그림 · 머리 굵게
+    벗기기)은 ℓ 이 끝냈다. `|` 를 피하는 것은 E 다 — 칸 안이라는 위치다.
     """
 
     inlines: Tuple[Inline, ...] = ()
