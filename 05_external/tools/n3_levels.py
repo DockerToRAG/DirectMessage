@@ -110,7 +110,7 @@ def measure(path):
                    source)] += 1
             cross[(depth, got[1])] += 1
             continue
-        if kinds.get(site.path) == "list":
+        if kinds.get(site.path) == "list_item":
             judge[("목록", source)] += 1
         else:
             judge[("본문", source)] += 1

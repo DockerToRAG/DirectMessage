@@ -193,7 +193,7 @@ def measure(path):
         if site.path in head:
             judge["선언 제목" if head[site.path] == "declared"
                   else "추론 제목"] += 1
-        elif kinds.get(site.path, ("", ""))[0] == "list":
+        elif kinds.get(site.path, ("", ""))[0] == "list_item":
             judge["목록"] += 1
         else:
             judge["본문"] += 1

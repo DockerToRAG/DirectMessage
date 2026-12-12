@@ -98,7 +98,7 @@ def main() -> int:
         for node in out.refined:
             if node.container != "body":
                 continue
-            if node.tag in ("list", "heading", "artifact", "table"):
+            if node.tag in ("list_item", "heading", "artifact", "table"):
                 continue
             para = source.get(node.path)
             if para is None or not node.text.strip():

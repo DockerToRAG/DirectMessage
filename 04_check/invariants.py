@@ -686,7 +686,7 @@ def _d_list_boundary(doc, out) -> str:
     found = []
     prev = None                     # (num_id, parent)
     for node in out.refined:
-        if node.tag != "list":
+        if node.tag != "list_item":
             prev = None
             continue
         num_id = dict(node.attrs).get("num_id", "")

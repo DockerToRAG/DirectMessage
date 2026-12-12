@@ -213,7 +213,7 @@ def _d7b(doc, sites, tsites, out):
 def _dq(doc, sites, tsites, out):
     taken = {item.path: "heading" for item in out["D3"]}
     taken.update({item.path: item.kind for item in out["DB"]
-                  if item.kind in ("list", "artifact")})
+                  if item.kind in ("list_item", "artifact")})
     return _quotes.label(_body(sites), taken)
 
 

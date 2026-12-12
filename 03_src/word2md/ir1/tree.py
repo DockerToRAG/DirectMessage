@@ -257,7 +257,7 @@ def _runs(seq: List[Member]) -> List[Member]:
             run.clear()
 
     for item in seq:
-        if isinstance(item, refined.Node) and item.tag == "list":
+        if isinstance(item, refined.Node) and item.tag == "list_item":
             if run and _attr(run[0], "num_id") != _attr(item, "num_id"):
                 flush()
             run.append(item)

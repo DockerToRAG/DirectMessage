@@ -56,7 +56,7 @@ def block_kinds(children) -> set:
               and (n.text or "").strip()]
     if len(filled) >= 2:
         found.add("문단2+")
-    if any(n.tag == "list" for n in children):
+    if any(n.tag == "list_item" for n in children):
         found.add("목록")
     if any(n.tag == "heading" for n in children):
         found.add("제목")

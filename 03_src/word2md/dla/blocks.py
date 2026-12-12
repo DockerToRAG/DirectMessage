@@ -34,8 +34,8 @@
 이긴다 — 문단 수준 선언이 인라인 구성보다 구체적이고, 인라인 중에서는 울타리를
 가진 것(`oMathPara`)이 그렇지 않은 것보다 구체적이다.
 
-    1. pPr/numPr        문단이 목록 소속을 선언          list
-    2. Math.display     `m:oMathPara` 울타리 선언        math
+    1. pPr/numPr        문단이 목록 소속을 선언          list_item
+    2. Math.display     `m:oMathPara` 울타리 선언        formula
     3. Chart            인라인 타입                     chart
     4. Drawing          인라인 타입                     figure
     5. Break(page) 뿐    인라인 타입                     artifact/page_break
@@ -87,8 +87,9 @@ class BlockLabel:
     """문단 하나의 블록 종류. 전부 IR₀ 선언에서 온다."""
 
     path: str
-    kind: str              # list | math | chart | figure | artifact | text
-    detail: str = ""       # 종류 안의 갈래. list 의 bullet/ordered 등
+    kind: str              # list_item | formula | chart | figure
+                           # | artifact | text
+    detail: str = ""       # 종류 안의 갈래. list_item 의 bullet/ordered 등
     anchored: bool = False   # `wp:anchor` 로 선언된 그림·차트를 담았는가
     level: int = 0           # 목록 깊이 (`w:ilvl`). 목록이 아니면 0
     num_id: str = ""         # `w:numId`. 목록의 **경계**를 가른다
@@ -142,7 +143,7 @@ def classify(site: Site) -> BlockLabel:
         num_id, ilvl, source = got
         here = _level_of(num_id, ilvl)
         fmt = here.fmt if here is not None else ""
-        return made("list", "bullet" if fmt == "bullet" else "ordered",
+        return made("list_item", "bullet" if fmt == "bullet" else "ordered",
                     "%s numId=%s ilvl=%d numFmt=%s"
                     % ("pPr/numPr" if source == "direct" else "pStyle/numPr",
                        num_id, ilvl, fmt or "?"),
@@ -150,9 +151,9 @@ def classify(site: Site) -> BlockLabel:
                     lvl_text=here.text if here is not None else "")
 
     if any(isinstance(i, ir0.Math) and i.display for i in para.inlines):
-        return made("math", "display", "m:oMathPara")
+        return made("formula", "display", "m:oMathPara")
     if _first(para, ir0.Math) is not None:
-        return made("math", "inline", "m:oMath")
+        return made("formula", "inline", "m:oMath")
 
     if _first(para, ir0.Chart) is not None:
         return made("chart", "", "c:chart")

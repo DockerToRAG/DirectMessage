@@ -200,7 +200,7 @@ def _resume(case, doc, out, done):
                 continue
             filled = [n for n in kids if n.tag not in ("artifact", "table")
                       and (n.text or "").strip()]
-            if len(filled) >= 2 or any(n.tag == "list" for n in kids):
+            if len(filled) >= 2 or any(n.tag == "list_item" for n in kids):
                 blocky += 1
     if blocky:
         hits.append(("레코드 단위 출력", "블록 셀 %d개" % blocky))

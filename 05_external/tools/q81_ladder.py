@@ -191,7 +191,7 @@ def one_doc(path, key):
                         if item.field >= 0 or item.style is not None)
     heading_at = {item.path: item for item in labels.headings}
     list_at = frozenset(item.path for item in labels.blocks
-                        if item.kind == "list")
+                        if item.kind == "list_item")
     drawn_text = {item.path: (item.text or "") for item in labels.numbers}
 
     sites = _walk.paragraphs(doc) + _walk.parts(doc)
@@ -391,7 +391,7 @@ def main(argv):
     # ── 3. 제목/목록의 변화 ───────────────────────────────────────
     add("## 3. 제목·목록 수의 변화 — **양방향** (기준 §4-3)")
     add("")
-    add("지금 값은 제품의 `D3`(제목)과 `DB`(`kind == \"list\"`)다. 사다리가")
+    add("지금 값은 제품의 `D3`(제목)과 `DB`(`kind == \"list_item\"`)다. 사다리가")
     add("제목이라 말하는 단계는 두 벌로 잰다 — **㉮ 절대**(단계 1·2) ·")
     add("**㉯ 문서 상대**(그 문서에 나타난 단계 가운데 가장 얕은 둘).")
     add("")

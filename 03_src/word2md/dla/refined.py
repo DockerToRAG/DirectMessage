@@ -116,8 +116,8 @@ def _sort_key(node) -> Tuple:
 
 # 블록 태그의 근거 등급. `blocks.py` 가 적은 선언 이름으로 가른다.
 _BLOCK_GRADE = {
-    "list": ("schema", 1),
-    "math": ("schema", 1),
+    "list_item": ("schema", 1),
+    "formula": ("schema", 1),
     "artifact": ("schema", 1),
     "chart": ("heuristic", 2),
     "figure": ("heuristic", 2),
@@ -162,7 +162,7 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
         extra = []
         if item.anchored:
             extra.append(("anchored", "1"))
-        if item.kind == "list":
+        if item.kind == "list_item":
             extra.append(("lvl", str(item.level)))
             extra.append(("num_id", item.num_id))
             if item.lvl_text:
