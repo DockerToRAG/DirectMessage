@@ -148,16 +148,24 @@ def check_witness(bad: list) -> None:
 
 
 def release_doc() -> str:
-    """해제 증인 — 번호로 시작하는 목차 항목 둘. 추론이 제목으로 올린다.
+    """해제 증인 — 목차 항목 둘. 규칙을 끄면 추론이 제목으로 올린다.
 
-    `toc 1`·`toc 2` 스타일이고 글자가 `1. 소개` 꼴이라 `_SEGMENT`(번호
-    세그먼트) 신호가 걸린다 — F-8 이 "목차 1,448개 중 1,085개 승격" 의
-    **704개**를 그 신호로 설명한 그 자리다.
+    `toc 1`·`toc 2` 스타일이고 글자가 `1. 소개` 꼴이다. 추론의 인정 신호가
+    **본문보다 큰가** 하나이므로(D-134 ①) 두 항목을 본문보다 큰 글자
+    (`sz` 28)로 두고, 본문 크기(`sz` 22)와 중위 길이는 뒤의 긴 문단 둘이
+    정한다. 번호 꼴만으로는 이제 제목이 되지 않는다 — 크기를 주지 않으면
+    규칙을 꺼도 제목이 없어 이 증인이 아무것도 재지 않는다.
     """
+    big = '<w:rPr><w:sz w:val="28"/></w:rPr>'
+    body_sz = '<w:rPr><w:sz w:val="22"/></w:rPr>'
+    long_text = ("이 문단은 본문이다. 본문 크기와 길이 관문의 바탕이 되는 "
+                 "중위 길이를 정하려고 충분히 길게 적었다.")
     body = "".join((
         para(run(char("begin")) + run(code(' TOC \\o "1-3" \\h '))
-             + run(char("separate")) + run(text("1. 소개")), "TOC1"),
-        para(run(text("1.1. 배경")) + run(char("end")), "TOC2"),
+             + run(char("separate")) + run(big, text("1. 소개")), "TOC1"),
+        para(run(big, text("1.1. 배경")) + run(char("end")), "TOC2"),
+        para(run(body_sz, text(long_text))),
+        para(run(body_sz, text(long_text))),
     ))
     where = os.path.join(tempfile.gettempdir(), "w2m_tocs")
     os.makedirs(where, exist_ok=True)

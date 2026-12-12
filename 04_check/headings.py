@@ -18,13 +18,28 @@
 
 증인이 묻는 것 셋.
 
-    ① 표 안 · 선언 없음    굵은 짧은 문단   → **제목이 아니다** (규칙 ①)
-    ② 표 안 · 선언 있음    `heading 2`     → **제목이다** (선언은 남는다)
-    ③ 표 밖 · 선언 없음    같은 굵은 문단   → **제목이다**
+    ① 표 안 · 선언 없음    본문보다 큰 짧은 문단 → **제목이 아니다** (규칙 ①)
+    ② 표 안 · 선언 있음    `heading 2`          → **제목이다** (선언은 남는다)
+    ③ 표 밖 · 선언 없음    같은 큰 문단          → **제목이다**
 
 ③ 이 변이를 잡는다 — 추론 경로를 통째로 지우면 ③ 이 깨지고, 표 안의
 예외를 되살리면 ① 이 깨진다. 둘을 한 문서에 담아 **표라는 조건** 하나만
 다르게 뒀다.
+
+두 문단은 **본문보다 큰 글자**로 둔다. 추론의 인정 신호가 그것 하나이므로
+(D-134 ①) 굵게로 두면 표 안이든 밖이든 제목이 되지 않아 ① 이 이빨을 잃는다.
+
+## 증인 — **D-134** (제목 판정 Λ)
+
+선언 제목이 **하나도 없는** 문서 하나에 셋을 담는다.
+
+    (가) 굵게만 · keepNext 만 · 앞 간격만 · 번호 세그먼트만 → **제목이 아니다**
+    (나) 본문보다 큰 짧은 문단                           → **제목이다**
+    (다) 크기 둘 → **큰 쪽이 위**. 같은 크기는 **번호가 깊은 쪽이 아래**
+
+(가) 의 넷은 D-134 전에 각각 **그 신호 하나만으로** 제목이 되던 문단이다.
+(다) 의 큰 쪽에는 **더 깊은 번호**를 줬다 — 키가 `(크기, 번호 깊이)` 의
+사전순이므로 크기가 이긴다. 키의 순서를 뒤집는 변이가 그 자리에서 깨진다.
 
 사용법:
 
@@ -50,7 +65,7 @@ _HEAD = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 
 # ── 증인의 기댓값. **글자로 적는다** ─────────────────────────────────
 #
-# `(경로, 수준, 출처)` — 제목이 되는 자리 전부다. 표 안의 굵은 문단
+# `(경로, 수준, 출처)` — 제목이 되는 자리 전부다. 표 안의 큰 문단
 # (`body[3].r0c0[0]`)이 **여기 없다**는 것이 규칙 ① 이다
 # 수준은 **상대값**이다 (`tier - base + 1`). 추론이 올린 `body[2]` 가
 # 최상위를 들고 있고 선언된 `heading 2` 는 그 한 칸 아래이므로 h2 다 —
@@ -117,14 +132,19 @@ LONG = ("이 문단은 본문이다. 길이 관문의 바탕이 되는 중위 �
 
 
 def _para(body: str, style: str = "", bold: bool = False,
-          outline: int = -1) -> str:
+          outline: int = -1, size: int = 0, before: int = 0) -> str:
     pr = "<w:pPr>"
     if style:
         pr += '<w:pStyle w:val="%s"/>' % style
+    if before:
+        pr += '<w:spacing w:before="%d"/>' % before
     if outline >= 0:
         pr += '<w:outlineLvl w:val="%d"/>' % outline
     pr += "</w:pPr>"
-    rpr = "<w:rPr><w:b/></w:rPr>" if bold else ""
+    rpr = ""
+    if bold or size:
+        rpr = ("<w:rPr>" + ("<w:b/>" if bold else "")
+               + ('<w:sz w:val="%d"/>' % size if size else "") + "</w:rPr>")
     return ("<w:p>" + pr + "<w:r>" + rpr
             + '<w:t xml:space="preserve">%s</w:t>' % body
             + "</w:r></w:p>")
@@ -135,17 +155,19 @@ def _cell(body: str) -> str:
 
 
 def _witness_doc() -> str:
-    """증인 문서. **표라는 조건 하나만** 다른 굵은 문단 둘을 담는다.
+    """증인 문서. **표라는 조건 하나만** 다른 큰 문단 둘을 담는다.
 
     표는 **1 행**이므로 `degenerate_row` 로 풀린다 — 규칙 ① 이 말하는
     "풀려 나온 블록" 이 바로 그 칸이다.
+
+    본문 크기는 긴 문단 둘이 정한다 (`sz` 22). 큰 문단은 `sz` 32 다.
     """
     body = "".join((
-        _para(LONG),                                   # body[0]
-        _para(LONG),                                   # body[1]
-        _para("표 밖 굵은 문단", bold=True),             # body[2]  ③
+        _para(LONG, size=22),                          # body[0]
+        _para(LONG, size=22),                          # body[1]
+        _para("표 밖 큰 문단", size=32),                 # body[2]  ③
         "<w:tbl><w:tr>"                                # body[3]
-        + _cell(_para("표 안 굵은 문단", bold=True))      #   r0c0  ①
+        + _cell(_para("표 안 큰 문단", size=32))          #   r0c0  ①
         + _cell(_para("표 안 선언 제목", style="Heading2"))  # r0c1  ②
         + "</w:tr></w:tbl>",
     ))
@@ -156,6 +178,62 @@ def _witness_doc() -> str:
         zf.writestr("[Content_Types].xml", TYPES)
         zf.writestr("_rels/.rels", RELS)
         zf.writestr("word/styles.xml", STYLES)
+        zf.writestr("word/document.xml", HEAD + body + TAIL)
+    return path
+
+
+# D-134 증인의 기댓값. **글자로 적는다** (AGENTS §6.5).
+#
+# `(경로, 수준, 출처)` — 제목이 되는 자리 전부다. 선언 제목이 0 인 문서라
+# 수준은 키 `(크기 — 큰 것이 위, 번호 깊이)` 의 촘촘한 순위다.
+#     body[12]  sz 28 · 번호 없음      → 둘째
+#     body[13]  sz 32 · `1.1` (깊이 2) → 첫째 (크기가 번호보다 먼저다)
+#     body[14]  sz 28 · `1.1` (깊이 2) → 셋째 (같은 크기 · 번호가 더 깊다)
+D134_EXPECT = (
+    ("body[12]", 2, "inferred"),
+    ("body[13]", 1, "inferred"),
+    ("body[14]", 3, "inferred"),
+)
+# (가) — 신호 하나만 가진 문단. **제목이 되면 안 된다**
+D134_NOT = (
+    ("body[8]", "굵게"),
+    ("body[9]", "keepNext"),
+    ("body[10]", "앞 간격"),
+    ("body[11]", "번호 세그먼트"),
+)
+# keepNext 를 선언한 문단 스타일. 이름이 제목·캡션·인용이 아니다
+STYLES_D134 = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+               '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+               'wordprocessingml/2006/main">'
+               '<w:style w:styleId="Keep"><w:name w:val="Keep Body"/>'
+               '<w:pPr><w:keepNext/></w:pPr></w:style></w:styles>')
+
+
+def _d134_doc() -> str:
+    """D-134 증인 문서. **선언 제목이 하나도 없다.**
+
+    긴 문단 여덟이 본문 크기(`sz` 22)와 중위 길이를 정한다. 짧은 문단이
+    일곱이므로 긴 문단이 그보다 많아야 중위값이 긴 문단의 길이가 되고
+    짧은 문단이 모두 길이 관문을 지난다.
+    """
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                 # body[0..7]
+        + [
+            _para("굵게만 한 짧은 문단", bold=True, size=22),       # body[8]
+            _para("붙임만 한 짧은 문단", style="Keep", size=22),     # body[9]
+            _para("앞 간격만 넓은 짧은 문단", before=480, size=22),  # body[10]
+            _para("2.3 번호만 있는 짧은 문단", size=22),            # body[11]
+            _para("작은 쪽 제목", size=28),                        # body[12]
+            _para("1.1 큰 쪽 제목", size=32),                      # body[13]
+            _para("1.1 같은 크기 깊은 번호 제목", size=28),           # body[14]
+        ])
+    where = os.path.join(tempfile.gettempdir(), "w2m_headings")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "d134.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", TYPES)
+        zf.writestr("_rels/.rels", RELS)
+        zf.writestr("word/styles.xml", STYLES_D134)
         zf.writestr("word/document.xml", HEAD + body + TAIL)
     return path
 
@@ -245,6 +323,28 @@ def check_witness(bad: list) -> None:
                    % BLOCKED)
 
 
+def check_d134(bad: list) -> None:
+    """D-134 — 인정은 **본문보다 큰가** 하나 · 선언 0 문서는 크기 순위."""
+    doc = parse.parse(_d134_doc())
+    labels = pipeline.run(doc)
+    got = tuple((item.path, item.level, item.source)
+                for item in labels.headings)
+    print()
+    print("## 증인 — D-134 (제목 판정 Λ)")
+    for row in got:
+        print("   %-20s h%d  %s" % row)
+    if not got:
+        print("   (제목 없음)")
+    if got != D134_EXPECT:
+        bad.append("D-134 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(D134_EXPECT)))
+    paths = [one[0] for one in got]
+    for path, signal in D134_NOT:
+        if path in paths:
+            bad.append("D-134 증인 (가) — %s 하나로 제목이 됐다: %s"
+                       % (signal, path))
+
+
 def main() -> int:
     rows = []
     for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
@@ -279,6 +379,7 @@ def main() -> int:
 
     bad = []
     check_witness(bad)
+    check_d134(bad)
     check_fold(bad)
     if bad:
         print()

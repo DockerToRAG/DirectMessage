@@ -10,7 +10,7 @@
     w:name 'heading N'  →  tier = N - 1      (outlineLvl 눈금에 맞춤)
     w:name 'title'      →  tier = -1         (문서 제목은 절보다 위)
     번호 세그먼트 깊이 d  →  tier = d - 1      (`1.`→0, `1.1`→1)
-    번호 없는 후보        →  tier = -1
+    번호 없는 후보        →  tier = 0          (번호 절과 형제 · D-16)
 
     level = tier - min(tier) + 1
 
@@ -22,11 +22,21 @@
 눈금을 안 맞추면 어떻게 되는가: `heading 1` 을 tier 1 로 적으면 `outlineLvl`
 0 과 같은 수준인데 숫자가 달라지고, 두 경로가 섞인 문서에서 계층이 어긋난다.
 
+## 선언 제목이 하나도 없는 문서 — 크기 순위 (D-134 ②)
+
+선언이 없으면 견줄 눈금이 없으므로 **문서 안의 크기 순위**로 수준을 정한다.
+키는 `(크기 — 큰 것이 위, 번호 깊이)` 이고 그 사전순의 **촘촘한 순위**가
+눈금이다 (`_by_size`). 번호는 같은 크기를 가르는 데만 쓴다.
+
+선언과 추론이 섞인 문서는 위의 눈금 그대로다 — 추론 제목의 수준을 크기로
+바꾸지 않는다 (D-134 ②).
+
 ## 임계값이 없다
 
-후보 선별의 관문은 전부 불리언이고, 길이만 양적인데 그것도 **그 문서의 본문
-문단 중위길이**와 견준다 (`stats.median_len`). 상수가 없으므로 임계값 스윕으로
-분리 불가능한 쌍을 만들 수 없다.
+후보 선별의 관문은 전부 불리언이고, 양적인 것은 길이와 크기 둘인데 둘 다
+**그 문서에서 유도한 값**과 견준다 — 길이는 본문 문단 중위길이
+(`stats.median_len`), 크기는 본문 최빈 크기(`stats.body_size`)다. 상수가
+없으므로 임계값 스윕으로 분리 불가능한 쌍을 만들 수 없다.
 """
 
 from __future__ import annotations
@@ -147,36 +157,26 @@ def blocked_by_outline(site: Site) -> bool:
 
 
 def is_candidate(site: Site, stat: _stats.Stats) -> bool:
-    """추론 후보인가.
+    """추론 후보인가 (D-134 ①).
 
-    **배제는 AND, 인정은 OR** 이다. 배제 관문은 전부 불리언이거나 문서 상대값
-    (`median_len`) 이고, 인정 신호도 전부 불리언이거나 문서 내 서열이다.
-    상수가 없다.
+    **배제는 AND, 인정은 하나**다. 배제 관문은 전부 불리언이거나 문서
+    상대값(`median_len`)이고, 인정 신호는 **본문 최빈 크기(`body_size`)보다
+    큰가** 하나뿐이다. 둘 다 그 문서에서 유도한 값과 견주므로 상수가 없다.
 
-    인정 신호가 **다섯**인 이유는 **문서마다 살아 있는 신호가 다르기
-    때문**이다. 실측:
+    **굵게 · keepNext · 앞 간격 최상위 서열 · 번호 세그먼트는 인정 신호가
+    아니다** (D-134). 본문보다 크지 않은데 그 신호로 제목이 된 문단은
+    표본에서 대부분 제목이 아니었다 — 번호만으로 된 것은 회의록 항목 ·
+    조항 본문 · 필드 없는 목차 줄 · 주소와 날짜 · 빈칸 양식이었다
+    (회의록 §7-10 ①②). 그 신호로만 드러나던 진짜 제목을 함께 잃는 것이
+    받아들인 비용이다. 번호는 **수준의 근거로만** 쓴다
+    (`inferred_tier` · `_by_size`).
 
-        L1_spec02        keepNext 12건이 떠받친다. 간격은 전 문서가 None
-        L1_naive_spec    keepNext·굵게·크기 **전부 0**. 간격 서열만 남는다
-        L2_math_spec     keepNext 가 전부 떠받친다
+    그보다 먼저 **`첫 문단` 신호**를 뺐다 (D-30) — 문단이 스스로 내는
+    신호가 아니라 자리뿐이어서 글자가 무엇이든 인정했다.
 
-    `L1_naive_spec` 은 서식을 깨진 `Heading N` 스타일에만 맡겨서 문단에
-    직접 선언한 것이 하나도 없다. 신호를 하나로 줄이면 이 문서가 0 이 된다.
-
-    **`첫 문단` 신호를 뺐다 (D-30).** 전에는 여섯째 신호로
-    `site.path == first` 가 있었다. 다른 다섯은 문단이 **스스로 내는
-    신호**인데 그것은 **자리**뿐이어서, 글자가 무엇이든 인정했다 —
-    조건식 안에 반증할 조건이 없었다.
-
-    관문을 붙여 남기는 길을 먼저 시험했다. 채택 기준을 측정 전에 적고
-    (`05_external/D12_CRITERION.md`) 관문 7종을 쟀고 **일곱 모두
-    미달**이다. 이 신호에 도달한 문단은 **정의상 스타일 선언이 없는
-    문단**이므로(있으면 `declared_tier` 가 먼저 잡는다) 스타일로 가르려는
-    관문이 작동하지 않는다.
-
-    비용: 외부 70문서에서 제목 68개가 사라지고 그중 실문서 18건은
-    **진짜 제목**이다. 우리 코퍼스 10문서는 **출력이 바뀌지 않는다** —
-    이 신호 하나만으로 생긴 제목이 0건이었다.
+    **선언은 이 함수를 지나지 않는다.** `label()` 에서 `declared_tier` 가
+    먼저 잡으므로 `heading N` · `outlineLvl` · `Title` 은 본문보다 작아도
+    제목이다 — 선언은 크기로 막지 않는다 (D-134 ①).
     """
     # **선언이 '제목 아님' 이면 추론도 막는다** (D-87). 다른 관문보다
     # 앞에 둔다 — 뒤에 두면 신호를 먼저 세고 버리게 된다
@@ -205,14 +205,8 @@ def is_candidate(site: Site, stat: _stats.Stats) -> bool:
         return False            # 본문보다 길면 제목이 아니다
 
     size = _stats.para_size(para)
-    bigger = (size is not None and stat.body_size is not None
-              and size > stat.body_size)
-    return bool(
-        para.style.keep_next                                    # 뒤 문단과 붙임
-        or _stats.para_bold(para)                               # 전체가 굵음
-        or bigger                                               # 본문보다 큼
-        or stat.space_tier(_stats.space_before(para)) == 0      # 간격 최상위 서열
-        or _SEGMENT.match(site.text))                           # 번호 세그먼트
+    return (size is not None and stat.body_size is not None
+            and size > stat.body_size)                          # 본문보다 큼
 
 
 def inferred_tier(site: Site) -> Tuple[int, str]:
@@ -233,6 +227,26 @@ def inferred_tier(site: Site) -> Tuple[int, str]:
     if found:
         return len(found.group(1).split(".")) - 1, "번호세그먼트"
     return 0, "번호없음"
+
+
+def _by_size(found):
+    """선언 제목이 **하나도 없는** 문서의 눈금 (D-134 ②).
+
+    키는 `(크기 — 큰 것이 위, 번호 깊이)` 이고 그 사전순의 **촘촘한 순위**를
+    눈금으로 준다. 크기는 `is_candidate` 가 견준 것과 같은 `para_size` 이고,
+    번호 깊이는 `inferred_tier` 의 눈금이다 — 번호가 없으면 `1.` 과 같은
+    깊이다 (D-16).
+
+    선언이 하나라도 있는 문서는 여기 오지 않는다. 크기로 선언 수준을
+    대신하지 않는 이유는 선언된 수준끼리 크기가 같거나 거꾸로인 문서가
+    있기 때문이다 (회의록 §7-10 ③) — 그런 문서는 표시만 하고 고치지 않는다
+    (D-134 ③).
+    """
+    keys = [(-_stats.para_size(site.para), tier)
+            for site, tier, _evidence, _source in found]
+    rank = {key: index for index, key in enumerate(sorted(set(keys)))}
+    return [(site, rank[key], "크기순위", source)
+            for (site, _tier, _evidence, source), key in zip(found, keys)]
 
 
 def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
@@ -269,6 +283,8 @@ def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
 
     if not found:
         return ()
+    if not any(source == "declared" for _, _, _, source in found):
+        found = _by_size(found)
     base = min(tier for _, tier, _, _ in found)
     return tuple(Label(path=site.path, level=tier - base + 1, source=source,
                        evidence=evidence, text=site.text.strip())
