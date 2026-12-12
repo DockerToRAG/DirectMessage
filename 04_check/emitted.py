@@ -52,6 +52,22 @@ I8 은 글자가 **있는지**만 본다. 한 줄로 이었는지 칸마다 끊�
 **수준이 상대값인 것을 함께 못박는다** — 문서에 `heading 1` 을 하나 두어
 꺼낸 행이 `###` 이 되게 했다. `#` 을 하드코딩하면 깨진다.
 
+## 증인 — **F-79** (줄 머리 이스케이프가 빠진 두 자리)
+
+줄 머리가 블록 표지(`1.` · `*` · `-` · `+` · `#` · `>`)인 글자는 앞에 `\` 를
+붙여 **본문으로** 낸다 (`emit._lead_escape`). 안 붙이면 GFM 이 목록 항목이나
+제목으로 읽는다. 그 피하기를 거치지 못한 자리가 둘이었고, 바뀐 자리가 상시
+집합 밖의 문서에만 있었으므로 합성한다 (`05_external/DEFECTS.md` F-79).
+
+    표 ④  3행 × 2열 `data` · 맨 앞 행이 **선언 없는** 전폭 행 `1. …`
+          → `\1. 꺼낸 전폭 행`      꺼낸 행은 평문으로 나간다
+    인용  줄 전체가 굵은 `* 굵은 인용`
+          → `> \* 굵은 인용`        강조를 벗기면 줄 머리가 새로 드러난다
+    인용  굵지 않은 `* * * *`
+          → `> \* * * *`            벗긴 **뒤 한 번 더** 피한다. 순서만
+                                    뒤집으면(벗기기 → 피하기) 이 줄이
+                                    강조로 읽혀 벗겨지고 `*` 둘이 사라진다
+
 ## 파트는 대상이 아니다
 
 머리말·꼬리말은 **내보내지 않기로** 정했다 (`emitter.md` §2-13). IR₁ 에는
@@ -360,6 +376,70 @@ def check_f30() -> int:
     return 0
 
 
+# ── F-79 증인의 기댓값. **글자로 적는다** ────────────────────────────
+F79 = (
+    "머리 문단이다. 이 문서는 데이터 표 하나와 인용 둘을 담는다.",
+    "\\1. 꺼낸 전폭 행",
+    "| A | B |",
+    "| --- | --- |",
+    "| C | D |",
+    "> \\* 굵은 인용",
+    "> \\* * * *",
+)
+
+_W_QUOTE = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+            'wordprocessingml/2006/main">'
+            '<w:style w:styleId="Quote"><w:name w:val="Quote"/></w:style>'
+            '</w:styles>')
+
+
+def _w_quote(body: str, bold: bool) -> str:
+    rpr = "<w:rPr><w:b/></w:rPr>" if bold else ""
+    return ('<w:p><w:pPr><w:pStyle w:val="Quote"/></w:pPr><w:r>' + rpr
+            + '<w:t xml:space="preserve">%s</w:t></w:r></w:p>' % body)
+
+
+def _f79_doc() -> str:
+    """F-79 증인 — 꺼낸 전폭 행 하나와 인용 둘. 셋 다 줄 머리가 블록 표지다."""
+    grid = ('<w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/>'
+            "</w:tblGrid>")
+    body = "".join((
+        _w_para("머리 문단이다. 이 문서는 데이터 표 하나와 인용 둘을 담는다."),
+        "<w:tbl>" + grid
+        + "<w:tr>" + _w_span(2, _w_para("1. 꺼낸 전폭 행")) + "</w:tr>"
+        + "<w:tr>" + _w_cell(_w_para("A")) + _w_cell(_w_para("B"))
+        + "</w:tr>"
+        + "<w:tr>" + _w_cell(_w_para("C")) + _w_cell(_w_para("D"))
+        + "</w:tr></w:tbl>",
+        _w_quote("* 굵은 인용", bold=True),
+        _w_quote("* * * *", bold=False),
+    ))
+    where = os.path.join(tempfile.gettempdir(), "w2m_emitted")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "f79.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", _W_TYPES)
+        zf.writestr("_rels/.rels", _W_RELS)
+        zf.writestr("word/styles.xml", _W_QUOTE)
+        zf.writestr("word/document.xml", _W_HEAD + body + _W_TAIL)
+    return path
+
+
+def check_f79() -> int:
+    """F-79 — 줄 머리가 블록 표지인 글자가 **본문으로** 나간다."""
+    got = _lines(_f79_doc())
+    print()
+    print("## 증인 — F-79 (줄 머리 이스케이프)")
+    for line in got:
+        print("   %s" % line)
+    if got != F79:
+        print()
+        print("실패 — 줄이 %s 다 (기대 %s)" % (list(got), list(F79)))
+        return 1
+    return 0
+
+
 def main(argv=()) -> int:
     total = bad = broken = 0
     docs = _docs(argv)
@@ -391,9 +471,9 @@ def main(argv=()) -> int:
     # 증인을 **부르지도 않는다** — 문서 집합에 거짓 경보가 하나라도 있는
     # 동안 증인은 아무것도 지키지 못하고, 그 사이 증인이 겨눈 규칙이
     # 깨져도 이 검사는 같은 줄만 찍는다. 둘을 각각 부른 뒤 합친다
-    witness = check_witness() + check_f30()
+    witness = check_witness() + check_f30() + check_f79()
     print()
-    print("합성 증인 2종 — %s"
+    print("합성 증인 3종 — %s"
           % ("전부 통과" if not witness else "**%d종 어긋남**" % witness))
     return 1 if bad or broken or witness else 0
 

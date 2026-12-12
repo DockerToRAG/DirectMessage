@@ -268,7 +268,14 @@ def paragraph(node, pen: emit._Pen, lead: bool = True) -> List[ir2.Block]:
     quote = node.tag == "quote"
 
     def own(text: str) -> str:
-        return emit._unmark(text) if quote else text
+        if not quote:
+            return text
+        # **벗긴 뒤 한 번 더 피한다** (F-79). 벗기면 줄 머리가 새로 드러난다
+        # — `**- 항목**` 이 `- 항목` 이 되어 인용 안의 목록으로 읽힌다.
+        # 순서만 뒤집으면(벗기기 → 피하기) `* * * *` 가 강조로 읽혀 벗겨지고
+        # 글자 둘이 사라진다. 먼저 피한 줄은 `\` 로 시작해 다시 걸리지 않는다
+        bare = emit._unmark(text)
+        return emit._lead_escape(bare) if lead else bare
 
     pieces: List[ir2.Block] = []
     for shot in shots:
@@ -545,8 +552,9 @@ def _data_table(group: tree.Group, pen: emit._Pen) -> List[ir2.Block]:
             run = []
         if index in drop:
             continue
-        # 꺼낸 전폭 행 — **평문으로** 낸다. 셀 글자 렌더링을 그대로 쓰므로
-        # 글자가 바이트로 같고 자리만 표 밖이다.
+        # 꺼낸 전폭 행 — **평문으로** 낸다. 셀 글자 렌더링을 그대로 쓰고
+        # 자리만 표 밖이다. 표 밖에서는 **줄 머리**가 되므로 줄 머리 escape
+        # 를 건다 (F-79) — 안 걸면 `1. …` 이 목록 항목으로 읽힌다.
         #
         # **선언된 제목이면 `#` 을 붙인다** (F-30 · D-74). 전에는 평문만
         # 냈으므로 표 안에서 선언한 제목이 출력에서 사라졌다 — 실측 5개 ·
@@ -567,7 +575,8 @@ def _data_table(group: tree.Group, pen: emit._Pen) -> List[ir2.Block]:
                                    pen.number_of(first.path), pen))
             else:
                 out.append(ir2.Paragraph(
-                    inlines=(ir2.UnloweredInline(text=got.strip()),),
+                    inlines=(ir2.UnloweredInline(
+                        text=emit._lead_escape(got.strip())),),
                     src=paths[0]))
     if run:
         out.extend(_segment(table, run, [], once, pen, group.head, said))
