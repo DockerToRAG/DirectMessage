@@ -483,6 +483,59 @@ def probe_emit() -> List[str]:
     return bad
 
 
+# ── 합성 증인 ③ — **줄 머리 표지를 막는 꼴** (F-81) ─────────────────────
+#
+# 줄 머리가 블록 표지인 본문 문단은 표지를 막아 **본문으로** 낸다
+# (`emit._lead_escape`). 막는 `\` 는 표지의 **문장부호 앞**에 둔다 —
+# CommonMark 는 ASCII 문장부호만 이스케이프로 읽으므로, 숫자 앞에 두면
+# `\` 가 렌더링에 글자로 남는다 (F-81).
+#
+#     `1. x`  →  `1\. x`
+#     `* x`   →  `\* x`      문장부호 하나인 표지는 그 앞이 곧 표지 앞이다
+#
+# 본문 문단에 `outlineLvl 9`(제목 아님)를 선언한다 — `1. x` 는 짧아서
+# 번호 세그먼트 신호로 제목 후보가 되는데, 그 선언이 추론을 막는다 (D-87).
+# 넣는 글자와 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+LEAD_IN = ("머리 문단이다. 이 문서는 줄 머리가 블록 표지인 본문 문단을 담는다.",
+           "1. x", "* x")
+LEAD_OUT = ("머리 문단이다. 이 문서는 줄 머리가 블록 표지인 본문 문단을 담는다.",
+            "1\\. x", "\\* x")
+
+
+def _lead_doc() -> str:
+    """증인 ③ 의 `.docx` — 머리 문단 하나와 **제목 아님을 선언한** 본문 문단."""
+    def para(text, ppr=""):
+        return ('<w:p>%s<w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
+                % (ppr, text))
+
+    body = para(LEAD_IN[0]) + "".join(
+        para(text, '<w:pPr><w:outlineLvl w:val="9"/></w:pPr>')
+        for text in LEAD_IN[1:])
+    where = os.path.join(tempfile.gettempdir(), "w2m_invariants")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "lead.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", EMIT_TYPES)
+        zf.writestr("_rels/.rels", EMIT_RELS)
+        zf.writestr("word/document.xml", EMIT_HEAD + body + EMIT_TAIL)
+    return path
+
+
+def probe_lead() -> List[str]:
+    """합성 증인 ③. **줄 머리 표지를 문장부호 앞의 `\\` 로 막는가.**"""
+    doc = parse.parse(_lead_doc())
+    out = pipeline.run(doc)
+    done = materialize.apply(out.refined, out.tables, walk.tables(doc),
+                             pages=out.pages1)
+    text = emit.render(doc, out, done).markdown
+    got = tuple(line for line in text.split("---", 2)[-1].split("\n")
+                if line.strip() and not line.startswith("[Page_"))
+    if got != LEAD_OUT:
+        return ["합성③ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(got), list(LEAD_OUT))]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 자르지 않는다** (D-48).
 
@@ -846,6 +899,14 @@ def main(argv=()) -> int:
             print("   %s" % line)
         return 1
     print("합성 증인 ② 통과 — 사이의 전폭 행 글자가 출력에 정확히 한 번")
+    note = probe_lead()
+    if note:
+        print()
+        print("── 합성 증인 ③ (줄 머리 표지) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ③ 통과 — 줄 머리 표지를 문장부호 앞의 `\\` 로 막는다")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

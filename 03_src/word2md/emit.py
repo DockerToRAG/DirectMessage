@@ -91,8 +91,12 @@ def _lead_escape(text: str) -> str:
     found = _LEAD.match(text)
     if not found:
         return text
-    return "%s\\%s%s%s" % (found.group(1), found.group(2), found.group(3),
-                           text[found.end():])
+    # `\` 는 표지의 **문장부호 앞**에 둔다 (F-81). CommonMark 는 ASCII
+    # 문장부호만 이스케이프로 읽으므로 숫자 앞에 두면 `\` 가 글자로 남는다.
+    # 표지는 문장부호로 끝난다 — `*` 처럼 하나뿐이면 그 앞이 곧 표지 앞이다
+    mark = found.group(2)
+    return "%s%s\\%s%s%s" % (found.group(1), mark[:-1], mark[-1],
+                             found.group(3), text[found.end():])
 
 
 @dataclasses.dataclass(frozen=True)

@@ -206,7 +206,7 @@ def paragraph(node, pen: emit._Pen, lead: bool = True) -> List[ir2.Block]:
 
     `lead=False` 는 **이 블록이 줄 머리에 놓이지 않는다**는 뜻이다. 줄 머리
     escape 를 건너뛴다 — 행 묶음(D-18)이 뒷칸을 이어 붙일 때 `2026. 01` 이
-    `\\2026. 01` 로 나오는 것을 막는다. 부르는 쪽이 자리를 알고, 문단은 자기
+    `2026\\. 01` 로 나오는 것을 막는다. 부르는 쪽이 자리를 알고, 문단은 자기
     글자만 본다.
     """
     para = pen.source.get(node.path)
@@ -245,7 +245,7 @@ def paragraph(node, pen: emit._Pen, lead: bool = True) -> List[ir2.Block]:
             and all(isinstance(x, ir0.Drawing) and not x.anchored
                     for x in shots)):
         # **줄 머리 escape 를 걸지 않는다.** 글자가 그림 뒤에 오므로 줄
-        # 머리가 아니다 — 목록 표지로 읽힐 자리가 아닌데 피하면 `\1. ` 이
+        # 머리가 아니다 — 목록 표지로 읽힐 자리가 아닌데 피하면 `1\. ` 이
         # 출력에 남는다 (D-05 의 위치 문맥)
         inlines: List[ir2.Inline] = []
         for shot in shots:
@@ -273,7 +273,7 @@ def paragraph(node, pen: emit._Pen, lead: bool = True) -> List[ir2.Block]:
         # **벗긴 뒤 한 번 더 피한다** (F-79). 벗기면 줄 머리가 새로 드러난다
         # — `**- 항목**` 이 `- 항목` 이 되어 인용 안의 목록으로 읽힌다.
         # 순서만 뒤집으면(벗기기 → 피하기) `* * * *` 가 강조로 읽혀 벗겨지고
-        # 글자 둘이 사라진다. 먼저 피한 줄은 `\` 로 시작해 다시 걸리지 않는다
+        # 글자 둘이 사라진다. 먼저 피한 줄은 표지에 `\` 가 들어가 다시 걸리지 않는다
         bare = emit._unmark(text)
         return emit._lead_escape(bare) if lead else bare
 
@@ -806,7 +806,7 @@ def _row(group: tree.Group, pen: emit._Pen,
     # `문서번호: 값` 이다 (의도적 차이).
     #
     # 쪽 표식을 붙이지 않고, **뒷칸은 줄 머리가 아니다**(`lead=False`) —
-    # 줄 머리 escape 가 `2026. 01` 을 `\2026. 01` 로 만드는 것을 막는다
+    # 줄 머리 escape 가 `2026. 01` 을 `2026\. 01` 로 만드는 것을 막는다
     pieces: List[str] = []
     for item in group.members:
         got = (_member(item, pen, notes) if isinstance(item, tree.Group)
