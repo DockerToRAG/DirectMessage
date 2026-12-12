@@ -432,19 +432,17 @@ def _squeeze(nodes) -> List[ir2.Inline]:
 
 
 def _stars(nodes, last: bool) -> Tuple[int, bool]:
-    """찍은 꼴의 맨 앞(`last` 면 맨 뒤)에 이어진 `*` 의 수 · 그 열이 끝까지 가는가.
+    """맨 앞(`last` 면 맨 뒤)에 이어진 **강조 표지** `*` 의 수 · 그 열이 끝까지 가는가.
 
-    감싼 노드의 표지(`Emph` 하나 · `Strong` 둘)와 **글자 노드의 `*` 를 함께
-    센다.** 지금 출력이 그렇게 셌다 — 글자의 `*` 를 빼고 세면 바이트가 바뀐다
-    (`(b)\tthe unit price;*` 는 기울임 + 글자 `;*` 이고, 끝의 글자 `*` 를 닫는
-    표지로 걷어 왔다).
+    표지로 세는 것은 **감싼 노드**(`Emph` 하나 · `Strong` 둘)뿐이다. 글자
+    노드는 표지가 아니다 — 글자가 있으면 거기서 멈춘다. 글자의 `*` 는 원문
+    글자이고, 그것을 닫는 표지로 세면 여는 표지와 함께 걷혀 **글자가
+    사라진다** (F-84 — 기울임 + 글자 `;*` 에서 끝의 글자 `*` 를 걷었다).
     """
     count = 0
     for node in (reversed(nodes) if last else nodes):
         if isinstance(node, ir2.Text):
-            bare = node.text.rstrip("*") if last else node.text.lstrip("*")
-            count += len(node.text) - len(bare)
-            if bare:
+            if node.text:
                 return count, False
         elif isinstance(node, (ir2.Strong, ir2.Emph)):
             mark = 2 if isinstance(node, ir2.Strong) else 1

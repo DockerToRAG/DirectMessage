@@ -538,6 +538,60 @@ def probe_lead() -> List[str]:
     return []
 
 
+# ── 합성 증인 ④ — **강조 벗기기는 글자 `*` 를 표지로 세지 않는다** (F-84) ──
+#
+# 인용 · 캡션 · 제목 · 머리행은 줄 전체를 감싼 강조를 벗긴다
+# (`lower._unmark`). 벗기는 표지는 **감싼 노드**(기울임 `*` · 굵게 `**`)의
+# 것뿐이다. 원문 글자의 `*` 는 표지가 아니다 — 그것을 닫는 표지로 세면
+# 여는 표지 하나와 글자 `*` 하나가 함께 걷혀 **글자가 사라지고** 짝 없는
+# 표지가 남는다.
+#
+#     기울임 `x` + 글자 `;*`   →  `> *x*;*`   (벗기지 않는다 — 뒤가 글자다)
+#     글자 `*` 를 세면          →  `> x*;`     (글자 `*` 0번)
+#
+# 이 손실은 글자 보존 검사가 못 본다 — I8 은 `*` 를 벗기고 견준다 (F-82).
+# 본문 문단에 왼쪽 들여쓰기를 두어 인용으로 만든다 (DQ — 본문 최빈값보다
+# 크다). 넣는 글자와 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+STARS_HEAD = "머리 문단이다. 이 문서는 기울임 뒤에 글자 별표가 오는 인용 줄을 담는다."
+STARS_RUNS = (("x", True), (";*", False))      # (글자, 기울임)
+STARS_OUT = ("머리 문단이다. 이 문서는 기울임 뒤에 글자 별표가 오는 인용 줄을 담는다.",
+             "> *x*;*")
+
+
+def _stars_doc() -> str:
+    """증인 ④ 의 `.docx` — 머리 문단 하나와 **들여 쓴** 문단 하나."""
+    runs = "".join(
+        '<w:r>%s<w:t xml:space="preserve">%s</w:t></w:r>'
+        % ("<w:rPr><w:i/></w:rPr>" if italic else "", text)
+        for text, italic in STARS_RUNS)
+    body = ('<w:p><w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
+            % STARS_HEAD
+            + '<w:p><w:pPr><w:ind w:left="800"/></w:pPr>%s</w:p>' % runs)
+    where = os.path.join(tempfile.gettempdir(), "w2m_invariants")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "stars.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", EMIT_TYPES)
+        zf.writestr("_rels/.rels", EMIT_RELS)
+        zf.writestr("word/document.xml", EMIT_HEAD + body + EMIT_TAIL)
+    return path
+
+
+def probe_stars() -> List[str]:
+    """합성 증인 ④. **인용 줄을 벗길 때 글자 `*` 가 남는가.**"""
+    doc = parse.parse(_stars_doc())
+    out = pipeline.run(doc)
+    done = materialize.apply(out.refined, out.tables, walk.tables(doc),
+                             pages=out.pages1)
+    text = emit.render(doc, out, done).markdown
+    got = tuple(line for line in text.split("---", 2)[-1].split("\n")
+                if line.strip() and not line.startswith("[Page_"))
+    if got != STARS_OUT:
+        return ["합성④ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(got), list(STARS_OUT))]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 자르지 않는다** (D-48).
 
@@ -909,6 +963,14 @@ def main(argv=()) -> int:
             print("   %s" % line)
         return 1
     print("합성 증인 ③ 통과 — 줄 머리 표지를 문장부호 앞의 `\\` 로 막는다")
+    note = probe_stars()
+    if note:
+        print()
+        print("── 합성 증인 ④ (강조 벗기기 · 글자 `*`) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ④ 통과 — 강조 벗기기가 글자 `*` 를 표지로 세지 않는다")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")
