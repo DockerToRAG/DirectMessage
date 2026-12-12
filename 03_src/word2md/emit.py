@@ -25,6 +25,13 @@ Materialize 가 `attrs` 로 실어 준다 (`emitter.md` §4).
 ```
 
 둘 다 **노드를 읽지 않는다.** 세는 것뿐이다.
+
+## IR₂ 를 거쳐 나간다 (D-122 · Q-90a)
+
+`render` 는 ℓ(`lower.py`)로 IR₂ 를 만들고 E(`_write`)로 찍는다. E 는 노드
+종류마다 규칙 하나이고 판단하지 않는다. 이 모듈의 블록 함수(`_group`·
+`_paragraph` 와 그 아래)는 **ℓ 이 빌려 쓰는 중**이다 — 그 문자열이 IR₂ 에서
+`Unlowered` 로 흐르고, 판단이 ℓ 로 옮겨 가면(Q-90b·Q-90c) 여기서 없어진다.
 """
 
 from __future__ import annotations
@@ -34,7 +41,7 @@ import os
 import re
 from typing import Dict, List, Optional, Tuple
 
-from . import grid, ir0, omml
+from . import grid, ir0, ir2, omml
 from .dla import refined
 from .ir1 import tree
 
@@ -1046,33 +1053,54 @@ def _list(group: tree.Group, pen: _Pen, depth: int,
     return ["\n".join(out)] if out else []
 
 
-def _front(doc: ir0.Document, nodes) -> List[str]:
-    """YAML frontmatter. **두 열만 낸다** (`emitter.md` §3 Q1)."""
-    title = ""
-    prop = doc.props.get("core/title")
-    if prop is not None:
-        title = prop.get("value", "").strip()
-    if not title:
-        title = next((n.text.strip() for n in nodes
-                      if n.tag == "heading" and n.text.strip()), "")
+def _write(document: ir2.Document) -> str:
+    """E — IR₂ 를 Markdown 으로. **노드 종류마다 규칙 하나**다 (회의록 §7-5).
 
+    판단하지 않는다. 블록 사이는 빈 줄 하나이고, 글자가 없는 블록은
+    건너뛰고, 끝의 빈 줄은 지운다.
+    """
+    out = _frontmatter(document.front) + [""]
+    for block in document.blocks:
+        text = _BLOCK[type(block)](block)
+        if not text.strip():
+            continue
+        out.append(text)
+        out.append("")
+    while out and not out[-1].strip():
+        out.pop()
+    return "\n".join(out) + "\n"
+
+
+def _frontmatter(front: ir2.Front) -> List[str]:
+    """YAML frontmatter. **두 열만 낸다** (`emitter.md` §3 Q1)."""
     def quote(value: str) -> str:
         return '"%s"' % value if re.search(r'[:#"]', value) else value
 
-    out = ["---", "source_file: %s" % quote(doc.source)]
-    if title:
-        out.append("doc_title: %s" % quote(title))
+    out = ["---", "source_file: %s" % quote(front.source_file)]
+    if front.doc_title:
+        out.append("doc_title: %s" % quote(front.doc_title))
     out.append("---")
     return out
 
 
+# 블록 노드를 찍는 규칙 — **종류마다 하나**다. 규칙이 없는 종류는 `KeyError`
+# 로 멈춘다. 조용히 빠뜨리면 그 블록이 출력에서 사라진다
+_BLOCK = {
+    ir2.Unlowered: lambda node: node.text,
+    ir2.FootnoteDef: lambda node: "[^%s]: %s" % (node.label, node.text),
+}
+
+
 def render(doc: ir0.Document, labels, result,
            prefix: str = "media") -> Output:
-    """IR₁ 트리를 Markdown 으로. 블록 사이는 빈 줄 하나다.
+    """IR₁ 트리를 Markdown 으로 — **ℓ 로 IR₂ 를 만들고 E 로 찍는다** (D-122).
 
     `prefix` 는 이미지 링크의 접두사다 (D-38). 기본값이 `media` 이므로
     `render(doc, labels, result)` 를 그대로 부르는 쪽은 전과 같다.
     """
+    # **함수 안에서 가져온다.** `lower` 가 이 모듈의 블록 함수를 빌려 쓰므로
+    # 모듈 수준에서 가져오면 순환이다. 빌림은 Q-90c 가 끝나면 없어진다
+    from . import lower
     _INDEX.clear()
     source: Dict[str, ir0.Paragraph] = {}
     for site in _sites(doc):
@@ -1101,31 +1129,8 @@ def render(doc: ir0.Document, labels, result,
     pen = _Pen(source, tables, marks, result.nodes, prefix=prefix,
                numbers=labels.numbers)
 
-    root = result.tree
-    body: List[str] = []
-    for member in root.members:
-        if isinstance(member, tree.Group):
-            if member.kind == "part":
-                continue               # 머리말·꼬리말·각주는 내보내지 않는다
-            body.extend(_group(member, pen))
-        else:
-            body.extend(_paragraph(member, pen))
-
-    out = _front(doc, result.nodes) + [""]
-    for block in body:
-        if not block.strip():
-            continue
-        out.append(block)
-        out.append("")
-    # 절에 담기지 못한 각주(절 밖에서 쓰인 것)는 문서 끝에 둔다
-    for ident in pen.pending():
-        show, body = pen.footnotes.get(ident, ("", ""))
-        if body:
-            out.append("[^%s]: %s" % (show, body))
-            out.append("")
-    while out and not out[-1].strip():
-        out.pop()
-    return Output(markdown="\n".join(out) + "\n", media=tuple(pen.media),
+    document = lower.lower(doc, result, pen)
+    return Output(markdown=_write(document), media=tuple(pen.media),
                   folded=tuple(pen.folded))
 
 
