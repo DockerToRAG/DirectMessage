@@ -71,6 +71,9 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
     # **D1·D7 에는 의존한다.** 격자 안의 캡션은 같은 열 바로 위 셀까지 보므로
     # 어느 표가 `table/grid` 인지 알아야 하고, 앞뒤 양쪽이 후보일 때는 같은
     # 문서의 **방향 관례**로 고르는데 그 근거에 D7a 의 선언 간선이 들어간다.
+    #
+    # **D-153 의 짝도 여기서 낸다** (`captions.over_heading`). 같은 짝짓기와
+    # 같은 관례를 쓰므로 같은 패스다 — 제목을 이기는지는 DR 이 정한다.
     "D7b": ("D1", "D7"),
     # 나머지 문단을 전부 태그한다. D3·D7 이 이미 붙인 자리를 건너뛰어야
     # 문단이 태그를 둘 받지 않는다 — 불변식("정확히 하나")이 그 의존이다.
@@ -119,6 +122,9 @@ class Labels:
     # D7a(선언)와 D7b(패턴)를 한 열로 둔다. `source` 가 둘을 가른다 —
     # `declared` 는 I3 의 보호를 받고 `pattern` 은 받지 않는다.
     captions: Tuple[_captions.CaptionLabel, ...] = ()
+    # D-153 — 캡션 꼴 문단의 짝 (`captions.over_heading`). 라벨이 아니라
+    # **후보**다. 제목을 이기는지는 `refined.build` 가 정한다
+    over: Tuple[_captions.CaptionLabel, ...] = ()
     blocks: Tuple[_blocks.BlockLabel, ...] = ()
     quotes: Tuple[_quotes.QuoteLabel, ...] = ()
     # 자동 번호의 글자 (S-1). `text` 가 비면 보이지 않는 번호다
@@ -206,8 +212,10 @@ def _d7(doc, sites, tsites, out):
 
 
 def _d7b(doc, sites, tsites, out):
-    return _captions.pattern(_body(sites), tsites, out["D1"][0],
-                             out["D7"])
+    """패턴 캡션과 **D-153 의 짝**을 함께 낸다 — `_d1` 과 같은 꼴이다."""
+    body = _body(sites)
+    return (_captions.pattern(body, tsites, out["D1"][0], out["D7"]),
+            _captions.over_heading(body, tsites, out["D1"][0], out["D7"]))
 
 
 def _dq(doc, sites, tsites, out):
@@ -219,14 +227,15 @@ def _dq(doc, sites, tsites, out):
 
 def _dr(doc, sites, tsites, out):
     return _refined.build(sites, tsites, out["D3"],
-                          tuple(out["D7"]) + tuple(out["D7b"]),
-                          out["D1"][0], out["DB"], out["DQ"])
+                          tuple(out["D7"]) + tuple(out["D7b"][0]),
+                          out["D1"][0], out["DB"], out["DQ"],
+                          over=out["D7b"][1])
 
 
 def _db(doc, sites, tsites, out):
     taken = {item.path: "heading" for item in out["D3"]}
     taken.update({item.path: "caption" for item in out["D7"]})
-    taken.update({item.path: "caption" for item in out["D7b"]})
+    taken.update({item.path: "caption" for item in out["D7b"][0]})
     return _blocks.label(sites, taken, doc)
 
 
@@ -262,7 +271,8 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
                   tocs=tuple((out.get("D1") or ((), ()))[1]),
                   headings=tuple(out.get("D3") or ()),
                   captions=(tuple(out.get("D7") or ())
-                            + tuple(out.get("D7b") or ())),
+                            + tuple((out.get("D7b") or ((), ()))[0])),
+                  over=tuple((out.get("D7b") or ((), ()))[1]),
                   blocks=tuple(out.get("DB") or ()),
                   numbers=tuple(out.get("DN") or ()),
                   quotes=tuple(out.get("DQ") or ()),
@@ -329,6 +339,11 @@ def dump(labels: Labels) -> str:
         lines.append("D7 %-24s %-24s %-7s %-9s %-24s %s"
                      % (item.path, item.target or "-", item.kind or "-",
                         item.source, item.evidence, item.text))
+    # **D-153 의 짝을 적는다.** 적지 않으면 `order.py` 가 dump 바이트를
+    # 견주는 자리에서 이 후보의 **순서 무관성이 검사되지 않는다** (D-37)
+    for item in labels.over:
+        lines.append("D7h %-23s %-24s %-7s %s"
+                     % (item.path, item.target, item.kind, item.evidence))
     for item in labels.blocks:
         lines.append("DB %-24s %-12s %-9s %s"
                      % (item.path, item.kind, item.detail or "-",

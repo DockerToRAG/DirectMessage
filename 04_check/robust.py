@@ -41,8 +41,10 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 from word2md import emit, ir0, materialize, parse           # noqa: E402
 from word2md.dla import pipeline, walk                      # noqa: E402
 
-# D7b 의 패턴과 **같은 것을 쓴다** — 다른 패턴을 적으면 두 곳이 갈린다
-_CAPTION = re.compile(r"^\s*(표|그림|Table|Figure|도|사진)\s*\d")
+# D-153 의 캡션 꼴과 **같은 글자를 따로 적는다** — 제품의 상수를 읽지
+# 않는다. B-10 탐침이 세는 것이 D-153 이 하지 않은 자리와 같아야 한다
+_CAPTION = re.compile(r"^\s*(그림|표|figure|table|рисунок|таблица)\s*\d",
+                      re.IGNORECASE)
 
 _MANUAL = re.compile(
     r"^\s*([-•·▪◦*]\s|[0-9]{1,2}[.)]\s|[가-힣][.)]\s|[①-⑮]|[ivx]{1,4}[.)]\s)")
@@ -150,8 +152,12 @@ def _resume(case, doc, out, done):
     # 지키고(`sample body[1].r0c0[0] | heading | 1`), 정답지 대조는
     # `04_check/headings.py` 가 한다.
 
-    # I3 조건부 해제(B-10) — **선언 제목인데 캡션 패턴**인 문단.
-    # 재개 조건은 "새 문서에서 같은 충돌" 이다 (invariants.md I3)
+    # I3 조건부 해제(B-10) — **선언 제목인데 캡션 꼴**인 문단.
+    #
+    # **B-10 은 D-153 이 닫았다.** 캡션 꼴 · 짝 · 다툼 없음인 선언 제목은
+    # 이제 캡션이므로 여기 걸리지 않는다. 걸리는 것은 **D-153 이 하지 않은
+    # 자리**(짝이 없거나 다툼이 있다 — 모호하면 하지 않는다)뿐이고, 새
+    # 문서에서 그것이 보이면 그 규칙을 다시 볼 근거가 된다 (invariants.md I3)
     clash = [n for n in out.refined
              if n.tag == "heading" and n.provenance in ("style", "schema")
              and _CAPTION.match(n.text or "")]

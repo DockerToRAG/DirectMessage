@@ -30,6 +30,10 @@ DLA 의 산출물이 라벨 목록 여러 개로 흩어져 있으면, IR₁ 파�
 
 앞의 셋은 역할 선언에서 오고 DB 는 구성에서 온다. 역할이 더 구체적이다.
 
+**예외는 하나다 — D-153.** 제목 라벨이 붙은 문단이 캡션 꼴이고 짝이 있으며
+그 짝을 다른 캡션이 다투지 않으면 caption 이 heading 을 이긴다. 그 판정도
+여기 한 곳(`build` 의 끝)에서 한다.
+
 ## 불변식
 
 IR₀ 의 모든 문단과 표가 열에 **정확히 한 번** 나타난다. 빠지면 IR₁ 이 그
@@ -166,8 +170,12 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
           captions: Tuple[_captions.CaptionLabel, ...],
           tables: Tuple[_tables.TableLabel, ...],
           labels: Tuple[_blocks.BlockLabel, ...],
-          quotes: Tuple[object, ...] = ()) -> Tuple[Node, ...]:
-    """태그를 한 열로 합친다. 문서 순서, 태그 하나."""
+          quotes: Tuple[object, ...] = (),
+          over: Tuple[_captions.CaptionLabel, ...] = ()) -> Tuple[Node, ...]:
+    """태그를 한 열로 합친다. 문서 순서, 태그 하나.
+
+    `over` 는 캡션 꼴 문단의 짝이다 (`captions.over_heading` · D-153).
+    """
     text_of: Dict[str, str] = {s.path: s.text.strip() for s in sites}
     kind_of: Dict[str, str] = {s.path: s.container for s in sites}
     box_of = _boxes(sites, tsites)
@@ -230,6 +238,24 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
         put(item.path, "title" if item.title else "heading", str(item.level),
             why=item.evidence, provenance=prov,
             evidence=1 if prov != "heuristic" else 2)
+
+    # **D-153 — 캡션이 제목 선언보다 우선한다.** 제목 라벨(선언 · 추론)이
+    # 붙은 문단에 캡션 꼴의 짝이 있고 그 그림 · 표를 **다른 캡션이 다투지
+    # 않으면** 캡션이다. 다투는 것은 같은 대상을 가리키는 다른 캡션 라벨
+    # (D7a · D7b)과 같은 규칙의 다른 후보다 — 모호하면 하지 않는다.
+    # 제목을 이기는 자리는 여기 하나다 (I3 의 예외 · `spec/invariants.md`)
+    heads = {item.path for item in headings}
+    wins = [item for item in over if item.path in heads]
+    claims: Dict[str, set] = {}
+    for item in tuple(captions) + tuple(wins):
+        if item.target:
+            claims.setdefault(item.target, set()).add(item.path)
+    for item in wins:
+        if claims[item.target] != {item.path}:
+            continue
+        put(item.path, "caption", item.kind, target=item.target,
+            why=item.evidence, provenance="heuristic", evidence=item.count,
+            attrs=((("number", item.number),) if item.number else ()))
 
     return tuple(sorted(out.values(), key=_sort_key))
 

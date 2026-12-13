@@ -848,7 +848,7 @@ sample | body[6] | text | - | -
 sample | body[7] | text | - | -
 sample | body[8] | text | - | -
 sample | body[9] | figure | - | -
-sample | body[10] | heading | 1 | -
+sample | body[10] | caption | figure | number=1
 sample | body[11] | caption | table | number=1
 sample | body[12] | table | data | cols=4,rows=5
 sample | body[12].r0c0[0] | artifact | empty | -

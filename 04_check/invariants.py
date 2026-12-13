@@ -178,25 +178,79 @@ def _i2(doc, out) -> str:
     return " · ".join(bits)
 
 
+# D-153 의 캡션 꼴 — **제품의 상수를 읽지 않고 따로 적는다** (AGENTS §6.5).
+# 제품이 꼴을 넓히면 그 자리가 여기서 예외 밖으로 드러난다
+_I3_CAPTION = re.compile(r"^\s*(그림|표|figure|table|рисунок|таблица)\s*\d",
+                         re.IGNORECASE)
+_I3_INDEX = re.compile(r"^(.*)\[(\d+)\]$")
+_I3_CELL = re.compile(r"^(.*)\.r(\d+)c(\d+)$")
+
+
+def _i3_near(doc, path: str, target: str) -> bool:
+    """`target` 이 `path` 의 **인접 블록**인가 — 이 검사의 눈으로 본다.
+
+    같은 컨테이너에서 사이가 **빈 문단(인라인 없음)뿐**이거나, 같은 표의
+    같은 열 **바로 위 칸**이다. 제품의 짝짓기(`captions._neighbour` ·
+    `_column_above`)를 부르지 않는다.
+    """
+    here, there = _I3_INDEX.match(path), _I3_INDEX.match(target)
+    if not (here and there):
+        return False
+    if here.group(1) == there.group(1):
+        low, high = sorted((int(here.group(2)), int(there.group(2))))
+        paras = {site.path: site.para for site in _all_sites(doc)}
+        between = ["%s[%d]" % (here.group(1), k) for k in range(low + 1, high)]
+        return all(k in paras and not paras[k].inlines for k in between)
+    cell, above = _I3_CELL.match(here.group(1)), _I3_CELL.match(there.group(1))
+    return bool(cell and above and cell.group(1) == above.group(1)
+                and cell.group(3) == above.group(3)
+                and int(above.group(2)) + 1 == int(cell.group(2)))
+
+
+def _i3_exempt(doc, node, claims) -> bool:
+    """D-153 의 예외인가 — 선언 제목이 캡션이 된 자리가 셋을 **모두** 만족한다.
+
+        꼴     `_I3_CAPTION` 에 맞는다 (따로 적은 여섯 낱말 + 숫자)
+        짝     대상이 있고 인접하다 (`_i3_near`)
+        다툼   출력 열에서 그 대상을 가리키는 캡션이 **이것 하나**다
+
+    다툼은 출력 열의 캡션만 센다 — 제품은 제목에 덮인 패턴 캡션 라벨도
+    다툼으로 세므로 이 눈이 더 느슨하다. 그 갈래는 증인이 지킨다
+    (`04_check/captions.py` D-153).
+    """
+    return (node.tag == "caption" and bool(node.target)
+            and bool(_I3_CAPTION.match(node.text or ""))
+            and claims[node.target] == 1
+            and _i3_near(doc, node.path, node.target))
+
+
 def _i3(doc, out) -> str:
-    """선언을 추론이 덮지 않는다.
+    """선언을 추론이 덮지 않는다. **예외 하나 — D-153** (`_i3_exempt`).
 
     `refined` 의 병합이 `heuristic` 라벨로 `schema`·`style` 라벨을 덮었다면
     위반이다. 확인하는 방법: 각 패스가 그 자리에 무엇을 붙였는지 세고, 선언
     라벨이 있는 자리의 최종 `provenance` 가 `heuristic` 이면 잡는다.
+
+    선언 제목이 캡션이 된 자리는 D-153 의 셋을 이 검사가 **다시 확인한
+    것만** 넘긴다. 예외 밖의 선언 변경은 그대로 위반이다.
     """
     declared = set()
+    heads = set()
     for item in out.headings:
         if item.source != "inferred":
             declared.add(item.path)
+            heads.add(item.path)
     for item in out.captions:
         if item.source == "declared":        # D7a 만. D7b 는 추론이다
             declared.add(item.path)
     for item in out.tables:
         if item.source == "structural":
             declared.add(item.path)
+    claims = collections.Counter(n.target for n in out.refined
+                                 if n.tag == "caption" and n.target)
     bad = [n.path for n in out.refined
-           if n.path in declared and n.provenance not in _DECLARED]
+           if n.path in declared and n.provenance not in _DECLARED
+           and not (n.path in heads and _i3_exempt(doc, n, claims))]
     return ("선언이 추론에 덮임 %d개 %s" % (len(bad), bad[:3])) if bad else ""
 
 
@@ -1433,6 +1487,76 @@ def probe_notes() -> List[str]:
     return []
 
 
+# ── 합성 증인 ⑰ — **I3 의 예외는 D-153 하나다** ─────────────────────────
+#
+# 선언 제목이 캡션이 되는 자리는 캡션 꼴 · 짝 · 다툼 없음을 모두 만족할
+# 때뿐이다. 넣은 선언 제목 여섯 가운데 **하나만** 셋을 만족한다.
+#
+#     body[2]  `Figure 1. …` · 그림 바로 뒤            → 예외 (캡션이 된다)
+#     body[4]  `Table 2. …` · 앞뒤가 글               → 짝이 없다
+#     body[7]  `개요` · 그림 바로 뒤                   → 꼴이 아니다
+#     body[9]  `Table 3. …` · 표 앞 · 표 뒤에 선언 캡션 → 다툰다 (이미 캡션)
+#     body[13] `Table 4. …` · 표 앞                   → 다툰다 (같은 규칙의
+#     body[15] `Table 5. …` · 같은 표 뒤                  다른 후보)
+#
+# 제품이 예외 밖의 선언을 바꾸면 `_i3` 가 그 자리를 위반으로 낸다. 예외가
+# 실제로 쓰였는지도 본다 — 쓰이지 않으면 `_i3` 의 초록이 공짜다.
+I3_EXEMPT = "body[2]"
+I3_STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+             'wordprocessingml/2006/main">'
+             '<w:style w:styleId="Heading2"><w:name w:val="heading 2"/>'
+             '</w:style>'
+             '<w:style w:styleId="Caption"><w:name w:val="caption"/>'
+             '</w:style></w:styles>')
+I3_IMAGE = ('<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.'
+            'openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
+            '<wp:extent cx="9525" cy="9525"/><wp:docPr id="1" name="그림 1"/>'
+            "</wp:inline></w:drawing></w:r></w:p>")
+
+
+def _i3_table(*texts: str) -> str:
+    return ("<w:tbl><w:tr>" + _w_cell(_w_para(texts[0]))
+            + _w_cell(_w_para(texts[1])) + "</w:tr><w:tr>"
+            + _w_cell(_w_para(texts[2])) + _w_cell(_w_para(texts[3]))
+            + "</w:tr></w:tbl>")
+
+
+def probe_i3() -> List[str]:
+    """합성 증인 ⑰. **선언 제목이 캡션이 되는 자리가 D-153 의 예외뿐인가.**"""
+    body = "".join((
+        _w_para("머리 문단이다."),                              # body[0]
+        I3_IMAGE,                                              # body[1]
+        _w_styled("Figure 1. 예외 그림", "Heading2"),           # body[2]
+        _w_para("사이 문단 하나."),                             # body[3]
+        _w_styled("Table 2. 짝 없는 제목", "Heading2"),         # body[4]
+        _w_para("사이 문단 둘."),                               # body[5]
+        I3_IMAGE,                                              # body[6]
+        _w_styled("개요", "Heading2"),                         # body[7]
+        _w_para("사이 문단 셋."),                               # body[8]
+        _w_styled("Table 3. 다투는 제목", "Heading2"),          # body[9]
+        _i3_table("가", "나", "다", "라"),                       # body[10]
+        _w_styled("표 9. 이미 캡션", "Caption"),                 # body[11]
+        _w_para("사이 문단 넷."),                               # body[12]
+        _w_styled("Table 4. 앞 제목", "Heading2"),              # body[13]
+        _i3_table("마", "바", "사", "아"),                       # body[14]
+        _w_styled("Table 5. 뒤 제목", "Heading2"),              # body[15]
+        _w_para("꼬리 문단이다."),                              # body[16]
+    ))
+    doc = parse.parse(_witness_zip("i3_d153.docx", body, I3_STYLES))
+    out = pipeline.run(doc)
+    tags = {node.path: node.tag for node in out.refined}
+    bad = []
+    if tags.get(I3_EXEMPT) != "caption":
+        bad.append("예외 자리 %s 가 %r 다 (기대 'caption') — 예외가 쓰이지 "
+                   "않으면 `_i3` 의 초록이 공짜다"
+                   % (I3_EXEMPT, tags.get(I3_EXEMPT)))
+    note = _i3(doc, out)
+    if note:
+        bad.append("I3 — %s" % note)
+    return bad
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -1921,6 +2045,15 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ⑯ 통과 — 각주와 같은 `w:id` 의 미주가 `[^e<w:id>]` 로 "
           "제 글자와 함께 나간다")
+    note = probe_i3()
+    if note:
+        print()
+        print("── 합성 증인 ⑰ (I3 의 예외 · D-153) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑰ 통과 — 선언 제목이 캡션이 되는 자리는 D-153 의 예외"
+          "(캡션 꼴 · 짝 · 다툼 없음)뿐이다")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

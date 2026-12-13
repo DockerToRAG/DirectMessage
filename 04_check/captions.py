@@ -84,6 +84,12 @@ D7b 가 간선을 만들지 못한 자리(`미귀속`)는 **틀림이 아니다.
 캡션을 표 아래에 둔 까닭: M2′ 가 옮긴 **배치된 순서**로 가르는지도 함께
 본다. 원문 경로 순서로 가르면 캡션이 표 뒤로 간다.
 
+## 합성 증인 — **D-153** (캡션이 제목 선언보다 우선한다)
+
+제목 라벨이 붙은 문단(선언 · 추론)이 캡션 꼴이고, D7b 짝짓기로 짝이 있고,
+그 짝을 다른 캡션이 다투지 않을 때만 캡션이다. 정답지 네 문서에는 그런
+자리가 없으므로 합성한다. 기댓값은 `D153` 에 글자로 적었다.
+
 사용법:
 
     PYTHONPATH=03_src python3 04_check/captions.py
@@ -519,6 +525,115 @@ def check_f78() -> int:
     return 0 if ok else 1
 
 
+# ── D-153 증인의 기댓값. **글자로 적는다** ───────────────────────────
+#
+# `(경로, 태그, 캡션의 대상)` — 제목 라벨이 붙은 캡션 꼴 문단과 꼴 아닌 선언
+# 제목 하나, 다툼에 쓴 선언 캡션 하나다. 제목은 대상이 빈 글자다.
+D153 = (
+    ("body[5]", "caption", "body[4]"),    # (가) 선언 + 꼴 + 그림 바로 앞
+    ("body[7]", "caption", "body[8]"),    # (나) 선언 + 꼴 + 표 바로 뒤
+    ("body[10]", "caption", "body[11]"),  # (다) 추론 + 대문자 꼴 + 그림
+    ("body[13]", "caption", "body[14]"),  # (라) 선언 + 키릴 대문자 꼴 + 표
+    ("body[16]", "heading", ""),          # (마) 꼴인데 짝이 없다
+    ("body[19]", "heading", ""),          # (바) 꼴 아닌 선언 · 그림 바로 뒤
+    ("body[21]", "heading", ""),          # (사) 짝을 이미 캡션인 것이 다툰다
+    ("body[23]", "caption", "body[22]"),  #      그 캡션 (D7a 선언)
+    ("body[25]", "heading", ""),          # (아) 짝을 같은 규칙의 후보가 다툰다
+    ("body[27]", "heading", ""),          # (자) 그 후보
+)
+_W_STYLES_D153 = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                  '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+                  'wordprocessingml/2006/main">'
+                  '<w:style w:styleId="Heading2"><w:name w:val="heading 2"/>'
+                  '</w:style>'
+                  '<w:style w:styleId="Caption"><w:name w:val="caption"/>'
+                  '</w:style></w:styles>')
+# 본문 크기(`sz` 22)와 중위 길이를 정하는 긴 문단. 추론 제목(다)이 길이
+# 관문을 지나려면 긴 문단이 짧은 문단보다 많아야 한다
+_W_LONG = ("이 문단은 본문이다. 본문 크기와 중위 길이의 바탕이 되도록 충분히 "
+           "길게 적었고 캡션이나 제목의 신호는 주지 않았다.")
+
+
+def _w_sized(body: str, size: int) -> str:
+    return ('<w:p><w:r><w:rPr><w:sz w:val="%d"/></w:rPr>' % size
+            + '<w:t xml:space="preserve">%s</w:t></w:r></w:p>' % body)
+
+
+def _w_image() -> str:
+    """그림 문단 — `w:drawing` 안의 `wp:inline` 하나. 관계는 없어도 된다."""
+    return ('<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.'
+            'openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
+            '<wp:extent cx="9525" cy="9525"/><wp:docPr id="1" name="그림 1"/>'
+            "</wp:inline></w:drawing></w:r></w:p>")
+
+
+def _w_table(*texts: str) -> str:
+    return ("<w:tbl><w:tr>" + _w_cell(texts[0]) + _w_cell(texts[1])
+            + "</w:tr><w:tr>" + _w_cell(texts[2]) + _w_cell(texts[3])
+            + "</w:tr></w:tbl>")
+
+
+def _d153_doc() -> str:
+    """D-153 증인 문서. 경로는 `D153` 의 주석과 같다."""
+    long = _w_sized(_W_LONG, 22)
+    body = "".join((
+        long, long, long, long,                                 # body[0..3]
+        _w_image(),                                             # body[4]
+        _w_para("Figure 1. 선언 그림 캡션", style="Heading2"),     # body[5]
+        long,                                                   # body[6]
+        _w_para("Table 2. 선언 표 캡션", style="Heading2"),        # body[7]
+        _w_table("가", "나", "다", "라"),                         # body[8]
+        long,                                                   # body[9]
+        _w_sized("FIGURE 3. 추론 그림 캡션", 32),                  # body[10]
+        _w_image(),                                             # body[11]
+        long,                                                   # body[12]
+        _w_para("ТАБЛИЦА 4. Кириллица", style="Heading2"),       # body[13]
+        _w_table("마", "바", "사", "아"),                         # body[14]
+        long,                                                   # body[15]
+        _w_para("Table 5. 짝 없는 표 제목", style="Heading2"),     # body[16]
+        long,                                                   # body[17]
+        _w_image(),                                             # body[18]
+        _w_para("개요", style="Heading2"),                       # body[19]
+        long,                                                   # body[20]
+        _w_para("Table 6. 다투는 제목", style="Heading2"),         # body[21]
+        _w_table("자", "차", "카", "타"),                         # body[22]
+        _w_para("표 7. 이미 캡션", style="Caption"),               # body[23]
+        long,                                                   # body[24]
+        _w_para("Table 8. 앞 제목", style="Heading2"),            # body[25]
+        _w_table("파", "하", "거", "너"),                         # body[26]
+        _w_para("Table 9. 뒤 제목", style="Heading2"),            # body[27]
+        long,                                                   # body[28]
+    ))
+    where = _scratch()
+    path = os.path.join(where, "d153.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", _W_TYPES)
+        zf.writestr("_rels/.rels", _W_RELS)
+        zf.writestr("word/styles.xml", _W_STYLES_D153)
+        zf.writestr("word/document.xml", _W_HEAD + body + _W_TAIL)
+    return path
+
+
+def check_d153() -> int:
+    """D-153 — 캡션 꼴 · 짝 · 다툼 없음일 때만 제목이 캡션이 된다."""
+    nodes = {node.path: node
+             for node in pipeline.run(parse.parse(_d153_doc())).refined}
+    got = tuple((path, nodes[path].tag, nodes[path].target)
+                if path in nodes else (path, "-", "")
+                for path, _, _ in D153)
+    print()
+    print("══ 합성 증인 — D-153 (캡션이 제목 선언보다 우선한다) ══")
+    for row in got:
+        print("   %-10s %-8s %s" % (row[0], row[1], row[2] or "-"))
+    ok = got == D153
+    if not ok:
+        print()
+        print("실패 — %s 다 (기대 %s)" % (list(got), list(D153)))
+    print()
+    print("D-153 증인 일치: %s" % ("예" if ok else "**아니다**"))
+    return 0 if ok else 1
+
+
 def main() -> int:
     print("══ D7a — 스타일 선언 ══")
     rows, total = _run("declared")
@@ -569,8 +684,9 @@ def main() -> int:
     # **증인을 조건식 뒤에 두지 않는다.** `and` 의 앞이 거짓이면 증인을
     # 부르지도 않는다 — 정답지 채점과 따로 부르고 따로 센다
     witness = check_f78()
+    d153 = check_d153()
     return 0 if (kept and clean and recall and tight and miss == 0
-                 and not witness) else 1
+                 and not witness and not d153) else 1
 
 
 if __name__ == "__main__":
