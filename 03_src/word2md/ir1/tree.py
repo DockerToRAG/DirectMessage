@@ -9,6 +9,7 @@
     그림·차트·표 + 인접 캡션      →  figure | table 묶음
     풀리는 표 + 인접 캡션          →  묶음 없음 — 칸의 내용을 바깥 열에 펼친다
     표의 꺼내는 가장자리 행        →  표 묶음 앞 · 뒤 — row 묶음 (제목 하나면 그 잎)
+    표를 나누는 행                 →  표 묶음(조각) 사이 — 꺼낸 행과 같은 꼴
     연속한 같은 갈래 목록 항목      →  list 묶음
     제목(수준 n) + 뒤따르는 것     →  section 묶음 (수준 n 이하 제목에서 닫힘)
                                    글자 없는 제목 · 문서 제목은 절을 열지 않는다
@@ -37,6 +38,16 @@
 가장자리 사이에 있을 때만 함께 나간다 — 나머지 버리는 행은 표 묶음에
 남는다. 어느 행을 꺼낼지는 Materialize 의 R1 계획이 정했다 (`_taken` 은
 그 표시만 읽는다).
+
+## 표 나누기도 여기서 한다 (D-130)
+
+나누는 표(R1 계획의 `r1_split`)는 IR₁ 에서 **표 묶음 여럿**이다 — 조각
+하나가 표 묶음 하나이고, 나누는 행은 조각 **사이**에 꺼낸 행과 같은 꼴로
+놓인다(행 하나가 `row` 묶음 하나 · 절을 여는 제목 하나뿐이면 그 잎 — 본문
+제목이다). **조각은 담는 행을 밝힌다**(`Group.rows`) — 조각은 나누는 묶음
+사이의 행 가운데 표 묶음 밖으로 꺼내지 않은 것 전부다(잎이 없는 행도). 표
+노드와 앞 캡션은 첫 조각에, 뒤 캡션은 마지막 조각 끝에 둔다 — 잎 순서
+그대로다. 어디서 나눌지는 Materialize 의 R1 계획이 정했다.
 
 글자를 읽지 않고 임계값도 없다.
 
@@ -88,6 +99,9 @@ class Group:
     level: int = 0
     detail: str = ""
     members: Tuple[Member, ...] = ()
+    # 나뉜 표의 조각이 **담는 행** (D-130). 나누지 않은 표 묶음은 비운다 —
+    # 표 하나가 묶음 하나이고 행은 R1 계획이 정한 그대로다
+    rows: Tuple[int, ...] = ()
 
     def walk(self):
         yield self
@@ -220,9 +234,10 @@ def _edge(node: refined.Node, members: List[Member]) -> List[Member]:
     **노드가 하나뿐이고 그것이 절을 여는 제목인 꺼낸 행은 묶지 않는다** —
     본문 제목이므로 바깥 열에서 절을 연다 (D-146 · D-74). 문단이 여럿인 행은
     한 줄로 나가는 행이라 그 안의 제목은 절을 열지 않는다 (F-30). 버리는
-    행은 늘 묶음이다 — 낼 글자가 없다.
+    행은 늘 묶음이다 — 낼 글자가 없다. **나누는 행**(D-130)도 꺼낸 행과
+    같은 꼴이다 — 조각 사이에서 표 밖이다.
     """
-    cut = set(_marks(node, "r1_cut"))
+    cut = set(_marks(node, "r1_cut")) | set(_marks(node, "r1_split"))
     out: List[Member] = []
     for row in _rows_of(node.path, tuple(members)):
         if isinstance(row, Group) and row.kind == "row" \
@@ -234,37 +249,77 @@ def _edge(node: refined.Node, members: List[Member]) -> List[Member]:
     return out
 
 
+def _bands(node: refined.Node) -> List[List[int]]:
+    """나누는 행(`r1_split`)을 **묶음**으로 — 연속한 행이 한 묶음이다 (D-130).
+
+    두 묶음 사이에는 전폭이 아닌 행이 늘 있으므로 이어진 나누는 행은 한
+    묶음이다.
+    """
+    out: List[List[int]] = []
+    for row in sorted(_marks(node, "r1_split")):
+        if out and out[-1][-1] + 1 == row:
+            out[-1].append(row)
+        else:
+            out.append([row])
+    return out
+
+
 def _table_group(node: refined.Node, inner: List[Member]) -> List[Member]:
-    """표로 남는 표 하나 — 표 묶음과 그 앞 · 뒤로 꺼낸 행 (D-146).
+    """표로 남는 표 하나 — 표 묶음과 그 앞 · 뒤로 꺼낸 행 (D-146), 그리고
+    나뉜 표면 조각마다 표 묶음 하나와 그 사이의 나누는 행 (D-130).
 
     `inner` 는 묶음에 담던 순서다 — 앞 캡션 · 표 노드 · 칸 · 뒤 캡션.
-    꺼내는 행이 없으면 지금처럼 묶음 하나다.
+    꺼내는 행도 나누는 행도 없으면 지금처럼 묶음 하나다.
     """
     head, rear = _taken(node)
+    bands = _bands(node)
     group = dict(kind="table", head=node.path, detail=node.detail)
-    if not head and not rear:
+    if not head and not rear and not bands:
         return [Group(members=tuple(inner), **group)]
     at = inner.index(node)
     lead: List[Member] = []
-    kept: List[Member] = []
+    kept: List[List[Member]] = [[] for _ in range(len(bands) + 1)]
+    gaps: List[List[Member]] = [[] for _ in bands]
     tail: List[Member] = []
     caps: List[Member] = []          # 뒤 캡션 — 이 표의 칸이 아니다
     for item in inner[at + 1:]:
         row = _row_at(node.path, item)
-        (caps if row is None else lead if row in head
-         else tail if row in rear else kept).append(item)
+        if row is None:
+            caps.append(item)
+        elif row in head:
+            lead.append(item)
+        elif row in rear:
+            tail.append(item)
+        else:
+            # 앞에서 끝난 묶음의 수가 곧 조각 번호다. 나누는 행이면 그 수가
+            # 자기 묶음의 번호다
+            place = sum(1 for band in bands if band[-1] < row)
+            (gaps if any(row in band for band in bands)
+             else kept)[place].append(item)
     out: List[Member] = []
     if lead:
         # **앞 토막을 꺼내면 표 노드와 앞 캡션도 묶음 밖이다** — 꺼낸 행보다
         # 앞에 놓여야 잎 순서가 그대로다 (I1′ (c))
         out.extend(inner[:at + 1])
         out.extend(_edge(node, lead))
-        members = kept
     else:
-        members = inner[:at + 1] + kept
+        kept[0] = list(inner[:at + 1]) + kept[0]
     if not tail:
-        members = members + caps
-    out.append(Group(members=tuple(members), **group))
+        kept[-1] = kept[-1] + caps
+    if not bands:
+        out.append(Group(members=tuple(kept[0]), **group))
+    else:
+        total = int(_attr(node, "r1_rows") or 0)
+        for place, members in enumerate(kept):
+            # **조각은 담는 행을 밝힌다** — 나누는 묶음 사이의 행 가운데 표
+            # 묶음 밖으로 꺼내지 않은 것 전부다. 잎이 없는 행도 든다
+            low = bands[place - 1][-1] + 1 if place else 0
+            high = bands[place][0] if place < len(bands) else total
+            rows = tuple(row for row in range(low, high)
+                         if row not in head and row not in rear)
+            out.append(Group(members=tuple(members), rows=rows, **group))
+            if place < len(bands):
+                out.extend(_edge(node, gaps[place]))
     if tail:
         # 뒤 캡션은 꺼낸 꼬리 행 뒤다 — 잎 순서
         out.extend(_edge(node, tail))

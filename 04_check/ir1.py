@@ -74,17 +74,30 @@ Materialize 는 순서를 바꾸지 않는 구조 변형을 `Result.reshapes` �
 
     unwrap     표 노드에 **표 묶음이 없다** ⟺ 그 표의 `unwrap` 기록이 있다
     edge_row   표 묶음이 있는 표에서, 그 표 칸의 잎이 **표 묶음 밖**에 있는
-               행의 집합 = 그 표의 `edge_row` 기록의 행 집합. 기록된 행의
-               잎이 표 묶음 안에 있으면 안 된다
+    split      행의 집합 = 그 표의 `edge_row` · `split` 기록의 행 집합.
+               기록된 행의 잎이 표 묶음 안에 있으면 안 된다
+    조각       표 묶음의 수 = `split` 기록의 수 + 1. 나뉜 표의 조각은 담는
+               행을 밝히고(`rows`), 조각의 행은 겹치지 않고 차례이며 기록된
+               행이 아니다. 칸 잎은 자기 행을 밝힌 조각 안에 있다. 나누지
+               않은 표 묶음은 행을 밝히지 않는다
 
 어긋나면 빨간불이다 — 기록 없이 변형된 표(표 묶음이 없는 표 노드 · 표 묶음
 밖의 행)와, 기록이 있는데 트리가 변형하지 않은 표를 함께 잡는다. 파트(머리말
 · 꼬리말 · 각주)는 내보내지 않고 묶지도 않으므로 보지 않는다.
 
-**합성 증인**은 위 두 증인의 태그 열(D-145 · D-146)에 기록을 매겨 기댓값을
-**글자로** 적는다 — 푸는 갈래 가운데 둘(격자 · 정렬용)과, 꺼낸 행 · 함께
-나가는 버리는 행 · 표 묶음에 남는 버리는 행(기록하지 않는다)을 덮는다.
-`00_test` 에서 센 기록 수는 이 검사가 종류별로 찍는다.
+**합성 증인**은 위 두 증인의 태그 열(D-145 · D-146)과 아래 나누기 증인의
+태그 열(D-130)에 기록을 매겨 기댓값을 **글자로** 적는다 — 푸는 갈래 가운데
+둘(격자 · 정렬용)과, 꺼낸 행 · 함께 나가는 버리는 행 · 표 묶음에 남는 버리는
+행(기록하지 않는다) · 나누는 묶음 둘을 덮는다. `00_test` 에서 센 기록 수는
+이 검사가 종류별로 찍는다.
+
+## 합성 증인 — 표 나누기는 M 이 한다 (D-130)
+
+나누는 표(R1 계획의 `r1_split`)는 IR₁ 에서 **표 묶음 여럿**이다. 조각은
+담는 행을 밝히고(잎이 없는 행도), 나누는 행은 조각 사이에 꺼낸 행과 같은
+꼴로 놓인다 — 절을 여는 제목 하나뿐이면 그 잎(본문 제목 · 뒤의 조각까지
+절이 담는다), 그 밖은 행 묶음. 표 노드와 앞 캡션은 첫 조각에 있다. 기댓값은
+**글자로 적는다** — 제품 코드에서 유도하지 않는다.
 
 ## 갱신
 
@@ -257,6 +270,71 @@ CUT_RESHAPES = (
     ("body[1]", "edge_row", "D-48 규칙 1", (5,)),
 )
 
+# 표 나누기 증인 (D-130) — `(경로, 태그, 수준, 부모, 표 표시)`.
+#
+#     body[2]  데이터 표 · 8행 — r0~r2 첫 조각 · r3 나눔(제목 `나` 하나) ·
+#              r4 둘째 조각 · r5 나눔(문단 둘) · r6 잎 없는 행 · r7 — r6 · r7
+#              이 셋째 조각이다. 앞 캡션 `body[1]` 은 첫 조각에 든다
+SPLIT_NODES = (
+    ("body[0]", "heading", "1", "body", ()),
+    ("body[1]", "caption", "table", "body", ()),
+    ("body[2]", "table", "data", "body",
+     (("r1_rows", "8"), ("r1_split", "3,5"))),
+    ("body[2].r0c0[0]", "text", "", "body[2].r0c0", ()),
+    ("body[2].r0c1[0]", "text", "", "body[2].r0c1", ()),
+    ("body[2].r1c0[0]", "text", "", "body[2].r1c0", ()),
+    ("body[2].r1c1[0]", "text", "", "body[2].r1c1", ()),
+    ("body[2].r2c0[0]", "text", "", "body[2].r2c0", ()),
+    ("body[2].r2c1[0]", "text", "", "body[2].r2c1", ()),
+    ("body[2].r3c0[0]", "heading", "2", "body[2].r3c0", ()),
+    ("body[2].r4c0[0]", "text", "", "body[2].r4c0", ()),
+    ("body[2].r4c1[0]", "text", "", "body[2].r4c1", ()),
+    ("body[2].r4c2[0]", "text", "", "body[2].r4c2", ()),
+    ("body[2].r5c0[0]", "text", "", "body[2].r5c0", ()),
+    ("body[2].r5c0[1]", "text", "", "body[2].r5c0", ()),
+    ("body[2].r7c0[0]", "text", "", "body[2].r7c0", ()),
+    ("body[2].r7c1[0]", "text", "", "body[2].r7c1", ()),
+    ("body[3]", "text", "", "body", ()),
+)
+# 기대 트리 — `(깊이, 종류, 경로)` 열. **글자로 적는다.**
+#
+#     `나`   본문 절을 연다 (수준 2 > 1) — 둘째 · 셋째 조각과 표 뒤 본문을 담는다
+#     r5     문단이 둘이라 행 묶음 — 조각 사이에 놓인다
+SPLIT_EXPECT = (
+    (0, "[section]", "body[0]"),
+    (1, "node", "body[0]"),
+    (1, "[table]", "body[2]"),
+    (2, "node", "body[1]"),
+    (2, "node", "body[2]"),
+    (2, "node", "body[2].r0c0[0]"),
+    (2, "node", "body[2].r0c1[0]"),
+    (2, "node", "body[2].r1c0[0]"),
+    (2, "node", "body[2].r1c1[0]"),
+    (2, "node", "body[2].r2c0[0]"),
+    (2, "node", "body[2].r2c1[0]"),
+    (1, "[section]", "body[2].r3c0[0]"),
+    (2, "node", "body[2].r3c0[0]"),
+    (2, "[table]", "body[2]"),
+    (3, "node", "body[2].r4c0[0]"),
+    (3, "node", "body[2].r4c1[0]"),
+    (3, "node", "body[2].r4c2[0]"),
+    (2, "[row]", "body[2].r5"),
+    (3, "node", "body[2].r5c0[0]"),
+    (3, "node", "body[2].r5c0[1]"),
+    (2, "[table]", "body[2]"),
+    (3, "node", "body[2].r7c0[0]"),
+    (3, "node", "body[2].r7c1[0]"),
+    (2, "node", "body[3]"),
+)
+# 캡션이 가리키는 표 — 표 캡션은 표 앞에서 짝을 짓는다
+SPLIT_TARGET = (("body[1]", "body[2]"),)
+# 조각마다 밝힌 행 — 표 묶음 차례. r6 은 잎이 없어도 셋째 조각에 든다
+SPLIT_ROWS = ((0, 1, 2), (4,), (6, 7))
+SPLIT_RESHAPES = (
+    ("body[2]", "split", "D-130", (3,)),
+    ("body[2]", "split", "D-130", (5,)),
+)
+
 # 칸 경로 — `body[5].r2c0` → (`body[5]`, 2). 마지막 `.r` 에서 끊는다
 _CELL = re.compile(r"^(.*)\.r(\d+)c\d+$")
 
@@ -278,11 +356,26 @@ def _mine(node) -> str:
     return ",".join("%s=%s" % kv for kv in found) or "-"
 
 
+def _span(rows) -> str:
+    """조각이 밝힌 행 — 이어진 것은 `a-b` 로. 나누지 않은 묶음은 `-`."""
+    if not rows:
+        return "-"
+    runs = []
+    for row in rows:
+        if runs and runs[-1][1] + 1 == row:
+            runs[-1][1] = row
+        else:
+            runs.append([row, row])
+    return "rows=" + ",".join("%d" % a if a == b else "%d-%d" % (a, b)
+                              for a, b in runs)
+
+
 def _walk(group, depth, case, out):
     for member in group.members:
         if isinstance(member, tree.Group):
-            out.append("%s | %d | [%s] | %s | -"
-                       % (case, depth, member.kind, member.head))
+            out.append("%s | %d | [%s] | %s | %s"
+                       % (case, depth, member.kind, member.head,
+                          _span(member.rows)))
             _walk(member, depth + 1, case, out)
         else:
             out.append("%s | %d | node | %s | %s"
@@ -330,17 +423,21 @@ def _shape(group, depth, out):
     return out
 
 
-def _nodes(rows):
-    """증인의 `(경로, 태그, 수준, 부모, 표 표시)` 열을 태그 열로."""
+def _nodes(rows, targets=()):
+    """증인의 `(경로, 태그, 수준, 부모, 표 표시)` 열을 태그 열로.
+
+    `targets` 는 `(캡션 경로, 대상 경로)` 쌍이다."""
+    aim = dict(targets)
     return tuple(
         refined.Node(path=path, tag=tag, detail=detail, parent=parent,
-                     text="" if tag == "table" else path, attrs=attrs)
+                     text="" if tag == "table" else path,
+                     target=aim.get(path, ""), attrs=attrs)
         for path, tag, detail, parent, attrs in rows)
 
 
-def _tree_witness(rows, expect):
+def _tree_witness(rows, expect, targets=()):
     """합성 태그 열을 `tree.build` 에 넣어 기대 트리와 견준다. 어긋난 줄."""
-    nodes = _nodes(rows)
+    nodes = _nodes(rows, targets)
     got = tuple(_shape(tree.build(nodes), 0, []))
     if got == expect:
         return []
@@ -363,6 +460,17 @@ def _cut_witness():
     return _tree_witness(CUT_NODES, CUT_EXPECT)
 
 
+def _split_witness():
+    """표 나누기 증인 (D-130). 어긋난 줄을 돌려준다 — 트리 모양과 조각의 행."""
+    bad = _tree_witness(SPLIT_NODES, SPLIT_EXPECT, SPLIT_TARGET)
+    got = tuple(group.rows for group
+                in tree.build(_nodes(SPLIT_NODES, SPLIT_TARGET)).walk()
+                if group.kind == "table")
+    if got != SPLIT_ROWS:
+        bad.append("조각의 행 %s (기대 %s)" % (got, SPLIT_ROWS))
+    return bad
+
+
 def _reshape_bad(root, reshapes):
     """구조 변형 기록 ↔ 트리 (D-141 보류). 어긋난 자리를 줄로 — 비면 맞다.
 
@@ -374,7 +482,7 @@ def _reshape_bad(root, reshapes):
                    있는 행 = 기록된 행. 기록된 행의 잎은 표 묶음 안에 없다
     """
     held = collections.defaultdict(list)     # 표 경로 → 그 표의 표 묶음
-    leaves = []                              # (잎, 담은 표 묶음의 머리들)
+    leaves = []                              # (잎, 담은 표 묶음 {머리: 묶음})
 
     def visit(group, heads):
         for member in group.members:
@@ -385,11 +493,11 @@ def _reshape_bad(root, reshapes):
                 continue
             if member.kind == "table":
                 held[member.head].append(member)
-                visit(member, heads | {member.head})
+                visit(member, dict(heads, **{member.head: member}))
             else:
                 visit(member, heads)
 
-    visit(root, frozenset())
+    visit(root, {})
     unwrap = {one.path for one in reshapes if one.kind == "unwrap"}
     moved = collections.defaultdict(set)
     for one in reshapes:
@@ -426,6 +534,36 @@ def _reshape_bad(root, reshapes):
         if both:
             bad.append("%s — 기록된 행 %s 의 잎이 표 묶음 안에 있다"
                        % (owner, sorted(both)))
+
+    # 조각 — 나누기 기록 하나에 표 묶음 하나가 는다 (D-130)
+    splits = collections.Counter(one.path for one in reshapes
+                                 if one.kind == "split")
+    for owner in sorted(held):
+        groups = held[owner]
+        if len(groups) != splits[owner] + 1:
+            bad.append("%s — 표 묶음 %d개 ≠ 나누기 기록 %d개 + 1"
+                       % (owner, len(groups), splits[owner]))
+        if not splits[owner]:
+            if any(group.rows for group in groups):
+                bad.append("%s — 나누지 않은 표 묶음이 행을 밝힌다" % owner)
+            continue
+        flat = [row for group in groups for row in group.rows]
+        if any(not group.rows for group in groups):
+            bad.append("%s — 행을 밝히지 않은 조각이 있다" % owner)
+        if flat != sorted(set(flat)):
+            bad.append("%s — 조각의 행이 겹치거나 차례가 아니다 %s"
+                       % (owner, [list(group.rows) for group in groups]))
+        if set(flat) & moved[owner]:
+            bad.append("%s — 조각이 기록된 행 %s 을 담는다"
+                       % (owner, sorted(set(flat) & moved[owner])))
+    for node, heads in leaves:
+        found = _CELL.match(node.parent)
+        if found is None or found.group(1) not in heads:
+            continue
+        group = heads[found.group(1)]
+        if group.rows and int(found.group(2)) not in group.rows:
+            bad.append("%s — 조각 %s 이 밝히지 않은 행의 잎이다"
+                       % (node.path, _span(group.rows)))
     return bad
 
 
@@ -436,10 +574,11 @@ def _record_witness():
     그 기록을 `tree.build` 의 트리와 대조한다.
     """
     bad = []
-    for name, rows, why, want in (
-            ("D-145", UNWRAP_NODES, UNWRAP_WHY, UNWRAP_RESHAPES),
-            ("D-146", CUT_NODES, (), CUT_RESHAPES)):
-        nodes = _nodes(rows)
+    for name, rows, why, want, targets in (
+            ("D-145", UNWRAP_NODES, UNWRAP_WHY, UNWRAP_RESHAPES, ()),
+            ("D-146", CUT_NODES, (), CUT_RESHAPES, ()),
+            ("D-130", SPLIT_NODES, (), SPLIT_RESHAPES, SPLIT_TARGET)):
+        nodes = _nodes(rows, targets)
         labels = tuple(tables.TableLabel(path=path, kind="", source="",
                                          evidence="", unwrap_why=reason)
                        for path, reason in why)
@@ -522,15 +661,25 @@ def main(argv) -> int:
     else:
         print("가장자리 전폭 행 꺼내기 증인 (D-146) — 맞음 %d/%d줄"
               % (len(CUT_EXPECT), len(CUT_EXPECT)))
+    split = _split_witness()
+    if split:
+        print("표 나누기 증인 (D-130) — **어긋남 %d줄** (기대 %d줄 · 조각 %d)"
+              % (len(split), len(SPLIT_EXPECT), len(SPLIT_ROWS)))
+        for line in split:
+            print("   " + line)
+    else:
+        print("표 나누기 증인 (D-130) — 맞음 %d/%d줄 · 조각 %d"
+              % (len(SPLIT_EXPECT), len(SPLIT_EXPECT), len(SPLIT_ROWS)))
+    want = len(UNWRAP_RESHAPES) + len(CUT_RESHAPES) + len(SPLIT_RESHAPES)
     record = _record_witness()
     if record:
         print("구조 변형 기록 증인 (D-141 보류) — **어긋남 %d줄** (기대 기록 %d개)"
-              % (len(record), len(UNWRAP_RESHAPES) + len(CUT_RESHAPES)))
+              % (len(record), want))
         for line in record:
             print("   " + line)
     else:
         print("구조 변형 기록 증인 (D-141 보류) — 맞음 · 기록 %d개 · 트리 대조 맞음"
-              % (len(UNWRAP_RESHAPES) + len(CUT_RESHAPES)))
+              % want)
     found = []
     count = collections.Counter()
     new = _render(found, count).splitlines()
@@ -544,7 +693,7 @@ def main(argv) -> int:
     else:
         print("구조 변형 기록 ↔ 트리 (D-141 보류) — 00_test %d문서 · 기록 %s "
               "· 어긋남 0" % (len(_docs()), kinds))
-    bad = bad + unwrap + cut + record + found
+    bad = bad + unwrap + cut + split + record + found
     if not os.path.exists(FROZEN):
         print("IR₁ 스냅샷이 없다. --update 로 만든다")
         return 1

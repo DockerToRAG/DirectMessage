@@ -229,13 +229,24 @@ def _key(mark_row, origin_row, column):
     return ("out",) if mark_row[column] == OUT else origin_row[column]
 
 
+def row_bounds(mark_row, origin_row, width: int) -> Tuple[int, ...]:
+    """행 하나의 열 경계 — **그 행에서 원점이 바뀌는 자리**와 양 끝.
+
+    경계의 정의는 여기 하나다 — `bounds` 는 이것을 모든 행에 대해 합친다.
+    표 나누기(D-130)가 구역마다 이것을 합친다.
+    """
+    marks = {0, width}
+    for c in range(1, width):
+        if _key(mark_row, origin_row, c) != _key(mark_row, origin_row, c - 1):
+            marks.add(c)
+    return tuple(sorted(marks))
+
+
 def bounds(mark, origin, width: int) -> Tuple[int, ...]:
     """논리 열 경계 — **어느 행에서든 원점이 바뀌는 자리.**"""
     marks = {0, width}
     for r in range(len(mark)):
-        for c in range(1, width):
-            if _key(mark[r], origin[r], c) != _key(mark[r], origin[r], c - 1):
-                marks.add(c)
+        marks.update(row_bounds(mark[r], origin[r], width))
     return tuple(sorted(marks))
 
 

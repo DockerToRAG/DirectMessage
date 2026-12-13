@@ -76,9 +76,11 @@ class Move:
 #                `tree._unwrapped` 가 푸는 갈래 넷이다. 퇴화 표는 DLA 가
 #                적은 사유(`TableLabel.unwrap_why`), 격자 · 키-값 표는 그 종류
 #     edge_row   표 묶음 밖에 놓이는 가장자리 행 (D-48 규칙 1 · D-146)
+#     split      표를 나누는 묶음 — 그 묶음의 행이 조각 사이에 놓인다 (D-130)
 RESHAPES = {
     "unwrap": ("(가) 1×1", "(나) 정렬용", "grid", "key_value"),
     "edge_row": ("D-48 규칙 1",),
+    "split": ("D-130",),
 }
 
 
@@ -502,22 +504,28 @@ def _rowwise(nodes: List[refined.Node]) -> List[refined.Node]:
 
 
 def _plan(table, edge, full, reasons=None) -> Dict[str, str]:
-    """R1 의 계획. **사이의 전폭 행에서는 자르지 않는다** (D-48).
+    """R1 의 계획. **사이의 전폭 행에서는 자르지 않는다** (D-48) — 위·아래
+    열 경계가 서로 포함 관계가 아닐 때만 나눈다 (D-130 · `_splits`).
 
     자르려면 뒤 조각의 **머리**를 알아야 하고, 머리 판정이 불안정한 한
     자르기는 추론을 늘린다. 실측으로 겪은 네 갈래가 전부 "사이에서 자른다"
-    에서 나왔다 (`DECISIONS.md` D-48 의 A~D).
+    에서 나왔다 (`DECISIONS.md` D-48 의 A~D). 열 구조가 다르면 아래 조각이
+    위 머리를 쓰지 않으므로 나눠도 머리 판정이 필요 없다 (D-130).
 
-    싣는 것 셋. `own`·`carry`·`thin`·`r1_head`·`r1_line` 은 **없다.**
+    싣는 것. `own`·`carry`·`thin`·`r1_head`·`r1_line` 은 **없다.**
 
         r1_cut    문단으로 꺼낼 행 — 맨 앞·맨 뒤의 전폭 행 (내용 있음)
         r1_drop   버릴 행 — 맨 앞·맨 뒤의 전폭 행 (빈 행)
         r1_keep   표 안에 남기고 **글자를 한 번만** 낼 전폭 행 (사이의 전부)
+        r1_split  표를 나누는 행 — 나누는 묶음의 전폭 행 전부 (빈 것 포함)
+        r1_rows   표의 행 수 — 나눌 때만. 마지막 조각이 어디까지인지
+                  IR₁ 이 이 값으로 안다 (조각은 담는 행을 밝힌다)
 
     사이의 **빈** 전폭 행은 아무 표시도 하지 않는다 — 표 안의 빈 행으로
-    그대로 둔다. 되풀이해도 전부 빈 칸이라 출력이 같다.
+    그대로 둔다. 되풀이해도 전부 빈 칸이라 출력이 같다. 나누는 묶음의 빈
+    행은 `r1_split` 이다 — 표 밖이고 낼 글자가 없다.
 
-    `reasons` 를 주면 `(행, 사유)` 를 담는다. `edge`·`keep` **둘**이고
+    `reasons` 를 주면 `(행, 사유)` 를 담는다. `edge`·`keep`·`split` 이고
     측정용이다.
 
     ## 가장자리를 **읽는다** (T2-2 · D-50)
@@ -532,6 +540,7 @@ def _plan(table, edge, full, reasons=None) -> Dict[str, str]:
         · 전폭 행을 **행 밖 칸(`·`)을 고려해** 인식한다 (F-25 의 4표)
     """
     cut, drop, keep = [], [], []
+    split = _splits(table, edge, full)
     for index in range(len(table.rows)):
         content = any(_canon.filled(cell)
                       for cell in table.rows[index].cells)
@@ -541,6 +550,10 @@ def _plan(table, edge, full, reasons=None) -> Dict[str, str]:
                 reasons.append((index, "edge"))
             continue
         if index not in full:
+            continue
+        if index in split:                                  # D-130
+            if reasons is not None:
+                reasons.append((index, "split"))
             continue
         if reasons is not None:                             # 규칙 2
             reasons.append((index, "keep"))
@@ -554,6 +567,60 @@ def _plan(table, edge, full, reasons=None) -> Dict[str, str]:
         out["r1_drop"] = ",".join(str(i) for i in drop)
     if keep:
         out["r1_keep"] = ",".join(str(i) for i in keep)
+    if split:
+        out["r1_split"] = ",".join(str(i) for i in split)
+        out["r1_rows"] = str(len(table.rows))
+    return out
+
+
+def _splits(table, edge, full) -> List[int]:
+    """표를 나누는 행 (D-130). 격자는 **`canon` 한 벌**이다.
+
+        가운데 전폭 행  D1 이 낸 `full` 가운데 첫 본문 행과 마지막 본문 행
+                        사이의 것 (D-50 — 다시 세지 않는다. 가장자리 `edge`
+                        밖이 곧 첫 ~ 마지막 본문 행이다)
+        묶음            연속한 가운데 전폭 행
+        위 구역         첫 본문 행(또는 직전에 나눈 묶음 다음 행)부터 이 묶음
+                        앞까지 — **누적**한다. 머리 행이 위 구역에 있어야
+                        "아래가 머리에 묶여 있는가" 를 본다
+        아래 구역       이 묶음 다음 행부터 다음 묶음 앞까지 (마지막 묶음이면
+                        마지막 본문 행까지)
+        열 경계         구역의 행마다 원점이 바뀌는 자리(`canon.row_bounds`)
+                        의 합집합
+        나눈다          위 ⊄ 아래 ∧ 아래 ⊄ 위
+
+    같다 · 아래 ⊂ 위(병합 · 소계로 줄었다) · 위 ⊂ 아래(아래가 위 칸을 잘게
+    나눠 쓴다)는 지금처럼 표 안에 둔다 (D-48). `grid.columns` 를 쓰지
+    않는다 — `gridSpan` 기준이라 병합의 원점을 보지 않는다.
+    """
+    inner = [r for r in range(len(table.rows)) if r not in edge]
+    bands: List[List[int]] = []
+    for row in inner:
+        if row not in full:
+            continue
+        if bands and bands[-1][-1] + 1 == row:
+            bands[-1].append(row)
+        else:
+            bands.append([row])
+    if not bands:
+        return []
+    mark, origin, width, _note = _canon.build(table)
+
+    def cols(rows) -> set:
+        found = {0, width}
+        for row in rows:
+            found.update(_canon.row_bounds(mark[row], origin[row], width))
+        return found
+
+    out: List[int] = []
+    start = inner[0]
+    for at, band in enumerate(bands):
+        stop = bands[at + 1][0] if at + 1 < len(bands) else inner[-1] + 1
+        upper = cols(range(start, band[0]))
+        lower = cols(range(band[-1] + 1, stop))
+        if not upper <= lower and not lower <= upper:
+            out.extend(band)
+            start = band[-1] + 1
     return out
 
 
@@ -685,6 +752,9 @@ def _reshapes(nodes: Sequence[refined.Node],
     표 가장자리 사이에 있으면 잎 순서(I1′ (c)) 때문에 함께 나간다. 표 묶음
     안에 남는 버리는 행은 트리가 바꾸지 않았으므로 적지 않는다 (ℓ 이 R1
     계획을 보고 내지 않는다).
+
+    **나누기**(D-130)는 나누는 묶음 하나에 기록 하나다 — 행은 그 묶음의 행
+    전부(빈 것 포함)이고 묶음은 `tree._bands` 가 R1 계획에서 읽는다.
     """
     why = {getattr(label, "path", ""): getattr(label, "unwrap_why", "")
            for label in tables}
@@ -702,6 +772,9 @@ def _reshapes(nodes: Sequence[refined.Node],
         out.extend(Reshape(path=node.path, kind="edge_row",
                            why="D-48 규칙 1", rows=(row,))
                    for row in sorted(head | rear))
+        out.extend(Reshape(path=node.path, kind="split", why="D-130",
+                           rows=tuple(band))
+                   for band in _tree._bands(node))
     return tuple(out)
 
 

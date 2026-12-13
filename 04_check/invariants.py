@@ -1187,6 +1187,50 @@ def probe_numbered() -> List[str]:
     return []
 
 
+# ── 합성 증인 ⑭ — **나뉜 표는 조각마다 표 하나다** (D-130) ─────────────────
+#
+# 열 경계가 서로 포함 관계가 아닌 두 구획(위 `[1, 3]` · 아래 `[3, 1]`)을 가운데
+# 전폭 행 하나가 가른다. 나누면 조각마다 **그 조각의 행만으로** 논리 열을 잡은
+# 표 하나가 나가고, 나누는 행은 그 사이의 문단이다. 나누지 않으면 논리 열 셋의
+# 표 하나에 칸 글자가 되풀이된다 — `| 가 | 1 | 1 |`. 조각이 자기 행만 내지
+# 않으면 글자가 두 번 나간다. 넣는 글자와 기댓값을 **따로 글자로 적는다**
+# (AGENTS.md §6-5).
+SPLIT_IN = ("머리 문단이다. 이 문서는 구획 둘을 이어 붙인 표 하나를 담는다.",
+            "이름", "값", "가", "1", "둘째 구획", "항목", "수", "나", "2",
+            "꼬리 문단이다.")
+SPLIT_OUT = (
+    "머리 문단이다. 이 문서는 구획 둘을 이어 붙인 표 하나를 담는다.",
+    "| 이름 | 값 |",
+    "| --- | --- |",
+    "| 가 | 1 |",
+    "둘째 구획",
+    "| 항목 | 수 |",
+    "| --- | --- |",
+    "| 나 | 2 |",
+    "꼬리 문단이다.",
+)
+
+
+def probe_split() -> List[str]:
+    """합성 증인 ⑭. **나뉜 표가 조각마다 표 하나 · 사이 문단으로 나가는가.**"""
+    head, a, b, c, d, band, e, f, g, h, tail = SPLIT_IN
+    table = ("<w:tbl><w:tblPr/><w:tblGrid>"
+             + '<w:gridCol w:w="1000"/>' * 4 + "</w:tblGrid>"
+             + "<w:tr>" + _w_cell(_w_para(a)) + _w_span(3, _w_para(b))
+             + "</w:tr><w:tr>" + _w_cell(_w_para(c))
+             + _w_span(3, _w_para(d)) + "</w:tr>"
+             + "<w:tr>" + _w_span(4, _w_para(band)) + "</w:tr>"
+             + "<w:tr>" + _w_span(3, _w_para(e)) + _w_cell(_w_para(f))
+             + "</w:tr><w:tr>" + _w_span(3, _w_para(g))
+             + _w_cell(_w_para(h)) + "</w:tr></w:tbl>")
+    lines = _body_lines(_witness_zip("split.docx",
+                                     _w_para(head) + table + _w_para(tail)))
+    if lines != SPLIT_OUT:
+        return ["합성⑭ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(lines), list(SPLIT_OUT))]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 자르지 않는다** (D-48).
 
@@ -1645,6 +1689,15 @@ def main(argv=()) -> int:
             print("   %s" % line)
         return 1
     print("합성 증인 ⑬ 통과 — `가.` 은 `- 가. …` 로, `3)` 은 그대로 표지로 나간다")
+    note = probe_split()
+    if note:
+        print()
+        print("── 합성 증인 ⑭ (나뉜 표 · D-130) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑭ 통과 — 나뉜 표는 조각마다 표 하나이고 나누는 행은 "
+          "그 사이 문단이다")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

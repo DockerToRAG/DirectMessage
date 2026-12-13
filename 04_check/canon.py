@@ -349,15 +349,71 @@ def degenerate(bad: list) -> None:
                           list(got.full)))
 
 
+# 표 나누기 증인 (D-130) — `(이름, 행마다 칸의 gridSpan, 기대 R1 계획)`.
+# 폭 4 이고 칸마다 글자가 있다. `[4]` 는 가운데 전폭 행이다. **기댓값을
+# 글자로 적는다** (AGENTS §6.5).
+#
+#     이름        위 구역 열 경계 │ 아래 구역 열 경계         나누는가
+#     같다        r0 {0,1,2,4}   │ r2 {0,1,2,4}            아니다 (r1 은 남긴다)
+#     아래 ⊂ 위   r0 {0,1,2,3,4} │ r2 {0,2,4}              아니다
+#     위 ⊂ 아래   r0 {0,2,4}     │ r2 {0,1,2,3,4}          아니다
+#     아니다      r0 {0,1,4}     │ r2 {0,3,4}              r1 에서 나눈다
+#     누적        r1: r0 {0,1,2,4} │ r2 {0,2,4}            아니다
+#                 r3: r0~r2 {0,1,2,4} │ r4 {0,2,3,4}      r3 에서 나눈다 —
+#                     위 구역을 r2 만으로 보면 {0,2,4} ⊂ 아래라 나누지 않는다
+#     다시 시작   r1: r0 {0,1,4} │ r2 {0,3,4}              r1 에서 나눈다
+#                 r3: r2 {0,3,4} │ r4 {0,1,4}              r3 에서 나눈다 —
+#                     첫 본문 행부터 세면 {0,1,3,4} ⊇ 아래라 나누지 않는다
+SPLIT_CASES = (
+    ("같다", ([1, 1, 2], [4], [1, 1, 2]), {"r1_keep": "1"}),
+    ("아래 ⊂ 위", ([1, 1, 1, 1], [4], [2, 2]), {"r1_keep": "1"}),
+    ("위 ⊂ 아래", ([2, 2], [4], [1, 1, 1, 1]), {"r1_keep": "1"}),
+    ("아니다", ([1, 3], [4], [3, 1]), {"r1_split": "1", "r1_rows": "3"}),
+    ("누적", ([1, 1, 2], [4], [2, 2], [4], [2, 1, 1]),
+     {"r1_keep": "1", "r1_split": "3", "r1_rows": "5"}),
+    ("다시 시작", ([1, 3], [4], [3, 1], [4], [1, 3]),
+     {"r1_split": "1,3", "r1_rows": "5"}),
+)
+
+
+def _spans(rows):
+    """합성 표. `rows` 는 행마다 칸의 `gridSpan` 열이다 — 칸마다 글자가 있다."""
+    made = []
+    for place, spans in enumerate(rows):
+        made.append(ir0.Row(cells=tuple(
+            ir0.Cell(blocks=(ir0.Paragraph(inlines=(
+                ir0.Run(text="r%dc%d" % (place, index)),)),), grid_span=wide)
+            for index, wide in enumerate(spans))))
+    return ir0.Table(rows=tuple(made), grid=tuple(
+        ir0.Length() for _ in range(sum(rows[0]))))
+
+
+def split(bad: list) -> None:
+    """**표 나누기 판정** (D-130). `materialize._plan` 의 R1 계획을 견준다.
+
+    포함 관계 넷 · 누적 · 다시 시작. 계획 전체를 견주므로 나누지 않아야 할
+    자리에서 나누어도(`r1_split` 이 생긴다) 깨진다.
+    """
+    for name, rows, want in SPLIT_CASES:
+        table = _spans(rows)
+        shape = canon.analyze(table)
+        got = materialize._plan(table, set(shape.edge), set(shape.full))
+        if got != want:
+            bad.append("나누기 증인 — %s · 계획 %s (기대 %s)"
+                       % (name, got, want))
+
+
 def main(argv=()) -> int:
     bad: list = []
     fixture(bad)
     probe(bad)
     dots(bad)
     degenerate(bad)
+    split(bad)
     total = corpus(bad)
     plan(bad)
-    print("표 %d개 · 픽스처 25줄 대조" % total)
+    print("표 %d개 · 픽스처 25줄 대조 · 나누기 증인 %d"
+          % (total, len(SPLIT_CASES)))
     if not bad:
         print("정규형 격자 — 어긋남 0건")
         return 0

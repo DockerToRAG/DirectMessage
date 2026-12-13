@@ -1648,10 +1648,13 @@ textbox-table | 1 | node | body[0].r0c0[1].r0c1[0] | -
 textbox-table | 0 | node | body[1] | -
 이력서_작성본 | reshape | body[0] | r0 | edge_row | D-48 규칙 1
 이력서_작성본 | reshape | body[0] | r24 | edge_row | D-48 규칙 1
+이력서_작성본 | reshape | body[0] | r5 | split | D-130
+이력서_작성본 | reshape | body[0] | r10 | split | D-130
+이력서_작성본 | reshape | body[0] | r15 | split | D-130
 이력서_작성본 | 0 | node | body[0] | -
 이력서_작성본 | 0 | [row] | body[0].r0 | -
 이력서_작성본 | 1 | node | body[0].r0c0[0] | -
-이력서_작성본 | 0 | [table] | body[0] | -
+이력서_작성본 | 0 | [table] | body[0] | rows=1-4
 이력서_작성본 | 1 | node | body[0].r1c0[0] | -
 이력서_작성본 | 1 | node | body[0].r1c1[0] | -
 이력서_작성본 | 1 | node | body[0].r1c2[0] | -
@@ -1670,7 +1673,9 @@ textbox-table | 0 | node | body[1] | -
 이력서_작성본 | 1 | node | body[0].r4c0[0] | -
 이력서_작성본 | 1 | node | body[0].r4c1[0] | -
 이력서_작성본 | 1 | node | body[0].r4c2[0] | -
+이력서_작성본 | 0 | [row] | body[0].r5 | -
 이력서_작성본 | 1 | node | body[0].r5c0[0] | -
+이력서_작성본 | 0 | [table] | body[0] | rows=6-9
 이력서_작성본 | 1 | node | body[0].r6c0[0] | -
 이력서_작성본 | 1 | node | body[0].r6c1[0] | -
 이력서_작성본 | 1 | node | body[0].r6c2[0] | -
@@ -1691,7 +1696,9 @@ textbox-table | 0 | node | body[1] | -
 이력서_작성본 | 1 | node | body[0].r9c2[0] | -
 이력서_작성본 | 1 | node | body[0].r9c3[0] | -
 이력서_작성본 | 1 | node | body[0].r9c4[0] | -
+이력서_작성본 | 0 | [row] | body[0].r10 | -
 이력서_작성본 | 1 | node | body[0].r10c0[0] | -
+이력서_작성본 | 0 | [table] | body[0] | rows=11-14
 이력서_작성본 | 1 | node | body[0].r11c0[0] | -
 이력서_작성본 | 1 | node | body[0].r11c1[0] | -
 이력서_작성본 | 1 | node | body[0].r11c2[0] | -
@@ -1711,7 +1718,9 @@ textbox-table | 0 | node | body[1] | -
 이력서_작성본 | 1 | node | body[0].r14c2[0] | -
 이력서_작성본 | 1 | node | body[0].r14c3[0] | -
 이력서_작성본 | 1 | node | body[0].r14c4[0] | -
+이력서_작성본 | 0 | [row] | body[0].r15 | -
 이력서_작성본 | 1 | node | body[0].r15c0[0] | -
+이력서_작성본 | 0 | [table] | body[0] | rows=16-23
 이력서_작성본 | 1 | node | body[0].r16c0[0] | -
 이력서_작성본 | 1 | node | body[0].r16c1[0] | -
 이력서_작성본 | 1 | node | body[0].r16c2[0] | -

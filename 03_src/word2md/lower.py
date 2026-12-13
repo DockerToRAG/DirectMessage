@@ -1115,6 +1115,11 @@ def _data_table(group: tree.Group, pen: _Pen) -> List[ir2.Block]:
     이 표 묶음 앞 · 뒤에 두었고(D-146 · `_edge_row` 가 낸다), 버리는 행
     (`r1_drop`)은 낼 글자가 없다. 사이에서는 자르지 않으므로 표가 **하나로**
     남는다. 조각 단위 계산도 사라져 논리 열은 다시 표 단위다 (A-1 · D-39).
+
+    **나뉜 표**(D-130)는 조각마다 표 묶음이 하나이고 묶음이 담는 행을
+    밝힌다(`group.rows`) — 그 행만 표 하나로 낸다. 멤버 경로에서 행을 다시
+    추리지 않는다. 논리 열 · 머리 · 빈 머리 행 · 글자 한 번 · 병합 반복은
+    표 하나에 쓰는 규칙 그대로다 (`_segment` — 논리 열은 그 행만으로).
     """
     table = pen.tables.get(group.head)
     if table is None:
@@ -1131,7 +1136,7 @@ def _data_table(group: tree.Group, pen: _Pen) -> List[ir2.Block]:
 
     out: List[ir2.Block] = []
     run: List[int] = []
-    for index in range(len(table.rows)):
+    for index in group.rows or range(len(table.rows)):
         if index not in stop:
             run.append(index)
             continue
@@ -1465,7 +1470,9 @@ def _edge_row(group: tree.Group, owner,
     꺼내는 행(`r1_cut`)은 **평문 한 문단**이다 — 첫 칸의 문단을 칸 글자처럼
     `<br>` 로 이어 낸다. 자리만 표 밖이다. 표 밖에서는 **줄 머리**가 되므로
     E 가 줄 머리를 피한다 (F-79) — 안 피하면 `1. …` 이 목록 항목으로
-    읽힌다. 버리는 행(`r1_drop`)은 낼 글자가 없다.
+    읽힌다. 버리는 행(`r1_drop`)은 낼 글자가 없다. **나누는 행**(`r1_split`
+    · D-130)은 조각 사이의 표 밖이고 꺼내는 행과 같은 꼴로 낸다 — 빈
+    것은 낼 글자가 없다.
 
     행이 **절을 여는 제목 하나뿐**이면 IR₁ 이 묶지 않았다 — 그 제목은 본문
     제목이고 `paragraph` 가 낸다 (D-74 · F-30). 여기 오는 행은 제목으로 내지
@@ -1475,7 +1482,8 @@ def _edge_row(group: tree.Group, owner,
     index = int(group.head.rsplit(".r", 1)[1])
     if index in _marks(plan, "r1_drop"):
         return []
-    if index not in _marks(plan, "r1_cut"):
+    if index not in _marks(plan, "r1_cut") \
+            and index not in _marks(plan, "r1_split"):
         return None
     table = pen.tables.get(owner.path)
     if table is None or not table.rows[index].cells:
