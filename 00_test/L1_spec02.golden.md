@@ -5,6 +5,12 @@ doc_id: GR-HS-0311
 revision: "2.0"
 issued: 2026-09-15
 classification: 대외비
+page_header:
+  - "[대외비] 제품 규격서"
+  - "[대외비] 산업용 유성 감속기 하우징 제품 규격서"
+  - "[대외비] 제품 규격서 GR-HS-0311"
+page_footer:
+  - "- -"
 ---
 
 [Page_1]

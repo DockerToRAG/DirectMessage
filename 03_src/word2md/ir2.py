@@ -51,14 +51,18 @@ from typing import Tuple, Union
 
 @dataclasses.dataclass(frozen=True)
 class Front:
-    """머리글(YAML frontmatter) — **두 열**이다 (`emitter.md` §3 Q1).
+    """머리글(YAML frontmatter) — 두 열과 머리말·꼬리말 목록 둘이다.
 
-    `doc_title` 이 비어 있으면 그 열이 없다는 뜻이다.
+    두 열은 `emitter.md` §3 Q1, 목록은 D-140 이다 — 머리말·꼬리말은 본문에서
+    빼고 그 글자를 여기 둔다. 고르는 규칙은 ℓ 이 가진다 (`lower._pages`).
+    `doc_title` 이 비어 있거나 목록이 비어 있으면 그 열이 없다는 뜻이다.
     """
 
     source_file: str
     doc_title: str = ""
     src: str = ""
+    page_header: Tuple[str, ...] = ()
+    page_footer: Tuple[str, ...] = ()
 
 
 @dataclasses.dataclass(frozen=True)

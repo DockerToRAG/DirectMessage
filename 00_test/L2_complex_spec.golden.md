@@ -5,6 +5,8 @@ doc_id: PN-CY-0207
 revision: "1.0"
 issued: 2026-10-20
 classification: 사내 기밀
+page_header:
+  - "공압 실린더 사양 규격서 | 사내 기밀"
 ---
 
 [Page_1]

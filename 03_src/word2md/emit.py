@@ -123,14 +123,36 @@ def _write(document: ir2.Document) -> str:
     return "\n".join(out) + "\n"
 
 
-def _frontmatter(front: ir2.Front) -> List[str]:
-    """YAML frontmatter. **두 열만 낸다** (`emitter.md` §3 Q1)."""
-    def quote(value: str) -> str:
-        return '"%s"' % value if re.search(r'[:#"]', value) else value
+# YAML 이 평문 값으로 읽지 못하는 꼴. `:` · `#` · `"` 는 전부터 감쌌고,
+# 줄 머리의 YAML 표지와 앞뒤 공백을 더한다 (Q-97). `-` · `?` 는 공백이나 끝이
+# 따를 때만 표지다
+_YAML_QUOTE = re.compile(r"""[:#"]|^(?:[,\[\]{}&*!|>'%@`]|[-?](?:\s|$))"""
+                         r"|^\s|\s$")
 
-    out = ["---", "source_file: %s" % quote(front.source_file)]
+
+def _yaml(value: str) -> str:
+    """YAML 큰따옴표 값. **안의 `\\` 와 `"` 를 피한다** — 피하지 않으면
+    `"a"b"` 처럼 YAML 이 아닌 글자가 된다 (Q-97)."""
+    return '"%s"' % value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def _frontmatter(front: ir2.Front) -> List[str]:
+    """YAML frontmatter. 두 열(`emitter.md` §3 Q1)과 머리말·꼬리말 목록(D-140).
+
+    두 열은 평문으로 읽히면 평문으로 둔다. 목록의 값은 머리말 글자라 아무
+    글자나 담으므로 **언제나** 큰따옴표로 감싼다. 빈 열은 내지 않는다.
+    """
+    def scalar(value: str) -> str:
+        return _yaml(value) if _YAML_QUOTE.search(value) else value
+
+    out = ["---", "source_file: %s" % scalar(front.source_file)]
     if front.doc_title:
-        out.append("doc_title: %s" % quote(front.doc_title))
+        out.append("doc_title: %s" % scalar(front.doc_title))
+    for key, items in (("page_header", front.page_header),
+                       ("page_footer", front.page_footer)):
+        if items:
+            out.append("%s:" % key)
+            out.extend("  - %s" % _yaml(item) for item in items)
     out.append("---")
     return out
 
