@@ -300,6 +300,56 @@ def _d144_doc() -> str:
     return path
 
 
+# D-144 보완 증인의 기댓값 (Q-107). **글자로 적는다** (AGENTS §6.5).
+#
+# 문서 제목 후보는 **글자가 있는** Title 스타일 문단이다. 글자 없는 Title
+# 스타일 문단은 일반 문단이고 문서 제목 자리를 차지하지 않는다 — 글자 없는
+# 제목이 절을 열지 않는 것(D-132)과 같은 원칙이다.
+#
+#     body[8]   본문보다 큰 짧은 문단 · 빈 Title 앞          → 일반 문단 (③)
+#     body[9]   Title 스타일 · 런이 없다                     → 일반 문단
+#     body[10]  본문보다 큰 짧은 문단 · 빈 Title 뒤 · 문서 제목 앞 → 일반 문단 (③)
+#     body[11]  Title 스타일 · 글자 있음                     → 문서 제목
+#     body[12]  heading 1                                    → 본문 제목
+#
+# 빈 Title 이 문서 제목 자리를 차지하면 body[10] 이 문서 제목 뒤가 되어 추론
+# 제목이 되고, body[11] 은 첫째가 아닌 Title 이라 일반 문단이 된다. 런 없는
+# 빈 문단의 태그는 `artifact` 다 (DB)
+D144_BLANK_EXPECT = (
+    ("body[11]", 1, "declared"),
+    ("body[12]", 2, "declared"),
+)
+D144_BLANK_TAGS = (
+    ("body[8]", "text"),
+    ("body[9]", "artifact"),
+    ("body[10]", "text"),
+    ("body[11]", "title"),
+    ("body[12]", "heading"),
+)
+
+
+def _d144_blank_doc() -> str:
+    """D-144 보완 증인 문서 (Q-107). 빈 Title 뒤에 글자 있는 Title 이 온다."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                 # body[0..7]
+        + [
+            _para("앞 추론 제목", size=32),                         # body[8]
+            '<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr></w:p>',  # body[9]
+            _para("사이 추론 제목", size=32),                       # body[10]
+            _para("문서 제목", style="Title", size=32),             # body[11]
+            _para("가 본문 제목", style="Heading1"),                 # body[12]
+        ])
+    where = os.path.join(tempfile.gettempdir(), "w2m_headings")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "d144_blank.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", TYPES)
+        zf.writestr("_rels/.rels", RELS)
+        zf.writestr("word/styles.xml", STYLES_D144)
+        zf.writestr("word/document.xml", HEAD + body + TAIL)
+    return path
+
+
 # h7 이상 접힘 증인의 기대값. **글자로 적는다** (AGENTS §6.5) —
 # `emit` 의 상한을 읽어 만들면 그 상수를 바꾼 변이를 놓친다.
 #
@@ -431,6 +481,26 @@ def check_d144(bad: list) -> None:
                    % (list(seen), list(D144_TITLE_TAGS)))
 
 
+def check_d144_blank(bad: list) -> None:
+    """D-144 보완 (Q-107) — 글자 없는 Title 스타일 문단은 문서 제목 후보가 아니다."""
+    doc = parse.parse(_d144_blank_doc())
+    labels = pipeline.run(doc)
+    got = tuple((item.path, item.level, item.source)
+                for item in labels.headings)
+    tags = {node.path: node.tag for node in labels.refined}
+    seen = tuple((path, tags.get(path, "-")) for path, _ in D144_BLANK_TAGS)
+    print()
+    print("## 증인 — D-144 보완 (빈 Title 은 문서 제목 후보가 아니다 · Q-107)")
+    for path, tag in seen:
+        print("   %-20s %s" % (path, tag))
+    if got != D144_BLANK_EXPECT:
+        bad.append("D-144 보완 증인 — 제목 라벨이 %s 다 (기대 %s)"
+                   % (list(got), list(D144_BLANK_EXPECT)))
+    if seen != D144_BLANK_TAGS:
+        bad.append("D-144 보완 증인 — 태그가 %s 다 (기대 %s)"
+                   % (list(seen), list(D144_BLANK_TAGS)))
+
+
 def main() -> int:
     rows = []
     for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
@@ -467,6 +537,7 @@ def main() -> int:
     check_witness(bad)
     check_d134(bad)
     check_d144(bad)
+    check_d144_blank(bad)
     check_fold(bad)
     if bad:
         print()

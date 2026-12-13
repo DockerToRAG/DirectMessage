@@ -14,9 +14,9 @@
 
     level = tier - min(tier) + 1
 
-`title` 눈금은 **문서 제목 하나만** 받는다 — 선언된 본문 제목보다 앞의 Title
-스타일 문단 가운데 첫째다. 나머지 Title 스타일 문단과 문서 제목 앞의 추론
-제목은 일반 문단이다 (D-133 · D-144 · `label`).
+`title` 눈금은 **문서 제목 하나만** 받는다 — 선언된 본문 제목보다 앞의, 글자가
+있는 Title 스타일 문단 가운데 첫째다. 나머지 Title 스타일 문단(글자 없는 것
+포함)과 문서 제목 앞의 추론 제목은 일반 문단이다 (D-133 · D-144 · `label`).
 
 이 정렬 하나가 `Title` 기준점 문제를 없앤다. 실측: `L1_naive_spec` 은
 `Title`(-1) · `Heading 1`(0) · `Heading 2`(1) · `Heading 3`(2) 를 써서
@@ -257,9 +257,14 @@ def _by_size(found):
 def _title(sites: Tuple[Site, ...], blocked) -> str:
     """문서 제목의 경로. 없으면 빈 값 (D-133 · D-144 ①).
 
-    **선언된 본문 제목(Title 스타일 제외)보다 앞의 Title 스타일 문단 가운데
-    첫째**다. 본문 흐름만 본다 — 문서 제목은 문서의 맨 위 잎이고 표 칸에
-    있지 않다. 자르는 자리도 본문 흐름의 첫 선언 본문 제목이다.
+    **선언된 본문 제목(Title 스타일 제외)보다 앞의, 글자가 있는 Title 스타일
+    문단 가운데 첫째**다. 본문 흐름만 본다 — 문서 제목은 문서의 맨 위 잎이고
+    표 칸에 있지 않다. 자르는 자리도 본문 흐름의 첫 선언 본문 제목이다.
+
+    **글자 없는 Title 스타일 문단은 건너뛴다** — 후보가 아니고 일반 문단이다.
+    글자 없는 제목이 절을 열지 않는 것(D-132)과 같은 원칙이다. 건너뛰지
+    않으면 빈 문단이 문서 제목 자리를 차지해, 그 앞의 추론 제목이 일반
+    문단으로 내려가고 뒤의 글자 있는 Title 이 둘째가 된다 (D-144 감독 보완).
 
     Title 스타일은 outlineLvl 을 선언해도 본문 제목으로 세지 않는다 — 역할
     선언(Title 스타일)이 서식 템플릿 설정(outlineLvl)보다 우선한다. 그래서
@@ -270,7 +275,9 @@ def _title(sites: Tuple[Site, ...], blocked) -> str:
         if site.path in blocked or site.in_table:
             continue
         if site.para.style.key == "title":
-            return site.path
+            if site.text.strip():
+                return site.path
+            continue
         if declared_tier(site) is not None:
             return ""
     return ""
