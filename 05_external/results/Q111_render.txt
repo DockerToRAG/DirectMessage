@@ -1,0 +1,12 @@
+# Q-111 전체 변환 대조 — 묶음 해시 659e0042d61d2f1c6fae65ddeab450f88f039664
+문서 324 · 기준 두 번 돌려 바이트가 다른 문서 0 []
+  max      바이트가 다른 문서   8 · 투영이 바뀐 문서   9 · 집합 같음 False · 바이트만 [] · 투영만 ['97fa04b54f35c0865a9d0947a880167b7f8e74c4d8141503bc4f5e676f4d5002.docx']
+  default  바이트가 다른 문서   7 · 투영이 바뀐 문서   7 · 집합 같음 True
+  perpage  바이트가 다른 문서   8 · 투영이 바뀐 문서   8 · 집합 같음 True
+  max_all  바이트가 다른 문서   8 · 투영이 바뀐 문서   9 · 집합 같음 False · 바이트만 [] · 투영만 ['97fa04b54f35c0865a9d0947a880167b7f8e74c4d8141503bc4f5e676f4d5002.docx']
+  max_notb 바이트가 다른 문서   8 · 투영이 바뀐 문서   9 · 집합 같음 False · 바이트만 [] · 투영만 ['97fa04b54f35c0865a9d0947a880167b7f8e74c4d8141503bc4f5e676f4d5002.docx']
+  x0.9     바이트가 다른 문서  19 · 투영이 바뀐 문서  19 · 집합 같음 True
+  x0.95    바이트가 다른 문서  15 · 투영이 바뀐 문서  18 · 집합 같음 False · 바이트만 [] · 투영만 ['18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx', 'a8d093bbda3ac871ebd313d6e7bae1ff62dfdc19d8fa96a3b52b7751e4a2bbf0.docx', 'legal_019.docx']
+  x1.05    바이트가 다른 문서  14 · 투영이 바뀐 문서  18 · 집합 같음 False · 바이트만 [] · 투영만 ['433f3bc3aa8ee1a43ab2c6ec96fb5d1d3c2c6dad64adbcf72a448f60b116e368.docx', '97fa04b54f35c0865a9d0947a880167b7f8e74c4d8141503bc4f5e676f4d5002.docx', 'd63eda996cbe13f6b3004e29b42af2761a6b218b49ebe28380ad6cd2e86cc968.docx', 'policy_001.docx']
+  x1.1     바이트가 다른 문서  18 · 투영이 바뀐 문서  21 · 집합 같음 False · 바이트만 [] · 투영만 ['a8d093bbda3ac871ebd313d6e7bae1ff62dfdc19d8fa96a3b52b7751e4a2bbf0.docx', 'd63eda996cbe13f6b3004e29b42af2761a6b218b49ebe28380ad6cd2e86cc968.docx', 'policy_001.docx']
+  A1.0     바이트가 다른 문서  13 · 투영이 바뀐 문서  15 · 집합 같음 False · 바이트만 [] · 투영만 ['3db55962180e98aa0004b1a1b9e671b606b0a1cdc560a3461d3afa4031d6bd4a.docx', 'e07c4d6468750e91446ecd0672a85ea7d694735ed6e90759e4ffecf7b7d19bfb.docx']

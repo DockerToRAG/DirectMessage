@@ -1,0 +1,5 @@
+# Q-111 쪽 표식 대조 — 묶음 해시 659e0042d61d2f1c6fae65ddeab450f88f039664
+문서 324 · 빠짐 있는 문서 24 · 겹침 있는 문서 0
+열린 쪽 2634 — 출력 0번 42 · 1번 2592 · 2번 이상 0 · 열리지 않은 번호가 출력에 0
+빠진 자리의 블록: Paragraph·번호 35 · Paragraph 4 · Sdt 3
+예: finance_019.do body[397] Page_19 · finance_019.do body[451] Page_24 · legal_007.docx body[60] Page_6 · policy_001.doc body[12] Page_2 · policy_001.doc body[22] Page_3 · 03cd29dc2f67a2 body[45] Page_3 · 03cd29dc2f67a2 body[92] Page_5 · 03cd29dc2f67a2 body[120] Page_6
