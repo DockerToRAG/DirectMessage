@@ -1004,7 +1004,8 @@ def probe_grammar() -> List[str]:
 #
 # 맨 앞 행은 **꺼내는 가장자리 전폭 행**이고 제목과 문단을 함께 담는다.
 # 꺼낸 행은 표 밖이라 칸 안 제목 규칙이 걸리지 않고(D-146), 문단이 둘이라
-# 본문 제목도 아니다 — 평문 한 문단이다 (F-30 · D-74).
+# 본문 제목도 아니다 — 평문 문단 둘이다 (F-30 · D-74 · D-152). 문단 사이가
+# 빈 줄인지는 증인 ⑱ 이 본다 — 이 증인은 빈 줄 아닌 줄만 견준다.
 #
 # 넷째 행은 **제목 표식이 `_plain` 의 판정에 섞이지 않는가**를 가른다 —
 # 이웃 칸이 원문에서 굵다. 표식을 판정 앞에 넣으면 행 전체가 굵은 행으로
@@ -1021,7 +1022,8 @@ CELL_HEAD_LABEL = ("heading", "2")
 CELL_HEAD_OUT = (
     "## 문서 절",
     "머리 문단이다. 이 문서는 칸 안에 제목이 든 표 하나를 담는다.",
-    "꺼낸 행 제목<br>꺼낸 행 설명",
+    "꺼낸 행 제목",
+    "꺼낸 행 설명",
     "| 머리 A | 머리 B |",
     "| --- | --- |",
     "| **칸 제목**<br>설명 문단 | 값 |",
@@ -1557,6 +1559,136 @@ def probe_i3() -> List[str]:
     return bad
 
 
+# ── 합성 증인 ⑱ — **표 밖으로 나온 칸 글은 문단마다 따로** (D-152) ─────────
+#
+# 칸 글이 표 밖에 놓이는 세 자리에 문단을 **둘씩** 둔다. 표 밖이면 칸 안
+# 문단을 `<br>` 로 잇지 않고 문단마다 따로(빈 줄로 나뉜 본문 문단) 낸다.
+# 표로 남는 칸은 인라인만 담으므로 `<br>` 로 잇는다 — 그대로다. 빈 줄도
+# 꼴의 일부라 **본문 글 전부**를 견준다 — 한 문단 안 줄바꿈과 가른다.
+#
+#     꺼낸 행 (D-146)   맨 앞 전폭 행 · 선언 제목 + 설명   → 문단 둘 · `#` 없음
+#     표 칸             표로 남는 칸 · 문단 둘              → `칸 첫째<br>칸 둘째`
+#     사이 행 (D-130)   나누는 전폭 행 · 문단 둘            → 문단 둘
+#     풀린 표 (D-145)   1×1 표 · 칸에 문단 둘              → 문단 둘
+#
+# 꺼낸 행의 제목은 **문단이 여럿인 행 안**이라 절을 열지 않는다 (F-30 ·
+# D-74 — 칸에 문단이 하나일 때만 제목). 태그가 제목 그대로인지(아니면 이
+# 증인이 제목 자리를 지나지 않는다), IR₁ 에 그 절이 없는지, 출력에 `#` 이
+# 없는지를 함께 본다. 넣는 글자와 기댓값을 **따로 글자로 적는다**
+# (AGENTS.md §6-5).
+OUTSIDE_IN = ("머리 문단이다. 이 문서는 칸 글이 표 밖으로 나오는 세 자리를 담는다.",
+              "꺼낸 행 제목", "꺼낸 행 설명", "머리 A", "머리 B",
+              "칸 첫째", "칸 둘째", "값", "둘째 값", "셋째 값",
+              "사이 문단이다.",
+              "이름", "값 열", "가", "1", "사이 행 첫째", "사이 행 둘째",
+              "항목", "수", "나", "2",
+              "둘째 사이 문단이다.",
+              "풀린 칸 첫째", "풀린 칸 둘째",
+              "꼬리 문단이다.")
+OUTSIDE_HEAD = "body[1].r0c0[0]"
+OUTSIDE_OUT = (
+    "머리 문단이다. 이 문서는 칸 글이 표 밖으로 나오는 세 자리를 담는다.\n"
+    "\n"
+    "꺼낸 행 제목\n"
+    "\n"
+    "꺼낸 행 설명\n"
+    "\n"
+    "| 머리 A | 머리 B |\n"
+    "| --- | --- |\n"
+    "| 칸 첫째<br>칸 둘째 | 값 |\n"
+    "| 둘째 값 | 셋째 값 |\n"
+    "\n"
+    "사이 문단이다.\n"
+    "\n"
+    "| 이름 | 값 열 |\n"
+    "| --- | --- |\n"
+    "| 가 | 1 |\n"
+    "\n"
+    "사이 행 첫째\n"
+    "\n"
+    "사이 행 둘째\n"
+    "\n"
+    "| 항목 | 수 |\n"
+    "| --- | --- |\n"
+    "| 나 | 2 |\n"
+    "\n"
+    "둘째 사이 문단이다.\n"
+    "\n"
+    "풀린 칸 첫째\n"
+    "\n"
+    "풀린 칸 둘째\n"
+    "\n"
+    "꼬리 문단이다.")
+
+
+def _section_heads(root) -> List[str]:
+    """IR₁ 트리의 절 머리 경로 — 문서 순서."""
+    heads: List[str] = []
+
+    def visit(group) -> None:
+        for member in group.members:
+            if isinstance(member, tree.Group):
+                if member.kind == "section":
+                    heads.append(member.head)
+                visit(member)
+
+    visit(root)
+    return heads
+
+
+def probe_outside() -> List[str]:
+    """합성 증인 ⑱. **표 밖으로 나온 칸 글이 문단마다 따로 나가는가.**"""
+    (head, cut, cut_note, a, b, first, second, value, low_a, low_b,
+     between, s_a, s_b, s_c, s_d, band, band_note, s_e, s_f, s_g, s_h,
+     between2, loose, loose_note, tail) = OUTSIDE_IN
+    heading = ('<w:p><w:pPr><w:outlineLvl w:val="1"/></w:pPr><w:r>'
+               '<w:t xml:space="preserve">%s</w:t></w:r></w:p>' % cut)
+    data = ("<w:tbl><w:tblPr/><w:tblGrid>"
+            + '<w:gridCol w:w="2000"/>' * 2 + "</w:tblGrid>"
+            + "<w:tr>" + _w_span(2, heading, _w_para(cut_note)) + "</w:tr>"
+            + "<w:tr>" + _w_cell(_w_para(a)) + _w_cell(_w_para(b))
+            + "</w:tr><w:tr>" + _w_cell(_w_para(first), _w_para(second))
+            + _w_cell(_w_para(value)) + "</w:tr><w:tr>"
+            + _w_cell(_w_para(low_a)) + _w_cell(_w_para(low_b))
+            + "</w:tr></w:tbl>")
+    split = ("<w:tbl><w:tblPr/><w:tblGrid>"
+             + '<w:gridCol w:w="1000"/>' * 4 + "</w:tblGrid>"
+             + "<w:tr>" + _w_cell(_w_para(s_a)) + _w_span(3, _w_para(s_b))
+             + "</w:tr><w:tr>" + _w_cell(_w_para(s_c))
+             + _w_span(3, _w_para(s_d)) + "</w:tr>"
+             + "<w:tr>" + _w_span(4, _w_para(band), _w_para(band_note))
+             + "</w:tr>"
+             + "<w:tr>" + _w_span(3, _w_para(s_e)) + _w_cell(_w_para(s_f))
+             + "</w:tr><w:tr>" + _w_span(3, _w_para(s_g))
+             + _w_cell(_w_para(s_h)) + "</w:tr></w:tbl>")
+    single = ('<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="4000"/>'
+              "</w:tblGrid><w:tr>"
+              + _w_cell(_w_para(loose), _w_para(loose_note))
+              + "</w:tr></w:tbl>")
+    path = _witness_zip("outside.docx", "".join((
+        _w_para(head), data, _w_para(between), split, _w_para(between2),
+        single, _w_para(tail))))
+    doc = parse.parse(path)
+    out = pipeline.run(doc)
+    done = materialize.apply(out.refined, out.tables, walk.tables(doc),
+                             pages=out.pages1)
+    bad = []
+    tag = next((node.tag for node in done.nodes
+                if node.path == OUTSIDE_HEAD), None)
+    if tag != "heading":
+        bad.append("합성⑱ 태그 — %s 가 %r 다 (기대 'heading') — 제목이 "
+                   "아니면 이 증인이 제목 자리를 지나지 않는다"
+                   % (OUTSIDE_HEAD, tag))
+    if OUTSIDE_HEAD in _section_heads(done.tree):
+        bad.append("합성⑱ IR₁ — 문단이 여럿인 꺼낸 행의 제목 %s 가 절을 "
+                   "연다 (기대: 열지 않는다)" % OUTSIDE_HEAD)
+    got = _body_text(path)
+    if got != OUTSIDE_OUT:
+        bad.append("합성⑱ 출력 — 본문 글이 %r 다 (기대 %r)"
+                   % (got, OUTSIDE_OUT))
+    return bad
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -2054,6 +2186,15 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ⑰ 통과 — 선언 제목이 캡션이 되는 자리는 D-153 의 예외"
           "(캡션 꼴 · 짝 · 다툼 없음)뿐이다")
+    note = probe_outside()
+    if note:
+        print()
+        print("── 합성 증인 ⑱ (표 밖으로 나온 칸 글 · D-152) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑱ 통과 — 꺼낸 행 · 사이 행 · 풀린 표의 칸 글은 문단마다 "
+          "따로(문단이 여럿인 꺼낸 행의 제목은 `#` 없이) · 표 칸은 `<br>` 그대로")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

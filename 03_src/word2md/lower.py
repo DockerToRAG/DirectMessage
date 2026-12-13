@@ -19,8 +19,8 @@
 목록          List · ListItem — 표지 고르기
 표            Table(align, head, rows) — 표로 남는 표만 · 조각 · 머리 · 전폭 행 · 칸
 풀리는 표      IR₁ 이 이미 펼쳤다 (D-145) — 표 노드 잎은 쪽 표식만 낸다
-꺼낸 가장자리 행 IR₁ 이 표 밖에 두었다 (D-146) — 행 묶음 하나가 평문 한 문단
-행 묶음        Paragraph — 한 행을 한 줄 (D-18 · D-73)
+꺼낸 가장자리 행 IR₁ 이 표 밖에 두었다 (D-146) — 칸 안 문단마다 평문 한 문단 (D-152)
+행 묶음       Paragraph — 한 행을 한 줄 (D-18 · D-73)
 차트          Paragraph(제목 줄) + Table
 그림 묶음      담은 블록을 차례로
 글상자 묶음    상자 둘 이상이면 List — 상자 하나가 항목 하나 (D-138). 하나이거나
@@ -1598,16 +1598,21 @@ def _edge_row(group: tree.Group, owner,
               pen: _Pen) -> Optional[List[ir2.Block]]:
     """표 밖에 놓인 **가장자리 행** 하나 (D-146). 그 행이 아니면 `None`.
 
-    꺼내는 행(`r1_cut`)은 **평문 한 문단**이다 — 첫 칸의 문단을 칸 글자처럼
-    `<br>` 로 이어 낸다. 자리만 표 밖이다. 표 밖에서는 **줄 머리**가 되므로
-    E 가 줄 머리를 피한다 (F-79) — 안 피하면 `1. …` 이 목록 항목으로
-    읽힌다. 버리는 행(`r1_drop`)은 낼 글자가 없다. **나누는 행**(`r1_split`
-    · D-130)은 조각 사이의 표 밖이고 꺼내는 행과 같은 꼴로 낸다 — 빈
-    것은 낼 글자가 없다.
+    꺼내는 행(`r1_cut`)은 첫 칸의 **문단마다 평문 한 문단**이다 (D-152) —
+    표 칸처럼 `<br>` 로 잇지 않는다. 칸이 인라인만 담아 `<br>` 로 잇는 것은
+    GFM 표 칸의 제약이고, 이 행은 표 밖이다. 문단 하나의 글자는 칸 글자
+    규칙(`_cell_text`) 그대로다 — 문단 **안** 줄바꿈(`w:br`)은 `<br>` 로
+    남는다. D-152 는 문단 사이의 이음만 정했다. 표 밖에서는 문단마다 **줄
+    머리**가 되므로 E 가 줄 머리를 피한다 (F-79) — 안 피하면 `1. …` 이
+    목록 항목으로 읽힌다. 버리는 행(`r1_drop`)은 낼 글자가 없다. **나누는
+    행**(`r1_split` · D-130)은 조각 사이의 표 밖이고 꺼내는 행과 같은 꼴로
+    낸다 — 빈 것은 낼 글자가 없다.
 
     행이 **절을 여는 제목 하나뿐**이면 IR₁ 이 묶지 않았다 — 그 제목은 본문
     제목이고 `paragraph` 가 낸다 (D-74 · F-30). 여기 오는 행은 제목으로 내지
-    않는다 — 문단이 여럿이면 `<br>` 로 이은 글자 전부를 `#` 이 덮는다.
+    않는다 — 문단이 여럿인 행 안의 제목은 절을 열지 않는다(칸에 문단이
+    하나일 때만 제목). 문단마다 따로 내도 그 규칙은 그대로다 (D-152) — `#`
+    을 붙이면 IR₁ 에 없는 절이 출력에 생긴다.
     """
     plan = _r1(owner)
     index = int(group.head.rsplit(".r", 1)[1])
@@ -1619,12 +1624,16 @@ def _edge_row(group: tree.Group, owner,
     table = pen.tables.get(owner.path)
     if table is None or not table.rows[index].cells:
         return []
-    paths = _cell_index(table, table.rows[index].cells[0], owner.path)
-    # **글자 벌만 쓴다** — 꺼낸 행은 표 밖이라 칸 안 제목 규칙(D-129)이
-    # 걸리지 않는다 (D-146)
-    plain, _ = _cell_text(paths, pen)
-    got = _strip(plain)
-    return [ir2.Paragraph(inlines=tuple(got), src=paths[0])] if got else []
+    out: List[ir2.Block] = []
+    for path in _cell_index(table, table.rows[index].cells[0], owner.path):
+        # **글자 벌만 쓴다** — 꺼낸 행은 표 밖이라 칸 안 제목 규칙(D-129)이
+        # 걸리지 않는다 (D-146). 문단 하나씩 부른다 — 칸 글자 규칙이 문단
+        # 사이에 넣는 `<br>` 가 생기지 않는다 (D-152)
+        plain, _ = _cell_text([path], pen)
+        got = _strip(plain)
+        if got:
+            out.append(ir2.Paragraph(inlines=tuple(got), src=path))
+    return out
 
 
 def _row(group: tree.Group, pen: _Pen,
