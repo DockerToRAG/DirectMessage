@@ -162,7 +162,7 @@ def _flat(text: str) -> str:
     직선으로 바꾼다. 여기서 안 하면 **정규화가 보존 실패로 보인다.**
     """
     out = unicodedata.normalize("NFC", text)
-    for old, new in emit.NORMALIZE.items():
+    for old, new in lower.NORMALIZE.items():
         out = out.replace(old, new)
     out = out.replace("<br>", "\n")
     out = _MATH.sub(lambda m: " ".join(_TAG.findall(m.group(0))

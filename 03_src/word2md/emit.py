@@ -41,10 +41,6 @@ from typing import Dict, List, Tuple
 from . import grid, ir0, ir2, lower
 from .ir1 import tree
 
-# 문자 정규화 표는 ℓ 의 것이다 (`lower.NORMALIZE`). 검사기
-# (`04_check/emitted.py`)가 이 이름으로 읽으므로 여기서도 가리킨다
-NORMALIZE = lower.NORMALIZE
-
 # 줄 머리에서 뜻을 가지는 글자. **줄 머리에서만** 피한다 — 넘치게 피하면
 # 정답지와 어긋난다 (`L1_spec02:160` 의 `※` 는 그대로다).
 # `N)` 도 `N.` 처럼 순서 목록 표지다 (D-143)

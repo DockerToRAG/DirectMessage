@@ -61,7 +61,7 @@ _TOKEN = re.compile(r"[0-9A-Za-zㄱ-힝]+")
 _OUR_BULLET = "-"
 
 
-# 제품이 출력에서 하는 문자 정규화 (`emit.NORMALIZE`). **글자로 적는다**
+# 제품이 출력에서 하는 문자 정규화 (`lower.NORMALIZE`). **글자로 적는다**
 # — 제품 상수에서 유도하면 상수가 바뀔 때 대조도 같이 바뀌어 변이를 못
 # 잡는다 (AGENTS §6.5). 대신 `_check_normalize` 가 어긋나면 알려 준다
 NORMALIZE = {
@@ -74,12 +74,17 @@ NORMALIZE = {
 
 def _check_normalize():
     """제품의 표와 **같은가**. 다르면 그 사실을 찍는다."""
+    # 표는 ℓ 에 있다 (`lower.NORMALIZE`). `emit.NORMALIZE` 는 그 앞 제품의
+    # 자리이고 Q-59a 가 그 별칭을 지웠다 — 앞 제품을 겨눌 때를 위해 남긴다
     try:
-        from word2md.emit import NORMALIZE as THEIRS
-    except Exception:                                       # noqa: BLE001
-        return "제품 표를 읽지 못했다"
+        from word2md.lower import NORMALIZE as THEIRS
+    except ImportError:
+        try:
+            from word2md.emit import NORMALIZE as THEIRS
+        except Exception:                                   # noqa: BLE001
+            return "제품 표를 읽지 못했다"
     if dict(THEIRS) != NORMALIZE:
-        return ("**제품의 `emit.NORMALIZE` 와 다르다** — %r"
+        return ("**제품의 `NORMALIZE` 와 다르다** — %r"
                 % (sorted(set(THEIRS.items()) ^ set(NORMALIZE.items())),))
     return ""
 
