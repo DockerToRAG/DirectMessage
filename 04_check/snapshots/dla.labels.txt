@@ -844,7 +844,7 @@ sample | body[5].r2c0[0] | text | - | -
 sample | body[5].r2c1[0] | formula | inline | -
 sample | body[5].r3c0[0] | artifact | empty | -
 sample | body[5].r3c1[0] | artifact | empty | -
-sample | body[6] | text | - | -
+sample | body[6] | heading | 1 | -
 sample | body[7] | text | - | -
 sample | body[8] | text | - | -
 sample | body[9] | figure | - | -
@@ -879,14 +879,14 @@ sample | body[17] | artifact | empty | -
 sample | body[18] | caption | table | number=2
 sample | body[19] | figure | - | -
 sample | body[20] | artifact | empty | -
-sample | body[21] | text | - | -
+sample | body[21] | heading | 1 | -
 sample | body[22] | artifact | empty | -
 sample | body[23] | list_item | ordered | lvl=0,lvl_text=%1),num_id=4
 sample | body[24] | list_item | ordered | lvl=0,lvl_text=%1),num_id=4
 sample | body[25] | list_item | ordered | lvl=0,lvl_text=%1),num_id=4
 sample | body[26] | list_item | ordered | lvl=0,lvl_text=%1),num_id=4
 sample | body[27] | artifact | empty | -
-sample | body[28] | text | - | -
+sample | body[28] | heading | 1 | -
 sample | body[29] | text | - | -
 sample | body[30] | caption | table | number=3
 sample | body[31] | table | data | cols=5,rows=5

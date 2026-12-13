@@ -35,6 +35,18 @@
 선언과 추론이 섞인 문서는 위의 눈금 그대로다 — 추론 제목의 수준을 크기로
 바꾸지 않는다 (D-134 ②).
 
+글자 크기가 선언되지 않은 추론 제목은 **본문 크기로 본다** (D-154 보충).
+"굵게 + 점이 있는 번호" 로 인정된 제목은 본문보다 크지 않아도 되므로 크기가
+없을 수 있다.
+
+## 인정 신호는 둘이다 (D-134 ① · D-154)
+
+    본문 최빈 크기보다 큼
+    전체 굵게 **그리고** 점이 있는 번호로 시작 (마디 1~2자리 · 끝이 탭 + 숫자가 아님)
+
+둘째는 **두 조건이 함께일 때만** 인정한다 — 굵게만, 번호만으로는 제목이
+아니다 (`is_candidate`).
+
 ## 임계값이 없다
 
 후보 선별의 관문은 전부 불리언이고, 양적인 것은 길이와 크기 둘인데 둘 다
@@ -55,6 +67,14 @@ from .walk import Site
 # `1. 개요` · `1.1 적용 범위` · `3.1.1 센서 노드 배치`
 # 숫자 뒤에 **공백이 와야** 한다. `2026-09-15` · `130g/km` 은 걸리지 않는다.
 _SEGMENT = re.compile(r"^\s*(\d+(?:\.\d+)*)\.?\s+\S")
+
+# **점이 있는 번호** (D-154). `1.` · `1.1` · `12.3.` · `1.2.3` 처럼 마디가
+# **1~2자리**이고 점이 하나 이상이며, 번호 뒤에 공백이나 탭이 온다. 점 없는
+# 정수(`1 `) · `1)` · `가.` 는 꼴이 아니고, 마디가 셋 이상 자리인 날짜
+# (`17.05.2022`)도 꼴이 아니다 — 사용자가 정한 마디 길이다
+_DOTTED = re.compile(r"^\s*(\d{1,2}(?:\.\d{1,2})*)(\.?)\s+\S")
+# 끝이 **탭 + 숫자**인 줄은 목차 꼴이다 (D-154) — 쪽 번호를 탭으로 띄운 줄
+_TOC_TAIL = re.compile(r"\t\s*\d+\s*$")
 _HEADING_N = re.compile(r"^heading(\d+)$")
 
 # 스타일이 **제목이 아닌 역할**을 선언한 자리. 제목 후보에서 뺀다.
@@ -162,18 +182,22 @@ def blocked_by_outline(site: Site) -> bool:
 
 
 def is_candidate(site: Site, stat: _stats.Stats) -> bool:
-    """추론 후보인가 (D-134 ①).
+    """추론 후보인가 (D-134 ① · D-154).
 
-    **배제는 AND, 인정은 하나**다. 배제 관문은 전부 불리언이거나 문서
-    상대값(`median_len`)이고, 인정 신호는 **본문 최빈 크기(`body_size`)보다
-    큰가** 하나뿐이다. 둘 다 그 문서에서 유도한 값과 견주므로 상수가 없다.
+    **배제는 AND, 인정은 둘 가운데 하나**다. 배제 관문은 전부 불리언이거나
+    문서 상대값(`median_len`)이고, 인정 신호는 둘이다.
 
-    **굵게 · keepNext · 앞 간격 최상위 서열 · 번호 세그먼트는 인정 신호가
-    아니다** (D-134). 본문보다 크지 않은데 그 신호로 제목이 된 문단은
-    표본에서 대부분 제목이 아니었다 — 번호만으로 된 것은 회의록 항목 ·
-    조항 본문 · 필드 없는 목차 줄 · 주소와 날짜 · 빈칸 양식이었다
-    (회의록 §7-10 ①②). 그 신호로만 드러나던 진짜 제목을 함께 잃는 것이
-    받아들인 비용이다. 번호는 **수준의 근거로만** 쓴다
+        본문 최빈 크기(`body_size`)보다 큼
+        전체 굵게(`stats.para_bold`) **그리고** 점이 있는 번호로 시작
+                                    (`_DOTTED` · 끝이 탭 + 숫자인 줄은 뺀다)
+
+    **둘째는 두 조건이 함께일 때만** 인정한다 (D-154 — D-134 의 부분
+    되돌림). 굵게만 · 번호만 · keepNext · 앞 간격 최상위 서열은 여전히
+    인정 신호가 아니다 (D-134). 본문보다 크지 않은데 그 신호 하나로 제목이
+    된 문단은 표본에서 대부분 제목이 아니었다 — 번호만으로 된 것은 회의록
+    항목 · 조항 본문 · 필드 없는 목차 줄 · 주소와 날짜 · 빈칸 양식이었다
+    (회의록 §7-10 ①②). 굵은 번호 절 제목(`1. 서론` 꼴)은 둘이 함께라서
+    다시 인정한다. 번호는 그 밖에 **수준의 근거로** 쓴다
     (`inferred_tier` · `_by_size`).
 
     그보다 먼저 **`첫 문단` 신호**를 뺐다 (D-30) — 문단이 스스로 내는
@@ -210,8 +234,17 @@ def is_candidate(site: Site, stat: _stats.Stats) -> bool:
         return False            # 본문보다 길면 제목이 아니다
 
     size = _stats.para_size(para)
-    return (size is not None and stat.body_size is not None
-            and size > stat.body_size)                          # 본문보다 큼
+    if (size is not None and stat.body_size is not None
+            and size > stat.body_size):
+        return True                                             # 본문보다 큼
+    return _stats.para_bold(para) and _dotted(text)             # 굵게 + 점 번호
+
+
+def _dotted(text: str) -> bool:
+    """점이 있는 번호로 시작하고 목차 꼴이 아닌가 (D-154)."""
+    found = _DOTTED.match(text)
+    return (bool(found) and ("." in found.group(1) or found.group(2) == ".")
+            and not _TOC_TAIL.search(text))
 
 
 def inferred_tier(site: Site) -> Tuple[int, str]:
@@ -234,7 +267,7 @@ def inferred_tier(site: Site) -> Tuple[int, str]:
     return 0, "번호없음"
 
 
-def _by_size(found):
+def _by_size(found, stat: _stats.Stats):
     """선언 제목이 **하나도 없는** 문서의 눈금 (D-134 ②).
 
     키는 `(크기 — 큰 것이 위, 번호 깊이)` 이고 그 사전순의 **촘촘한 순위**를
@@ -246,9 +279,19 @@ def _by_size(found):
     대신하지 않는 이유는 선언된 수준끼리 크기가 같거나 거꾸로인 문서가
     있기 때문이다 (회의록 §7-10 ③) — 그런 문서는 표시만 하고 고치지 않는다
     (D-134 ③).
+
+    **크기가 선언되지 않은 제목은 본문 크기로 본다** (D-154 보충). 본문
+    크기도 없으면 크기를 모르는 것이므로 크기를 아는 제목들 **아래**에
+    둔다 — 키의 첫 칸이 그것을 가른다. 본문 크기가 없는 문서는 본문 문단에
+    크기가 하나도 없는 문서이므로, 그때는 모든 제목이 같은 칸에 들고 번호
+    깊이만 남는다.
     """
-    keys = [(-_stats.para_size(site.para), tier)
-            for site, tier, _evidence, _source in found]
+    keys = []
+    for site, tier, _evidence, _source in found:
+        size = _stats.para_size(site.para)
+        if size is None:
+            size = stat.body_size
+        keys.append((size is None, -(size or 0), tier))
     rank = {key: index for index, key in enumerate(sorted(set(keys)))}
     return [(site, rank[key], "크기순위", source)
             for (site, _tier, _evidence, source), key in zip(found, keys)]
@@ -335,7 +378,7 @@ def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
     if not found:
         return ()
     if not any(source == "declared" for _, _, _, source in found):
-        found = _by_size(found)
+        found = _by_size(found, stat)
     base = min(tier for _, tier, _, _ in found)
     return tuple(Label(path=site.path, level=tier - base + 1, source=source,
                        evidence=evidence, text=site.text.strip(),

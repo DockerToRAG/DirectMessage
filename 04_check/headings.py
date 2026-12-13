@@ -26,8 +26,9 @@
 예외를 되살리면 ① 이 깨진다. 둘을 한 문서에 담아 **표라는 조건** 하나만
 다르게 뒀다.
 
-두 문단은 **본문보다 큰 글자**로 둔다. 추론의 인정 신호가 그것 하나이므로
-(D-134 ①) 굵게로 두면 표 안이든 밖이든 제목이 되지 않아 ① 이 이빨을 잃는다.
+두 문단은 **본문보다 큰 글자**로 둔다. 추론의 인정 신호는 그것과 "굵게 +
+점이 있는 번호" 둘뿐이므로(D-134 ① · D-154) 굵게만 두면 표 안이든 밖이든
+제목이 되지 않아 ① 이 이빨을 잃는다.
 
 ## 증인 — **D-134** (제목 판정 Λ)
 
@@ -40,6 +41,14 @@
 (가) 의 넷은 D-134 전에 각각 **그 신호 하나만으로** 제목이 되던 문단이다.
 (다) 의 큰 쪽에는 **더 깊은 번호**를 줬다 — 키가 `(크기, 번호 깊이)` 의
 사전순이므로 크기가 이긴다. 키의 순서를 뒤집는 변이가 그 자리에서 깨진다.
+
+## 증인 — **D-154** (굵게 + 점이 있는 번호)
+
+선언 제목이 없는 문서 둘이다. 첫째는 인정 신호의 갈래를 문단마다 하나씩
+담는다 — 굵게 + `1.` · 굵게 + `2.3.` → 제목 / 굵게 + 점 없는 `3` · 굵지 않은
+`4.` · 굵게 + `5.` + 탭 + 숫자(목차 꼴) · 굵게 + 날짜(마디 셋 이상 자리) ·
+표 안 → 제목 아님. 둘째는 **크기 없는 추론 제목**의 수준이다 — 본문 크기로
+보므로 본문보다 작은 굵은 번호 제목보다 **위**에 온다 (D-154 보충).
 
 사용법:
 
@@ -248,6 +257,89 @@ def _d134_doc() -> str:
     return path
 
 
+# D-154 증인의 기댓값. **글자로 적는다** (AGENTS §6.5).
+#
+# `(경로, 수준, 출처)` — 제목이 되는 자리 전부다. 둘 다 본문 크기(`sz` 22)
+# 이므로 크기 순위의 둘째 키인 번호 깊이가 수준을 가른다 (D-134 ②)
+D154_EXPECT = (
+    ("body[8]", 1, "inferred"),          # 굵게 + `1.`
+    ("body[9]", 2, "inferred"),          # 굵게 + `2.3.`
+)
+# 제목이 되면 안 되는 자리와 그 까닭
+D154_NOT = (
+    ("body[10]", "점 없는 정수"),
+    ("body[11]", "굵지 않다"),
+    ("body[12]", "끝이 탭 + 숫자 (목차 꼴)"),
+    ("body[13]", "마디가 셋 이상 자리 (날짜)"),
+    ("body[14].r0c0[0]", "표 안"),
+)
+# 크기 없는 추론 제목의 수준. 본문 크기는 `sz` 22 이다.
+#     body[8]   굵게 + `1.` · `sz` 20 (본문보다 작다)   → 셋째
+#     body[9]   굵게 + `2.` · 크기 없음 → 본문 크기   → 첫째
+#     body[10]  굵게 + `2.1` · 크기 없음 → 본문 크기  → 둘째 (번호가 깊다)
+# 크기 없는 것을 가장 작은 쪽으로 두면 순서가 뒤집히고, 본문 크기로 보지
+# 않으면 크기 순위가 셈을 하지 못한다
+D154_SIZE_EXPECT = (
+    ("body[8]", 3, "inferred"),
+    ("body[9]", 1, "inferred"),
+    ("body[10]", 2, "inferred"),
+)
+STYLES_PLAIN = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+                'wordprocessingml/2006/main"></w:styles>')
+
+
+def _tab_para(head: str, tail: str, size: int) -> str:
+    """굵은 런 하나에 `w:tab` 을 사이에 둔 문단 — 목차 꼴 `5. 목차 꼴⇥7`."""
+    return ('<w:p><w:r><w:rPr><w:b/><w:sz w:val="%d"/></w:rPr>' % size
+            + '<w:t xml:space="preserve">%s</w:t><w:tab/>' % head
+            + '<w:t xml:space="preserve">%s</w:t></w:r></w:p>' % tail)
+
+
+def _d154_doc() -> str:
+    """D-154 증인 문서. 긴 문단 여덟이 본문 크기와 중위 길이를 정한다."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                 # body[0..7]
+        + [
+            _para("1. 굵은 점 번호", bold=True, size=22),          # body[8]
+            _para("2.3. 굵은 깊은 번호", bold=True, size=22),      # body[9]
+            _para("3 점 없는 번호", bold=True, size=22),           # body[10]
+            _para("4. 굵지 않은 번호", size=22),                   # body[11]
+            _tab_para("5. 목차 꼴", "7", 22),                      # body[12]
+            _para("17.05.2022 г.", bold=True, size=22),           # body[13]
+            "<w:tbl><w:tr>"                                       # body[14]
+            + _cell(_para("6. 표 안 번호", bold=True, size=22))
+            + "</w:tr></w:tbl>",
+        ])
+    where = _scratch()
+    path = os.path.join(where, "d154.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", TYPES)
+        zf.writestr("_rels/.rels", RELS)
+        zf.writestr("word/styles.xml", STYLES_PLAIN)
+        zf.writestr("word/document.xml", HEAD + body + TAIL)
+    return path
+
+
+def _d154_size_doc() -> str:
+    """D-154 보충 증인 문서 — 크기 없는 굵은 번호 제목 둘과 크기 있는 것 하나."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                 # body[0..7]
+        + [
+            _para("1. 작은 굵은 제목", bold=True, size=20),        # body[8]
+            _para("2. 크기 없는 제목", bold=True),                 # body[9]
+            _para("2.1 크기 없는 깊은 제목", bold=True),           # body[10]
+        ])
+    where = _scratch()
+    path = os.path.join(where, "d154_size.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", TYPES)
+        zf.writestr("_rels/.rels", RELS)
+        zf.writestr("word/styles.xml", STYLES_PLAIN)
+        zf.writestr("word/document.xml", HEAD + body + TAIL)
+    return path
+
+
 # D-144 증인의 기댓값. **글자로 적는다** (AGENTS §6.5).
 #
 # 문서 제목 = **선언된** 본문 제목(Title 스타일 제외)보다 앞의 Title 스타일
@@ -447,7 +539,11 @@ def check_witness(bad: list) -> None:
 
 
 def check_d134(bad: list) -> None:
-    """D-134 — 인정은 **본문보다 큰가** 하나 · 선언 0 문서는 크기 순위."""
+    """D-134 — 신호 하나만으로는 제목이 아니다 · 선언 0 문서는 크기 순위.
+
+    (가) 의 넷은 신호를 **하나씩만** 가진다 — 굵게와 번호가 함께인 자리는
+    D-154 증인(`check_d154`)이 본다.
+    """
     doc = parse.parse(_d134_doc())
     labels = pipeline.run(doc)
     got = tuple((item.path, item.level, item.source)
@@ -466,6 +562,42 @@ def check_d134(bad: list) -> None:
         if path in paths:
             bad.append("D-134 증인 (가) — %s 하나로 제목이 됐다: %s"
                        % (signal, path))
+
+
+def check_d154(bad: list) -> None:
+    """D-154 — 굵게 **그리고** 점이 있는 번호(마디 1~2자리 · 목차 꼴 아님)."""
+    labels = pipeline.run(parse.parse(_d154_doc()))
+    got = tuple((item.path, item.level, item.source)
+                for item in labels.headings)
+    print()
+    print("## 증인 — D-154 (굵게 + 점이 있는 번호)")
+    for row in got:
+        print("   %-20s h%d  %s" % row)
+    if not got:
+        print("   (제목 없음)")
+    if got != D154_EXPECT:
+        bad.append("D-154 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(D154_EXPECT)))
+    paths = [one[0] for one in got]
+    for path, why in D154_NOT:
+        if path in paths:
+            bad.append("D-154 증인 — %s 인데 제목이 됐다: %s" % (why, path))
+
+
+def check_d154_size(bad: list) -> None:
+    """D-154 보충 — 크기 없는 추론 제목은 크기 순위에서 본문 크기로 본다."""
+    labels = pipeline.run(parse.parse(_d154_size_doc()))
+    got = tuple((item.path, item.level, item.source)
+                for item in labels.headings)
+    print()
+    print("## 증인 — D-154 보충 (크기 없는 추론 제목은 본문 크기)")
+    for row in got:
+        print("   %-20s h%d  %s" % row)
+    if not got:
+        print("   (제목 없음)")
+    if got != D154_SIZE_EXPECT:
+        bad.append("D-154 보충 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(D154_SIZE_EXPECT)))
 
 
 def check_d144(bad: list) -> None:
@@ -543,6 +675,8 @@ def main() -> int:
     bad = []
     check_witness(bad)
     check_d134(bad)
+    check_d154(bad)
+    check_d154_size(bad)
     check_d144(bad)
     check_d144_blank(bad)
     check_fold(bad)
