@@ -9,6 +9,7 @@
     B  BizDocBench    문서 id 그대로               `finance_019`
     C  docx-corpus    `<유형>_<언어>_<해시 앞12>`   `forms_ko_0b3859a721fa`
     D  00_test        케이스 이름 그대로            `L1_spec02`
+    E  au_gov         파일 이름 그대로              `dgs_annual_2024-25`
 
 `D` 는 우리 코퍼스다. `08_output/md/` 에도 같은 변환 결과가 있지만 거기에는
 **원본 `.docx` 가 없다** — `04_check/output.py` 가 그 디렉터리의 파일을
@@ -81,6 +82,12 @@ def _sets():
          sorted(p for p in glob.glob(os.path.join(ROOT, "00_test", "**",
                                                   "*.docx"), recursive=True)
                 if not os.path.basename(p).startswith("~$")),
+         lambda p: unicodedata.normalize(
+             "NFC", os.path.basename(p))[: -len(".docx")]),
+        # 관문 경로(`05_external/data` 전부)에 들고 눈대중 폴더에는 없던
+        # 묶음이다 (D-153 보충)
+        ("E_au_gov",
+         sorted(glob.glob(os.path.join(DATA, "au_gov", "*.docx"))),
          lambda p: unicodedata.normalize(
              "NFC", os.path.basename(p))[: -len(".docx")]),
     ]
