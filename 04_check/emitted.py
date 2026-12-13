@@ -27,48 +27,13 @@ frontmatter 의 제목. 그래서 "같다" 로 비교할 수 없고, IR₁ 의 �
 표식을 벗기는 이유: IR₁ 의 `text` 는 원문이고 MD 는 서식을 입힌 것이라 글자가
 다르다. 벗기지 않으면 **서식 때문에 보존 실패로 보인다.**
 
-## 증인 — **U-2 규칙 ②** (퇴화 표의 행 이음)
+## 합성 증인은 여기 두지 않는다 (F-82 · Q-109)
 
-I8 은 글자가 **있는지**만 본다. 한 줄로 이었는지 칸마다 끊었는지는 보지
-않으므로 규칙 ② 를 지키지 못한다. 그래서 기댓값을 **글자로 적은** 합성
-증인을 둔다 (AGENTS.md §6.5). 코퍼스 증인(`table_one_row` ·
-`07eecf7ad737 body[6]`)은 둘 다 **상시 집합 밖**의 문서다 (아래 §범위).
-
-    표 ①  1행 × 3칸 · 칸마다 블록 **하나**   → `One | Row | Table`
-    표 ②  1행 × 2칸 · 칸마다 블록 **셋**     → **안 잇는다** (칸 순서대로)
-
-② 가 변이를 잡는다 — "퇴화 표면 무조건 잇는다" 로 바꾸면 여섯 블록이
-`가1 가2 가3 | 나1 나2 나3` 한 줄로 뭉쳐 ② 가 깨진다.
-
-## 증인 — **F-30** (꺼낸 전폭 행의 선언 제목)
-
-`emit._data_table` 이 꺼낸 전폭 행을 **평문**으로 내므로 그 행이 선언한
-제목의 `#` 이 사라진다. 규모는 꺼낸 행 181문단 중 선언 제목 **5개 ·
-2문서**이고 출력 `#` 은 **0개**였다. 둘 다 외부 문서이므로 합성한다.
-
-    표 ③  3행 × 2열 `data` · 맨 앞 행이 **선언된 전폭 행**(`heading 3`)
-          → `### Standard B – 선언된 전폭 제목`
-
-**`#` 개수가 절 깊이인 것을 함께 못박는다** (D-132) — 문서에 `heading 1`
-을 하나 두어 그 절(깊이 1 · `##`) 안의 표에서 꺼낸 행이 깊이 2 · `###` 이
-되게 했다. 문서 제목(Title 스타일)이 없으므로 `#` 줄은 없다 (D-133).
-`#` 을 하드코딩하면 깨진다.
-
-## 증인 — **F-79** (줄 머리 이스케이프가 빠진 두 자리)
-
-줄 머리가 블록 표지(`1.` · `*` · `-` · `+` · `#` · `>`)인 글자는 문장부호 앞에 `\` 를
-붙여 **본문으로** 낸다 (`emit._lead_escape`). 안 붙이면 GFM 이 목록 항목이나
-제목으로 읽는다. 그 피하기를 거치지 못한 자리가 둘이었고, 바뀐 자리가 상시
-집합 밖의 문서에만 있었으므로 합성한다 (`05_external/DEFECTS.md` F-79).
-
-    표 ④  3행 × 2열 `data` · 맨 앞 행이 **선언 없는** 전폭 행 `1. …`
-          → `1\. 꺼낸 전폭 행`      꺼낸 행은 평문으로 나간다
-    인용  줄 전체가 굵은 `* 굵은 인용`
-          → `> \* 굵은 인용`        강조를 벗기면 줄 머리가 새로 드러난다
-    인용  굵지 않은 `* * * *`
-          → `> \* * * *`            벗긴 **뒤 한 번 더** 피한다. 순서만
-                                    뒤집으면(벗기기 → 피하기) 이 줄이
-                                    강조로 읽혀 벗겨지고 `*` 둘이 사라진다
+이 검사는 상시 집합에서 **이미 빨간불**이다 (F-75 — 머리말·꼬리말 안의
+표 칸). 그 안에 둔 합성 증인은 어긋나도 **종료 코드를 바꾸지 못한다** —
+이빨이 없다 (F-82). 그래서 여기 있던 증인 셋 — U-2 규칙 ② · F-30 · F-79 —
+을 초록 검사기 `invariants.py` 의 증인 ⑥⑦⑧ 로 옮겼다. 입력 문서와 기댓값은
+그대로다.
 
 ## 파트는 대상이 아니다
 
@@ -88,9 +53,6 @@ I8 은 글자가 **있는지**만 본다. 한 줄로 이었는지 칸마다 끊�
 한다. 받은 코퍼스는 저장소에 두지 않으므로(D-26) 상시 목록에 넣을 수 없고,
 그래서 인자로 겨눈다.
 
-**합성 증인은 문서 집합과 따로 센다.** 어느 집합을 겨눠도 증인은 돈다 —
-증인이 지키는 것은 문서가 아니라 규칙이다.
-
 사용법:
 
     PYTHONPATH=03_src python3 04_check/emitted.py                 # 상시
@@ -104,9 +66,7 @@ import glob
 import os
 import re
 import sys
-import tempfile
 import unicodedata
-import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
@@ -231,221 +191,6 @@ def _docs(argv=()):
                   if not os.path.basename(p).startswith("~$"))
 
 
-# ── 증인의 기댓값. **글자로 적는다** ─────────────────────────────────
-#
-# frontmatter 와 쪽 표식을 뺀 뒤의 **빈 줄 아닌 줄** 전부다
-RULE2 = (
-    "머리 문단이다. 이 문서는 퇴화 표 둘을 담는다.",
-    "One | Row | Table",
-    "사이 문단.",
-    "가1", "가2", "가3", "나1", "나2", "나3",
-)
-
-_W_TYPES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
-            'content-types"><Default Extension="xml" ContentType='
-            '"application/xml"/><Override PartName="/word/document.xml" '
-            'ContentType="application/vnd.openxmlformats-officedocument.'
-            'wordprocessingml.document.main+xml"/></Types>')
-_W_RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-           '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
-           '2006/relationships"><Relationship Id="rId1" Type="http://schemas.'
-           'openxmlformats.org/officeDocument/2006/relationships/'
-           'officeDocument" Target="word/document.xml"/></Relationships>')
-_W_STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-             '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
-             'wordprocessingml/2006/main">'
-             '<w:style w:styleId="Heading1"><w:name w:val="heading 1"/>'
-             '</w:style>'
-             '<w:style w:styleId="Heading3"><w:name w:val="heading 3"/>'
-             '</w:style></w:styles>')
-_W_HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-           '<w:document xmlns:w="http://schemas.openxmlformats.org/'
-           'wordprocessingml/2006/main"><w:body>')
-_W_TAIL = "</w:body></w:document>"
-
-
-def _w_para(body: str) -> str:
-    return ('<w:p><w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
-            % body)
-
-
-def _w_cell(*paras: str) -> str:
-    return "<w:tc>" + "".join(paras) + "</w:tc>"
-
-
-def _witness_doc() -> str:
-    """증인 문서 — 퇴화 표 둘. **칸마다의 블록 수**만 다르다."""
-    body = "".join((
-        _w_para("머리 문단이다. 이 문서는 퇴화 표 둘을 담는다."),
-        "<w:tbl><w:tr>" + _w_cell(_w_para("One"))
-        + _w_cell(_w_para("Row")) + _w_cell(_w_para("Table"))
-        + "</w:tr></w:tbl>",
-        _w_para("사이 문단."),
-        "<w:tbl><w:tr>"
-        + _w_cell(_w_para("가1"), _w_para("가2"), _w_para("가3"))
-        + _w_cell(_w_para("나1"), _w_para("나2"), _w_para("나3"))
-        + "</w:tr></w:tbl>",
-    ))
-    where = os.path.join(tempfile.gettempdir(), "w2m_emitted")
-    os.makedirs(where, exist_ok=True)
-    path = os.path.join(where, "u2_rule2.docx")
-    with zipfile.ZipFile(path, "w") as zf:
-        zf.writestr("[Content_Types].xml", _W_TYPES)
-        zf.writestr("_rels/.rels", _W_RELS)
-        zf.writestr("word/document.xml", _W_HEAD + body + _W_TAIL)
-    return path
-
-
-def check_witness() -> int:
-    """규칙 ② — 칸마다 블록이 하나뿐일 때만 `' | '` 로 잇는다."""
-    markdown, _ = convert(_witness_doc())
-    body = markdown.split("---", 2)[-1]
-    got = tuple(line for line in body.split("\n")
-                if line.strip() and not line.startswith("[Page_"))
-    print()
-    print("## 증인 — U-2 규칙 ② (퇴화 표의 행 이음)")
-    for line in got:
-        print("   %s" % line)
-    if got != RULE2:
-        print()
-        print("실패 — 줄이 %s 다 (기대 %s)" % (list(got), list(RULE2)))
-        return 1
-    return 0
-
-
-# ── F-30 증인의 기댓값. **글자로 적는다** ────────────────────────────
-F30 = (
-    "## 문서 제목",
-    "머리 문단이다. 이 문서는 데이터 표 하나를 담는다.",
-    "### Standard B – 선언된 전폭 제목",
-    "| A | B |",
-    "| --- | --- |",
-    "| C | D |",
-)
-
-
-def _w_styled(body: str, style: str) -> str:
-    return ('<w:p><w:pPr><w:pStyle w:val="%s"/></w:pPr><w:r>' % style
-            + '<w:t xml:space="preserve">%s</w:t></w:r></w:p>' % body)
-
-
-def _w_span(span: int, *paras: str) -> str:
-    return ('<w:tc><w:tcPr><w:gridSpan w:val="%d"/></w:tcPr>' % span
-            + "".join(paras) + "</w:tc>")
-
-
-def _f30_doc() -> str:
-    """F-30 증인 — 맨 앞이 **선언된 전폭 행**인 데이터 표."""
-    grid = ('<w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/>'
-            "</w:tblGrid>")
-    body = "".join((
-        _w_styled("문서 제목", "Heading1"),
-        _w_para("머리 문단이다. 이 문서는 데이터 표 하나를 담는다."),
-        "<w:tbl>" + grid
-        + "<w:tr>" + _w_span(2, _w_styled("Standard B – 선언된 전폭 제목",
-                                          "Heading3")) + "</w:tr>"
-        + "<w:tr>" + _w_cell(_w_para("A")) + _w_cell(_w_para("B"))
-        + "</w:tr>"
-        + "<w:tr>" + _w_cell(_w_para("C")) + _w_cell(_w_para("D"))
-        + "</w:tr></w:tbl>",
-    ))
-    where = os.path.join(tempfile.gettempdir(), "w2m_emitted")
-    os.makedirs(where, exist_ok=True)
-    path = os.path.join(where, "f30.docx")
-    with zipfile.ZipFile(path, "w") as zf:
-        zf.writestr("[Content_Types].xml", _W_TYPES)
-        zf.writestr("_rels/.rels", _W_RELS)
-        zf.writestr("word/styles.xml", _W_STYLES)
-        zf.writestr("word/document.xml", _W_HEAD + body + _W_TAIL)
-    return path
-
-
-def _lines(path: str):
-    markdown, _ = convert(path)
-    body = markdown.split("---", 2)[-1]
-    return tuple(line for line in body.split("\n")
-                 if line.strip() and not line.startswith("[Page_"))
-
-
-def check_f30() -> int:
-    """F-30 — 꺼낸 전폭 행의 **선언** 제목이 `#` 으로 나간다."""
-    got = _lines(_f30_doc())
-    print()
-    print("## 증인 — F-30 (꺼낸 전폭 행의 선언 제목)")
-    for line in got:
-        print("   %s" % line)
-    if got != F30:
-        print()
-        print("실패 — 줄이 %s 다 (기대 %s)" % (list(got), list(F30)))
-        return 1
-    return 0
-
-
-# ── F-79 증인의 기댓값. **글자로 적는다** ────────────────────────────
-F79 = (
-    "머리 문단이다. 이 문서는 데이터 표 하나와 인용 둘을 담는다.",
-    "1\\. 꺼낸 전폭 행",
-    "| A | B |",
-    "| --- | --- |",
-    "| C | D |",
-    "> \\* 굵은 인용",
-    "> \\* * * *",
-)
-
-_W_QUOTE = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
-            'wordprocessingml/2006/main">'
-            '<w:style w:styleId="Quote"><w:name w:val="Quote"/></w:style>'
-            '</w:styles>')
-
-
-def _w_quote(body: str, bold: bool) -> str:
-    rpr = "<w:rPr><w:b/></w:rPr>" if bold else ""
-    return ('<w:p><w:pPr><w:pStyle w:val="Quote"/></w:pPr><w:r>' + rpr
-            + '<w:t xml:space="preserve">%s</w:t></w:r></w:p>' % body)
-
-
-def _f79_doc() -> str:
-    """F-79 증인 — 꺼낸 전폭 행 하나와 인용 둘. 셋 다 줄 머리가 블록 표지다."""
-    grid = ('<w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/>'
-            "</w:tblGrid>")
-    body = "".join((
-        _w_para("머리 문단이다. 이 문서는 데이터 표 하나와 인용 둘을 담는다."),
-        "<w:tbl>" + grid
-        + "<w:tr>" + _w_span(2, _w_para("1. 꺼낸 전폭 행")) + "</w:tr>"
-        + "<w:tr>" + _w_cell(_w_para("A")) + _w_cell(_w_para("B"))
-        + "</w:tr>"
-        + "<w:tr>" + _w_cell(_w_para("C")) + _w_cell(_w_para("D"))
-        + "</w:tr></w:tbl>",
-        _w_quote("* 굵은 인용", bold=True),
-        _w_quote("* * * *", bold=False),
-    ))
-    where = os.path.join(tempfile.gettempdir(), "w2m_emitted")
-    os.makedirs(where, exist_ok=True)
-    path = os.path.join(where, "f79.docx")
-    with zipfile.ZipFile(path, "w") as zf:
-        zf.writestr("[Content_Types].xml", _W_TYPES)
-        zf.writestr("_rels/.rels", _W_RELS)
-        zf.writestr("word/styles.xml", _W_QUOTE)
-        zf.writestr("word/document.xml", _W_HEAD + body + _W_TAIL)
-    return path
-
-
-def check_f79() -> int:
-    """F-79 — 줄 머리가 블록 표지인 글자가 **본문으로** 나간다."""
-    got = _lines(_f79_doc())
-    print()
-    print("## 증인 — F-79 (줄 머리 이스케이프)")
-    for line in got:
-        print("   %s" % line)
-    if got != F79:
-        print()
-        print("실패 — 줄이 %s 다 (기대 %s)" % (list(got), list(F79)))
-        return 1
-    return 0
-
-
 def main(argv=()) -> int:
     total = bad = broken = 0
     docs = _docs(argv)
@@ -467,21 +212,12 @@ def main(argv=()) -> int:
         total += seen
         bad += lost
     print()
-    # **분모를 가려 찍는다** — 문서 집합의 셈과 합성 증인의 셈을 한 수로
-    # 뭉치면 보고가 어긋난다
+    # **분모를 가려 찍는다** — 어느 집합을 겨눴는지와 문서 수를 함께 찍는다
     print("I8 — %s · 문서 %d개 · 잎 %d개 중 %s%s"
           % ("겨눈 집합" if argv else "상시 집합", len(docs), total,
              "전부 보존" if not bad else "**%d개 어긋남**" % bad,
              "" if not broken else "  (변환 실패 %d개)" % broken))
-    # **증인을 `or` 뒤에 두지 않는다.** 앞의 셈이 0 이 아니면 `or` 가
-    # 증인을 **부르지도 않는다** — 문서 집합에 거짓 경보가 하나라도 있는
-    # 동안 증인은 아무것도 지키지 못하고, 그 사이 증인이 겨눈 규칙이
-    # 깨져도 이 검사는 같은 줄만 찍는다. 둘을 각각 부른 뒤 합친다
-    witness = check_witness() + check_f30() + check_f79()
-    print()
-    print("합성 증인 3종 — %s"
-          % ("전부 통과" if not witness else "**%d종 어긋남**" % witness))
-    return 1 if bad or broken or witness else 0
+    return 1 if bad or broken else 0
 
 
 if __name__ == "__main__":

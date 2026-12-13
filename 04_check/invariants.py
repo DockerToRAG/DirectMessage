@@ -644,6 +644,209 @@ def probe_i8_lead() -> List[str]:
     return []
 
 
+# ── 합성 증인 ⑥⑦⑧ — **출력 줄을 글자로 못 박는다** (F-82 · Q-109) ─────────
+#
+# 셋 다 `emitted` 에 있었다. 그 검사는 상시 집합에서 이미 빨간불이라(F-75)
+# 그 안의 증인이 어긋나도 **종료 코드가 바뀌지 않았다** (F-82). 그래서
+# 초록 검사기인 여기로 옮겼다. 넣는 글자와 기댓값은 옮기기 전과 **같은
+# 글자**다 (AGENTS.md §6-5).
+#
+# 줄은 frontmatter 와 쪽 표식을 뺀 뒤의 **빈 줄 아닌 줄** 전부다.
+
+
+def _w_para(body: str) -> str:
+    return ('<w:p><w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
+            % body)
+
+
+def _w_cell(*paras: str) -> str:
+    return "<w:tc>" + "".join(paras) + "</w:tc>"
+
+
+def _w_styled(body: str, style: str) -> str:
+    return ('<w:p><w:pPr><w:pStyle w:val="%s"/></w:pPr><w:r>' % style
+            + '<w:t xml:space="preserve">%s</w:t></w:r></w:p>' % body)
+
+
+def _w_span(span: int, *paras: str) -> str:
+    return ('<w:tc><w:tcPr><w:gridSpan w:val="%d"/></w:tcPr>' % span
+            + "".join(paras) + "</w:tc>")
+
+
+def _w_quote(body: str, bold: bool) -> str:
+    rpr = "<w:rPr><w:b/></w:rPr>" if bold else ""
+    return ('<w:p><w:pPr><w:pStyle w:val="Quote"/></w:pPr><w:r>' + rpr
+            + '<w:t xml:space="preserve">%s</w:t></w:r></w:p>' % body)
+
+
+def _witness_zip(name: str, body: str, styles: str = "") -> str:
+    """합성 `.docx` 를 임시 자리에 쓴다. 저장소에 파일을 넣지 않는다."""
+    where = os.path.join(tempfile.gettempdir(), "w2m_invariants")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, name)
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", EMIT_TYPES)
+        zf.writestr("_rels/.rels", EMIT_RELS)
+        if styles:
+            zf.writestr("word/styles.xml", styles)
+        zf.writestr("word/document.xml", EMIT_HEAD + body + EMIT_TAIL)
+    return path
+
+
+def _body_lines(path: str):
+    """변환 출력에서 frontmatter 와 쪽 표식을 뺀 **빈 줄 아닌 줄**."""
+    doc = parse.parse(path)
+    out = pipeline.run(doc)
+    done = materialize.apply(out.refined, out.tables, walk.tables(doc),
+                             pages=out.pages1)
+    text = emit.render(doc, out, done).markdown
+    return tuple(line for line in text.split("---", 2)[-1].split("\n")
+                 if line.strip() and not line.startswith("[Page_"))
+
+
+# ── 합성 증인 ⑥ — **U-2 규칙 ②** (퇴화 표의 행 이음 · D-73) ──────────────
+#
+# 퇴화 표의 한 행은 **칸마다 블록이 하나뿐일 때만** `' | '` 로 잇는다.
+# I8 은 글자가 **있는지**만 보므로 한 줄로 이었는지 칸마다 끊었는지는
+# 보지 못한다. 두 표는 **칸마다의 블록 수**만 다르다.
+#
+#     표 ①  1행 × 3칸 · 칸마다 블록 **하나**   → `One | Row | Table`
+#     표 ②  1행 × 2칸 · 칸마다 블록 **셋**     → **안 잇는다** (칸 순서대로)
+#
+# ② 는 "퇴화 표면 무조건 잇는다" 를 잡는다 — 여섯 블록이 한 줄로 뭉친다.
+# ① 은 잇기를 없애는 쪽을 잡는다.
+RULE2 = (
+    "머리 문단이다. 이 문서는 퇴화 표 둘을 담는다.",
+    "One | Row | Table",
+    "사이 문단.",
+    "가1", "가2", "가3", "나1", "나2", "나3",
+)
+
+
+def probe_rule2() -> List[str]:
+    """합성 증인 ⑥. **칸마다 블록이 하나뿐일 때만 `' | '` 로 잇는가.**"""
+    body = "".join((
+        _w_para("머리 문단이다. 이 문서는 퇴화 표 둘을 담는다."),
+        "<w:tbl><w:tr>" + _w_cell(_w_para("One"))
+        + _w_cell(_w_para("Row")) + _w_cell(_w_para("Table"))
+        + "</w:tr></w:tbl>",
+        _w_para("사이 문단."),
+        "<w:tbl><w:tr>"
+        + _w_cell(_w_para("가1"), _w_para("가2"), _w_para("가3"))
+        + _w_cell(_w_para("나1"), _w_para("나2"), _w_para("나3"))
+        + "</w:tr></w:tbl>",
+    ))
+    got = _body_lines(_witness_zip("u2_rule2.docx", body))
+    if got != RULE2:
+        return ["합성⑥ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(got), list(RULE2))]
+    return []
+
+
+# ── 합성 증인 ⑦ — **F-30** (꺼낸 전폭 행의 선언 제목 · D-74) ─────────────
+#
+# 데이터 표의 맨 앞 전폭 행은 표 밖으로 꺼낸다 (D-48 · A-4). 그 행이
+# **선언한** 제목은 제목으로 나가야 한다 — 평문으로 내면 표 안에서 선언한
+# 제목이 출력에서 사라지고, I8 은 글자만 보므로 그것을 못 본다.
+#
+#     표  3행 × 2열 `data` · 맨 앞 행이 **선언된 전폭 행**(`heading 3`)
+#         → `### Standard B – 선언된 전폭 제목`
+#
+# **`#` 개수가 절 깊이인 것을 함께 못 박는다** (D-132) — 문서에 `heading 1`
+# 을 하나 두어 그 절(깊이 1 · `##`) 안의 표에서 꺼낸 행이 깊이 2 · `###`
+# 이 되게 했다. 문서 제목(Title 스타일)이 없으므로 `#` 줄은 없다 (D-133).
+# `#` 을 하드코딩하면 깨진다.
+F30 = (
+    "## 문서 제목",
+    "머리 문단이다. 이 문서는 데이터 표 하나를 담는다.",
+    "### Standard B – 선언된 전폭 제목",
+    "| A | B |",
+    "| --- | --- |",
+    "| C | D |",
+)
+HEAD_STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+               '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+               'wordprocessingml/2006/main">'
+               '<w:style w:styleId="Heading1"><w:name w:val="heading 1"/>'
+               '</w:style>'
+               '<w:style w:styleId="Heading3"><w:name w:val="heading 3"/>'
+               '</w:style></w:styles>')
+
+
+def probe_f30() -> List[str]:
+    """합성 증인 ⑦. **꺼낸 전폭 행의 선언 제목이 `#` 으로 나가는가.**"""
+    grid = ('<w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/>'
+            "</w:tblGrid>")
+    body = "".join((
+        _w_styled("문서 제목", "Heading1"),
+        _w_para("머리 문단이다. 이 문서는 데이터 표 하나를 담는다."),
+        "<w:tbl>" + grid
+        + "<w:tr>" + _w_span(2, _w_styled("Standard B – 선언된 전폭 제목",
+                                          "Heading3")) + "</w:tr>"
+        + "<w:tr>" + _w_cell(_w_para("A")) + _w_cell(_w_para("B"))
+        + "</w:tr>"
+        + "<w:tr>" + _w_cell(_w_para("C")) + _w_cell(_w_para("D"))
+        + "</w:tr></w:tbl>",
+    ))
+    got = _body_lines(_witness_zip("f30.docx", body, HEAD_STYLES))
+    if got != F30:
+        return ["합성⑦ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(got), list(F30))]
+    return []
+
+
+# ── 합성 증인 ⑧ — **F-79** (줄 머리 이스케이프가 빠졌던 두 자리) ──────────
+#
+# 줄 머리가 블록 표지(`1.` · `*` · `-` · `+` · `#` · `>`)인 글자는 표지의
+# 문장부호 앞에 `\` 를 붙여 **본문으로** 낸다. 안 붙이면 GFM 이 목록 항목이나
+# 제목으로 읽는다. 그 피하기를 거치지 못한 자리가 둘이었다.
+#
+#     표    3행 × 2열 `data` · 맨 앞 행이 **선언 없는** 전폭 행 `1. …`
+#           → `1\. 꺼낸 전폭 행`      꺼낸 행은 평문으로 나간다
+#     인용  줄 전체가 굵은 `* 굵은 인용`
+#           → `> \* 굵은 인용`        강조를 벗기면 줄 머리가 새로 드러난다
+#     인용  굵지 않은 `* * * *`
+#           → `> \* * * *`            벗긴 **뒤** 피한다. 순서만 뒤집으면
+#                                     (벗기기 → 피하기) 이 줄이 강조로
+#                                     읽혀 벗겨지고 `*` 둘이 사라진다
+F79 = (
+    "머리 문단이다. 이 문서는 데이터 표 하나와 인용 둘을 담는다.",
+    "1\\. 꺼낸 전폭 행",
+    "| A | B |",
+    "| --- | --- |",
+    "| C | D |",
+    "> \\* 굵은 인용",
+    "> \\* * * *",
+)
+QUOTE_STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+                'wordprocessingml/2006/main">'
+                '<w:style w:styleId="Quote"><w:name w:val="Quote"/></w:style>'
+                '</w:styles>')
+
+
+def probe_f79() -> List[str]:
+    """합성 증인 ⑧. **줄 머리가 블록 표지인 글자가 본문으로 나가는가.**"""
+    grid = ('<w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/>'
+            "</w:tblGrid>")
+    body = "".join((
+        _w_para("머리 문단이다. 이 문서는 데이터 표 하나와 인용 둘을 담는다."),
+        "<w:tbl>" + grid
+        + "<w:tr>" + _w_span(2, _w_para("1. 꺼낸 전폭 행")) + "</w:tr>"
+        + "<w:tr>" + _w_cell(_w_para("A")) + _w_cell(_w_para("B"))
+        + "</w:tr>"
+        + "<w:tr>" + _w_cell(_w_para("C")) + _w_cell(_w_para("D"))
+        + "</w:tr></w:tbl>",
+        _w_quote("* 굵은 인용", bold=True),
+        _w_quote("* * * *", bold=False),
+    ))
+    got = _body_lines(_witness_zip("f79.docx", body, QUOTE_STYLES))
+    if got != F79:
+        return ["합성⑧ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(got), list(F79))]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 자르지 않는다** (D-48).
 
@@ -1031,6 +1234,33 @@ def main(argv=()) -> int:
             print("   %s" % line)
         return 1
     print("합성 증인 ⑤ 통과 — 글자 보존(I8)이 `1\\.` · `1\\)` 의 막음을 되돌린다")
+    note = probe_rule2()
+    if note:
+        print()
+        print("── 합성 증인 ⑥ (U-2 규칙 ② · 퇴화 표의 행 이음) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑥ 통과 — 퇴화 표의 행은 칸마다 블록이 하나뿐일 때만 "
+          "` | ` 로 잇는다")
+    note = probe_f30()
+    if note:
+        print()
+        print("── 합성 증인 ⑦ (F-30 · 꺼낸 전폭 행의 선언 제목) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑦ 통과 — 꺼낸 전폭 행의 선언 제목이 절 깊이만큼의 `#` "
+          "으로 나간다")
+    note = probe_f79()
+    if note:
+        print()
+        print("── 합성 증인 ⑧ (F-79 · 줄 머리 이스케이프) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑧ 통과 — 줄 머리가 블록 표지인 꺼낸 행 · 인용 줄을 "
+          "본문으로 낸다")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")
