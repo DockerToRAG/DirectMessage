@@ -27,19 +27,28 @@ frontmatter 의 제목. 그래서 "같다" 로 비교할 수 없고, IR₁ 의 �
 표식을 벗기는 이유: IR₁ 의 `text` 는 원문이고 MD 는 서식을 입힌 것이라 글자가
 다르다. 벗기지 않으면 **서식 때문에 보존 실패로 보인다.**
 
-## 합성 증인은 여기 두지 않는다 (F-82 · Q-109)
+## 합성 증인
 
-이 검사는 상시 집합에서 **이미 빨간불**이다 (F-75 — 머리말·꼬리말 안의
-표 칸). 그 안에 둔 합성 증인은 어긋나도 **종료 코드를 바꾸지 못한다** —
-이빨이 없다 (F-82). 그래서 여기 있던 증인 셋 — U-2 규칙 ② · F-30 · F-79 —
-을 초록 검사기 `invariants.py` 의 증인 ⑥⑦⑧ 로 옮겼다. 입력 문서와 기댓값은
-그대로다.
+이 검사는 상시 집합에서 빨간불이었다 (F-75 — 머리말·꼬리말 안의 표 칸이
+아래 거름을 빠져나갔다). 빨간 검사 안의 증인은 어긋나도 **종료 코드를 바꾸지
+못하므로**(F-82) 여기 있던 증인 셋 — U-2 규칙 ② · F-30 · F-79 — 은 초록
+검사기 `invariants.py` 의 증인 ⑥⑦⑧ 로 옮겼다 (Q-109). 거름을 파트 머리로
+바꾼 뒤(Q-97) 이 검사가 초록이 됐고, 그 거름을 지키는 증인 하나를 여기 둔다
+(`witness`).
 
-## 파트는 대상이 아니다
+## 머리말·꼬리말·메모는 대상이 아니다 — **의도한 손실이다** (D-140)
 
-머리말·꼬리말은 **내보내지 않기로** 정했다 (`emitter.md` §2-13). IR₁ 에는
-남아 있으므로 I1′ 은 만족하고, I8 은 그것을 빼고 본다. 각주는 본문 뒤에
-정의로 나오므로 **대상에 넣는다.**
+머리말·꼬리말은 본문에서 **뺀다** — 그 글자는 머리글(frontmatter)의
+`page_header` · `page_footer` 가 쓰고, 이 검사는 머리글을 비교 범위로 보지
+않는다. 메모(검토 코멘트)는 버린다. IR₁ 에는 남아 있으므로 I1′ 은 만족하고,
+I8 은 그것을 빼고 본다. 각주·미주는 본문 뒤에 정의로 나오므로 **대상에
+넣는다.**
+
+**거름은 잎 경로의 파트 머리로 한다** — `word/header1.xml[0].r0c0[0]` 의
+머리는 `word/header1.xml` 이고, 그 파트의 종류(`ir0.Part.kind` — 관계에서
+온다)로 가른다. `container` 로 가르면 파트 안 **표 칸**이 빠져나간다 — 표 칸
+문단의 `container` 는 파트 종류가 아니라 `cell` 이다 (F-75 ·
+`ir1/tree._part_head` 머리말이 적은 함정). 상시 빨간 잎 6개가 전부 그것이었다.
 
 ## 범위 — **상시와 전수를 가른다** (D-25)
 
@@ -66,7 +75,9 @@ import glob
 import os
 import re
 import sys
+import tempfile
 import unicodedata
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
@@ -75,12 +86,13 @@ from word2md import emit, materialize, parse                # noqa: E402
 from word2md.__main__ import convert                        # noqa: E402
 from word2md.dla import pipeline, walk                      # noqa: E402
 
-# 내보내지 않는 컨테이너 (`emitter.md` §2-13)
-SKIP = ("header", "footer")
+# 글자 보존에서 **뺀다** — 의도한 손실 (D-140). **파트 종류**다 — 잎의
+# 경로 머리가 가리키는 파트의 `Part.kind` 와 견준다 (`_leaves`)
+SKIP = ("header", "footer", "comments")
 
 # 각주 계열. **본문 순서 밖**이다 — 파트는 자기 파일에 있고 본문 흐름에
 # 들어 있지 않다. 어디에 낼지는 출력 선택이고 보존의 문제가 아니다.
-NOTES = ("footnotes", "endnotes", "comments")
+NOTES = ("footnotes", "endnotes")
 
 
 def _family(container: str) -> str:
@@ -144,9 +156,12 @@ def _leaves(doc):
     labels = pipeline.run(doc)
     result = materialize.apply(labels.refined, labels.tables,
                                walk.tables(doc))
+    # 파트 머리 → 파트 종류. 본문 잎의 머리(`body`)는 여기 없다
+    kinds = {part.name: part.kind for part in doc.parts}
     out = []
     for node in result.tree.nodes():
-        if node.tag == "artifact" or node.container in SKIP:
+        if (node.tag == "artifact"
+                or kinds.get(node.path.split("[", 1)[0]) in SKIP):
             continue
         body = _flat(node.text)
         if body:
@@ -154,9 +169,8 @@ def _leaves(doc):
     return doc, labels, result, out
 
 
-def _check(case: str, src: str, markdown: str):
-    doc, labels, result, leaves = _leaves(parse.parse(src))
-    del labels, result
+def _lost(leaves, markdown: str):
+    """잎 가운데 Markdown 에서 **찾지 못한 것** — `(경로, 글자)` 의 열."""
     page = _flat(markdown)
     cursor = {"body": 0, "notes": 0}
     lost = []
@@ -166,12 +180,97 @@ def _check(case: str, src: str, markdown: str):
             lost.append((path, body))
             continue
         cursor[family] = where + len(body)
+    return lost
+
+
+def _check(case: str, src: str, markdown: str):
+    doc, labels, result, leaves = _leaves(parse.parse(src))
+    del labels, result
+    lost = _lost(leaves, markdown)
     print("%-28s 잎 %4d개   %s"
           % (case[:28], len(leaves),
              "보존" if not lost else "**%d개 어긋남**" % len(lost)))
     for path, body in lost[:4]:
         print("     %-24s %r" % (path, body[:46]))
     return len(leaves), len(lost)
+
+
+# ── 합성 증인 — **머리말 표 칸은 빼고 본문 표 칸은 센다** (D-140 · F-75) ──
+#
+# 머리말에 1×1 표 하나(`머리말칸`), 메모 하나(`메모글`), 본문에 문단 하나와
+# 1×1 표 하나(`본문칸`)를 둔다. 견줄 Markdown 은 **손으로 적는다** — 제품
+# 출력에 기대지 않는다. 기댓값을 글자로 적는다 (AGENTS.md §6-5).
+#
+#     잎                    본문 둘만 — 머리말 표 칸과 메모는 잎이 아니다
+#     본문 문단 + 본문칸       잃은 잎 없음 (머리말칸 · 메모글이 없어도)
+#     본문 문단만             잃은 잎 `본문칸` 하나 — 본문 표 칸은 센다
+WITNESS_LEAVES = (("body", "body[0]", "본문문단이다."),
+                  ("body", "body[1].r0c0[0]", "본문칸"))
+WITNESS_KEEP = "본문 문단이다.\n\n| 본문칸 |\n| --- |\n"
+WITNESS_DROP = "본문 문단이다.\n"
+WITNESS_DROP_LOST = (("body[1].r0c0[0]", "본문칸"),)
+
+_W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
+
+
+def _w_table(body: str) -> str:
+    return ('<w:tbl><w:tr><w:tc><w:p><w:r><w:t>%s</w:t></w:r></w:p></w:tc>'
+            '</w:tr></w:tbl>' % body)
+
+
+def _witness_docx() -> str:
+    """증인 문서. 저장소 밖 임시 자리에 쓴다."""
+    head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    files = (
+        ("[Content_Types].xml",
+         head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+         'content-types"><Default Extension="xml" ContentType="application/'
+         'xml"/></Types>'),
+        ("_rels/.rels",
+         head + '<Relationships xmlns="http://schemas.openxmlformats.org/'
+         'package/2006/relationships"><Relationship Id="rId1" Type="%s'
+         'officeDocument" Target="word/document.xml"/></Relationships>'
+         % _REL),
+        ("word/_rels/document.xml.rels",
+         head + '<Relationships xmlns="http://schemas.openxmlformats.org/'
+         'package/2006/relationships"><Relationship Id="rId1" Type="%sheader"'
+         ' Target="header1.xml"/><Relationship Id="rId2" Type="%scomments"'
+         ' Target="comments.xml"/></Relationships>' % (_REL, _REL)),
+        ("word/document.xml",
+         head + '<w:document xmlns:w="%s"><w:body><w:p><w:r><w:t>본문 '
+         '문단이다.</w:t></w:r></w:p>%s</w:body></w:document>'
+         % (_W, _w_table("본문칸"))),
+        ("word/header1.xml",
+         head + '<w:hdr xmlns:w="%s">%s</w:hdr>' % (_W, _w_table("머리말칸"))),
+        ("word/comments.xml",
+         head + '<w:comments xmlns:w="%s"><w:comment w:id="0"><w:p><w:r>'
+         '<w:t>메모글</w:t></w:r></w:p></w:comment></w:comments>' % _W),
+    )
+    where = os.path.join(tempfile.gettempdir(), "w2m_emitted")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "parts.docx")
+    with zipfile.ZipFile(path, "w") as handle:
+        for name, data in files:
+            handle.writestr(name, data)
+    return path
+
+
+def witness():
+    """합성 증인 — 어긋남을 글로 돌려준다 (없으면 빈 목록)."""
+    leaves = tuple(_leaves(parse.parse(_witness_docx()))[3])
+    if leaves != WITNESS_LEAVES:
+        return ["잎이 %s 다 (기대 %s)" % (list(leaves), list(WITNESS_LEAVES))]
+    bad = []
+    lost = tuple(_lost(leaves, WITNESS_KEEP))
+    if lost:
+        bad.append("본문을 다 담은 글에서 잃은 잎이 %s 다 (기대 없음)"
+                   % list(lost))
+    lost = tuple(_lost(leaves, WITNESS_DROP))
+    if lost != WITNESS_DROP_LOST:
+        bad.append("본문 표 칸을 뺀 글에서 잃은 잎이 %s 다 (기대 %s)"
+                   % (list(lost), list(WITNESS_DROP_LOST)))
+    return bad
 
 
 def _docs(argv=()):
@@ -217,7 +316,17 @@ def main(argv=()) -> int:
           % ("겨눈 집합" if argv else "상시 집합", len(docs), total,
              "전부 보존" if not bad else "**%d개 어긋남**" % bad,
              "" if not broken else "  (변환 실패 %d개)" % broken))
-    return 1 if bad or broken else 0
+    # 증인의 수는 위 분모에 넣지 않는다 — 따로 찍는다
+    print()
+    print("── 합성 증인 (위 수에 넣지 않는다) — 머리말 표 칸 · 메모 · 본문 표 칸"
+          " (D-140 · F-75) ──")
+    missed = witness()
+    for line in missed:
+        print("   **증인** %s" % line)
+    if not missed:
+        print("   증인 통과 — 잎은 본문 둘 · 머리말칸 · 메모글이 없어도 잃지 않음 ·"
+              " 본문칸이 없으면 잃음 1")
+    return 1 if bad or broken or missed else 0
 
 
 if __name__ == "__main__":
