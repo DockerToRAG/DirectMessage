@@ -81,24 +81,22 @@ override 를 그 자리에서 함께 적용한다". 이 읽기는 실례가 **�
 **잇지 않는다** — 위의 다시 시작 규칙이 그 선언을 지킨다 (증인 ③).
 
 **그런데 `%n` 이 가리키는 수준의 카운터가 비어 있으면 채울 값을 찾아야
-한다.** 차례는 넷이고, 앞의 것이 이긴다.
+한다.** 차례는 둘이고, 앞의 것이 이긴다.
 
 | | 쓰는 값 | 무엇인가 |
 |---|---|---|
 | ① | 공유 카운터 | 그 추상 정의의 그 수준이 **실제로 닿은 값** |
-| ② | 자기 `w:startOverride` | 자기 실례의 **선언** (D-103) |
-| ③ | 형제의 창 (`recent`) | D-76 이 둔 자리 — 형제가 올려 둔 값 |
-| ④ | `w:start` 또는 1 | **추측** |
+| ② | `w:start` 또는 1 | **추측** |
 
-**②③ 은 공유 카운터 아래에서 닿지 않는다.**
+**사이에 있던 두 단계를 지웠다** (F-55 · 사용자 지시 2026-12-06). 공유
+카운터 아래에서 닿지 않는 자리였다.
 
-- ③ — `recent` 는 공유 카운터와 **같은 때 채워지고 같은 때 지워진다.**
-  그러므로 ①이 비어 있으면 ③도 비어 있다
-- ② — `w:startOverride` 가 선언된 수준의 `start` 는 **그 선언의 실효값**
-  이다 (D-101). 그러므로 ②가 내는 수와 ④가 내는 수가 **같다**
-
-둘은 D-76·D-103 이 적어 둔 자리이므로 **지우지 않았다.** 지우는 것은
-기록을 고치는 일이고 사람 결정이다 (Q-71 이 변이로 재서 보고했다).
+- 자기 `w:startOverride` (D-103) — 그 선언이 있는 수준의 `start` 는 **그
+  선언의 실효값**이다 (D-101). 그러므로 그 단계가 내는 수는 ② 가 내는 수와
+  **같았다**
+- 형제의 창 (D-76) — 형제가 올려 둔 값을 따로 들던 사전이다. 공유 카운터와
+  **같은 때 채워지고 같은 때 지워졌으므로** ① 이 비어 있으면 그것도 비어
+  있었다
 
 ## `lvlText` 의 `%n`
 
@@ -241,10 +239,6 @@ def label(doc: ir0.Document,
     # 카운터를 두는 자리(`_seat`) → ilvl → 카운터. 형제 `numId` 는 **한
     # 자리를 공유한다** (D-105)
     counter: Dict[Tuple[str, str], Dict[int, int]] = {}
-    # (abstractNumId, ilvl) → 그 수준을 마지막으로 올린 값. D-76 이 둔
-    # **형제의 창**이다 — 공유 카운터 아래에서는 **닿지 않는다** (머리말의
-    # ③). 기록된 자리이므로 지우지 않는다
-    recent: Dict[Tuple[str, int], int] = {}
     # `w:startOverride` 를 이미 쓴 `numId`. 선언은 그 **실례를 처음 쓰는
     # 문단에서** 한 번 쓰이고 거기서 끝난다 (F-58) — 수준마다 따로 쓰이지
     # 않는다. **순회하지 않는다** — 들었는지만 묻는다 (`AGENTS.md` §2-3:
@@ -297,8 +291,6 @@ def label(doc: ir0.Document,
         used.add(num_id)
         start = here.start if here.start is not None else 1
         seats[ilvl] = seats.get(ilvl, start - 1) + 1
-        if one.abstract:
-            recent[(one.abstract, ilvl)] = seats[ilvl]
         # **깊은 수준을 다시 시작한다.** `lvlRestart = 0` 이면 두고,
         # 값이 있으면 그 수준보다 얕은 것이 나왔을 때만 다시 시작한다
         for deep, lvl in levels.items():
@@ -314,7 +306,6 @@ def label(doc: ir0.Document,
             seats.pop(deep, None)
             if not one.abstract:
                 continue
-            recent.pop((one.abstract, deep), None)
             for other in family.get(one.abstract, ()):
                 kin = counter.get(other)
                 if kin is not None:
@@ -339,17 +330,6 @@ def label(doc: ir0.Document,
                 want = int(mark.group(1)) - 1
                 lvl = levels.get(want)
                 value = seats.get(want)
-                if value is None and lvl is not None:
-                    # 머리말의 ② — 공유 카운터가 비었을 때 쓰는 **자기
-                    # 선언**이다 (D-103). `w:startOverride` 가 선언된 수준의
-                    # `start` 가 그 선언의 실효값이므로(D-101) 이 줄은
-                    # ④와 **같은 수**를 낸다 — 닿지 않는 자리다
-                    value = lvl.start_override
-                if value is None and one.abstract:
-                    # 머리말의 ③ — D-76 이 둔 **형제의 창**이다. 공유
-                    # 카운터와 같은 때 채워지고 같은 때 지워지므로 위
-                    # `seats` 가 비었으면 여기도 비어 있다 — 닿지 않는다
-                    value = recent.get((one.abstract, want))
                 if value is None:
                     value = (lvl.start if lvl is not None
                              and lvl.start is not None else 1)
