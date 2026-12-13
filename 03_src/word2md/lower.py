@@ -71,6 +71,13 @@ from .dla import refined, walk
 from .ir1 import tree
 
 
+# 주석 파트의 종류 → 참조의 종류 (`ir0.FootnoteRef.kind`). 각주와 미주는
+# `w:id` 공간이 따로라 표는 (종류, id) 로 찾는다 (D-140). `emit.render` 도
+# 이 표로 각주 · 미주 표를 만든다
+NOTE_KINDS = {"footnotes": "footnote", "endnotes": "endnote"}
+NoteKey = Tuple[str, str]          # (종류, w:id)
+
+
 class _Pen:
     """ℓ 의 상태. **세는 것**만 담는다.
 
@@ -91,11 +98,12 @@ class _Pen:
         self.source = source            # path → ir0.Paragraph
         self.node = {n.path: n for n in nodes}   # path → refined.Node
         self.tables = tables            # path → ir0.Table
-        self.footnotes = footnotes      # ident → 글자
+        self.footnotes = footnotes      # (종류, id) → (보이는 이름, 글자)
         self.media: List[Tuple[str, str]] = []
         self._seen: Dict[str, str] = {}
-        # 각주 — 쓰인 순서와 이미 낸 것. **세는 것뿐**이고 노드를 읽지 않는다
-        self.used: List[str] = []
+        # 각주·미주 — 쓰인 순서와 이미 낸 것. **세는 것뿐**이고 노드를 읽지
+        # 않는다
+        self.used: List[NoteKey] = []
         self.done: set = set()
 
     def number_of(self, path: str) -> str:
@@ -109,8 +117,8 @@ class _Pen:
             return ""
         return one.text
 
-    def pending(self) -> List[str]:
-        """아직 정의를 내지 않은 각주를 **쓰인 순서로** 꺼낸다."""
+    def pending(self) -> List[NoteKey]:
+        """아직 정의를 내지 않은 각주·미주를 **쓰인 순서로** 꺼낸다."""
         out = [x for x in self.used if x not in self.done]
         self.done.update(out)
         return out
@@ -323,14 +331,16 @@ def _inline(items, pen: _Pen, inside_table: bool) -> List[ir2.Inline]:
             if out and not _spaced(out[-1]):
                 out.append([ir2.Text(text=" ")])
         elif isinstance(item, ir0.FootnoteRef):
-            mark = pen.footnotes.get(item.ident)
+            key = (item.kind, item.ident)
+            mark = pen.footnotes.get(key)
             if mark:
                 # **쓰인 것은 `w:id` 로 적는다** (D-62). 전에는 보이는
                 # 번호를 적었는데, 짝짓기를 id 로 바꾸자 둘이 갈려 정의
-                # 하나가 사라졌다 — 실측 `finance_019` 에서 50 → 49
+                # 하나가 사라졌다 — 실측 `finance_019` 에서 50 → 49.
+                # 미주는 종류가 다른 같은 id 다 (D-140)
                 out.append([ir2.FootnoteRef(label=mark[0])])
-                if item.ident not in pen.used:
-                    pen.used.append(item.ident)
+                if key not in pen.used:
+                    pen.used.append(key)
         elif isinstance(item, ir0.Sdt):
             for block in item.blocks:
                 if isinstance(block, ir0.Paragraph):
@@ -577,7 +587,7 @@ def _depths(root) -> Dict[str, int]:
 
 
 def _member(item, pen: _Pen,
-            notes: Dict[str, str]) -> List[ir2.Block]:
+            notes: Dict[NoteKey, str]) -> List[ir2.Block]:
     """member 하나. 절은 펼치고, 묶음은 종류대로 내리고, 잎은 문단이다.
 
     표 · 행 · 그림 묶음 **안**에서도 이 함수를 지난다 — 표 칸의 목록 ·
@@ -629,7 +639,7 @@ _IN_TABLE = re.compile(r"\.r\d+c\d+")
 
 
 def _box_group(group: tree.Group, pen: _Pen,
-               notes: Dict[str, str]) -> List[ir2.Block]:
+               notes: Dict[NoteKey, str]) -> List[ir2.Block]:
     """글상자 묶음 (D-138 · 회의록 §7-5 하강표).
 
         상자 둘 이상     글머리 목록 하나 — 상자 하나가 항목 하나 (XML 순서).
@@ -964,7 +974,7 @@ def _numbered(number: str, blocks, src: str) -> List[ir2.Block]:
 
 
 def list_node(group: tree.Group, pen: _Pen,
-              notes: Dict[str, str]) -> ir2.List:
+              notes: Dict[NoteKey, str]) -> ir2.List:
     """목록 묶음 → `List`. **표지를 고르는 자리는 여기다** — 들여쓰기는 E 다.
 
     하위 목록은 **앞서 낸 항목**의 블록이 된다 — E 가 그 항목의 표지 폭만큼
@@ -1102,7 +1112,7 @@ def _inside(block):
 
 
 def _table(group: tree.Group, pen: _Pen,
-           notes: Dict[str, str]) -> List[ir2.Block]:
+           notes: Dict[NoteKey, str]) -> List[ir2.Block]:
     """표 묶음 하나 — **표로 남는 표**다 (D-91).
 
     풀리는 표(격자 · 키-값 표 · 풀리는 퇴화 표)는 IR₁ 이 이미 풀었다 — 표
@@ -1552,7 +1562,7 @@ def _edge_row(group: tree.Group, owner,
 
 
 def _row(group: tree.Group, pen: _Pen,
-         notes: Dict[str, str]) -> List[ir2.Block]:
+         notes: Dict[NoteKey, str]) -> List[ir2.Block]:
     """행 묶음 하나 — **한 행을 한 줄** (D-18)."""
     owner = pen.node.get(group.head.rsplit(".r", 1)[0])
     edge = _edge_row(group, owner, pen)
@@ -1592,7 +1602,7 @@ _CELL = re.compile(r"^\.r(\d+)c(\d+)")
 
 
 def _row_pipe(group: tree.Group, pen: _Pen,
-              notes: Dict[str, str]) -> List[ir2.Block]:
+              notes: Dict[NoteKey, str]) -> List[ir2.Block]:
     """퇴화 표의 한 행 — **칸마다 블록이 하나뿐이면** `' | '` 로 잇는다 (D-73).
 
     ## 칸을 경로로 다시 잡는다
@@ -1640,27 +1650,28 @@ def _row_pipe(group: tree.Group, pen: _Pen,
 
 
 def _notes(pen: _Pen,
-           notes: Dict[str, str]) -> List[ir2.FootnoteDef]:
-    """아직 정의를 내지 않은 각주를 **쓰인 순서로**. 부른 자리가 그 자리다."""
+           notes: Dict[NoteKey, str]) -> List[ir2.FootnoteDef]:
+    """아직 정의를 내지 않은 각주·미주를 **쓰인 순서로**. 부른 자리가 그
+    자리다 — 미주도 각주와 같은 자리다 (D-140)."""
     out: List[ir2.FootnoteDef] = []
-    for ident in pen.pending():
-        show, body = pen.footnotes.get(ident, ("", ""))
+    for key in pen.pending():
+        show, body = pen.footnotes.get(key, ("", ""))
         if body:
             out.append(ir2.FootnoteDef(label=show, text=body,
-                                       src=notes.get(ident, "")))
+                                       src=notes.get(key, "")))
     return out
 
 
-def _note_sources(doc: ir0.Document, pen: _Pen) -> Dict[str, str]:
-    """각주 `w:id` → 그 각주에서 **글자가 있는 첫 문단**의 IR₁ 경로.
+def _note_sources(doc: ir0.Document, pen: _Pen) -> Dict[NoteKey, str]:
+    """(종류, `w:id`) → 그 각주·미주에서 **글자가 있는 첫 문단**의 IR₁ 경로.
 
     `FootnoteDef.src` 다 (감독 결정 · Q-90a 질문). 정의의 글자를 만드는
     `render` 의 각주 표와 같은 각주를 고른다 — 글자가 없는 각주는 건너뛰고,
     같은 `w:id` 가 둘이면 뒤의 것이다. 그 경로의 IR₁ 노드가 없으면 빈 값이다.
     """
-    out: Dict[str, str] = {}
+    out: Dict[NoteKey, str] = {}
     for part in doc.parts:
-        if part.kind != "footnotes":
+        if part.kind not in NOTE_KINDS:
             continue
         # 각주의 블록은 파트의 평평한 블록 열에 **같은 객체로** 들어 있다
         # (`parse._part_blocks`). 경로의 색인은 그 열의 자리다
@@ -1673,7 +1684,8 @@ def _note_sources(doc: ir0.Document, pen: _Pen) -> Dict[str, str]:
                 continue
             index = place.get(id(first))
             path = "%s[%d]" % (part.name, index) if index is not None else ""
-            out[note.ident] = path if path in pen.node else ""
+            out[(NOTE_KINDS[part.kind], note.ident)] = (
+                path if path in pen.node else "")
     return out
 
 

@@ -53,7 +53,8 @@ MC = parse.MC
 
 # 원문과 대조하는 key. 순서대로 출력한다
 CHECK = ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열", "차트점",
-         "Math", "Sdt", "Hyperlink", "Break", "FootnoteRef", "PageMark",
+         "Math", "Sdt", "Hyperlink", "Break", "FootnoteRef", "EndnoteRef",
+         "PageMark",
          "Embed", "표스타일", "표스타일조건부",
          "Field", "BookStart", "BookEnd", "NoteId", "NoteIdSum",
          "절", "절-붙은곳", "절-단", "절-단간격", "상자글자")
@@ -227,7 +228,13 @@ def tally(doc):
                         out["BookStart" if mark.kind == "start"
                             else "BookEnd"] += 1
                 for item in inlines(block):
-                    out[type(item).__name__] += 1
+                    # 미주 참조는 `FootnoteRef` 와 같은 노드이고 종류가
+                    # 가른다 (D-140) — 원문 `w:endnoteReference` 와 맞댄다
+                    if (isinstance(item, ir0.FootnoteRef)
+                            and item.kind == "endnote"):
+                        out["EndnoteRef"] += 1
+                    else:
+                        out[type(item).__name__] += 1
                     if isinstance(item, ir0.Sdt):
                         out["Sdt"] += 0   # 위 줄이 이미 셌다
                     if isinstance(item, ir0.Run):
@@ -372,6 +379,8 @@ def source(path):
             # `w:br` 은 종류를 가리지 않고 센다 — IR0 의 `Break` 가 그렇다
             out["Break"] += len(list(scan(W + "br")))
             out["FootnoteRef"] += len(scan(W + "footnoteReference"))
+            # 미주 참조 (D-140 · Q-97). 각주와 `w:id` 공간이 따로다
+            out["EndnoteRef"] += len(scan(W + "endnoteReference"))
             # **`o:OLEObject` 가 있는 `w:object` 만 개체다** (D-83).
             # VML 도형만 든 `w:object` 는 개체가 아니고 그 경로는 F-4 다
             out["Embed"] += sum(
@@ -626,11 +635,112 @@ def probe_source() -> list:
     return bad
 
 
+# ── 미주 참조 증인의 기댓값. **글자로 적는다** (§6.5) ───────────────
+#
+# 각주와 미주는 `w:id` 공간이 따로다 — 같은 `w:id="1"` 이 각주에도 미주에도
+# 있다 (`notes.docx` 가 그렇다). 본문 문단 하나가 각주 1 · 미주 1 · 미주 3 을
+# 차례로 쓴다. 파트에는 글자 없는 래퍼(−1 · 0)도 둔다.
+#
+#     원문   footnoteReference 1 · endnoteReference 2
+#     IR₀    FootnoteRef 셋 — 종류와 id 가 (각주 1) (미주 1) (미주 3)
+#
+# 미주 참조를 버리면 IR₀ 의 `EndnoteRef` 가 0 이고, 종류를 잃으면(미주를 각주로
+# 담으면) `FootnoteRef` 가 3 이다.
+NOTE_COUNTS = (("FootnoteRef", 1), ("EndnoteRef", 2))
+NOTE_KINDS = (("footnote", "1"), ("endnote", "1"), ("endnote", "3"))
+
+
+def _notes_docx() -> str:
+    """각주 · 미주를 담은 최소 문서. 원문 집계용이라 **파일**이 필요하다."""
+    head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    rel = ("http://schemas.openxmlformats.org/officeDocument/2006/"
+           "relationships/")
+
+    def run(body):
+        return '<w:r><w:t xml:space="preserve">%s</w:t></w:r>' % body
+
+    def notes(tag, items):
+        out = ""
+        for ident, body in items:
+            inner = run(body) if body else "<w:r><w:%s/></w:r>" % (
+                "separator" if ident == "-1" else "continuationSeparator")
+            out += '<w:%s w:id="%s"><w:p>%s</w:p></w:%s>' % (tag, ident,
+                                                              inner, tag)
+        return out
+
+    body = ("<w:p>" + run("본문 가")
+            + '<w:r><w:footnoteReference w:id="1"/></w:r>' + run(" 나")
+            + '<w:r><w:endnoteReference w:id="1"/></w:r>' + run(" 다")
+            + '<w:r><w:endnoteReference w:id="3"/></w:r>' + run(".")
+            + "</w:p>")
+    files = (
+        ("[Content_Types].xml",
+         head + '<Types xmlns="http://schemas.openxmlformats.org/package/'
+         '2006/content-types"><Default Extension="xml" ContentType='
+         '"application/xml"/></Types>'),
+        ("_rels/.rels",
+         head + '<Relationships xmlns="http://schemas.openxmlformats.org/'
+         'package/2006/relationships"><Relationship Id="rId1" Type="%s'
+         'officeDocument" Target="word/document.xml"/></Relationships>'
+         % rel),
+        ("word/_rels/document.xml.rels",
+         head + '<Relationships xmlns="http://schemas.openxmlformats.org/'
+         'package/2006/relationships"><Relationship Id="rId1" Type="%s'
+         'footnotes" Target="footnotes.xml"/><Relationship Id="rId2" '
+         'Type="%sendnotes" Target="endnotes.xml"/></Relationships>'
+         % (rel, rel)),
+        ("word/document.xml",
+         head + '<w:document xmlns:w="%s"><w:body>%s</w:body></w:document>'
+         % (W[1:-1], body)),
+        ("word/footnotes.xml",
+         head + '<w:footnotes xmlns:w="%s">%s</w:footnotes>'
+         % (W[1:-1], notes("footnote", (("-1", ""), ("0", ""),
+                                        ("1", "각주 글"))))),
+        ("word/endnotes.xml",
+         head + '<w:endnotes xmlns:w="%s">%s</w:endnotes>'
+         % (W[1:-1], notes("endnote", (("-1", ""), ("0", ""),
+                                       ("1", "미주 글"), ("3", "미주 셋"))))),
+    )
+    where = os.path.join(tempfile.gettempdir(), "w2m_roundtrip")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "notes.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        for name, data in files:
+            zf.writestr(name, data)
+    return path
+
+
+def probe_notes() -> list:
+    """합성 증인 — **미주 참조를 각주와 갈라 옮기는가** (D-140 · Q-97)."""
+    path = _notes_docx()
+    doc = parse.parse(path)
+    got_src, got_ir0 = source(path), tally(doc)
+    bad = []
+    for key, want in NOTE_COUNTS:
+        if got_src.get(key, 0) != want:
+            bad.append("증인 — 원문 집계 %s 가 %d 다 (기대 %d)"
+                       % (key, got_src.get(key, 0), want))
+        if got_ir0.get(key, 0) != want:
+            bad.append("증인 — IR₀ 집계 %s 가 %d 다 (기대 %d)"
+                       % (key, got_ir0.get(key, 0), want))
+    if bad:
+        return bad
+    kinds = tuple((item.kind, item.ident) for block in walk(doc.body)
+                  if isinstance(block, ir0.Paragraph)
+                  for item in inlines(block)
+                  if isinstance(item, ir0.FootnoteRef))
+    if kinds != NOTE_KINDS:
+        bad.append("증인 — IR₀ 참조의 (종류, id) 가 %s 다 (기대 %s)"
+                   % (kinds, NOTE_KINDS))
+    return bad
+
+
 def main():
     bad = 0
     loose = {}
     fired = set()
-    broken = list(probe()) + list(probe_box()) + list(probe_source())
+    broken = (list(probe()) + list(probe_box()) + list(probe_source())
+              + list(probe_notes()))
     print("%-22s %-12s %8s %8s  %s" % ("문서", "항목", "원문", "IR0", ""))
     print("-" * 66)
     found = _docs()

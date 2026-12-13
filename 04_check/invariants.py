@@ -1354,6 +1354,78 @@ def probe_boxes() -> List[str]:
     return []
 
 
+# ── 합성 증인 ⑯ — **미주는 `[^e<w:id>]` 로 나간다** (D-140 · Q-97) ─────────
+#
+# 각주와 미주는 `w:id` 공간이 따로다 — `notes.docx` 처럼 같은 `w:id="1"` 이
+# 둘 다에 있다. 본문 문단 하나가 각주 1 · 미주 1 · 미주 3 을 차례로 쓴다
+# (미주 2 는 없다 — 지운 뒤 번호). 정의는 각주와 같은 자리(쓴 절의 끝, 절
+# 밖이면 문서 끝)에 **쓰인 순서로** 나간다. 넣는 글자와 기댓값을 **따로
+# 글자로 적는다** (AGENTS.md §6-5).
+#
+#     각주 1 "각주 글"        → `[^1]`   보이는 번호는 각주의 차례 (D-62)
+#     미주 1 "미주 글"        → `[^e1]`  `e` + `w:id`
+#     미주 3 "미주 셋"        → `[^e3]`  차례(2)가 아니라 `w:id`
+NOTES_IN = ("본문 가", " 나", " 다", ".", "각주 글", "미주 글", "미주 셋")
+NOTES_OUT = ("본문 가[^1] 나[^e1] 다[^e3].\n"
+             "\n"
+             "[^1]: 각주 글\n"
+             "\n"
+             "[^e1]: 미주 글\n"
+             "\n"
+             "[^e3]: 미주 셋")
+_NOTE_REL = ("http://schemas.openxmlformats.org/officeDocument/2006/"
+             "relationships/")
+
+
+def _notes_doc() -> str:
+    """증인 ⑯ 의 `.docx` — 각주 파트 · 미주 파트와 그 관계를 둔다."""
+    a, b, c, d, foot, end1, end3 = NOTES_IN
+    head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+
+    def run(body):
+        return '<w:r><w:t xml:space="preserve">%s</w:t></w:r>' % body
+
+    def note(tag, ident, body):
+        return '<w:%s w:id="%s"><w:p>%s</w:p></w:%s>' % (tag, ident, body,
+                                                          tag)
+
+    body = ("<w:p>" + run(a) + '<w:r><w:footnoteReference w:id="1"/></w:r>'
+            + run(b) + '<w:r><w:endnoteReference w:id="1"/></w:r>'
+            + run(c) + '<w:r><w:endnoteReference w:id="3"/></w:r>'
+            + run(d) + "</w:p>")
+    rels = ('<Relationships xmlns="http://schemas.openxmlformats.org/package/'
+            '2006/relationships"><Relationship Id="rId1" Type="%sfootnotes" '
+            'Target="footnotes.xml"/><Relationship Id="rId2" Type="%sendnotes" '
+            'Target="endnotes.xml"/></Relationships>' % (_NOTE_REL, _NOTE_REL))
+    where = os.path.join(tempfile.gettempdir(), "w2m_invariants")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "notes.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", EMIT_TYPES)
+        zf.writestr("_rels/.rels", EMIT_RELS)
+        zf.writestr("word/_rels/document.xml.rels", head + rels)
+        zf.writestr("word/document.xml", EMIT_HEAD + body + EMIT_TAIL)
+        zf.writestr("word/footnotes.xml",
+                    head + "<w:footnotes %s>%s%s</w:footnotes>"
+                    % (w, note("footnote", "0", "<w:r><w:separator/></w:r>"),
+                       note("footnote", "1", run(foot))))
+        zf.writestr("word/endnotes.xml",
+                    head + "<w:endnotes %s>%s%s%s</w:endnotes>"
+                    % (w, note("endnote", "0", "<w:r><w:separator/></w:r>"),
+                       note("endnote", "1", run(end1)),
+                       note("endnote", "3", run(end3))))
+    return path
+
+
+def probe_notes() -> List[str]:
+    """합성 증인 ⑯. **각주와 같은 `w:id` 의 미주가 제 글자로 나가는가.**"""
+    text = _body_text(_notes_doc())
+    if text != NOTES_OUT:
+        return ["합성⑯ — 본문 글이 %r 다 (기대 %r)" % (text, NOTES_OUT)]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 자르지 않는다** (D-48).
 
@@ -1831,6 +1903,15 @@ def main(argv=()) -> int:
     print("합성 증인 ⑮ 통과 — 상자 둘 이상은 목록(상자 하나 = 항목 하나 · 둘째 "
           "블록부터 빈 줄 · 들여쓰기 · 첫 블록의 표는 둘째 줄부터 들여쓰기) · "
           "하나는 문단 · 표 칸 안은 지금 꼴")
+    note = probe_notes()
+    if note:
+        print()
+        print("── 합성 증인 ⑯ (미주 · D-140) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑯ 통과 — 각주와 같은 `w:id` 의 미주가 `[^e<w:id>]` 로 "
+          "제 글자와 함께 나간다")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

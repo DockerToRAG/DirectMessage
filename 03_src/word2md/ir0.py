@@ -399,7 +399,15 @@ class Tab:
 
 @dataclasses.dataclass(frozen=True)
 class FootnoteRef:
+    """각주 참조(`w:footnoteReference`)와 미주 참조(`w:endnoteReference`).
+
+    `kind` 가 가른다 — 각주와 미주는 `w:id` 공간이 따로다. 실측
+    `notes.docx` 는 각주와 미주가 둘 다 `w:id="1"` 이다. 미주 참조를 옮기는
+    것은 IR₀ 스키마 변경이고 사용자가 승인했다 (D-140 · 2026-12-13).
+    """
+
     ident: str = ""
+    kind: str = "footnote"        # footnote | endnote
 
 
 @dataclasses.dataclass(frozen=True)

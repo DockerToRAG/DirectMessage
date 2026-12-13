@@ -356,10 +356,14 @@ def render(doc: ir0.Document, labels, result,
     #
     # **보이는 번호는 차례대로** 매긴다 (정답지가 `[^1]`·`[^2]` 로 적는다).
     # 짝짓기만 id 로 하고 표시는 글자 있는 각주의 순서다
-    marks: Dict[str, Tuple[str, str]] = {}
+    #
+    # **미주는 `e` + `w:id`** 다 (D-140). 각주와 `w:id` 공간이 따로라 표는
+    # (종류, id) 로 찾는다 (`lower.NOTE_KINDS`) — `notes.docx` 는 각주와
+    # 미주가 둘 다 id 1 이다
+    marks: Dict[lower.NoteKey, Tuple[str, str]] = {}
     count = 0
     for part in doc.parts:
-        if part.kind != "footnotes":
+        if part.kind not in lower.NOTE_KINDS:
             continue
         for note in part.notes:
             body = " ".join(block.text.strip() for block in note.blocks
@@ -367,8 +371,12 @@ def render(doc: ir0.Document, labels, result,
                             and block.text.strip())
             if not body:
                 continue        # 분리선·이어짐 알림 — 글자가 없다
-            count += 1
-            marks[note.ident] = (str(count), body)
+            if part.kind == "footnotes":
+                count += 1
+                show = str(count)
+            else:
+                show = "e" + note.ident
+            marks[(lower.NOTE_KINDS[part.kind], note.ident)] = (show, body)
     pen = lower._Pen(source, tables, marks, result.nodes, prefix=prefix,
                      numbers=labels.numbers)
 

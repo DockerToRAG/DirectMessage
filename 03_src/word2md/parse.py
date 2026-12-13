@@ -349,6 +349,11 @@ def _run(node: ET.Element) -> Tuple[List[ir0.Inline], Tuple[int, ...],
                 out.append(got)
         elif child.tag == W + "footnoteReference":
             out.append(ir0.FootnoteRef(ident=child.get(W + "id", "")))
+        elif child.tag == W + "endnoteReference":
+            # **미주 참조** (D-140). 분기가 없어 참조 표지도 미주 글자도
+            # 출력에 없었다 (F-5). 각주와 `w:id` 공간이 따로라 종류를 적는다
+            out.append(ir0.FootnoteRef(ident=child.get(W + "id", ""),
+                                       kind="endnote"))
         elif child.tag == W + "fldChar":
             # **필드 경계는 글자가 없다** — 캐시(`lastRenderedPageBreak`)와
             # 같은 규약으로 자리만 적는다 (F8-1)
