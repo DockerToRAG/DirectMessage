@@ -40,7 +40,8 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import canon as _canon                    # noqa: E402
 from word2md import emit                               # noqa: E402
-from word2md import ir0, materialize, numbering, parse  # noqa: E402
+from word2md import ir0, ir2, lower                    # noqa: E402
+from word2md import materialize, numbering, parse      # noqa: E402
 from word2md.dla import pipeline, refined
 from word2md.dla import tables as _tables, walk                 # noqa: E402
 from word2md.ir1 import tree                           # noqa: E402
@@ -705,7 +706,8 @@ def _w_quote(body: str, bold: bool) -> str:
             + '<w:t xml:space="preserve">%s</w:t></w:r></w:p>' % body)
 
 
-def _witness_zip(name: str, body: str, styles: str = "") -> str:
+def _witness_zip(name: str, body: str, styles: str = "",
+                 num_xml: str = "") -> str:
     """합성 `.docx` 를 임시 자리에 쓴다. 저장소에 파일을 넣지 않는다."""
     where = os.path.join(tempfile.gettempdir(), "w2m_invariants")
     os.makedirs(where, exist_ok=True)
@@ -715,6 +717,8 @@ def _witness_zip(name: str, body: str, styles: str = "") -> str:
         zf.writestr("_rels/.rels", EMIT_RELS)
         if styles:
             zf.writestr("word/styles.xml", styles)
+        if num_xml:
+            zf.writestr("word/numbering.xml", num_xml)
         zf.writestr("word/document.xml", EMIT_HEAD + body + EMIT_TAIL)
     return path
 
@@ -1062,6 +1066,80 @@ def probe_cell_caption() -> List[str]:
         bad.append("합성⑪ — 본문 줄이 %s 다 (기대 %s)"
                    % (list(lines), list(CELL_CAP_OUT)))
     return bad
+
+
+# ── 합성 증인 ⑫ — **이웃한 글머리 목록은 표지를 번갈아 쓴다** (D-147) ─────────
+#
+# CommonMark 는 빈 줄로 떨어진 두 목록이라도 글머리 글자가 같으면 **한
+# 목록**으로 읽는다. 그래서 출력에서 바로 앞이 글머리 목록인 글머리 목록은
+# 앞 목록과 다른 글자를 쓴다 — `-` 다음 `*`, `*` 다음 `-`. 넣는 글자와
+# 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+#
+#     (가) 문서 본문 — 글머리 목록 셋이 붙는다. 첫째와 둘째는 `numId` 가
+#          달라 IR₁ 이 가르고, 둘째와 셋째 사이에는 **빈 문단**이 있다 —
+#          찍히지 않으므로 사이로 치지 않는다. 그 뒤에 글자 있는 문단이
+#          끼면 다음 목록은 다시 `-` 다
+#     (나) 항목 안 — 한 항목에 하위 목록 둘이 붙는다. IR₁ 이 이 꼴을 만들지
+#          않으므로 IR₂ 를 손으로 만들어 ℓ 의 그 자리(`lower._alternate`)에
+#          넣고 E 로 찍는다
+#
+# 셋째가 `-` 인 것이 "`*` 다음은 `-`" 를, 넷째가 `-` 인 것이 "문단이 끼면
+# 이웃이 아니다" 를 가른다 — 앞 목록이 `-` 로 끝나므로 문단을 건너 이웃으로
+# 보면 넷째가 `*` 가 된다.
+BULLETS_IN = ("머리 문단이다. 이 문서는 이웃한 글머리 목록을 담는다.",
+              "가 목록", "나 목록", "다 목록", "사이 문단이다.", "라 목록")
+BULLETS_OUT = (
+    "머리 문단이다. 이 문서는 이웃한 글머리 목록을 담는다.",
+    "- 가 목록",
+    "* 나 목록",
+    "- 다 목록",
+    "사이 문단이다.",
+    "- 라 목록",
+)
+BULLETS_ITEM_OUT = "- 항목\n  - 하위 가\n  * 하위 나"
+BULLET_NUMBERING = (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    '<w:numbering xmlns:w="http://schemas.openxmlformats.org/'
+    'wordprocessingml/2006/main">'
+    '<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0">'
+    '<w:start w:val="1"/><w:numFmt w:val="bullet"/>'
+    '<w:lvlText w:val="\u2022"/></w:lvl></w:abstractNum>'
+    '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'
+    '<w:num w:numId="2"><w:abstractNumId w:val="0"/></w:num>'
+    '</w:numbering>')
+
+
+def _w_item(num_id: int, body: str) -> str:
+    return ('<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/>'
+            '<w:numId w:val="%d"/></w:numPr></w:pPr>' % num_id
+            + '<w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>' % body)
+
+
+def probe_bullets() -> List[str]:
+    """합성 증인 ⑫. **바로 앞이 글머리 목록이면 다른 글머리 글자를 쓰는가.**"""
+    head, first, second, third, between, fourth = BULLETS_IN
+    body = (_w_para(head) + _w_item(1, first) + _w_item(2, second)
+            + "<w:p/>" + _w_item(2, third) + _w_para(between)
+            + _w_item(1, fourth))
+    lines = _body_lines(_witness_zip("bullets.docx", body,
+                                     num_xml=BULLET_NUMBERING))
+    if lines != BULLETS_OUT:
+        return ["합성⑫ (가) — 본문 줄이 %s 다 (기대 %s)"
+                % (list(lines), list(BULLETS_OUT))]
+
+    def item(marker, text, *rest):
+        return ir2.ListItem(marker=marker, blocks=(
+            ir2.Paragraph(inlines=(ir2.Text(text=text),)),) + rest)
+
+    nested = ir2.List(items=(item(
+        "-", "항목",
+        ir2.List(items=(item("-", "하위 가"),)),
+        ir2.List(items=(item("-", "하위 나"),))),))
+    got = emit._BLOCK[ir2.List](lower._alternate([nested])[0])
+    if got != BULLETS_ITEM_OUT:
+        return ["합성⑫ (나) — 항목 안 하위 목록이 %r 다 (기대 %r)"
+                % (got, BULLETS_ITEM_OUT)]
+    return []
 
 
 def _r1_middle(doc, out) -> str:
@@ -1505,6 +1583,15 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ⑪ 통과 — 칸 안의 캡션 문단은 칸에서 한 번만 나가고 "
           "표 자신의 캡션은 표 앞에 나간다")
+    note = probe_bullets()
+    if note:
+        print()
+        print("── 합성 증인 ⑫ (이웃한 글머리 목록 · D-147) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑫ 통과 — 바로 앞이 글머리 목록인 글머리 목록은 `-` · `*` "
+          "를 번갈아 쓴다 (본문 · 항목 안)")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

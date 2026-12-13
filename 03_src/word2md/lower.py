@@ -546,7 +546,7 @@ def lower(doc: ir0.Document, result, pen: _Pen) -> ir2.Document:
     # 절에 담기지 못한 각주(절 밖에서 쓰인 것)는 문서 끝에 둔다
     blocks.extend(_notes(pen, notes))
     return ir2.Document(front=_front(doc, result.nodes),
-                        blocks=tuple(_flat(blocks)))
+                        blocks=tuple(_alternate(_flat(blocks))))
 
 
 def _depths(root) -> Dict[str, int]:
@@ -946,6 +946,73 @@ def list_node(group: tree.Group, pen: _Pen,
         items.append(ir2.ListItem(marker=mark, blocks=tuple(blocks),
                                   src=member.path))
     return ir2.List(items=tuple(items), src=group.head)
+
+
+# 글머리 목록의 표지. `list_node` 는 앞의 것을 쓰고, 이웃한 글머리 목록은
+# 둘을 번갈아 쓴다 (D-147)
+BULLETS = ("-", "*")
+
+
+def _alternate(blocks) -> List[ir2.Block]:
+    """이웃한 글머리 목록은 **앞 목록과 다른 글머리 글자**를 쓴다 (D-147).
+
+    CommonMark 는 빈 줄로 떨어진 두 목록이라도 글머리 글자가 같으면 **한
+    목록**으로 읽고, 글자가 바뀌면 새 목록을 연다. 그래서 바로 앞 형제가
+    글머리 목록인 글머리 목록은 `-` 다음 `*`, `*` 다음 `-` 를 쓴다 —
+    목록 경계가 출력에 남는다.
+
+    같은 컨테이너의 형제 사이만 본다 — 문서 본문 · 항목 안 · 인용 안.
+    번호 목록끼리는 다루지 않는다 — 구분자를 바꾸면 번호 글자가 바뀐다.
+    항목이 없는 목록은 찍히지 않으므로 사이로 치지 않는다. 그 밖의 블록은
+    ℓ 이 찍을 글자가 있을 때만 만든다.
+    """
+    out: List[ir2.Block] = []
+    last = ""                      # 바로 앞 형제가 글머리 목록이면 그 글자
+    for block in blocks:
+        block = _inside(block)
+        if isinstance(block, ir2.List) and not block.items:
+            out.append(block)
+            continue
+        if isinstance(block, ir2.List):
+            if last and _bullet(block.items[0]) == last:
+                block = _rebullet(block, "*" if last == "-" else "-")
+            last = _bullet(block.items[-1])
+        else:
+            last = ""
+        out.append(block)
+    return out
+
+
+def _bullet(entry) -> str:
+    """목록 칸 하나가 글머리 항목이면 그 표지, 아니면 빈 값."""
+    if isinstance(entry, ir2.ListItem) and entry.marker in BULLETS:
+        return entry.marker
+    return ""
+
+
+def _rebullet(block: ir2.List, mark: str) -> ir2.List:
+    """그 목록의 글머리 항목 표지를 `mark` 로 바꾼다. 번호 항목은 그대로다."""
+    return dataclasses.replace(block, items=tuple(
+        dataclasses.replace(entry, marker=mark) if _bullet(entry) else entry
+        for entry in block.items))
+
+
+def _inside(block):
+    """블록 안의 컨테이너(항목 · 인용)에도 `_alternate` 를 건다."""
+    if isinstance(block, ir2.BlockQuote):
+        return dataclasses.replace(
+            block, blocks=tuple(_alternate(block.blocks)))
+    if not isinstance(block, ir2.List):
+        return block
+    items = []
+    for entry in block.items:
+        if isinstance(entry, ir2.ListItem):
+            entry = dataclasses.replace(
+                entry, blocks=tuple(_alternate(entry.blocks)))
+        elif isinstance(entry, ir2.UnloweredNest):
+            entry = dataclasses.replace(entry, inner=_inside(entry.inner))
+        items.append(entry)
+    return dataclasses.replace(block, items=tuple(items))
 
 
 # ── 표 ──────────────────────────────────────────────────────────────────
