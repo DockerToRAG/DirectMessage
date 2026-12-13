@@ -595,14 +595,22 @@ def probe_emit() -> List[str]:
 #     `1. x`  →  `1\. x`
 #     `1) x`  →  `1\) x`
 #     `* x`   →  `\* x`      문장부호 하나인 표지는 그 앞이 곧 표지 앞이다
+#     `1.`    →  `1\.`       표지 뒤가 **줄 끝**이어도 표지다 — 글자 없이
+#     `2)`    →  `2\)`       표지만 있는 줄을 CommonMark 는 빈 목록 항목 ·
+#     `-`     →  `\-`        빈 제목으로 읽는다 (F-101)
+#     `#`     →  `\#`
+#     `1.` + 굵게 `x`  →  `1.**x**`   표지 바로 뒤가 글자 아닌 노드면 줄 끝이
+#                                     아니고 표지도 아니다 — 막지 않는다
 #
 # 본문 문단에 `outlineLvl 9`(제목 아님)를 선언한다 — `1. x` 는 짧아서
 # 번호 세그먼트 신호로 제목 후보가 되는데, 그 선언이 추론을 막는다 (D-87).
 # 넣는 글자와 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
 LEAD_IN = ("머리 문단이다. 이 문서는 줄 머리가 블록 표지인 본문 문단을 담는다.",
-           "1. x", "1) x", "* x")
+           "1. x", "1) x", "* x", "1.", "2)", "-", "#")
+LEAD_RUNS = (("1.", False), ("x", True))      # (글자, 굵게) — 런 둘인 문단
 LEAD_OUT = ("머리 문단이다. 이 문서는 줄 머리가 블록 표지인 본문 문단을 담는다.",
-            "1\\. x", "1\\) x", "\\* x")
+            "1\\. x", "1\\) x", "\\* x", "1\\.", "2\\)", "\\-", "\\#",
+            "1.**x**")
 
 
 def _lead_doc() -> str:
@@ -614,6 +622,10 @@ def _lead_doc() -> str:
     body = para(LEAD_IN[0]) + "".join(
         para(text, '<w:pPr><w:outlineLvl w:val="9"/></w:pPr>')
         for text in LEAD_IN[1:])
+    body += ('<w:p><w:pPr><w:outlineLvl w:val="9"/></w:pPr>%s</w:p>'
+             % "".join('<w:r>%s<w:t xml:space="preserve">%s</w:t></w:r>'
+                       % ("<w:rPr><w:b/></w:rPr>" if bold else "", text)
+                       for text, bold in LEAD_RUNS))
     where = _scratch()
     path = os.path.join(where, "lead.docx")
     with zipfile.ZipFile(path, "w") as zf:
@@ -704,7 +716,7 @@ def probe_stars() -> List[str]:
 # 빨간불이라 그 안의 증인은 종료 코드를 바꾸지 못한다 (F-82). 그래서 초록
 # 검사기인 여기에 둔다. 기댓값을 **글자로 적는다** (AGENTS.md §6-5).
 LEAD_LEAVES = ("머리문단이다.이문서는줄머리가블록표지인본문문단을담는다.",
-               "1.x", "1)x", "x")
+               "1.x", "1)x", "x", "1.", "2)", "-", "#", "1.x")
 LEAD_LOST = 0
 
 
@@ -2216,7 +2228,8 @@ def main(argv=()) -> int:
         for line in note:
             print("   %s" % line)
         return 1
-    print("합성 증인 ③ 통과 — 줄 머리 표지를 문장부호 앞의 `\\` 로 막는다")
+    print("합성 증인 ③ 통과 — 줄 머리 표지를 문장부호 앞의 `\\` 로 막는다 "
+          "(표지만 있는 줄도)")
     note = probe_stars()
     if note:
         print()
@@ -2232,7 +2245,8 @@ def main(argv=()) -> int:
         for line in note:
             print("   %s" % line)
         return 1
-    print("합성 증인 ⑤ 통과 — 글자 보존(I8)이 `1\\.` · `1\\)` 의 막음을 되돌린다")
+    print("합성 증인 ⑤ 통과 — 글자 보존(I8)이 `1\\.` · `1\\)` 의 막음을 되돌린다 "
+          "(줄 끝 표지도)")
     note = probe_rule2()
     if note:
         print()

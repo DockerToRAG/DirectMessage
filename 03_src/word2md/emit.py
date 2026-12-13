@@ -43,8 +43,10 @@ from .ir1 import tree
 
 # 줄 머리에서 뜻을 가지는 글자. **줄 머리에서만** 피한다 — 넘치게 피하면
 # 정답지와 어긋난다 (`L1_spec02:160` 의 `※` 는 그대로다).
-# `N)` 도 `N.` 처럼 순서 목록 표지다 (D-143)
-_LEAD = re.compile(r"^(\s*)([#>*+-]|\d+[.)])(\s)")
+# `N)` 도 `N.` 처럼 순서 목록 표지다 (D-143). 표지 뒤가 공백이거나 **줄
+# 끝**이면 표지다 — 글자 없이 표지만 있는 줄도 CommonMark 는 빈 목록 항목 ·
+# 빈 제목으로 읽는다 (F-101)
+_LEAD = re.compile(r"^(\s*)([#>*+-]|\d+[.)])(\s|\Z)")
 
 
 def _escape(text: str) -> str:
@@ -52,9 +54,14 @@ def _escape(text: str) -> str:
     return out
 
 
-def _lead_escape(text: str) -> str:
+def _lead_escape(text: str, end: bool = True) -> str:
+    """줄 머리 표지를 막는다. `end` 는 `text` 의 끝이 **줄 끝**인가다.
+
+    뒤에 글자 아닌 노드(강조 · 그림 …)가 이어지면 거짓이다 — 표지 바로
+    뒤가 공백도 줄 끝도 아니면 표지가 아니다 (`1.**굵게**`).
+    """
     found = _LEAD.match(text)
-    if not found:
+    if not found or not (found.group(3) or end):
         return text
     # `\` 는 표지의 **문장부호 앞**에 둔다 (F-81). CommonMark 는 ASCII
     # 문장부호만 이스케이프로 읽으므로 숫자 앞에 두면 `\` 가 글자로 남는다.
@@ -138,13 +145,14 @@ def _lead(items) -> str:
 
     앞에 이어진 글자 노드를 함께 본다. 표지(`1.`)와 뒤 공백이 두 노드에
     걸칠 수 있다. 앞이 글자 노드가 아니면(강조 · 그림 · 임시 인라인 …) 그
-    노드의 표지가 줄 머리이고 피할 것이 없다.
+    노드의 표지가 줄 머리이고 피할 것이 없다. 글자 노드가 블록의 전부면
+    그 끝이 줄 끝이다 — 표지만 있는 줄도 피한다 (F-101).
     """
     count = 0
     while count < len(items) and isinstance(items[count], ir2.Text):
         count += 1
     head = "".join(item.text for item in items[:count])
-    return _lead_escape(head) + _inlines(items[count:])
+    return _lead_escape(head, count == len(items)) + _inlines(items[count:])
 
 
 def _line(block, head: bool = True) -> str:
