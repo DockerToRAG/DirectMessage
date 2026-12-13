@@ -1142,6 +1142,51 @@ def probe_bullets() -> List[str]:
     return []
 
 
+# ── 합성 증인 ⑬ — **번호 글자 꼴에 따라 표지를 고른다** (D-137) ─────────────
+#
+# 번호 글자가 GFM 순서 표지로 쓸 수 있는 꼴(아라비아 숫자 + `.` 또는 `)`)이면
+# 그대로 표지다. 그 밖의 꼴은 표지를 `-` 로 하고 번호 글자를 항목 내용 맨
+# 앞에 둔다 — 표지로 두면 GFM 이 목록으로 읽지 못해 평문이 된다. 넣는 글자와
+# 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+#
+#     `ganada` · `%1.`           → `- 가. 점검한다`
+#     `decimal` · `%1)` · 3 부터  → `3) 기록한다`     값이 보존되는 순서 표지
+NUMBERED_IN = ("머리 문단이다. 이 문서는 번호 꼴이 다른 목록 둘을 담는다.",
+               "점검한다", "사이 문단이다.", "기록한다")
+NUMBERED_OUT = (
+    "머리 문단이다. 이 문서는 번호 꼴이 다른 목록 둘을 담는다.",
+    "- 가. 점검한다",
+    "사이 문단이다.",
+    "3) 기록한다",
+)
+NUMBERED_NUMBERING = (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    '<w:numbering xmlns:w="http://schemas.openxmlformats.org/'
+    'wordprocessingml/2006/main">'
+    '<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0">'
+    '<w:start w:val="1"/><w:numFmt w:val="ganada"/>'
+    '<w:lvlText w:val="%1."/></w:lvl></w:abstractNum>'
+    '<w:abstractNum w:abstractNumId="1"><w:lvl w:ilvl="0">'
+    '<w:start w:val="3"/><w:numFmt w:val="decimal"/>'
+    '<w:lvlText w:val="%1)"/></w:lvl></w:abstractNum>'
+    '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'
+    '<w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>'
+    '</w:numbering>')
+
+
+def probe_numbered() -> List[str]:
+    """합성 증인 ⑬. **GFM 표지가 아닌 번호 글자는 `-` 뒤 내용 앞에 두는가.**"""
+    head, first, between, second = NUMBERED_IN
+    body = (_w_para(head) + _w_item(1, first) + _w_para(between)
+            + _w_item(2, second))
+    lines = _body_lines(_witness_zip("numbered.docx", body,
+                                     num_xml=NUMBERED_NUMBERING))
+    if lines != NUMBERED_OUT:
+        return ["합성⑬ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(lines), list(NUMBERED_OUT))]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 자르지 않는다** (D-48).
 
@@ -1592,6 +1637,14 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ⑫ 통과 — 바로 앞이 글머리 목록인 글머리 목록은 `-` · `*` "
           "를 번갈아 쓴다 (본문 · 항목 안)")
+    note = probe_numbered()
+    if note:
+        print()
+        print("── 합성 증인 ⑬ (번호 글자 꼴과 표지 · D-137) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑬ 통과 — `가.` 은 `- 가. …` 로, `3)` 은 그대로 표지로 나간다")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

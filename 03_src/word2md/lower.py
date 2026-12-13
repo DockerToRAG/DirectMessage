@@ -887,6 +887,27 @@ def _math_block(para: ir0.Paragraph, src: str) -> Optional[ir2.MathBlock]:
             if tex else None)
 
 
+# GFM 순서 표지로 쓸 수 있는 번호 글자 — 아라비아 숫자 1~9자리 뒤에 `.` 또는
+# `)` (CommonMark 의 순서 목록 표지). 이 꼴만 그대로 표지로 쓴다 (D-137)
+_ORDERED = re.compile(r"[0-9]{1,9}[.)]")
+
+
+def _numbered(number: str, blocks, src: str) -> List[ir2.Block]:
+    """번호 글자를 항목 **내용 맨 앞**에 둔다 (D-137 · `- 가. 점검한다`).
+
+    첫 블록이 문단이면 그 인라인 앞에, 아니면 번호 글자만 든 문단을 앞에
+    둔다. 내용 줄 머리의 이스케이프는 E 가 한다.
+    """
+    first = blocks[0]
+    if isinstance(first, ir2.Paragraph):
+        head = ir2.Paragraph(inlines=tuple(_merged(
+            [ir2.Text(text=number + " ")] + list(first.inlines))),
+            src=first.src)
+        return [head] + list(blocks[1:])
+    return ([ir2.Paragraph(inlines=(ir2.Text(text=number),), src=src)]
+            + list(blocks))
+
+
 def list_node(group: tree.Group, pen: _Pen,
               notes: Dict[str, str]) -> ir2.List:
     """목록 묶음 → `List`. **표지를 고르는 자리는 여기다** — 들여쓰기는 E 다.
@@ -943,6 +964,13 @@ def list_node(group: tree.Group, pen: _Pen,
             mark = got.text
         else:
             mark = "%d." % count
+        if member.detail == "ordered" and not _ORDERED.fullmatch(mark):
+            # **GFM 순서 표지가 아닌 번호 글자는 내용 맨 앞에 둔다** (D-137).
+            # 표지로 두면 GFM 이 목록으로 읽지 못해 평문이 된다. 표지는
+            # 글머리표 `-` 이고, 이웃한 글머리 목록이면 `_alternate` 가
+            # 바꾼다 (D-147)
+            blocks = _numbered(mark, blocks, member.path)
+            mark = "-"
         items.append(ir2.ListItem(marker=mark, blocks=tuple(blocks),
                                   src=member.path))
     return ir2.List(items=tuple(items), src=group.head)
@@ -1370,10 +1398,13 @@ def _cell_heading(node) -> bool:
 
 
 def _cell_mark(path: str, pen: _Pen) -> str:
-    """칸 안 목록의 표지. **본문 목록(`list_node`)과 같은 규칙이다** (D-77).
+    """칸 안 목록의 표지 — `DN` 이 계산한 번호 글자 그대로, 글머리표는 `-` (D-77).
 
-    번호는 `DN` 이 계산한 글자를 그대로 쓰고 글머리표는 `-` 다. 표지를
-    두 곳에서 세지 않는다 — 한쪽만 고쳐지는 사고를 막는다.
+    번호를 세는 곳은 본문 목록(`list_node`)과 같다 — 둘 다 `DN` 의 글자를
+    읽고 여기서 세지 않는다. 한쪽만 고쳐지는 사고를 막는다. **표지의 꼴은
+    다르다** — 본문은 GFM 순서 표지가 아닌 번호 글자를 항목 내용 앞에 두고
+    글머리표를 붙이지만(D-137), 칸 안은 목록이 아니라 `<br>` 로 이은 글자라
+    번호 글자를 그대로 둔다.
 
     **GFM 표 칸에는 중첩 목록이 없다.** 칸 안 문단은 `<br>` 로 이어지므로
     들여쓰기가 계층으로 읽히지 않는다. 그래서 들여쓰지 않고, 계층은
