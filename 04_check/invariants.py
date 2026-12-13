@@ -41,7 +41,7 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 from word2md import canon as _canon                    # noqa: E402
 from word2md import emit                               # noqa: E402
 from word2md import ir0, materialize, numbering, parse  # noqa: E402
-from word2md.dla import pipeline
+from word2md.dla import pipeline, refined
 from word2md.dla import tables as _tables, walk                 # noqa: E402
 from word2md.ir1 import tree                           # noqa: E402
 
@@ -203,34 +203,58 @@ def _i4(doc, out) -> str:
     return ("추적 안 되는 블록 %d개 %s" % (len(lost), lost[:3])) if lost else ""
 
 
-def _i6(doc, out) -> str:
-    """트리 적형성 — `ℓ(parent(h)) < ℓ(h)`.
+def _grammar(root) -> List[str]:
+    """문서 문법 — **절의 자리와 수준**을 IR₁ 트리에서 본다 (회의록 §7-4).
 
-    **건너뜀은 위반이 아니다.** `1 → 3` 도 `1 < 3` 이므로 적형이다. 수준
-    건너뜀은 입력 품질의 문제이고 파이프라인 불변식이 아니다 — 진단으로 간다.
+        Doc        → Title? Block* Section*
+        Section_k  → Heading_k Block* Section_{>k}*
+        Cell       → (Block | CellHeading)*
 
-    여기서 잡는 것은 **트리가 깨진 경우**다: 자식의 수준이 부모보다 작거나
-    같으면 스택 알고리즘이 틀린 것이다.
+    둘을 본다. 한 절에는 위반을 하나만 센다 — 자리가 먼저다.
+
+        자리   절 묶음의 부모는 뿌리나 절이다. 절은 문서 본문(과 `w:sdt`
+               흐름)에서만 열린다 — 표 · 행 · 목록 · 그림 묶음 · 파트
+               안에는 절이 없다. 표로 남는 표의 칸 안 제목은 절을 열지
+               않는 잎이다 (`CellHeading` · D-129). 풀리는 표(D-145)와
+               꺼낸 가장자리 행(D-146)은 IR₁ 에서 표 밖이므로 그 안의 제목은
+               본문 절이고 여기 걸리지 않는다
+        수준   `ℓ(parent(h)) < ℓ(h)` — 절 수준이 부모 절보다 깊다. 뿌리는 0
+
+    **건너뜀은 위반이 아니다.** `1 → 3` 도 `1 < 3` 이므로 맞는 꼴이다. 수준
+    건너뜀은 입력 품질의 문제이고 파이프라인 불변식이 아니다 — 진단으로
+    간다 (`_d_skip`).
     """
-    root = tree.build(out.refined)
     bad = []
 
-    def visit(node, parent_level):
-        for member in node.members:
+    def visit(group, holder, level):
+        for member in group.members:
             if not isinstance(member, tree.Group):
                 continue
-            if member.kind == "section":
-                if member.level <= parent_level:
-                    bad.append((member.head, parent_level, member.level))
-                visit(member, member.level)
-            else:
-                visit(member, parent_level)
+            if member.kind != "section":
+                visit(member, holder or member.kind, level)
+                continue
+            if holder:
+                bad.append("%s — %s 안에서 절을 연다" % (member.head, holder))
+            elif member.level <= level:
+                bad.append("%s 부모%d ≥ 자식%d"
+                           % (member.head, level, member.level))
+            visit(member, holder, member.level)
 
-    visit(root, 0)
+    visit(root, "", 0)
+    return bad
+
+
+def _i6(doc, out) -> str:
+    """I6 문서 문법 — **Materialize 를 거친 IR₁ 트리**(`done.tree`)를 본다.
+
+    전에는 Materialize **이전** 태그 열로 트리를 따로 만들어 적형성만 봤고,
+    표 칸 안 제목이 표 안에서 연 절(F-13)을 알려진 실패로 두었다. 이제 칸
+    안 제목은 절을 열지 않으므로(D-129) 그 자리가 문법 위반이다.
+    """
+    bad = _grammar(_done(doc, out).tree)
     if not bad:
         return ""
-    return "적형성 깨짐 %d건 %s" % (len(bad),
-                                   ["%s 부모%d ≥ 자식%d" % x for x in bad[:3]])
+    return "문법 위반 %d건 %s" % (len(bad), bad[:3])
 
 
 # ── 진단 — 게이트가 아니다 ──────────────────────────────────────────────
@@ -244,8 +268,10 @@ def _d_skip(doc, out) -> str:
     문서 제목(`title`)은 절을 열지 않는 잎이지만 수준은 맨 위다 (D-133 ·
     D-144). 그래서 뿌리의 수준을 문서 제목의 수준으로 둔다 — 그 바로 아래
     단의 절은 건너뜀이 아니다.
+
+    I6 과 같은 트리(**IR₁** · `done.tree`)를 본다.
     """
-    root = tree.build(out.refined)
+    root = _done(doc, out).tree
     top = next((int(member.detail or 0) for member in root.members
                 if not isinstance(member, tree.Group)
                 and member.tag == "title"), 0)
@@ -847,6 +873,142 @@ def probe_f79() -> List[str]:
     return []
 
 
+# ── 합성 증인 ⑨ — **문서 문법의 눈** (D-129 · D-145 · 회의록 §7-4) ──────────
+#
+# 문법 검사(`_grammar`)가 위반을 내는 꼴이 상시 집합에 없을 수 있다. 그러면
+# 그 눈이 감겨 있어도 초록이다. 그래서 손으로 만든 IR₁ 트리 셋을 넣고, 낸
+# 위반을 **글자로 적은** 기댓값과 견준다 (AGENTS.md §6-5).
+#
+#     (가) 데이터 표 칸 안에서 열린 절   → 자리 위반
+#     (나) 부모와 수준이 같은 자식 절     → 수준 위반
+#     (다) 칸 안 제목은 잎 · 수준 1 → 3   → 위반 없음 (건너뜀은 진단이다)
+def _leaf(path: str, tag: str = "text", parent: str = "body"):
+    return refined.Node(path=path, tag=tag, parent=parent, text=path)
+
+
+def _grammar_trees():
+    group, cell = tree.Group, "body[1].r0c0"
+    opened = group(kind="table", head="body[1]", members=(
+        _leaf("body[1]", "table"),
+        group(kind="section", head=cell + "[0]", level=2,
+              members=(_leaf(cell + "[0]", "heading", cell),))))
+    kept = group(kind="table", head="body[1]", members=(
+        _leaf("body[1]", "table"), _leaf(cell + "[0]", "heading", cell)))
+    return (
+        ("(가) 칸 안 절", group(kind="root", members=(
+            group(kind="section", head="body[0]", level=1,
+                  members=(_leaf("body[0]", "heading"), opened)),)),
+         ["body[1].r0c0[0] — table 안에서 절을 연다"]),
+        ("(나) 같은 수준", group(kind="root", members=(
+            group(kind="section", head="body[0]", level=2, members=(
+                _leaf("body[0]", "heading"),
+                group(kind="section", head="body[2]", level=2,
+                      members=(_leaf("body[2]", "heading"),)))),)),
+         ["body[2] 부모2 ≥ 자식2"]),
+        ("(다) 맞는 꼴", group(kind="root", members=(
+            group(kind="section", head="body[0]", level=1, members=(
+                _leaf("body[0]", "heading"), kept,
+                group(kind="section", head="body[2]", level=3,
+                      members=(_leaf("body[2]", "heading"),)))),)),
+         []),
+    )
+
+
+def probe_grammar() -> List[str]:
+    """합성 증인 ⑨. **문법 검사가 칸 안 절과 수준 역전을 잡는가.**"""
+    bad = []
+    for name, root, want in _grammar_trees():
+        got = _grammar(root)
+        if got != want:
+            bad.append("합성⑨ %s — 위반이 %s 다 (기대 %s)"
+                       % (name, got, want))
+    return bad
+
+
+# ── 합성 증인 ⑩ — **칸 안 제목은 절을 열지 않고 칸 안에서 굵게** (D-129) ─────
+#
+# 표로 남는 데이터 표의 칸에 제목(`outlineLvl`)을 둔다. 제품 전체로 돌려
+# 셋을 본다. 넣는 글자와 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+#
+#     태그   칸 안 제목의 태그는 그대로다 — 추론을 잃지 않는다
+#     IR₁    문법 위반이 없다 — 칸 안에 절이 없다
+#     출력   칸 안 제목이 `**…**` 로 나간다. 같은 칸의 설명 문단과 이웃
+#            칸은 그대로다
+#
+# 맨 앞 행은 **꺼내는 가장자리 전폭 행**이고 제목과 문단을 함께 담는다.
+# 꺼낸 행은 표 밖이라 칸 안 제목 규칙이 걸리지 않고(D-146), 문단이 둘이라
+# 본문 제목도 아니다 — 평문 한 문단이다 (F-30 · D-74).
+#
+# 넷째 행은 **제목 표식이 `_plain` 의 판정에 섞이지 않는가**를 가른다 —
+# 이웃 칸이 원문에서 굵다. 표식을 판정 앞에 넣으면 행 전체가 굵은 행으로
+# 보여 둘 다 벗겨진다 (`| 둘째 제목 | 굵은 값 |`).
+#
+# 되돌림 변이 넷 — 칸마다 절을 다시 세움 · 굵게를 뺌 · 표식을 판정 앞에 넣음 ·
+# 꺼낸 행에도 표식 — 이 여기서 빨간불이다.
+CELL_HEAD_IN = ("문서 절", "머리 문단이다. 이 문서는 칸 안에 제목이 든 표 하나를 담는다.",
+                "꺼낸 행 제목", "꺼낸 행 설명", "머리 A", "머리 B",
+                "칸 제목", "설명 문단", "값", "둘째 제목", "굵은 값",
+                "꼬리 문단이다.")
+CELL_HEAD_PATH = "body[2].r2c0[0]"
+CELL_HEAD_LABEL = ("heading", "2")
+CELL_HEAD_OUT = (
+    "## 문서 절",
+    "머리 문단이다. 이 문서는 칸 안에 제목이 든 표 하나를 담는다.",
+    "꺼낸 행 제목<br>꺼낸 행 설명",
+    "| 머리 A | 머리 B |",
+    "| --- | --- |",
+    "| **칸 제목**<br>설명 문단 | 값 |",
+    "| **둘째 제목** | **굵은 값** |",
+    "꼬리 문단이다.",
+)
+
+
+def _cell_head_doc() -> str:
+    """증인 ⑩ 의 `.docx` — 제목 · 문단 · 4×2 데이터 표 · 문단."""
+    def para(text, level=None, bold=False):
+        ppr = ('<w:pPr><w:outlineLvl w:val="%d"/></w:pPr>' % level
+               if level is not None else "")
+        rpr = "<w:rPr><w:b/></w:rPr>" if bold else ""
+        return ('<w:p>%s<w:r>%s<w:t xml:space="preserve">%s</w:t></w:r></w:p>'
+                % (ppr, rpr, text))
+
+    (title, head, cut, cut_note, a, b, name, note, value, second, strong,
+     tail) = CELL_HEAD_IN
+    table = ("<w:tbl><w:tblPr/><w:tblGrid>"
+             + '<w:gridCol w:w="2000"/>' * 2 + "</w:tblGrid>"
+             + "<w:tr>" + _w_span(2, para(cut, 1), para(cut_note)) + "</w:tr>"
+             + "<w:tr>" + _w_cell(para(a)) + _w_cell(para(b)) + "</w:tr>"
+             + "<w:tr>" + _w_cell(para(name, 1), para(note))
+             + _w_cell(para(value)) + "</w:tr>"
+             + "<w:tr>" + _w_cell(para(second, 1))
+             + _w_cell(para(strong, bold=True)) + "</w:tr></w:tbl>")
+    body = para(title, 0) + para(head) + table + para(tail)
+    return _witness_zip("cellhead.docx", body)
+
+
+def probe_cell_head() -> List[str]:
+    """합성 증인 ⑩. **칸 안 제목이 절을 열지 않고 `**…**` 로 나가는가.**"""
+    bad = []
+    path = _cell_head_doc()
+    doc = parse.parse(path)
+    out = pipeline.run(doc)
+    done = materialize.apply(out.refined, out.tables, walk.tables(doc),
+                             pages=out.pages1)
+    label = next(((node.tag, node.detail) for node in done.nodes
+                  if node.path == CELL_HEAD_PATH), None)
+    if label != CELL_HEAD_LABEL:
+        bad.append("합성⑩ 태그 — %s 가 %s 다 (기대 %s)"
+                   % (CELL_HEAD_PATH, label, CELL_HEAD_LABEL))
+    got = _grammar(done.tree)
+    if got:
+        bad.append("합성⑩ IR₁ — 문법 위반 %s (기대 없음)" % got)
+    lines = _body_lines(path)
+    if lines != CELL_HEAD_OUT:
+        bad.append("합성⑩ 출력 — 줄이 %s 다 (기대 %s)"
+                   % (list(lines), list(CELL_HEAD_OUT)))
+    return bad
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 자르지 않는다** (D-48).
 
@@ -910,7 +1072,7 @@ def _r1_middle(doc, out) -> str:
 
 _INVARIANTS = (("I1\u2032 텍스트 보존 + σ", _i1), ("I2 라벨 하나", _i2),
                ("I3 선언 불변", _i3), ("I4 추적성", _i4),
-               ("I6 트리 적형성", _i6), ("R1 사이 자르기 없음", _r1_middle))
+               ("I6 문서 문법", _i6), ("R1 사이 자르기 없음", _r1_middle))
 
 # ── 알려진 실패 ─────────────────────────────────────────────────────
 #
@@ -931,7 +1093,6 @@ _INVARIANTS = (("I1\u2032 텍스트 보존 + σ", _i1), ("I2 라벨 하나", _i2
 # `I1′` 은 F-14(파트 안 표의 칸)와 F-16(σ 어긋남)이 함께 쓰므로, 원인을
 # 가리는 글 조각이 없으면 새 원인이 알려진 실패로 숨는다.
 KNOWN = (
-    ("I6", "부모", "F-13"),           # 표 셀 안 제목이 트리 적형성을 깬다
     ("I1′", "word/", "F-14"),    # 파트 안 표의 칸이 트리에 없다
     ("I2", "word/", "F-14"),
     ("I4", "word/", "F-14"),
@@ -969,14 +1130,15 @@ def witness_known() -> list:
     우리 코퍼스는 위반이 0건이라 전수로는 이 논리가 한 번도 실행되지 않는다.
     기댓값을 글자로 적는다 (AGENTS.md §6.5).
 
-        ("I6 트리 적형성", "부모2 ≥ 자식2")                 → F-13
+        ("I6 문서 문법", "부모2 ≥ 자식2")                   → **빈 글자**
         ("I1′ 텍스트 보존 + σ", "word/header1.xml[0]…")     → F-14
         ("I1′ 텍스트 보존 + σ", "(b) σ ↔ 최종 열 — …")       → F-16
         ("I1′ 텍스트 보존 + σ", "(c) 최종 열 ↔ 트리 잎 — …")  → **빈 글자**
         ("I3 선언 불변", "무엇이든")                         → **빈 글자**
 
     넷째가 핵심이다 — `F-29` 를 잡은 것이 `I1′ (c)` 이고, 그것이 알려진
-    실패로 숨으면 안 된다.
+    실패로 숨으면 안 된다. 첫째도 같다 — F-13 을 닫았으므로(D-129) I6
+    위반은 이제 어느 것도 알려진 실패가 아니다.
     """
     bad = _witness_marks()
     bad.extend(_witness_stale())
@@ -984,7 +1146,7 @@ def witness_known() -> list:
 
 
 def _witness_marks() -> list:
-    want = (("I6 트리 적형성", "부모2 ≥ 자식2", "F-13"),
+    want = (("I6 문서 문법", "부모2 ≥ 자식2", ""),
             ("I1′ 텍스트 보존 + σ",
              "word/header1.xml[0].r0c0[0] 에 라벨이 없다", "F-14"),
             ("I1′ 텍스트 보존 + σ", "(b) σ ↔ 최종 열 — 어긋났다",
@@ -1004,13 +1166,13 @@ def _witness_marks() -> list:
 def _witness_stale() -> list:
     """합성 증인 — **낡은 항목** 셈. 기댓값을 글자로 적는다.
 
-        발화한 것 = { ("I6","부모"), ("I1′","word/") }
+        발화한 것 = { ("I1′","word/") }
         기대 낡은 항목 = 3개  — ("I2","word/") · ("I4","word/") ·
                                ("I1′","(b) σ")
         발화한 것 = KNOWN 전부  → 낡은 항목 0개
     """
     bad = []
-    seen = {("I6", "부모"), ("I1\u2032", "word/")}
+    seen = {("I1\u2032", "word/")}
     got = stale_of(seen)
     if len(got) != 3:
         bad.append("낡은 항목 셈 — %d개 다 (기대 3개) %s"
@@ -1261,6 +1423,24 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ⑧ 통과 — 줄 머리가 블록 표지인 꺼낸 행 · 인용 줄을 "
           "본문으로 낸다")
+
+    note = probe_grammar()
+    if note:
+        print()
+        print("── 합성 증인 ⑨ (문서 문법의 눈) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑨ 통과 — 문법 검사가 칸 안 절과 수준 역전을 잡는다")
+    note = probe_cell_head()
+    if note:
+        print()
+        print("── 합성 증인 ⑩ (칸 안 제목) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑩ 통과 — 칸 안 제목은 태그를 지킨 채 절을 열지 않고 "
+          "`**…**` 로 나간다")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

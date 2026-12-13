@@ -12,6 +12,7 @@
     연속한 같은 갈래 목록 항목      →  list 묶음
     제목(수준 n) + 뒤따르는 것     →  section 묶음 (수준 n 이하 제목에서 닫힘)
                                    글자 없는 제목 · 문서 제목은 절을 열지 않는다
+                                   절은 문서 본문에서만 — 칸 안 제목은 잎이다
 
 ## 배치 표 해체는 여기서 한다 (D-145)
 
@@ -44,7 +45,9 @@
 **세로** — section 안에 section 이 들어간다 (수준 비교).
 **가로** — 표의 셀 안에서 같은 묶음을 다시 돈다. 노드의 `parent` 가 컨테이너
 경로이므로 컨테이너별로 나눠 돌리면 된다. 실측: 선언된 캡션 20 개 중 5 개가
-셀 안이다.
+셀 안이다. **절은 세우지 않는다** — 절은 문서 본문에서만 열리고(회의록 §7-4
+`Cell → (Block | CellHeading)*`), 표로 남는 표의 칸 안 제목은 태그를 지킨 채
+절을 열지 않는 잎이다 (D-129).
 
 ## 순서
 
@@ -472,7 +475,7 @@ def _nest(seq: List[Member]) -> Tuple[Member, ...]:
     **글자가 없는 제목은 절을 열지 않는다** (D-132) — 다른 블록과 같은 잎으로
     둔다. 열지 않으므로 닫지도 않는다. 문서 제목(`title`)도 잎이다 — 절을
     여는 것은 `heading` 뿐이다 (D-133 · 회의록 §7-4 `Doc → Title? Block*
-    Section*`).
+    Section*`). 칸 안에서는 부르지 않는다 (D-129).
     """
     root: List[Member] = []
     stack: List[Tuple[int, List[Member], str]] = []
@@ -503,7 +506,6 @@ def build(nodes: Tuple[refined.Node, ...]) -> Group:
     by_parent: Dict[str, List[refined.Node]] = collections.defaultdict(list)
     for node in nodes:
         by_parent[node.parent].append(node)
-    by_path = {node.path: node for node in nodes}
 
     # 셀 컨테이너(`body[1].r0c0`)를 먼저 묶고, 그 결과를 표 경로로 모은다.
     # 깊은 것부터 돌아야 중첩 표의 셀이 한 번에 올라온다.
@@ -518,18 +520,11 @@ def build(nodes: Tuple[refined.Node, ...]) -> Group:
         # `body[75]` 가 되어, 중첩 표의 셀이 바깥 표의 셀 앞으로 올라간다 —
         # 실측 `L2_complex body[75]`, I1 이 트리를 보게 된 뒤에 잡혔다.
         owner = parent.rsplit(".r", 1)[0]
-        # **풀리는 표의 칸은 절을 세우지 않는다** (D-145) — 칸의 내용이
-        # 바깥 열에 펼쳐지므로 그 안의 제목은 바깥 열에서 절을 연다
-        table = by_path.get(owner)
-        if table is not None and table.tag == "table" and _unwrapped(table):
-            cells[owner].extend(seq)
-        elif table is not None and table.tag == "table" \
-                and _row_of(owner, parent) in set().union(*_taken(table)):
-            # **꺼내는 행의 칸도 절을 세우지 않는다** (D-146) — 그 행은 표
-            # 밖이고, 제목 하나뿐인 행의 제목은 바깥 열에서 절을 연다
-            cells[owner].extend(seq)
-        else:
-            cells[owner].extend(_nest(seq))
+        # **칸 안에서는 절을 세우지 않는다** (D-129) — 절은 문서 본문에서만
+        # 열린다. 풀리는 표의 칸(D-145)과 꺼내는 행의 칸(D-146)은 내용이 표
+        # 밖에 놓이므로 그 안의 제목이 바깥 열에서 절을 연다. 표로 남는 표의
+        # 칸 안 제목은 절을 열지 않는 잎(`CellHeading`)이다 — 태그는 그대로다
+        cells[owner].extend(seq)
 
     # **`w:sdt` 는 본문 흐름의 투명한 포장이다** (D-56 · F-29). 그 안의
     # 블록은 `container` 가 `body` 인데 `parent` 가 `body[0]sdt` 다. 전에는

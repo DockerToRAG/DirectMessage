@@ -9,7 +9,8 @@
 ```text
 머리글        Front
 각주 정의      FootnoteDef — 쓴 절의 끝, 절 밖에서 쓰였으면 문서 끝
-절            펼친다 — IR₂ 에는 절 노드가 없다. 표 · 행 안의 절도 같다
+절            펼친다 — IR₂ 에는 절 노드가 없다. 칸 안에는 절이 없다 (D-129)
+칸 안 제목     칸 글자 안의 Strong (D-129) — `_plain` 판정 뒤에 넣는다
 쪽 표식        PageMark — 블록 앞. 목록은 묶음 앞 · 표는 캡션 앞
 제목          Heading — 수준 1~6 접기 · 접힘 기록 · 번호 앞붙임
 문단 · 캡션    Paragraph — 캡션은 Strong(표) · Emph(그 밖)
@@ -552,8 +553,8 @@ def _depths(root) -> Dict[str, int]:
     """절 머리 경로 → IR₁ 절 깊이 (D-132). 뿌리 바로 아래의 절이 1 이다.
 
     깊이는 그 절을 담은 **절**의 수 + 1 이다 — 표 · 행 · 그림 묶음은 세지
-    않는다. 표 칸 안의 절도 같은 셈이다 (그 표를 담은 절 아래). 파트는
-    내보내지 않으므로 보지 않는다.
+    않는다. 표 칸 안에는 절이 없다 — 칸 안 제목은 절을 열지 않는다
+    (D-129). 파트는 내보내지 않으므로 보지 않는다.
     """
     out: Dict[str, int] = {}
 
@@ -575,8 +576,8 @@ def _member(item, pen: _Pen,
             notes: Dict[str, str]) -> List[ir2.Block]:
     """member 하나. 절은 펼치고, 묶음은 종류대로 내리고, 잎은 문단이다.
 
-    표 · 행 · 그림 묶음 **안**에서도 이 함수를 지난다 — 표 칸의 절 · 목록 ·
-    중첩 표가 표 밖과 같은 규칙으로 내려간다.
+    표 · 행 · 그림 묶음 **안**에서도 이 함수를 지난다 — 표 칸의 목록 ·
+    중첩 표가 표 밖과 같은 규칙으로 내려간다. 칸 안에는 절이 없다 (D-129).
     """
     if isinstance(item, tree.Group) and item.kind == "section":
         out: List[ir2.Block] = []
@@ -1058,13 +1059,17 @@ def _segment(table: ir0.Table, rows: List[int], head: List[int],
         return []
     width = len(shape[0])
     lines = []
+    marks = []
     for place, line in zip(order, shape):
         cells = []
+        heads = []
         for column in range(width):
             cell = line[column] if column < len(line) else None
             paths = (_cell_index(table, cell, owner)
                      if cell is not None else [])
-            cells.append(_cell_text(paths, pen) if paths else [])
+            plain, marked = _cell_text(paths, pen) if paths else ([], None)
+            cells.append(plain)
+            heads.append(marked)
         if place in once:
             # 자르지 않은 전폭 행 — **글자를 한 번만** 낸다 (규칙 3 · F-21).
             #
@@ -1079,8 +1084,18 @@ def _segment(table: ir0.Table, rows: List[int], head: List[int],
                       0)
             cells = [cells[column] if column == at else []
                      for column in range(width)]
+            heads = [heads[column] if column == at else None
+                     for column in range(width)]
         lines.append(cells)
+        marks.append(heads)
     _plain(lines, width)
+    # **칸 안 제목의 표식은 `_plain` 뒤에 넣는다** (D-129 · `_cell_text`).
+    # 벗길지는 원문의 런 서식으로 정했고, 제목이 든 칸은 그 판정과 따로
+    # 제목 표식 벌을 낸다 — 제목 표식은 구조로 쓰인 굵게가 아니다
+    for row, heads in zip(lines, marks):
+        for column, marked in enumerate(heads):
+            if marked is not None:
+                row[column] = marked
     # **한 행뿐이면 머리 근거를 본다** (D-92 · 사용자 결정 2026-12-04).
     #
     #     근거 있다  `tblHeader` 또는 표 스타일 조건부의 머리 서식
@@ -1189,36 +1204,92 @@ def _cell_index(table: ir0.Table, cell: ir0.Cell, head: str) -> List[str]:
     return _INDEX.get(key, [])
 
 
-def _cell_text(paths, pen: _Pen) -> List[ir2.Inline]:
-    """셀 하나의 인라인. 여러 문단은 `<br>` 로 잇는다 (`emitter.md` §3 Q2)."""
+def _cell_text(paths, pen: _Pen
+               ) -> Tuple[List[ir2.Inline], Optional[List[ir2.Inline]]]:
+    """셀 하나의 인라인. 여러 문단은 `<br>` 로 잇는다 (`emitter.md` §3 Q2).
+
+    **두 벌을 돌려준다** — `(글자, 제목 표식)`. 제목 표식은 칸 안 제목
+    (`CellHeading`)을 굵게 감싼 꼴이고, 칸에 그런 제목이 없으면 `None`
+    이다 (D-129). 가르는 까닭은 `_plain` 이다 — 구조로 쓰인 굵게를 벗길지는
+    **원문의 런 서식**으로 정한다. 제목 표식이 그 판정에 섞이면 이웃 칸의
+    굵게가 벗겨지거나 제목 표식이 도로 벗겨진다. 제목 표식 벌은 표로 남는
+    칸(`_segment`)만 쓴다 — 꺼낸 행(`_edge_row`)은 표 밖이라 칸 안 제목
+    규칙이 걸리지 않는다 (D-146).
+    """
     out: List[ir2.Inline] = []
+    alt: List[ir2.Inline] = []
+    heads = False
     for path in paths:
         para = pen.source.get(path)
         if para is None:
             continue
         body = _squeeze(_inline(para.inlines, pen, True))
+        node = pen.node.get(path)
+        head = bool(body) and _cell_heading(node)
+        heads = heads or head
         mark = _cell_mark(path, pen)
-        if mark and body:
-            body = [ir2.Text(text="%s " % mark)] + body
         # **셀 안에서도 참조를 낸다.** 중첩 표를 꺼낸 자리가 바로 셀이다 —
         # 여기서 빼면 `(중첩 표 6-1 참조)` 가 사라진다 (`L2_complex:195`)
-        node = pen.node.get(path)
         pointer = _attr(node, "ref_label") if node is not None else ""
-        if pointer:
-            body = _strip(_merged(
-                body + [ir2.Text(text=" (중첩 표 %s 참조)" % pointer)]))
+        tails: List[ir2.Inline] = []
         for shot in _pictures(para):
             if isinstance(shot, ir0.Chart):
-                tail: ir2.Inline = ir2.Strong(
-                    inlines=(ir2.Text(text="[차트]"),))
+                tails.append(ir2.Strong(inlines=(ir2.Text(text="[차트]"),)))
             else:
-                tail = ir2.Image(url=pen.image(shot.target))
-            body = _strip(body + [ir2.Text(text=" "), tail])
-        if body:
-            if out:
-                out.append(ir2.RawInline(html="<br>"))
-            out.extend(body)
-    return _merged(out)
+                tails.append(ir2.Image(url=pen.image(shot.target)))
+        for got, into in ((body, out), (_bolded(body) if head else body,
+                                        alt)):
+            if mark and got:
+                got = [ir2.Text(text="%s " % mark)] + got
+            if pointer:
+                got = _strip(_merged(
+                    got + [ir2.Text(text=" (중첩 표 %s 참조)" % pointer)]))
+            for tail in tails:
+                got = _strip(got + [ir2.Text(text=" "), tail])
+            if got:
+                if into:
+                    into.append(ir2.RawInline(html="<br>"))
+                into.extend(got)
+    return _merged(out), (_merged(alt) if heads else None)
+
+
+def _bolded(body: List[ir2.Inline]) -> List[ir2.Inline]:
+    """칸 안 제목을 굵게 감싼다 (D-129).
+
+    **줄 전체를 감싼 강조는 벗기고 감싼다** — 겹치면 `****…****` 다 (캡션과
+    같은 꼴). **앞뒤의 칸 안 줄바꿈(`<br>`)과 공백은 감싸지 않고 밖에
+    둔다** — 런의 앞뒤 공백을 밖에 두는 것(`_wrap`)과 같은 까닭이다.
+    """
+    head, tail = 0, len(body)
+    while head < tail and isinstance(body[head], ir2.RawInline):
+        head += 1
+    while tail > head and isinstance(body[tail - 1], ir2.RawInline):
+        tail -= 1
+    inner = list(body[head:tail])
+    middle = _unmark(inner)
+    if not middle:
+        return list(body)
+    lead, trail = list(body[:head]), list(body[tail:])
+    if isinstance(inner[0], ir2.Text):
+        text = inner[0].text
+        if text[:len(text) - len(text.lstrip())]:
+            lead.append(ir2.Text(text=text[:len(text) - len(text.lstrip())]))
+    if isinstance(inner[-1], ir2.Text):
+        text = inner[-1].text
+        if text[len(text.rstrip()):]:
+            trail.insert(0, ir2.Text(text=text[len(text.rstrip()):]))
+    return lead + [ir2.Strong(inlines=tuple(middle))] + trail
+
+
+def _cell_heading(node) -> bool:
+    """칸 안 제목(`CellHeading`)인가 — 칸에 든 **글자 있는 제목** 잎.
+
+    IR₁ 은 칸 안에서 절을 세우지 않으므로 그 제목은 절을 열지 않는 잎이다
+    (D-129). 글자 없는 제목은 제목 구실을 하지 않는다 (D-132). 풀리는 표의
+    칸(D-145)은 IR₁ 이 바깥 열에 펼쳤으므로 여기 오지 않는다.
+    """
+    return (node is not None and node.tag == "heading"
+            and bool(node.text.strip()))
 
 
 def _cell_mark(path: str, pen: _Pen) -> str:
@@ -1302,7 +1373,10 @@ def _edge_row(group: tree.Group, owner,
     if table is None or not table.rows[index].cells:
         return []
     paths = _cell_index(table, table.rows[index].cells[0], owner.path)
-    got = _strip(_cell_text(paths, pen))
+    # **글자 벌만 쓴다** — 꺼낸 행은 표 밖이라 칸 안 제목 규칙(D-129)이
+    # 걸리지 않는다 (D-146)
+    plain, _ = _cell_text(paths, pen)
+    got = _strip(plain)
     return [ir2.Paragraph(inlines=tuple(got), src=paths[0])] if got else []
 
 
