@@ -15,10 +15,11 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 세 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 네 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
-(F-92) 고정한다. 셋 다 기댓값을 글자로 적는다.
+(F-92), `witness_tall()` 이 **쪽 높이를 넘는 블록이 걸친 쪽을 세는가**를
+(F-93) 고정한다. 넷 다 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가 — 실측
 
@@ -463,6 +464,94 @@ def witness_cache(bad: list) -> None:
                        % (tag, told, kind))
 
 
+def witness_tall(bad: list) -> None:
+    """합성 증인 — **쪽 높이를 넘는 블록이 걸친 쪽을 센다** (F-93 · D-108).
+
+    캐시가 없는 문서에서 추정기는 블록이 쪽 높이를 넘으면 그 블록 안에서 쪽이
+    넘어간다고 센다. 그 넘김을 **블록 안 경계**(`inside ≥ 1`)로 더해야 뒤의
+    쪽 번호가 그것을 세고 그 블록의 `span` 이 범위가 된다. 전에는 쪽 번호를
+    다시 매기는 자리가 경계만 세어 그 넘김을 버렸다 — 걸친 블록이 한 쪽으로
+    나오고 그 뒤의 쪽 번호가 모두 작았다.
+
+    쪽 높이는 1000 twip 이다. 큰 표는 행 다섯이 `trHeight` 500 이라 2500 twip
+    (쪽 높이의 2.5배)이고, 문단 높이는 `lineRule="exact"` 로 정한다. 기댓값을
+    **글자로 적는다** (§6.5).
+
+        ㉠ 큰 표 · 문단 400              [Page_1-3] · [Page_3]
+           문단이 표 끝 쪽의 남은 500 에 들어간다
+        ㉡ 큰 표 · 문단 600              [Page_1-3] · [Page_4]
+           남은 500 을 넘어 다음 쪽에서 시작한다
+        ㉢ 문단 400 · 큰 표 · 문단 400   [Page_1] · [Page_2-4] · [Page_4]
+           표가 남은 600 에 들어가지 않아 2쪽에서 시작한다
+        ㉣ ㉠ 의 표 셋째·다섯째 행 머리에 캐시 — 캐시 문서이고 ㉠ 과 같다
+
+    **블록 안 경계의 뜻은 캐시의 것과 같다** — 그 블록 안 k 번째 쪽 넘김이고
+    `page` 는 그것이 여는 쪽이다. ㉠ 의 추정 경계와 ㉣ 의 캐시 경계가 같은
+    `(block, inside, page)` 열을 내는지 본다.
+
+        ㉤ 큰 표 안에 선언된 쪽 나눔(`w:br`)이 있다     더한 경계 0
+           블록 안 자리를 모르므로 추정 넘김을 선언 경계와 한 줄로 셀 수
+           없다 — 그 블록의 넘김은 선언이 맡는다 (`pages.refine`)
+    """
+    page = (ir0.Section(page=(ir0.Length(12000, "twip"),
+                              ir0.Length(1000, "twip"))),)
+
+    def para(height, *inlines, marks=()):
+        spacing = ir0.Prop(attrs=(("line", str(height)),
+                                  ("lineRule", "exact")))
+        return ir0.Paragraph(inlines=inlines or (ir0.Run(text="가"),),
+                             props={"pPr/spacing": spacing},
+                             page_marks=marks)
+
+    def table(*cells):
+        """행마다 칸 하나 · `trHeight` 500."""
+        high = {"trPr/trHeight": ir0.Prop(attrs=(("val", "500"),))}
+        return ir0.Table(rows=tuple(
+            ir0.Row(cells=(ir0.Cell(blocks=(cell,)),), props=high)
+            for cell in cells))
+
+    def made(body):
+        """본문 → (표지 열, 블록 안 경계 열, 더한 경계 수)."""
+        labels = pipeline.run(ir0.Document(body=body, sections=page))
+        nodes = tuple(refined.Node(path="body[%d]" % i, tag="text")
+                      for i in range(len(body)))
+        shown = []
+        for node in materialize._carry_pages(nodes, labels.pages1):
+            mark = lower.page_mark(node)
+            if mark is not None:
+                shown.append(emit._BLOCK[type(mark)](mark))
+        inner = [(b.block, b.inside, b.page) for b in labels.bounds1
+                 if b.inside]
+        return shown, inner, len(labels.bounds1) - len(labels.bounds0)
+
+    plain = table(*(para(400) for _ in range(5)))
+    cached = table(para(400), para(400), para(400, marks=(0,)), para(400),
+                   para(400, marks=(0,)))
+    declared = table(para(400), para(400),
+                     para(400, ir0.Run(text="가"), ir0.Break(kind="page"),
+                          ir0.Run(text="가")),
+                     para(400), para(400))
+    first = [("body[0]", 1, 2), ("body[0]", 2, 3)]
+    for tag, body, want, inner in (
+            ("㉠", (plain, para(400)), ["[Page_1-3]", "[Page_3]"], first),
+            ("㉡", (plain, para(600)), ["[Page_1-3]", "[Page_4]"], first),
+            ("㉢", (para(400), plain, para(400)),
+             ["[Page_1]", "[Page_2-4]", "[Page_4]"],
+             [("body[1]", 1, 3), ("body[1]", 2, 4)]),
+            ("㉣", (cached, para(400)), ["[Page_1-3]", "[Page_3]"], first)):
+        shown, got, _ = made(body)
+        if shown != want:
+            bad.append("증인%s — 표지가 %r 다 (기대 %r). **걸친 블록의 "
+                       "넘김을 쪽 번호에서 버렸다**" % (tag, shown, want))
+        if got != inner:
+            bad.append("증인%s — 블록 안 경계가 %r 다 (기대 %r)"
+                       % (tag, got, inner))
+    _, _, added = made((declared, para(400)))
+    if added:
+        bad.append("증인㉤ — 선언된 쪽 나눔이 있는 블록에 경계 %d개를 "
+                   "더했다 (기대 0)" % added)
+
+
 def marks(case: str, path: str, bad: list) -> None:
     """**쪽 표지 완전성** (F-28 · D-54).
 
@@ -536,6 +625,7 @@ def main(argv=()) -> int:
     witness(bad)
     witness_rows(bad)
     witness_cache(bad)
+    witness_tall(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     for path in found:

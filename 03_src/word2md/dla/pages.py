@@ -373,6 +373,19 @@ def refine(doc: ir0.Document, bounds, scale):
     없다는 뜻이라 틀리고, `cached_low` 는 `CE ≥ τ` 를 **재서 얻은** 표시인데
     `y_j` 가 모두 0 이면 `τ = H_b(0) = 0` 이라 어떤 문서든 그쪽으로 떨어진다 —
     판정이 아니라 식의 퇴화다. 캐시를 쓴다는 기본(기준 문서 §6)이 남는다.
+
+    ## 걸친 블록의 넘김도 경계다
+
+    추정기가 블록이 쪽 높이를 넘는다고 세면, 넘어가는 자리마다 **블록 안
+    경계**(`inside ≥ 1` · `estimated`)를 더한다 (F-93). 쪽 번호는 아래에서
+    경계만으로 다시 매기므로, 경계로 남기지 않은 넘김은 사라진다 — 걸친
+    블록이 한 쪽으로 나오고 그 뒤의 쪽 번호가 모두 작았다. `inside` 는 캐시의
+    블록 안 경계와 같은 뜻이다 — 그 블록 안 k 번째 쪽 넘김이고 `page` 는
+    그것이 여는 쪽이다.
+
+    `P₀` 의 블록 안 경계(선언된 `w:br`)가 이미 있는 블록에는 더하지 않는다.
+    추정기는 블록 안의 자리를 모르므로 추정 넘김을 선언 경계와 한 줄의
+    순서로 셀 수 없다 — 그 블록의 넘김은 선언이 맡는다.
     """
     from . import heights as _heights
 
@@ -417,6 +430,8 @@ def refine(doc: ir0.Document, bounds, scale):
     usable = all(f.usable for f in box.values()) if box else False
     extra: List[Boundary] = []
     if kind == "estimated" and usable:
+        # `P₀` 의 블록 안 경계가 이미 있는 블록 — 추정 넘김을 더하지 않는다
+        split = {int(b.block[len("body["):-1]) for b in bounds if b.inside}
         page_no = 1
         filled = 0
         for index in range(len(doc.body)):
@@ -438,10 +453,19 @@ def refine(doc: ir0.Document, bounds, scale):
                                                   limit),)))
                 filled = 0
             filled += tall[index]
-            # 한 블록이 쪽 높이를 넘으면 그 블록이 여러 쪽에 걸친다
+            # 한 블록이 쪽 높이를 넘으면 그 블록이 여러 쪽에 걸친다. 넘어가는
+            # 자리마다 **블록 안 경계**로 남긴다 — 머리말 "걸친 블록의 넘김도
+            # 경계다"
+            inside = 0
             while filled > limit:
-                filled -= limit
                 page_no += 1
+                if index not in split:
+                    inside += 1
+                    extra.append(Boundary(
+                        block="body[%d]" % index, inside=inside,
+                        page=page_no, source="estimated",
+                        sources=("height %d>%d" % (filled, limit),)))
+                filled -= limit
 
     merged = tuple(sorted(
         tuple(bounds) + tuple(extra),
