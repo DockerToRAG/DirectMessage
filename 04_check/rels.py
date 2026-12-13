@@ -15,7 +15,8 @@
 
 이미지 경로는 정답지와 직접 대조할 수 없다. 정답지가 `media/img003.jpg` 처럼
 **출력용으로 이름을 바꿔 적기** 때문이고(원본은 `fig_b.jpg`), 그 이름 정책은
-Emitter 소관이다. 그래서 여기서는 해결률만 본다.
+Emitter 소관이다. 그래서 정답지와는 해결률만 견준다. 이름의 **확장자**는
+④ 의 합성 증인이 본다.
 
 **③ `Target` 의 두 꼴이 어떻게 풀리는가** — 합성 증인 (F-40).
 
@@ -45,6 +46,21 @@ OPC 에서 `Target` 은 두 가지다. `/` 로 시작하면 **패키지 뿌리**
 그 둘은 고치기 전에도 초록이고, 각각을 겨눈 변이가 보고서 §4.4 에 있다.
 (가)와 (나)는 **파트를 되찾는가**까지 본다 — 그것이 F-40 의 증상이다.
 
+**④ 미디어 이름의 확장자를 무엇으로 정하는가** — 합성 증인 (F-43 · Q-41).
+
+`Target` 의 확장자는 선언이고 바이트가 실물이다. **바이트 머리가 알려진
+꼴인데 확장자가 그 꼴의 것이 아니면 그 꼴의 확장자**로 낸다. 맞으면 이름
+그대로이고, 꼴을 모르면 `Target` 의 확장자 그대로다. `[Content_Types].xml`
+은 보지 않는다 — 증인은 실례(F-43)처럼 `bin → image/png` 을 적어 둔다.
+CLI 의 변환(`convert`)을 불러 링크와 내보낸 이름 · 바이트를 함께 본다.
+
+    (마) `.bin`  · JPEG 머리   → `img001.jpg`
+    (바) `.png`  · PNG 머리    → `img002.png`   그대로
+    (사) `.bin`  · 모르는 머리  → `img003.bin`   그대로
+    (아) `.jpeg` · JPEG 머리   → `img004.jpeg`  `.jpg` 로 바꾸지 않는다
+
+번호는 내보낸 순서다. 바이트는 원문 그대로 나가야 한다 — 이름만 바뀐다.
+
 사용법:
 
     PYTHONPATH=03_src python3 04_check/rels.py
@@ -65,6 +81,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import ir0, parse                      # noqa: E402
+from word2md.__main__ import convert                # noqa: E402
 from word2md import rels as product                 # noqa: E402
 from word2md.dla import walk                        # noqa: E402
 
@@ -128,6 +145,40 @@ _FOOTER = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
            '<w:ftr %s><w:p><w:r><w:t xml:space="preserve">%s</w:t></w:r>'
            "</w:p></w:ftr>" % (_W, PART_TEXT))
 
+# 증인 ④ — 미디어 (F-43 · Q-41). `(Target, 바이트, 기대 이름)`. 기대 이름은
+# **글자로 적는다** — 제품의 서명 표에서 끌어오지 않는다. 바이트는 서로
+# 다르게 둔다 — 같으면 이름이 뒤바뀌어도 바이트 대조가 못 본다
+_JPEG = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01"
+_PNG = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+MEDIA = (
+    ("media/one.bin", _JPEG + b"(ma)", "media/img001.jpg"),         # (마)
+    ("media/two.png", _PNG + b"(ba)", "media/img002.png"),          # (바)
+    ("media/three.bin", b"\x00\x11\x22\x33(sa)", "media/img003.bin"),  # (사)
+    ("media/four.jpeg", _JPEG + b"(a)", "media/img004.jpeg"),       # (아)
+)
+_IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
+_MEDIA_TYPES = (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+    'content-types"><Default Extension="xml" ContentType='
+    '"application/xml"/><Default Extension="bin" ContentType="image/png"/>'
+    '<Override PartName="/word/document.xml" ContentType="application/'
+    'vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+    "</Types>")
+_PIC = ('<w:p><w:r><w:drawing><wp:inline><wp:extent cx="9525" cy="9525"/>'
+        '<wp:docPr id="%d" name="그림 %d"/><a:graphic><a:graphicData uri='
+        '"http://schemas.openxmlformats.org/drawingml/2006/picture">'
+        '<pic:pic><pic:blipFill><a:blip r:embed="rImg%d"/></pic:blipFill>'
+        "</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>"
+        "</w:r></w:p>")
+_DRAW_NS = (
+    'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/'
+    'wordprocessingDrawing" '
+    'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+    'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" '
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/'
+    'relationships"')
+
 
 def _refs(doc: ir0.Document):
     """본문의 `Drawing`·`Hyperlink` 를 경로와 함께 낸다."""
@@ -190,6 +241,48 @@ def _made(name: str, target: str) -> str:
     return path
 
 
+def _media_docx() -> str:
+    """증인 ④ 의 `.docx` — 본문 문단마다 그림 하나, `MEDIA` 의 차례로."""
+    path = os.path.join(_scratch(), "media.docx")
+    body = "".join(_PIC % (index, index, index)
+                   for index in range(1, len(MEDIA) + 1))
+    doc = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+           "<w:document %s %s><w:body>%s</w:body></w:document>"
+           % (_W, _DRAW_NS, body))
+    doc_rels = _HEAD + "".join(
+        '<Relationship Id="rImg%d" Type="%simage" Target="%s"/>'
+        % (index, _RT, target)
+        for index, (target, _, _) in enumerate(MEDIA, 1)) + "</Relationships>"
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", _MEDIA_TYPES)
+        zf.writestr("_rels/.rels", _PKG_RELS)
+        zf.writestr("word/document.xml", doc)
+        zf.writestr("word/_rels/document.xml.rels", doc_rels)
+        for target, blob, _ in MEDIA:
+            zf.writestr("word/" + target, blob)
+    return path
+
+
+def media(bad: list) -> None:
+    """증인 ④ — 미디어 이름의 확장자를 바이트 머리로 정하는가 (F-43)."""
+    markdown, blobs = convert(_media_docx())
+    links = tuple(_IMAGE.findall(markdown))
+    want = tuple(name for _, _, name in MEDIA)
+    print("  %-18s %s" % ("증인 미디어 %d" % len(MEDIA), " · ".join(
+        "%s→%s" % (target.rsplit("/", 1)[-1], link.rsplit("/", 1)[-1])
+        for (target, _, _), link in zip(MEDIA, links))))
+    if links != want:
+        bad.append("증인 미디어 — 링크가 %s 다 (기대 %s)"
+                   % (list(links), list(want)))
+    if sorted(blobs) != sorted(want):
+        bad.append("증인 미디어 — 내보낸 이름이 %s 다 (기대 %s)"
+                   % (sorted(blobs), sorted(want)))
+    for target, blob, name in MEDIA:
+        if name in blobs and blobs[name] != blob:
+            bad.append("증인 미디어 — %s 의 바이트가 %s 의 것이 아니다"
+                       % (name, target))
+
+
 def targets(bad: list) -> None:
     """증인 (가)~(라) — `Target` 네 꼴이 어떻게 풀리는가 (F-40)."""
     got = product.Rels(
@@ -234,6 +327,7 @@ def main() -> int:
     bad: list = []
     targets(bad)
     parts(bad)
+    media(bad)
     for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
                                                 "*.golden.md"))):
         case = os.path.basename(golden)[:-len(".golden.md")]
@@ -246,7 +340,8 @@ def main() -> int:
     print()
     for line in bad:
         print("   %s" % line)
-    print("증인 — Target 4꼴 · 파트 2 · 어긋남 %d건" % len(bad))
+    print("증인 — Target 4꼴 · 파트 2 · 미디어 %d · 어긋남 %d건"
+          % (len(MEDIA), len(bad)))
     print("참조 해결과 정답지 URL: %s" % ("전부 일치" if good else "불일치 있음"))
     return 0 if good and not bad else 1
 

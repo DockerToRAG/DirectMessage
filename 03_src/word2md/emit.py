@@ -302,11 +302,15 @@ _INLINE = {
 
 
 def render(doc: ir0.Document, labels, result,
-           prefix: str = "media") -> Output:
+           prefix: str = "media", read=None) -> Output:
     """IR₁ 트리를 Markdown 으로 — **ℓ 로 IR₂ 를 만들고 E 로 찍는다** (D-122).
 
     `prefix` 는 이미지 링크의 접두사다 (D-38). 기본값이 `media` 이므로
     `render(doc, labels, result)` 를 그대로 부르는 쪽은 전과 같다.
+
+    `read` 는 미디어 파트의 바이트를 주는 함수다 (`target → bytes | None`).
+    그림 이름의 확장자를 바이트 머리로 정하는 데 쓴다 (F-43). 주지 않으면
+    `Target` 의 확장자 그대로다 — 묶음 없이 IR₀ 만 가진 쪽이 그렇게 부른다.
     """
     source: Dict[str, ir0.Paragraph] = {}
     for site in _sites(doc):
@@ -341,7 +345,7 @@ def render(doc: ir0.Document, labels, result,
                 show = "e" + note.ident
             marks[(lower.NOTE_KINDS[part.kind], note.ident)] = (show, body)
     pen = lower._Pen(source, tables, marks, result.nodes, prefix=prefix,
-                     numbers=labels.numbers)
+                     numbers=labels.numbers, read=read)
 
     document = lower.lower(doc, result, pen)
     return Output(markdown=_write(document), media=tuple(pen.media),

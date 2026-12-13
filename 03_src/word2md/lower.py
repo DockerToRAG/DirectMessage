@@ -76,6 +76,42 @@ from .ir1 import tree
 NOTE_KINDS = {"footnotes": "footnote", "endnotes": "endnote"}
 NoteKey = Tuple[str, str]          # (종류, w:id)
 
+# 미디어의 꼴 — **바이트 머리(서명)로 안다** (F-43 · Q-41).
+#
+# `(서명, 그 꼴의 확장자, 그 꼴로 맞다고 보는 확장자)`. 서명은 `(자리, 바이트)`
+# 의 묶음이고 **모두** 맞아야 그 꼴이다.
+#
+# 이름의 확장자는 `Target` 이 선언한 것을 쓴다. 바이트가 알려진 꼴인데
+# 확장자가 그 꼴의 것이 아니거나 없을 때**만** 그 꼴의 확장자로 바꾼다 —
+# 선언이 바이트와 실제로 어긋난 자리에서만 "선언을 믿는다" 를 넘는다. 맞으면
+# 이름 그대로이고(`.jpeg` 를 `.jpg` 로 바꾸지 않는다 · 대소문자를 가리지
+# 않는다), 꼴을 모르면 `Target` 의 확장자다. `[Content_Types].xml` 은 보지
+# 않는다 — 그 선언도 바이트와 어긋난 실례가 있다 (F-43)
+MEDIA_KINDS = (
+    (((0, b"\x89PNG\r\n\x1a\n"),), ".png", (".png",)),
+    (((0, b"\xff\xd8\xff"),), ".jpg", (".jpg", ".jpeg", ".jpe", ".jfif")),
+    (((0, b"GIF87a"),), ".gif", (".gif",)),
+    (((0, b"GIF89a"),), ".gif", (".gif",)),
+    (((0, b"BM"),), ".bmp", (".bmp", ".dib")),
+    (((0, b"II*\x00"),), ".tif", (".tif", ".tiff")),
+    (((0, b"MM\x00*"),), ".tif", (".tif", ".tiff")),
+    (((0, b"RIFF"), (8, b"WEBP")), ".webp", (".webp",)),
+    (((0, b"\x01\x00\x00\x00"), (40, b" EMF")), ".emf", (".emf",)),
+    (((0, b"\xd7\xcd\xc6\x9a"),), ".wmf", (".wmf",)),    # 배치형 머리
+    (((0, b"\x01\x00\x09\x00"),), ".wmf", (".wmf",)),    # 일반 머리 · 메모리
+    (((0, b"\x02\x00\x09\x00"),), ".wmf", (".wmf",)),    # 일반 머리 · 디스크
+)
+
+
+def _extension(target: str, blob: Optional[bytes]) -> str:
+    """미디어 이름의 확장자. 규칙은 `MEDIA_KINDS` 의 주석이다."""
+    ext = os.path.splitext(target)[1]
+    for marks, own, accept in MEDIA_KINDS:
+        if blob and all(blob[at:at + len(sign)] == sign
+                        for at, sign in marks):
+            return ext if ext.lower() in accept else own
+    return ext or ".png"
+
 
 class _Pen:
     """ℓ 의 상태. **세는 것**만 담는다.
@@ -85,8 +121,11 @@ class _Pen:
     """
 
     def __init__(self, source, tables, footnotes, nodes=(),
-                 prefix: str = "media", numbers=()):
+                 prefix: str = "media", numbers=(), read=None):
         self.prefix = prefix            # 이미지 링크 접두사 (D-38)
+        # 미디어 파트의 바이트를 주는 함수 (`target → bytes | None`). 이름의
+        # 확장자를 정하는 데만 쓴다 (F-43). 없으면 `Target` 의 확장자다
+        self.read = read
         # 자동 번호의 글자 (S-2). `DN` 이 만든 라벨이고 **여기서 만들지
         # 않는다** — 표지를 두 곳에서 세면 한쪽만 고쳐진다
         self.numbers = {one.path: one for one in numbers}
@@ -128,9 +167,13 @@ class _Pen:
         접두사는 `render(prefix=...)` 가 준다 — `--media` 가 가리키는 자리를
         출력 `.md` 기준 상대 경로로 받는다 (D-38). 못박아 두면 `--media` 에
         다른 이름을 줬을 때 **링크가 깨진다.**
+
+        확장자는 바이트 머리가 선언과 어긋날 때 바이트를 따른다 (F-43 ·
+        `MEDIA_KINDS`).
         """
         if target not in self._seen:
-            ext = os.path.splitext(target)[1] or ".png"
+            blob = self.read(target) if self.read is not None else None
+            ext = _extension(target, blob)
             name = "%s/img%03d%s" % (self.prefix, len(self._seen) + 1, ext)
             self._seen[target] = name
             self.media.append((target, name))
