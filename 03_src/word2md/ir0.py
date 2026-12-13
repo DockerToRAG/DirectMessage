@@ -699,7 +699,9 @@ class NumLevel:
     ilvl: int = 0
     start: Optional[int] = None   # w:start 또는 w:startOverride 의 실효값
     # `w:startOverride` 선언 자체. `None` = 선언이 없었다. `start` 와 값이
-    # 같아도 뜻이 다르다 — **읽는 패스는 아직 없다** (사실만 남긴다)
+    # 같아도 뜻이 다르다 — 읽는 자리는 `dla/numbers.py` 하나이고 선언이
+    # **있는지**만 묻는다(값은 `start` 가 든다). 있으면 그 실례를 처음 쓰는
+    # 문단에서 공유 카운터를 다시 시작시킨다 (D-105 · F-58)
     start_override: Optional[int] = None   # w:startOverride
     fmt: str = ""                 # w:numFmt
     text: str = ""                # w:lvlText

@@ -387,8 +387,9 @@ def _table_group(node: refined.Node, inner: List[Member]) -> List[Member]:
 def _rows_of(table: str, members: Tuple[Member, ...]) -> List[Member]:
     """셀 members 를 **`w:tr` 단위 묶음**으로 모은다 (D-18).
 
-    `row_join` 이 실린 표에서만 부른다. 행은 `w:tr` 로 IR₀ 에 **있는** 요소
-    이므로 합성 노드가 아니고, 묶음은 **순서를 바꾸지 않는다** — 깊이만 생긴다.
+    `row_join` 이 실린 표에서만 부른다. 행 묶음은 **그릇**이다 — 잎은 IR₀
+    에서만 오고 그릇은 만들 수 있다 (D-127 · 지시문 2단계). 행은 `w:tr` 로
+    IR₀ 에 **있는** 요소이고, 묶음은 **순서를 바꾸지 않는다** — 깊이만 생긴다.
 
     행을 알 수 없는 member(경로가 이 표의 격자 모양이 아닌 것)는 **그대로
     둔다.** 묶지 못한 것을 버리면 노드가 사라지고 잎 불변식이 깨진다.

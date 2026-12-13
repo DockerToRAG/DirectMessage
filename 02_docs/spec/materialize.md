@@ -6,8 +6,8 @@
 볼 수 있다.
 
 ```text
-IR₀  →  DLA(라벨)  →  IR₁(평면)  →  **Materialize**  →  트리  →  Emitter
-                                    배치 · splice · 이동 기록
+IR₀  →  DLA(라벨)  →  태그 열  →  **Materialize**  →  IR₁(트리)  →  Emitter
+                                  배치 · splice · 이동 기록
 ```
 
 DLA 는 `dla-v1` 로 동결됐다. 이후 DLA 변경은 **Emitter 출력에서 발견된
@@ -182,7 +182,8 @@ body[65]  caption   '그림 4. 풋형 장착 형식'
 ### M4. `table/data` 셀 안의 중첩 표는 바깥 표 뒤로 추출한다
 
 바깥 표 **단위**의 바로 뒤에 둔다 (`reason = nested_table`) — 단위이므로 그
-표의 캡션 뒤다. 합성 노드를 만들지 않고 `attrs` 로 맥락을 싣는다.
+표의 캡션 뒤다. 새 잎을 만들지 않고 `attrs` 로 맥락을 싣는다 (§1-1 — 잎은
+IR₀ 에서만 온다).
 
 ```text
 추출한 표         attrs.origin = {caption_number, seq, row_label, col_label}
@@ -226,8 +227,8 @@ IR₁           `w:tr` 단위 행 묶음을 만든다    Group(kind="row")
 Emitter       자식의 렌더링을 이어 붙인다      한 칸 공백
 ```
 
-**합성 노드가 아니다.** 행은 `w:tr` 로 IR₀ 에 있는 요소이고, 묶음은 순서를
-바꾸지 않는다. 풀기만 하면 `문서번호` · `:` · `Tech-…` 가 블록 셋이 되어
+**행 묶음은 그릇이다** (§1-1 — 그릇은 만들 수 있다). 행은 `w:tr` 로 IR₀ 에
+있는 요소이고, 묶음은 순서를 바꾸지 않는다. 풀기만 하면 `문서번호` · `:` · `Tech-…` 가 블록 셋이 되어
 키와 값이 끊긴다 — 청킹에서 서로를 잃는다.
 
 ---

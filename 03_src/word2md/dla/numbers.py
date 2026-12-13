@@ -239,10 +239,11 @@ def label(doc: ir0.Document,
     # 카운터를 두는 자리(`_seat`) → ilvl → 카운터. 형제 `numId` 는 **한
     # 자리를 공유한다** (D-105)
     counter: Dict[Tuple[str, str], Dict[int, int]] = {}
-    # `w:startOverride` 를 이미 쓴 `numId`. 선언은 그 **실례를 처음 쓰는
-    # 문단에서** 한 번 쓰이고 거기서 끝난다 (F-58) — 수준마다 따로 쓰이지
-    # 않는다. **순회하지 않는다** — 들었는지만 묻는다 (`AGENTS.md` §2-3:
-    # `set` 순회를 출력 순서에 쓰지 않는다)
+    # 이미 쓴 실례(`numId`) — 선언이 있든 없든 그 실례를 쓴 문단이 하나라도
+    # 지나갔으면 든다. 선언은 그 **실례를 처음 쓰는 문단에서** 한 번 쓰이고
+    # 거기서 끝난다 (F-58) — 수준마다 따로 쓰이지 않는다. **순회하지
+    # 않는다** — 들었는지만 묻는다 (`AGENTS.md` §2-3: `set` 순회를 출력
+    # 순서에 쓰지 않는다)
     used = set()
     # abstractNumId → 그것을 가리키는 numId 들. **선언 순서**라 결정적이다
     family: Dict[str, List[str]] = {}

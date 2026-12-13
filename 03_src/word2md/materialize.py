@@ -330,7 +330,8 @@ def _extract_nested(nodes: List[refined.Node], tables, tsites,
     표를 셀 안에 두면 GFM 으로 낼 수 없고, 셀 안에서 평탄화하면 행·열 관계가
     한 칸에 뭉개진다. 꺼내는 것이 **둘 다 피하는 유일한 길**이다.
 
-    **합성 노드를 만들지 않는다.** 맥락은 `attrs` 로 간다 (명세 §1-1).
+    **새 잎을 만들지 않는다** — 잎은 IR₀ 에서만 온다. 맥락은 `attrs` 로
+    간다 (명세 §1-1).
 
         추출한 표        origin_number · origin_seq · origin_row · origin_col
         앞 문단          ref_to

@@ -124,7 +124,7 @@ def _inline(item, out, depth: int, opt) -> None:
         for child in item.children:
             _inline(child, out, depth + 1, opt)
     elif isinstance(item, ir0.FootnoteRef):
-        _row(out, "", depth, "FootnoteRef  id=%s" % item.ident)
+        _row(out, "", depth, "FootnoteRef  %s id=%s" % (item.kind, item.ident))
     elif isinstance(item, ir0.Break):
         _row(out, "", depth, "Break  %s" % item.kind)
     else:

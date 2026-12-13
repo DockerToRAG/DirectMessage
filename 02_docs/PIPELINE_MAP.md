@@ -412,7 +412,7 @@ toc_gallery   `w:docPartGallery == "Table of Contents"` 인 `w:sdt` 안인가.
 |---|---|---|
 | 중복 제거 | `pages.py:232-240` | 같은 자리의 신호를 하나로 접는다. **`schema` 가 이긴다** |
 | 쪽 올리기 | `pages.py:203 _advance` | `nextPage`·`oddPage`·`evenPage`. `continuous` 는 올리지 않는다 (`NO_BREAK` `pages.py:45`) |
-| 블록을 쪼개지 않는다 | `pages.py:246` | 걸친 범위를 `span` 에 남긴다. IR₀ 에 없는 노드가 생기면 I2·I4 가 동시에 걸린다 |
+| 블록을 쪼개지 않는다 | `pages.py:246` | 걸친 범위를 `span` 에 남긴다. 문단을 쪼개면 IR₀ 에 없는 잎이 생겨 I2·I4 가 동시에 걸린다(잎은 IR₀ 에서만 온다). 표는 그릇이라 나눌 수 있지만 쪽 경계에서 나누는 길은 D-108 이 기각했다 |
 | 마지막 절은 경계가 아니다 | `Section.at == -1` | 뒤에 내용이 없다 (D-35) |
 
 #### `Boundary.sources` — 원천을 **구조로** 기록한다 (`pages.py:78` · D-88)
@@ -678,9 +678,9 @@ else                                          → text              "선언 없�
 | 목록 attrs | `lvl` · `num_id` · `lvl_text` 를 싣는다 |
 | `_LEVELS` | `label()` 이 도는 동안만 채우고 `finally` 로 비운다 — **전역 상태가 아니다** (`blocks.py:114` · `:187-193`) |
 
-실측 (20문서): `text` **782** · `artifact` **254** · `list` **82** ·
-`math` **55** · `figure` **32** · `chart` **26**.
-커밋된 12문서만: `text` 653 · `artifact` 57 · `list` 54 · `math` 49 ·
+실측 (20문서): `text` **782** · `artifact` **254** · `list_item` **82** ·
+`formula` **55** · `figure` **32** · `chart` **26**.
+커밋된 12문서만: `text` 653 · `artifact` 57 · `list_item` 54 · `formula` 49 ·
 `figure` 26 · `chart` 26 — `artifact` 가 증인 문서에서 크게 늘었다.
 
 ---
@@ -697,7 +697,7 @@ style.key == 'quote'               →  source="declared"   "style=quote"
 | | |
 |---|---|
 | 대상 | `container == "body"` ∧ `taken` 에 없음 ∧ 글자 있음 (`quotes.py:98 _plain`) |
-| `taken` | D3 의 제목 + DB 의 `list`·`artifact` (`pipeline.py:213 _dq`) |
+| `taken` | D3 의 제목 + DB 의 `list_item`·`artifact` (`pipeline.py:213 _dq`) |
 | 들여쓰기 | `leftChars`(1/100자 → ×2.4 twip)가 `left` 를 **덮는다**. `firstLine` 은 쓰지 않는다 (`quotes.py:77`) |
 | 최빈값 동점 | **작은 쪽**을 쓴다 (결정성 · `quotes.py:118`) |
 
@@ -725,7 +725,7 @@ DB(블록)  →  DQ(인용)  →  D1(표)  →  D7/D7b(캡션)  →  D3(제목)
 
 | 태그 | provenance | evidence | 자리 |
 |---|---|---|---|
-| `list` `math` `artifact` | `schema` | 1 | `_BLOCK_GRADE` `refined.py:118` |
+| `list_item` `formula` `artifact` | `schema` | 1 | `_BLOCK_GRADE` `refined.py:118` |
 | `chart` `figure` | `heuristic` | 2 | 같음 |
 | `text` | `""` | 0 | 같음 |
 | `table` structural / inferred | `schema` / `heuristic` | 1 / 2 | `refined.py:180` |
@@ -821,7 +821,7 @@ return Group(kind="root", members=body + parts)
 | `_pair` | `:118` | **표는 캡션이 없어도 묶음**이 된다(셀 내용을 담을 자리가 필요). **그림·차트는 캡션이 있을 때만**(담을 것이 없으면 빈 껍데기). 대상이 **이 시퀀스 안에 있을 때만** 묶는다 |
 | `_rows_of` | `:91` | `row_join` 이 실린 표에서만. `w:tr` 단위로 모은다. 행을 알 수 없는 member 는 **그대로 둔다** — 버리면 잎 불변식이 깨진다 |
 | `_runs` | `:228` | 연속한 목록 항목을 묶는다. **`numId` 가 경계다** — 같으면 `ilvl` 이 달라도 같은 목록의 **중첩** |
-| `_nest_list` | `:192` | `ilvl` 로 중첩. 스택 하나. 깊어지면 마지막 항목 아래로, 얕아지면 그 깊이까지 닫는다 |
+| `_nest_list` | `:192` | **깊이**(`_depths`)로 중첩한다 (D-142) — 부모는 앞에 나온 항목 가운데 `ilvl` 이 더 작은 가장 가까운 것이고, 깊이는 앞 항목보다 최대 한 단계만 깊어진다. 스택 하나. 깊어지면 마지막 항목 아래로, 얕아지면 그 깊이까지 닫는다 |
 | `_nest` | `:256` | 제목으로 절을 세운다. **수준이 같거나 얕은 제목에서 닫힌다** |
 | `_FLOW` | `:81` | 본문 흐름의 부모 — `body` 와 **본문 수준 `w:sdt` 사슬** (D-56). 실측 본문 수준 `w:sdt` **0건** |
 
@@ -918,8 +918,8 @@ if node.tag == "quote": → "> " 접두어      # :501
 | 목차 (D1) | `toc_field` `toc_style` `toc_gallery` | **0 · 0 · 0** (합성 증인으로만 고정) |
 | 번호 (DN) | `direct` · `style` | 67 · 15 |
 | 쪽 (P0·P1) | `schema` `cached` `estimated` `cached_low` | 6 · 15 · 17 · 0 |
-| 블록 종류 (DB) | `list` `math` `chart` `figure` `artifact` `text` | 82·55·26·32·254·782 |
-| 평면 태그 (DR) | `text` `artifact` `heading` `list` `math` `table` `caption` `figure` `chart` `quote` | 779·254·107·82·55·52·49·32·26·3 |
+| 블록 종류 (DB) | `list_item` `formula` `chart` `figure` `artifact` `text` | 82·55·26·32·254·782 |
+| 평면 태그 (DR) | `text` `artifact` `heading` `list_item` `formula` `table` `caption` `figure` `chart` `quote` | 779·254·107·82·55·52·49·32·26·3 |
 | 트리 묶음 | `root` `part` `section` `list` `table` `row` `figure` | 20·34·107·38·52·15·29 |
 | 컨테이너 | 명세 **9종** `body` `cell` `textbox` `footnote` `endnote` `header` `footer` `comment` `altChunk` (`ir1_schema.md:273`) | 때리는 것 **6종**: `cell` 729 · `body` 607 · `footnotes` 18 · `endnotes` 14 · `header` 11 · `footer` 8. **`comments`·`altChunk` 는 0건** · `textbox` 는 본문으로 펼친다 (D-53, 18문단). **`body` 는 `tag == "table"` 노드 52개를 뺀 값이다** — 그냥 세면 659 이고 여섯 수의 합 1,387 이 전체 1,439 와 다른 까닭이 그것이다 (Q-07 검증이 지적했다) |
 | provenance | `schema` `style` `heuristic` `""` | 404·131·125·779 |
