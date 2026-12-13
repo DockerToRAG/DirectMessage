@@ -218,11 +218,18 @@ def _item_lines(item: ir2.ListItem, pad: str) -> List[str]:
     근거: 정답지가 불릿 아래는 2칸(`L1_spec02:143`), 번호 아래는 3칸
     (`L2_complex:150`)으로 들여쓴다. `- ` 는 두 글자, `1. ` 은 세 글자다 —
     자식이 부모 표지 **뒤**에서 시작하는 것이 CommonMark 의 모양이다.
+
+    **문단 바로 뒤의 하위 목록이 1 이 아닌 번호로 시작하면 앞에 빈 줄을
+    둔다** (D-148). CommonMark 에서 그런 목록은 문단을 끊지 못해, 빈 줄이
+    없으면 앞 문단의 이어짐으로 읽힌다. 하위 목록 일반에는 두지 않는다.
     """
     width = " " * len(item.marker + " ")
     out: List[str] = []
     for index, block in enumerate(item.blocks):
         if isinstance(block, ir2.List):
+            if (index and isinstance(item.blocks[index - 1], ir2.Paragraph)
+                    and _late(block)):
+                out.append("")
             out.extend(_list_lines(block, pad + width))
         elif index == 0:
             out.append("%s%s %s" % (pad, item.marker,
@@ -230,6 +237,17 @@ def _item_lines(item: ir2.ListItem, pad: str) -> List[str]:
         else:
             out.append(pad + width + _BLOCK[type(block)](block))
     return out
+
+
+_ORDERED = re.compile(r"^([0-9]+)[.)]$")
+
+
+def _late(node: ir2.List) -> bool:
+    """1 이 아닌 번호로 시작하는 순서 목록인가 (D-148)."""
+    first = node.items[0] if node.items else None
+    found = (_ORDERED.match(first.marker)
+             if isinstance(first, ir2.ListItem) else None)
+    return found is not None and int(found.group(1)) != 1
 
 
 def _pipe_row(row: ir2.Row) -> str:
