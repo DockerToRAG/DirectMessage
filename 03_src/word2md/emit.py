@@ -196,10 +196,9 @@ def _quote(node: ir2.BlockQuote, head: bool = True) -> str:
 def _list_lines(node: ir2.List, pad: str) -> List[str]:
     """목록의 줄. `pad` 는 바깥 항목들의 표지 폭을 더한 들여쓰기다.
 
-    줄 하나가 블록 하나다. 블록 **안**의 줄바꿈 뒤는 들여 쓰지 않는다 —
-    지금 출력의 꼴이다. 항목 아닌 둘은 지금 꼴 그대로 찍는다 — 목록 안의
-    목록 아닌 묶음이 낸 블록은 들여 쓰지 않고, `UnloweredNest` 는 제 폭만큼
-    들여 쓴다.
+    항목은 `_item_lines` 가 찍는다 (D-148 · D-149). 항목 아닌 둘은 지금 꼴
+    그대로 찍는다 — 목록 안의 목록 아닌 묶음이 낸 블록은 들여 쓰지 않고,
+    `UnloweredNest` 는 제 폭만큼 들여 쓴다.
     """
     out: List[str] = []
     for entry in node.items:
@@ -219,6 +218,13 @@ def _item_lines(item: ir2.ListItem, pad: str) -> List[str]:
     (`L2_complex:150`)으로 들여쓴다. `- ` 는 두 글자, `1. ` 은 세 글자다 —
     자식이 부모 표지 **뒤**에서 시작하는 것이 CommonMark 의 모양이다.
 
+    **둘째 블록부터(하위 목록 제외)는 앞에 빈 줄을 두고 그 블록의 모든 줄을
+    표지 폭만큼 들여 쓴다** (D-149). 빈 줄 없이 붙이면 CommonMark 가 그
+    블록을 앞 문단의 이어짐(lazy continuation)으로 읽어 문단 둘이 한 문단이
+    된다. 블록 안의 빈 줄은 들여 쓰지 않는다 — 공백만 있는 줄도 빈 줄이다.
+    **첫 블록은 표지 뒤에 그대로 찍고 이음 줄을 들여 쓰지 않는다** — 문단의
+    이음 줄은 CommonMark 가 같은 문단의 이어짐으로 읽는다.
+
     **문단 바로 뒤의 하위 목록이 1 이 아닌 번호로 시작하면 앞에 빈 줄을
     둔다** (D-148). CommonMark 에서 그런 목록은 문단을 끊지 못해, 빈 줄이
     없으면 앞 문단의 이어짐으로 읽힌다. 하위 목록 일반에는 두지 않는다.
@@ -235,7 +241,9 @@ def _item_lines(item: ir2.ListItem, pad: str) -> List[str]:
             out.append("%s%s %s" % (pad, item.marker,
                                     _BLOCK[type(block)](block)))
         else:
-            out.append(pad + width + _BLOCK[type(block)](block))
+            out.append("")
+            out.extend(pad + width + line if line.strip() else ""
+                       for line in _BLOCK[type(block)](block).split("\n"))
     return out
 
 

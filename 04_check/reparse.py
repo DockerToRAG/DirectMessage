@@ -68,7 +68,7 @@ F-80(지금 출력의 비정준 꼴 장부) · F-83.
 | 줄바꿈 뒤 블록 표지 | 줄바꿈 뒤 줄이 블록을 여는 꼴 | 단위 | F-80 |
 | 링크 주소 꼴 | 링크·그림 주소에 공백 · `<` `>` · 짝 없는 괄호 · 이스케이프 · 엔티티 | 단위 | 카드 밖 |
 | 줄바꿈 둘레 공백 | 글자의 줄바꿈 앞뒤 · 양 끝에 공백 | 단위 | 카드 밖 |
-| 항목 둘째 블록 | 항목의 둘째 블록이 목록이 아니다 | 단위 | F-80 · Q-94 |
+| 항목 둘째 블록 | 항목의 둘째 블록이 목록이 아니다 — D-149 뒤로 정준 꼴은 왕복한다 | 단위 | F-80 · Q-94 |
 | 강조 표지의 짝 | 블록 뼈대가 같고, 강조를 풀고 `*` `_` `~` 를 지우면 같다 | 단위 | F-80 (짝 없는 강조) |
 | 항목 안 이음 줄 | 항목에 여러 줄로 찍히는 블록 | 단위 | F-80 · Q-94 |
 | 글자 표지 오독 | 블록 뼈대가 같고, 글자에 `<` `&` `\` `` ` `` `$` `[` | 단위 | 카드 밖 |
@@ -94,6 +94,11 @@ F-80(지금 출력의 비정준 꼴 장부) · F-83.
 갈래마다 IR₂ 하나를 손으로 만들어 같은 셈에 넣는다 — 정준 꼴은 어긋남이 0 ·
 갈래 꼴은 **그 갈래 하나로** 세어짐 · 갈래 밖 꼴은 갈래 밖. 기댓값은 글자로
 적는다. 증인의 수는 코퍼스 수에 섞지 않고 따로 찍는다.
+
+E 의 정준형을 정한 결정(D-148 · D-149)은 **찍은 글자와 왕복을 함께** 본다 —
+IR₂ 하나와 E 가 찍을 글자를 글자로 적는다. "항목 둘째 블록" 갈래의 증인은
+D-149 가 그 꼴을 정준형으로 만들었으므로 이 쪽으로 옮겼다. 그 갈래는 E 가
+옛 꼴(빈 줄 없이 한 줄씩)로 돌아갈 때의 어긋남을 세는 자리로 남는다.
 
 절 트리도 같다 — 손으로 만든 IR₁ 트리와 IR₂ 로 갈래마다 하나씩, 그리고
 `.docx` 하나를 제품 전체로 돌려 제목 줄 · 머리글 · 접힘 기록 · 절 트리를
@@ -1597,10 +1602,6 @@ WITNESSES = (
      {"링크 주소 꼴": 1}),
     ("줄바꿈 둘레 공백", _doc(_P(inlines=(_T(text="위 \n아래"),))),
      {"줄바꿈 둘레 공백": 1}),
-    ("항목 둘째 블록",
-     _doc(ir2.List(items=(_entry("-", _P(inlines=(_T(text="첫"),)),
-                                _P(inlines=(_T(text="둘"),))),))),
-     {"항목 둘째 블록": 1}),
     ("강조 표지의 짝",
      _doc(_P(inlines=(_T(text="a"), ir2.Emph(inlines=(_T(text="."),)),
                      _T(text="b")))),
@@ -1638,6 +1639,35 @@ def _late(start: int):
 LATE = (
     ("D-148 (가) 3 으로 시작", _late(3), "- x\n\n  3. y\n  4. z\n- w"),
     ("D-148 (나) 1 로 시작", _late(1), "- x\n  1. y\n  2. z\n- w"),
+)
+
+# D-149 — 항목의 둘째 블록부터(하위 목록 제외) E 가 앞에 빈 줄 하나를 두고
+# 그 블록의 모든 줄을 표지 폭만큼 들여 쓴다. 빈 줄이 없으면 둘째 문단이 첫
+# 문단의 이어짐으로 읽혀 한 문단이 되고, 표는 둘째 줄부터 항목 밖으로
+# 떨어진다. 첫 블록과 하위 목록은 지금 꼴이다 — 첫 블록의 이음 줄은
+# CommonMark 가 같은 문단의 이어짐으로 읽으므로 들여 쓰지 않는다 (라). 찍은
+# 글자와 G 의 되읽기를 함께 본다.
+_TABLE = ir2.Table(align=("",),
+                   head=ir2.Row(cells=(ir2.Cell(inlines=(_T(text="a"),)),)),
+                   rows=(ir2.Row(cells=(ir2.Cell(inlines=(_T(text="1"),)),)),))
+SECOND = (
+    ("D-149 (가) 문단 둘",
+     _doc(ir2.List(items=(_entry("-", _P(inlines=(_T(text="첫"),)),
+                                _P(inlines=(_T(text="둘"),))),))),
+     "- 첫\n\n  둘"),
+    ("D-149 (나) 둘째 블록이 표",
+     _doc(ir2.List(items=(_entry("-", _P(inlines=(_T(text="첫"),)),
+                                _TABLE),))),
+     "- 첫\n\n  | a |\n  | --- |\n  | 1 |"),
+    ("D-149 (다) 순서 표지 · 하위 목록 뒤 문단",
+     _doc(ir2.List(items=(_entry(
+         "1.", _P(inlines=(_T(text="x"),)),
+         ir2.List(items=(_entry("-", _P(inlines=(_T(text="y"),))),)),
+         _P(inlines=(_T(text="z"),))),))),
+     "1. x\n   - y\n\n   z"),
+    ("D-149 (라) 첫 블록의 이음 줄은 들여 쓰지 않는다",
+     _doc(ir2.List(items=(_entry("-", _P(inlines=(_T(text="위\n아래"),))),))),
+     "- 위\n아래"),
 )
 
 # 인용 가드 (F-79 순서). 넣는 글자와 기댓값을 **따로 글자로 적는다**
@@ -1804,7 +1834,7 @@ def witness():
         seen = {k: v for k, v in got.count.items() if v}
         if got.broken or seen != want:
             bad.append("%s — %s (기대 %s)" % (name, seen or got.broken, want))
-    for name, document, want in LATE:
+    for name, document, want in LATE + SECOND:
         shown = printed(document.front, document.blocks[0])
         if shown != want:
             bad.append("%s — E 가 %r 를 찍는다 (기대 %r)" % (name, shown, want))
@@ -1916,15 +1946,17 @@ def main(argv=()) -> int:
     # 경로를 주면 수만 찍는다 (위 왕복과 같은 규약). 상시 묶음은 0 이어야 한다
     rc |= bool(+shape) and not argv
     print()
-    print("── 합성 증인 (코퍼스 수에 넣지 않는다) — %d개 + D-148 %d개 + 절 트리 "
-          "%d개 + 절 트리 제품 증인 + 인용 가드 ──"
-          % (len(WITNESSES), len(LATE), len(_outline_witnesses())))
+    print("── 합성 증인 (코퍼스 수에 넣지 않는다) — %d개 + D-148 %d개 + D-149 %d개 "
+          "+ 절 트리 %d개 + 절 트리 제품 증인 + 인용 가드 ──"
+          % (len(WITNESSES), len(LATE), len(SECOND),
+             len(_outline_witnesses())))
     bad = witness()
     for line in bad:
         print("   %s" % line)
     if not bad:
         print("합성 증인 통과 — 정준 꼴 0 · 갈래 꼴은 그 갈래 하나 · 갈래 밖 꼴은 "
-              "갈래 밖 · D-148 하위 목록 앞 빈 줄과 왕복 · 절 트리 갈래는 그 갈래 "
+              "갈래 밖 · D-148 하위 목록 앞 빈 줄과 왕복 · D-149 둘째 블록 앞 "
+              "빈 줄 · 들여쓰기와 왕복 · 절 트리 갈래는 그 갈래 "
               "하나 · 제품 증인의 제목 줄 · 머리글 · 인용 줄 `> \\* * * *`")
     return 1 if rc or bad else 0
 
