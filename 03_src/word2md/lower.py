@@ -514,10 +514,7 @@ def _peel(nodes, count: int, last: bool) -> List[ir2.Inline]:
     return out
 
 
-_GUARDED = re.compile(r"\*\s")
-
-
-def _unmark(nodes, guard: bool = False) -> List[ir2.Inline]:
+def _unmark(nodes) -> List[ir2.Inline]:
     """줄 전체를 감싼 강조를 **벗긴다.** 캡션 · 제목 · 머리행 · 인용이 쓴다.
 
     **노드 단위로 한다** — 맨 앞과 맨 뒤에서 표지를 같은 수만큼 걷는다. 짝이
@@ -525,16 +522,10 @@ def _unmark(nodes, guard: bool = False) -> List[ir2.Inline]:
     가 `서명** **날짜` 가 된다 (F-80 · 지금 출력의 바이트이고 여기서 고치지
     않는다).
 
-    `guard` 는 **줄 머리에 놓이는 인용 줄**이다. 지금 출력은 그 줄의 머리를
-    먼저 피하고 벗겼다(F-79) — 피한 머리 `\*` 는 표지로 세지 않는다. 그래서
-    줄 머리가 글자 `*` 와 공백이면 벗기지 않는다 (`* * * *` 가 강조로 읽혀
-    글자 둘이 사라지는 것을 막는다). 다른 줄 머리 표지는 `*` 로 시작하지
-    않으므로 벗길 것이 원래 없다.
+    글자 `*` 는 표지로 세지 않는다 (`_stars` · F-84). 그래서 글자로만 된 인용
+    줄 `* * * *` 는 벗길 것이 없다 — 따로 막는 가드를 두지 않는다.
     """
     body = _strip(nodes)
-    if (guard and body and isinstance(body[0], ir2.Text)
-            and _GUARDED.match(body[0].text)):
-        return body
     count = _framed(body)
     if not count:
         return body
@@ -761,7 +752,7 @@ def heading(node, body: List[ir2.Inline], number: str,
                        src=node.path)
 
 
-def paragraph(node, pen: _Pen, lead: bool = True) -> List[ir2.Block]:
+def paragraph(node, pen: _Pen) -> List[ir2.Block]:
     """문단 하나. 그림과 글자가 함께면 **두 블록**으로 낸다 (§2-16).
 
     **쪽 표식은 붙이지 않는다** — 부르는 쪽(`_member`)이 앞에 붙인다.
@@ -773,10 +764,6 @@ def paragraph(node, pen: _Pen, lead: bool = True) -> List[ir2.Block]:
     블록 자리에서 풀린다 (`_flat`).
 
     **줄 머리 이스케이프는 하지 않는다** — E 가 블록의 자리를 보고 한다.
-
-    `lead=False` 는 **이 블록이 줄 머리에 놓이지 않는다**는 뜻이다 — 행
-    묶음(D-18)이 뒷칸을 이어 붙일 때다. 여기서는 인용 줄의 벗기기
-    가드(`_unmark`)에만 쓴다. 줄 머리를 피하지 않은 줄에는 가드가 없었다.
     """
     para = pen.source.get(node.path)
     if para is None:
@@ -854,7 +841,7 @@ def paragraph(node, pen: _Pen, lead: bool = True) -> List[ir2.Block]:
     blocks = pieces
     if body:
         line = ir2.Paragraph(
-            inlines=tuple(_unmark(body, guard=lead) if quote else body),
+            inlines=tuple(_unmark(body) if quote else body),
             src=node.path)
         # `anchor = after_text` 면 글자가 먼저다. 그 밖은 IR₀ 순서를 따른다
         blocks = ([line] + pieces
@@ -1626,7 +1613,7 @@ def _row(group: tree.Group, pen: _Pen,
             got, lead = _member(item, pen, notes), True
         else:
             lead = not texts
-            got = paragraph(item, pen, lead=lead)
+            got = paragraph(item, pen)
         for block, text in zip(got, _printed(got, lead)):
             if text.strip():
                 pieces.append(block)
