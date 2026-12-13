@@ -66,6 +66,26 @@ I1′ 은 통과한다. 이 스냅샷은 그때 **결과가 달라졌다는 사�
 꺼낸 행이 없는 표(버리는 행만 있는 표)는 그대로다. 기댓값은 **글자로
 적는다** — 제품 코드에서 유도하지 않는다.
 
+## 구조 변형 기록 ↔ 트리 (D-141 보류)
+
+Materialize 는 순서를 바꾸지 않는 구조 변형을 `Result.reshapes` 에 적는다 —
+**무엇을**(표 경로 · 행) · **어떻게**(종류) · **왜**(까닭). 출력은 그 기록을
+읽지 않는다. 이 검사가 ㉠ 스냅샷에 기록을 싣고 ㉡ 트리와 견준다.
+
+    unwrap     표 노드에 **표 묶음이 없다** ⟺ 그 표의 `unwrap` 기록이 있다
+    edge_row   표 묶음이 있는 표에서, 그 표 칸의 잎이 **표 묶음 밖**에 있는
+               행의 집합 = 그 표의 `edge_row` 기록의 행 집합. 기록된 행의
+               잎이 표 묶음 안에 있으면 안 된다
+
+어긋나면 빨간불이다 — 기록 없이 변형된 표(표 묶음이 없는 표 노드 · 표 묶음
+밖의 행)와, 기록이 있는데 트리가 변형하지 않은 표를 함께 잡는다. 파트(머리말
+· 꼬리말 · 각주)는 내보내지 않고 묶지도 않으므로 보지 않는다.
+
+**합성 증인**은 위 두 증인의 태그 열(D-145 · D-146)에 기록을 매겨 기댓값을
+**글자로** 적는다 — 푸는 갈래 가운데 둘(격자 · 정렬용)과, 꺼낸 행 · 함께
+나가는 버리는 행 · 표 묶음에 남는 버리는 행(기록하지 않는다)을 덮는다.
+`00_test` 에서 센 기록 수는 이 검사가 종류별로 찍는다.
+
 ## 갱신
 
     PYTHONPATH=03_src python3 04_check/ir1.py --update
@@ -80,8 +100,10 @@ I1′ 은 통과한다. 이 스냅샷은 그때 **결과가 달라졌다는 사�
 
 from __future__ import annotations
 
+import collections
 import glob
 import os
+import re
 import sys
 import unicodedata
 
@@ -89,7 +111,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import materialize, parse                  # noqa: E402
-from word2md.dla import pipeline, refined, walk         # noqa: E402
+from word2md.dla import pipeline, refined, tables, walk  # noqa: E402
 from word2md.ir1 import tree                            # noqa: E402
 
 FROZEN = os.path.join(ROOT, "04_check", "snapshots", "ir1.order.txt")
@@ -214,6 +236,31 @@ CUT_EXPECT = (
 )
 
 
+# 구조 변형 기록 증인 (D-141 보류) — 위 두 태그 열에 매겨질 기록.
+# `(표 경로, 종류, 까닭, 행)` 이고 문서 순서다. **글자로 적는다.**
+#
+#     UNWRAP_NODES  body[1] 격자 · body[3] 정렬용 퇴화 표 — 풀린다.
+#                   body[4] 데이터 표 · body[6] 표로 남는 퇴화 표 — 기록 없음
+#     CUT_NODES     body[1] r0 · r1 · r4 · r5 — 표 묶음 밖. r2 는 남는다 (버리는
+#                   행이지만 트리가 바꾸지 않았다). body[3] 버리는 행만 — 기록 없음
+#
+# 퇴화 표의 갈래는 DLA 가 적은 사유다 — 태그 열에 없으므로 라벨로 준다
+UNWRAP_WHY = (("body[3]", "(나) 정렬용"),)
+UNWRAP_RESHAPES = (
+    ("body[1]", "unwrap", "grid", ()),
+    ("body[3]", "unwrap", "(나) 정렬용", ()),
+)
+CUT_RESHAPES = (
+    ("body[1]", "edge_row", "D-48 규칙 1", (0,)),
+    ("body[1]", "edge_row", "D-48 규칙 1", (1,)),
+    ("body[1]", "edge_row", "D-48 규칙 1", (4,)),
+    ("body[1]", "edge_row", "D-48 규칙 1", (5,)),
+)
+
+# 칸 경로 — `body[5].r2c0` → (`body[5]`, 2). 마지막 `.r` 에서 끊는다
+_CELL = re.compile(r"^(.*)\.r(\d+)c\d+$")
+
+
 def _docs():
     found = glob.glob(os.path.join(ROOT, "00_test", "**", "*.docx"),
                       recursive=True)
@@ -283,12 +330,17 @@ def _shape(group, depth, out):
     return out
 
 
-def _tree_witness(rows, expect):
-    """합성 태그 열을 `tree.build` 에 넣어 기대 트리와 견준다. 어긋난 줄."""
-    nodes = tuple(
+def _nodes(rows):
+    """증인의 `(경로, 태그, 수준, 부모, 표 표시)` 열을 태그 열로."""
+    return tuple(
         refined.Node(path=path, tag=tag, detail=detail, parent=parent,
                      text="" if tag == "table" else path, attrs=attrs)
         for path, tag, detail, parent, attrs in rows)
+
+
+def _tree_witness(rows, expect):
+    """합성 태그 열을 `tree.build` 에 넣어 기대 트리와 견준다. 어긋난 줄."""
+    nodes = _nodes(rows)
     got = tuple(_shape(tree.build(nodes), 0, []))
     if got == expect:
         return []
@@ -311,7 +363,102 @@ def _cut_witness():
     return _tree_witness(CUT_NODES, CUT_EXPECT)
 
 
-def _render() -> str:
+def _reshape_bad(root, reshapes):
+    """구조 변형 기록 ↔ 트리 (D-141 보류). 어긋난 자리를 줄로 — 비면 맞다.
+
+    트리를 걸으며 잎마다 **담은 표 묶음의 머리**를 모은다. 파트는 걷지 않는다
+    — 묶지도 내보내지도 않는다.
+
+        unwrap     표 노드에 표 묶음이 없다 ⟺ `unwrap` 기록이 있다
+        행         표 묶음이 있는 표의 칸 잎(부모가 `표.rNcM`)이 표 묶음 밖에
+                   있는 행 = 기록된 행. 기록된 행의 잎은 표 묶음 안에 없다
+    """
+    held = collections.defaultdict(list)     # 표 경로 → 그 표의 표 묶음
+    leaves = []                              # (잎, 담은 표 묶음의 머리들)
+
+    def visit(group, heads):
+        for member in group.members:
+            if not isinstance(member, tree.Group):
+                leaves.append((member, heads))
+                continue
+            if member.kind == "part":
+                continue
+            if member.kind == "table":
+                held[member.head].append(member)
+                visit(member, heads | {member.head})
+            else:
+                visit(member, heads)
+
+    visit(root, frozenset())
+    unwrap = {one.path for one in reshapes if one.kind == "unwrap"}
+    moved = collections.defaultdict(set)
+    for one in reshapes:
+        if one.kind != "unwrap":
+            moved[one.path].update(one.rows)
+
+    bad = []
+    seen = set()
+    for node, _ in leaves:
+        if node.tag != "table":
+            continue
+        seen.add(node.path)
+        if node.path not in held and node.path not in unwrap:
+            bad.append("%s — 표 묶음이 없는데 unwrap 기록이 없다" % node.path)
+        if node.path in held and node.path in unwrap:
+            bad.append("%s — unwrap 기록이 있는데 표 묶음이 있다" % node.path)
+    for path in sorted(unwrap - seen):
+        bad.append("%s — unwrap 기록이 가리키는 표 노드가 트리에 없다" % path)
+
+    outside = collections.defaultdict(set)
+    inside = collections.defaultdict(set)
+    for node, heads in leaves:
+        found = _CELL.match(node.parent)
+        if found is None or found.group(1) not in held:
+            continue                         # 풀린 표의 칸 — unwrap 이 덮는다
+        owner, row = found.group(1), int(found.group(2))
+        (inside if owner in heads else outside)[owner].add(row)
+    for owner in sorted(set(outside) | set(moved)):
+        if outside[owner] != moved[owner]:
+            bad.append("%s — 표 묶음 밖의 행 %s ≠ 기록된 행 %s"
+                       % (owner, sorted(outside[owner]),
+                          sorted(moved[owner])))
+        both = inside[owner] & moved[owner]
+        if both:
+            bad.append("%s — 기록된 행 %s 의 잎이 표 묶음 안에 있다"
+                       % (owner, sorted(both)))
+    return bad
+
+
+def _record_witness():
+    """구조 변형 기록 증인 (D-141 보류). 어긋난 줄을 돌려준다.
+
+    두 태그 열에서 Materialize 가 매기는 기록을 글자로 적은 기댓값과 견주고,
+    그 기록을 `tree.build` 의 트리와 대조한다.
+    """
+    bad = []
+    for name, rows, why, want in (
+            ("D-145", UNWRAP_NODES, UNWRAP_WHY, UNWRAP_RESHAPES),
+            ("D-146", CUT_NODES, (), CUT_RESHAPES)):
+        nodes = _nodes(rows)
+        labels = tuple(tables.TableLabel(path=path, kind="", source="",
+                                         evidence="", unwrap_why=reason)
+                       for path, reason in why)
+        made = materialize._reshapes(nodes, labels)
+        got = tuple((one.path, one.kind, one.why, one.rows) for one in made)
+        if got != want:
+            bad.append("%s 태그 열 — 기록 %s (기대 %s)" % (name, got, want))
+        bad.extend("%s 태그 열 — %s" % (name, line)
+                   for line in _reshape_bad(tree.build(nodes), made))
+    return bad
+
+
+def _rows(one) -> str:
+    return "r" + ",".join(str(row) for row in one.rows) if one.rows else "-"
+
+
+def _render(bad=None, count=None) -> str:
+    """스냅샷 글. `bad` 를 주면 기록 ↔ 트리 어긋남을, `count` 를 주면
+    종류별 기록 수를 담는다 — 문서를 한 번만 읽으려고 같은 걸음에서 센다."""
     out = []
     for path in _docs():
         case = _case(path)
@@ -324,6 +471,14 @@ def _render() -> str:
             out.append("%s | move | %s | %d → %d | %s"
                        % (case, move.id, move.before, move.after,
                           move.reason))
+        for one in done.reshapes:
+            out.append("%s | reshape | %s | %s | %s | %s"
+                       % (case, one.path, _rows(one), one.kind, one.why))
+        if bad is not None:
+            bad.extend("%s %s" % (case, line)
+                       for line in _reshape_bad(done.tree, done.reshapes))
+        if count is not None:
+            count.update(one.kind for one in done.reshapes)
         _walk(done.tree, 0, case, out)
     return "\n".join(out) + "\n"
 
@@ -367,13 +522,34 @@ def main(argv) -> int:
     else:
         print("가장자리 전폭 행 꺼내기 증인 (D-146) — 맞음 %d/%d줄"
               % (len(CUT_EXPECT), len(CUT_EXPECT)))
-    bad = bad + unwrap + cut
+    record = _record_witness()
+    if record:
+        print("구조 변형 기록 증인 (D-141 보류) — **어긋남 %d줄** (기대 기록 %d개)"
+              % (len(record), len(UNWRAP_RESHAPES) + len(CUT_RESHAPES)))
+        for line in record:
+            print("   " + line)
+    else:
+        print("구조 변형 기록 증인 (D-141 보류) — 맞음 · 기록 %d개 · 트리 대조 맞음"
+              % (len(UNWRAP_RESHAPES) + len(CUT_RESHAPES)))
+    found = []
+    count = collections.Counter()
+    new = _render(found, count).splitlines()
+    kinds = " · ".join("%s %d" % (kind, count[kind])
+                       for kind in materialize.RESHAPES)
+    if found:
+        print("구조 변형 기록 ↔ 트리 (D-141 보류) — 00_test %d문서 · 기록 %s "
+              "· **어긋남 %d건**" % (len(_docs()), kinds, len(found)))
+        for line in found[:12]:
+            print("   " + line)
+    else:
+        print("구조 변형 기록 ↔ 트리 (D-141 보류) — 00_test %d문서 · 기록 %s "
+              "· 어긋남 0" % (len(_docs()), kinds))
+    bad = bad + unwrap + cut + record + found
     if not os.path.exists(FROZEN):
         print("IR₁ 스냅샷이 없다. --update 로 만든다")
         return 1
     with open(FROZEN, "r", encoding="utf-8") as handle:
         old = handle.read().splitlines()
-    new = _render().splitlines()
     if old == new:
         print("IR₁ 동결 — 같음 (%d줄, %d문서)" % (len(new), len(_docs())))
         return 1 if bad else 0

@@ -140,6 +140,7 @@
 03_설비가동_모니터링_리포트 | 1 | [figure] | body[12] | -
 03_설비가동_모니터링_리포트 | 2 | node | body[12] | -
 03_설비가동_모니터링_리포트 | 2 | node | body[13] | -
+04_원가_에너지_분석 | reshape | body[3] | - | unwrap | grid
 04_원가_에너지_분석 | 0 | node | body[0] | -
 04_원가_에너지_분석 | 0 | [section] | body[1] | -
 04_원가_에너지_분석 | 1 | node | body[1] | -
@@ -202,6 +203,7 @@ L1_naive_spec | move | body[28] | 56 → 37 | caption_of
 L1_naive_spec | move | body[44].r1c0[0] | 105 → 104 | caption_of
 L1_naive_spec | move | body[44].r1c1[0] | 106 → 106 | caption_of
 L1_naive_spec | move | body[51] | 131 → 121 | caption_of
+L1_naive_spec | reshape | body[44] | - | unwrap | grid
 L1_naive_spec | 0 | node | body[0] | -
 L1_naive_spec | 0 | node | body[1] | -
 L1_naive_spec | 0 | [section] | body[2] | -
@@ -407,6 +409,8 @@ L1_naive_spec | 1 | node | word/endnotes.xml[1] | -
 L1_spec02 | move | body[24] | 52 → 33 | caption_of
 L1_spec02 | move | body[36] | 106 → 93 | caption_of
 L1_spec02 | move | body[54] | 137 → 127 | caption_of
+L1_spec02 | reshape | body[38] | - | unwrap | (나) 정렬용
+L1_spec02 | reshape | body[62] | - | unwrap | (나) 정렬용
 L1_spec02 | 0 | [section] | body[0] | -
 L1_spec02 | 1 | node | body[0] | -
 L1_spec02 | 1 | [table] | body[1] | -
@@ -628,6 +632,8 @@ L2_complex_spec | move | body[61] | 168 → 155 | caption_of
 L2_complex_spec | move | body[64] | 171 → 171 | anchor
 L2_complex_spec | move | body[76] | 199 → 182 | caption_of
 L2_complex_spec | move | body[75].r2c1[1] | 189 → 191 | nested_table
+L2_complex_spec | reshape | body[45] | - | unwrap | (나) 정렬용
+L2_complex_spec | reshape | body[77] | - | unwrap | (가) 1×1
 L2_complex_spec | 0 | [section] | body[0] | -
 L2_complex_spec | 1 | node | body[0] | -
 L2_complex_spec | 1 | [table] | body[1] | -
@@ -996,6 +1002,9 @@ L2_math_spec | 3 | node | body[79].r2c0[0] | -
 L2_math_spec | 3 | node | body[79].r2c1[0] | -
 L2_math_spec | 3 | node | body[79].r3c0[0] | -
 L2_math_spec | 3 | node | body[79].r3c1[0] | -
+sample | reshape | body[3] | - | unwrap | key_value
+sample | reshape | body[5] | r0 | edge_row | D-48 규칙 1
+sample | reshape | body[5] | r1 | edge_row | D-48 규칙 1
 sample | 0 | node | body[0] | -
 sample | 0 | [table] | body[1] | -
 sample | 1 | node | body[1] | -
@@ -1262,6 +1271,7 @@ embedded-xlsx | 0 | node | body[1] | -
 embedded-xlsx | 0 | node | body[2] | -
 embedded-xlsx | 0 | node | body[3] | -
 embedded-xlsx | 0 | node | body[4] | -
+tdf123054 | reshape | body[34] | r0 | edge_row | D-48 규칙 1
 tdf123054 | 0 | node | body[0] | -
 tdf123054 | 0 | node | body[1] | -
 tdf123054 | 0 | [section] | body[2] | -
@@ -1396,6 +1406,8 @@ tdf164065 | 1 | node | body[1].r3c0[0] | -
 tdf164065 | 1 | node | body[1].r3c1[0] | -
 tdf164065 | 0 | node | body[2] | -
 tdf164065 | 0 | node | body[3] | -
+tdf81345 | reshape | body[5] | - | unwrap | (가) 1×1
+tdf81345 | reshape | body[34] | - | unwrap | (가) 1×1
 tdf81345 | 0 | [table] | body[0] | -
 tdf81345 | 1 | node | body[0] | -
 tdf81345 | 1 | node | body[0].r0c0[0] | -
@@ -1634,6 +1646,8 @@ textbox-table | 1 | node | body[0].r0c0[1] | origin_col=,origin_number=,origin_r
 textbox-table | 1 | node | body[0].r0c0[1].r0c0[0] | -
 textbox-table | 1 | node | body[0].r0c0[1].r0c1[0] | -
 textbox-table | 0 | node | body[1] | -
+이력서_작성본 | reshape | body[0] | r0 | edge_row | D-48 규칙 1
+이력서_작성본 | reshape | body[0] | r24 | edge_row | D-48 규칙 1
 이력서_작성본 | 0 | node | body[0] | -
 이력서_작성본 | 0 | [row] | body[0].r0 | -
 이력서_작성본 | 1 | node | body[0].r0c0[0] | -

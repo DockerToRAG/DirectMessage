@@ -69,12 +69,52 @@ class Move:
             raise ValueError("모르는 이유: %s" % self.reason)
 
 
+# `Reshape` 의 종류와 그 까닭 — **둘 다 닫힌 집합**이다. 여기 없는 종류나
+# 까닭으로 설명되는 변형은 규칙이 없는 변형이므로 일어나서는 안 된다.
+#
+#     unwrap     풀리는 표 (D-91 · D-145). 까닭은 **어느 갈래로 풀렸는가** —
+#                `tree._unwrapped` 가 푸는 갈래 넷이다. 퇴화 표는 DLA 가
+#                적은 사유(`TableLabel.unwrap_why`), 격자 · 키-값 표는 그 종류
+#     edge_row   표 묶음 밖에 놓이는 가장자리 행 (D-48 규칙 1 · D-146)
+RESHAPES = {
+    "unwrap": ("(가) 1×1", "(나) 정렬용", "grid", "key_value"),
+    "edge_row": ("D-48 규칙 1",),
+}
+
+
+@dataclasses.dataclass(frozen=True)
+class Reshape:
+    """순서를 바꾸지 않는 구조 변형 하나 (D-141 보류 · 회의록 §3 끝).
+
+    **무엇을**(`path` — IR₀ 의 표 경로 · `rows` — 그 표의 행) · **어떻게**
+    (`kind`) · **왜**(`why`). 순서를 바꾸지 않으므로 `Move` 가 아니다 —
+    잎 순서는 그대로이고 IR₁ 의 묶음 모양만 바뀐다.
+
+    **출력(ℓ · E)은 이 기록을 읽지 않는다** (지시문 §4). 읽는 곳은 검사기
+    (`04_check/ir1.py`)이고, 트리가 기록대로 변형됐는지 견준다.
+    """
+
+    path: str
+    kind: str
+    why: str
+    rows: Tuple[int, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.kind not in RESHAPES:
+            raise ValueError("모르는 구조 변형: %s" % self.kind)
+        if self.why not in RESHAPES[self.kind]:
+            raise ValueError("모르는 까닭: %s · %s" % (self.kind, self.why))
+
+
 @dataclasses.dataclass(frozen=True)
 class Result:
     """Materialize 의 산출물. **순서와 그 순서를 설명하는 기록**, 그리고 트리."""
 
     nodes: Tuple[refined.Node, ...] = ()
     moves: Tuple[Move, ...] = ()
+    # 순서를 바꾸지 않는 구조 변형의 기록 — `moves` 와 나란히 둔다
+    # (D-141 보류). 출력은 읽지 않는다
+    reshapes: Tuple[Reshape, ...] = ()
     # 규칙이 자리를 찾지 못한 곳. 진단으로 간다 — 추측으로 메우지 않는다
     notes: Tuple[str, ...] = ()
     # IR₁ — 최종 태그 열(`nodes`)을 묶은 트리. **여기서 한 번 만든다**
@@ -629,7 +669,40 @@ def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
                                              key=lambda x: (last[x[0]], x[1])))
     done = tuple(final)
     return Result(nodes=done, moves=moves, notes=tuple(notes),
-                  tree=_tree.build(done))
+                  reshapes=_reshapes(done, tables), tree=_tree.build(done))
+
+
+def _reshapes(nodes: Sequence[refined.Node],
+              tables: Sequence[object] = ()) -> Tuple[Reshape, ...]:
+    """구조 변형 기록 — 트리가 **할 변형**을 판정에서 적는다 (D-141 보류).
+
+    판정을 새로 하지 않는다. 표를 풀지는 `tree._unwrapped` 가, 어느 행이 표
+    묶음 밖에 놓이는지는 `tree._taken` 이 R1 계획(`_plan`)을 읽어 정한다 —
+    트리가 쓰는 그 함수를 그대로 부른다. 검사기가 트리의 **모양**과 견주므로
+    트리를 짜는 쪽(`_pair` · `_table_group`)이 기록과 다르게 움직이면 잡힌다.
+
+    **버리는 행**(`r1_drop`)은 트리가 표 묶음 밖에 둘 때만 적는다 — 꺼낸 행과
+    표 가장자리 사이에 있으면 잎 순서(I1′ (c)) 때문에 함께 나간다. 표 묶음
+    안에 남는 버리는 행은 트리가 바꾸지 않았으므로 적지 않는다 (ℓ 이 R1
+    계획을 보고 내지 않는다).
+    """
+    why = {getattr(label, "path", ""): getattr(label, "unwrap_why", "")
+           for label in tables}
+    out: List[Reshape] = []
+    for node in nodes:
+        if node.tag != "table":
+            continue
+        if _tree._unwrapped(node):
+            out.append(Reshape(path=node.path, kind="unwrap",
+                               why=(why.get(node.path, "")
+                                    if node.detail in _DEGEN
+                                    else node.detail)))
+            continue
+        head, rear = _tree._taken(node)
+        out.extend(Reshape(path=node.path, kind="edge_row",
+                           why="D-48 규칙 1", rows=(row,))
+                   for row in sorted(head | rear))
+    return tuple(out)
 
 
 def check(before: Sequence[refined.Node], result: Result) -> str:
