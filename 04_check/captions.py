@@ -91,9 +91,11 @@ D7b 가 간선을 만들지 못한 자리(`미귀속`)는 **틀림이 아니다.
 
 from __future__ import annotations
 
+import atexit
 import glob
 import os
 import re
+import shutil
 import sys
 import tempfile
 import zipfile
@@ -106,6 +108,16 @@ from word2md.__main__ import convert                    # noqa: E402
 from word2md.dla import captions, walk                  # noqa: E402
 from word2md.dla import tables as dtables               # noqa: E402
 from word2md.dla import pipeline                        # noqa: E402
+
+
+def _scratch() -> str:
+    """증인 `.docx` 를 쓸 임시 디렉터리. **부를 때마다 새로** 만들고 실행이
+    끝나면 지운다 — 고정 자리(`w2m_*`)에 쓰면 검사 모음 두 벌을 함께 돌릴 때
+    서로의 파일을 덮어 거짓 빨간불이 난다 (Q-59a C1)."""
+    where = tempfile.mkdtemp(prefix="w2m_captions_")
+    atexit.register(shutil.rmtree, where, True)
+    return where
+
 
 _ITALIC = re.compile(r"^\*([^*].*?)\*$")
 _BOLD = re.compile(r"^\*\*(.+?)\*\*$")
@@ -479,8 +491,7 @@ def _f78_doc() -> str:
         _w_para("표 9. 선이 있는 한 행 표", style="Caption"),
         _w_para("끝 문단."),
     ))
-    where = os.path.join(tempfile.gettempdir(), "w2m_captions")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "f78.docx")
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("[Content_Types].xml", _W_TYPES)

@@ -206,7 +206,9 @@
 
 from __future__ import annotations
 
+import atexit
 import os
+import shutil
 import sys
 import tempfile
 import zipfile
@@ -217,6 +219,16 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 from word2md import parse                              # noqa: E402
 from word2md.dla import numbers as _numbers            # noqa: E402
 from word2md.dla import walk as _walk                   # noqa: E402
+
+
+def _scratch() -> str:
+    """증인 `.docx` 를 쓸 임시 디렉터리. **부를 때마다 새로** 만들고 실행이
+    끝나면 지운다 — 고정 자리(`w2m_*`)에 쓰면 검사 모음 두 벌을 함께 돌릴 때
+    서로의 파일을 덮어 거짓 빨간불이 난다 (Q-59a C1)."""
+    where = tempfile.mkdtemp(prefix="w2m_numcount_")
+    atexit.register(shutil.rmtree, where, True)
+    return where
+
 
 # ── 기댓값. **글자로 적는다** — 제품 상수에서 유도하지 않는다 ──────────
 #
@@ -335,8 +347,7 @@ def _block(item) -> str:
 
 def made(name: str, body: str) -> str:
     """최소 `.docx` 를 임시 자리에 쓴다. 저장소에 파일을 넣지 않는다."""
-    where = os.path.join(tempfile.gettempdir(), "w2m_numcount")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, name + ".docx")
     with zipfile.ZipFile(path, "w") as handle:
         handle.writestr("[Content_Types].xml", TYPES)

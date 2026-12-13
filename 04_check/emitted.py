@@ -94,10 +94,12 @@ I8 은 부분열 비교라 **글자가 몇 번 나갔는지 세지 않는다** (
 
 from __future__ import annotations
 
+import atexit
 import collections
 import glob
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unicodedata
@@ -109,6 +111,16 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 from word2md import emit, ir0, ir2, lower, materialize, parse  # noqa: E402
 from word2md.__main__ import convert                        # noqa: E402
 from word2md.dla import pipeline, walk                      # noqa: E402
+
+
+def _scratch() -> str:
+    """증인 `.docx` 를 쓸 임시 디렉터리. **부를 때마다 새로** 만들고 실행이
+    끝나면 지운다 — 고정 자리(`w2m_*`)에 쓰면 검사 모음 두 벌을 함께 돌릴 때
+    서로의 파일을 덮어 거짓 빨간불이 난다 (Q-59a C1)."""
+    where = tempfile.mkdtemp(prefix="w2m_emitted_")
+    atexit.register(shutil.rmtree, where, True)
+    return where
+
 
 # 글자 보존에서 **뺀다** — 의도한 손실 (D-140). **파트 종류**다 — 잎의
 # 경로 머리가 가리키는 파트의 `Part.kind` 와 견준다 (`_leaves`)
@@ -180,6 +192,15 @@ def _leaves(doc):
     labels = pipeline.run(doc)
     result = materialize.apply(labels.refined, labels.tables,
                                walk.tables(doc))
+    return doc, labels, result, _leaves_of(doc, result)
+
+
+def _leaves_of(doc, result):
+    """I8 이 견주는 잎 — `(계열, 경로, 비교용 글자)` 의 열.
+
+    `robust` 도 이 함수로 고른다 — 거름이 두 벌이면 한쪽만 고쳐진다
+    (F-75 · `robust` 가 `container` 로 거르다 파트 안 표 칸을 셌다).
+    """
     # 파트 머리 → 파트 종류. 본문 잎의 머리(`body`)는 여기 없다
     kinds = {part.name: part.kind for part in doc.parts}
     out = []
@@ -190,7 +211,7 @@ def _leaves(doc):
         body = _flat(node.text)
         if body:
             out.append((_family(node.container), node.path, body))
-    return doc, labels, result, out
+    return out
 
 
 def _lost(leaves, markdown: str):
@@ -271,8 +292,7 @@ def _witness_docx() -> str:
          head + '<w:comments xmlns:w="%s"><w:comment w:id="0"><w:p><w:r>'
          '<w:t>메모글</w:t></w:r></w:p></w:comment></w:comments>' % _W),
     )
-    where = os.path.join(tempfile.gettempdir(), "w2m_emitted")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "parts.docx")
     with zipfile.ZipFile(path, "w") as handle:
         for name, data in files:

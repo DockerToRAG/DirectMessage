@@ -242,8 +242,8 @@ def main(argv=()) -> int:
         print("정답지 없는 문서가 없다")
         return 0
 
-    print("%-26s %-6s %-30s %-8s %s"
-          % ("문서", "충돌", "불변식 I1′·I2·I3·I4·I6", "순서", "시간"))
+    print("%-26s %-6s %-30s %s"
+          % ("문서", "충돌", "불변식 I1′·I2·I3·I4·I6", "순서"))
     unsupported = collections.Counter()
     diagnosed = collections.Counter()
     resume = collections.defaultdict(list)
@@ -283,28 +283,23 @@ def main(argv=()) -> int:
             fresh = case not in CITED.get(what, set())
             resume[what].append((fresh, "%s — %s" % (case, why)))
 
-        # I8 — 출력이 글자를 잃지 않았는가. 그 자리에서 낸 MD 로 본다
-        leaves = [(emitted._family(n.container), n.path, emitted._flat(n.text))
-                  for n in done.tree.nodes()
-                  if n.tag != "artifact" and n.container not in emitted.SKIP
-                  and emitted._flat(n.text)]
-        flat = emitted._flat(page.markdown)
-        cursor = {"body": 0, "notes": 0}
-        lost = 0
-        for family, _, body in leaves:
-            where = flat.find(body, cursor[family])
-            if where < 0:
-                lost += 1
-            else:
-                cursor[family] = where + len(body)
+        # I8 — 출력이 글자를 잃지 않았는가. 그 자리에서 낸 MD 로 본다.
+        # 잎을 고르고 찾는 것은 `emitted` 의 함수 그대로다 — 머리말 ·
+        # 꼬리말 · 메모는 **파트 종류**로 뺀다 (D-140). 전에는 여기서
+        # `container` 로 따로 걸러 파트 안 표 칸이 빠져나갔다 (F-75 와 같은 함정)
+        lost = len(emitted._lost(emitted._leaves_of(doc, done),
+                                 page.markdown))
         marks.append("OK" if not lost else "**%d" % lost)
         if lost:
             broken += 1
         if not same:
             broken += 1
-        print("%-26s %-6s %-30s %-8s %.2fs"
+        print("%-26s %-6s %-30s %s"
               % (case[:26], "없음", "  ".join(marks),
-                 "OK" if same else "**", spent))
+                 "OK" if same else "**"))
+        # 걸린 시간은 **표준오류**로 — 표준출력을 실행마다 바이트로 견줄 수
+        # 있게 한다 (Q-59a C2)
+        print("%-26s %.2fs" % (case[:26], spent), file=sys.stderr)
 
     print()
     print("── Unsupported 요소 (§7) ──")

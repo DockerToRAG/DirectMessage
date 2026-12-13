@@ -123,11 +123,13 @@ IR₂ 하나와 E 가 찍을 글자를 글자로 적는다. "항목 둘째 블�
 
 from __future__ import annotations
 
+import atexit
 import collections
 import glob
 import html.entities
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unicodedata
@@ -137,6 +139,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import ir2                                   # noqa: E402
+
+
+def _scratch() -> str:
+    """증인 `.docx` 를 쓸 임시 디렉터리. **부를 때마다 새로** 만들고 실행이
+    끝나면 지운다 — 고정 자리(`w2m_*`)에 쓰면 검사 모음 두 벌을 함께 돌릴 때
+    서로의 파일을 덮어 거짓 빨간불이 난다 (Q-59a C1)."""
+    where = tempfile.mkdtemp(prefix="w2m_reparse_")
+    atexit.register(shutil.rmtree, where, True)
+    return where
+
 
 # ── 기준 수 — 상시 묶음(`00_test/**`)의 값. **글자로 적는다** ──────────
 #
@@ -1750,8 +1762,7 @@ def _guard_docx() -> str:
             '<w:p><w:pPr><w:ind w:left="800"/></w:pPr><w:r>'
             '<w:t xml:space="preserve">%s</w:t></w:r></w:p>'
             % (GUARD_HEAD, GUARD_LINE))
-    where = os.path.join(tempfile.gettempdir(), "w2m_reparse")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "guard.docx")
     with zipfile.ZipFile(path, "w") as handle:
         for name, data in _PACKAGE:
@@ -1805,8 +1816,7 @@ def _outline_docx() -> str:
         run = ('<w:r><w:t xml:space="preserve">%s</w:t></w:r>' % text
                if text else "")
         body += "<w:p>%s%s</w:p>" % (ppr, run)
-    where = os.path.join(tempfile.gettempdir(), "w2m_reparse")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "outline.docx")
     with zipfile.ZipFile(path, "w") as handle:
         for name, data in _PACKAGE:
@@ -1951,8 +1961,7 @@ def _hf_docx() -> str:
                    % (n, _HF_REL, kind, name) for n, kind, name in
                    ((1, "header", "header1"), (2, "header", "header2"),
                     (3, "footer", "footer1")))
-    where = os.path.join(tempfile.gettempdir(), "w2m_reparse")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "hf.docx")
     with zipfile.ZipFile(path, "w") as handle:
         for name, data in _PACKAGE:

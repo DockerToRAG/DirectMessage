@@ -26,11 +26,13 @@
 
 from __future__ import annotations
 
+import atexit
 import collections
 import glob
 import importlib.util
 import re
 import os
+import shutil
 import sys
 import tempfile
 import zipfile
@@ -45,6 +47,16 @@ from word2md import materialize, numbering, parse      # noqa: E402
 from word2md.dla import pipeline, refined
 from word2md.dla import tables as _tables, walk                 # noqa: E402
 from word2md.ir1 import tree                           # noqa: E402
+
+
+def _scratch() -> str:
+    """증인 `.docx` 를 쓸 임시 디렉터리. **부를 때마다 새로** 만들고 실행이
+    끝나면 지운다 — 고정 자리(`w2m_*`)에 쓰면 검사 모음 두 벌을 함께 돌릴 때
+    서로의 파일을 덮어 거짓 빨간불이 난다 (Q-59a C1)."""
+    where = tempfile.mkdtemp(prefix="w2m_invariants_")
+    atexit.register(shutil.rmtree, where, True)
+    return where
+
 
 _DECLARED = ("schema", "style")
 
@@ -471,8 +483,7 @@ def _emit_doc() -> str:
              + full(EMIT_MIDDLE) + body("b")
              + full("") + body("c")
              + full(EMIT_EDGE[1]) + "</w:tbl>")
-    where = os.path.join(tempfile.gettempdir(), "w2m_invariants")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "fullrow.docx")
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("[Content_Types].xml", EMIT_TYPES)
@@ -549,8 +560,7 @@ def _lead_doc() -> str:
     body = para(LEAD_IN[0]) + "".join(
         para(text, '<w:pPr><w:outlineLvl w:val="9"/></w:pPr>')
         for text in LEAD_IN[1:])
-    where = os.path.join(tempfile.gettempdir(), "w2m_invariants")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "lead.docx")
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("[Content_Types].xml", EMIT_TYPES)
@@ -603,8 +613,7 @@ def _stars_doc() -> str:
     body = ('<w:p><w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
             % STARS_HEAD
             + '<w:p><w:pPr><w:ind w:left="800"/></w:pPr>%s</w:p>' % runs)
-    where = os.path.join(tempfile.gettempdir(), "w2m_invariants")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "stars.docx")
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("[Content_Types].xml", EMIT_TYPES)
@@ -709,8 +718,7 @@ def _w_quote(body: str, bold: bool) -> str:
 def _witness_zip(name: str, body: str, styles: str = "",
                  num_xml: str = "") -> str:
     """합성 `.docx` 를 임시 자리에 쓴다. 저장소에 파일을 넣지 않는다."""
-    where = os.path.join(tempfile.gettempdir(), "w2m_invariants")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, name)
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("[Content_Types].xml", EMIT_TYPES)
@@ -1398,8 +1406,7 @@ def _notes_doc() -> str:
             '2006/relationships"><Relationship Id="rId1" Type="%sfootnotes" '
             'Target="footnotes.xml"/><Relationship Id="rId2" Type="%sendnotes" '
             'Target="endnotes.xml"/></Relationships>' % (_NOTE_REL, _NOTE_REL))
-    where = os.path.join(tempfile.gettempdir(), "w2m_invariants")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "notes.docx")
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("[Content_Types].xml", EMIT_TYPES)

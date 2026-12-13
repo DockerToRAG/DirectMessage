@@ -48,9 +48,11 @@
 
 from __future__ import annotations
 
+import atexit
 import glob
 import os
 import re
+import shutil
 import sys
 import tempfile
 import zipfile
@@ -60,6 +62,16 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import emit, materialize, parse                 # noqa: E402
 from word2md.dla import headings, pipeline, stats, walk      # noqa: E402
+
+
+def _scratch() -> str:
+    """증인 `.docx` 를 쓸 임시 디렉터리. **부를 때마다 새로** 만들고 실행이
+    끝나면 지운다 — 고정 자리(`w2m_*`)에 쓰면 검사 모음 두 벌을 함께 돌릴 때
+    서로의 파일을 덮어 거짓 빨간불이 난다 (Q-59a C1)."""
+    where = tempfile.mkdtemp(prefix="w2m_headings_")
+    atexit.register(shutil.rmtree, where, True)
+    return where
+
 
 _HEAD = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 
@@ -171,8 +183,7 @@ def _witness_doc() -> str:
         + _cell(_para("표 안 선언 제목", style="Heading2"))  # r0c1  ②
         + "</w:tr></w:tbl>",
     ))
-    where = os.path.join(tempfile.gettempdir(), "w2m_headings")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "u2_rule1.docx")
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("[Content_Types].xml", TYPES)
@@ -227,8 +238,7 @@ def _d134_doc() -> str:
             _para("1.1 큰 쪽 제목", size=32),                      # body[13]
             _para("1.1 같은 크기 깊은 번호 제목", size=28),           # body[14]
         ])
-    where = os.path.join(tempfile.gettempdir(), "w2m_headings")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "d134.docx")
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("[Content_Types].xml", TYPES)
@@ -289,8 +299,7 @@ def _d144_doc() -> str:
             _para("뒤 Title", style="Title", size=32),              # body[12]
             _para("뒤 추론 제목", size=32),                         # body[13]
         ])
-    where = os.path.join(tempfile.gettempdir(), "w2m_headings")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "d144.docx")
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("[Content_Types].xml", TYPES)
@@ -339,8 +348,7 @@ def _d144_blank_doc() -> str:
             _para("문서 제목", style="Title", size=32),             # body[11]
             _para("가 본문 제목", style="Heading1"),                 # body[12]
         ])
-    where = os.path.join(tempfile.gettempdir(), "w2m_headings")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "d144_blank.docx")
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("[Content_Types].xml", TYPES)
@@ -373,8 +381,7 @@ def _fold_doc() -> str:
     body = "".join([_para(LONG), _para(LONG)]
                    + [_para("수준 %d 제목" % (k + 1), outline=k)
                       for k in range(8)])
-    where = os.path.join(tempfile.gettempdir(), "w2m_headings")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "fold_h7.docx")
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("[Content_Types].xml", TYPES)

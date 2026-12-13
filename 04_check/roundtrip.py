@@ -24,10 +24,12 @@
 
 from __future__ import annotations
 
+import atexit
 import collections
 import glob
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unicodedata
@@ -38,6 +40,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import ir0, parse          # noqa: E402
+
+
+def _scratch() -> str:
+    """증인 `.docx` 를 쓸 임시 디렉터리. **부를 때마다 새로** 만들고 실행이
+    끝나면 지운다 — 고정 자리(`w2m_*`)에 쓰면 검사 모음 두 벌을 함께 돌릴 때
+    서로의 파일을 덮어 거짓 빨간불이 난다 (Q-59a C1)."""
+    where = tempfile.mkdtemp(prefix="w2m_roundtrip_")
+    atexit.register(shutil.rmtree, where, True)
+    return where
+
 
 W = parse.W
 M = parse.M
@@ -590,8 +602,7 @@ def _witness_docx() -> str:
             '2006/relationships"><Relationship Id="rId1" Type="http://schemas.'
             'openxmlformats.org/officeDocument/2006/relationships/'
             'officeDocument" Target="word/document.xml"/></Relationships>')
-    where = os.path.join(tempfile.gettempdir(), "w2m_roundtrip")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "alt_content.docx")
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("[Content_Types].xml", types)
@@ -701,8 +712,7 @@ def _notes_docx() -> str:
          % (W[1:-1], notes("endnote", (("-1", ""), ("0", ""),
                                        ("1", "미주 글"), ("3", "미주 셋"))))),
     )
-    where = os.path.join(tempfile.gettempdir(), "w2m_roundtrip")
-    os.makedirs(where, exist_ok=True)
+    where = _scratch()
     path = os.path.join(where, "notes.docx")
     with zipfile.ZipFile(path, "w") as zf:
         for name, data in files:
