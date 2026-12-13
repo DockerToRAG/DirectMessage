@@ -7,9 +7,18 @@
 ## 규칙 — 태그와 인접성만 본다
 
     그림·차트·표 + 인접 캡션      →  figure | table 묶음
+    풀리는 표 + 인접 캡션          →  묶음 없음 — 칸의 내용을 바깥 열에 펼친다
     연속한 같은 갈래 목록 항목      →  list 묶음
     제목(수준 n) + 뒤따르는 것     →  section 묶음 (수준 n 이하 제목에서 닫힘)
                                    글자 없는 제목 · 문서 제목은 절을 열지 않는다
+
+## 배치 표 해체는 여기서 한다 (D-145)
+
+풀리는 표(D-91 로 풀리는 퇴화 표 · 격자 · 키-값 표)는 IR₁ 에서 표가 아니다.
+표 묶음을 만들지 않고 캡션과 칸의 내용을 **놓인 순서 그대로** 바깥 열에
+펼친다. 그래서 그 안의 제목이 바깥 열의 절 세우기(`_nest`)에 들어가 문서
+절을 연다. 표 노드 자신은 **자리 표시 잎**으로 남는다 — 버리면 잎 불변식이
+깨진다. 무엇을 풀지는 DLA 가 정했다 (`_unwrapped` 는 그 표시만 읽는다).
 
 글자를 읽지 않고 임계값도 없다.
 
@@ -104,6 +113,48 @@ def _attr(node: refined.Node, name: str) -> str:
     return ""
 
 
+_DEGEN = ("degenerate_row", "degenerate_col")
+
+
+def _unwrapped(node: refined.Node) -> bool:
+    """풀리는 표인가 (D-91 · D-145). **판단은 DLA 가 했다** — 표시만 읽는다.
+
+        data                       표로 남는다
+        degenerate_* · unwrap 0    표로 남는다 — 선·음영·머리가 있다
+        degenerate_* · unwrap 1    푼다 — (가) 1×1 또는 (나) 정렬용
+        grid · key_value           푼다 (정책 범위 밖)
+    """
+    if node.detail == "data":
+        return False
+    if node.detail in _DEGEN:
+        return bool(_attr(node, "unwrap"))
+    return True
+
+
+def _opens(item: Member) -> bool:
+    """절을 여는가. **글자 있는 `heading` 만** 연다 (D-132 · D-133)."""
+    return (isinstance(item, refined.Node) and item.tag == "heading"
+            and bool(item.text.strip()))
+
+
+def _spread(members: List[Member]) -> List[Member]:
+    """풀리는 표의 member 를 바깥 열에 펼칠 꼴로. 순서를 바꾸지 않는다.
+
+    **절을 여는 제목을 담은 행은 행 묶음을 푼다** (D-145 ②). 행 묶음
+    (D-18 · D-73)은 한 행을 한 줄로 낼 후보인데, 풀리는 표 안의 제목은
+    본문 제목이라 절을 열어야 하고 행 한 줄 안에서는 절을 열 수 없다.
+    그런 행의 블록은 묶지 않고 놓인 순서대로 둔다.
+    """
+    out: List[Member] = []
+    for item in members:
+        if isinstance(item, Group) and item.kind == "row" \
+                and any(_opens(one) for one in item.members):
+            out.extend(item.members)
+        else:
+            out.append(item)
+    return out
+
+
 def _rows_of(table: str, members: Tuple[Member, ...]) -> List[Member]:
     """셀 members 를 **`w:tr` 단위 묶음**으로 모은다 (D-18).
 
@@ -134,9 +185,10 @@ def _rows_of(table: str, members: Tuple[Member, ...]) -> List[Member]:
 def _pair(seq: List[Member], cells: Dict[str, Tuple[Member, ...]]) -> List[Member]:
     """표·그림·차트를 묶는다.
 
-    **표는 캡션이 없어도 묶음이 된다** — 셀 내용을 담을 자리가 필요하기
-    때문이다. 그림·차트는 캡션이 있을 때만 묶는다 (담을 것이 없으면 묶음이
-    빈 껍데기다).
+    **표로 남는 표는 캡션이 없어도 묶음이 된다** — 셀 내용을 담을 자리가
+    필요하기 때문이다. 풀리는 표는 묶지 않고 펼친다 (D-145 · `_spread`).
+    그림·차트는 캡션이 있을 때만 묶는다 (담을 것이 없으면 묶음이 빈
+    껍데기다).
 
     **대상이 이 시퀀스 안에 있을 때만 묶는다.** 밖을 가리키는 캡션은 제자리에
     둔다 — 다른 컨테이너로 옮기는 것은 구조 변경이고, 묶음은 순서를 바꾸지
@@ -187,7 +239,11 @@ def _pair(seq: List[Member], cells: Dict[str, Tuple[Member, ...]]) -> List[Membe
                     inner.insert(0, found)
                 else:
                     inner.append(found)
-        if item.tag == "table":
+        if item.tag == "table" and _unwrapped(item):
+            # **풀리는 표는 표 묶음이 아니다** (D-145) — 캡션 · 표 노드(자리
+            # 표시 잎) · 칸의 내용을 묶음에 담던 순서 그대로 바깥 열에 둔다
+            out.extend(_spread(inner))
+        elif item.tag == "table":
             out.append(Group(kind="table", head=item.path,
                              detail=item.detail, members=tuple(inner)))
         elif item.tag in _PICTURE and mate:
@@ -315,8 +371,7 @@ def _nest(seq: List[Member]) -> Tuple[Member, ...]:
             (stack[-1][1] if stack else root).append(group)
 
     for item in seq:
-        if isinstance(item, refined.Node) and item.tag == "heading" \
-                and item.text.strip():
+        if _opens(item):
             try:
                 level = int(item.detail or 0)
             except ValueError:
@@ -334,6 +389,7 @@ def build(nodes: Tuple[refined.Node, ...]) -> Group:
     by_parent: Dict[str, List[refined.Node]] = collections.defaultdict(list)
     for node in nodes:
         by_parent[node.parent].append(node)
+    by_path = {node.path: node for node in nodes}
 
     # 셀 컨테이너(`body[1].r0c0`)를 먼저 묶고, 그 결과를 표 경로로 모은다.
     # 깊은 것부터 돌아야 중첩 표의 셀이 한 번에 올라온다.
@@ -348,7 +404,13 @@ def build(nodes: Tuple[refined.Node, ...]) -> Group:
         # `body[75]` 가 되어, 중첩 표의 셀이 바깥 표의 셀 앞으로 올라간다 —
         # 실측 `L2_complex body[75]`, I1 이 트리를 보게 된 뒤에 잡혔다.
         owner = parent.rsplit(".r", 1)[0]
-        cells[owner].extend(_nest(seq))
+        # **풀리는 표의 칸은 절을 세우지 않는다** (D-145) — 칸의 내용이
+        # 바깥 열에 펼쳐지므로 그 안의 제목은 바깥 열에서 절을 연다
+        table = by_path.get(owner)
+        if table is not None and table.tag == "table" and _unwrapped(table):
+            cells[owner].extend(seq)
+        else:
+            cells[owner].extend(_nest(seq))
 
     # **`w:sdt` 는 본문 흐름의 투명한 포장이다** (D-56 · F-29). 그 안의
     # 블록은 `container` 가 `body` 인데 `parent` 가 `body[0]sdt` 다. 전에는

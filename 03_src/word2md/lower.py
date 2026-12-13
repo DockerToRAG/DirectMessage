@@ -17,7 +17,8 @@
 수식 블록      MathBlock — 수식 하나와 식 번호뿐인 문단
 인용          BlockQuote
 목록          List · ListItem — 표지 고르기
-표            Table(align, head, rows) — 낼지 풀지 · 조각 · 머리 · 전폭 행 · 칸
+표            Table(align, head, rows) — 표로 남는 표만 · 조각 · 머리 · 전폭 행 · 칸
+풀리는 표      IR₁ 이 이미 펼쳤다 (D-145) — 표 노드 잎은 쪽 표식만 낸다
 행 묶음        Paragraph — 한 행을 한 줄 (D-18 · D-73)
 차트          Paragraph(제목 줄) + Table
 그림 묶음      담은 블록을 차례로
@@ -600,6 +601,10 @@ def _member(item, pen: _Pen,
         for one in item.members:
             out.extend(_member(one, pen, notes))
         return out
+    if item.tag == "table":
+        # **풀리는 표의 자리 표시 잎** (D-145) — 칸의 내용은 IR₁ 이 바깥
+        # 열에 펼쳤다. 표 자신은 낼 글자가 없고 자기 쪽 표식만 낸다
+        return _marked(item)
     return _marked(item) + paragraph(item, pen)
 
 
@@ -937,35 +942,21 @@ def list_node(group: tree.Group, pen: _Pen,
 
 def _table(group: tree.Group, pen: _Pen,
            notes: Dict[str, str]) -> List[ir2.Block]:
-    """표 묶음 하나 — 표로 내거나, 풀어서 칸을 블록으로 낸다."""
+    """표 묶음 하나 — **표로 남는 표**다 (D-91).
+
+    풀리는 표(격자 · 키-값 표 · 풀리는 퇴화 표)는 IR₁ 이 이미 풀었다 — 표
+    묶음이 없고 캡션과 칸의 내용이 바깥 열에 놓인 순서대로 있다 (D-145).
+    그래서 여기서는 표로 낼지 풀지를 다시 묻지 않는다.
+    """
     head = next((m for m in group.members
                  if not isinstance(m, tree.Group) and m.path == group.head),
                 None)
     # 표 노드는 `paragraph` 를 거치지 않으므로 여기서 낸다
     out = _marked(pen.node.get(group.head))
-    detail = head.detail if head is not None else group.detail
-    # **표로 낼지 풀지는 `unwrap` 이 정한다** (D-91).
-    #
-    #     data                       늘 표다
-    #     grid · key_value           늘 푼다 (정책 범위 밖)
-    #     degenerate_* · unwrap 1    푼다 — (가) 1×1 또는 (나) 정렬용
-    #     degenerate_* · unwrap 0    **표로 낸다** — 선·음영·머리가 있다
-    #
-    # 라벨 어휘를 여기서 다시 읽지 않는다 (D-05) — `unwrap` 이 없는
-    # 퇴화 표면 표로 내고, `grid`·`key_value` 는 그 판정 대상이 아니다
-    degen = detail in ("degenerate_row", "degenerate_col")
-    as_table = detail == "data" or (degen
-                                    and not _attr(head, "unwrap"))
-    # **표로 나가는 표만 캡션을 앞뒤로 가른다.** 표가 한 블록이라 그
-    # 바깥에 둘 자리가 앞 또는 뒤뿐이기 때문이다. 조건이 `data` 가 아니라
-    # `as_table` 이다 (F-78 · D-92) — `data` 로 가르면 표로 나가는 퇴화
-    # 표의 캡션이 어느 갈래에서도 나가지 않는다. 풀리는 표(격자 · 풀리는
-    # 퇴화 표)는 블록이 여럿이 되므로 **배치된 순서 그대로** 내야 한다 —
-    # 가르면 격자의 `그림3 · 캡션3 · 그림4 · 캡션4` 가
-    # `그림3 · 그림4 · 캡션3 · 캡션4` 로 뭉친다 (실측 `L1_naive body[44]`)
-    captions = ([m for m in group.members
-                 if not isinstance(m, tree.Group) and m.tag == "caption"]
-                if as_table else [])
+    # **캡션을 앞뒤로 가른다.** 표가 한 블록이라 그 바깥에 둘 자리가 앞
+    # 또는 뒤뿐이기 때문이다 (F-78 · D-92 — 표로 나가는 퇴화 표도 여기 온다)
+    captions = [m for m in group.members
+                if not isinstance(m, tree.Group) and m.tag == "caption"]
     # **배치된 순서**로 가른다. 경로 번호로 보면 Materialize 의 M2′ 가
     # 옮긴 것을 무시한다 — 실측으로 `표 2` 캡션이 표 뒤로 밀렸다
     order = [m.path for m in group.members if not isinstance(m, tree.Group)]
@@ -974,17 +965,10 @@ def _table(group: tree.Group, pen: _Pen,
     after = [m for m in captions if m not in before]
     for item in before:
         out.extend(_member(item, pen, notes))
-    if as_table:
-        label = _nested_label(head) if head is not None else None
-        if label is not None:
-            out.append(label)
-        out.extend(_data_table(group, pen))
-    else:
-        # **퇴화 표와 격자는 푼다** (M1·M5). 셀을 블록으로 낸다
-        for item in group.members:
-            if isinstance(item, tree.Group) or (
-                    item.path != group.head and item not in captions):
-                out.extend(_member(item, pen, notes))
+    label = _nested_label(head) if head is not None else None
+    if label is not None:
+        out.append(label)
+    out.extend(_data_table(group, pen))
     for item in after:
         out.extend(_member(item, pen, notes))
     return out

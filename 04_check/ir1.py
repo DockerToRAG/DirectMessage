@@ -38,6 +38,18 @@ I1′ 은 통과한다. 이 스냅샷은 그때 **결과가 달라졌다는 사�
 않는다 (AGENTS §6.5). 깊이는 그 항목을 담은 `list` 묶음의 수에서 1 을 뺀
 값이다.
 
+## 합성 증인 — 배치 표 해체는 M 이 한다 (D-145)
+
+풀리는 표(D-91 로 풀리는 퇴화 표 · 격자 · 키-값 표)는 IR₁ 에서 **표가
+아니다** — 표 묶음을 만들지 않고 칸의 내용을 바깥 열에 펼친다. 그래서 그
+안의 제목이 **문서 절**을 열고, 그 절은 표 뒤의 본문까지 담는다. 표로 남는
+표는 그대로 표 묶음이고 칸 안의 절은 칸 끝에서 닫힌다. 표 노드 자신은 자리
+표시 잎으로 남는다 (잎 불변식).
+
+행 묶음(D-18 · D-73)은 바깥 열에 놓인다. **글자 있는 제목을 담은 행은 행
+묶음이 되지 않는다** — 본문 제목은 절을 열어야 하는데 행 한 줄 안에서는 열
+수 없다. 기댓값은 **글자로 적는다** — 제품 코드에서 유도하지 않는다.
+
 ## 갱신
 
     PYTHONPATH=03_src python3 04_check/ir1.py --update
@@ -77,6 +89,57 @@ DEPTH_WITNESS = (
     ((1, 0, 1), (0, 0, 1)),
     ((0, 2, 1), (0, 1, 1)),
     ((1, 1, 0), (0, 0, 0)),
+)
+
+
+# 배치 표 해체 증인 (D-145) — `(경로, 태그, 수준, 부모, 표 표시)`. 문서 순서다.
+#
+#     body[1]  격자          — 풀린다. 칸 안 제목 `나` 가 문서 절을 연다
+#     body[3]  퇴화 · unwrap — 풀린다. 제목을 담은 0행은 행 묶음이 아니고
+#                              제목 `다` 가 문서 절을 연다. 1행은 행 묶음이다
+#     body[4]  데이터 표     — 표로 남는다. 칸 안 제목 `라` 의 절은 칸 안이다
+#     body[6]  퇴화 · unwrap 없음 — 표로 남는다 (선·음영·머리가 있는 퇴화 표)
+UNWRAP_NODES = (
+    ("body[0]", "heading", "1", "body", ()),
+    ("body[1]", "table", "grid", "body", ()),
+    ("body[1].r0c0[0]", "heading", "2", "body[1].r0c0", ()),
+    ("body[1].r0c0[1]", "text", "", "body[1].r0c0", ()),
+    ("body[2]", "text", "", "body", ()),
+    ("body[3]", "table", "degenerate_col", "body",
+     (("row_join", "1"), ("row_pipe", "1"), ("unwrap", "1"))),
+    ("body[3].r0c0[0]", "heading", "3", "body[3].r0c0", ()),
+    ("body[3].r1c0[0]", "text", "", "body[3].r1c0", ()),
+    ("body[4]", "table", "data", "body", ()),
+    ("body[4].r0c0[0]", "heading", "3", "body[4].r0c0", ()),
+    ("body[4].r0c0[1]", "text", "", "body[4].r0c0", ()),
+    ("body[5]", "text", "", "body", ()),
+    ("body[6]", "table", "degenerate_row", "body", ()),
+    ("body[6].r0c0[0]", "text", "", "body[6].r0c0", ()),
+)
+# 기대 트리 — `_walk` 와 같은 꼴의 `(깊이, 종류, 경로)` 열. **글자로 적는다.**
+# `나` 의 절이 표 뒤의 `body[2]` 부터 끝까지 담는다 — 칸 끝에서 닫히지 않는다
+UNWRAP_EXPECT = (
+    (0, "[section]", "body[0]"),
+    (1, "node", "body[0]"),
+    (1, "node", "body[1]"),
+    (1, "[section]", "body[1].r0c0[0]"),
+    (2, "node", "body[1].r0c0[0]"),
+    (2, "node", "body[1].r0c0[1]"),
+    (2, "node", "body[2]"),
+    (2, "node", "body[3]"),
+    (2, "[section]", "body[3].r0c0[0]"),
+    (3, "node", "body[3].r0c0[0]"),
+    (3, "[row]", "body[3].r1"),
+    (4, "node", "body[3].r1c0[0]"),
+    (3, "[table]", "body[4]"),
+    (4, "node", "body[4]"),
+    (4, "[section]", "body[4].r0c0[0]"),
+    (5, "node", "body[4].r0c0[0]"),
+    (5, "node", "body[4].r0c0[1]"),
+    (3, "node", "body[5]"),
+    (3, "[table]", "body[6]"),
+    (4, "node", "body[6]"),
+    (4, "node", "body[6].r0c0[0]"),
 )
 
 
@@ -138,6 +201,35 @@ def _witness():
     return bad
 
 
+def _shape(group, depth, out):
+    """트리를 `(깊이, 종류, 경로)` 열로 — `_walk` 와 같은 순회다."""
+    for member in group.members:
+        if isinstance(member, tree.Group):
+            out.append((depth, "[%s]" % member.kind, member.head))
+            _shape(member, depth + 1, out)
+        else:
+            out.append((depth, "node", member.path))
+    return out
+
+
+def _unwrap_witness():
+    """배치 표 해체 증인 (D-145). 어긋난 줄을 돌려준다."""
+    nodes = tuple(
+        refined.Node(path=path, tag=tag, detail=detail, parent=parent,
+                     text="" if tag == "table" else path, attrs=attrs)
+        for path, tag, detail, parent, attrs in UNWRAP_NODES)
+    got = tuple(_shape(tree.build(nodes), 0, []))
+    if got == UNWRAP_EXPECT:
+        return []
+    bad = []
+    for index in range(max(len(got), len(UNWRAP_EXPECT))):
+        left = UNWRAP_EXPECT[index] if index < len(UNWRAP_EXPECT) else None
+        right = got[index] if index < len(got) else None
+        if left != right:
+            bad.append("%d줄 — 기대 %s · 실제 %s" % (index + 1, left, right))
+    return bad
+
+
 def _render() -> str:
     out = []
     for path in _docs():
@@ -176,6 +268,16 @@ def main(argv) -> int:
     else:
         print("목록 깊이 증인 (D-142) — 맞음 %d/%d줄"
               % (len(DEPTH_WITNESS), len(DEPTH_WITNESS)))
+    unwrap = _unwrap_witness()
+    if unwrap:
+        print("배치 표 해체 증인 (D-145) — **어긋남 %d줄** (기대 %d줄)"
+              % (len(unwrap), len(UNWRAP_EXPECT)))
+        for line in unwrap:
+            print("   " + line)
+    else:
+        print("배치 표 해체 증인 (D-145) — 맞음 %d/%d줄"
+              % (len(UNWRAP_EXPECT), len(UNWRAP_EXPECT)))
+    bad = bad + unwrap
     if not os.path.exists(FROZEN):
         print("IR₁ 스냅샷이 없다. --update 로 만든다")
         return 1
