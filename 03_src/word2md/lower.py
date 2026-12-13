@@ -24,6 +24,8 @@
 행 묶음        Paragraph — 한 행을 한 줄 (D-18 · D-73)
 차트          Paragraph(제목 줄) + Table
 그림 묶음      담은 블록을 차례로
+글상자 묶음    상자 둘 이상이면 List — 상자 하나가 항목 하나 (D-138). 하나이거나
+              닻이 IR₀ 표 칸 안이면 담은 블록을 차례로 (㉢)
 ```
 
 ## 인라인도 여기서 내린다 (Q-90d)
@@ -597,6 +599,8 @@ def _member(item, pen: _Pen,
         return _table(item, pen, notes)
     if isinstance(item, tree.Group) and item.kind == "row":
         return _row(item, pen, notes)
+    if isinstance(item, tree.Group) and item.kind == "box_group":
+        return _box_group(item, pen, notes)
     if isinstance(item, tree.Group):
         # 그림 묶음 — 담은 것을 **배치된 순서 그대로** 낸다
         out = []
@@ -616,6 +620,55 @@ def _member(item, pen: _Pen,
         label = _nested_label(item) if _r1(item) else None
         return _marked(item) + ([label] if label is not None else [])
     return _marked(item) + paragraph(item, pen)
+
+
+# 경로가 표 칸 안을 지난다 — `body[3].r0c1[0]` · `body[3].r0c1[0]sdt[2]`
+_IN_TABLE = re.compile(r"\.r\d+c\d+")
+
+
+def _box_group(group: tree.Group, pen: _Pen,
+               notes: Dict[str, str]) -> List[ir2.Block]:
+    """글상자 묶음 (D-138 · 회의록 §7-5 하강표).
+
+        상자 둘 이상     글머리 목록 하나 — 상자 하나가 항목 하나 (XML 순서).
+                         이름표를 붙이지 않는다. 표지는 `-` 이고 이웃한 글머리
+                         목록이면 `_alternate` 가 바꾼다 (D-147)
+        상자 하나        상자 안 블록을 그대로 — 지금 꼴
+        닻이 IR₀ 표 칸 안  **칸 규칙이 이긴다** (㉢) — 그 표가 IR₁ 에서
+                         풀렸어도 지금 꼴. 칸은 인라인만 담는다
+
+    상자 안 블록은 표 밖과 같은 규칙으로 내린다 (`_member`). 쪽 표식은 목록
+    **앞**에 둔다 — 항목 안에서 내면 표식이 항목의 글자 자리를 차지한다
+    (`_member` 의 목록 갈래와 같은 까닭). 낸 블록이 없는 상자는 항목을 만들지
+    않는다.
+    """
+    if len(group.members) < 2 or _IN_TABLE.search(group.head):
+        return [block for one in _unboxed(group.members)
+                for block in _member(one, pen, notes)]
+    marks: List[ir2.Block] = []
+    items: List[ir2.ListItem] = []
+    for box in group.members:
+        blocks: List[ir2.Block] = []
+        for one in box.members:
+            for block in _member(one, pen, notes):
+                (marks if isinstance(block, ir2.PageMark)
+                 else blocks).append(block)
+        if blocks:
+            items.append(ir2.ListItem(marker=BULLETS[0], blocks=tuple(blocks),
+                                      src=box.head))
+    return marks + ([ir2.List(items=tuple(items), src=group.head)]
+                    if items else [])
+
+
+def _unboxed(members) -> List[object]:
+    """상자 묶음과 상자를 풀어 그 안의 member 를 놓인 순서로 — 지금 꼴."""
+    out: List[object] = []
+    for item in members:
+        if isinstance(item, tree.Group) and item.kind in ("box_group", "box"):
+            out.extend(_unboxed(item.members))
+        else:
+            out.append(item)
+    return out
 
 
 def _flat(blocks) -> List[ir2.Block]:
@@ -1517,7 +1570,8 @@ def _row(group: tree.Group, pen: _Pen,
     # 묶음(목록 · 절 …)이 낸 블록은 지금처럼 줄 머리로 찍는다
     pieces: List[ir2.Block] = []
     texts: List[str] = []
-    for item in group.members:
+    # 칸 안의 상자 묶음은 칸 규칙이 이긴다 (㉢) — 그 잎을 지금처럼 하나씩 잇는다
+    for item in _unboxed(group.members):
         if isinstance(item, tree.Group):
             got, lead = _member(item, pen, notes), True
         else:

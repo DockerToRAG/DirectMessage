@@ -17,6 +17,9 @@ DLA 의 산출물이 라벨 목록 여러 개로 흩어져 있으면, IR₁ 파�
     text      원문 글자 (판정이 아니다)
     target    캡션이 가리키는 곳. 캡션만
     evidence  어느 선언에서 왔는가
+    box       글상자에서 펼친 블록이면 (닻 문단 경로, 상자 번호) — IR₀ 의
+              사실이다 (D-138). 라벨이 아니므로 `attrs` 에 두지 않고 Λ 덤프
+              (`pipeline.dump` · `04_check/labels.py`)에 나가지 않는다
 
 ## 태그 하나 원칙
 
@@ -69,6 +72,30 @@ class Node:
     # `02_docs/spec/ir1_schema.md` §6. 라벨마다 쓰는 열이 다르다.
     # 정렬된 (이름, 값) 쌍이라 결정적이고 비교가 공짜다.
     attrs: Tuple[Tuple[str, str], ...] = ()
+    # 글상자에서 펼친 블록이면 `(닻 문단 경로, 상자 번호)`. **IR₀ 의 사실이고
+    # 라벨이 아니다** — `origin` · `anchor` · `box`(D-138 · 지시문 1단계가
+    # 승인한 IR₀ 상자 번호)를 상자 묶음을 짓는 M(`ir1/tree.py`)으로 나르는
+    # 통로다. `text` 와 같은 지위다. 그래서 `attrs` 에 두지 않고 **Λ 덤프
+    # (`pipeline.dump` · `04_check/labels.py`)에 나가지 않는다** — 이 필드가
+    # 생겨도 Λ 는 그대로다
+    box: Tuple[str, ...] = ()
+
+
+def _boxes(sites: Tuple[Site, ...],
+           tsites: Tuple[TableSite, ...]) -> Dict[str, Tuple[str, str]]:
+    """글상자에서 펼친 블록 → `(닻 문단 경로, 상자 번호)` (D-138).
+
+    닻은 블록과 **같은 컨테이너** 안의 색인이다 (`parse._boxed`). 상자 표의
+    칸 안 문단은 상자 블록이 아니다 — 그 표가 상자 블록이다.
+    """
+    out: Dict[str, Tuple[str, str]] = {}
+    for path, block in ([(s.path, s.para) for s in sites]
+                        + [(t.path, t.table) for t in tsites]):
+        if getattr(block, "origin", "") != "textbox":
+            continue
+        container, _ = _place(path)
+        out[path] = ("%s[%s]" % (container, block.anchor), block.box)
+    return out
 
 
 def _place(path: str) -> Tuple[str, int]:
@@ -143,6 +170,7 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
     """태그를 한 열로 합친다. 문서 순서, 태그 하나."""
     text_of: Dict[str, str] = {s.path: s.text.strip() for s in sites}
     kind_of: Dict[str, str] = {s.path: s.container for s in sites}
+    box_of = _boxes(sites, tsites)
     out: Dict[str, Node] = {}
 
     def put(path: str, tag: str, detail: str = "", target: str = "",
@@ -154,7 +182,7 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
                          depth=_depth(parent), parent=parent,
                          text=text_of.get(path, ""), target=target,
                          provenance=provenance, evidence=evidence, why=why,
-                         attrs=tuple(sorted(attrs)))
+                         attrs=tuple(sorted(attrs)), box=box_of.get(path, ()))
 
     # 낮은 우선순위부터 넣어 높은 것이 덮는다 (§2 태그 하나 원칙)
     for item in labels:

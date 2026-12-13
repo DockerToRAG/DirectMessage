@@ -80,16 +80,31 @@ Materialize 는 순서를 바꾸지 않는 구조 변형을 `Result.reshapes` �
                행을 밝히고(`rows`), 조각의 행은 겹치지 않고 차례이며 기록된
                행이 아니다. 칸 잎은 자기 행을 밝힌 조각 안에 있다. 나누지
                않은 표 묶음은 행을 밝히지 않는다
+    box_group  상자 묶음(머리 = 닻 문단 경로)의 수 = 그 닻의 `box_group`
+               기록의 수 = 1 (D-138). 상자 사실(`box` — IR₀ 의 닻 · 상자
+               번호)이 있는 잎은 그 닻 · 번호의 상자 안에 있고, 상자 밖에
+               있다면 대상과 짝지은 캡션이다 (㉠). 닻과 다른 컨테이너로 옮겨진
+               잎(M4 의 중첩 표)은 상자 사실이 없는 것으로 본다 (㉡)
 
 어긋나면 빨간불이다 — 기록 없이 변형된 표(표 묶음이 없는 표 노드 · 표 묶음
 밖의 행)와, 기록이 있는데 트리가 변형하지 않은 표를 함께 잡는다. 파트(머리말
 · 꼬리말 · 각주)는 내보내지 않고 묶지도 않으므로 보지 않는다.
 
-**합성 증인**은 위 두 증인의 태그 열(D-145 · D-146)과 아래 나누기 증인의
-태그 열(D-130)에 기록을 매겨 기댓값을 **글자로** 적는다 — 푸는 갈래 가운데
-둘(격자 · 정렬용)과, 꺼낸 행 · 함께 나가는 버리는 행 · 표 묶음에 남는 버리는
-행(기록하지 않는다) · 나누는 묶음 둘을 덮는다. `00_test` 에서 센 기록 수는
-이 검사가 종류별로 찍는다.
+**합성 증인**은 위 두 증인의 태그 열(D-145 · D-146)과 아래 나누기 · 글상자
+증인의 태그 열(D-130 · D-138)에 기록을 매겨 기댓값을 **글자로** 적는다 — 푸는
+갈래 가운데 둘(격자 · 정렬용)과, 꺼낸 행 · 함께 나가는 버리는 행 · 표 묶음에
+남는 버리는 행(기록하지 않는다) · 나누는 묶음 둘 · 상자 묶음 셋을 덮는다.
+`00_test` 에서 센 기록 수는 이 검사가 종류별로 찍는다.
+
+## 합성 증인 — 글상자 묶기는 M 이 한다 (D-138)
+
+닻 문단 하나에 붙은 상자 블록은 IR₁ 에서 **상자 묶음**(`box_group` · 머리 =
+닻 문단) 하나이고 그 아래 **상자**(`box` · 머리 = 첫 member)가 XML 순서로
+하나씩이다. 상자 안의 목록은 상자 안에서 묶는다. 캡션 짝짓기가 먼저이므로
+상자 안 캡션이 상자 밖의 닻 그림을 가리키면 그림 묶음에 들고 상자를 떠난다
+(㉠). 닻과 다른 컨테이너로 옮겨진 잎(M4 의 중첩 표)은 상자 밖이다 (㉡). 칸
+안의 닻도 칸 안에서 묶는다. 기댓값은 **글자로 적는다** — 제품 코드에서
+유도하지 않는다.
 
 ## 합성 증인 — 표 나누기는 M 이 한다 (D-130)
 
@@ -335,6 +350,76 @@ SPLIT_RESHAPES = (
     ("body[2]", "split", "D-130", (5,)),
 )
 
+# 글상자 묶음 증인 (D-138) — `(경로, 태그, 수준, 부모, 표 표시, 상자)`.
+# 상자는 IR₀ 의 `(닻 문단 경로, 상자 번호)` 다. 문서 순서다.
+#
+#     body[0]  닻 그림. 상자 ① 의 캡션 `body[1]` 이 이 그림을 가리킨다 (㉠)
+#     상자 ①   캡션 · 문단 / 상자 ② 번호 항목 둘 (같은 numId — 상자 안 목록)
+#     body[6]  닻 문단 — 상자 하나 · 데이터 표 `body[7]` (칸 글자 하나)
+#     body[9]  데이터 표 — 칸 닻 `body[9].r0c0[0]` 의 상자: 표 `[1]`(M4 가
+#              바깥 표 뒤로 꺼냈다 — 부모가 `body` 다 · ㉡) · 빈 문단 `[2]`
+BOX_NODES = (
+    ("body[0]", "figure", "", "body", (), ()),
+    ("body[1]", "caption", "figure", "body", (), ("body[0]", "0")),
+    ("body[2]", "text", "", "body", (), ("body[0]", "0")),
+    ("body[3]", "list_item", "ordered", "body",
+     (("lvl", "0"), ("num_id", "7")), ("body[0]", "1")),
+    ("body[4]", "list_item", "ordered", "body",
+     (("lvl", "0"), ("num_id", "7")), ("body[0]", "1")),
+    ("body[5]", "text", "", "body", (), ()),
+    ("body[6]", "text", "", "body", (), ()),
+    ("body[7]", "table", "data", "body", (), ("body[6]", "0")),
+    ("body[7].r0c0[0]", "text", "", "body[7].r0c0", (), ()),
+    ("body[8]", "text", "", "body", (), ()),
+    ("body[9]", "table", "data", "body", (), ()),
+    ("body[9].r0c0[0]", "text", "", "body[9].r0c0", (), ()),
+    ("body[9].r0c0[2]", "artifact", "", "body[9].r0c0", (),
+     ("body[9].r0c0[0]", "0")),
+    ("body[9].r0c0[1]", "table", "data", "body", (),
+     ("body[9].r0c0[0]", "0")),
+)
+BOX_TARGET = (("body[1]", "body[0]"),)
+# 기대 트리 — `(깊이, 종류, 경로)` 열. **글자로 적는다.**
+#
+#     body[0] · body[1]   그림 묶음 — 캡션은 상자를 떠났다 (㉠)
+#     상자 ②              번호 항목 둘이 상자 안의 목록 하나다
+#     body[9].r0c0[1]     상자 밖 — 바깥 표 뒤의 표 묶음이다 (㉡)
+BOX_EXPECT = (
+    (0, "[figure]", "body[0]"),
+    (1, "node", "body[0]"),
+    (1, "node", "body[1]"),
+    (0, "[box_group]", "body[0]"),
+    (1, "[box]", "body[2]"),
+    (2, "node", "body[2]"),
+    (1, "[box]", "body[3]"),
+    (2, "[list]", "body[3]"),
+    (3, "node", "body[3]"),
+    (3, "node", "body[4]"),
+    (0, "node", "body[5]"),
+    (0, "node", "body[6]"),
+    (0, "[box_group]", "body[6]"),
+    (1, "[box]", "body[7]"),
+    (2, "[table]", "body[7]"),
+    (3, "node", "body[7]"),
+    (3, "node", "body[7].r0c0[0]"),
+    (0, "node", "body[8]"),
+    (0, "[table]", "body[9]"),
+    (1, "node", "body[9]"),
+    (1, "node", "body[9].r0c0[0]"),
+    (1, "[box_group]", "body[9].r0c0[0]"),
+    (2, "[box]", "body[9].r0c0[2]"),
+    (3, "node", "body[9].r0c0[2]"),
+    (0, "[table]", "body[9].r0c0[1]"),
+    (1, "node", "body[9].r0c0[1]"),
+)
+# 상자의 번호 — 상자 묶음 차례
+BOX_NUMBERS = (("0", "1"), ("0",), ("0",))
+BOX_RESHAPES = (
+    ("body[0]", "box_group", "D-138", ()),
+    ("body[6]", "box_group", "D-138", ()),
+    ("body[9].r0c0[0]", "box_group", "D-138", ()),
+)
+
 # 칸 경로 — `body[5].r2c0` → (`body[5]`, 2). 마지막 `.r` 에서 끊는다
 _CELL = re.compile(r"^(.*)\.r(\d+)c\d+$")
 
@@ -424,15 +509,16 @@ def _shape(group, depth, out):
 
 
 def _nodes(rows, targets=()):
-    """증인의 `(경로, 태그, 수준, 부모, 표 표시)` 열을 태그 열로.
+    """증인의 `(경로, 태그, 수준, 부모, 표 표시[, 상자])` 열을 태그 열로.
 
     `targets` 는 `(캡션 경로, 대상 경로)` 쌍이다."""
     aim = dict(targets)
     return tuple(
-        refined.Node(path=path, tag=tag, detail=detail, parent=parent,
-                     text="" if tag == "table" else path,
-                     target=aim.get(path, ""), attrs=attrs)
-        for path, tag, detail, parent, attrs in rows)
+        refined.Node(path=row[0], tag=row[1], detail=row[2], parent=row[3],
+                     text="" if row[1] == "table" else row[0],
+                     target=aim.get(row[0], ""), attrs=row[4],
+                     box=row[5] if len(row) > 5 else ())
+        for row in rows)
 
 
 def _tree_witness(rows, expect, targets=()):
@@ -471,6 +557,24 @@ def _split_witness():
     return bad
 
 
+def _box_witness():
+    """글상자 묶음 증인 (D-138). 어긋난 줄을 돌려준다 — 트리 모양과 상자 번호."""
+    bad = _tree_witness(BOX_NODES, BOX_EXPECT, BOX_TARGET)
+    got = tuple(tuple(box.detail for box in group.members) for group
+                in tree.build(_nodes(BOX_NODES, BOX_TARGET)).walk()
+                if group.kind == "box_group")
+    if got != BOX_NUMBERS:
+        bad.append("상자 번호 %s (기대 %s)" % (got, BOX_NUMBERS))
+    return bad
+
+
+def _own_box(node):
+    """그 잎의 IR₀ 상자 `(닻, 번호)` — 닻과 같은 컨테이너에 있을 때만 (㉡)."""
+    if node.box and node.box[0].rsplit("[", 1)[0] == node.parent:
+        return tuple(node.box)
+    return ()
+
+
 def _reshape_bad(root, reshapes):
     """구조 변형 기록 ↔ 트리 (D-141 보류). 어긋난 자리를 줄로 — 비면 맞다.
 
@@ -483,25 +587,32 @@ def _reshape_bad(root, reshapes):
     """
     held = collections.defaultdict(list)     # 표 경로 → 그 표의 표 묶음
     leaves = []                              # (잎, 담은 표 묶음 {머리: 묶음})
+    boxed = []                               # (잎, 담은 상자, 바로 위 묶음 종류)
+    shelves = collections.Counter()          # 상자 묶음 머리 → 수
 
-    def visit(group, heads):
+    def visit(group, heads, box=()):
         for member in group.members:
             if not isinstance(member, tree.Group):
                 leaves.append((member, heads))
+                boxed.append((member, box, group.kind))
                 continue
             if member.kind == "part":
                 continue
             if member.kind == "table":
                 held[member.head].append(member)
-                visit(member, dict(heads, **{member.head: member}))
+                visit(member, dict(heads, **{member.head: member}), box)
+            elif member.kind == "box_group":
+                shelves[member.head] += 1
+                for one in member.members:
+                    visit(one, heads, (member.head, one.detail))
             else:
-                visit(member, heads)
+                visit(member, heads, box)
 
     visit(root, {})
     unwrap = {one.path for one in reshapes if one.kind == "unwrap"}
     moved = collections.defaultdict(set)
     for one in reshapes:
-        if one.kind != "unwrap":
+        if one.kind in ("edge_row", "split"):
             moved[one.path].update(one.rows)
 
     bad = []
@@ -564,6 +675,23 @@ def _reshape_bad(root, reshapes):
         if group.rows and int(found.group(2)) not in group.rows:
             bad.append("%s — 조각 %s 이 밝히지 않은 행의 잎이다"
                        % (node.path, _span(group.rows)))
+
+    # 상자 묶음 (D-138) — 닻 하나에 기록 하나 · 상자 묶음 하나
+    told = collections.Counter(one.path for one in reshapes
+                               if one.kind == "box_group")
+    for anchor in sorted(set(told) | set(shelves)):
+        if told[anchor] != 1 or shelves[anchor] != 1:
+            bad.append("%s — 상자 묶음 %d개 · box_group 기록 %d개 (기대 1 · 1)"
+                       % (anchor, shelves[anchor], told[anchor]))
+    for node, box, above in boxed:
+        own = _own_box(node)
+        if box and own and own != box:
+            bad.append("%s — 상자 %s 에 든 잎의 IR₀ 상자는 %s 다"
+                       % (node.path, box, own))
+        if own and not box and not (node.tag == "caption"
+                                    and above in ("figure", "table")):
+            bad.append("%s — IR₀ 상자 %s 의 잎이 상자 밖에 있다"
+                       % (node.path, own))
     return bad
 
 
@@ -577,7 +705,8 @@ def _record_witness():
     for name, rows, why, want, targets in (
             ("D-145", UNWRAP_NODES, UNWRAP_WHY, UNWRAP_RESHAPES, ()),
             ("D-146", CUT_NODES, (), CUT_RESHAPES, ()),
-            ("D-130", SPLIT_NODES, (), SPLIT_RESHAPES, SPLIT_TARGET)):
+            ("D-130", SPLIT_NODES, (), SPLIT_RESHAPES, SPLIT_TARGET),
+            ("D-138", BOX_NODES, (), BOX_RESHAPES, BOX_TARGET)):
         nodes = _nodes(rows, targets)
         labels = tuple(tables.TableLabel(path=path, kind="", source="",
                                          evidence="", unwrap_why=reason)
@@ -670,7 +799,17 @@ def main(argv) -> int:
     else:
         print("표 나누기 증인 (D-130) — 맞음 %d/%d줄 · 조각 %d"
               % (len(SPLIT_EXPECT), len(SPLIT_EXPECT), len(SPLIT_ROWS)))
-    want = len(UNWRAP_RESHAPES) + len(CUT_RESHAPES) + len(SPLIT_RESHAPES)
+    boxes = _box_witness()
+    if boxes:
+        print("글상자 묶음 증인 (D-138) — **어긋남 %d줄** (기대 %d줄 · 상자 묶음 %d)"
+              % (len(boxes), len(BOX_EXPECT), len(BOX_NUMBERS)))
+        for line in boxes:
+            print("   " + line)
+    else:
+        print("글상자 묶음 증인 (D-138) — 맞음 %d/%d줄 · 상자 묶음 %d"
+              % (len(BOX_EXPECT), len(BOX_EXPECT), len(BOX_NUMBERS)))
+    want = (len(UNWRAP_RESHAPES) + len(CUT_RESHAPES) + len(SPLIT_RESHAPES)
+            + len(BOX_RESHAPES))
     record = _record_witness()
     if record:
         print("구조 변형 기록 증인 (D-141 보류) — **어긋남 %d줄** (기대 기록 %d개)"
@@ -693,7 +832,7 @@ def main(argv) -> int:
     else:
         print("구조 변형 기록 ↔ 트리 (D-141 보류) — 00_test %d문서 · 기록 %s "
               "· 어긋남 0" % (len(_docs()), kinds))
-    bad = bad + unwrap + cut + split + record + found
+    bad = bad + unwrap + cut + split + boxes + record + found
     if not os.path.exists(FROZEN):
         print("IR₁ 스냅샷이 없다. --update 로 만든다")
         return 1

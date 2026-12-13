@@ -10,7 +10,8 @@
     풀리는 표 + 인접 캡션          →  묶음 없음 — 칸의 내용을 바깥 열에 펼친다
     표의 꺼내는 가장자리 행        →  표 묶음 앞 · 뒤 — row 묶음 (제목 하나면 그 잎)
     표를 나누는 행                 →  표 묶음(조각) 사이 — 꺼낸 행과 같은 꼴
-    연속한 같은 갈래 목록 항목      →  list 묶음
+    닻 문단 하나에 붙은 글상자 블록  →  box_group 묶음 — 상자마다 box 묶음
+    연속한 같은 갈래 목록 항목      →  list 묶음 (상자 안에서는 상자 안에서)
     제목(수준 n) + 뒤따르는 것     →  section 묶음 (수준 n 이하 제목에서 닫힘)
                                    글자 없는 제목 · 문서 제목은 절을 열지 않는다
                                    절은 문서 본문에서만 — 칸 안 제목은 잎이다
@@ -51,6 +52,22 @@
 
 글자를 읽지 않고 임계값도 없다.
 
+## 글상자 묶기도 여기서 한다 (D-138)
+
+닻 문단 하나에 붙은 글상자 블록(IR₀ 의 `origin="textbox"` · `anchor` · `box`
+— 정제 노드의 `box`)은 IR₁ 에서 **상자 묶음**(`box_group`) 하나이고 그 아래
+**상자**(`box`)가 XML 순서로 하나씩이다 (회의록 §7-4 `BoxGroup → Box⁺ ·
+Box → Block*`). 묶음의 머리는 닻 문단 경로, 상자의 머리는 첫 member 의 경로,
+상자의 `detail` 은 상자 번호다. 상자 안의 목록은 상자 안에서 묶는다. 셋을
+지킨다 —
+
+    ㉠ **캡션 짝짓기가 먼저다.** 상자 안 캡션이 상자 밖 대상을 가리키면 그
+       캡션은 대상과 짝을 지어 상자를 떠난다. 짝지은 묶음은 머리(대상)의
+       자리를 따른다
+    ㉡ **M 의 이동 뒤 열에서 묶는다.** M4 가 꺼낸 중첩 표는 닻과 같은
+       컨테이너에 있지 않으므로 상자 밖이다 (`_box_of`)
+    ㉢ 표 칸 안의 묶음도 묶는다 — 목록으로 낼지는 ℓ 이 정한다
+
 ## 재귀가 두 방향이다
 
 **세로** — section 안에 section 이 들어간다 (수준 비교).
@@ -63,7 +80,9 @@
 ## 순서
 
 캡션·목록 묶음이 **제목 묶음보다 먼저**다. 제목이 뒤따르는 것을 쓸어 담으므로,
-그림과 캡션이 먼저 한 덩어리가 되어야 절 안에서 쪼개지지 않는다.
+그림과 캡션이 먼저 한 덩어리가 되어야 절 안에서 쪼개지지 않는다. 상자 묶기는
+캡션 짝짓기 **뒤**(㉠), 목록 묶기 **앞**이다 — 상자 안의 목록은 상자 안에서
+묶는다.
 
 ## 불변식
 
@@ -94,7 +113,7 @@ class Group:
     """묶음 하나. `head` 는 앵커이고 담는 자리는 `members` 뿐이다."""
 
     kind: str                       # root | section | figure | table | list
-                                    # | part | row
+                                    # | part | row | box_group | box
     head: str = ""
     level: int = 0
     detail: str = ""
@@ -496,6 +515,77 @@ def _nest_list(items: List[refined.Node]) -> Group:
     return root[0]
 
 
+# 칸 · 행 경계. 경로를 그 앞에서 자르면 그것을 담은 바깥 블록의 경로다
+_CUT = re.compile(r"\.r\d+")
+
+
+def _box_of(node: refined.Node) -> Tuple[str, ...]:
+    """그 잎이 든 상자 — `(닻 문단 경로, 상자 번호)`, 아니면 빈 값 (D-138).
+
+    **M 이 옮긴 잎은 상자 밖이다** (㉡). M4 가 꺼낸 중첩 표는 `parent` 가
+    바깥 표의 컨테이너로 바뀌어 닻과 같은 컨테이너에 있지 않다.
+    """
+    if not node.box or node.box[0].rsplit("[", 1)[0] != node.parent:
+        return ()
+    return node.box
+
+
+def _top(path: str, tops: Dict[str, Tuple[str, ...]]) -> str:
+    """그 경로를 담은 **이 열의 상자 블록**. 없으면 빈 값.
+
+    member 는 열의 블록 자신(잎 · 짝지은 묶음의 머리)이거나 그 자손(풀린 표가
+    펼친 칸 내용 · 꺼낸 행)이다. 자손의 경로는 블록의 경로 뒤에 `.rN…` 이
+    붙는다.
+    """
+    if path in tops:
+        return path
+    for found in _CUT.finditer(path):
+        if path[:found.start()] in tops:
+            return path[:found.start()]
+    return ""
+
+
+def _boxes(seq: List[Member], raw) -> List[Member]:
+    """닻 문단 하나에 붙은 상자 블록을 **상자 묶음** 하나로 (D-138).
+
+    `raw` 는 짝짓기 전의 열이다 — 상자 블록은 그 열의 잎이다. `seq` 는 짝지은
+    뒤의 열이고, member 는 머리(짝지은 묶음 · 풀린 표의 자손이면 그 표)가 든
+    상자를 따른다 (㉠). 같은 닻의 상자 블록은 닻 뒤에 이어서 놓이므로 이어진
+    member 를 묶는다 — **순서를 바꾸지 않는다.** 상자 안의 목록은 상자 안에서
+    묶는다.
+    """
+    tops = {node.path: _box_of(node) for node in raw if _box_of(node)}
+    if not tops:
+        return seq
+    out: List[Member] = []
+    for item in seq:
+        here = item.head if isinstance(item, Group) else item.path
+        box = tops.get(_top(here, tops), ())
+        if not box:
+            out.append(item)
+            continue
+        last = out[-1] if out else None
+        if isinstance(last, Group) and last.kind == "box_group" \
+                and last.head == box[0]:
+            shelf = list(last.members)
+            if shelf[-1].detail == box[1]:
+                shelf[-1] = dataclasses.replace(
+                    shelf[-1], members=shelf[-1].members + (item,))
+            else:
+                shelf.append(Group(kind="box", head=here, detail=box[1],
+                                   members=(item,)))
+            out[-1] = dataclasses.replace(last, members=tuple(shelf))
+        else:
+            out.append(Group(kind="box_group", head=box[0], members=(
+                Group(kind="box", head=here, detail=box[1],
+                      members=(item,)),)))
+    return [dataclasses.replace(item, members=tuple(
+                dataclasses.replace(box, members=tuple(_runs(list(
+                    box.members)))) for box in item.members))
+            if isinstance(item, Group) and item.kind == "box_group" else item
+            for item in out]
+
+
 def _runs(seq: List[Member]) -> List[Member]:
     """연속한 목록 항목을 묶는다. **`numId` 가 경계다.**
 
@@ -568,7 +658,9 @@ def build(nodes: Tuple[refined.Node, ...]) -> Group:
     for parent in sorted(by_parent, key=lambda p: -p.count(".r")):
         if not parent.count(".r"):
             continue
-        seq = _pair(list(by_parent[parent]), cells)
+        raw = list(by_parent[parent])
+        seq = _pair(raw, cells)
+        seq = _boxes(seq, raw)
         seq = _runs(seq)
         # **마지막** `.r` 에서 끊는다. 첫 `.r` 에서 끊으면
         # `body[75].r1c1[1].r0c0` 의 소유자가 안쪽 표가 아니라 바깥 표
@@ -590,7 +682,7 @@ def build(nodes: Tuple[refined.Node, ...]) -> Group:
     # 두 바구니를 이으면 `sdt` 안과 바깥이 섞인 문서에서 **문서 순서가
     # 깨진다.**
     flow = [node for node in nodes if _FLOW.match(node.parent)]
-    body = _nest(_runs(_pair(flow, cells)))
+    body = _nest(_runs(_boxes(_pair(flow, cells), flow)))
 
     # 파트 종류는 **파트 머리당 하나**다. 표 칸 안 문단은 `container` 가
     # `cell` 이라 그 묶음만으로는 종류를 알 수 없으므로 같은 파트의 다른

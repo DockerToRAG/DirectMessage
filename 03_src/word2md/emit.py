@@ -222,8 +222,10 @@ def _item_lines(item: ir2.ListItem, pad: str) -> List[str]:
     표지 폭만큼 들여 쓴다** (D-149). 빈 줄 없이 붙이면 CommonMark 가 그
     블록을 앞 문단의 이어짐(lazy continuation)으로 읽어 문단 둘이 한 문단이
     된다. 블록 안의 빈 줄은 들여 쓰지 않는다 — 공백만 있는 줄도 빈 줄이다.
-    **첫 블록은 표지 뒤에 그대로 찍고 이음 줄을 들여 쓰지 않는다** — 문단의
-    이음 줄은 CommonMark 가 같은 문단의 이어짐으로 읽는다.
+    **첫 블록은 표지 뒤에 찍는다.** 문단이면 이음 줄을 들여 쓰지 않는다 —
+    CommonMark 가 같은 문단의 이어짐으로 읽는다. **문단도 목록도 아닌 첫
+    블록(표 등)은 둘째 줄부터 표지 폭만큼 들여 쓴다** (D-149 보강) — 표의
+    둘째 줄은 이어짐으로 읽히지 않아 들여 쓰지 않으면 항목 밖으로 떨어진다.
 
     **문단 바로 뒤의 하위 목록이 1 이 아닌 번호로 시작하면 앞에 빈 줄을
     둔다** (D-148). CommonMark 에서 그런 목록은 문단을 끊지 못해, 빈 줄이
@@ -237,6 +239,11 @@ def _item_lines(item: ir2.ListItem, pad: str) -> List[str]:
                     and _late(block)):
                 out.append("")
             out.extend(_list_lines(block, pad + width))
+        elif index == 0 and not isinstance(block, ir2.Paragraph):
+            lines = _BLOCK[type(block)](block).split("\n")
+            out.append("%s%s %s" % (pad, item.marker, lines[0]))
+            out.extend(pad + width + line if line.strip() else ""
+                       for line in lines[1:])
         elif index == 0:
             out.append("%s%s %s" % (pad, item.marker,
                                     _BLOCK[type(block)](block)))

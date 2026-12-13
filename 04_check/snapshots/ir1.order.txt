@@ -1155,34 +1155,48 @@ sample | 1 | node | word/endnotes.xml[1] | -
 textbox_sample | move | body[2] | 2 → 2 | anchor
 textbox_sample | move | body[8] | 8 → 8 | anchor
 textbox_sample | move | body[12] | 12 → 12 | anchor
+textbox_sample | reshape | body[2] | - | box_group | D-138
+textbox_sample | reshape | body[8] | - | box_group | D-138
+textbox_sample | reshape | body[12] | - | box_group | D-138
 textbox_sample | 0 | [section] | body[0] | -
 textbox_sample | 1 | node | body[0] | -
 textbox_sample | 1 | [section] | body[1] | -
 textbox_sample | 2 | node | body[1] | -
 textbox_sample | 2 | node | body[2] | anchor=after_text
-textbox_sample | 2 | node | body[3] | -
-textbox_sample | 2 | node | body[4] | -
-textbox_sample | 2 | node | body[5] | -
-textbox_sample | 2 | node | body[6] | -
+textbox_sample | 2 | [box_group] | body[2] | -
+textbox_sample | 3 | [box] | body[3] | -
+textbox_sample | 4 | node | body[3] | -
+textbox_sample | 3 | [box] | body[4] | -
+textbox_sample | 4 | node | body[4] | -
+textbox_sample | 3 | [box] | body[5] | -
+textbox_sample | 4 | node | body[5] | -
+textbox_sample | 3 | [box] | body[6] | -
+textbox_sample | 4 | node | body[6] | -
 textbox_sample | 1 | [section] | body[7] | -
 textbox_sample | 2 | node | body[7] | -
 textbox_sample | 2 | node | body[8] | anchor=after_text
-textbox_sample | 2 | node | body[9] | -
-textbox_sample | 2 | node | body[10] | -
+textbox_sample | 2 | [box_group] | body[8] | -
+textbox_sample | 3 | [box] | body[9] | -
+textbox_sample | 4 | node | body[9] | -
+textbox_sample | 4 | node | body[10] | -
 textbox_sample | 1 | [section] | body[11] | -
 textbox_sample | 2 | node | body[11] | -
 textbox_sample | 2 | node | body[12] | anchor=after_text
-textbox_sample | 2 | [table] | body[13] | -
-textbox_sample | 3 | node | body[13] | -
-textbox_sample | 3 | node | body[13].r0c0[0] | -
-textbox_sample | 3 | node | body[13].r0c1[0] | -
-textbox_sample | 3 | node | body[13].r1c0[0] | -
-textbox_sample | 3 | node | body[13].r1c1[0] | -
-textbox_sample | 3 | node | body[13].r2c0[0] | -
-textbox_sample | 3 | node | body[13].r2c1[0] | -
-textbox_sample | 2 | node | body[14] | -
-textbox_sample | 2 | node | body[15] | -
-textbox_sample | 2 | node | body[16] | -
+textbox_sample | 2 | [box_group] | body[12] | -
+textbox_sample | 3 | [box] | body[13] | -
+textbox_sample | 4 | [table] | body[13] | -
+textbox_sample | 5 | node | body[13] | -
+textbox_sample | 5 | node | body[13].r0c0[0] | -
+textbox_sample | 5 | node | body[13].r0c1[0] | -
+textbox_sample | 5 | node | body[13].r1c0[0] | -
+textbox_sample | 5 | node | body[13].r1c1[0] | -
+textbox_sample | 5 | node | body[13].r2c0[0] | -
+textbox_sample | 5 | node | body[13].r2c1[0] | -
+textbox_sample | 4 | node | body[14] | -
+textbox_sample | 3 | [box] | body[15] | -
+textbox_sample | 4 | node | body[15] | -
+textbox_sample | 3 | [box] | body[16] | -
+textbox_sample | 4 | node | body[16] | -
 textbox_sample | 2 | node | body[17] | -
 60329 | move | body[0].r0c0[0] | 1 → 11 | nested_table
 60329 | move | body[0].r2c0[0] | 12 → 18 | nested_table
@@ -1393,21 +1407,27 @@ tdf123054 | 1 | node | word/footnotes.xml[1] | -
 tdf123054 | 0 | [part] | word/endnotes.xml | -
 tdf123054 | 1 | node | word/endnotes.xml[0] | -
 tdf123054 | 1 | node | word/endnotes.xml[1] | -
+tdf164065 | reshape | body[0] | - | box_group | D-138
 tdf164065 | 0 | node | body[0] | -
-tdf164065 | 0 | [table] | body[1] | -
-tdf164065 | 1 | node | body[1] | -
-tdf164065 | 1 | node | body[1].r0c0[0] | -
-tdf164065 | 1 | node | body[1].r0c1[0] | -
-tdf164065 | 1 | node | body[1].r1c0[0] | -
-tdf164065 | 1 | node | body[1].r1c1[0] | -
-tdf164065 | 1 | node | body[1].r2c0[0] | -
-tdf164065 | 1 | node | body[1].r2c1[0] | -
-tdf164065 | 1 | node | body[1].r3c0[0] | -
-tdf164065 | 1 | node | body[1].r3c1[0] | -
-tdf164065 | 0 | node | body[2] | -
+tdf164065 | 0 | [box_group] | body[0] | -
+tdf164065 | 1 | [box] | body[1] | -
+tdf164065 | 2 | [table] | body[1] | -
+tdf164065 | 3 | node | body[1] | -
+tdf164065 | 3 | node | body[1].r0c0[0] | -
+tdf164065 | 3 | node | body[1].r0c1[0] | -
+tdf164065 | 3 | node | body[1].r1c0[0] | -
+tdf164065 | 3 | node | body[1].r1c1[0] | -
+tdf164065 | 3 | node | body[1].r2c0[0] | -
+tdf164065 | 3 | node | body[1].r2c1[0] | -
+tdf164065 | 3 | node | body[1].r3c0[0] | -
+tdf164065 | 3 | node | body[1].r3c1[0] | -
+tdf164065 | 2 | node | body[2] | -
 tdf164065 | 0 | node | body[3] | -
+tdf81345 | reshape | body[4] | - | box_group | D-138
 tdf81345 | reshape | body[5] | - | unwrap | (가) 1×1
+tdf81345 | reshape | body[33] | - | box_group | D-138
 tdf81345 | reshape | body[34] | - | unwrap | (가) 1×1
+tdf81345 | reshape | body[74] | - | box_group | D-138
 tdf81345 | 0 | [table] | body[0] | -
 tdf81345 | 1 | node | body[0] | -
 tdf81345 | 1 | node | body[0].r0c0[0] | -
@@ -1458,12 +1478,14 @@ tdf81345 | 0 | node | body[2] | -
 tdf81345 | 0 | [section] | body[3] | -
 tdf81345 | 1 | node | body[3] | -
 tdf81345 | 1 | node | body[4] | -
-tdf81345 | 1 | node | body[5] | -
-tdf81345 | 1 | [row] | body[5].r0 | -
-tdf81345 | 2 | node | body[5].r0c0[0] | -
-tdf81345 | 2 | node | body[5].r0c0[1] | -
-tdf81345 | 2 | node | body[5].r0c0[2] | -
-tdf81345 | 1 | node | body[6] | -
+tdf81345 | 1 | [box_group] | body[4] | -
+tdf81345 | 2 | [box] | body[5] | -
+tdf81345 | 3 | node | body[5] | -
+tdf81345 | 3 | [row] | body[5].r0 | -
+tdf81345 | 4 | node | body[5].r0c0[0] | -
+tdf81345 | 4 | node | body[5].r0c0[1] | -
+tdf81345 | 4 | node | body[5].r0c0[2] | -
+tdf81345 | 3 | node | body[6] | -
 tdf81345 | 1 | node | body[7] | -
 tdf81345 | 1 | node | body[8] | -
 tdf81345 | 1 | node | body[9] | -
@@ -1492,12 +1514,14 @@ tdf81345 | 1 | node | body[30] | -
 tdf81345 | 1 | node | body[31] | -
 tdf81345 | 1 | node | body[32] | -
 tdf81345 | 1 | node | body[33] | -
-tdf81345 | 1 | node | body[34] | -
-tdf81345 | 1 | [row] | body[34].r0 | -
-tdf81345 | 2 | node | body[34].r0c0[0] | -
-tdf81345 | 2 | node | body[34].r0c0[1] | -
-tdf81345 | 2 | node | body[34].r0c0[2] | -
-tdf81345 | 1 | node | body[35] | -
+tdf81345 | 1 | [box_group] | body[33] | -
+tdf81345 | 2 | [box] | body[34] | -
+tdf81345 | 3 | node | body[34] | -
+tdf81345 | 3 | [row] | body[34].r0 | -
+tdf81345 | 4 | node | body[34].r0c0[0] | -
+tdf81345 | 4 | node | body[34].r0c0[1] | -
+tdf81345 | 4 | node | body[34].r0c0[2] | -
+tdf81345 | 3 | node | body[35] | -
 tdf81345 | 1 | node | body[36] | -
 tdf81345 | 1 | node | body[37] | -
 tdf81345 | 1 | node | body[38] | -
@@ -1539,33 +1563,37 @@ tdf81345 | 1 | node | body[72] | -
 tdf81345 | 1 | node | body[73] | -
 tdf81345 | 1 | [section] | body[74] | -
 tdf81345 | 2 | node | body[74] | -
-tdf81345 | 2 | [table] | body[75] | -
-tdf81345 | 3 | node | body[75] | -
-tdf81345 | 3 | node | body[75].r0c0[0] | -
-tdf81345 | 3 | node | body[75].r1c0[0] | -
-tdf81345 | 3 | [list] | body[75].r1c0[1] | -
-tdf81345 | 4 | node | body[75].r1c0[1] | -
-tdf81345 | 3 | [list] | body[75].r1c0[2] | -
-tdf81345 | 4 | node | body[75].r1c0[2] | -
-tdf81345 | 4 | node | body[75].r1c0[3] | -
-tdf81345 | 4 | node | body[75].r1c0[4] | -
-tdf81345 | 4 | node | body[75].r1c0[5] | -
-tdf81345 | 3 | node | body[75].r1c1[0] | -
-tdf81345 | 3 | [list] | body[75].r1c1[1] | -
-tdf81345 | 4 | node | body[75].r1c1[1] | -
-tdf81345 | 4 | node | body[75].r1c1[2] | -
-tdf81345 | 4 | node | body[75].r1c1[3] | -
-tdf81345 | 2 | node | body[76] | -
-tdf81345 | 2 | [table] | body[77] | -
-tdf81345 | 3 | node | body[77] | -
-tdf81345 | 3 | node | body[77].r0c0[0] | -
-tdf81345 | 3 | node | body[77].r0c0[1] | -
-tdf81345 | 3 | node | body[77].r0c0[2] | -
-tdf81345 | 3 | node | body[77].r0c1[0] | -
-tdf81345 | 2 | node | body[78] | -
-tdf81345 | 2 | node | body[79] | -
-tdf81345 | 2 | node | body[80] | -
-tdf81345 | 2 | node | body[81] | -
+tdf81345 | 2 | [box_group] | body[74] | -
+tdf81345 | 3 | [box] | body[75] | -
+tdf81345 | 4 | [table] | body[75] | -
+tdf81345 | 5 | node | body[75] | -
+tdf81345 | 5 | node | body[75].r0c0[0] | -
+tdf81345 | 5 | node | body[75].r1c0[0] | -
+tdf81345 | 5 | [list] | body[75].r1c0[1] | -
+tdf81345 | 6 | node | body[75].r1c0[1] | -
+tdf81345 | 5 | [list] | body[75].r1c0[2] | -
+tdf81345 | 6 | node | body[75].r1c0[2] | -
+tdf81345 | 6 | node | body[75].r1c0[3] | -
+tdf81345 | 6 | node | body[75].r1c0[4] | -
+tdf81345 | 6 | node | body[75].r1c0[5] | -
+tdf81345 | 5 | node | body[75].r1c1[0] | -
+tdf81345 | 5 | [list] | body[75].r1c1[1] | -
+tdf81345 | 6 | node | body[75].r1c1[1] | -
+tdf81345 | 6 | node | body[75].r1c1[2] | -
+tdf81345 | 6 | node | body[75].r1c1[3] | -
+tdf81345 | 4 | node | body[76] | -
+tdf81345 | 3 | [box] | body[77] | -
+tdf81345 | 4 | [table] | body[77] | -
+tdf81345 | 5 | node | body[77] | -
+tdf81345 | 5 | node | body[77].r0c0[0] | -
+tdf81345 | 5 | node | body[77].r0c0[1] | -
+tdf81345 | 5 | node | body[77].r0c0[2] | -
+tdf81345 | 5 | node | body[77].r0c1[0] | -
+tdf81345 | 4 | node | body[78] | -
+tdf81345 | 3 | [box] | body[79] | -
+tdf81345 | 4 | node | body[79] | -
+tdf81345 | 4 | node | body[80] | -
+tdf81345 | 4 | node | body[81] | -
 tdf81345 | 2 | node | body[82] | -
 tdf81345 | 2 | node | body[83] | -
 tdf81345 | 2 | node | body[84] | -
@@ -1636,10 +1664,13 @@ testTrackChangesInsertedTableRow | 1 | node | word/endnotes.xml[0] | -
 testTrackChangesInsertedTableRow | 1 | node | word/endnotes.xml[1] | -
 textbox-table | move | body[0].r0c0[0] | 1 → 1 | anchor
 textbox-table | move | body[0].r0c0[1] | 2 → 4 | nested_table
+textbox-table | reshape | body[0].r0c0[0] | - | box_group | D-138
 textbox-table | 0 | [table] | body[0] | -
 textbox-table | 1 | node | body[0] | -
 textbox-table | 1 | node | body[0].r0c0[0] | anchor=after_text,ref_to=body[0].r0c0[1]
-textbox-table | 1 | node | body[0].r0c0[2] | -
+textbox-table | 1 | [box_group] | body[0].r0c0[0] | -
+textbox-table | 2 | [box] | body[0].r0c0[2] | -
+textbox-table | 3 | node | body[0].r0c0[2] | -
 textbox-table | 1 | node | body[0].r0c1[0] | -
 textbox-table | 0 | [table] | body[0].r0c0[1] | -
 textbox-table | 1 | node | body[0].r0c0[1] | origin_col=,origin_number=,origin_row=Outer A1,origin_seq=1

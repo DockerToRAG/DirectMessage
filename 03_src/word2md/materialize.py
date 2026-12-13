@@ -77,10 +77,13 @@ class Move:
 #                적은 사유(`TableLabel.unwrap_why`), 격자 · 키-값 표는 그 종류
 #     edge_row   표 묶음 밖에 놓이는 가장자리 행 (D-48 규칙 1 · D-146)
 #     split      표를 나누는 묶음 — 그 묶음의 행이 조각 사이에 놓인다 (D-130)
+#     box_group  닻 문단 하나에 붙은 글상자를 상자 묶음 하나로 (D-138) —
+#                무엇을 은 닻 문단 경로다
 RESHAPES = {
     "unwrap": ("(가) 1×1", "(나) 정렬용", "grid", "key_value"),
     "edge_row": ("D-48 규칙 1",),
     "split": ("D-130",),
+    "box_group": ("D-138",),
 }
 
 
@@ -88,9 +91,9 @@ RESHAPES = {
 class Reshape:
     """순서를 바꾸지 않는 구조 변형 하나 (D-141 보류 · 회의록 §3 끝).
 
-    **무엇을**(`path` — IR₀ 의 표 경로 · `rows` — 그 표의 행) · **어떻게**
-    (`kind`) · **왜**(`why`). 순서를 바꾸지 않으므로 `Move` 가 아니다 —
-    잎 순서는 그대로이고 IR₁ 의 묶음 모양만 바뀐다.
+    **무엇을**(`path` — IR₀ 의 표 경로 · `rows` — 그 표의 행. 상자 묶음은 닻
+    문단 경로) · **어떻게**(`kind`) · **왜**(`why`). 순서를 바꾸지 않으므로
+    `Move` 가 아니다 — 잎 순서는 그대로이고 IR₁ 의 묶음 모양만 바뀐다.
 
     **출력(ℓ · E)은 이 기록을 읽지 않는다** (지시문 §4). 읽는 곳은 검사기
     (`04_check/ir1.py`)이고, 트리가 기록대로 변형됐는지 견준다.
@@ -755,11 +758,21 @@ def _reshapes(nodes: Sequence[refined.Node],
 
     **나누기**(D-130)는 나누는 묶음 하나에 기록 하나다 — 행은 그 묶음의 행
     전부(빈 것 포함)이고 묶음은 `tree._bands` 가 R1 계획에서 읽는다.
+
+    **상자 묶음**(D-138)은 닻 문단 하나에 기록 하나다 — 그 닻의 상자 블록
+    가운데 상자에 남는 잎(`tree._box_of` — M 이 옮긴 잎은 빠진다)이 있으면
+    적는다. 본문만 적는다 — 파트(머리말 · 꼬리말 · 각주)는 묶지 않는다.
     """
     why = {getattr(label, "path", ""): getattr(label, "unwrap_why", "")
            for label in tables}
     out: List[Reshape] = []
+    anchors = set()
     for node in nodes:
+        box = _tree._box_of(node)
+        if box and box[0] not in anchors \
+                and _tree._part_head(node) == "body":
+            anchors.add(box[0])
+            out.append(Reshape(path=box[0], kind="box_group", why="D-138"))
         if node.tag != "table":
             continue
         if _tree._unwrapped(node):

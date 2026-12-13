@@ -1231,6 +1231,129 @@ def probe_split() -> List[str]:
     return []
 
 
+# ── 합성 증인 ⑮ — **글상자 묶음** (D-138 · D-149) ──────────────────────────
+#
+# 닻 문단 하나에 상자가 **둘 이상**이면 글머리 목록 하나이고 상자 하나가 항목
+# 하나다. 상자 안 블록이 둘 이상이면 둘째 블록부터 앞에 빈 줄을 두고 표지
+# 폭만큼 들여 쓴다 (D-149) — 표도 항목 안에 든다. 상자의 첫 블록이 표면 표의
+# 둘째 줄부터 들여 쓴다 (D-149 보강). 상자가 **하나**면 지금처럼 문단이다.
+# 닻이 **표 칸 안**이면 그 표가 풀려도 칸 규칙이 이긴다 (㉢ — 지금처럼 문단).
+# 빈 줄도 정준형의 일부라 **본문 글 전부**를 견준다. 넣는 글자와 기댓값을
+# **따로 글자로 적는다** (AGENTS.md §6-5).
+#
+#     닻 가 · 상자 둘    ① 문단 둘 · ② 문단 + 표     → 목록 · 항목 둘
+#     닻 나 · 상자 하나   문단 하나                   → 문단
+#     닻 라 · 상자 둘    ① 표 하나 · ② 문단          → 목록 · 첫 항목이 표
+#     1×1 표 칸의 닻 다 · 상자 둘 (표가 풀린다)        → 문단 셋
+BOXES_IN = ("머리 문단이다. 이 문서는 글상자 묶음 넷을 담는다.",
+            "닻 가", "상자 가 첫째", "상자 가 둘째", "둘째 상자 머리",
+            "머리", "값", "하나", "둘", "사이 문단이다.",
+            "닻 나", "상자 홀로", "사이 문단 둘이다.",
+            "닻 라", "열", "수", "셋", "넷", "표 뒤 상자",
+            "칸 닻", "칸 상자 하나", "칸 상자 둘", "끝 문단이다.")
+BOXES_OUT = (
+    "머리 문단이다. 이 문서는 글상자 묶음 넷을 담는다.\n"
+    "\n"
+    "닻 가\n"
+    "\n"
+    "- 상자 가 첫째\n"
+    "\n"
+    "  상자 가 둘째\n"
+    "- 둘째 상자 머리\n"
+    "\n"
+    "  | 머리 | 값 |\n"
+    "  | --- | --- |\n"
+    "  | 하나 | 둘 |\n"
+    "\n"
+    "사이 문단이다.\n"
+    "\n"
+    "닻 나\n"
+    "\n"
+    "상자 홀로\n"
+    "\n"
+    "사이 문단 둘이다.\n"
+    "\n"
+    "닻 라\n"
+    "\n"
+    "- | 열 | 수 |\n"
+    "  | --- | --- |\n"
+    "  | 셋 | 넷 |\n"
+    "- 표 뒤 상자\n"
+    "\n"
+    "칸 닻\n"
+    "\n"
+    "칸 상자 하나\n"
+    "\n"
+    "칸 상자 둘\n"
+    "\n"
+    "끝 문단이다.")
+
+
+def _w_box(*blocks: str) -> str:
+    """글상자 하나 — 문단 안의 그림 런이 담은 `w:txbxContent`."""
+    return ("<w:r><w:drawing><w:txbxContent>" + "".join(blocks)
+            + "</w:txbxContent></w:drawing></w:r>")
+
+
+def _w_anchor(body: str, *boxes: str) -> str:
+    """글자와 글상자를 담은 닻 문단."""
+    return ('<w:p><w:r><w:t xml:space="preserve">%s</w:t></w:r>' % body
+            + "".join(boxes) + "</w:p>")
+
+
+def _body_text(path: str) -> str:
+    """변환 출력의 본문 글 전부 — frontmatter 와 쪽 표식 블록(표식 줄과 그
+    뒤 빈 줄)만 뺀다. **빈 줄을 남긴다.**"""
+    doc = parse.parse(path)
+    out = pipeline.run(doc)
+    done = materialize.apply(out.refined, out.tables, walk.tables(doc),
+                             pages=out.pages1)
+    lines = emit.render(doc, out, done).markdown.split("---", 2)[-1] \
+        .strip("\n").split("\n")
+    kept = []
+    skip = False
+    for line in lines:
+        if re.match(r"^\[Page_\d+(-\d+)?\]$", line):
+            skip = True
+            continue
+        if skip and not line.strip():
+            skip = False
+            continue
+        skip = False
+        kept.append(line)
+    return "\n".join(kept).strip("\n")
+
+
+def probe_boxes() -> List[str]:
+    """합성 증인 ⑮. **글상자 묶음이 상자 수와 자리대로 나가는가.**"""
+    (head, a, a1, a2, b1, h1, h2, v1, v2, between, b, b0, between2,
+     d, g1, g2, w1, w2, d2, c, c1, c2, tail) = BOXES_IN
+
+    def grid(top_left, top_right, low_left, low_right):
+        return ("<w:tbl><w:tblPr/><w:tblGrid>"
+                + '<w:gridCol w:w="1000"/>' * 2 + "</w:tblGrid>"
+                + "<w:tr>" + _w_cell(_w_para(top_left))
+                + _w_cell(_w_para(top_right)) + "</w:tr><w:tr>"
+                + _w_cell(_w_para(low_left)) + _w_cell(_w_para(low_right))
+                + "</w:tr></w:tbl>")
+    table = grid(h1, h2, v1, v2)
+    cell = ("<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w=\"2000\"/>"
+            "</w:tblGrid><w:tr>"
+            + _w_cell(_w_anchor(c, _w_box(_w_para(c1)), _w_box(_w_para(c2))))
+            + "</w:tr></w:tbl>")
+    body = (_w_para(head)
+            + _w_anchor(a, _w_box(_w_para(a1), _w_para(a2)),
+                        _w_box(_w_para(b1), table))
+            + _w_para(between) + _w_anchor(b, _w_box(_w_para(b0)))
+            + _w_para(between2)
+            + _w_anchor(d, _w_box(grid(g1, g2, w1, w2)), _w_box(_w_para(d2)))
+            + cell + _w_para(tail))
+    text = _body_text(_witness_zip("boxes.docx", body))
+    if text != BOXES_OUT:
+        return ["합성⑮ — 본문 글이 %r 다 (기대 %r)" % (text, BOXES_OUT)]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 자르지 않는다** (D-48).
 
@@ -1698,6 +1821,16 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ⑭ 통과 — 나뉜 표는 조각마다 표 하나이고 나누는 행은 "
           "그 사이 문단이다")
+    note = probe_boxes()
+    if note:
+        print()
+        print("── 합성 증인 ⑮ (글상자 묶음 · D-138) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑮ 통과 — 상자 둘 이상은 목록(상자 하나 = 항목 하나 · 둘째 "
+          "블록부터 빈 줄 · 들여쓰기 · 첫 블록의 표는 둘째 줄부터 들여쓰기) · "
+          "하나는 문단 · 표 칸 안은 지금 꼴")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")
