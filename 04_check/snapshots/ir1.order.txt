@@ -1,5 +1,6 @@
 01_상반기_생산실적_보고서 | 0 | node | body[0] | -
 01_상반기_생산실적_보고서 | 0 | [table] | body[1] | -
+01_상반기_생산실적_보고서 | 1 | (원형) | body[1] | rows=0-3 · 열 2 · 원형 8
 01_상반기_생산실적_보고서 | 1 | node | body[1] | -
 01_상반기_생산실적_보고서 | 1 | node | body[1].r0c0[0] | -
 01_상반기_생산실적_보고서 | 1 | node | body[1].r0c1[0] | -
@@ -21,6 +22,7 @@
 01_상반기_생산실적_보고서 | 2 | node | body[8] | -
 01_상반기_생산실적_보고서 | 1 | node | body[9] | -
 01_상반기_생산실적_보고서 | 1 | [table] | body[10] | -
+01_상반기_생산실적_보고서 | 2 | (원형) | body[10] | rows=0-4 · 열 8 · 원형 40
 01_상반기_생산실적_보고서 | 2 | node | body[10] | -
 01_상반기_생산실적_보고서 | 2 | node | body[10].r0c0[0] | -
 01_상반기_생산실적_보고서 | 2 | node | body[10].r0c1[0] | -
@@ -81,6 +83,7 @@
 01_상반기_생산실적_보고서 | 1 | node | body[21] | -
 02_품질불량_분석보고서 | 0 | node | body[0] | -
 02_품질불량_분석보고서 | 0 | [table] | body[1] | -
+02_품질불량_분석보고서 | 1 | (원형) | body[1] | rows=0-3 · 열 2 · 원형 8
 02_품질불량_분석보고서 | 1 | node | body[1] | -
 02_품질불량_분석보고서 | 1 | node | body[1].r0c0[0] | -
 02_품질불량_분석보고서 | 1 | node | body[1].r0c1[0] | -
@@ -221,6 +224,7 @@ L1_naive_spec | 2 | node | body[10] | -
 L1_naive_spec | 1 | [section] | body[11] | -
 L1_naive_spec | 2 | node | body[11] | -
 L1_naive_spec | 2 | [table] | body[13] | -
+L1_naive_spec | 3 | (원형) | body[13] | rows=0-4 · 열 2 · 원형 10
 L1_naive_spec | 3 | node | body[12] | -
 L1_naive_spec | 3 | node | body[13] | -
 L1_naive_spec | 3 | node | body[13].r0c0[0] | -
@@ -252,6 +256,7 @@ L1_naive_spec | 1 | node | body[25] | -
 L1_naive_spec | 1 | [section] | body[26] | -
 L1_naive_spec | 2 | node | body[26] | -
 L1_naive_spec | 2 | [table] | body[27] | -
+L1_naive_spec | 3 | (원형) | body[27] | rows=0-5 · 열 3 · 원형 18
 L1_naive_spec | 3 | node | body[28] | -
 L1_naive_spec | 3 | node | body[27] | -
 L1_naive_spec | 3 | node | body[27].r0c0[0] | -
@@ -281,6 +286,7 @@ L1_naive_spec | 0 | [section] | body[33] | -
 L1_naive_spec | 1 | node | body[33] | -
 L1_naive_spec | 1 | node | body[34] | -
 L1_naive_spec | 1 | [table] | body[36] | -
+L1_naive_spec | 2 | (원형) | body[36] | rows=0-5 · 열 5 · 원형 30
 L1_naive_spec | 2 | node | body[35] | -
 L1_naive_spec | 2 | node | body[36] | -
 L1_naive_spec | 2 | node | body[36].r0c0[0] | -
@@ -333,6 +339,7 @@ L1_naive_spec | 1 | [section] | body[46] | -
 L1_naive_spec | 2 | node | body[46] | -
 L1_naive_spec | 2 | node | body[47] | -
 L1_naive_spec | 2 | [table] | body[48] | -
+L1_naive_spec | 3 | (원형) | body[48] | rows=0-2 · 열 3 · 원형 9
 L1_naive_spec | 3 | node | body[48] | -
 L1_naive_spec | 3 | node | body[48].r0c0[0] | -
 L1_naive_spec | 3 | node | body[48].r0c1[0] | -
@@ -345,6 +352,7 @@ L1_naive_spec | 3 | node | body[48].r2c1[0] | -
 L1_naive_spec | 3 | node | body[48].r2c2[0] | -
 L1_naive_spec | 2 | node | body[49] | -
 L1_naive_spec | 2 | [table] | body[50] | -
+L1_naive_spec | 3 | (원형) | body[50] | rows=0-2 · 열 3 · 원형 9
 L1_naive_spec | 3 | node | body[51] | -
 L1_naive_spec | 3 | node | body[50] | -
 L1_naive_spec | 3 | node | body[50].r0c0[0] | -
@@ -382,6 +390,7 @@ L1_naive_spec | 1 | node | body[68] | -
 L1_naive_spec | 0 | [section] | body[69] | -
 L1_naive_spec | 1 | node | body[69] | -
 L1_naive_spec | 1 | [table] | body[70] | -
+L1_naive_spec | 2 | (원형) | body[70] | rows=0-3 · 열 3 · 원형 12
 L1_naive_spec | 2 | node | body[70] | -
 L1_naive_spec | 2 | node | body[70].r0c0[0] | -
 L1_naive_spec | 2 | node | body[70].r0c1[0] | -
@@ -414,6 +423,7 @@ L1_spec02 | reshape | body[62] | - | unwrap | (나) 정렬용
 L1_spec02 | 0 | [section] | body[0] | -
 L1_spec02 | 1 | node | body[0] | -
 L1_spec02 | 1 | [table] | body[1] | -
+L1_spec02 | 2 | (원형) | body[1] | rows=0-4 · 열 2 · 원형 10
 L1_spec02 | 2 | node | body[1] | -
 L1_spec02 | 2 | node | body[1].r0c0[0] | -
 L1_spec02 | 2 | node | body[1].r0c1[0] | -
@@ -455,6 +465,7 @@ L1_spec02 | 2 | [section] | body[21] | -
 L1_spec02 | 3 | node | body[21] | -
 L1_spec02 | 3 | node | body[22] | -
 L1_spec02 | 3 | [table] | body[23] | -
+L1_spec02 | 4 | (원형) | body[23] | rows=0-5 · 열 3 · 원형 18
 L1_spec02 | 4 | node | body[24] | -
 L1_spec02 | 4 | node | body[23] | -
 L1_spec02 | 4 | node | body[23].r0c0[0] | -
@@ -480,6 +491,7 @@ L1_spec02 | 2 | [section] | body[26] | -
 L1_spec02 | 3 | node | body[26] | -
 L1_spec02 | 3 | node | body[27] | -
 L1_spec02 | 3 | [table] | body[29] | -
+L1_spec02 | 4 | (원형) | body[29] | rows=0-5 · 열 5 · 원형 30
 L1_spec02 | 4 | node | body[28] | -
 L1_spec02 | 4 | node | body[29] | -
 L1_spec02 | 4 | node | body[29].r0c0[0] | -
@@ -520,6 +532,7 @@ L1_spec02 | 2 | [section] | body[33] | -
 L1_spec02 | 3 | node | body[33] | -
 L1_spec02 | 3 | node | body[34] | -
 L1_spec02 | 3 | [table] | body[35] | -
+L1_spec02 | 4 | (원형) | body[35] | rows=0-3 · 열 3 · 원형 12
 L1_spec02 | 4 | node | body[36] | -
 L1_spec02 | 4 | node | body[35] | -
 L1_spec02 | 4 | node | body[35].r0c0[0] | -
@@ -563,6 +576,7 @@ L1_spec02 | 2 | [section] | body[51] | -
 L1_spec02 | 3 | node | body[51] | -
 L1_spec02 | 3 | node | body[52] | -
 L1_spec02 | 3 | [table] | body[53] | -
+L1_spec02 | 4 | (원형) | body[53] | rows=0-2 · 열 3 · 원형 9
 L1_spec02 | 4 | node | body[54] | -
 L1_spec02 | 4 | node | body[53] | -
 L1_spec02 | 4 | node | body[53].r0c0[0] | -
@@ -606,6 +620,7 @@ L1_spec02 | 3 | node | body[68] | -
 L1_spec02 | 3 | node | body[69] | -
 L1_spec02 | 2 | node | body[70] | -
 L1_spec02 | 2 | [table] | body[71] | -
+L1_spec02 | 3 | (원형) | body[71] | rows=0-2 · 열 3 · 원형 9
 L1_spec02 | 3 | node | body[71] | -
 L1_spec02 | 3 | node | body[71].r0c0[0] | -
 L1_spec02 | 3 | node | body[71].r0c1[0] | -
@@ -637,6 +652,7 @@ L2_complex_spec | reshape | body[77] | - | unwrap | (가) 1×1
 L2_complex_spec | 0 | [section] | body[0] | -
 L2_complex_spec | 1 | node | body[0] | -
 L2_complex_spec | 1 | [table] | body[1] | -
+L2_complex_spec | 2 | (원형) | body[1] | rows=0-4 · 열 2 · 원형 10
 L2_complex_spec | 2 | node | body[1] | -
 L2_complex_spec | 2 | node | body[1].r0c0[0] | -
 L2_complex_spec | 2 | node | body[1].r0c1[0] | -
@@ -670,6 +686,11 @@ L2_complex_spec | 2 | [section] | body[15] | -
 L2_complex_spec | 3 | node | body[15] | -
 L2_complex_spec | 3 | node | body[16] | -
 L2_complex_spec | 3 | [table] | body[17] | -
+L2_complex_spec | 4 | (원형) | body[17] | rows=0-5 · 열 4 · 원형 18
+L2_complex_spec | 4 | (병합) | body[17].r0c0 | rows=0-1 · cols=0
+L2_complex_spec | 4 | (병합) | body[17].r0c1 | rows=0 · cols=1-3
+L2_complex_spec | 4 | (병합) | body[17].r2c1 | rows=2 · cols=1-3
+L2_complex_spec | 4 | (병합) | body[17].r5c2 | rows=5 · cols=2-3
 L2_complex_spec | 4 | node | body[18] | -
 L2_complex_spec | 4 | node | body[17] | -
 L2_complex_spec | 4 | node | body[17].r0c0[0] | -
@@ -695,6 +716,7 @@ L2_complex_spec | 2 | [section] | body[19] | -
 L2_complex_spec | 3 | node | body[19] | -
 L2_complex_spec | 3 | node | body[20] | -
 L2_complex_spec | 3 | [table] | body[21] | -
+L2_complex_spec | 4 | (원형) | body[21] | rows=0-3 · 열 4 · 원형 16
 L2_complex_spec | 4 | node | body[22] | -
 L2_complex_spec | 4 | node | body[21] | -
 L2_complex_spec | 4 | node | body[21].r0c0[0] | -
@@ -717,6 +739,9 @@ L2_complex_spec | 1 | [section] | body[23] | -
 L2_complex_spec | 2 | node | body[23] | -
 L2_complex_spec | 2 | node | body[24] | -
 L2_complex_spec | 2 | [table] | body[25] | -
+L2_complex_spec | 3 | (원형) | body[25] | rows=0-6 · 열 4 · 원형 25
+L2_complex_spec | 3 | (병합) | body[25].r1c0 | rows=1-3 · cols=0
+L2_complex_spec | 3 | (병합) | body[25].r4c0 | rows=4-5 · cols=0
 L2_complex_spec | 3 | node | body[26] | -
 L2_complex_spec | 3 | node | body[25] | -
 L2_complex_spec | 3 | node | body[25].r0c0[0] | -
@@ -784,6 +809,8 @@ L2_complex_spec | 2 | [section] | body[47] | -
 L2_complex_spec | 3 | node | body[47] | -
 L2_complex_spec | 3 | node | body[48] | -
 L2_complex_spec | 3 | [table] | body[49] | -
+L2_complex_spec | 4 | (원형) | body[49] | rows=0-4 · 열 4 · 원형 17
+L2_complex_spec | 4 | (병합) | body[49].r3c1 | rows=3-4 · cols=1-2
 L2_complex_spec | 4 | node | body[50] | -
 L2_complex_spec | 4 | node | body[49] | -
 L2_complex_spec | 4 | node | body[49].r0c0[0] | -
@@ -819,6 +846,7 @@ L2_complex_spec | 2 | [section] | body[58] | -
 L2_complex_spec | 3 | node | body[58] | -
 L2_complex_spec | 3 | node | body[59] | -
 L2_complex_spec | 3 | [table] | body[60] | -
+L2_complex_spec | 4 | (원형) | body[60] | rows=0-3 · 열 3 · 원형 12
 L2_complex_spec | 4 | node | body[61] | -
 L2_complex_spec | 4 | node | body[60] | -
 L2_complex_spec | 4 | node | body[60].r0c0[0] | -
@@ -855,6 +883,7 @@ L2_complex_spec | 2 | [section] | body[73] | -
 L2_complex_spec | 3 | node | body[73] | -
 L2_complex_spec | 3 | node | body[74] | -
 L2_complex_spec | 3 | [table] | body[75] | -
+L2_complex_spec | 4 | (원형) | body[75] | rows=0-2 · 열 2 · 원형 6
 L2_complex_spec | 4 | node | body[76] | -
 L2_complex_spec | 4 | node | body[75] | -
 L2_complex_spec | 4 | node | body[75].r0c0[0] | -
@@ -865,6 +894,7 @@ L2_complex_spec | 4 | node | body[75].r2c0[0] | -
 L2_complex_spec | 4 | node | body[75].r2c1[0] | ref_to=body[75].r2c1[1]
 L2_complex_spec | 4 | node | body[75].r2c1[2] | -
 L2_complex_spec | 3 | [table] | body[75].r2c1[1] | -
+L2_complex_spec | 4 | (원형) | body[75].r2c1[1] | rows=0-3 · 열 2 · 원형 8
 L2_complex_spec | 4 | node | body[75].r2c1[1] | origin_col=내용,origin_number=6,origin_row=정기 점검,origin_seq=1
 L2_complex_spec | 4 | node | body[75].r2c1[1].r0c0[0] | -
 L2_complex_spec | 4 | node | body[75].r2c1[1].r0c1[0] | -
@@ -992,6 +1022,7 @@ L2_math_spec | 2 | node | body[76] | -
 L2_math_spec | 2 | node | body[77] | -
 L2_math_spec | 2 | node | body[78] | -
 L2_math_spec | 2 | [table] | body[79] | -
+L2_math_spec | 3 | (원형) | body[79] | rows=0-3 · 열 2 · 원형 8
 L2_math_spec | 3 | node | body[80] | -
 L2_math_spec | 3 | node | body[79] | -
 L2_math_spec | 3 | node | body[79].r0c0[0] | -
@@ -1007,6 +1038,7 @@ sample | reshape | body[5] | r0 | edge_row | D-48 규칙 1
 sample | reshape | body[5] | r1 | edge_row | D-48 규칙 1
 sample | 0 | node | body[0] | -
 sample | 0 | [table] | body[1] | -
+sample | 1 | (원형) | body[1] | rows=0 · 열 3 · 원형 3
 sample | 1 | node | body[1] | -
 sample | 1 | node | body[1].r0c0[0] | -
 sample | 1 | node | body[1].r0c1[0] | -
@@ -1052,6 +1084,7 @@ sample | 0 | [row] | body[5].r1 | -
 sample | 1 | node | body[5].r1c0[0] | -
 sample | 1 | node | body[5].r1c0[1] | -
 sample | 0 | [table] | body[5] | -
+sample | 1 | (원형) | body[5] | rows=2 · 열 2 · 원형 2
 sample | 1 | node | body[5].r2c0[0] | -
 sample | 1 | node | body[5].r2c1[0] | -
 sample | 1 | node | body[5].r3c0[0] | -
@@ -1063,6 +1096,8 @@ sample | 0 | node | body[9] | -
 sample | 0 | [section] | body[10] | -
 sample | 1 | node | body[10] | -
 sample | 1 | [table] | body[12] | -
+sample | 2 | (원형) | body[12] | rows=0-4 · 열 4 · 원형 19
+sample | 2 | (병합) | body[12].r2c0 | rows=2-3 · cols=0
 sample | 2 | node | body[11] | -
 sample | 2 | node | body[12] | -
 sample | 2 | node | body[12].r0c0[0] | -
@@ -1104,6 +1139,11 @@ sample | 1 | node | body[27] | -
 sample | 1 | node | body[28] | -
 sample | 1 | node | body[29] | -
 sample | 1 | [table] | body[31] | -
+sample | 2 | (원형) | body[31] | rows=0-4 · 열 5 · 원형 19
+sample | 2 | (병합) | body[31].r0c0 | rows=0-1 · cols=0
+sample | 2 | (병합) | body[31].r0c1 | rows=0 · cols=1-2
+sample | 2 | (병합) | body[31].r0c2 | rows=0 · cols=3-4
+sample | 2 | (병합) | body[31].r4c1 | rows=4 · cols=1-4
 sample | 2 | node | body[30] | -
 sample | 2 | node | body[31] | -
 sample | 2 | node | body[31].r0c0[0] | -
@@ -1185,6 +1225,7 @@ textbox_sample | 2 | node | body[12] | anchor=after_text
 textbox_sample | 2 | [box_group] | body[12] | -
 textbox_sample | 3 | [box] | body[13] | -
 textbox_sample | 4 | [table] | body[13] | -
+textbox_sample | 5 | (원형) | body[13] | rows=0-2 · 열 2 · 원형 6
 textbox_sample | 5 | node | body[13] | -
 textbox_sample | 5 | node | body[13].r0c0[0] | -
 textbox_sample | 5 | node | body[13].r0c1[0] | -
@@ -1203,6 +1244,7 @@ textbox_sample | 2 | node | body[17] | -
 60329 | move | body[0].r3c0[0] | 18 → 22 | nested_table
 60329 | move | body[0].r4c0[0] | 27 → 29 | nested_table
 60329 | 0 | [table] | body[0] | -
+60329 | 1 | (원형) | body[0] | rows=0-4 · 열 2 · 원형 10
 60329 | 1 | node | body[0] | -
 60329 | 1 | node | body[0].r0c0[1] | -
 60329 | 1 | node | body[0].r0c1[0] | -
@@ -1215,6 +1257,8 @@ textbox_sample | 2 | node | body[17] | -
 60329 | 1 | node | body[0].r4c0[1] | -
 60329 | 1 | node | body[0].r4c1[0] | -
 60329 | 0 | [table] | body[0].r0c0[0] | -
+60329 | 1 | (원형) | body[0].r0c0[0] | rows=0-1 · 열 4 · 원형 6
+60329 | 1 | (병합) | body[0].r0c0[0].r1c1 | rows=1 · cols=1-3
 60329 | 1 | node | body[0].r0c0[0] | origin_col=,origin_number=,origin_row=,origin_seq=1
 60329 | 1 | node | body[0].r0c0[0].r0c0[0] | -
 60329 | 1 | node | body[0].r0c0[0].r0c1[0] | -
@@ -1223,11 +1267,13 @@ textbox_sample | 2 | node | body[17] | -
 60329 | 1 | node | body[0].r0c0[0].r1c0[0] | -
 60329 | 1 | node | body[0].r0c0[0].r1c1[0] | -
 60329 | 0 | [table] | body[0].r2c0[0] | -
+60329 | 1 | (원형) | body[0].r2c0[0] | rows=0-2 · 열 1 · 원형 3
 60329 | 1 | node | body[0].r2c0[0] | origin_col=,origin_number=,origin_row=,origin_seq=2
 60329 | 1 | node | body[0].r2c0[0].r0c0[0] | -
 60329 | 1 | node | body[0].r2c0[0].r1c0[0] | -
 60329 | 1 | node | body[0].r2c0[0].r2c0[0] | -
 60329 | 0 | [table] | body[0].r3c0[0] | -
+60329 | 1 | (원형) | body[0].r3c0[0] | rows=0-2 · 열 2 · 원형 6
 60329 | 1 | node | body[0].r3c0[0] | origin_col=,origin_number=,origin_row=,origin_seq=3
 60329 | 1 | node | body[0].r3c0[0].r0c0[0] | -
 60329 | 1 | node | body[0].r3c0[0].r0c1[0] | -
@@ -1236,6 +1282,7 @@ textbox_sample | 2 | node | body[17] | -
 60329 | 1 | node | body[0].r3c0[0].r2c0[0] | -
 60329 | 1 | node | body[0].r3c0[0].r2c1[0] | -
 60329 | 0 | [table] | body[0].r4c0[0] | -
+60329 | 1 | (원형) | body[0].r4c0[0] | rows=0-2 · 열 2 · 원형 6
 60329 | 1 | node | body[0].r4c0[0] | origin_col=,origin_number=,origin_row=,origin_seq=4
 60329 | 1 | node | body[0].r4c0[0].r0c0[0] | -
 60329 | 1 | node | body[0].r4c0[0].r0c1[0] | -
@@ -1331,6 +1378,7 @@ tdf123054 | 1 | node | body[34] | -
 tdf123054 | 1 | [row] | body[34].r0 | -
 tdf123054 | 2 | node | body[34].r0c0[0] | -
 tdf123054 | 1 | [table] | body[34] | -
+tdf123054 | 2 | (원형) | body[34] | rows=1-3 · 열 5 · 원형 15
 tdf123054 | 2 | node | body[34].r1c0[0] | -
 tdf123054 | 2 | node | body[34].r1c1[0] | -
 tdf123054 | 2 | node | body[34].r1c2[0] | -
@@ -1412,6 +1460,7 @@ tdf164065 | 0 | node | body[0] | -
 tdf164065 | 0 | [box_group] | body[0] | -
 tdf164065 | 1 | [box] | body[1] | -
 tdf164065 | 2 | [table] | body[1] | -
+tdf164065 | 3 | (원형) | body[1] | rows=0-3 · 열 2 · 원형 8
 tdf164065 | 3 | node | body[1] | -
 tdf164065 | 3 | node | body[1].r0c0[0] | -
 tdf164065 | 3 | node | body[1].r0c1[0] | -
@@ -1429,6 +1478,8 @@ tdf81345 | reshape | body[33] | - | box_group | D-138
 tdf81345 | reshape | body[34] | - | unwrap | (가) 1×1
 tdf81345 | reshape | body[74] | - | box_group | D-138
 tdf81345 | 0 | [table] | body[0] | -
+tdf81345 | 1 | (원형) | body[0] | rows=0-3 · 열 4 · 원형 15
+tdf81345 | 1 | (병합) | body[0].r0c0 | rows=0-1 · cols=0
 tdf81345 | 1 | node | body[0] | -
 tdf81345 | 1 | node | body[0].r0c0[0] | -
 tdf81345 | 1 | node | body[0].r0c0[1] | -
@@ -1566,6 +1617,7 @@ tdf81345 | 2 | node | body[74] | -
 tdf81345 | 2 | [box_group] | body[74] | -
 tdf81345 | 3 | [box] | body[75] | -
 tdf81345 | 4 | [table] | body[75] | -
+tdf81345 | 5 | (원형) | body[75] | rows=1 · 열 2 · 원형 2
 tdf81345 | 5 | node | body[75] | -
 tdf81345 | 5 | node | body[75].r0c0[0] | -
 tdf81345 | 5 | node | body[75].r1c0[0] | -
@@ -1584,6 +1636,7 @@ tdf81345 | 6 | node | body[75].r1c1[3] | -
 tdf81345 | 4 | node | body[76] | -
 tdf81345 | 3 | [box] | body[77] | -
 tdf81345 | 4 | [table] | body[77] | -
+tdf81345 | 5 | (원형) | body[77] | rows=0 · 열 2 · 원형 2
 tdf81345 | 5 | node | body[77] | -
 tdf81345 | 5 | node | body[77].r0c0[0] | -
 tdf81345 | 5 | node | body[77].r0c0[1] | -
@@ -1639,6 +1692,7 @@ tdf81345 | 1 | node | word/header1.xml[0].r4c3[0] | -
 tdf81345 | 1 | node | word/header1.xml[0].r4c3[1] | -
 tdf81345 | 1 | node | word/header1.xml[0].r4c3[2] | -
 testTrackChangesInsertedTableRow | 0 | [table] | body[0] | -
+testTrackChangesInsertedTableRow | 1 | (원형) | body[0] | rows=0-2 · 열 1 · 원형 3
 testTrackChangesInsertedTableRow | 1 | node | body[0] | -
 testTrackChangesInsertedTableRow | 1 | node | body[0].r0c0[0] | -
 testTrackChangesInsertedTableRow | 1 | node | body[0].r1c0[0] | -
@@ -1666,6 +1720,7 @@ textbox-table | move | body[0].r0c0[0] | 1 → 1 | anchor
 textbox-table | move | body[0].r0c0[1] | 2 → 4 | nested_table
 textbox-table | reshape | body[0].r0c0[0] | - | box_group | D-138
 textbox-table | 0 | [table] | body[0] | -
+textbox-table | 1 | (원형) | body[0] | rows=0 · 열 2 · 원형 2
 textbox-table | 1 | node | body[0] | -
 textbox-table | 1 | node | body[0].r0c0[0] | anchor=after_text,ref_to=body[0].r0c0[1]
 textbox-table | 1 | [box_group] | body[0].r0c0[0] | -
@@ -1673,6 +1728,7 @@ textbox-table | 2 | [box] | body[0].r0c0[2] | -
 textbox-table | 3 | node | body[0].r0c0[2] | -
 textbox-table | 1 | node | body[0].r0c1[0] | -
 textbox-table | 0 | [table] | body[0].r0c0[1] | -
+textbox-table | 1 | (원형) | body[0].r0c0[1] | rows=0 · 열 2 · 원형 2
 textbox-table | 1 | node | body[0].r0c0[1] | origin_col=,origin_number=,origin_row=Outer A1,origin_seq=1
 textbox-table | 1 | node | body[0].r0c0[1].r0c0[0] | -
 textbox-table | 1 | node | body[0].r0c0[1].r0c1[0] | -
@@ -1686,6 +1742,9 @@ textbox-table | 0 | node | body[1] | -
 이력서_작성본 | 0 | [row] | body[0].r0 | -
 이력서_작성본 | 1 | node | body[0].r0c0[0] | -
 이력서_작성본 | 0 | [table] | body[0] | rows=1-4
+이력서_작성본 | 1 | (원형) | body[0] | rows=1-4 · 열 5 · 원형 15
+이력서_작성본 | 1 | (병합) | body[0].r1c0 | rows=1-4 · cols=0
+이력서_작성본 | 1 | (병합) | body[0].r4c2 | rows=4 · cols=2-4
 이력서_작성본 | 1 | node | body[0].r1c0[0] | -
 이력서_작성본 | 1 | node | body[0].r1c1[0] | -
 이력서_작성본 | 1 | node | body[0].r1c2[0] | -
@@ -1707,6 +1766,8 @@ textbox-table | 0 | node | body[1] | -
 이력서_작성본 | 0 | [row] | body[0].r5 | -
 이력서_작성본 | 1 | node | body[0].r5c0[0] | -
 이력서_작성본 | 0 | [table] | body[0] | rows=6-9
+이력서_작성본 | 1 | (원형) | body[0] | rows=6-9 · 열 5 · 원형 19
+이력서_작성본 | 1 | (병합) | body[0].r7c1 | rows=7-8 · cols=1
 이력서_작성본 | 1 | node | body[0].r6c0[0] | -
 이력서_작성본 | 1 | node | body[0].r6c1[0] | -
 이력서_작성본 | 1 | node | body[0].r6c2[0] | -
@@ -1730,6 +1791,11 @@ textbox-table | 0 | node | body[1] | -
 이력서_작성본 | 0 | [row] | body[0].r10 | -
 이력서_작성본 | 1 | node | body[0].r10c0[0] | -
 이력서_작성본 | 0 | [table] | body[0] | rows=11-14
+이력서_작성본 | 1 | (원형) | body[0] | rows=11-14 · 열 5 · 원형 16
+이력서_작성본 | 1 | (병합) | body[0].r11c0 | rows=11 · cols=0-1
+이력서_작성본 | 1 | (병합) | body[0].r11c1 | rows=11-12 · cols=2
+이력서_작성본 | 1 | (병합) | body[0].r11c2 | rows=11-12 · cols=3
+이력서_작성본 | 1 | (병합) | body[0].r11c3 | rows=11-12 · cols=4
 이력서_작성본 | 1 | node | body[0].r11c0[0] | -
 이력서_작성본 | 1 | node | body[0].r11c1[0] | -
 이력서_작성본 | 1 | node | body[0].r11c2[0] | -
@@ -1752,6 +1818,12 @@ textbox-table | 0 | node | body[1] | -
 이력서_작성본 | 0 | [row] | body[0].r15 | -
 이력서_작성본 | 1 | node | body[0].r15c0[0] | -
 이력서_작성본 | 0 | [table] | body[0] | rows=16-23
+이력서_작성본 | 1 | (원형) | body[0] | rows=16-23 · 열 4 · 원형 18
+이력서_작성본 | 1 | (병합) | body[0].r19c0 | rows=19 · cols=0-3
+이력서_작성본 | 1 | (병합) | body[0].r20c0 | rows=20 · cols=0-3
+이력서_작성본 | 1 | (병합) | body[0].r21c0 | rows=21 · cols=0-3
+이력서_작성본 | 1 | (병합) | body[0].r22c0 | rows=22 · cols=0-3
+이력서_작성본 | 1 | (병합) | body[0].r23c1 | rows=23 · cols=1-3
 이력서_작성본 | 1 | node | body[0].r16c0[0] | -
 이력서_작성본 | 1 | node | body[0].r16c1[0] | -
 이력서_작성본 | 1 | node | body[0].r16c2[0] | -

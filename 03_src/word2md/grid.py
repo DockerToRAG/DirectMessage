@@ -102,22 +102,15 @@ def width(table: ir0.Table,
     return max(0, len(columns(table, rows)) - 1)
 
 
-def _has_picture(cell: ir0.Cell) -> bool:
-    for block in cell.blocks:
-        if isinstance(block, ir0.Paragraph):
-            if any(isinstance(item, (ir0.Drawing, ir0.Chart))
-                   for item in block.inlines):
-                return True
-    return False
-
-
 def layout(table: ir0.Table, rows: Optional[Sequence[int]] = None
            ) -> Tuple[Tuple[Optional[ir0.Cell], ...], ...]:
-    """논리 열 격자. 셀을 **논리 폭만큼** 채운다 (D-39).
+    """논리 열 격자 — 자리마다 그 자리를 덮는 **원점 칸** (D-39 · D-136).
 
-    세로 병합(`vMerge=continue`)은 위 칸을 끌어내린다. 다만 **그림이 든 칸은
-    끌어내리지 않는다** — 그림은 레코드를 완결시키는 값이 아니고, 실측에서
-    증명사진 한 장이 슬롯 8칸을 차지했다.
+    셀은 **논리 폭만큼** 자리를 덮는다. 세로 병합(`vMerge=continue`)은 위
+    칸의 원점을 잇는다. 그림이 든 칸도 잇는다 — 이것은 기하이고, 그림 칸
+    아래를 비우는 것(D-39 의 예외)은 ℓ 이 정한다 (`lower._placed`). 제품은
+    이 격자를 M 이 표 묶음에 싣는 병합 원형으로만 쓴다
+    (`materialize._laid`).
 
     첫 행의 `continue` 는 끌어올 위가 없으므로 **그 칸을 그대로 둔다** (전과
     같다 — `_grid` 도 `out` 이 비면 셀 자신을 넣었다).
@@ -149,7 +142,5 @@ def layout(table: ir0.Table, rows: Optional[Sequence[int]] = None
                 continue
             if depth == 0:
                 continue                      # 끌어올 위가 없다
-            above = out[depth - 1][column]
-            line[column] = (None if above is not None and _has_picture(above)
-                            else above)
+            line[column] = out[depth - 1][column]
     return tuple(tuple(line) for line in out)

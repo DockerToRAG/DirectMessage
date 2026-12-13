@@ -66,7 +66,7 @@ import os
 import re
 from typing import Dict, List, Optional, Tuple
 
-from . import grid, ir0, ir2, omml
+from . import ir0, ir2, omml
 from .dla import refined, walk
 from .ir1 import tree
 
@@ -1185,51 +1185,75 @@ def _data_table(group: tree.Group, pen: _Pen) -> List[ir2.Block]:
     밝힌다(`group.rows`) — 그 행만 표 하나로 낸다. 멤버 경로에서 행을 다시
     추리지 않는다. 논리 열 · 머리 · 빈 머리 행 · 글자 한 번 · 병합 반복은
     표 하나에 쓰는 규칙 그대로다 (`_segment` — 논리 열은 그 행만으로).
+
+    **어느 행을 표로 내고 칸이 어느 자리를 덮는지는 M 이 정했다** — 표
+    묶음의 병합 원형(`group.layout` · D-136)이다. ℓ 은 IR₀ 의 `gridSpan` ·
+    `vMerge` 를 읽지 않는다.
     """
     table = pen.tables.get(group.head)
-    if table is None:
+    if table is None or group.layout is None:
         return []
     node = pen.node.get(group.head)
-    said = _attr(node, "head_src")
-    plan = _r1(node)
-    if not plan:
-        return _segment(table, list(range(len(table.rows))), [], set(),
-                        pen, group.head, said)
+    once = set(_marks(_r1(node), "r1_keep"))
+    return _segment(table, group.layout, once, pen, group.head,
+                    _attr(node, "head_src"))
 
-    once = set(_marks(plan, "r1_keep"))
-    stop = set(_marks(plan, "r1_cut")) | set(_marks(plan, "r1_drop"))
 
-    out: List[ir2.Block] = []
-    run: List[int] = []
-    for index in group.rows or range(len(table.rows)):
-        if index not in stop:
-            run.append(index)
-            continue
-        if run:
-            out.extend(_segment(table, run, [], once, pen, group.head,
-                                said))
-            run = []
-    if run:
-        out.extend(_segment(table, run, [], once, pen, group.head, said))
+# 원점 칸 경로의 끝 — `body[15].r45c1` → 행 45
+_ORIGIN = re.compile(r"\.r(\d+)c\d+$")
+
+
+def _placed(table: ir0.Table, layout: tree.Layout, owner: str
+            ) -> List[List[Optional[ir0.Cell]]]:
+    """원형을 자리 격자로 — 자리마다 **값을 낼 원점 칸**, 없으면 `None`.
+
+    덮는 칸마다 원점 값을 되풀이한다 (D-123 · D-136). 다만 **그림이 든
+    원점은 아래 행으로 되풀이하지 않는다** (D-39) — 그림은 레코드를
+    완결시키는 값이 아니다. 그 자리는 비운다. 같은 행 안(가로)은
+    되풀이한다.
+    """
+    cells: Dict[str, ir0.Cell] = {}
+    for r, row in enumerate(table.rows):
+        for c, cell in enumerate(row.cells):
+            cells["%s.r%dc%d" % (owner, r, c)] = cell
+    at = {row: place for place, row in enumerate(layout.lines)}
+    out: List[List[Optional[ir0.Cell]]] = [
+        [None] * layout.width for _ in layout.lines]
+    for merge in layout.merges:
+        cell = cells[merge.origin]
+        top = int(_ORIGIN.search(merge.origin).group(1))
+        for row in range(merge.rows[0], merge.rows[1] + 1):
+            if row not in at:
+                continue
+            if row != top and _picture_cell(cell):
+                continue                      # 그림 칸 아래 (D-39)
+            for column in range(*merge.cols):
+                out[at[row]][column] = cell
     return out
 
 
-def _segment(table: ir0.Table, rows: List[int], head: List[int],
-             once: set, pen: _Pen, owner: str,
-             head_src: str = "") -> List[ir2.Table]:
-    """행 부분집합을 GFM 표 하나로. `head` 는 **앞에 붙일** 행이다.
+def _picture_cell(cell: ir0.Cell) -> bool:
+    """칸의 직속 문단에 그림 · 차트가 있는가 — **도형도 센다.**"""
+    for block in cell.blocks:
+        if isinstance(block, ir0.Paragraph):
+            if any(isinstance(item, (ir0.Drawing, ir0.Chart))
+                   for item in block.inlines):
+                return True
+    return False
 
-    논리 열을 **이 조각만으로** 다시 잡는다 (D-42 규칙 5). 붙일 머리 행도
-    같이 넘겨 경계가 `𝔅` 에 들어가게 한다 — 안 넘기면 머리 칸이 조각의
-    열에 놓이지 않는다.
 
-    병합 칸은 **논리 열 기준으로 값을 반복한다** (D-39) — 폭과 되풀이 횟수를
-    `grid.layout` 하나에서 받는다.
+def _segment(table: ir0.Table, layout: tree.Layout, once: set, pen: _Pen,
+             owner: str, head_src: str = "") -> List[ir2.Table]:
+    """원형이 밝힌 행을 GFM 표 하나로.
+
+    논리 열은 **이 조각의 행만으로** 잡았다 (D-42 규칙 5 · 원형의 `width`).
+    병합 칸은 **논리 열 기준으로 값을 반복한다** (D-39 · D-123) — 폭과
+    되풀이 자리를 원형 하나에서 받는다 (`_placed`).
     """
-    order = list(head) + list(rows)
+    order = list(layout.lines)
     if not order:
         return []
-    shape = grid.layout(table, order)
+    shape = _placed(table, layout, owner)
     if not shape or not shape[0]:
         return []
     width = len(shape[0])

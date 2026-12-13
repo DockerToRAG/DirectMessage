@@ -96,7 +96,7 @@ import collections
 import dataclasses
 import itertools
 import re
-from typing import Dict, List, Tuple, Union
+from typing import Dict, List, Optional, Tuple, Union
 
 from ..dla import refined
 
@@ -106,6 +106,41 @@ _PICTURE = ("figure", "chart")
 
 # 절 계층을 세우지 않는 컨테이너. 명세 §2-4 — 평탄한 시퀀스로 둔다.
 _PART_CONTAINERS = ("header", "footer", "footnotes", "endnotes", "comments")
+
+
+@dataclasses.dataclass(frozen=True)
+class Merge:
+    """병합 원형 하나 — **원점 칸 하나 + 덮는 범위** (D-136).
+
+    `origin` 은 원점 칸의 경로(`body[15].r45c1`)다. 덮는 자리는 행
+    `rows`(IR₀ 행 번호 — 처음과 끝을 담는다) × 논리 열 `cols`(처음을 담고
+    끝을 담지 않는다)다. 덮는 자리가 사각형이 아니면(위 행과 열 경계가
+    다른 이어짐 칸) 같은 원점의 원형이 여럿이다.
+    """
+
+    origin: str
+    rows: Tuple[int, int]
+    cols: Tuple[int, int]
+
+
+@dataclasses.dataclass(frozen=True)
+class Layout:
+    """표 묶음이 GFM 표로 낼 격자 — **병합 원형** (D-136 · 회의록 §7-5).
+
+    병합은 문서 구조이고 값을 덮는 칸마다 되풀이하는 것은 ℓ 의 표현이다
+    (D-123) — 그래서 원형은 **덮는 범위를 다 적는다.** 그림 칸 아래를
+    비우는 것(D-39)과 전폭 행을 한 번만 내는 것(D-141)은 ℓ 이 정한다.
+
+        lines   표로 내는 IR₀ 행 — 차례대로. 꺼내는 · 버리는 · 나누는
+                행과 다른 조각의 행은 없다
+        width   논리 열 수 — 그 행들이 실제로 쓴 격자 경계다 (D-39)
+        merges  원점 + 덮는 범위. 덮는 칸이 없는 자리(`gridBefore` ·
+                `gridAfter`)는 어느 원형에도 들지 않는다
+    """
+
+    lines: Tuple[int, ...] = ()
+    width: int = 0
+    merges: Tuple[Merge, ...] = ()
 
 
 @dataclasses.dataclass(frozen=True)
@@ -121,6 +156,9 @@ class Group:
     # 나뉜 표의 조각이 **담는 행** (D-130). 나누지 않은 표 묶음은 비운다 —
     # 표 하나가 묶음 하나이고 행은 R1 계획이 정한 그대로다
     rows: Tuple[int, ...] = ()
+    # 표 묶음의 **병합 원형** (D-136). M 이 IR₀ 기하에서 싣는다
+    # (`materialize._laid`) — 묶기만 하는 이 모듈은 비워 둔다
+    layout: Optional[Layout] = None
 
     def walk(self):
         yield self

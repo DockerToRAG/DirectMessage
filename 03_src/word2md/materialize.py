@@ -38,6 +38,7 @@ import re
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import canon as _canon
+from . import grid as _grid
 from . import ir0
 from .dla import refined
 from .dla import stats as _stats
@@ -738,8 +739,83 @@ def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
                   for path, reason in sorted(record,
                                              key=lambda x: (last[x[0]], x[1])))
     done = tuple(final)
+    sites = {getattr(site, "path", ""): getattr(site, "table", None)
+             for site in tsites}
     return Result(nodes=done, moves=moves, notes=tuple(notes),
-                  reshapes=_reshapes(done, tables), tree=_tree.build(done))
+                  reshapes=_reshapes(done, tables),
+                  tree=_laid(_tree.build(done), sites,
+                             {node.path: node for node in done}))
+
+
+def _laid(group: _tree.Group, sites, nodes) -> _tree.Group:
+    """표 묶음마다 **병합 원형**을 싣는다 (D-136). 묶음 모양 · 순서는 그대로다.
+
+    묶는 것은 `ir1/tree.py` 이고 그 모듈은 IR₀ 를 읽지 않는다. 원형은 IR₀
+    기하에서 오므로 IR₀ 표(`tsites`)를 가진 M 이 트리를 다 지은 뒤에 싣는다.
+    IR₀ 표를 받지 못한 표 묶음은 원형이 없고, ℓ 은 원형이 없는 표를 내지
+    않는다.
+    """
+    kids = [_laid(item, sites, nodes) if isinstance(item, _tree.Group)
+            else item for item in group.members]
+    extra = {}
+    if any(new is not old for new, old in zip(kids, group.members)):
+        extra["members"] = tuple(kids)
+    if group.kind == "table" and sites.get(group.head) is not None:
+        extra["layout"] = _layout(sites[group.head], nodes.get(group.head),
+                                  group.rows, group.head)
+    return dataclasses.replace(group, **extra) if extra else group
+
+
+def _layout(table: ir0.Table, node, rows: Sequence[int],
+            path: str) -> _tree.Layout:
+    """표 묶음 하나의 원형 — 표로 내는 행 · 논리 열 수 · 원점 + 덮는 범위.
+
+    **표로 내는 행**은 묶음이 담는 행(나뉜 표의 조각 · D-130) 또는 표의 모든
+    행에서 R1 계획이 표 밖으로 보낸 가장자리 행(`r1_cut` 꺼냄 · `r1_drop`
+    버림 · D-48 규칙 1)을 뺀 것이다. 가장자리 행은 표의 앞 · 뒤에만 있으므로
+    남는 행은 이어져 있다.
+
+    자리마다의 원점은 `grid.layout` 한 벌로 잰다 (D-39 — 두 벌로 두지
+    않는다). 같은 원점이 행 안에서 이어진 열 구간을 원형 하나로 두고, 바로 앞
+    행에 같은 원점 · 같은 열 구간이 있으면 그 원형의 행을 늘린다.
+    """
+    stop = set()
+    if node is not None:
+        stop = set(_tree._marks(node, "r1_cut")) \
+            | set(_tree._marks(node, "r1_drop"))
+    lines = tuple(index for index in (rows or range(len(table.rows)))
+                  if index not in stop)
+    shape = _grid.layout(table, lines)
+    width = len(shape[0]) if shape else 0
+    where = {}
+    for r, row in enumerate(table.rows):
+        for c, cell in enumerate(row.cells):
+            where[id(cell)] = "%s.r%dc%d" % (path, r, c)
+    found: List[List] = []                 # [원점, 첫 행, 끝 행, 첫 열, 끝 열]
+    open_: Dict[Tuple[str, int, int], int] = {}
+    for place, line in enumerate(shape):
+        here: Dict[Tuple[str, int, int], int] = {}
+        column = 0
+        while column < width:
+            cell = line[column]
+            end = column + 1
+            while end < width and line[end] is cell:
+                end += 1
+            if cell is not None:
+                key = (where[id(cell)], column, end)
+                if key in open_:
+                    found[open_[key]][2] = lines[place]
+                    here[key] = open_[key]
+                else:
+                    found.append([key[0], lines[place], lines[place],
+                                  column, end])
+                    here[key] = len(found) - 1
+            column = end
+        open_ = here
+    return _tree.Layout(
+        lines=lines, width=width,
+        merges=tuple(_tree.Merge(origin=one[0], rows=(one[1], one[2]),
+                                 cols=(one[3], one[4])) for one in found))
 
 
 def _reshapes(nodes: Sequence[refined.Node],

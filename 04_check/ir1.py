@@ -114,6 +114,18 @@ Materialize 는 순서를 바꾸지 않는 구조 변형을 `Result.reshapes` �
 절이 담는다), 그 밖은 행 묶음. 표 노드와 앞 캡션은 첫 조각에 있다. 기댓값은
 **글자로 적는다** — 제품 코드에서 유도하지 않는다.
 
+## 병합 원형 (D-136 · Q-98)
+
+M 은 표 묶음에 **병합 원형**을 싣는다 — 표로 내는 행 · 논리 열 수 · 원점 칸
++ 덮는 범위 (`tree.Layout`). 스냅샷은 표 묶음 줄 아래에 원형 요약 한 줄
+(`(원형)` — 행 · 열 · 원형 수)과 **자리 둘 이상을 덮는** 원형 한 줄씩
+(`(병합)`)을 담는다. 자리 하나를 덮는 원형(병합이 아닌 칸)은 수만 센다.
+
+합성 증인은 표 하나다 — 가로 병합 · 세로 병합 · 사이 전폭 행 · 그림 칸
+아래 이어짐 · 꺼내는 가장자리 행. 원형은 **그림 칸 아래와 전폭 행의 모든
+열을 덮는다** — 그 자리를 비우거나(D-39) 글자를 한 번만 내는 것(D-141)은
+ℓ 이다. 꺼내는 행은 표로 내는 행이 아니다. 기댓값은 **글자로 적는다.**
+
 ## 갱신
 
     PYTHONPATH=03_src python3 04_check/ir1.py --update
@@ -138,7 +150,7 @@ import unicodedata
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
-from word2md import materialize, parse                  # noqa: E402
+from word2md import ir0, materialize, parse             # noqa: E402
 from word2md.dla import pipeline, refined, tables, walk  # noqa: E402
 from word2md.ir1 import tree                            # noqa: E402
 
@@ -420,6 +432,45 @@ BOX_RESHAPES = (
     ("body[9].r0c0[0]", "box_group", "D-138", ()),
 )
 
+# 병합 원형 증인 (D-136 · Q-98) — 격자 3열 표 하나. `(글자, gridSpan, vMerge,
+# 그림)` 을 행마다 적는다. R1 계획은 `r1_cut=0` · `r1_keep=4` 다.
+#
+#     r0  T(3칸)                    가장자리 전폭 행 — 꺼낸다 · 원형 밖이다
+#     r1  A(2칸) | B                 가로 병합 — A 가 논리 열 둘을 덮는다
+#     r2  C(시작) | D | E             세로 병합 — C 가 r2 · r3 을 덮는다
+#     r3  (이어짐) | F | G
+#     r4  M(3칸)                    사이 전폭 행 — 원형은 세 열을 덮는다.
+#                                   글자를 한 번만 내는 것은 ℓ 이다 (D-141)
+#     r5  P(시작 · 그림) | H | I       그림 칸 아래 이어짐 — 원형은 덮는다.
+#     r6  (이어짐) | J | K              비워 두는 것은 ℓ 이다 (D-39 예외)
+MERGE_ROWS = (
+    (("T", 3, "", False),),
+    (("A", 2, "", False), ("B", 1, "", False)),
+    (("C", 1, "restart", False), ("D", 1, "", False), ("E", 1, "", False)),
+    (("", 1, "continue", False), ("F", 1, "", False), ("G", 1, "", False)),
+    (("M", 3, "", False),),
+    (("P", 1, "restart", True), ("H", 1, "", False), ("I", 1, "", False)),
+    (("", 1, "continue", False), ("J", 1, "", False), ("K", 1, "", False)),
+)
+MERGE_PLAN = (("r1_cut", "0"), ("r1_keep", "4"))
+# 기대 원형 — `(표로 내는 행, 논리 열 수, ((원점, (첫 행, 끝 행), (첫 열,
+# 끝 열 + 1)), …))`. 차례는 행 우선으로 처음 나온 자리다. **글자로 적는다**
+MERGE_EXPECT = ((1, 2, 3, 4, 5, 6), 3, (
+    ("body[0].r1c0", (1, 1), (0, 2)),
+    ("body[0].r1c1", (1, 1), (2, 3)),
+    ("body[0].r2c0", (2, 3), (0, 1)),
+    ("body[0].r2c1", (2, 2), (1, 2)),
+    ("body[0].r2c2", (2, 2), (2, 3)),
+    ("body[0].r3c1", (3, 3), (1, 2)),
+    ("body[0].r3c2", (3, 3), (2, 3)),
+    ("body[0].r4c0", (4, 4), (0, 3)),
+    ("body[0].r5c0", (5, 6), (0, 1)),
+    ("body[0].r5c1", (5, 5), (1, 2)),
+    ("body[0].r5c2", (5, 5), (2, 3)),
+    ("body[0].r6c1", (6, 6), (1, 2)),
+    ("body[0].r6c2", (6, 6), (2, 3)),
+))
+
 # 칸 경로 — `body[5].r2c0` → (`body[5]`, 2). 마지막 `.r` 에서 끊는다
 _CELL = re.compile(r"^(.*)\.r(\d+)c\d+$")
 
@@ -455,12 +506,33 @@ def _span(rows) -> str:
                               for a, b in runs)
 
 
+def _laid(layout, head, depth, case, out):
+    """병합 원형 줄 (D-136). 표로 내는 행 · 논리 열 수 · 원형 수를 한 줄에,
+    그리고 **자리 둘 이상을 덮는** 원형을 한 줄씩 — 자리 하나를 덮는 원형
+    (병합이 아닌 칸)은 수만 센다."""
+    out.append("%s | %d | (원형) | %s | %s · 열 %d · 원형 %d"
+               % (case, depth, head, _span(layout.lines), layout.width,
+                  len(layout.merges)))
+    for one in layout.merges:
+        tall = one.rows[1] - one.rows[0] + 1
+        wide = one.cols[1] - one.cols[0]
+        if tall * wide < 2:
+            continue
+        out.append("%s | %d | (병합) | %s | rows=%s · cols=%s"
+                   % (case, depth, one.origin,
+                      "%d-%d" % one.rows if tall > 1 else one.rows[0],
+                      "%d-%d" % (one.cols[0], one.cols[1] - 1)
+                      if wide > 1 else one.cols[0]))
+
+
 def _walk(group, depth, case, out):
     for member in group.members:
         if isinstance(member, tree.Group):
             out.append("%s | %d | [%s] | %s | %s"
                        % (case, depth, member.kind, member.head,
                           _span(member.rows)))
+            if member.layout is not None:
+                _laid(member.layout, member.head, depth + 1, case, out)
             _walk(member, depth + 1, case, out)
         else:
             out.append("%s | %d | node | %s | %s"
@@ -565,6 +637,57 @@ def _box_witness():
                 if group.kind == "box_group")
     if got != BOX_NUMBERS:
         bad.append("상자 번호 %s (기대 %s)" % (got, BOX_NUMBERS))
+    return bad
+
+
+def _merge_witness():
+    """병합 원형 증인 (D-136). 어긋난 줄을 돌려준다.
+
+    격자 3열 표 하나를 IR₀ 로 짓고 태그 열과 함께 Materialize 에 넣어, 표
+    묶음이 실은 원형(표로 내는 행 · 논리 열 수 · 원점 + 덮는 범위)을 글자로
+    적은 기댓값과 견준다.
+    """
+    rows = []
+    for line in MERGE_ROWS:
+        cells = []
+        for text, span, merge, picture in line:
+            inlines = (ir0.Run(text=text),) if text else ()
+            if picture:
+                inlines += (ir0.Drawing(rid="rId1",
+                                        target="word/media/image1.png"),)
+            cells.append(ir0.Cell(blocks=(ir0.Paragraph(inlines=inlines),),
+                                  grid_span=span, v_merge=merge))
+        rows.append(ir0.Row(cells=tuple(cells)))
+    table = ir0.Table(rows=tuple(rows),
+                      grid=tuple(ir0.Length() for _ in range(3)))
+    nodes = [refined.Node(path="body[0]", tag="table", detail="data",
+                          parent="body", attrs=MERGE_PLAN)]
+    for r, line in enumerate(MERGE_ROWS):
+        for c, (text, _, _, _) in enumerate(line):
+            nodes.append(refined.Node(
+                path="body[0].r%dc%d[0]" % (r, c), tag="text",
+                container="cell", parent="body[0].r%dc%d" % (r, c),
+                text=text))
+    site = walk.TableSite(table=table, path="body[0]", nested=False)
+    done = materialize.apply(tuple(nodes), (), (site,))
+    found = [group for group in done.tree.walk() if group.kind == "table"]
+    if len(found) != 1:
+        return ["표 묶음 %d개 (기대 1)" % len(found)]
+    layout = getattr(found[0], "layout", None)
+    if layout is None:
+        return ["표 묶음에 원형이 없다 (기대 %s)" % (MERGE_EXPECT,)]
+    got = (layout.lines, layout.width,
+           tuple((one.origin, one.rows, one.cols) for one in layout.merges))
+    if got == MERGE_EXPECT:
+        return []
+    bad = []
+    if got[:2] != MERGE_EXPECT[:2]:
+        bad.append("행 · 열 %s (기대 %s)" % (got[:2], MERGE_EXPECT[:2]))
+    for index in range(max(len(got[2]), len(MERGE_EXPECT[2]))):
+        left = MERGE_EXPECT[2][index] if index < len(MERGE_EXPECT[2]) else None
+        right = got[2][index] if index < len(got[2]) else None
+        if left != right:
+            bad.append("원형 %d — 기대 %s · 실제 %s" % (index + 1, left, right))
     return bad
 
 
@@ -808,6 +931,15 @@ def main(argv) -> int:
     else:
         print("글상자 묶음 증인 (D-138) — 맞음 %d/%d줄 · 상자 묶음 %d"
               % (len(BOX_EXPECT), len(BOX_EXPECT), len(BOX_NUMBERS)))
+    merges = _merge_witness()
+    if merges:
+        print("병합 원형 증인 (D-136) — **어긋남 %d줄** (기대 원형 %d개)"
+              % (len(merges), len(MERGE_EXPECT[2])))
+        for line in merges:
+            print("   " + line)
+    else:
+        print("병합 원형 증인 (D-136) — 맞음 · 행 %d · 논리 열 %d · 원형 %d개"
+              % (len(MERGE_EXPECT[0]), MERGE_EXPECT[1], len(MERGE_EXPECT[2])))
     want = (len(UNWRAP_RESHAPES) + len(CUT_RESHAPES) + len(SPLIT_RESHAPES)
             + len(BOX_RESHAPES))
     record = _record_witness()
@@ -832,7 +964,7 @@ def main(argv) -> int:
     else:
         print("구조 변형 기록 ↔ 트리 (D-141 보류) — 00_test %d문서 · 기록 %s "
               "· 어긋남 0" % (len(_docs()), kinds))
-    bad = bad + unwrap + cut + split + boxes + record + found
+    bad = bad + unwrap + cut + split + boxes + merges + record + found
     if not os.path.exists(FROZEN):
         print("IR₁ 스냅샷이 없다. --update 로 만든다")
         return 1
