@@ -338,13 +338,13 @@ def _extract_nested(nodes: List[refined.Node], tables, tsites,
     `attrs` 가 (이름, 값) 쌍이므로 `origin` 을 평평하게 펴서 적는다. 덤프에서
     읽기 쉽고 정렬이 결정적이다.
     """
-    # **표로 나가는 표**의 경로. `data` 와, 풀지 않기로 한 퇴화 표다
-    # (D-91). 전에는 `data` 뿐이어서 퇴화 표가 표로 남자 그 안의 중첩
-    # 표가 꺼내지지 않고 **글자가 사라졌다** — I8 이 2건으로 잡았다
-    # (`textbox-table` 의 `InnerA1`·`InnerB1`)
-    as_table = {item.path for item in tables
-                if item.kind == "data"
-                or (item.kind in _DEGEN and not item.unwrap)}
+    # **표로 나가는 표**의 경로 — 풀리지 않는 표다 (D-91). 풀지는
+    # `tree._unwrapped` **한 곳**이 정한다 — IR₁ 이 표 묶음을 지을 때 쓰는
+    # 그 함수다. 두 벌이면 한쪽만 고쳐진다. 전에는 `data` 뿐이어서 퇴화
+    # 표가 표로 남자 그 안의 중첩 표가 꺼내지지 않고 **글자가 사라졌다** —
+    # I8 이 2건으로 잡았다 (`textbox-table` 의 `InnerA1`·`InnerB1`)
+    as_table = {node.path for node in nodes
+                if node.tag == "table" and not _tree._unwrapped(node)}
     kind = {item.path: item.kind for item in tables}
     shape = {site.path: site.table for site in tsites}
     number = {node.target: _attr(node, "number")
@@ -492,15 +492,15 @@ def _rowwise(nodes: List[refined.Node]) -> List[refined.Node]:
         if node.tag == "table":
             if node.detail == "key_value":
                 extra = (("row_join", "1"),)
-            elif node.detail in _DEGEN and _attr(node, "unwrap"):
+            elif node.detail in _DEGEN and _tree._unwrapped(node):
                 # **퇴화 표도 행을 묶는다** (U-2 규칙 ② · D-73). `row_pipe`
                 # 가 "이을 때 `' | '` 로 잇는다" 를 말한다 — 이을지 말지는
                 # Emitter 가 칸마다의 블록 수를 보고 정한다
                 #
-                # **`unwrap` 을 함께 본다** (D-91 · D-92). U-2 ② 는
-                # **(가)·(나)로 풀리는 표에만** 적용된다 — 표로 남는 퇴화
-                # 표에 이 표시를 실으면 행이 `' | '` 로 이어진 **한 칸**이
-                # 되어 GFM 표가 깨진다
+                # **풀리는가를 함께 본다** (D-91 · D-92) — 판정은
+                # `tree._unwrapped` 한 곳이다. U-2 ② 는 **(가)·(나)로 풀리는
+                # 표에만** 적용된다 — 표로 남는 퇴화 표에 이 표시를 실으면
+                # 행이 `' | '` 로 이어진 **한 칸**이 되어 GFM 표가 깨진다
                 extra = (("row_join", "1"), ("row_pipe", "1"))
         out.append(dataclasses.replace(
             node, attrs=tuple(sorted(node.attrs + extra))) if extra else node)
