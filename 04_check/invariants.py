@@ -1571,13 +1571,17 @@ def probe_i3() -> List[str]:
 #     사이 행 (D-130)   나누는 전폭 행 · 문단 둘            → 문단 둘
 #     풀린 표 (D-145)   1×1 표 · 칸에 문단 둘              → 문단 둘
 #
+# 꺼낸 행의 설명 문단은 **문단 안 줄바꿈**(`w:br`)을 하나 담는다. 표 밖이므로
+# 본문 문단의 줄바꿈 규칙을 따른다 — 줄바꿈 글자이고 `<br>` 가 아니다
+# (D-152 보충). 문단 사이의 빈 줄과 문단 안의 줄바꿈이 한 자리에서 갈린다.
+#
 # 꺼낸 행의 제목은 **문단이 여럿인 행 안**이라 절을 열지 않는다 (F-30 ·
 # D-74 — 칸에 문단이 하나일 때만 제목). 태그가 제목 그대로인지(아니면 이
 # 증인이 제목 자리를 지나지 않는다), IR₁ 에 그 절이 없는지, 출력에 `#` 이
 # 없는지를 함께 본다. 넣는 글자와 기댓값을 **따로 글자로 적는다**
 # (AGENTS.md §6-5).
 OUTSIDE_IN = ("머리 문단이다. 이 문서는 칸 글이 표 밖으로 나오는 세 자리를 담는다.",
-              "꺼낸 행 제목", "꺼낸 행 설명", "머리 A", "머리 B",
+              "꺼낸 행 제목", "꺼낸 행 설명", "설명 둘째 줄", "머리 A", "머리 B",
               "칸 첫째", "칸 둘째", "값", "둘째 값", "셋째 값",
               "사이 문단이다.",
               "이름", "값 열", "가", "1", "사이 행 첫째", "사이 행 둘째",
@@ -1592,6 +1596,7 @@ OUTSIDE_OUT = (
     "꺼낸 행 제목\n"
     "\n"
     "꺼낸 행 설명\n"
+    "설명 둘째 줄\n"
     "\n"
     "| 머리 A | 머리 B |\n"
     "| --- | --- |\n"
@@ -1638,14 +1643,18 @@ def _section_heads(root) -> List[str]:
 
 def probe_outside() -> List[str]:
     """합성 증인 ⑱. **표 밖으로 나온 칸 글이 문단마다 따로 나가는가.**"""
-    (head, cut, cut_note, a, b, first, second, value, low_a, low_b,
-     between, s_a, s_b, s_c, s_d, band, band_note, s_e, s_f, s_g, s_h,
-     between2, loose, loose_note, tail) = OUTSIDE_IN
+    (head, cut, cut_note, cut_more, a, b, first, second, value, low_a,
+     low_b, between, s_a, s_b, s_c, s_d, band, band_note, s_e, s_f, s_g,
+     s_h, between2, loose, loose_note, tail) = OUTSIDE_IN
     heading = ('<w:p><w:pPr><w:outlineLvl w:val="1"/></w:pPr><w:r>'
                '<w:t xml:space="preserve">%s</w:t></w:r></w:p>' % cut)
+    # 문단 안 줄바꿈 — 한 런 안의 `w:br`
+    broken = ('<w:p><w:r><w:t xml:space="preserve">%s</w:t><w:br/>'
+              '<w:t xml:space="preserve">%s</w:t></w:r></w:p>'
+              % (cut_note, cut_more))
     data = ("<w:tbl><w:tblPr/><w:tblGrid>"
             + '<w:gridCol w:w="2000"/>' * 2 + "</w:tblGrid>"
-            + "<w:tr>" + _w_span(2, heading, _w_para(cut_note)) + "</w:tr>"
+            + "<w:tr>" + _w_span(2, heading, broken) + "</w:tr>"
             + "<w:tr>" + _w_cell(_w_para(a)) + _w_cell(_w_para(b))
             + "</w:tr><w:tr>" + _w_cell(_w_para(first), _w_para(second))
             + _w_cell(_w_para(value)) + "</w:tr><w:tr>"
@@ -2340,7 +2349,8 @@ def main(argv=()) -> int:
             print("   %s" % line)
         return 1
     print("합성 증인 ⑱ 통과 — 꺼낸 행 · 사이 행 · 풀린 표의 칸 글은 문단마다 "
-          "따로(문단이 여럿인 꺼낸 행의 제목은 `#` 없이) · 표 칸은 `<br>` 그대로")
+          "따로(문단이 여럿인 꺼낸 행의 제목은 `#` 없이) · 꺼낸 행 문단 안 "
+          "줄바꿈은 본문 꼴 · 표 칸은 `<br>` 그대로")
     note = probe_figures()
     if note:
         print()

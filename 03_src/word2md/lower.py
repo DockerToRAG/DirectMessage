@@ -1463,7 +1463,7 @@ def _cell_index(table: ir0.Table, cell: ir0.Cell, head: str) -> List[str]:
     return _INDEX.get(key, [])
 
 
-def _cell_text(paths, pen: _Pen
+def _cell_text(paths, pen: _Pen, inside_table: bool = True
                ) -> Tuple[List[ir2.Inline], Optional[List[ir2.Inline]]]:
     """셀 하나의 인라인. 여러 문단은 `<br>` 로 잇는다 (`emitter.md` §3 Q2).
 
@@ -1474,6 +1474,10 @@ def _cell_text(paths, pen: _Pen
     굵게가 벗겨지거나 제목 표식이 도로 벗겨진다. 제목 표식 벌은 표로 남는
     칸(`_segment`)만 쓴다 — 꺼낸 행(`_edge_row`)은 표 밖이라 칸 안 제목
     규칙이 걸리지 않는다 (D-146).
+
+    `inside_table` 은 문단 **안** 줄바꿈(`w:br`)의 꼴이다 (`_inline`). 표
+    밖에 놓이는 칸 글(꺼낸 행 · 사이 행)은 본문 문단의 규칙을 따른다 —
+    `<br>` 가 아니라 줄바꿈 글자다 (D-152 보충).
     """
     out: List[ir2.Inline] = []
     alt: List[ir2.Inline] = []
@@ -1482,7 +1486,7 @@ def _cell_text(paths, pen: _Pen
         para = pen.source.get(path)
         if para is None:
             continue
-        body = _squeeze(_inline(para.inlines, pen, True))
+        body = _squeeze(_inline(para.inlines, pen, inside_table))
         node = pen.node.get(path)
         head = bool(body) and _cell_heading(node)
         heads = heads or head
@@ -1619,8 +1623,8 @@ def _edge_row(group: tree.Group, owner,
     꺼내는 행(`r1_cut`)은 첫 칸의 **문단마다 평문 한 문단**이다 (D-152) —
     표 칸처럼 `<br>` 로 잇지 않는다. 칸이 인라인만 담아 `<br>` 로 잇는 것은
     GFM 표 칸의 제약이고, 이 행은 표 밖이다. 문단 하나의 글자는 칸 글자
-    규칙(`_cell_text`) 그대로다 — 문단 **안** 줄바꿈(`w:br`)은 `<br>` 로
-    남는다. D-152 는 문단 사이의 이음만 정했다. 표 밖에서는 문단마다 **줄
+    규칙(`_cell_text`)을 따르되 문단 **안** 줄바꿈(`w:br`)은 본문 문단의
+    규칙(줄바꿈 글자)이다 — 표 밖이다 (D-152 보충). 표 밖에서는 문단마다 **줄
     머리**가 되므로 E 가 줄 머리를 피한다 (F-79) — 안 피하면 `1. …` 이
     목록 항목으로 읽힌다. 버리는 행(`r1_drop`)은 낼 글자가 없다. **나누는
     행**(`r1_split` · D-130)은 조각 사이의 표 밖이고 꺼내는 행과 같은 꼴로
@@ -1646,8 +1650,9 @@ def _edge_row(group: tree.Group, owner,
     for path in _cell_index(table, table.rows[index].cells[0], owner.path):
         # **글자 벌만 쓴다** — 꺼낸 행은 표 밖이라 칸 안 제목 규칙(D-129)이
         # 걸리지 않는다 (D-146). 문단 하나씩 부른다 — 칸 글자 규칙이 문단
-        # 사이에 넣는 `<br>` 가 생기지 않는다 (D-152)
-        plain, _ = _cell_text([path], pen)
+        # 사이에 넣는 `<br>` 가 생기지 않는다 (D-152). 문단 안 줄바꿈도 표
+        # 밖의 꼴이다 (D-152 보충)
+        plain, _ = _cell_text([path], pen, inside_table=False)
         got = _strip(plain)
         if got:
             out.append(ir2.Paragraph(inlines=tuple(got), src=path))
