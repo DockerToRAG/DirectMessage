@@ -1689,6 +1689,152 @@ def probe_outside() -> List[str]:
     return bad
 
 
+
+# ── 합성 증인 ⑲ — **제목 · 캡션 문단 안의 그림은 그 줄 바로 뒤 그림 문단** (F-3) ──
+#
+# 제목 줄과 캡션 줄에는 그림 문법을 넣지 않는다 — 그 문단 안의 그림은 그
+# 줄 **바로 뒤에** 그림 문단으로 나간다(원문에서 그림이 글 앞에 있어도).
+# 글자 없는 제목 · 캡션 문단은 줄이 없으므로 그 자리에 그림 문단만 나간다.
+# 그림 이름은 내보낸 순서라 뒤 그림 문단의 이름도 그 차례를 따른다. 그림을
+# 품은 문단 사이마다 글 문단을 둔다 — 캡션 짝(형제 ±1 의 그림 문단)이 생기면
+# 캡션이 옮겨질 수 있어 이 증인이 묻는 자리가 흐려진다. 빈 줄도 꼴의 일부라
+# **본문 글 전부**를 견준다 — 그림이 캡션 문단 안의 다음 줄로 붙으면 같은
+# 문단으로 읽힌다. 넣는 글자와 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+#
+#     body[1]  제목 · 그림이 글 앞     → `## 개요` · 그 뒤 그림 문단
+#     body[3]  캡션 · 그림이 글 뒤     → `*그림 1. 구성도*` · 그 뒤 그림 문단
+#     body[5]  글자 없는 제목 · 그림   → 그림 문단 (절을 열지 않는다 · D-132)
+#     body[7]  글자 없는 캡션 · 그림   → 그림 문단
+#     body[9]  그림만 있는 본문 문단   → 그림 문단 — 이름이 다섯째다
+FIG_IN = ("머리 문단이다. 이 문서는 그림을 품은 제목 · 캡션 문단을 담는다.",
+          "개요", "본문 하나.", "그림 1. 구성도", "본문 둘.", "본문 셋.",
+          "본문 넷.", "꼬리 문단이다.")
+FIG_TAGS = (("body[1]", "heading"), ("body[3]", "caption"),
+            ("body[5]", "heading"), ("body[7]", "caption"))
+FIG_SECTION = "body[1]"
+FIG_MEDIA = (("word/media/image1.png", "media/img001.png"),
+             ("word/media/image2.png", "media/img002.png"),
+             ("word/media/image3.png", "media/img003.png"),
+             ("word/media/image4.png", "media/img004.png"),
+             ("word/media/image5.png", "media/img005.png"))
+FIG_OUT = (
+    "머리 문단이다. 이 문서는 그림을 품은 제목 · 캡션 문단을 담는다.\n"
+    "\n"
+    "## 개요\n"
+    "\n"
+    "![](media/img001.png)\n"
+    "\n"
+    "본문 하나.\n"
+    "\n"
+    "*그림 1. 구성도*\n"
+    "\n"
+    "![](media/img002.png)\n"
+    "\n"
+    "본문 둘.\n"
+    "\n"
+    "![](media/img003.png)\n"
+    "\n"
+    "본문 셋.\n"
+    "\n"
+    "![](media/img004.png)\n"
+    "\n"
+    "본문 넷.\n"
+    "\n"
+    "![](media/img005.png)\n"
+    "\n"
+    "꼬리 문단이다.")
+_FIG_NS = ('xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/'
+           'wordprocessingDrawing" '
+           'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+           'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/'
+           'picture" '
+           'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/'
+           'relationships"')
+
+
+def _w_pic(index: int) -> str:
+    """그림 런 하나 — 관계 `rFig<index>` 의 `media/image<index>.png`."""
+    return ('<w:r><w:drawing><wp:inline %s><wp:extent cx="9525" cy="9525"/>'
+            '<wp:docPr id="%d" name="그림 %d"/><a:graphic><a:graphicData '
+            'uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+            '<pic:pic><pic:blipFill><a:blip r:embed="rFig%d"/>'
+            "</pic:blipFill></pic:pic></a:graphicData></a:graphic>"
+            "</wp:inline></w:drawing></w:r>" % (_FIG_NS, index, index, index))
+
+
+def _w_fig_para(style: str, runs: str) -> str:
+    ppr = ('<w:pPr><w:pStyle w:val="%s"/></w:pPr>' % style) if style else ""
+    return "<w:p>" + ppr + runs + "</w:p>"
+
+
+def _w_run(body: str) -> str:
+    return '<w:r><w:t xml:space="preserve">%s</w:t></w:r>' % body
+
+
+def _figures_doc() -> str:
+    """증인 ⑲ 의 `.docx` — 그림 관계 다섯과 그 미디어 파트를 둔다."""
+    head, title, one, caption, two, three, four, tail = FIG_IN
+    body = "".join((
+        _w_para(head),                                          # body[0]
+        _w_fig_para("Heading2", _w_pic(1) + _w_run(title)),     # body[1]
+        _w_para(one),                                           # body[2]
+        _w_fig_para("Caption", _w_run(caption) + _w_pic(2)),    # body[3]
+        _w_para(two),                                           # body[4]
+        _w_fig_para("Heading2", _w_pic(3)),                     # body[5]
+        _w_para(three),                                         # body[6]
+        _w_fig_para("Caption", _w_pic(4)),                      # body[7]
+        _w_para(four),                                          # body[8]
+        _w_fig_para("", _w_pic(5)),                             # body[9]
+        _w_para(tail),                                          # body[10]
+    ))
+    rels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/'
+            'package/2006/relationships">' + "".join(
+                '<Relationship Id="rFig%d" Type="%simage" '
+                'Target="media/image%d.png"/>' % (index, _NOTE_REL, index)
+                for index in range(1, 6)) + "</Relationships>")
+    path = os.path.join(_scratch(), "figures.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", EMIT_TYPES)
+        zf.writestr("_rels/.rels", EMIT_RELS)
+        zf.writestr("word/_rels/document.xml.rels", rels)
+        zf.writestr("word/styles.xml", I3_STYLES)
+        zf.writestr("word/document.xml", EMIT_HEAD + body + EMIT_TAIL)
+        for index in range(1, 6):
+            zf.writestr("word/media/image%d.png" % index,
+                        b"\x89PNG\r\n\x1a\n" + bytes([index]))
+    return path
+
+
+def probe_figures() -> List[str]:
+    """합성 증인 ⑲. **제목 · 캡션 문단의 그림이 그 줄 바로 뒤에 나가는가.**"""
+    path = _figures_doc()
+    doc = parse.parse(path)
+    out = pipeline.run(doc)
+    done = materialize.apply(out.refined, out.tables, walk.tables(doc),
+                             pages=out.pages1)
+    nodes = {node.path: node for node in done.nodes}
+    bad = []
+    for where, want in FIG_TAGS:
+        node = nodes.get(where)
+        got = (node.tag, node.target) if node is not None else (None, None)
+        if got != (want, ""):
+            bad.append("합성⑲ 태그 — %s 가 (태그 %r · 짝 %r) 다 (기대 %r · "
+                       "짝 없음) — 아니면 이 증인이 그 자리를 지나지 않는다"
+                       % (where, got[0], got[1], want))
+    heads = _section_heads(done.tree)
+    if FIG_SECTION not in heads or "body[5]" in heads:
+        bad.append("합성⑲ IR₁ — 절 머리가 %s 다 (기대: %s 는 절을 열고 "
+                   "글자 없는 body[5] 는 열지 않는다)" % (heads, FIG_SECTION))
+    media = emit.render(doc, out, done).media
+    if media != FIG_MEDIA:
+        bad.append("합성⑲ 이름 — 그림 이름이 %s 다 (기대 %s)"
+                   % (list(media), list(FIG_MEDIA)))
+    got = _body_text(path)
+    if got != FIG_OUT:
+        bad.append("합성⑲ 출력 — 본문 글이 %r 다 (기대 %r)" % (got, FIG_OUT))
+    return bad
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -2195,6 +2341,15 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ⑱ 통과 — 꺼낸 행 · 사이 행 · 풀린 표의 칸 글은 문단마다 "
           "따로(문단이 여럿인 꺼낸 행의 제목은 `#` 없이) · 표 칸은 `<br>` 그대로")
+    note = probe_figures()
+    if note:
+        print()
+        print("── 합성 증인 ⑲ (제목 · 캡션 안의 그림 · F-3) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑲ 통과 — 제목 · 캡션 문단 안의 그림은 그 줄 바로 뒤 그림 "
+          "문단 · 글자 없는 제목 · 캡션은 그림 문단만 · 뒤 그림 이름은 차례대로")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

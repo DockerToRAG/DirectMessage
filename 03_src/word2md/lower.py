@@ -818,26 +818,27 @@ def paragraph(node, pen: _Pen) -> List[ir2.Block]:
             body + [ir2.Text(text=" (중첩 표 %s 참조)" % pointer)]))
 
     if node.tag == "caption":
+        after = _after_line(node, shots, alt, pen)
         if not body:
-            return []
+            return after
         # **겹치지 않는다.** 캡션 문단은 Word 에서 이미 굵은 경우가 많고
         # 그대로 감싸면 `****…****` 가 된다. 정답지는 표 캡션을 굵게 한
         # 번, 그림 캡션을 기울임 한 번만 쓴다 (`L1_naive:32 · 57`)
         wrap = ir2.Strong if node.detail == "table" else ir2.Emph
         return [ir2.Paragraph(inlines=(wrap(inlines=tuple(_unmark(body))),),
-                              src=node.path)]
+                              src=node.path)] + after
 
     if node.tag == "title" or node.path in pen.depth:
         # **구조적 굵게를 벗긴다.** `#` 가 이미 제목을 말한다. 정답지도
         # `#### 4.2.1 시험 장비` 로 적는다 (`L1_spec02:123`, 원문은 굵다)
         return ([heading(node, _unmark(body), pen.number_of(node.path), pen)]
-                if body else [])
+                if body else []) + _after_line(node, shots, alt, pen)
     if node.tag == "heading":
         # **절을 열지 않은 제목** — 글자가 없다 (D-132). `#` 으로 내지 않는다.
         # 글자 아닌 인라인만 있으면 문단으로 낸다 — 제목으로 내면 출력의
         # 절 트리에 IR₁ 에 없는 절이 생긴다
         return ([ir2.Paragraph(inlines=tuple(_unmark(body)), src=node.path)]
-                if body else [])
+                if body else []) + _after_line(node, shots, alt, pen)
 
     # **떠 있지 않은 그림은 글자와 한 줄에 둔다.** 정답지가
     # `![](media/img005.png) 공기 누설 시험기 …` 로 적는다
@@ -892,6 +893,23 @@ def paragraph(node, pen: _Pen) -> List[ir2.Block]:
         return [ir2.BlockQuote(blocks=tuple(_flat([one])), src=node.path)
                 for one in blocks]
     return blocks
+
+
+def _after_line(node, shots, alt: str, pen: _Pen) -> List[ir2.Block]:
+    """제목 · 캡션 문단 안의 그림 — 그 줄 **바로 뒤의** 그림 문단 (F-3).
+
+    제목 줄과 캡션 줄에는 그림 문법을 넣지 않는다 — 넣으면 절 경로와 캡션
+    글이 그림 문법으로 더럽혀진다. 그렇다고 버리면 그림이 출력에서 사라지고
+    미디어도 내보내지 않는다. 그래서 원문에서 그림이 글 앞에 있어도 줄
+    뒤에 둔다. 글자가 없어 줄이 없으면 그 자리의 그림 문단만 남는다.
+    alt 는 그림 문단 규칙 그대로다(`alt` 속성).
+
+    **차트는 내지 않는다.** 차트는 그림 문단이 아니라 제목 줄과 표다
+    (`_chart`) — 이 자리에서 그 꼴은 아직 정하지 않았다.
+    """
+    return [ir2.Paragraph(
+        inlines=(ir2.Image(url=pen.image(shot.target), alt=alt),),
+        src=node.path) for shot in shots if isinstance(shot, ir0.Drawing)]
 
 
 def _chart(chart: ir0.Chart, quote: bool, src: str) -> ir2.Block:
