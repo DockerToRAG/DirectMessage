@@ -2251,6 +2251,8 @@ Q-35 의 수정을 되돌리고(변이 ㉮) **합성 증인 ②까지 뺐을 때
 
 ### F-43 · 미디어 출력 이름의 **확장자를 목표 경로에서만 얻는다** (2026-12-04 · Q-27)
 
+> **닫힘 (2026-12-13 · Q-41 `d0d997b` · 감독 결정 — 바이트 머리)** — `lower._extension` 이 서명 상수(`MEDIA_KINDS` — PNG · JPEG · GIF · BMP · TIFF · WebP · EMF · WMF)로 꼴을 보고, `Target` 확장자가 맞으면 그대로(`.jpeg` 유지 · 대소문자 무시) · 맞지 않거나 없으면 꼴의 확장자 · 모르면 지금처럼. `[Content_Types].xml` 은 읽지 않는다. **정정**: "`.bin` 2파일 · 하나가 JPEG" 가 아니라 `3b21e515` 묶음에 `.bin` **4**(PNG 3 · JPEG 1)이고 내보내는 것은 3(넷째는 제목 문단 안 그림 — F-3). 바뀐 문서 1 · 이미지 링크 3줄(`.bin` → `.jpg` · `.png` · `.png`) · 미디어 바이트 그대로 · 증인 `rels` ④. 곁 발견(새 결함 후보 · 출력 영향 없음): `parse._drawing` 이 머리말 파트 안 그림의 `rid` 를 `document.xml` 관계로 푼다(`3b21e515` `header1.xml rId3`).
+
 | | |
 |---|---|
 | **자리** | `03_src/word2md/emit.py:143` — `ext = os.path.splitext(target)[1] or ".png"` |
