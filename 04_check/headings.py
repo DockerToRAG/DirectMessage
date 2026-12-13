@@ -238,22 +238,87 @@ def _d134_doc() -> str:
     return path
 
 
+# D-144 증인의 기댓값. **글자로 적는다** (AGENTS §6.5).
+#
+# 문서 제목 = **선언된** 본문 제목(Title 스타일 제외)보다 앞의 Title 스타일
+# 문단 가운데 첫째다. Title 스타일은 outlineLvl 을 선언해도 본문 제목이
+# 아니다. 첫째가 아닌 Title 스타일 문단과 문서 제목보다 앞의 추론 제목은
+# 일반 문단이다 (D-133 · D-144).
+#
+#     body[8]   본문보다 큰 짧은 문단 · 문서 제목 앞      → 일반 문단 (③)
+#     body[9]   Title 스타일 · outlineLvl 0 선언 · 첫째   → 문서 제목 (①)
+#     body[10]  Title 스타일 · 둘째 · 본문보다 큼         → 일반 문단 (②)
+#     body[11]  heading 1                                  → 본문 제목
+#     body[12]  Title 스타일 · 첫 본문 제목 뒤 · 큼       → 일반 문단 (②)
+#     body[13]  본문보다 큰 짧은 문단 · 문서 제목 뒤      → 추론 제목
+#
+# 일반 문단이 되는 Title 스타일 문단은 **본문보다 크게** 둔다 — 추론으로
+# 새어 들어가면 제목이 되어 이 증인이 깨진다. 수준은 상대값이다: 문서
+# 제목의 눈금(−1)이 가장 위라 `heading 1` 과 추론 제목이 h2 다
+D144_TITLE_EXPECT = (
+    ("body[9]", 1, "declared"),
+    ("body[11]", 2, "declared"),
+    ("body[13]", 2, "inferred"),
+)
+D144_TITLE_TAGS = (
+    ("body[8]", "text"),
+    ("body[9]", "title"),
+    ("body[10]", "text"),
+    ("body[11]", "heading"),
+    ("body[12]", "text"),
+    ("body[13]", "heading"),
+)
+STYLES_D144 = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+               '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+               'wordprocessingml/2006/main">'
+               '<w:style w:styleId="Title"><w:name w:val="Title"/>'
+               '</w:style>'
+               '<w:style w:styleId="Heading1"><w:name w:val="heading 1"/>'
+               '</w:style></w:styles>')
+
+
+def _d144_doc() -> str:
+    """D-144 증인 문서. 긴 문단 여덟이 본문 크기(`sz` 22)와 중위 길이를 정한다."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                 # body[0..7]
+        + [
+            _para("앞 추론 제목", size=32),                         # body[8]
+            _para("문서 제목", style="Title", outline=0, size=32),  # body[9]
+            _para("둘째 Title", style="Title", size=32),            # body[10]
+            _para("가 본문 제목", style="Heading1"),                 # body[11]
+            _para("뒤 Title", style="Title", size=32),              # body[12]
+            _para("뒤 추론 제목", size=32),                         # body[13]
+        ])
+    where = os.path.join(tempfile.gettempdir(), "w2m_headings")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "d144.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", TYPES)
+        zf.writestr("_rels/.rels", RELS)
+        zf.writestr("word/styles.xml", STYLES_D144)
+        zf.writestr("word/document.xml", HEAD + body + TAIL)
+    return path
+
+
 # h7 이상 접힘 증인의 기대값. **글자로 적는다** (AGENTS §6.5) —
-# `emit` 의 상한을 읽어 만들면 그 상수를 바꾼 변이를 놓친다
-FOLD_EXPECT = (("body[8]", 7), ("body[9]", 8))
+# `emit` 의 상한을 읽어 만들면 그 상수를 바꾼 변이를 놓친다.
+#
+# `#` 개수는 1 + 절 깊이다 (D-132). 제목 여덟이 깊이 1…8 로 겹치므로
+# `#` 2…9 이고 깊이 6·7·8 이 접힌다 — (경로, 접기 전 개수, 그 블록의 글자)
+FOLD_EXPECT = (("body[7]", 7, "수준 6 제목"), ("body[8]", 8, "수준 7 제목"),
+               ("body[9]", 9, "수준 8 제목"))
 FOLD_FORBIDDEN = "#######"
 
 
 def _fold_doc() -> str:
     """접힘 증인. `outlineLvl` 0~7 을 선언한 문단 여덟을 담는다.
 
-    `headings.label` 이 **상대 수준**을 주므로 단계를 여럿 둬야 7·8 이
-    나온다. 한둘만 두면 압축돼 h7 이 생기지 않는다.
+    `#` 개수가 **절 깊이**에서 오므로(D-132) 제목이 여섯 단 넘게 겹쳐야
+    접힌다. 여덟이 차례로 겹쳐 깊이 1…8 이 된다.
 
-    **코퍼스에는 이 현상이 0 건이다** — `00_test` 20문서에서 h7 이상이
-    하나도 없다(실측). 외부 324경로에서도 26개·6문서뿐이고 검사기는
-    `00_test` 만 본다 (D-25). 그래서 합성 증인이 Red 를 만든다
-    (`once` 가 `w:sdt` 본문 블록에 쓴 것과 같은 방식).
+    **`00_test` 에는 이 현상이 없다** — 여섯 단 넘게 겹친 절이 없고 외부
+    문서에도 드물다. 검사기는 `00_test` 만 본다 (D-25). 그래서 합성 증인이
+    Red 를 만든다 (`once` 가 `w:sdt` 본문 블록에 쓴 것과 같은 방식).
     """
     body = "".join([_para(LONG), _para(LONG)]
                    + [_para("수준 %d 제목" % (k + 1), outline=k)
@@ -279,7 +344,7 @@ def check_fold(bad: list) -> None:
         ① 접힌 자리가 기대와 같은가
         ② 출력에 `#######` 이 **없는가** (일곱 개를 내면 GFM 이 제목으로
            읽지 않는다)
-        ③ 접힌 블록의 글자가 출력에 **남아 있는가**
+        ③ 접힌 블록이 출력에 `######` 제목으로 **남아 있는가**
     """
     doc = parse.parse(_fold_doc())
     labels = pipeline.run(doc)
@@ -292,15 +357,16 @@ def check_fold(bad: list) -> None:
         print("   %-20s 원래 h%d → `######`" % (path, raw))
     if not out.folded:
         print("   (접힌 자리 없음)")
-    if out.folded != FOLD_EXPECT:
+    want = tuple((path, raw) for path, raw, _ in FOLD_EXPECT)
+    if out.folded != want:
         bad.append("접힘 증인 — 접힌 자리가 %s 다 (기대 %s)"
-                   % (list(out.folded), list(FOLD_EXPECT)))
+                   % (list(out.folded), list(want)))
     if FOLD_FORBIDDEN in out.markdown:
         bad.append("접힘 증인 — 출력에 `%s` 가 있다" % FOLD_FORBIDDEN)
-    for _path, raw in FOLD_EXPECT:
-        text = "수준 %d 제목" % raw
-        if text not in out.markdown:
-            bad.append("접힘 증인 — 접힌 블록의 글자가 사라졌다: %r" % text)
+    for _path, _raw, text in FOLD_EXPECT:
+        if "###### %s" % text not in out.markdown:
+            bad.append("접힘 증인 — 접힌 블록이 `######` 로 나가지 않았다: %r"
+                       % text)
 
 
 def check_witness(bad: list) -> None:
@@ -345,6 +411,26 @@ def check_d134(bad: list) -> None:
                        % (signal, path))
 
 
+def check_d144(bad: list) -> None:
+    """D-144 — 문서 제목은 Title 스타일 하나 · 나머지 Title 스타일과 그 앞 추론은 문단."""
+    doc = parse.parse(_d144_doc())
+    labels = pipeline.run(doc)
+    got = tuple((item.path, item.level, item.source)
+                for item in labels.headings)
+    tags = {node.path: node.tag for node in labels.refined}
+    seen = tuple((path, tags.get(path, "-")) for path, _ in D144_TITLE_TAGS)
+    print()
+    print("## 증인 — D-144 (문서 제목 · Title 스타일 문단)")
+    for path, tag in seen:
+        print("   %-20s %s" % (path, tag))
+    if got != D144_TITLE_EXPECT:
+        bad.append("D-144 증인 — 제목 라벨이 %s 다 (기대 %s)"
+                   % (list(got), list(D144_TITLE_EXPECT)))
+    if seen != D144_TITLE_TAGS:
+        bad.append("D-144 증인 — 태그가 %s 다 (기대 %s)"
+                   % (list(seen), list(D144_TITLE_TAGS)))
+
+
 def main() -> int:
     rows = []
     for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
@@ -380,6 +466,7 @@ def main() -> int:
     bad = []
     check_witness(bad)
     check_d134(bad)
+    check_d144(bad)
     check_fold(bad)
     if bad:
         print()

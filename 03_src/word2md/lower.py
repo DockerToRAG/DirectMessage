@@ -81,6 +81,8 @@ class _Pen:
         self.numbers = {one.path: one for one in numbers}
         # h7 이상이 접힌 자리. `heading` 한 곳에서만 적는다
         self.folded: List[Tuple[str, int]] = []
+        # 절 머리 경로 → IR₁ 절 깊이 (D-132). `lower` 가 트리에서 채운다
+        self.depth: Dict[str, int] = {}
         self.source = source            # path → ir0.Paragraph
         self.node = {n.path: n for n in nodes}   # path → refined.Node
         self.tables = tables            # path → ir0.Table
@@ -531,6 +533,7 @@ def lower(doc: ir0.Document, result, pen: _Pen) -> ir2.Document:
     만들어 넘기고, 걷고 난 뒤 그 상태를 읽는다.
     """
     _INDEX.clear()             # 칸 경로 캐시는 문서 하나 동안만 산다
+    pen.depth = _depths(result.tree)
     notes = _note_sources(doc, pen)
     blocks: List[ir2.Block] = []
     for member in result.tree.members:
@@ -541,6 +544,29 @@ def lower(doc: ir0.Document, result, pen: _Pen) -> ir2.Document:
     blocks.extend(_notes(pen, notes))
     return ir2.Document(front=_front(doc, result.nodes),
                         blocks=tuple(_flat(blocks)))
+
+
+def _depths(root) -> Dict[str, int]:
+    """절 머리 경로 → IR₁ 절 깊이 (D-132). 뿌리 바로 아래의 절이 1 이다.
+
+    깊이는 그 절을 담은 **절**의 수 + 1 이다 — 표 · 행 · 그림 묶음은 세지
+    않는다. 표 칸 안의 절도 같은 셈이다 (그 표를 담은 절 아래). 파트는
+    내보내지 않으므로 보지 않는다.
+    """
+    out: Dict[str, int] = {}
+
+    def walk(group, depth: int) -> None:
+        for member in group.members:
+            if not isinstance(member, tree.Group) or member.kind == "part":
+                continue
+            if member.kind == "section":
+                out[member.head] = depth + 1
+                walk(member, depth + 1)
+            else:
+                walk(member, depth)
+
+    walk(root, 0)
+    return out
 
 
 def _member(item, pen: _Pen,
@@ -625,26 +651,26 @@ def page_mark(node) -> Optional[ir2.PageMark]:
                         src=node.path)
 
 
-def heading(node, body: List[ir2.Inline], number: str = "",
-            pen: Optional[_Pen] = None) -> ir2.Heading:
+def heading(node, body: List[ir2.Inline], number: str,
+            pen: _Pen) -> ir2.Heading:
     """제목. **수준을 정하는 자리는 여기 하나다.**
 
     문단 제목(`paragraph`)과 꺼낸 전폭 행(`_data_table` · F-30)이 함께
     쓴다. 두 곳이 따로 세면 한쪽만 고쳐질 수 있다 — F-30 이 바로 그
     꼴이었다.
 
-    수준이 6 을 넘으면 6 으로 접힌다. Markdown 에 `#` 이 여섯까지만
+    `#` 개수는 **1 + IR₁ 절 깊이**다 — 본문 제목은 `##` 부터이고 문서
+    제목(`title`)만 `#` 이다 (D-128 · D-132 · D-133). 선언 수준을 옮기지
+    않는다 — 깊이를 옮겨야 출력을 다시 읽은 절 트리가 IR₁ 절 트리와 같다.
+
+    6 을 넘으면 6 으로 접힌다 (D-124). Markdown 에 `#` 이 여섯까지만
     있으므로 접는 것 자체는 피할 수 없다. D-63 (a)② 가 요구한 것은
-    **조용히 접지 않는 것**이므로 `pen.folded` 에 적는다 (D-85) — 적는
-    자리도 여기 하나다.
+    **조용히 접지 않는 것**이므로 `pen.folded` 에 (경로, 접기 전 개수)를
+    적는다 (D-85) — 적는 자리도 여기 하나다.
     """
-    raw = 1
-    try:
-        raw = int(node.detail or 1)
-    except ValueError:
-        raw = 1
-    level = max(1, min(6, raw))
-    if pen is not None and raw > 6:
+    raw = 1 if node.tag == "title" else 1 + pen.depth[node.path]
+    level = min(6, raw)
+    if raw > 6:
         pen.folded.append((node.path, raw))
     # **번호가 있으면 앞에 붙인다** (S-2). `1.1.2 측정 방법` 처럼 번호가
     # 제목의 일부로 읽히게 한다 — 번호는 꾸밈이 아니라 내용이다
@@ -692,10 +718,16 @@ def paragraph(node, pen: _Pen, lead: bool = True) -> List[ir2.Block]:
         return [ir2.Paragraph(inlines=(wrap(inlines=tuple(_unmark(body))),),
                               src=node.path)]
 
-    if node.tag == "heading":
+    if node.tag == "title" or node.path in pen.depth:
         # **구조적 굵게를 벗긴다.** `#` 가 이미 제목을 말한다. 정답지도
         # `#### 4.2.1 시험 장비` 로 적는다 (`L1_spec02:123`, 원문은 굵다)
         return ([heading(node, _unmark(body), pen.number_of(node.path), pen)]
+                if body else [])
+    if node.tag == "heading":
+        # **절을 열지 않은 제목** — 글자가 없다 (D-132). `#` 으로 내지 않는다.
+        # 글자 아닌 인라인만 있으면 문단으로 낸다 — 제목으로 내면 출력의
+        # 절 트리에 IR₁ 에 없는 절이 생긴다
+        return ([ir2.Paragraph(inlines=tuple(_unmark(body)), src=node.path)]
                 if body else [])
 
     # **떠 있지 않은 그림은 글자와 한 줄에 둔다.** 정답지가
@@ -1025,7 +1057,7 @@ def _data_table(group: tree.Group, pen: _Pen) -> List[ir2.Block]:
             # 꺼낸 행 105개 중 제목은 5개이고 **전부 문단 하나**다 (여럿은
             # 0건) — 0건이라는 사실과 규칙이 성립한다는 사실은 다르다
             first = pen.node.get(paths[0]) if len(paths) == 1 else None
-            if first is not None and first.tag == "heading":
+            if first is not None and first.path in pen.depth:
                 out.append(heading(first, _unmark(got),
                                    pen.number_of(first.path), pen))
             else:
@@ -1401,6 +1433,7 @@ def _front(doc: ir0.Document, nodes) -> ir2.Front:
     """머리글 — 원본 파일 이름과 문서 제목.
 
     제목은 문서 속성(`core/title`)이 먼저고, 없으면 글자가 있는 첫 제목이다.
+    문서 제목(`title`)도 제목이다 — 그것이 `heading` 이던 때와 같은 셈이다.
     """
     title = ""
     prop = doc.props.get("core/title")
@@ -1408,5 +1441,6 @@ def _front(doc: ir0.Document, nodes) -> ir2.Front:
         title = prop.get("value", "").strip()
     if not title:
         title = next((n.text.strip() for n in nodes
-                      if n.tag == "heading" and n.text.strip()), "")
+                      if n.tag in ("title", "heading") and n.text.strip()),
+                     "")
     return ir2.Front(source_file=doc.source, doc_title=title)

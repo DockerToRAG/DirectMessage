@@ -239,8 +239,16 @@ _CAPTION = re.compile(r"^\s*(표|그림|Table|Figure)\s*\d")
 
 
 def _d_skip(doc, out) -> str:
-    """수준 건너뜀. 입력 품질의 문제이므로 보고만 한다."""
+    """수준 건너뜀. 입력 품질의 문제이므로 보고만 한다.
+
+    문서 제목(`title`)은 절을 열지 않는 잎이지만 수준은 맨 위다 (D-133 ·
+    D-144). 그래서 뿌리의 수준을 문서 제목의 수준으로 둔다 — 그 바로 아래
+    단의 절은 건너뜀이 아니다.
+    """
     root = tree.build(out.refined)
+    top = next((int(member.detail or 0) for member in root.members
+                if not isinstance(member, tree.Group)
+                and member.tag == "title"), 0)
     skips = []
 
     def visit(node, parent_level):
@@ -254,7 +262,7 @@ def _d_skip(doc, out) -> str:
             else:
                 visit(member, parent_level)
 
-    visit(root, 0)
+    visit(root, top)
     if not skips:
         return ""
     return "수준 건너뜀 %d건 %s" % (len(skips),

@@ -9,6 +9,7 @@
     그림·차트·표 + 인접 캡션      →  figure | table 묶음
     연속한 같은 갈래 목록 항목      →  list 묶음
     제목(수준 n) + 뒤따르는 것     →  section 묶음 (수준 n 이하 제목에서 닫힘)
+                                   글자 없는 제목 · 문서 제목은 절을 열지 않는다
 
 글자를 읽지 않고 임계값도 없다.
 
@@ -296,7 +297,13 @@ def _runs(seq: List[Member]) -> List[Member]:
 
 
 def _nest(seq: List[Member]) -> Tuple[Member, ...]:
-    """제목으로 절을 세운다. 수준이 같거나 얕은 제목에서 닫힌다."""
+    """제목으로 절을 세운다. 수준이 같거나 얕은 제목에서 닫힌다.
+
+    **글자가 없는 제목은 절을 열지 않는다** (D-132) — 다른 블록과 같은 잎으로
+    둔다. 열지 않으므로 닫지도 않는다. 문서 제목(`title`)도 잎이다 — 절을
+    여는 것은 `heading` 뿐이다 (D-133 · 회의록 §7-4 `Doc → Title? Block*
+    Section*`).
+    """
     root: List[Member] = []
     stack: List[Tuple[int, List[Member], str]] = []
 
@@ -308,7 +315,8 @@ def _nest(seq: List[Member]) -> Tuple[Member, ...]:
             (stack[-1][1] if stack else root).append(group)
 
     for item in seq:
-        if isinstance(item, refined.Node) and item.tag == "heading":
+        if isinstance(item, refined.Node) and item.tag == "heading" \
+                and item.text.strip():
             try:
                 level = int(item.detail or 0)
             except ValueError:

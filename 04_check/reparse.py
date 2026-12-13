@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 r"""왕복 검사 — `G(E(IR₂)) = IR₂` 를 **갈래별로 세고 늘지 않게** 지킨다 (Q-90e).
+그리고 **출력을 다시 읽은 절 트리 = IR₁ 절 트리** (D-132 · Q-92).
 
 근거: D-122 · 회의록 §7-5(정준형) · §7-6(IR₂ 가 완전하면 MD 도 완전하다) ·
 F-80(지금 출력의 비정준 꼴 장부) · F-83.
@@ -82,11 +83,22 @@ F-80(지금 출력의 비정준 꼴 장부) · F-83.
 강조로 오인돼 걷히면 글자 둘이 사라진다. `.docx` 하나를 만들어 제품 전체로
 돌리고 그 줄이 `> \* * * *` 로 나가는지, 그리고 그 문서가 왕복하는지 본다.
 
+## 절 트리 — **출력을 다시 읽은 절 트리 = IR₁ 절 트리** (D-132 · Q-92)
+
+지시문 4-2 의 검사다. `#` 개수가 1 + 절 깊이이므로(문서 제목만 `#`) 되읽은
+제목의 나무가 IR₁ 의 문서 제목 · 절의 나무와 같아야 한다. 갈래와 규칙은
+`outline_tally` 위의 주석에 있다. 상시 묶음은 갈래 수가 전부 0 이어야 한다.
+
 ## 합성 증인
 
 갈래마다 IR₂ 하나를 손으로 만들어 같은 셈에 넣는다 — 정준 꼴은 어긋남이 0 ·
 갈래 꼴은 **그 갈래 하나로** 세어짐 · 갈래 밖 꼴은 갈래 밖. 기댓값은 글자로
 적는다. 증인의 수는 코퍼스 수에 섞지 않고 따로 찍는다.
+
+절 트리도 같다 — 손으로 만든 IR₁ 트리와 IR₂ 로 갈래마다 하나씩, 그리고
+`.docx` 하나를 제품 전체로 돌려 제목 줄 · 머리글 · 접힘 기록 · 절 트리를
+글자로 견주는 제품 증인 하나 (Title · 수준 건너뜀 · 글자 없는 제목 · 6 넘는
+깊이).
 
     PYTHONPATH=03_src python3 04_check/reparse.py
     PYTHONPATH=03_src python3 04_check/reparse.py <경로...>   # 외부 코퍼스
@@ -1357,7 +1369,122 @@ def tally(document: ir2.Document, markdown: str, name: str) -> Tally:
     return out
 
 
+# ══ 절 트리 — **출력을 다시 읽은 절 트리 = IR₁ 절 트리** (D-132 · Q-92) ══
+#
+# 지시문 4-2 의 검사다. 하강이 판단 없이 깊이를 옮기므로(`#` 개수 = 1 + 절
+# 깊이) 출력을 되읽으면 IR₁ 의 절 트리가 나와야 한다.
+#
+#     IR₁    문서 제목(`title` 잎)과 절(`section` 묶음). 절의 깊이는 그 절을
+#            담은 절의 수 + 1, 부모는 가장 가까이 담은 절이다 (`outline_of`)
+#     출력   G 로 되읽은 블록 열의 맨 위 제목. `#` 하나는 문서 제목이고 `#`
+#            k 개(k ≥ 2)는 깊이 k − 1 의 절이다. 부모는 앞의 제목 가운데
+#            `#` 이 2 개 이상이면서 더 적은 가장 가까운 것이다
+#
+# 두 쪽의 제목은 IR₂ 맨 위 제목의 `src` 로 짝짓는다 — 차례가 같다. **수준과
+# 부모는 되읽은 글자에서** 읽는다.
+#
+# 견주는 것은 **제목의 나무**(제목 · 수준 · 부모)다. 블록이 어느 절에 드는지는
+# 견주지 않는다 — 표 칸 안의 절은 IR₁ 에서 칸 끝에서 닫히는데 GFM 에는 그
+# 경계가 없다. 표 칸 안의 절은 출력에 제목으로 나올 때만(풀린 표 · 꺼낸
+# 전폭 행) 견준다.
+#
+# 갈래 — 어긋난 제목(또는 절) 하나에 하나를 센다
+#
+#     수준              `#` 개수 ≠ 1 + 깊이 (문서 제목은 1 · 6 을 넘으면 6 — D-124)
+#     부모              되읽은 부모 ≠ IR₁ 부모. 6 을 넘어 접힌 절은 보지 않는다
+#     절 아닌 제목       출력의 제목이 IR₁ 의 문서 제목도 절 머리도 아니다
+#     내보내지 않은 절   본문 흐름의 절(글자 있음)이나 문서 제목이 출력에 없다
+#     글자 없는 제목의 절 IR₁ 에서 글자 없는 제목이 절을 열었다 (D-132)
+#     문서 제목 둘       IR₁ 에 문서 제목이 둘 이상이다 (D-133)
+#     짝 없음           되읽은 맨 위 제목의 수 ≠ IR₂ 맨 위 제목의 수 (문서 하나)
+#     접힘 기록         접힌 절의 기록(`folded`) ≠ (경로, 1 + 깊이) 의 열
+
+OUTLINE = ("수준", "부모", "절 아닌 제목", "내보내지 않은 절",
+           "글자 없는 제목의 절", "문서 제목 둘", "짝 없음", "접힘 기록")
+
+
+def outline_tally(entries, document: ir2.Document, markdown: str,
+                  folded=()) -> collections.Counter:
+    """절 트리를 견준다. `entries` 는 `outline_of` 의 열이다.
+
+    한 줄 = (경로, 종류 `title`|`section`, 깊이, 부모 경로, 본문 흐름, 글자 있음).
+    """
+    count = collections.Counter()
+    where = {entry[0]: entry for entry in entries}
+    if sum(1 for entry in entries if entry[1] == "title") > 1:
+        count["문서 제목 둘"] += 1
+    for entry in entries:
+        if entry[1] == "section" and not entry[5]:
+            count["글자 없는 제목의 절"] += 1
+    _, blocks = document_of(markdown)
+    seen = [block[1] for block in blocks if block[0] == "Heading"]
+    srcs = [block.src for block in document.blocks
+            if isinstance(block, ir2.Heading)]
+    if len(seen) != len(srcs):
+        count["짝 없음"] += 1
+        return count
+    folds = []
+    for index, (level, src) in enumerate(zip(seen, srcs)):
+        entry = where.get(src)
+        if entry is None:
+            count["절 아닌 제목"] += 1
+            continue
+        raw = 1 if entry[1] == "title" else 1 + entry[2]
+        if level != min(6, raw):
+            count["수준"] += 1
+        if raw > 6:
+            folds.append((src, raw))
+            continue
+        if entry[1] != "section":
+            continue
+        parent = ""
+        for back in range(index - 1, -1, -1):
+            if 2 <= seen[back] < level:
+                parent = srcs[back]
+                break
+        if parent != entry[3]:
+            count["부모"] += 1
+    shown = set(srcs)
+    for entry in entries:
+        if entry[5] and (entry[1] == "title" or entry[4]) \
+                and entry[0] not in shown:
+            count["내보내지 않은 절"] += 1
+    if tuple(folds) != tuple(folded):
+        count["접힘 기록"] += 1
+    return count
+
+
 # ══ 구동부 — 제품을 부르는 곳은 여기뿐이다 ═════════════════════════════════
+
+
+def outline_of(root):
+    """IR₁ 쪽 — 문서 제목과 절을 문서 순서로 (`outline_tally` 의 `entries`).
+
+    깊이는 **절만** 센다 — 표 · 행 · 그림 묶음은 세지 않는다. 그런 묶음 안의
+    절은 본문 흐름이 아니다(표 칸). 파트는 내보내지 않으므로 보지 않는다.
+    """
+    from word2md.ir1 import tree
+    out = []
+
+    def walk(group, depth, parent, flow):
+        for member in group.members:
+            if not isinstance(member, tree.Group):
+                if member.tag == "title":
+                    out.append((member.path, "title", 0, "", flow,
+                                bool(member.text.strip())))
+                continue
+            if member.kind == "part":
+                continue
+            if member.kind == "section":
+                head = member.members[0]
+                out.append((member.head, "section", depth + 1, parent, flow,
+                            bool(head.text.strip())))
+                walk(member, depth + 1, member.head, flow)
+            else:
+                walk(member, depth, parent, False)
+
+    walk(root, 0, "", True)
+    return tuple(out)
 
 
 def printed(front: ir2.Front, block) -> str:
@@ -1379,7 +1506,11 @@ def written(document: ir2.Document) -> str:
 
 
 def render(path: str):
-    """문서 하나 → (IR₂, E(IR₂)). CLI 의 변환을 그대로 부르고 ℓ 의 결과를 받아 둔다."""
+    """문서 하나 → (IR₂, E(IR₂), IR₁ 트리, 접힘 기록).
+
+    CLI 의 변환을 그대로 부르고 ℓ 이 받은 것(IR₁ 트리 · ℓ 의 상태)과 낸 것
+    (IR₂)을 받아 둔다. 접힘 기록은 ℓ 이 걷고 난 뒤의 상태다.
+    """
     from word2md import lower
     from word2md.__main__ import convert
     seen = []
@@ -1387,7 +1518,7 @@ def render(path: str):
 
     def keep(*args, **kwargs):
         made = plain(*args, **kwargs)
-        seen.append(made)
+        seen.append((made, args[1].tree, args[2]))
         return made
 
     lower.lower = keep
@@ -1395,7 +1526,8 @@ def render(path: str):
         markdown, _ = convert(path)
     finally:
         lower.lower = plain
-    return seen[-1], markdown
+    made, root, pen = seen[-1]
+    return made, markdown, root, tuple(pen.folded)
 
 
 # ══ 합성 증인 ══════════════════════════════════════════════════════════
@@ -1534,6 +1666,119 @@ def _guard_docx() -> str:
     return path
 
 
+# 절 트리 — 제품 증인 (D-128 · D-132 · D-124 · D-133). 넣는 문단과 기댓값을
+# **따로 글자로 적는다** (AGENTS.md §6-5).
+#
+#     (스타일, 글자)                `#` 개수 = 1 + 절 깊이 · 문서 제목은 `#`
+#     Title     문서 제목           → `#`
+#     heading 1 가                  → `##`   깊이 1
+#     (본문)    가 본문
+#     heading 3 나                  → `###`  깊이 2 — 수준을 건너뛰어도 깊이다
+#     heading 1 (글자 없음)          → 줄 없음 · **절을 열지 않는다** — 닫지도
+#                                      않으므로 다음 `다` 는 `가` 아래에 남는다
+#     heading 2 다                  → `###`  깊이 2
+#     heading 1 라 … heading 6 자   → `##` … `######` · 깊이 6 의 `자` 는 6 으로
+#                                      접히고 접힘 기록에 (경로, 7) 로 남는다
+OUTLINE_IN = (("Title", "문서 제목"), ("Heading1", "가"), ("", "가 본문"),
+              ("Heading3", "나"), ("Heading1", ""), ("Heading2", "다"),
+              ("Heading1", "라"), ("Heading2", "마"), ("Heading3", "바"),
+              ("Heading4", "사"), ("Heading5", "아"), ("Heading6", "자"))
+OUTLINE_OUT = ("# 문서 제목", "## 가", "가 본문", "### 나", "### 다", "## 라",
+               "### 마", "#### 바", "##### 사", "###### 아", "###### 자")
+OUTLINE_FOLDED = (("body[11]", 7),)
+# 머리글 — 문서 속성 제목이 없으면 글자 있는 첫 제목이다. 문서 제목도 제목으로
+# 센다 (대체 채우기는 그대로 — Q-92 카드 §5 · 회의록 열린 질문 8)
+OUTLINE_FRONT = ("Front", "outline.docx", "문서 제목")
+_OUTLINE_STYLES = (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles '
+    'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+    '<w:style w:styleId="Title"><w:name w:val="Title"/></w:style>'
+    + "".join('<w:style w:styleId="Heading%d"><w:name w:val="heading %d"/>'
+              '</w:style>' % (n, n) for n in range(1, 7))
+    + "</w:styles>")
+
+
+def _outline_docx() -> str:
+    """절 트리 제품 증인의 `.docx`. 저장소 밖에 쓴다."""
+    body = ""
+    for style, text in OUTLINE_IN:
+        ppr = ('<w:pPr><w:pStyle w:val="%s"/></w:pPr>' % style) if style else ""
+        run = ('<w:r><w:t xml:space="preserve">%s</w:t></w:r>' % text
+               if text else "")
+        body += "<w:p>%s%s</w:p>" % (ppr, run)
+    where = os.path.join(tempfile.gettempdir(), "w2m_reparse")
+    os.makedirs(where, exist_ok=True)
+    path = os.path.join(where, "outline.docx")
+    with zipfile.ZipFile(path, "w") as handle:
+        for name, data in _PACKAGE:
+            handle.writestr(name, data)
+        handle.writestr("word/styles.xml", _OUTLINE_STYLES)
+        handle.writestr(
+            "word/document.xml",
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<w:document xmlns:w="http://schemas.openxmlformats.org/'
+            'wordprocessingml/2006/main"><w:body>%s</w:body></w:document>'
+            % body)
+    return path
+
+
+def _outline_witnesses():
+    """절 트리 셈의 증인 — 손으로 만든 IR₁ 트리와 IR₂.
+
+    (이름, IR₁ 뿌리, IR₂, 글자(없으면 E 로 찍는다), 접힘 기록, 기대 갈래별 수).
+    트리는 정제 열을 `tree.build` 에 넣어 만든다 — 글자 없는 제목이 연 절만
+    손으로 묶는다 (지금 `tree.build` 는 그런 절을 만들지 않는다).
+    """
+    from word2md.dla import refined
+    from word2md.ir1 import tree
+
+    def node(index, tag, level, text):
+        return refined.Node(path="body[%d]" % index, tag=tag,
+                            detail=str(level), parent="body", text=text)
+
+    def head(level, text, index):
+        return ir2.Heading(level=level, inlines=(_T(text=text),),
+                           src="body[%d]" % index)
+
+    # 뿌리 [문서 제목 T · 절 A [A · 절 B [B]]] — B 는 수준을 건너뛴 h4
+    base = tree.build((node(0, "title", 1, "T"), node(1, "heading", 2, "A"),
+                       node(2, "heading", 4, "B")))
+    good = (head(1, "T", 0), head(2, "A", 1), head(3, "B", 2))
+    # 뿌리 [절 A [A · 절 B [B]] · 절 C [C]]
+    side = tree.build((node(1, "heading", 2, "A"), node(2, "heading", 3, "B"),
+                       node(3, "heading", 2, "C")))
+    empty = tree.Group(kind="root", members=(tree.Group(
+        kind="section", head="body[1]", level=2,
+        members=(node(1, "heading", 2, ""),)),))
+    twice = tree.build((node(0, "title", 1, "T"), node(1, "title", 1, "U")))
+    deep = tree.build(tuple(node(k, "heading", k + 1, "D%d" % k)
+                            for k in range(7)))
+    return (
+        ("절 트리 · 정준", base, _doc(*good), None, (), {}),
+        ("절 트리 · 수준", base,
+         _doc(head(1, "T", 0), head(2, "A", 1), head(4, "B", 2)), None, (),
+         {"수준": 1}),
+        ("절 트리 · 부모", side,
+         _doc(head(2, "A", 1), head(2, "C", 3), head(3, "B", 2)), None, (),
+         {"부모": 1}),
+        ("절 트리 · 내보내지 않은 절", base, _doc(*good[:2]), None, (),
+         {"내보내지 않은 절": 1}),
+        ("절 트리 · 절 아닌 제목", base, _doc(*(good + (head(2, "X", 9),))),
+         None, (), {"절 아닌 제목": 1}),
+        ("절 트리 · 글자 없는 제목의 절", empty, _doc(), None, (),
+         {"글자 없는 제목의 절": 1}),
+        ("절 트리 · 문서 제목 둘", twice,
+         _doc(head(1, "T", 0), head(1, "U", 1)), None, (),
+         {"문서 제목 둘": 1}),
+        ("절 트리 · 짝 없음", base, _doc(*good),
+         "# T\n\n## A\n\n### B\n\n## 본문이 제목으로 읽힌다\n", (),
+         {"짝 없음": 1}),
+        ("절 트리 · 접힘 기록", deep,
+         _doc(*(head(min(6, k + 2), "D%d" % k, k) for k in range(7))), None,
+         (), {"접힘 기록": 1}),
+    )
+
+
 def witness():
     """합성 증인 — 어긋남을 글로 돌려준다 (없으면 빈 목록)."""
     bad = []
@@ -1542,7 +1787,32 @@ def witness():
         seen = {k: v for k, v in got.count.items() if v}
         if got.broken or seen != want:
             bad.append("%s — %s (기대 %s)" % (name, seen or got.broken, want))
-    document, markdown = render(_guard_docx())
+    for name, root, document, markdown, folded, want in _outline_witnesses():
+        got = outline_tally(outline_of(root), document,
+                            markdown or written(document), folded)
+        seen = {k: v for k, v in got.items() if v}
+        if seen != want:
+            bad.append("%s — %s (기대 %s)" % (name, seen, want))
+    document, markdown, root, folded = render(_outline_docx())
+    lines = tuple(line for line in markdown.split("---", 2)[-1].split("\n")
+                  if line.strip() and not line.startswith("[Page_"))
+    if lines != OUTLINE_OUT:
+        bad.append("절 트리 제품 증인 — 본문 줄이 %s (기대 %s)"
+                   % (list(lines), list(OUTLINE_OUT)))
+    if folded != OUTLINE_FOLDED:
+        bad.append("절 트리 제품 증인 — 접힘 기록이 %s (기대 %s)"
+                   % (list(folded), list(OUTLINE_FOLDED)))
+    front = document_of(markdown)[0]
+    if front != OUTLINE_FRONT:
+        bad.append("절 트리 제품 증인 — 머리글이 %s (기대 %s)"
+                   % (front, OUTLINE_FRONT))
+    seen = dict(+outline_tally(outline_of(root), document, markdown, folded))
+    if seen:
+        bad.append("절 트리 제품 증인 — 절 트리가 어긋난다 %s" % seen)
+    got = tally(document, markdown, "절 트리 제품 증인")
+    if got.broken or +got.count:
+        bad.append("절 트리 제품 증인 — 왕복이 어긋난다 %s" % dict(+got.count))
+    document, markdown, _, _ = render(_guard_docx())
     lines = tuple(line for line in markdown.split("---", 2)[-1].split("\n")
                   if line.strip() and not line.startswith("[Page_"))
     if lines != GUARD_OUT:
@@ -1561,14 +1831,26 @@ def main(argv=()) -> int:
         if not os.path.basename(p).startswith("~$")))
     total = Tally()
     failed = []
+    # 절 트리 — 갈래별 수 · 견준 제목과 절의 수 · 어긋난 문서
+    shape = collections.Counter()
+    heads = sections = 0
+    off = []
     for path in paths:
         try:
-            document, markdown = render(path)
+            document, markdown, root, folded = render(path)
         except Exception as exc:                      # noqa: BLE001
             failed.append("%s (%s)" % (os.path.basename(path),
                                        type(exc).__name__))
             continue
         total.add(tally(document, markdown, os.path.basename(path)))
+        entries = outline_of(root)
+        got = outline_tally(entries, document, markdown, folded)
+        shape.update(got)
+        heads += sum(1 for block in document.blocks
+                     if isinstance(block, ir2.Heading))
+        sections += sum(1 for entry in entries if entry[1] == "section")
+        if +got:
+            off.append((os.path.basename(path), dict(+got)))
     print("── 왕복 G(E(IR₂)) = IR₂ — %s ──"
           % ("인자로 준 문서" if argv else "상시 00_test"))
     print("문서 %d · 변환 실패 %d · 견준 단위 %d (블록 · 목록 항목) · 어긋난 "
@@ -1598,14 +1880,27 @@ def main(argv=()) -> int:
     # 상시 묶음에서 문서를 하나라도 못 보면 수가 줄어 초록으로 보인다
     rc |= bool(total.broken) or (bool(failed) and not argv)
     print()
-    print("── 합성 증인 (코퍼스 수에 넣지 않는다) — %d개 + 인용 가드 ──"
-          % len(WITNESSES))
+    print("── 절 트리 — 출력을 다시 읽은 절 트리 = IR₁ 절 트리 (D-132) — %s ──"
+          % ("인자로 준 문서" if argv else "상시 00_test"))
+    print("문서 %d · IR₂ 맨 위 제목 %d · IR₁ 절 %d · 어긋난 문서 %d"
+          % (total.docs, heads, sections, len(off)))
+    for name in OUTLINE:
+        print("  %-20s %5d" % (name, shape.get(name, 0)))
+    for name, got in off[:20]:
+        print("     %s · %s" % (name, got))
+    # 경로를 주면 수만 찍는다 (위 왕복과 같은 규약). 상시 묶음은 0 이어야 한다
+    rc |= bool(+shape) and not argv
+    print()
+    print("── 합성 증인 (코퍼스 수에 넣지 않는다) — %d개 + 절 트리 %d개 + "
+          "절 트리 제품 증인 + 인용 가드 ──"
+          % (len(WITNESSES), len(_outline_witnesses())))
     bad = witness()
     for line in bad:
         print("   %s" % line)
     if not bad:
         print("합성 증인 통과 — 정준 꼴 0 · 갈래 꼴은 그 갈래 하나 · 갈래 밖 꼴은 "
-              "갈래 밖 · 인용 줄 `> \\* * * *`")
+              "갈래 밖 · 절 트리 갈래는 그 갈래 하나 · 제품 증인의 제목 줄 · "
+              "머리글 · 인용 줄 `> \\* * * *`")
     return 1 if rc or bad else 0
 
 

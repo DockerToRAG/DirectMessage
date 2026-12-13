@@ -1,4 +1,4 @@
-01_상반기_생산실적_보고서 | body[0] | heading | 1 | -
+01_상반기_생산실적_보고서 | body[0] | title | 1 | -
 01_상반기_생산실적_보고서 | body[1] | table | data | cols=2,rows=4
 01_상반기_생산실적_보고서 | body[1].r0c0[0] | text | - | -
 01_상반기_생산실적_보고서 | body[1].r0c1[0] | text | - | -
@@ -68,7 +68,7 @@
 01_상반기_생산실적_보고서 | body[19] | caption | chart | -
 01_상반기_생산실적_보고서 | body[20] | heading | 2 | -
 01_상반기_생산실적_보고서 | body[21] | text | - | -
-02_품질불량_분석보고서 | body[0] | heading | 1 | -
+02_품질불량_분석보고서 | body[0] | title | 1 | -
 02_품질불량_분석보고서 | body[1] | table | data | cols=2,rows=4
 02_품질불량_분석보고서 | body[1].r0c0[0] | text | - | -
 02_품질불량_분석보고서 | body[1].r0c1[0] | text | - | -
@@ -97,7 +97,7 @@
 02_품질불량_분석보고서 | body[18] | heading | 2 | -
 02_품질불량_분석보고서 | body[19] | chart | - | -
 02_품질불량_분석보고서 | body[20] | text | - | -
-03_설비가동_모니터링_리포트 | body[0] | heading | 1 | -
+03_설비가동_모니터링_리포트 | body[0] | title | 1 | -
 03_설비가동_모니터링_리포트 | body[1] | text | - | -
 03_설비가동_모니터링_리포트 | body[2] | heading | 2 | -
 03_설비가동_모니터링_리포트 | body[3] | chart | - | -
@@ -111,7 +111,7 @@
 03_설비가동_모니터링_리포트 | body[11] | heading | 2 | -
 03_설비가동_모니터링_리포트 | body[12] | chart | - | -
 03_설비가동_모니터링_리포트 | body[13] | caption | chart | -
-04_원가_에너지_분석 | body[0] | heading | 1 | -
+04_원가_에너지_분석 | body[0] | title | 1 | -
 04_원가_에너지_분석 | body[1] | heading | 2 | -
 04_원가_에너지_분석 | body[2] | text | - | -
 04_원가_에너지_분석 | body[3] | table | grid | cols=2,rows=2
@@ -131,7 +131,7 @@
 04_원가_에너지_분석 | body[13] | heading | 2 | -
 04_원가_에너지_분석 | body[14] | chart | - | -
 04_원가_에너지_분석 | body[15] | caption | chart | -
-05_차트_엣지케이스_모음 | body[0] | heading | 1 | -
+05_차트_엣지케이스_모음 | body[0] | title | 1 | -
 05_차트_엣지케이스_모음 | body[1] | text | - | -
 05_차트_엣지케이스_모음 | body[2] | heading | 2 | -
 05_차트_엣지케이스_모음 | body[3] | chart | - | -
@@ -152,7 +152,7 @@
 05_차트_엣지케이스_모음 | body[18] | heading | 2 | -
 05_차트_엣지케이스_모음 | body[19] | chart | - | -
 05_차트_엣지케이스_모음 | body[20] | text | - | -
-L1_naive_spec | body[0] | heading | 1 | -
+L1_naive_spec | body[0] | title | 1 | -
 L1_naive_spec | body[1] | text | - | -
 L1_naive_spec | body[2] | heading | 2 | -
 L1_naive_spec | body[3] | text | - | -

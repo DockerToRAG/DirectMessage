@@ -14,6 +14,10 @@
 
     level = tier - min(tier) + 1
 
+`title` 눈금은 **문서 제목 하나만** 받는다 — 선언된 본문 제목보다 앞의 Title
+스타일 문단 가운데 첫째다. 나머지 Title 스타일 문단과 문서 제목 앞의 추론
+제목은 일반 문단이다 (D-133 · D-144 · `label`).
+
 이 정렬 하나가 `Title` 기준점 문제를 없앤다. 실측: `L1_naive_spec` 은
 `Title`(-1) · `Heading 1`(0) · `Heading 2`(1) · `Heading 3`(2) 를 써서
 정렬 후 1·2·3·4 가 되고 정답지와 같다. `L1_spec02` 는 `outlineLvl`
@@ -80,13 +84,14 @@ TUNED_ON = {
 
 @dataclasses.dataclass(frozen=True)
 class Label:
-    """문단 하나에 붙은 제목 라벨."""
+    """문단 하나에 붙은 제목 라벨. `title` 이면 문서 제목이다 (D-133 · D-144)."""
 
     path: str
     level: int
     source: str        # declared | inferred
     evidence: str      # 수준을 준 경로의 이름
     text: str = ""
+    title: bool = False
 
 
 # **"제목 아님" 의 선언값.** ECMA-376 `ST_DecimalNumber` 에서
@@ -249,6 +254,28 @@ def _by_size(found):
             for (site, _tier, _evidence, source), key in zip(found, keys)]
 
 
+def _title(sites: Tuple[Site, ...], blocked) -> str:
+    """문서 제목의 경로. 없으면 빈 값 (D-133 · D-144 ①).
+
+    **선언된 본문 제목(Title 스타일 제외)보다 앞의 Title 스타일 문단 가운데
+    첫째**다. 본문 흐름만 본다 — 문서 제목은 문서의 맨 위 잎이고 표 칸에
+    있지 않다. 자르는 자리도 본문 흐름의 첫 선언 본문 제목이다.
+
+    Title 스타일은 outlineLvl 을 선언해도 본문 제목으로 세지 않는다 — 역할
+    선언(Title 스타일)이 서식 템플릿 설정(outlineLvl)보다 우선한다. 그래서
+    스타일을 `declared_tier` 보다 먼저 본다. 추론 제목은 자르지 않는다 —
+    휴리스틱은 선언을 덮지 않는다.
+    """
+    for site in sites:
+        if site.path in blocked or site.in_table:
+            continue
+        if site.para.style.key == "title":
+            return site.path
+        if declared_tier(site) is not None:
+            return ""
+    return ""
+
+
 def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
           declared: bool = True, inferred: bool = True,
           blocked=()) -> Tuple[Label, ...]:
@@ -268,15 +295,32 @@ def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
     목차 항목의 선언이 말하는 것이 "본문의 제목" 이 아니기 때문이다.
 
     제목 판정은 이 함수 **한 곳**이다 (D-01). 그래서 해제도 여기서만 한다.
+
+    ## 문서 제목 — Title 스타일 문단 (D-133 · D-144)
+
+    Title 스타일 문단은 **문서 제목이거나 일반 문단**이다 — 본문 제목이 되지
+    않는다. 문서 제목은 `_title` 이 고른 하나이고 눈금은 `_TOP` 이다. 나머지
+    Title 스타일 문단은 라벨을 받지 않고 추론에도 들어가지 않는다 (②).
+    **문서 제목보다 앞의 추론 제목도 일반 문단이다** (③).
+
+    선언 경로를 끄면(`declared=False`) 이 규칙도 꺼진다 — Title 스타일도
+    선언이다.
     """
+    title = _title(sites, blocked) if declared else ""
+    before = bool(title)       # 아직 문서 제목 앞이다
     found = []
     for site in sites:
         if site.path in blocked:
             continue
+        if declared and site.para.style.key == "title":
+            if site.path == title:
+                found.append((site, _TOP, "Title", "declared"))
+                before = False
+            continue
         tier = declared_tier(site) if declared else None
         source = "declared"
         if tier is None:
-            if not inferred or not is_candidate(site, stat):
+            if before or not inferred or not is_candidate(site, stat):
                 continue
             tier, source = inferred_tier(site), "inferred"
         found.append((site, tier[0], tier[1], source))
@@ -287,5 +331,6 @@ def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
         found = _by_size(found)
     base = min(tier for _, tier, _, _ in found)
     return tuple(Label(path=site.path, level=tier - base + 1, source=source,
-                       evidence=evidence, text=site.text.strip())
+                       evidence=evidence, text=site.text.strip(),
+                       title=site.path == title)
                  for site, tier, evidence, source in found)

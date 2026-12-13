@@ -5,11 +5,11 @@ doc_title: 수식 변환 시험 문서
 
 [Page_1]
 
-# 수식 변환 시험 문서
+## 수식 변환 시험 문서
 
 본 문서는 Word 수식(OMML)을 LaTeX로 변환하는 기능을 시험하기 위한 문서이다.
 
-## 1. 분수와 근호
+### 1. 분수와 근호
 
 이차방정식의 근은 다음과 같다.
 
@@ -23,7 +23,7 @@ $$r = \sqrt[3]{\frac{3 V}{4 \pi}}$$
 
 $$x = 1 + \frac{1}{1 + \frac{1}{1 + \frac{1}{n}}}$$
 
-## 2. 첨자와 전치 첨자
+### 2. 첨자와 전치 첨자
 
 평면 응력 상태의 등가 응력 제곱은 다음과 같다.
 
@@ -37,7 +37,7 @@ $$\sigma_{v} = \sqrt{\frac{1}{2} \left[ \left( \sigma_{1} - \sigma_{2} \right)^{
 
 $${}_{0}^{1}\mathrm{n} + {}_{92}^{235}\mathrm{U} \to {}_{56}^{141}\mathrm{Ba} + {}_{36}^{92}\mathrm{Kr} + 3 {}_{0}^{1}\mathrm{n}$$
 
-## 3. 적분, 합, 곱
+### 3. 적분, 합, 곱
 
 기체가 팽창하며 한 일은 다음과 같다.
 
@@ -63,7 +63,7 @@ $$\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_{i}$$
 
 $$s = \sqrt{\frac{1}{n - 1} \sum_{i=1}^{n} \left( x_{i} - \bar{x} \right)^{2}}$$
 
-## 4. 함수와 극한
+### 4. 함수와 극한
 
 도함수의 정의는 다음과 같다.
 
@@ -81,7 +81,7 @@ RC 회로의 충전 전압은 다음과 같다.
 
 $$V(t) = V_{0} \left( 1 - e^{-\frac{t}{\tau}} \right)$$
 
-## 5. 행렬과 행렬식
+### 5. 행렬과 행렬식
 
 z축 회전 행렬은 다음과 같다.
 
@@ -95,7 +95,7 @@ $$\begin{pmatrix} F_{1} \\ F_{2} \end{pmatrix} = \begin{pmatrix} k_{11} & k_{12}
 
 $$\det(A) = \begin{vmatrix} a & b \\ c & d \end{vmatrix} = a d - b c$$
 
-## 6. 경우 나눔과 다행 정렬
+### 6. 경우 나눔과 다행 정렬
 
 구간별로 정의된 함수는 다음과 같다.
 
@@ -105,7 +105,7 @@ $$f(x) = \begin{cases} 0 & x < 0 \\ x^{2} & 0 \leq x \leq 1 \\ 1 & x > 1 \end{ca
 
 $$\begin{aligned} F &= m a \\ &= m \frac{d v}{d t} \end{aligned}$$
 
-## 7. 강세, 묶음, 구분 기호
+### 7. 강세, 묶음, 구분 기호
 
 1자유도 강제 진동의 운동 방정식은 다음과 같다.
 
@@ -131,7 +131,7 @@ $$\boxed{F_{\mathrm{max}} = 1.2 \mathrm{kN}}$$
 
 $$\overline{AB} = \sqrt{\left( x_{B} - x_{A} \right)^{2} + \left( y_{B} - y_{A} \right)^{2}}$$
 
-## 8. 종합
+### 8. 종합
 
 테일러 급수는 다음과 같다.
 
@@ -147,7 +147,7 @@ $$\frac{\partial u}{\partial t} = \alpha \frac{\partial^{2} u}{\partial x^{2}}$$
 
 $$X(f) = \int_{-\infty}^{\infty} x(t) e^{-j 2 \pi f t} d t$$
 
-## 9. 문장 속 수식과 번호 붙은 수식
+### 9. 문장 속 수식과 번호 붙은 수식
 
 여기서 $\tau = R C$ 는 시정수이다.
 

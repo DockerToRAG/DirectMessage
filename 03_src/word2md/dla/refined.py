@@ -23,7 +23,7 @@ DLA 의 산출물이 라벨 목록 여러 개로 흩어져 있으면, IR₁ 파�
 한 자리에 태그가 둘이면 IR₁ 파서가 어느 것으로 파싱할지 모른다. 그래서 이
 모듈이 **우선순위를 한곳에서 정한다**:
 
-    heading  >  caption  >  table  >  quote  >  (DB 의 블록 태그)
+    heading · title  >  caption  >  table  >  quote  >  (DB 의 블록 태그)
 
 앞의 셋은 역할 선언에서 오고 DB 는 구성에서 온다. 역할이 더 구체적이다.
 
@@ -198,8 +198,10 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
             attrs=((("number", item.number),) if item.number else ()))
     for item in headings:
         prov = "heuristic" if item.source == "inferred" else _head_prov(item)
-        put(item.path, "heading", str(item.level), why=item.evidence,
-            provenance=prov, evidence=1 if prov != "heuristic" else 2)
+        # 문서 제목은 `title` 이다 (D-133 · D-144) — 절을 열지 않는 잎이다
+        put(item.path, "title" if item.title else "heading", str(item.level),
+            why=item.evidence, provenance=prov,
+            evidence=1 if prov != "heuristic" else 2)
 
     return tuple(sorted(out.values(), key=_sort_key))
 
