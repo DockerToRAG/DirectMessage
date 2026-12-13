@@ -912,9 +912,13 @@ def _text_row(values) -> ir2.Row:
                                for value in values))
 
 
-def _cell(inlines) -> ir2.Cell:
-    """판단이 끝난 칸 인라인 → `Cell`. 빈 칸은 인라인이 없다."""
-    return ir2.Cell(inlines=tuple(inlines))
+def _cell(inlines, src: str = "") -> ir2.Cell:
+    """판단이 끝난 칸 인라인 → `Cell`. 빈 칸은 인라인이 없다.
+
+    `src` 는 원점 칸 경로다 — 병합으로 되풀이한 칸은 모두 같은 원점을
+    가리킨다 (D-136). 차트 캐시의 칸처럼 IR₀ 칸이 없으면 빈 값이다.
+    """
+    return ir2.Cell(inlines=tuple(inlines), src=src)
 
 
 _TAG = re.compile(r"^\((\d+)\)$")
@@ -1204,13 +1208,18 @@ _ORIGIN = re.compile(r"\.r(\d+)c\d+$")
 
 
 def _placed(table: ir0.Table, layout: tree.Layout, owner: str
-            ) -> List[List[Optional[ir0.Cell]]]:
-    """원형을 자리 격자로 — 자리마다 **값을 낼 원점 칸**, 없으면 `None`.
+            ) -> Tuple[List[List[Optional[ir0.Cell]]], List[List[str]]]:
+    """원형을 자리 격자로 — `(값을 낼 원점 칸, 원점 경로)` 두 벌.
 
     덮는 칸마다 원점 값을 되풀이한다 (D-123 · D-136). 다만 **그림이 든
     원점은 아래 행으로 되풀이하지 않는다** (D-39) — 그림은 레코드를
-    완결시키는 값이 아니다. 그 자리는 비운다. 같은 행 안(가로)은
+    완결시키는 값이 아니다. 그 자리는 비운다(`None`). 같은 행 안(가로)은
     되풀이한다.
+
+    **원점 경로는 원형이 덮는 자리 전부에 단다** — 비운 그림 칸 아래도,
+    글자를 한 번만 내는 전폭 행의 나머지 칸도 그 원점이 덮는 자리다. 칸의
+    `src` 가 이것이다 (회의록 §7-5 결정 8 의 주의 2 — 되풀이한 칸은 모두 같은
+    원점을 가리킨다). 덮는 칸이 없는 자리는 빈 값이다.
     """
     cells: Dict[str, ir0.Cell] = {}
     for r, row in enumerate(table.rows):
@@ -1219,17 +1228,20 @@ def _placed(table: ir0.Table, layout: tree.Layout, owner: str
     at = {row: place for place, row in enumerate(layout.lines)}
     out: List[List[Optional[ir0.Cell]]] = [
         [None] * layout.width for _ in layout.lines]
+    src: List[List[str]] = [[""] * layout.width for _ in layout.lines]
     for merge in layout.merges:
         cell = cells[merge.origin]
         top = int(_ORIGIN.search(merge.origin).group(1))
         for row in range(merge.rows[0], merge.rows[1] + 1):
             if row not in at:
                 continue
+            for column in range(*merge.cols):
+                src[at[row]][column] = merge.origin
             if row != top and _picture_cell(cell):
                 continue                      # 그림 칸 아래 (D-39)
             for column in range(*merge.cols):
                 out[at[row]][column] = cell
-    return out
+    return out, src
 
 
 def _picture_cell(cell: ir0.Cell) -> bool:
@@ -1253,7 +1265,7 @@ def _segment(table: ir0.Table, layout: tree.Layout, once: set, pen: _Pen,
     order = list(layout.lines)
     if not order:
         return []
-    shape = _placed(table, layout, owner)
+    shape, src = _placed(table, layout, owner)
     if not shape or not shape[0]:
         return []
     width = len(shape[0])
@@ -1308,10 +1320,12 @@ def _segment(table: ir0.Table, layout: tree.Layout, once: set, pen: _Pen,
     # 다시 합성하지 않는다
     if len(lines) == 1 and not head_src:
         lines.insert(0, [[] for _ in range(width)])
+        src.insert(0, [""] * width)          # IR₀ 행이 아니다 — 원점이 없다
     align = tuple("center" if _centered(table, c, shape) else ""
                   for c in range(width))
-    made = [ir2.Row(cells=tuple(_cell(inlines) for inlines in row))
-            for row in lines]
+    made = [ir2.Row(cells=tuple(_cell(inlines, key)
+                                for inlines, key in zip(row, keys)))
+            for row, keys in zip(lines, src)]
     # **한 블록이다.** 줄 사이에 빈 줄이 들어가면 GFM 표가 끊긴다
     return [ir2.Table(align=align, head=made[0], rows=tuple(made[1:]),
                       src=owner)]

@@ -55,6 +55,24 @@ frontmatter 의 제목. 그래서 "같다" 로 비교할 수 없고, IR₁ 의 �
 문단의 `container` 는 파트 종류가 아니라 `cell` 이다 (F-75 ·
 `ir1/tree._part_head` 머리말이 적은 함정). 상시 빨간 잎 6개가 전부 그것이었다.
 
+## 표 칸 — 원점 칸의 출력 횟수 · 세 갈래 (D-123 · D-136 · Q-98)
+
+I8 은 부분열 비교라 **글자가 몇 번 나갔는지 세지 않는다** (F-48). 병합 칸의
+값은 덮는 칸마다 되풀이되고(D-123) 그 되풀이는 의도한 것이므로, 표 칸만은
+**원점 칸 단위로** 출력 횟수를 센다 — ℓ 이 되풀이한 칸에 같은 `Cell.src`
+(원점 칸 경로)를 달므로(D-136) **같은 `src` 의 되풀이는 한 원점의 출력**이다.
+`Cell.src` 를 읽는 자리가 여기다.
+
+    0번       손실 — 빨간불
+    1번       정상
+    2번 이상   같은 원점의 되풀이 — 가로 · 세로로 가른다
+
+`src` 는 이 검사기가 IR₀ 선언에서 **따로 유도한 원점**과 견주고(`_origins`)
+다르면 빨간불이다. 같은 행에서 원점이 다른데 찍힌 글자가 같은 칸(결함 후보)과
+같은 원점인데 찍힌 글자가 다른 칸(굵게 벗기기가 열 단위 — 결정에 없다)은
+**진단**이고 종료 코드에 넣지 않는다. 합성 증인 하나(가로 · 세로 · 전폭 행 ·
+그림 칸 · 같은 글자)는 그 수를 위 분모에 넣지 않고 따로 찍는다.
+
 ## 범위 — **상시와 전수를 가른다** (D-25)
 
 인자가 없으면 `00_test/**` 를 찾는다. 목록을 손으로 적지 않는 것은 그대로다
@@ -76,6 +94,7 @@ frontmatter 의 제목. 그래서 "같다" 로 비교할 수 없고, IR₁ 의 �
 
 from __future__ import annotations
 
+import collections
 import glob
 import os
 import re
@@ -87,7 +106,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
-from word2md import emit, materialize, parse                # noqa: E402
+from word2md import emit, ir0, ir2, lower, materialize, parse  # noqa: E402
 from word2md.__main__ import convert                        # noqa: E402
 from word2md.dla import pipeline, walk                      # noqa: E402
 
@@ -278,6 +297,300 @@ def witness():
     return bad
 
 
+# ── 표 칸 — 원점 칸의 출력 횟수 · 세 갈래 (D-123 · D-136 · Q-98) ───────────
+#
+# 뜻은 머리말 "표 칸" 절에 있다. 여기는 단위다.
+#
+#     원점 칸    표로 낸 행(원형의 `lines`)의 IR₀ 칸 가운데 직속 문단에 글자가
+#               있거나 내보낼 그림 · 차트가 있는 것
+#     출력 횟수  그 원점을 `src` 로 단 IR₂ 칸 가운데 비지 않은 칸의 수
+#
+# 표로 낼 행은 원형에서 받는다 — 어느 행을 낼지는 R1 계획(D-48)과
+# 나누기(D-130)의 일이고 그 검사가 따로 있다. 원점은 IR₀ 선언(`gridBefore` ·
+# `gridSpan` · `vMerge`)에서 따로 유도한다 — 제품의 `grid` 를 부르지 않는다.
+CELL_KEYS = ("원점 칸", "0번", "1번", "2번 이상", "2번 이상 · 가로만",
+             "2번 이상 · 세로만", "2번 이상 · 가로 + 세로", "src 어긋남",
+             "표 짝 어긋남", "진단 · 원점 다름 · 글자 같음 묶음",
+             "진단 · 같은 원점 · 찍힌 글자 다름")
+
+
+def _caught(run):
+    """`run()` 이 부르는 ℓ 을 감싸 `(값, (낸 IR₂, 받은 IR₁ 트리, 표))` 를 낸다.
+
+    `reparse.render` 와 같은 꼴이다 — ℓ 의 입력과 출력을 받아 둔다.
+    """
+    seen = []
+    plain = lower.lower
+
+    def keep(*args, **kwargs):
+        made = plain(*args, **kwargs)
+        seen.append((made, args[1].tree, args[2].tables))
+        return made
+
+    lower.lower = keep
+    try:
+        value = run()
+    finally:
+        lower.lower = plain
+    return value, seen[-1]
+
+
+def _ir2_tables(blocks):
+    """IR₂ 블록 열의 표를 문서 순서로 — 인용 · 목록 · 이은 블록 안도 본다."""
+    for block in blocks:
+        if isinstance(block, ir2.Table):
+            yield block
+        elif isinstance(block, (ir2.BlockQuote, ir2.UnloweredGlue,
+                                ir2.ListItem)):
+            yield from _ir2_tables(block.blocks)
+        elif isinstance(block, ir2.List):
+            yield from _ir2_tables(block.items)
+        elif isinstance(block, ir2.UnloweredNest):
+            yield from _ir2_tables((block.inner,))
+
+
+def _before(row) -> int:
+    prop = row.props.get("trPr/gridBefore")
+    try:
+        return max(int(prop.val or "0"), 0) if prop is not None else 0
+    except (TypeError, ValueError):
+        return 0
+
+
+def _origins(table, lines, owner):
+    """자리마다 원점 칸 경로 — **이 검사기의 유도**다. 덮는 칸이 없으면 빈 값.
+
+    논리 열은 그 행들이 실제로 쓴 격자 경계다 (D-39) — 행마다 `gridBefore`
+    에서 시작해 `gridSpan` 만큼 나아간다. 이어짐 칸(`vMerge=continue`)은 바로
+    위 행의 같은 자리를 잇고, 첫 행의 이어짐 칸은 위가 없으므로 자기 자신이다.
+    """
+    marks = set()
+    for r in lines:
+        cursor = _before(table.rows[r])
+        for cell in table.rows[r].cells:
+            wide = max(cell.grid_span, 1)
+            marks.update((cursor, cursor + wide))
+            cursor += wide
+    at = {mark: k for k, mark in enumerate(sorted(marks))}
+    out = []
+    for i, r in enumerate(lines):
+        line = [""] * max(0, len(marks) - 1)
+        cursor = _before(table.rows[r])
+        for c, cell in enumerate(table.rows[r].cells):
+            wide = max(cell.grid_span, 1)
+            for j in range(at[cursor], at[cursor + wide]):
+                line[j] = (out[i - 1][j] if cell.v_merge == "continue" and i
+                           else "%s.r%dc%d" % (owner, r, c))
+            cursor += wide
+        out.append(line)
+    return out
+
+
+def _content(cell) -> bool:
+    """원점 칸이 될 내용 — 직속 문단의 글자, 또는 내보낼 그림 · 차트.
+
+    `target` 이 빈 `Drawing`(선 · 화살표 같은 도형)은 미디어가 아니다 —
+    ℓ 도 내지 않는다 (`lower._pictures`).
+    """
+    for block in cell.blocks:
+        if not isinstance(block, ir0.Paragraph):
+            continue
+        if block.text.strip():
+            return True
+        if any(isinstance(item, ir0.Chart)
+               or (isinstance(item, ir0.Drawing) and item.target)
+               for item in block.inlines):
+            return True
+    return False
+
+
+def _cell_tally(made, root, tables, tally, notes, case):
+    """한 문서의 GFM 표 칸을 센다 — `tally` 에 더하고 어긋난 자리는 `notes`."""
+    groups = {}
+    for group in root.walk():
+        layout = group.layout
+        if group.kind != "table" or layout is None or group.head not in tables:
+            continue
+        if layout.lines and layout.width:
+            groups.setdefault(group.head, []).append(group)
+    printed = {}
+    for one in _ir2_tables(made.blocks):
+        if one.src in groups:
+            printed.setdefault(one.src, []).append(one)
+    for head, mine in groups.items():
+        theirs = printed.get(head, [])
+        if len(mine) != len(theirs):
+            tally["표 짝 어긋남"] += 1
+            notes.append("%s %s — 표 묶음 %d ≠ IR₂ 표 %d"
+                         % (case, head, len(mine), len(theirs)))
+            continue
+        for group, one in zip(mine, theirs):
+            _cell_one(group, one, tables[head], tally, notes, case)
+
+
+def _cell_one(group, one, table, tally, notes, case):
+    """표 묶음 하나와 그것이 낸 IR₂ 표 하나."""
+    lines = list(group.layout.lines)
+    rows = [one.head] + list(one.rows)
+    if len(rows) == len(lines) + 1:
+        # 빈 머리 행 (D-92) — IR₀ 행이 아니므로 가리킬 원점이 없다
+        for cell in rows[0].cells:
+            if cell.src:
+                tally["src 어긋남"] += 1
+                notes.append("%s %s 빈 머리 행 — src %r (기대 빈 값)"
+                             % (case, group.head, cell.src))
+        rows = rows[1:]
+    want = _origins(table, lines, group.head)
+    if len(rows) != len(lines) or any(len(row.cells) != len(expect)
+                                      for row, expect in zip(rows, want)):
+        tally["표 짝 어긋남"] += 1
+        notes.append("%s %s — 행 · 열이 유도와 다르다" % (case, group.head))
+        return
+    hits = {}                          # src → 비지 않은 칸이 놓인 행 자리
+    shown = {}                         # src → 찍힌 글자
+    for i, (row, expect) in enumerate(zip(rows, want)):
+        texts = {}
+        for j, (cell, origin) in enumerate(zip(row.cells, expect)):
+            if cell.src != origin:
+                tally["src 어긋남"] += 1
+                if len(notes) < 40:
+                    notes.append("%s %s r%d 자리 %d — src %r (유도 %r)"
+                                 % (case, group.head, lines[i], j, cell.src,
+                                    origin))
+            if not cell.inlines:
+                continue
+            text = emit._inlines(cell.inlines, True)
+            hits.setdefault(cell.src, []).append(i)
+            shown.setdefault(cell.src, set()).add(text)
+            texts.setdefault(text, set()).add(cell.src)
+        tally["진단 · 원점 다름 · 글자 같음 묶음"] += sum(
+            1 for srcs in texts.values() if len(srcs) >= 2)
+    for i, r in enumerate(lines):
+        for c, cell in enumerate(table.rows[r].cells):
+            if not _content(cell):
+                continue
+            path = "%s.r%dc%d" % (group.head, r, c)
+            got = hits.get(path, [])
+            tally["원점 칸"] += 1
+            if not got:
+                tally["0번"] += 1
+                notes.append("%s %s — 0번 (손실)" % (case, path))
+                continue
+            if len(got) == 1:
+                tally["1번"] += 1
+                continue
+            tally["2번 이상"] += 1
+            wide = len(set(got)) < len(got)
+            tall = len(set(got)) >= 2
+            tally["2번 이상 · %s" % ("가로 + 세로" if wide and tall
+                                     else "가로만" if wide else "세로만")] += 1
+            if len(shown[path]) >= 2:
+                tally["진단 · 같은 원점 · 찍힌 글자 다름"] += 1
+
+
+def _cell_report(tally) -> str:
+    return ("원점 칸 %d · 0번 %d · 1번 %d · 2번 이상 %d (가로만 %d · 세로만 %d "
+            "· 가로 + 세로 %d) · src 어긋남 %d · 표 짝 어긋남 %d"
+            % tuple(tally[key] for key in CELL_KEYS[:9]))
+
+
+# ── 합성 증인 — **표 칸의 `src` 와 세 갈래** (D-123 · D-136 · D-141 · D-39) ──
+#
+# 머리 문단 하나와 격자 3열 표 하나를 IR₀ 로 짓는다. `(글자, gridSpan,
+# vMerge, 그림)` 이다. 견줄 기댓값은 **손으로 적는다** — 제품 출력에 기대지
+# 않는다 (AGENTS.md §6-5).
+#
+#     r0  이름 | 값 | 비고
+#     r1  가(2칸) | 나              가로 병합 — 가 가 두 자리 · src 둘 다 r1c0
+#     r2  다(시작) | 라 | 마          세로 병합 — 다 가 r3 에도 · src r2c0
+#     r3  (이어짐) | 바 | 사
+#     r4  구획(3칸)                 사이 전폭 행 — 글자 한 번 (D-141) · src 셋
+#     r5  (그림 · 시작) | 아 | 자      그림 칸 아래 — 비운다 (D-39) · src r5c0
+#     r6  (이어짐) | 차 | 카
+#     r7  같음 | 같음 | 타            원점이 다른 같은 글자 — 진단 1묶음
+CELL_ROWS = (
+    (("이름", 1, "", False), ("값", 1, "", False), ("비고", 1, "", False)),
+    (("가", 2, "", False), ("나", 1, "", False)),
+    (("다", 1, "restart", False), ("라", 1, "", False), ("마", 1, "", False)),
+    (("", 1, "continue", False), ("바", 1, "", False), ("사", 1, "", False)),
+    (("구획", 3, "", False),),
+    (("", 1, "restart", True), ("아", 1, "", False), ("자", 1, "", False)),
+    (("", 1, "continue", False), ("차", 1, "", False), ("카", 1, "", False)),
+    (("같음", 1, "", False), ("같음", 1, "", False), ("타", 1, "", False)),
+)
+CELL_LINES = (
+    "| 이름 | 값 | 비고 |",
+    "| --- | --- | --- |",
+    "| 가 | 가 | 나 |",
+    "| 다 | 라 | 마 |",
+    "| 다 | 바 | 사 |",
+    "| 구획 |  |  |",
+    "| ![](media/img001.png) | 아 | 자 |",
+    "|  | 차 | 카 |",
+    "| 같음 | 같음 | 타 |",
+)
+CELL_SRC = (
+    ("body[1].r0c0", "body[1].r0c1", "body[1].r0c2"),
+    ("body[1].r1c0", "body[1].r1c0", "body[1].r1c1"),
+    ("body[1].r2c0", "body[1].r2c1", "body[1].r2c2"),
+    ("body[1].r2c0", "body[1].r3c1", "body[1].r3c2"),
+    ("body[1].r4c0", "body[1].r4c0", "body[1].r4c0"),
+    ("body[1].r5c0", "body[1].r5c1", "body[1].r5c2"),
+    ("body[1].r5c0", "body[1].r6c1", "body[1].r6c2"),
+    ("body[1].r7c0", "body[1].r7c1", "body[1].r7c2"),
+)
+# 원점 칸 19 = 8행의 글자 · 그림 칸 (이어짐 칸 둘은 비어 있다)
+CELL_COUNT = (("원점 칸", 19), ("0번", 0), ("1번", 17), ("2번 이상", 2),
+              ("2번 이상 · 가로만", 1), ("2번 이상 · 세로만", 1),
+              ("2번 이상 · 가로 + 세로", 0), ("src 어긋남", 0),
+              ("표 짝 어긋남", 0), ("진단 · 원점 다름 · 글자 같음 묶음", 1),
+              ("진단 · 같은 원점 · 찍힌 글자 다름", 0))
+
+
+def witness_cells():
+    """표 칸 합성 증인 — 어긋남을 글로 돌려준다 (없으면 빈 목록)."""
+    rows = []
+    for line in CELL_ROWS:
+        cells = []
+        for text, span, merge, picture in line:
+            inlines = (ir0.Run(text=text),) if text else ()
+            if picture:
+                inlines += (ir0.Drawing(rid="rId1",
+                                        target="word/media/image1.png"),)
+            cells.append(ir0.Cell(blocks=(ir0.Paragraph(inlines=inlines),),
+                                  grid_span=span, v_merge=merge))
+        rows.append(ir0.Row(cells=tuple(cells)))
+    doc = ir0.Document(body=(
+        ir0.Paragraph(inlines=(ir0.Run(text="머리 문단이다."),)),
+        ir0.Table(rows=tuple(rows),
+                  grid=tuple(ir0.Length() for _ in range(3)))),
+        source="witness")
+
+    def run():
+        labels = pipeline.run(doc)
+        done = materialize.apply(labels.refined, labels.tables,
+                                 walk.tables(doc), pages=labels.pages1)
+        return emit.render(doc, labels, done).markdown
+
+    markdown, (made, root, tables) = _caught(run)
+    bad = []
+    lines = tuple(line for line in markdown.split("\n")
+                  if line.startswith("|"))
+    if lines != CELL_LINES:
+        bad.append("표 줄이 %s 다 (기대 %s)" % (list(lines), list(CELL_LINES)))
+    got = tuple(tuple(cell.src for cell in row.cells)
+                for one in _ir2_tables(made.blocks)
+                for row in (one.head,) + tuple(one.rows))
+    if got != CELL_SRC:
+        bad.append("칸 src 가 %s 다 (기대 %s)" % (got, CELL_SRC))
+    tally = collections.Counter()
+    _cell_tally(made, root, tables, tally, [], "증인")
+    counted = tuple((key, tally[key]) for key, _ in CELL_COUNT)
+    if counted != CELL_COUNT:
+        bad.append("세 갈래가 %s 다 (기대 %s)" % (counted, CELL_COUNT))
+    return bad
+
+
 def _docs(argv=()):
     """검사할 문서. 인자가 없으면 상시 집합이다 (docstring §범위).
 
@@ -298,6 +611,8 @@ def _docs(argv=()):
 def main(argv=()) -> int:
     total = bad = broken = 0
     docs = _docs(argv)
+    cells = collections.Counter()
+    cell_notes = []
     for src in docs:
         case = unicodedata.normalize("NFC",
                                      os.path.basename(src))[:-len(".docx")]
@@ -307,7 +622,8 @@ def main(argv=()) -> int:
         # 멈추면 뒤의 문서를 아무도 재지 않는다 — 겨눈 집합이 믿을 수 없는
         # 입력일 때 그렇다. 판정은 바뀌지 않는다 (터짐 → 여전히 빨간불)
         try:
-            markdown, _ = convert(src)
+            (markdown, _), (made, root, tables) = _caught(
+                lambda: convert(src))
         except Exception as exc:                            # noqa: BLE001
             broken += 1
             print("%-28s **변환 실패** %s" % (case[:28], type(exc).__name__))
@@ -315,6 +631,7 @@ def main(argv=()) -> int:
         seen, lost = _check(case, src, markdown)
         total += seen
         bad += lost
+        _cell_tally(made, root, tables, cells, cell_notes, case[:24])
     print()
     # **분모를 가려 찍는다** — 어느 집합을 겨눴는지와 문서 수를 함께 찍는다
     print("I8 — %s · 문서 %d개 · 잎 %d개 중 %s%s"
@@ -331,7 +648,31 @@ def main(argv=()) -> int:
     if not missed:
         print("   증인 통과 — 잎은 본문 둘 · 머리말칸 · 메모글이 없어도 잃지 않음 ·"
               " 본문칸이 없으면 잃음 1")
-    return 1 if bad or broken or missed else 0
+
+    # ── 표 칸 — 원점 칸의 출력 횟수 · 세 갈래 (`Cell.src`) ──
+    print()
+    print("표 칸 — 원점 칸의 출력 횟수 · 세 갈래 (D-123 · D-136 · `Cell.src`) — "
+          "%s · 문서 %d개" % ("겨눈 집합" if argv else "상시 집합",
+                             len(docs) - broken))
+    print("   " + _cell_report(cells))
+    print("   진단 (종료 코드에 넣지 않는다) — 같은 행 · 원점 다름 · 글자 같음 "
+          "%d묶음 · 같은 원점 · 찍힌 글자 다름 %d"
+          % (cells[CELL_KEYS[9]], cells[CELL_KEYS[10]]))
+    for line in cell_notes[:12]:
+        print("   **어긋남** %s" % line)
+    if len(cell_notes) > 12:
+        print("   … 외 %d줄" % (len(cell_notes) - 12))
+    print()
+    print("── 합성 증인 (위 수에 넣지 않는다) — 표 칸 src · 세 갈래 (가로 · 세로 · "
+          "전폭 행 · 그림 칸 · 같은 글자) ──")
+    cell_missed = witness_cells()
+    for line in cell_missed:
+        print("   **증인** %s" % line)
+    if not cell_missed:
+        print("   증인 통과 — 되풀이한 칸은 원점 src · 전폭 행 글자 한 번 · 그림 "
+              "칸 아래 빈 칸 · 원점 칸 19 = 0번 0 · 1번 17 · 2번 이상 2")
+    cell_bad = cells["src 어긋남"] + cells["0번"] + cells["표 짝 어긋남"]
+    return 1 if bad or broken or missed or cell_bad or cell_missed else 0
 
 
 if __name__ == "__main__":
