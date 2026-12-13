@@ -197,11 +197,11 @@ def _part_head(node: refined.Node) -> str:
     return node.parent.split("[", 1)[0]
 
 
-def _attr(node: refined.Node, name: str) -> str:
+def _attr(node: refined.Node, name: str, fallback: str = "") -> str:
     for key, value in node.attrs:
         if key == name:
             return value
-    return ""
+    return fallback
 
 
 _DEGEN = ("degenerate_row", "degenerate_col")
@@ -481,13 +481,6 @@ def _pair(seq: List[Member], cells: Dict[str, Tuple[Member, ...]]) -> List[Membe
         else:
             out.extend(inner)
     return out
-
-
-def _attr(node: refined.Node, name: str, fallback: str = "") -> str:
-    for key, value in node.attrs:
-        if key == name:
-            return value
-    return fallback
 
 
 def _depths(items: List[refined.Node]) -> List[int]:
