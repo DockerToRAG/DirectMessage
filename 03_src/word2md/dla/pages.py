@@ -65,6 +65,10 @@ TUNED_ON: Dict[str, Tuple[str, ...]] = {
 # `sources` 를 봐야 한다** — 아래 주석의 사고가 그 때문에 났다
 EVIDENCE_JOIN = " + "
 
+# 캐시 원천의 이름. `_signals` 가 `page_marks[k]` 꼴로 적고 `_has_cache` 가
+# 원천이 이 이름으로 시작하는지 본다 — 쓰는 쪽과 읽는 쪽이 한 이름을 본다
+CACHE_EVIDENCE = "page_marks"
+
 
 @dataclasses.dataclass(frozen=True)
 class Boundary:
@@ -232,9 +236,10 @@ def _signals(doc: ir0.Document):
                 # 2,050 / 문단 중간 472` 가 이 구분이다
                 before = seen_text or bool(para.text[:off].strip())
                 if before:
-                    body[index].append(("cached", "page_marks[%d]" % off))
+                    body[index].append(("cached", "%s[%d]"
+                                        % (CACHE_EVIDENCE, off)))
                 else:
-                    head[index].append(("cached", "page_marks[0]"))
+                    head[index].append(("cached", "%s[0]" % CACHE_EVIDENCE))
             if para.text.strip():
                 seen_text = True
     return head, body
@@ -299,7 +304,9 @@ class Verdict:
     ce: float = 0.0       # 크로스 엔트로피
     tau: float = 0.0      # H_b(p̄) — 상수 예측기의 CE
     rate: float = 0.0     # p̄ — 그 문서의 경계당 쪽 나눔 비율
-    cached: int = 0       # 캐시 경계 수
+    # 판정에 쓴 머리 캐시 경계 수(`y_j = 1`). 0 이어도 캐시 문서일 수 있다 —
+    # 캐시가 블록 안이나 선언 경계와 같은 자리에만 있으면 그렇다 (`refine`)
+    cached: int = 0
     added: int = 0        # P₁ 이 **더한** 경계 수
     pages: int = 1        # 추정 쪽 수
     # 쪽 기하(`pgSz`)가 쓸 수 있는가. 거짓이면 **추정하지 않는다**
@@ -311,6 +318,12 @@ def _cached_heads(bounds) -> Dict[int, bool]:
 
     `y_j` 다. 기준 문서 §5 가 "`y_j` 는 캐시의 쪽 나눔 여부" 라고 정의한다 —
     선언 경계는 추정기가 맞혀야 할 대상이 아니므로 넣지 않는다.
+
+    **선언과 같은 자리의 캐시도 넣지 않는다** — 그래서 `sources` 가 아니라
+    `source` 로 본다 (`_has_cache` 와 다르다 · Q-112). 그 자리는 선언이
+    나눈다. 그리고 `refine` 은 선언 경계의 `p_j` 를 높이로 계산한다 — 기준
+    문서 §4 의 `p_j = 1-ε` 를 두지 않는다 — 그래서 선언이 쪽을 채우기 전에
+    나눈 자리를 1 로 세면 판정이 캐시가 아니라 그 어긋남을 잰다.
     """
     out: Dict[int, bool] = {}
     for item in bounds:
@@ -318,6 +331,17 @@ def _cached_heads(bounds) -> Dict[int, bool]:
             continue
         out[int(item.block[len("body["):-1])] = True
     return out
+
+
+def _has_cache(bounds) -> bool:
+    """경계 **어디든**(머리 · 블록 안) 원천에 캐시가 있는가 (D-88 · F-92).
+
+    캐시 문서인가를 가른다. `source` 한 칸으로 보지 않는다 — 같은 자리의
+    선언과 합쳐지면 `source` 는 `schema` 이고 캐시는 `sources` 에만 남는다.
+    """
+    prefix = CACHE_EVIDENCE + "["
+    return any(piece.startswith(prefix)
+               for item in bounds for piece in item.sources)
 
 
 def refine(doc: ir0.Document, bounds, scale):
@@ -332,8 +356,23 @@ def refine(doc: ir0.Document, bounds, scale):
     ## 캐시가 있으면 더하지 않는다
 
     보충안(빠진 경계 메우기)은 **아직 채택하지 않았다** (기준 문서 §6).
-    그래서 캐시가 있는 문서에서는 `B₁ = B₀` 다. 추정기가 실제로 값을 내는
-    자리는 **캐시가 없는 문서**이고 외부 코퍼스의 54.6% 가 그렇다.
+    그래서 캐시 문서에서는 `B₁ = B₀` 다. 추정기가 실제로 값을 내는 자리는
+    **캐시가 없는 문서**다.
+
+    **캐시 문서는 경계 어디든 `sources` 에 캐시가 있는 문서다** (`_has_cache`
+    · D-88 · F-92). 머리만 보지 않는다. 캐시가 블록 안에만 있거나, 선언
+    경계와 같은 자리여서 `source` 가 `schema` 로 합쳐진 문서도 캐시 문서다 —
+    전에는 그런 문서를 "캐시 없음" 으로 읽고 캐시 경계 위에 추정 경계를 겹쳐
+    더했다.
+
+    ## 판정은 머리 캐시로만 한다
+
+    `CE`·`τ` 의 `y_j` 는 지금처럼 `_cached_heads` 다. 캐시 문서인데 그것이
+    0 이면 **판정할 자료가 없다** — 그때 provenance 는 `cached` 다. 닫힌 집합
+    `cached | cached_low | estimated` 안에서 고른 것이다. `estimated` 는 캐시가
+    없다는 뜻이라 틀리고, `cached_low` 는 `CE ≥ τ` 를 **재서 얻은** 표시인데
+    `y_j` 가 모두 0 이면 `τ = H_b(0) = 0` 이라 어떤 문서든 그쪽으로 떨어진다 —
+    판정이 아니라 식의 퇴화다. 캐시를 쓴다는 기본(기준 문서 §6)이 남는다.
     """
     from . import heights as _heights
 
@@ -365,6 +404,8 @@ def refine(doc: ir0.Document, bounds, scale):
 
     if count:
         kind = "cached" if ce < tau else "cached_low"
+    elif _has_cache(bounds):
+        kind = "cached"           # 판정할 `y_j` 가 없다 — 머리말
     else:
         kind = "estimated"
 
