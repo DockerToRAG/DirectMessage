@@ -19,6 +19,7 @@
 목록          List · ListItem — 표지 고르기
 표            Table(align, head, rows) — 표로 남는 표만 · 조각 · 머리 · 전폭 행 · 칸
 풀리는 표      IR₁ 이 이미 펼쳤다 (D-145) — 표 노드 잎은 쪽 표식만 낸다
+꺼낸 가장자리 행 IR₁ 이 표 밖에 두었다 (D-146) — 행 묶음 하나가 평문 한 문단
 행 묶음        Paragraph — 한 행을 한 줄 (D-18 · D-73)
 차트          Paragraph(제목 줄) + Table
 그림 묶음      담은 블록을 차례로
@@ -602,9 +603,17 @@ def _member(item, pen: _Pen,
             out.extend(_member(one, pen, notes))
         return out
     if item.tag == "table":
-        # **풀리는 표의 자리 표시 잎** (D-145) — 칸의 내용은 IR₁ 이 바깥
-        # 열에 펼쳤다. 표 자신은 낼 글자가 없고 자기 쪽 표식만 낸다
-        return _marked(item)
+        # **묶음 밖의 표 노드 잎** — 둘 가운데 하나다.
+        #
+        #     풀리는 표 (D-145)      칸의 내용은 IR₁ 이 바깥 열에 펼쳤다.
+        #                            표 자신은 낼 글자가 없고 쪽 표식만 낸다
+        #     앞 토막을 꺼낸 표 (D-146) 꺼낸 행이 표 묶음 앞에 놓였고 표
+        #                            노드는 그보다 앞이다. 표 묶음이 맨 앞에
+        #                            내던 쪽 표식과 중첩 표 라벨을 여기서 낸다
+        #
+        # 가르는 것은 자기 노드의 R1 계획이다 — 표로 남는 표만 그것을 싣는다
+        label = _nested_label(item) if _r1(item) else None
+        return _marked(item) + ([label] if label is not None else [])
     return _marked(item) + paragraph(item, pen)
 
 
@@ -660,9 +669,10 @@ def heading(node, body: List[ir2.Inline], number: str,
             pen: _Pen) -> ir2.Heading:
     """제목. **수준을 정하는 자리는 여기 하나다.**
 
-    문단 제목(`paragraph`)과 꺼낸 전폭 행(`_data_table` · F-30)이 함께
-    쓴다. 두 곳이 따로 세면 한쪽만 고쳐질 수 있다 — F-30 이 바로 그
-    꼴이었다.
+    부르는 곳은 `paragraph` 하나다. 꺼낸 전폭 행의 제목(F-30 · D-74)도
+    이제 IR₁ 에서 표 밖의 본문 제목이라(D-146) 같은 자리를 지난다 — 전에는
+    `_data_table` 이 따로 불렀고, 두 곳이 따로 세면 한쪽만 고쳐진다 (F-30
+    이 바로 그 꼴이었다).
 
     `#` 개수는 **1 + IR₁ 절 깊이**다 — 본문 제목은 `##` 부터이고 문서
     제목(`title`)만 `#` 이다 (D-128 · D-132 · D-133). 선언 수준을 옮기지
@@ -951,8 +961,9 @@ def _table(group: tree.Group, pen: _Pen,
     head = next((m for m in group.members
                  if not isinstance(m, tree.Group) and m.path == group.head),
                 None)
-    # 표 노드는 `paragraph` 를 거치지 않으므로 여기서 낸다
-    out = _marked(pen.node.get(group.head))
+    # 표 노드는 `paragraph` 를 거치지 않으므로 여기서 낸다. **묶음 안에
+    # 없으면** 앞 토막을 꺼낸 표다 — 표 노드 잎이 이미 냈다 (D-146)
+    out = _marked(pen.node.get(group.head)) if head is not None else []
     # **캡션을 앞뒤로 가른다.** 표가 한 블록이라 그 바깥에 둘 자리가 앞
     # 또는 뒤뿐이기 때문이다 (F-78 · D-92 — 표로 나가는 퇴화 표도 여기 온다)
     captions = [m for m in group.members
@@ -992,10 +1003,12 @@ def _nested_label(head) -> Optional[ir2.Paragraph]:
 
 
 def _data_table(group: tree.Group, pen: _Pen) -> List[ir2.Block]:
-    """데이터 표. **맨 앞·맨 뒤의 전폭 행만 문단으로 꺼낸다** (D-48).
+    """데이터 표. **가장자리 행을 뺀 나머지**를 표 하나로 낸다 (D-48).
 
-    사이에서는 자르지 않으므로 표가 **하나로** 남는다. 조각 단위 계산도
-    사라져 논리 열은 다시 표 단위다 (A-1 · D-39).
+    맨 앞·맨 뒤의 전폭 행은 표에 넣지 않는다 — 꺼내는 행(`r1_cut`)은 IR₁
+    이 표 묶음 앞 · 뒤에 두었고(D-146 · `_edge_row` 가 낸다), 버리는 행
+    (`r1_drop`)은 낼 글자가 없다. 사이에서는 자르지 않으므로 표가 **하나로**
+    남는다. 조각 단위 계산도 사라져 논리 열은 다시 표 단위다 (A-1 · D-39).
     """
     table = pen.tables.get(group.head)
     if table is None:
@@ -1009,7 +1022,6 @@ def _data_table(group: tree.Group, pen: _Pen) -> List[ir2.Block]:
 
     once = set(_marks(plan, "r1_keep"))
     stop = set(_marks(plan, "r1_cut")) | set(_marks(plan, "r1_drop"))
-    drop = set(_marks(plan, "r1_drop"))
 
     out: List[ir2.Block] = []
     run: List[int] = []
@@ -1021,31 +1033,6 @@ def _data_table(group: tree.Group, pen: _Pen) -> List[ir2.Block]:
             out.extend(_segment(table, run, [], once, pen, group.head,
                                 said))
             run = []
-        if index in drop:
-            continue
-        # 꺼낸 전폭 행 — **평문으로** 낸다. 셀 글자 렌더링을 그대로 쓰고
-        # 자리만 표 밖이다. 표 밖에서는 **줄 머리**가 되므로 E 가 줄 머리를
-        # 피한다 (F-79) — 안 피하면 `1. …` 이 목록 항목으로 읽힌다.
-        #
-        # **선언된 제목이면 `#` 을 붙인다** (F-30 · D-74). 전에는 평문만
-        # 냈으므로 표 안에서 선언한 제목이 출력에서 사라졌다 — 실측 5개 ·
-        # 2문서. 꺼낸 행은 표 밖의 블록이 되므로 제목 자리로 맞다
-        cell = table.rows[index].cells[0] if table.rows[index].cells else None
-        if cell is None:
-            continue
-        paths = _cell_index(table, cell, group.head)
-        got = _strip(_cell_text(paths, pen))
-        if got:
-            # **칸에 문단이 하나일 때만** 제목으로 낸다. 여럿이면 `got` 이
-            # `<br>` 로 이어진 글자이고 `#` 이 그 전부를 덮는다. 실측:
-            # 꺼낸 행 105개 중 제목은 5개이고 **전부 문단 하나**다 (여럿은
-            # 0건) — 0건이라는 사실과 규칙이 성립한다는 사실은 다르다
-            first = pen.node.get(paths[0]) if len(paths) == 1 else None
-            if first is not None and first.path in pen.depth:
-                out.append(heading(first, _unmark(got),
-                                   pen.number_of(first.path), pen))
-            else:
-                out.append(ir2.Paragraph(inlines=tuple(got), src=paths[0]))
     if run:
         out.extend(_segment(table, run, [], once, pen, group.head, said))
     return out
@@ -1292,10 +1279,41 @@ def _joined(blocks, sep: str, line: str, src: str) -> ir2.Paragraph:
     return ir2.Paragraph(inlines=(ir2.UnloweredInline(text=line),), src=src)
 
 
+def _edge_row(group: tree.Group, owner,
+              pen: _Pen) -> Optional[List[ir2.Block]]:
+    """표 밖에 놓인 **가장자리 행** 하나 (D-146). 그 행이 아니면 `None`.
+
+    꺼내는 행(`r1_cut`)은 **평문 한 문단**이다 — 첫 칸의 문단을 칸 글자처럼
+    `<br>` 로 이어 낸다. 자리만 표 밖이다. 표 밖에서는 **줄 머리**가 되므로
+    E 가 줄 머리를 피한다 (F-79) — 안 피하면 `1. …` 이 목록 항목으로
+    읽힌다. 버리는 행(`r1_drop`)은 낼 글자가 없다.
+
+    행이 **절을 여는 제목 하나뿐**이면 IR₁ 이 묶지 않았다 — 그 제목은 본문
+    제목이고 `paragraph` 가 낸다 (D-74 · F-30). 여기 오는 행은 제목으로 내지
+    않는다 — 문단이 여럿이면 `<br>` 로 이은 글자 전부를 `#` 이 덮는다.
+    """
+    plan = _r1(owner)
+    index = int(group.head.rsplit(".r", 1)[1])
+    if index in _marks(plan, "r1_drop"):
+        return []
+    if index not in _marks(plan, "r1_cut"):
+        return None
+    table = pen.tables.get(owner.path)
+    if table is None or not table.rows[index].cells:
+        return []
+    paths = _cell_index(table, table.rows[index].cells[0], owner.path)
+    got = _strip(_cell_text(paths, pen))
+    return [ir2.Paragraph(inlines=tuple(got), src=paths[0])] if got else []
+
+
 def _row(group: tree.Group, pen: _Pen,
          notes: Dict[str, str]) -> List[ir2.Block]:
     """행 묶음 하나 — **한 행을 한 줄** (D-18)."""
     owner = pen.node.get(group.head.rsplit(".r", 1)[0])
+    edge = _edge_row(group, owner, pen)
+    if edge is not None:
+        # 표 밖에 놓인 가장자리 행 (D-146)
+        return edge
     if owner is not None and _attr(owner, "row_pipe"):
         # 퇴화 표 (U-2 규칙 ② · D-73). `key_value` 는 아래로 간다
         return _row_pipe(group, pen, notes)

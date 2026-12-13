@@ -8,6 +8,7 @@
 
     그림·차트·표 + 인접 캡션      →  figure | table 묶음
     풀리는 표 + 인접 캡션          →  묶음 없음 — 칸의 내용을 바깥 열에 펼친다
+    표의 꺼내는 가장자리 행        →  표 묶음 앞 · 뒤 — row 묶음 (제목 하나면 그 잎)
     연속한 같은 갈래 목록 항목      →  list 묶음
     제목(수준 n) + 뒤따르는 것     →  section 묶음 (수준 n 이하 제목에서 닫힘)
                                    글자 없는 제목 · 문서 제목은 절을 열지 않는다
@@ -19,6 +20,22 @@
 펼친다. 그래서 그 안의 제목이 바깥 열의 절 세우기(`_nest`)에 들어가 문서
 절을 연다. 표 노드 자신은 **자리 표시 잎**으로 남는다 — 버리면 잎 불변식이
 깨진다. 무엇을 풀지는 DLA 가 정했다 (`_unwrapped` 는 그 표시만 읽는다).
+
+## 가장자리 전폭 행 꺼내기도 여기서 한다 (D-146)
+
+표로 남는 표의 맨 앞 · 맨 뒤 전폭 행 가운데 **꺼내는 행**(R1 계획의
+`r1_cut`)은 IR₁ 에서 표 밖이다. 그 행의 칸 내용을 표 묶음 **앞 · 뒤**에
+놓인 순서 그대로 둔다 — 행 하나가 `row` 묶음 하나다. 표 묶음에는 남는
+행만 남는다. 행에 노드가 **하나뿐이고 그것이 절을 여는 제목**이면 묶지
+않고 그 잎을 둔다 — 본문 제목이므로 바깥 열의 `_nest` 에서 절을 연다
+(D-74 · F-30 의 "칸에 문단이 하나일 때만 제목"). 꺼낸 행의 칸은 칸마다
+절을 세우지 않는다.
+
+잎 순서는 바꾸지 않는다 (I1′ (c)). 그래서 앞 토막을 꺼내면 **표 노드와
+앞 캡션도** 표 묶음 앞에 놓이고, **버리는 행**(`r1_drop`)은 꺼낸 행과 표
+가장자리 사이에 있을 때만 함께 나간다 — 나머지 버리는 행은 표 묶음에
+남는다. 어느 행을 꺼낼지는 Materialize 의 R1 계획이 정했다 (`_taken` 은
+그 표시만 읽는다).
 
 글자를 읽지 않고 임계값도 없다.
 
@@ -155,6 +172,103 @@ def _spread(members: List[Member]) -> List[Member]:
     return out
 
 
+def _marks(node: refined.Node, name: str) -> List[int]:
+    return [int(x) for x in _attr(node, name).split(",") if x]
+
+
+def _taken(node: refined.Node) -> Tuple[set, set]:
+    """표 묶음 밖으로 나가는 **앞 토막 행 · 뒤 토막 행** (D-146).
+
+    판단은 R1 계획이 했다 — `r1_cut`(꺼낸다) · `r1_drop`(버린다)은 둘 다
+    가장자리 행이다. 꺼내는 행이 없으면 아무것도 나가지 않는다. 버리는 행은
+    **꺼낸 행과 표 가장자리 사이**에 있을 때만 함께 나간다 — 표 묶음에 남기면
+    꺼낸 행보다 뒤(앞 토막) · 앞(뒤 토막)에 놓여 잎 순서가 바뀐다.
+    """
+    cut = set(_marks(node, "r1_cut"))
+    if not cut:
+        return set(), set()
+    edge = cut | set(_marks(node, "r1_drop"))
+    lead = set()
+    while len(lead) in edge:
+        lead.add(len(lead))
+    tail = edge - lead
+    head = ({row for row in lead if row <= max(cut & lead)}
+            if cut & lead else set())
+    rear = ({row for row in tail if row >= min(cut & tail)}
+            if cut & tail else set())
+    return head, rear
+
+
+def _row_of(table: str, path: str):
+    """그 경로가 놓인 이 표의 행 번호. 이 표의 칸이 아니면 `None`."""
+    found = (_ROW.match(path[len(table):])
+             if path.startswith(table) else None)
+    return int(found.group(1)) if found else None
+
+
+def _row_at(table: str, item: Member):
+    """그 member 가 놓인 행 번호 (`_row_of`)."""
+    return _row_of(table, item.head if isinstance(item, Group) else item.path)
+
+
+def _edge(node: refined.Node, members: List[Member]) -> List[Member]:
+    """꺼내는 행의 member 를 행마다 `row` 묶음으로. 순서를 바꾸지 않는다.
+
+    **노드가 하나뿐이고 그것이 절을 여는 제목인 꺼낸 행은 묶지 않는다** —
+    본문 제목이므로 바깥 열에서 절을 연다 (D-146 · D-74). 문단이 여럿인 행은
+    한 줄로 나가는 행이라 그 안의 제목은 절을 열지 않는다 (F-30). 버리는
+    행은 늘 묶음이다 — 낼 글자가 없다.
+    """
+    cut = set(_marks(node, "r1_cut"))
+    out: List[Member] = []
+    for row in _rows_of(node.path, tuple(members)):
+        if isinstance(row, Group) and row.kind == "row" \
+                and _row_at(node.path, row.members[0]) in cut \
+                and len(row.members) == 1 and _opens(row.members[0]):
+            out.extend(row.members)
+        else:
+            out.append(row)
+    return out
+
+
+def _table_group(node: refined.Node, inner: List[Member]) -> List[Member]:
+    """표로 남는 표 하나 — 표 묶음과 그 앞 · 뒤로 꺼낸 행 (D-146).
+
+    `inner` 는 묶음에 담던 순서다 — 앞 캡션 · 표 노드 · 칸 · 뒤 캡션.
+    꺼내는 행이 없으면 지금처럼 묶음 하나다.
+    """
+    head, rear = _taken(node)
+    group = dict(kind="table", head=node.path, detail=node.detail)
+    if not head and not rear:
+        return [Group(members=tuple(inner), **group)]
+    at = inner.index(node)
+    lead: List[Member] = []
+    kept: List[Member] = []
+    tail: List[Member] = []
+    caps: List[Member] = []          # 뒤 캡션 — 이 표의 칸이 아니다
+    for item in inner[at + 1:]:
+        row = _row_at(node.path, item)
+        (caps if row is None else lead if row in head
+         else tail if row in rear else kept).append(item)
+    out: List[Member] = []
+    if lead:
+        # **앞 토막을 꺼내면 표 노드와 앞 캡션도 묶음 밖이다** — 꺼낸 행보다
+        # 앞에 놓여야 잎 순서가 그대로다 (I1′ (c))
+        out.extend(inner[:at + 1])
+        out.extend(_edge(node, lead))
+        members = kept
+    else:
+        members = inner[:at + 1] + kept
+    if not tail:
+        members = members + caps
+    out.append(Group(members=tuple(members), **group))
+    if tail:
+        # 뒤 캡션은 꺼낸 꼬리 행 뒤다 — 잎 순서
+        out.extend(_edge(node, tail))
+        out.extend(caps)
+    return out
+
+
 def _rows_of(table: str, members: Tuple[Member, ...]) -> List[Member]:
     """셀 members 를 **`w:tr` 단위 묶음**으로 모은다 (D-18).
 
@@ -244,8 +358,8 @@ def _pair(seq: List[Member], cells: Dict[str, Tuple[Member, ...]]) -> List[Membe
             # 표시 잎) · 칸의 내용을 묶음에 담던 순서 그대로 바깥 열에 둔다
             out.extend(_spread(inner))
         elif item.tag == "table":
-            out.append(Group(kind="table", head=item.path,
-                             detail=item.detail, members=tuple(inner)))
+            # 꺼내는 가장자리 행은 표 묶음 앞 · 뒤에 둔다 (D-146)
+            out.extend(_table_group(item, inner))
         elif item.tag in _PICTURE and mate:
             out.append(Group(kind="figure", head=item.path,
                              detail=item.tag, members=tuple(inner)))
@@ -408,6 +522,11 @@ def build(nodes: Tuple[refined.Node, ...]) -> Group:
         # 바깥 열에 펼쳐지므로 그 안의 제목은 바깥 열에서 절을 연다
         table = by_path.get(owner)
         if table is not None and table.tag == "table" and _unwrapped(table):
+            cells[owner].extend(seq)
+        elif table is not None and table.tag == "table" \
+                and _row_of(owner, parent) in set().union(*_taken(table)):
+            # **꺼내는 행의 칸도 절을 세우지 않는다** (D-146) — 그 행은 표
+            # 밖이고, 제목 하나뿐인 행의 제목은 바깥 열에서 절을 연다
             cells[owner].extend(seq)
         else:
             cells[owner].extend(_nest(seq))

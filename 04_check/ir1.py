@@ -50,6 +50,21 @@ I1′ 은 통과한다. 이 스냅샷은 그때 **결과가 달라졌다는 사�
 묶음이 되지 않는다** — 본문 제목은 절을 열어야 하는데 행 한 줄 안에서는 열
 수 없다. 기댓값은 **글자로 적는다** — 제품 코드에서 유도하지 않는다.
 
+## 합성 증인 — 가장자리 전폭 행 꺼내기도 M 이 한다 (D-146)
+
+데이터 표의 맨 앞 · 맨 뒤 전폭 행(R1 계획의 `r1_cut`)은 IR₁ 에서 **표 밖**
+이다. 꺼낸 행의 칸 내용은 표 묶음 앞 · 뒤에 원래 순서대로 놓이고, 표
+묶음에는 남는 행만 남는다. 그래서 **문단 하나뿐인 꺼낸 행의 제목**은 바깥
+열에서 **본문 절**을 열고, 그 절은 표의 나머지와 표 뒤의 본문까지 담는다.
+문단이 여럿인 꺼낸 행은 행 묶음 하나로 남고 그 안의 제목은 절을 열지 않는다
+(F-30 의 "칸에 문단이 하나일 때만 제목").
+
+잎 순서(I1′ (c))를 지키려고 **표 노드와 앞 캡션**은 앞 토막을 꺼냈을 때
+표 묶음 앞에 놓이고, **버리는 행**(`r1_drop`)은 꺼낸 행과 표 가장자리
+사이에 있을 때만 함께 나간다 — 나머지는 지금처럼 표 묶음 안에 남는다.
+꺼낸 행이 없는 표(버리는 행만 있는 표)는 그대로다. 기댓값은 **글자로
+적는다** — 제품 코드에서 유도하지 않는다.
+
 ## 갱신
 
     PYTHONPATH=03_src python3 04_check/ir1.py --update
@@ -143,6 +158,61 @@ UNWRAP_EXPECT = (
 )
 
 
+# 가장자리 전폭 행 꺼내기 증인 (D-146) — `(경로, 태그, 수준, 부모, 표 표시)`.
+#
+#     body[1]  데이터 표 · 6행 — r0 버림 · r1 꺼냄(제목 `나` 하나) · r2 버림 ·
+#              r3 본문 · r4 꺼냄(문단 둘 · 그 하나가 제목 `다`) · r5 버림
+#     body[3]  데이터 표 · 버리는 행만 있다 — 그대로 표 묶음이다
+CUT_NODES = (
+    ("body[0]", "heading", "1", "body", ()),
+    ("body[1]", "table", "data", "body",
+     (("r1_cut", "1,4"), ("r1_drop", "0,2,5"))),
+    ("body[1].r0c0[0]", "artifact", "", "body[1].r0c0", ()),
+    ("body[1].r1c0[0]", "heading", "2", "body[1].r1c0", ()),
+    ("body[1].r2c0[0]", "artifact", "", "body[1].r2c0", ()),
+    ("body[1].r3c0[0]", "text", "", "body[1].r3c0", ()),
+    ("body[1].r3c1[0]", "text", "", "body[1].r3c1", ()),
+    ("body[1].r4c0[0]", "heading", "3", "body[1].r4c0", ()),
+    ("body[1].r4c0[1]", "text", "", "body[1].r4c0", ()),
+    ("body[1].r5c0[0]", "artifact", "", "body[1].r5c0", ()),
+    ("body[2]", "text", "", "body", ()),
+    ("body[3]", "table", "data", "body", (("r1_drop", "0"),)),
+    ("body[3].r0c0[0]", "artifact", "", "body[3].r0c0", ()),
+    ("body[3].r1c0[0]", "text", "", "body[3].r1c0", ()),
+)
+# 기대 트리 — `(깊이, 종류, 경로)` 열. **글자로 적는다.**
+#
+#     r0 · r1   꺼낸 행 r1 앞의 버리는 행 r0 은 함께 나간다 · 표 노드도 앞에
+#     `나`      본문 절을 연다 (수준 2 > 1) — 표의 나머지 · 꼬리 행 · 표 뒤
+#               본문 · 다음 표까지 담는다
+#     r2        꺼낸 행 r1 **뒤**의 버리는 행 — 표 묶음에 남는다
+#     r4        문단이 둘이라 행 묶음 — 제목 `다` 는 절을 열지 않는다
+#     r5        꺼낸 행 r4 뒤의 버리는 행 — 함께 나간다
+CUT_EXPECT = (
+    (0, "[section]", "body[0]"),
+    (1, "node", "body[0]"),
+    (1, "node", "body[1]"),
+    (1, "[row]", "body[1].r0"),
+    (2, "node", "body[1].r0c0[0]"),
+    (1, "[section]", "body[1].r1c0[0]"),
+    (2, "node", "body[1].r1c0[0]"),
+    (2, "[table]", "body[1]"),
+    (3, "node", "body[1].r2c0[0]"),
+    (3, "node", "body[1].r3c0[0]"),
+    (3, "node", "body[1].r3c1[0]"),
+    (2, "[row]", "body[1].r4"),
+    (3, "node", "body[1].r4c0[0]"),
+    (3, "node", "body[1].r4c0[1]"),
+    (2, "[row]", "body[1].r5"),
+    (3, "node", "body[1].r5c0[0]"),
+    (2, "node", "body[2]"),
+    (2, "[table]", "body[3]"),
+    (3, "node", "body[3]"),
+    (3, "node", "body[3].r0c0[0]"),
+    (3, "node", "body[3].r1c0[0]"),
+)
+
+
 def _docs():
     found = glob.glob(os.path.join(ROOT, "00_test", "**", "*.docx"),
                       recursive=True)
@@ -212,22 +282,32 @@ def _shape(group, depth, out):
     return out
 
 
-def _unwrap_witness():
-    """배치 표 해체 증인 (D-145). 어긋난 줄을 돌려준다."""
+def _tree_witness(rows, expect):
+    """합성 태그 열을 `tree.build` 에 넣어 기대 트리와 견준다. 어긋난 줄."""
     nodes = tuple(
         refined.Node(path=path, tag=tag, detail=detail, parent=parent,
                      text="" if tag == "table" else path, attrs=attrs)
-        for path, tag, detail, parent, attrs in UNWRAP_NODES)
+        for path, tag, detail, parent, attrs in rows)
     got = tuple(_shape(tree.build(nodes), 0, []))
-    if got == UNWRAP_EXPECT:
+    if got == expect:
         return []
     bad = []
-    for index in range(max(len(got), len(UNWRAP_EXPECT))):
-        left = UNWRAP_EXPECT[index] if index < len(UNWRAP_EXPECT) else None
+    for index in range(max(len(got), len(expect))):
+        left = expect[index] if index < len(expect) else None
         right = got[index] if index < len(got) else None
         if left != right:
             bad.append("%d줄 — 기대 %s · 실제 %s" % (index + 1, left, right))
     return bad
+
+
+def _unwrap_witness():
+    """배치 표 해체 증인 (D-145). 어긋난 줄을 돌려준다."""
+    return _tree_witness(UNWRAP_NODES, UNWRAP_EXPECT)
+
+
+def _cut_witness():
+    """가장자리 전폭 행 꺼내기 증인 (D-146). 어긋난 줄을 돌려준다."""
+    return _tree_witness(CUT_NODES, CUT_EXPECT)
 
 
 def _render() -> str:
@@ -277,7 +357,16 @@ def main(argv) -> int:
     else:
         print("배치 표 해체 증인 (D-145) — 맞음 %d/%d줄"
               % (len(UNWRAP_EXPECT), len(UNWRAP_EXPECT)))
-    bad = bad + unwrap
+    cut = _cut_witness()
+    if cut:
+        print("가장자리 전폭 행 꺼내기 증인 (D-146) — **어긋남 %d줄** (기대 %d줄)"
+              % (len(cut), len(CUT_EXPECT)))
+        for line in cut:
+            print("   " + line)
+    else:
+        print("가장자리 전폭 행 꺼내기 증인 (D-146) — 맞음 %d/%d줄"
+              % (len(CUT_EXPECT), len(CUT_EXPECT)))
+    bad = bad + unwrap + cut
     if not os.path.exists(FROZEN):
         print("IR₁ 스냅샷이 없다. --update 로 만든다")
         return 1
