@@ -1009,6 +1009,61 @@ def probe_cell_head() -> List[str]:
     return bad
 
 
+# ── 합성 증인 ⑪ — **칸 안의 캡션 문단은 칸에서 한 번만 나간다** (F-87 · Q-110) ──
+#
+# 표로 남는 데이터 표의 머리 행 칸마다 캡션 스타일 문단을 하나씩 둔다. 그
+# 문단은 **칸 글자**다 — 표 캡션으로 표 앞뒤에 한 번 더 내면 같은 글자가
+# 두 번 나간다 (AGENTS.md §6.6 의 "2번 이상 = 중복"). 표 앞의 캡션 문단은
+# **표 자신의 캡션**(칸 밖에서 표를 가리키는 것)이고 그대로 표 앞에 나간다.
+#
+#     표 앞 캡션 문단          → `**…**` 한 줄 — 표 자신의 캡션
+#     머리 행 칸의 캡션 문단 둘  → 표 칸 안에만 — 출력에 **한 번**
+#
+# 칸 캡션을 다시 표 캡션으로 내는 변이와 표 자신의 캡션까지 빼는 변이를
+# 함께 가른다. 넣는 글자와 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+CELL_CAP_IN = ("머리 문단이다. 이 문서는 칸 안에 캡션 문단이 든 표 하나를 담는다.",
+               "표 1. 칸 안 캡션 표", "칸 캡션 A", "칸 캡션 B", "값 1", "값 2",
+               "꼬리 문단이다.")
+CELL_CAP_ONCE = ("칸 캡션 A", "칸 캡션 B")
+CELL_CAP_OUT = (
+    "머리 문단이다. 이 문서는 칸 안에 캡션 문단이 든 표 하나를 담는다.",
+    "**표 1. 칸 안 캡션 표**",
+    "| 칸 캡션 A | 칸 캡션 B |",
+    "| --- | --- |",
+    "| 값 1 | 값 2 |",
+    "꼬리 문단이다.",
+)
+CAPTION_STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                  '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+                  'wordprocessingml/2006/main">'
+                  '<w:style w:styleId="Caption"><w:name w:val="caption"/>'
+                  '</w:style></w:styles>')
+
+
+def probe_cell_caption() -> List[str]:
+    """합성 증인 ⑪. **칸 안의 캡션 문단이 출력에 한 번만 나가는가.**"""
+    head, caption, left, right, one, two, tail = CELL_CAP_IN
+    table = ("<w:tbl><w:tblPr/><w:tblGrid>"
+             + '<w:gridCol w:w="2000"/>' * 2 + "</w:tblGrid>"
+             + "<w:tr>" + _w_cell(_w_styled(left, "Caption"))
+             + _w_cell(_w_styled(right, "Caption")) + "</w:tr>"
+             + "<w:tr>" + _w_cell(_w_para(one)) + _w_cell(_w_para(two))
+             + "</w:tr></w:tbl>")
+    body = (_w_para(head) + _w_styled(caption, "Caption") + table
+            + _w_para(tail))
+    lines = _body_lines(_witness_zip("cellcap.docx", body, CAPTION_STYLES))
+    bad = []
+    text = "\n".join(lines)
+    for mark in CELL_CAP_ONCE:
+        if text.count(mark) != 1:
+            bad.append("합성⑪ — 칸 캡션 %r 가 출력에 %d번이다 (기대 1번)"
+                       % (mark, text.count(mark)))
+    if lines != CELL_CAP_OUT:
+        bad.append("합성⑪ — 본문 줄이 %s 다 (기대 %s)"
+                   % (list(lines), list(CELL_CAP_OUT)))
+    return bad
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 자르지 않는다** (D-48).
 
@@ -1441,6 +1496,15 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ⑩ 통과 — 칸 안 제목은 태그를 지킨 채 절을 열지 않고 "
           "`**…**` 로 나간다")
+    note = probe_cell_caption()
+    if note:
+        print()
+        print("── 합성 증인 ⑪ (칸 안 캡션 · F-87) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑪ 통과 — 칸 안의 캡션 문단은 칸에서 한 번만 나가고 "
+          "표 자신의 캡션은 표 앞에 나간다")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

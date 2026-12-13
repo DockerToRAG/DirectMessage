@@ -967,8 +967,13 @@ def _table(group: tree.Group, pen: _Pen,
     out = _marked(pen.node.get(group.head)) if head is not None else []
     # **캡션을 앞뒤로 가른다.** 표가 한 블록이라 그 바깥에 둘 자리가 앞
     # 또는 뒤뿐이기 때문이다 (F-78 · D-92 — 표로 나가는 퇴화 표도 여기 온다)
+    #
+    # 가르는 것은 **표 자신의 캡션**(칸 밖에서 표를 가리키는 것)뿐이다. 칸
+    # 안의 캡션 문단은 칸 글자이고 `_data_table` 이 칸에서 낸다 — 표 캡션
+    # 으로 한 번 더 내면 같은 글자가 두 번 나간다 (F-87)
     captions = [m for m in group.members
-                if not isinstance(m, tree.Group) and m.tag == "caption"]
+                if not isinstance(m, tree.Group) and m.tag == "caption"
+                and not _in_cell(m.path, group.head)]
     # **배치된 순서**로 가른다. 경로 번호로 보면 Materialize 의 M2′ 가
     # 옮긴 것을 무시한다 — 실측으로 `표 2` 캡션이 표 뒤로 밀렸다
     order = [m.path for m in group.members if not isinstance(m, tree.Group)]
@@ -984,6 +989,11 @@ def _table(group: tree.Group, pen: _Pen,
     for item in after:
         out.extend(_member(item, pen, notes))
     return out
+
+
+def _in_cell(path: str, table: str) -> bool:
+    """그 경로가 이 표의 칸 안인가 — 표 경로 뒤가 `.rNcM` 으로 이어진다."""
+    return path.startswith(table) and bool(_CELL.match(path[len(table):]))
 
 
 def _nested_label(head) -> Optional[ir2.Paragraph]:
