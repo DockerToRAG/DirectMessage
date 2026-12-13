@@ -96,12 +96,6 @@ def _blocks(page: str):
     lines = page.splitlines()
     out = []
     index = 0
-    # frontmatter 는 블록이 아니다 — 메타데이터이고 답안에는 없다
-    if lines and lines[0].strip() == "---":
-        for cut in range(1, len(lines)):
-            if lines[cut].strip() == "---":
-                index = cut + 1
-                break
     while index < len(lines):
         raw = lines[index]
         body = raw.strip()
@@ -201,8 +195,8 @@ def _parent(blocks):
 def _unroot(want, got):
     """**뿌리 제목을 무시한다.**
 
-    답안은 파일 이름을 `#` 로 쓰고 그 아래를 전부 `##` 로 둔다. 우리는 표지
-    제목을 frontmatter 에 두므로 그 제목이 없다. 한쪽에만 있는 **뿌리**는
+    답안은 파일 이름을 `#` 로 쓰고 그 아래를 전부 `##` 로 둔다. 우리 출력에는
+    그 제목(파일 이름)이 없다. 한쪽에만 있는 **뿌리**는
     비교에서 빼고, 그것을 부모로 가리키던 제목은 부모가 `None` 이 된다.
     """
     roots = [k for k, v in want.items() if v is None]

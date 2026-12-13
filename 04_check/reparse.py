@@ -25,7 +25,7 @@ F-80(지금 출력의 비정준 꼴 장부) · F-83.
 
 읽는 것은 **우리 정준형**과, 그 글자를 GFM 이 다르게 읽게 만드는 꼴이다.
 
-    블록    머리글(YAML 두 열 · 목록 열 둘) · ATX 제목 · 문단 · 인용 · 목록(`-` `+` `*` ·
+    블록    ATX 제목 · 문단 · 인용 · 목록(`-` `+` `*` ·
            `N.` `N)`) · GFM 표 · 쪽 표식 `[Page_n]` · 각주 정의 `[^n]:` ·
            수식 블록 `$$… \tag{n}$$`. 그리고 정준형이 쓰지 않는 블록 —
            가로줄 · 밑줄 제목 · 울타리 코드 · 들여 쓴 코드 · HTML 블록 ·
@@ -44,7 +44,6 @@ F-80(지금 출력의 비정준 꼴 장부) · F-83.
 
     블록            문서의 블록 하나. 목록은 **항목 하나씩** 따로 찍어 견준다
     이웃 블록 사이    블록마다 되읽은 것을 이은 열 ≠ 문서 전체를 되읽은 것
-    머리글           YAML 두 열 · 머리말·꼬리말 목록 열 둘 (D-140)
 
 블록 하나를 찍는 것은 E 다 (`emit._write` 에 블록 하나만 든 문서). 블록 글자를
 빈 줄로 이은 것이 E 의 문서 출력과 **바이트로 같은지** 먼저 확인한다 — 다르면
@@ -73,7 +72,6 @@ F-80(지금 출력의 비정준 꼴 장부) · F-83.
 | 항목 안 이음 줄 | 항목에 여러 줄로 찍히는 블록 — D-149 보강 뒤로 첫 블록의 표는 왕복한다 | 단위 | F-80 · Q-94 |
 | 글자 표지 오독 | 블록 뼈대가 같고, 글자에 `<` `&` `\` `` ` `` `$` `[` | 단위 | 카드 밖 |
 | 이웃 목록 합침 | 이웃한 같은 종류 목록 — 합쳐 보면 문서 전체를 되읽은 것과 같다 | 쌍 | 카드 밖 |
-| 머리글 | YAML 이 다르게 읽는 값 (값 안의 줄바꿈 · 피하지 않은 `"` …) | 문서 | 카드 밖 |
 
 "카드 밖" 은 F-80 의 장부에 없고 이 검사가 처음 센 갈래다.
 
@@ -102,14 +100,22 @@ IR₂ 하나와 E 가 찍을 글자를 글자로 적는다. "항목 둘째 블�
 어긋남을 세는 자리로 남는다.
 
 절 트리도 같다 — 손으로 만든 IR₁ 트리와 IR₂ 로 갈래마다 하나씩, 그리고
-`.docx` 하나를 제품 전체로 돌려 제목 줄 · 머리글 · 접힘 기록 · 절 트리를
-글자로 견주는 제품 증인 하나 (Title · 수준 건너뜀 · 글자 없는 제목 · 6 넘는
-깊이).
+`.docx` 하나를 제품 전체로 돌려 제목 줄 · 접힘 기록 · 절 트리를 글자로
+견주는 제품 증인 하나 (Title · 수준 건너뜀 · 글자 없는 제목 · 6 넘는 깊이).
 
-머리말·꼬리말 → 머리글(D-140 · Q-97)도 제품 증인 하나다 — 머리말 둘 ·
-꼬리말 하나를 가진 `.docx` 를 제품 전체로 돌려 머리글 줄 · 되읽은 머리글 ·
-왕복을 글자로 견준다 (표 칸 · 글상자 · 같은 글자 · 쪽 번호 필드 · 인라인
-`w:sdt` 안의 쪽 번호 · 코드 범위 · 공백 접기 · `"` 와 `\`).
+## 머리글 — **없다** (D-151 · Q-114)
+
+출력은 첫 본문 블록부터다 — 머리글(YAML frontmatter)을 내지 않는다. 그래서
+머리글을 보던 자리를 **그 기능과 함께** 지웠다: G 의 머리글 읽기 · 갈래
+"머리글" · 머리글 증인 넷(줄 머리 표지 값 `[제목]` · 목록 값의 `"` 와 `\` ·
+값 안의 줄바꿈 · 머리말·꼬리말 → 머리글 제품 증인) · 절 트리 제품 증인의
+머리글 견주기. 지킬 기능이 없어져서 지운 것이고 **기댓값을 늦춘 것이
+아니다** (AGENTS.md §6.5 의 "기대값 완화" 와 구별한다).
+
+머리글이 다시 나타나면 빨간불이다 — G 가 머리글을 읽지 않으므로 그 줄은
+본문 블록으로 읽혀 어긋나고, 제품 증인 하나("머리글 없음")가 문서 속성
+제목과 머리말을 가진 `.docx` 의 출력 전체를 글자로 견준다 (첫 줄이 `---`
+가 아니다).
 
     PYTHONPATH=03_src python3 04_check/reparse.py
     PYTHONPATH=03_src python3 04_check/reparse.py <경로...>   # 외부 코퍼스
@@ -909,63 +915,6 @@ def _finish(seq):
 
 # ── G — 문서 ────────────────────────────────────────────────────────────
 
-_YAML_BAD = re.compile(r"^(?:[\[\]{},#&*!|>'\"%@`]|[-?:](?:\s|$))|:\s|\s#|:$")
-# YAML 큰따옴표 값 — 안에는 맨 `"` · `\` 가 없고 피한 것은 `\"` · `\\` 뿐이다.
-# 다른 이스케이프(`\n` · `\t` …)는 우리 정준형이 쓰지 않는다
-_YAML_QUOTED = re.compile(r'^"((?:[^"\\]|\\["\\])*)"$')
-# 머리글의 목록 열 (D-140). 값은 언제나 큰따옴표다
-_FRONT_LISTS = ("page_header", "page_footer")
-
-
-def _quoted(value: str):
-    """큰따옴표 값 하나 → 글자. 우리 정준형이 아니면 None."""
-    found = _YAML_QUOTED.match(value)
-    if not found:
-        return None
-    return re.sub(r'\\(["\\])', r"\1", found.group(1))
-
-
-def _scalar(value: str):
-    """머리글 값 하나. YAML 이 우리 글자 그대로 읽지 않는 꼴이면 None."""
-    if value.startswith('"'):
-        return _quoted(value)
-    if not value or value != value.strip() or _YAML_BAD.search(value):
-        return None
-    return value
-
-
-def _front_of(lines):
-    """머리글 줄(앞뒤 `---` 를 뺀 것) → 머리글 모양. 정준형이 아니면 None 칸.
-
-    두 열은 `열: 값` 한 줄이고, 목록 열은 `열:` 한 줄 뒤에 `  - "값"` 줄이
-    하나 이상 온다. 같은 열이 두 번 · 모르는 열 · 빈 목록 · 읽지 못하는 값은
-    정준형이 아니다.
-    """
-    values, lists, ok, current = {}, {}, True, None
-    for line in lines:
-        if current is not None and line.startswith("  - "):
-            got = _quoted(line[4:])
-            ok = ok and got is not None
-            lists[current].append(got)
-            continue
-        current = None
-        if line.endswith(":") and line[:-1] in _FRONT_LISTS:
-            ok = ok and line[:-1] not in lists
-            current = line[:-1]
-            lists[current] = []
-            continue
-        key, sep, value = line.partition(": ")
-        got = _scalar(value)
-        if (not sep or key not in ("source_file", "doc_title")
-                or key in values or got is None):
-            ok = False
-        values[key] = got
-    if not ok or "source_file" not in values or not all(lists.values()):
-        return ("Front", None, None, None, None)
-    return ("Front", values["source_file"], values.get("doc_title", ""),
-            tuple(lists.get("page_header", ())),
-            tuple(lists.get("page_footer", ())))
-
 
 def labels_of(lines) -> frozenset:
     """문서의 각주 정의 이름 — 참조 `[^n]` 는 정의가 있을 때만 참조다."""
@@ -974,16 +923,11 @@ def labels_of(lines) -> frozenset:
 
 
 def document_of(markdown: str):
-    """G — Markdown 전체 → (머리글 모양, 블록 모양 열)."""
+    """G — Markdown 전체 → 블록 모양 열. 머리글은 읽지 않는다 (D-151)."""
     lines = markdown.split("\n")
     if lines and lines[-1] == "":
         lines.pop()
-    front, body = ("Front", None, None, None, None), lines
-    if lines and lines[0] == "---" and "---" in lines[1:]:
-        end = lines.index("---", 1)
-        front = _front_of(lines[1:end])
-        body = lines[end + 1:]
-    return front, tuple(_blocks([(t, False) for t in body], labels_of(body)))
+    return tuple(_blocks([(t, False) for t in lines], labels_of(lines)))
 
 
 def blocks_of(text: str, labels=frozenset()):
@@ -1307,9 +1251,8 @@ RULES = (
     ("글자 표지 오독", _r_misread),
 )
 NEIGHBOR = "이웃 목록 합침"
-FRONT = "머리글"
 OUTSIDE = "갈래 밖"
-NAMES = tuple(name for name, _ in RULES) + (NEIGHBOR, FRONT)
+NAMES = tuple(name for name, _ in RULES) + (NEIGHBOR,)
 
 
 def classify(want, got):
@@ -1373,14 +1316,13 @@ def tally(document: ir2.Document, markdown: str, name: str) -> Tally:
     """문서 하나를 견준다. `markdown` 은 E 가 그 문서를 찍은 글자다."""
     out = Tally()
     out.docs = 1
-    head = printed(document.front, None)
-    texts = [printed(document.front, block) for block in document.blocks]
+    texts = [printed(block) for block in document.blocks]
     shown = [text for text in texts if text.strip()]
-    if markdown != head + ("\n\n" + "\n\n".join(shown) if shown else "") + "\n":
+    if markdown != "\n\n".join(shown) + "\n":
         out.broken.append("%s — 블록 글자를 이은 것이 E 의 문서 출력과 다르다"
                           % name)
         return out
-    front, whole = document_of(markdown)
+    whole = document_of(markdown)
     labels = labels_of(markdown.split("\n"))
     parts = []
     for block, text in zip(document.blocks, texts):
@@ -1395,15 +1337,14 @@ def tally(document: ir2.Document, markdown: str, name: str) -> Tally:
         for unit in units:
             want = shape_block(unit)
             mine = (got if unit is block
-                    else blocks_of(printed(document.front, unit), labels))
+                    else blocks_of(printed(unit), labels))
             if mine == (want,):
                 continue
             missed += 1
             kind, count = classify(want, mine)
             out.count[kind] += count
             if kind == OUTSIDE:
-                out.outside.append((name, block.src,
-                                    printed(document.front, unit)[:120]))
+                out.outside.append((name, block.src, printed(unit)[:120]))
         if not missed:
             # 항목은 따로 왕복하는데 목록 전체가 어긋난다 — 갈래가 없다
             out.count[OUTSIDE] += 1
@@ -1416,10 +1357,6 @@ def tally(document: ir2.Document, markdown: str, name: str) -> Tally:
         else:
             out.count[OUTSIDE] += 1
             out.outside.append((name, "", "블록 사이"))
-    want_front = ("Front", document.front.source_file, document.front.doc_title,
-                  document.front.page_header, document.front.page_footer)
-    if front != want_front:
-        out.count[FRONT] += 1
     return out
 
 
@@ -1470,7 +1407,7 @@ def outline_tally(entries, document: ir2.Document, markdown: str,
     for entry in entries:
         if entry[1] == "section" and not entry[5]:
             count["글자 없는 제목의 절"] += 1
-    _, blocks = document_of(markdown)
+    blocks = document_of(markdown)
     seen = [block[1] for block in blocks if block[0] == "Heading"]
     srcs = [block.src for block in document.blocks
             if isinstance(block, ir2.Heading)]
@@ -1543,16 +1480,10 @@ def outline_of(root):
     return tuple(out)
 
 
-def printed(front: ir2.Front, block) -> str:
-    """E 가 블록 하나를 찍은 글자. `block` 이 None 이면 머리글만 (끝 줄바꿈 뺌)."""
+def printed(block) -> str:
+    """E 가 블록 하나를 찍은 글자 (끝 줄바꿈 뺌). 글자가 없는 블록이면 빈 값."""
     from word2md import emit
-    head = emit._write(ir2.Document(front=front, blocks=()))[:-1]
-    if block is None:
-        return head
-    whole = emit._write(ir2.Document(front=front, blocks=(block,)))
-    if whole == head + "\n":
-        return ""
-    return whole[len(head) + 2:-1]
+    return emit._write(ir2.Document(blocks=(block,)))[:-1]
 
 
 def written(document: ir2.Document) -> str:
@@ -1593,10 +1524,8 @@ def render(path: str):
 _T, _P = ir2.Text, ir2.Paragraph
 
 
-def _doc(*blocks, title=""):
-    return ir2.Document(front=ir2.Front(source_file="witness.docx",
-                                        doc_title=title),
-                        blocks=tuple(blocks))
+def _doc(*blocks):
+    return ir2.Document(blocks=tuple(blocks))
 
 
 def _entry(marker, *blocks):
@@ -1665,19 +1594,6 @@ WITNESSES = (
      _doc(ir2.List(items=(_entry("-", _P(inlines=(_T(text="가"),))),)),
           ir2.List(items=(_entry("-", _P(inlines=(_T(text="나"),))),))),
      {"이웃 목록 합침": 1}),
-    # 줄 머리 YAML 표지로 시작하는 값은 큰따옴표로 감싼다 (Q-97 — 전에는 이
-    # 꼴이 이 갈래의 증인이었다). 목록 값은 언제나 감싸고 안의 `"` · `\` 를
-    # 피한다 (D-140)
-    ("머리글 · 줄 머리 표지", _doc(_P(inlines=(_T(text="본문"),)),
-                             title="[제목]"), {}),
-    ("머리글 · 목록",
-     ir2.Document(front=ir2.Front(source_file="witness.docx",
-                                  page_header=('a "b"', "c\\d"),
-                                  page_footer=("[e]",)),
-                  blocks=(_P(inlines=(_T(text="본문"),)),)), {}),
-    # E 는 값 안의 줄바꿈을 피하지 않는다 — 머리글이 줄로 갈라진다
-    ("머리글", _doc(_P(inlines=(_T(text="본문"),)), title="위\n아래"),
-     {"머리글": 1}),
     ("갈래 밖", _doc(_P(inlines=(ir2.Code(text="a`b"),))), {OUTSIDE: 1}),
 )
 
@@ -1796,9 +1712,6 @@ OUTLINE_IN = (("Title", "문서 제목"), ("Heading1", "가"), ("", "가 본문"
 OUTLINE_OUT = ("# 문서 제목", "## 가", "가 본문", "### 나", "### 다", "## 라",
                "### 마", "#### 바", "##### 사", "###### 아", "###### 자")
 OUTLINE_FOLDED = (("body[11]", 7),)
-# 머리글 — 문서 속성 제목이 없으면 글자 있는 첫 제목이다. 문서 제목도 제목으로
-# 센다 (대체 채우기는 그대로 — Q-92 카드 §5 · 회의록 열린 질문 8)
-OUTLINE_FRONT = ("Front", "outline.docx", "문서 제목", (), ())
 _OUTLINE_STYLES = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles '
     'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
@@ -1888,98 +1801,53 @@ def _outline_witnesses():
     )
 
 
-# 머리말·꼬리말 → 머리글 — 제품 증인 (D-140 · Q-97). 넣는 글자와 기댓값을
+# 머리글 없음 — 제품 증인 (D-151 · Q-114). 출력은 **첫 본문 블록부터**다.
+# 머리글(YAML frontmatter)이 다시 나타나면 첫 줄이 `---` 가 된다. 머리글이
+# 있던 때 그 값이 되던 둘 — 문서 속성 제목(`dc:title`)과 머리말 글자 — 을
+# 넣는다. 머리말 글자는 본문에도 나가지 않는다 (D-140). 넣는 글자와 기댓값을
 # **따로 글자로 적는다** (AGENTS.md §6-5).
 #
-#     header1  문단 `문서번호 A-1` · 1×2 표 (`개정 "2"` · `C:\d`) · 같은 문단
-#     header2  같은 문단 · 글자 없는 닻 문단의 글상자 `상자 글`
-#     footer1  `- {PAGE 3} -` · `{NUMPAGES 9}` 하나뿐 · 인라인 `w:sdt` 안의
-#              `쪽 {PAGE 7}` · `회사⇥⇥{STYLEREF 1장}` ·
-#              `{IF {DOCPROPERTY Final} = … 최종}`
+#     docProps/core.xml   dc:title `속성 제목`
+#     word/header1.xml    문단 `머리말 글자`
+#     word/document.xml   문단 `본문 문단이다.`
 #
-# 기대 — 파트는 경로 순서 · 파트 안은 문서 순서(표 칸 · 글상자 포함) · 같은
-# 글자는 한 번 · 쪽 번호 필드(PAGE · NUMPAGES · SECTIONPAGES)의 결과와 모든
-# 필드의 코드 범위를 뺀다(인라인 `w:sdt` 안도) · 공백을 접는다 · 비면 내지
-# 않는다 · 값은 언제나 큰따옴표이고 안의 `"` · `\` 를 피한다
-HF_FRONT = ("Front", "hf.docx", "",
-            ("문서번호 A-1", '개정 "2"', "C:\\d", "상자 글"),
-            ("- -", "쪽", "회사 1장", "최종"))
-HF_LINES = ("---", "source_file: hf.docx",
-            "page_header:", '  - "문서번호 A-1"', '  - "개정 \\"2\\""',
-            '  - "C:\\\\d"', '  - "상자 글"',
-            "page_footer:", '  - "- -"', '  - "쪽"', '  - "회사 1장"',
-            '  - "최종"',
-            "---")
-_HF_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
+# 기대 — 첫 블록은 쪽 표식 `[Page_1]` 이고(쪽 패스 · 골든 넷도 그렇다) 그
+# 뒤가 본문 문단이다. 제목 · 머리말 글자는 어디에도 없다
+BARE_TITLE = "속성 제목"
+BARE_HEADER = "머리말 글자"
+BARE_BODY = "본문 문단이다."
+BARE_OUT = "[Page_1]\n\n본문 문단이다.\n"
 
 
-def _hf_field(code: str, result: str) -> str:
-    """복합 필드 하나 — 코드와 결과 글자."""
-    return ('<w:r><w:fldChar w:fldCharType="begin"/></w:r>'
-            '<w:r><w:instrText xml:space="preserve"> %s </w:instrText></w:r>'
-            '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
-            '<w:r><w:t xml:space="preserve">%s</w:t></w:r>'
-            '<w:r><w:fldChar w:fldCharType="end"/></w:r>' % (code, result))
-
-
-def _hf_docx() -> str:
-    """머리말·꼬리말 제품 증인의 `.docx`. 저장소 밖에 쓴다."""
+def _bare_docx() -> str:
+    """머리글 없음 제품 증인의 `.docx`. 저장소 밖에 쓴다."""
     w = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/'
          'main"')
     head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-
-    def para(*runs):
-        return "<w:p>%s</w:p>" % "".join(runs)
-
-    def text(body):
-        return '<w:r><w:t xml:space="preserve">%s</w:t></w:r>' % body
-
-    header1 = (para(text("문서번호 A-1"))
-               + "<w:tbl><w:tr><w:tc>%s</w:tc><w:tc>%s</w:tc></w:tr></w:tbl>"
-               % (para(text('개정 "2"')), para(text("C:\\d")))
-               + para(text("문서번호 A-1")))
-    header2 = (para(text("문서번호 A-1"))
-               + para("<w:r><w:drawing><w:txbxContent>%s</w:txbxContent>"
-                      "</w:drawing></w:r>" % para(text("상자 글"))))
-    footer1 = (para(text("- "), _hf_field("PAGE", "3"), text(" -"))
-               + para('<w:fldSimple w:instr=" NUMPAGES ">%s</w:fldSimple>'
-                      % text("9"))
-               + para("<w:sdt><w:sdtContent>%s%s</w:sdtContent></w:sdt>"
-                      % (text("쪽 "), _hf_field("PAGE", "7")))
-               + para(text("회사"), "<w:r><w:tab/></w:r><w:r><w:tab/></w:r>",
-                      _hf_field("STYLEREF 1", "1장"))
-               + para('<w:r><w:fldChar w:fldCharType="begin"/></w:r>'
-                      '<w:r><w:instrText xml:space="preserve"> IF '
-                      '</w:instrText></w:r>'
-                      + _hf_field("DOCPROPERTY Status", "Final")
-                      + '<w:r><w:instrText xml:space="preserve"> = "Final" '
-                      '"최종" "초안" </w:instrText></w:r>'
-                      '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
-                      + text("최종")
-                      + '<w:r><w:fldChar w:fldCharType="end"/></w:r>'))
-    rels = "".join('<Relationship Id="rId%d" Type="%s%s" Target="%s.xml"/>'
-                   % (n, _HF_REL, kind, name) for n, kind, name in
-                   ((1, "header", "header1"), (2, "header", "header2"),
-                    (3, "footer", "footer1")))
+    para = '<w:p><w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
     where = _scratch()
-    path = os.path.join(where, "hf.docx")
+    path = os.path.join(where, "bare.docx")
     with zipfile.ZipFile(path, "w") as handle:
         for name, data in _PACKAGE:
             handle.writestr(name, data)
         handle.writestr(
+            "docProps/core.xml",
+            head + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats'
+            '.org/package/2006/metadata/core-properties" xmlns:dc="http://'
+            'purl.org/dc/elements/1.1/"><dc:title>%s</dc:title>'
+            '</cp:coreProperties>' % BARE_TITLE)
+        handle.writestr(
             "word/_rels/document.xml.rels",
             head + '<Relationships xmlns="http://schemas.openxmlformats.org/'
-            'package/2006/relationships">%s</Relationships>' % rels)
+            'package/2006/relationships"><Relationship Id="rId1" Type="http://'
+            'schemas.openxmlformats.org/officeDocument/2006/relationships/'
+            'header" Target="header1.xml"/></Relationships>')
         handle.writestr(
             "word/document.xml",
             head + "<w:document %s><w:body>%s</w:body></w:document>"
-            % (w, para(text("본문 문단이다."))))
+            % (w, para % BARE_BODY))
         handle.writestr("word/header1.xml",
-                        head + "<w:hdr %s>%s</w:hdr>" % (w, header1))
-        handle.writestr("word/header2.xml",
-                        head + "<w:hdr %s>%s</w:hdr>" % (w, header2))
-        handle.writestr("word/footer1.xml",
-                        head + "<w:ftr %s>%s</w:ftr>" % (w, footer1))
+                        head + "<w:hdr %s>%s</w:hdr>" % (w, para % BARE_HEADER))
     return path
 
 
@@ -1992,7 +1860,7 @@ def witness():
         if got.broken or seen != want:
             bad.append("%s — %s (기대 %s)" % (name, seen or got.broken, want))
     for name, document, want in LATE + SECOND:
-        shown = printed(document.front, document.blocks[0])
+        shown = printed(document.blocks[0])
         if shown != want:
             bad.append("%s — E 가 %r 를 찍는다 (기대 %r)" % (name, shown, want))
         got = tally(document, written(document), name)
@@ -2006,7 +1874,7 @@ def witness():
         if seen != want:
             bad.append("%s — %s (기대 %s)" % (name, seen, want))
     document, markdown, root, folded = render(_outline_docx())
-    lines = tuple(line for line in markdown.split("---", 2)[-1].split("\n")
+    lines = tuple(line for line in markdown.split("\n")
                   if line.strip() and not line.startswith("[Page_"))
     if lines != OUTLINE_OUT:
         bad.append("절 트리 제품 증인 — 본문 줄이 %s (기대 %s)"
@@ -2014,10 +1882,6 @@ def witness():
     if folded != OUTLINE_FOLDED:
         bad.append("절 트리 제품 증인 — 접힘 기록이 %s (기대 %s)"
                    % (list(folded), list(OUTLINE_FOLDED)))
-    front = document_of(markdown)[0]
-    if front != OUTLINE_FRONT:
-        bad.append("절 트리 제품 증인 — 머리글이 %s (기대 %s)"
-                   % (front, OUTLINE_FRONT))
     seen = dict(+outline_tally(outline_of(root), document, markdown, folded))
     if seen:
         bad.append("절 트리 제품 증인 — 절 트리가 어긋난다 %s" % seen)
@@ -2025,7 +1889,7 @@ def witness():
     if got.broken or +got.count:
         bad.append("절 트리 제품 증인 — 왕복이 어긋난다 %s" % dict(+got.count))
     document, markdown, _, _ = render(_guard_docx())
-    lines = tuple(line for line in markdown.split("---", 2)[-1].split("\n")
+    lines = tuple(line for line in markdown.split("\n")
                   if line.strip() and not line.startswith("[Page_"))
     if lines != GUARD_OUT:
         bad.append("인용 가드 — 본문 줄이 %s (기대 %s)"
@@ -2033,20 +1897,13 @@ def witness():
     got = tally(document, markdown, "인용 가드")
     if got.broken or +got.count:
         bad.append("인용 가드 — 왕복이 어긋난다 %s" % dict(+got.count))
-    document, markdown, _, _ = render(_hf_docx())
-    lines = markdown.split("\n")
-    lines = tuple(lines[:lines.index("---", 1) + 1])
-    if lines != HF_LINES:
-        bad.append("머리말·꼬리말 제품 증인 — 머리글 줄이 %s (기대 %s)"
-                   % (list(lines), list(HF_LINES)))
-    front = document_of(markdown)[0]
-    if front != HF_FRONT:
-        bad.append("머리말·꼬리말 제품 증인 — 되읽은 머리글이 %s (기대 %s)"
-                   % (front, HF_FRONT))
-    got = tally(document, markdown, "머리말·꼬리말 제품 증인")
-    if got.broken or +got.count:
-        bad.append("머리말·꼬리말 제품 증인 — 왕복이 어긋난다 %s"
-                   % dict(+got.count))
+    _, markdown, _, _ = render(_bare_docx())
+    if markdown.split("\n", 1)[0] == "---":
+        bad.append("머리글 없음 제품 증인 — 첫 줄이 `---` 다 — 머리글이 다시 "
+                   "나타났다 (D-151)")
+    if markdown != BARE_OUT:
+        bad.append("머리글 없음 제품 증인 — 출력이 %r (기대 %r)"
+                   % (markdown[:200], BARE_OUT))
     return bad
 
 
@@ -2118,7 +1975,7 @@ def main(argv=()) -> int:
     rc |= bool(+shape) and not argv
     print()
     print("── 합성 증인 (코퍼스 수에 넣지 않는다) — %d개 + D-148 %d개 + D-149 %d개 "
-          "+ 절 트리 %d개 + 절 트리 제품 증인 + 인용 가드 + 머리말·꼬리말 "
+          "+ 절 트리 %d개 + 절 트리 제품 증인 + 인용 가드 + 머리글 없음 "
           "제품 증인 ──"
           % (len(WITNESSES), len(LATE), len(SECOND),
              len(_outline_witnesses())))
@@ -2129,8 +1986,8 @@ def main(argv=()) -> int:
         print("합성 증인 통과 — 정준 꼴 0 · 갈래 꼴은 그 갈래 하나 · 갈래 밖 꼴은 "
               "갈래 밖 · D-148 하위 목록 앞 빈 줄과 왕복 · D-149 둘째 블록 앞 "
               "빈 줄 · 들여쓰기 · 첫 블록의 표 들여쓰기와 왕복 · 절 트리 갈래는 그 갈래 "
-              "하나 · 제품 증인의 제목 줄 · 머리글 · 인용 줄 `> \\* * * *` · "
-              "머리말·꼬리말 머리글 줄과 왕복")
+              "하나 · 제품 증인의 제목 줄 · 인용 줄 `> \\* * * *` · "
+              "머리글 없음 — 출력이 첫 본문 블록부터")
     return 1 if rc or bad else 0
 
 

@@ -105,9 +105,10 @@ def _write(document: ir2.Document) -> str:
     """E — IR₂ 를 Markdown 으로. **노드 종류마다 규칙 하나**다 (회의록 §7-5).
 
     판단하지 않는다. 블록 사이는 빈 줄 하나이고, 글자가 없는 블록은
-    건너뛰고, 끝의 빈 줄은 지운다.
+    건너뛰고, 끝의 빈 줄은 지운다. 머리글(YAML frontmatter)은 내지 않는다 —
+    출력은 첫 본문 블록부터다 (D-151).
     """
-    out = _frontmatter(document.front) + [""]
+    out: List[str] = []
     for block in document.blocks:
         text = _BLOCK[type(block)](block)
         if not text.strip():
@@ -117,40 +118,6 @@ def _write(document: ir2.Document) -> str:
     while out and not out[-1].strip():
         out.pop()
     return "\n".join(out) + "\n"
-
-
-# YAML 이 평문 값으로 읽지 못하는 꼴. `:` · `#` · `"` 는 전부터 감쌌고,
-# 줄 머리의 YAML 표지와 앞뒤 공백을 더한다 (Q-97). `-` · `?` 는 공백이나 끝이
-# 따를 때만 표지다
-_YAML_QUOTE = re.compile(r"""[:#"]|^(?:[,\[\]{}&*!|>'%@`]|[-?](?:\s|$))"""
-                         r"|^\s|\s$")
-
-
-def _yaml(value: str) -> str:
-    """YAML 큰따옴표 값. **안의 `\\` 와 `"` 를 피한다** — 피하지 않으면
-    `"a"b"` 처럼 YAML 이 아닌 글자가 된다 (Q-97)."""
-    return '"%s"' % value.replace("\\", "\\\\").replace('"', '\\"')
-
-
-def _frontmatter(front: ir2.Front) -> List[str]:
-    """YAML frontmatter. 두 열(`emitter.md` §3 Q1)과 머리말·꼬리말 목록(D-140).
-
-    두 열은 평문으로 읽히면 평문으로 둔다. 목록의 값은 머리말 글자라 아무
-    글자나 담으므로 **언제나** 큰따옴표로 감싼다. 빈 열은 내지 않는다.
-    """
-    def scalar(value: str) -> str:
-        return _yaml(value) if _YAML_QUOTE.search(value) else value
-
-    out = ["---", "source_file: %s" % scalar(front.source_file)]
-    if front.doc_title:
-        out.append("doc_title: %s" % scalar(front.doc_title))
-    for key, items in (("page_header", front.page_header),
-                       ("page_footer", front.page_footer)):
-        if items:
-            out.append("%s:" % key)
-            out.extend("  - %s" % _yaml(item) for item in items)
-    out.append("---")
-    return out
 
 
 def _inlines(items, cell: bool = False) -> str:

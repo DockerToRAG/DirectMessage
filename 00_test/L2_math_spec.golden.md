@@ -1,8 +1,3 @@
----
-source_file: L2_math_spec.docx
-doc_title: 수식 변환 시험 문서
----
-
 [Page_1]
 
 ## 수식 변환 시험 문서

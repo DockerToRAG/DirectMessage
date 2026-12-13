@@ -576,7 +576,7 @@ def probe_lead() -> List[str]:
     done = materialize.apply(out.refined, out.tables, walk.tables(doc),
                              pages=out.pages1)
     text = emit.render(doc, out, done).markdown
-    got = tuple(line for line in text.split("---", 2)[-1].split("\n")
+    got = tuple(line for line in text.split("\n")
                 if line.strip() and not line.startswith("[Page_"))
     if got != LEAD_OUT:
         return ["합성③ — 본문 줄이 %s 다 (기대 %s)"
@@ -629,7 +629,7 @@ def probe_stars() -> List[str]:
     done = materialize.apply(out.refined, out.tables, walk.tables(doc),
                              pages=out.pages1)
     text = emit.render(doc, out, done).markdown
-    got = tuple(line for line in text.split("---", 2)[-1].split("\n")
+    got = tuple(line for line in text.split("\n")
                 if line.strip() and not line.startswith("[Page_"))
     if got != STARS_OUT:
         return ["합성④ — 본문 줄이 %s 다 (기대 %s)"
@@ -687,7 +687,8 @@ def probe_i8_lead() -> List[str]:
 # 초록 검사기인 여기로 옮겼다. 넣는 글자와 기댓값은 옮기기 전과 **같은
 # 글자**다 (AGENTS.md §6-5).
 #
-# 줄은 frontmatter 와 쪽 표식을 뺀 뒤의 **빈 줄 아닌 줄** 전부다.
+# 줄은 쪽 표식을 뺀 뒤의 **빈 줄 아닌 줄** 전부다 — 출력에 머리글은 없다
+# (D-151).
 
 
 def _w_para(body: str) -> str:
@@ -732,13 +733,13 @@ def _witness_zip(name: str, body: str, styles: str = "",
 
 
 def _body_lines(path: str):
-    """변환 출력에서 frontmatter 와 쪽 표식을 뺀 **빈 줄 아닌 줄**."""
+    """변환 출력에서 쪽 표식을 뺀 **빈 줄 아닌 줄**."""
     doc = parse.parse(path)
     out = pipeline.run(doc)
     done = materialize.apply(out.refined, out.tables, walk.tables(doc),
                              pages=out.pages1)
     text = emit.render(doc, out, done).markdown
-    return tuple(line for line in text.split("---", 2)[-1].split("\n")
+    return tuple(line for line in text.split("\n")
                  if line.strip() and not line.startswith("[Page_"))
 
 
@@ -1310,14 +1311,13 @@ def _w_anchor(body: str, *boxes: str) -> str:
 
 
 def _body_text(path: str) -> str:
-    """변환 출력의 본문 글 전부 — frontmatter 와 쪽 표식 블록(표식 줄과 그
-    뒤 빈 줄)만 뺀다. **빈 줄을 남긴다.**"""
+    """변환 출력의 본문 글 전부 — 쪽 표식 블록(표식 줄과 그 뒤 빈 줄)만
+    뺀다. **빈 줄을 남긴다.**"""
     doc = parse.parse(path)
     out = pipeline.run(doc)
     done = materialize.apply(out.refined, out.tables, walk.tables(doc),
                              pages=out.pages1)
-    lines = emit.render(doc, out, done).markdown.split("---", 2)[-1] \
-        .strip("\n").split("\n")
+    lines = emit.render(doc, out, done).markdown.strip("\n").split("\n")
     kept = []
     skip = False
     for line in lines:

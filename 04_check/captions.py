@@ -432,7 +432,7 @@ def _placement():
 
 # ── F-78 증인의 기댓값. **글자로 적는다** ────────────────────────────
 #
-# frontmatter 와 쪽 표식을 뺀 뒤의 **빈 줄 아닌 줄** 전부다
+# 쪽 표식을 뺀 뒤의 **빈 줄 아닌 줄** 전부다 — 출력에 머리글은 없다 (D-151)
 F78 = (
     "머리 문단이다.",
     "**표 9. 선이 있는 한 행 표**",
@@ -504,8 +504,7 @@ def _f78_doc() -> str:
 def check_f78() -> int:
     """F-78 — 표로 나가는 퇴화 표의 캡션이 표 **위에 한 번** 나간다."""
     markdown, _ = convert(_f78_doc())
-    body = markdown.split("---", 2)[-1]
-    got = tuple(line for line in body.split("\n")
+    got = tuple(line for line in markdown.split("\n")
                 if line.strip() and not line.startswith("[Page_"))
     print()
     print("══ 합성 증인 — F-78 (표로 나가는 퇴화 표의 캡션) ══")

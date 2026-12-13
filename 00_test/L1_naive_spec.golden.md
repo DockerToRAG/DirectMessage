@@ -1,16 +1,3 @@
----
-source_file: L1_naive_spec.docx
-doc_title: SAT-EDGE-100 엣지 추론 모듈 기술 규격서
-doc_id: DOC-SE100-SPEC-012
-revision: "1.2"
-issued: 2026-03-14
-classification: 사내 기밀
-page_header:
-  - "SAT-EDGE-100 기술 규격서 | 사내 기밀 (Confidential)"
-page_footer:
-  - "- / - Rev. 1.2"
----
-
 [Page_1]
 
 # SAT-EDGE-100 엣지 추론 모듈 기술 규격서

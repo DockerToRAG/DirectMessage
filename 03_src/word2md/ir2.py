@@ -51,22 +51,6 @@ from typing import Tuple, Union
 
 
 @dataclasses.dataclass(frozen=True)
-class Front:
-    """머리글(YAML frontmatter) — 두 열과 머리말·꼬리말 목록 둘이다.
-
-    두 열은 `emitter.md` §3 Q1, 목록은 D-140 이다 — 머리말·꼬리말은 본문에서
-    빼고 그 글자를 여기 둔다. 고르는 규칙은 ℓ 이 가진다 (`lower._pages`).
-    `doc_title` 이 비어 있거나 목록이 비어 있으면 그 열이 없다는 뜻이다.
-    """
-
-    source_file: str
-    doc_title: str = ""
-    src: str = ""
-    page_header: Tuple[str, ...] = ()
-    page_footer: Tuple[str, ...] = ()
-
-
-@dataclasses.dataclass(frozen=True)
 class FootnoteDef:
     """각주 정의 `[^label]: text`.
 
@@ -327,11 +311,11 @@ Block = Union[FootnoteDef, PageMark, Heading, Paragraph, MathBlock,
 
 @dataclasses.dataclass(frozen=True)
 class Document:
-    """문서 — 머리글 하나와 **평평한** 블록 열.
+    """문서 — **평평한** 블록 열.
 
-    절은 IR₂ 에 노드가 없다. 제목은 잎이고 수준만 남는다 (§7-4).
+    절은 IR₂ 에 노드가 없다. 제목은 잎이고 수준만 남는다 (§7-4). 머리글
+    (YAML frontmatter)은 없다 (D-151).
     """
 
-    front: Front
     blocks: Tuple[Block, ...] = ()
     src: str = ""

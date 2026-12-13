@@ -7,7 +7,6 @@
 ## 블록은 전부 여기서 내린다 (Q-90b · Q-90c)
 
 ```text
-머리글        Front — 두 열 · 머리말·꼬리말 글자 목록 (D-140)
 각주 정의      FootnoteDef — 쓴 절의 끝, 절 밖에서 쓰였으면 문서 끝
 절            펼친다 — IR₂ 에는 절 노드가 없다. 칸 안에는 절이 없다 (D-129)
 칸 안 제목     칸 글자 안의 Strong (D-129) — `_plain` 판정 뒤에 넣는다
@@ -67,7 +66,7 @@ import re
 from typing import Dict, List, Optional, Tuple
 
 from . import ir0, ir2, omml
-from .dla import refined, walk
+from .dla import refined
 from .ir1 import tree
 
 
@@ -544,14 +543,13 @@ def lower(doc: ir0.Document, result, pen: _Pen) -> ir2.Document:
     blocks: List[ir2.Block] = []
     for member in result.tree.members:
         if isinstance(member, tree.Group) and member.kind == "part":
-            # 파트는 본문으로 내보내지 않는다 — 머리말·꼬리말 글자는
-            # 머리글이(`_front`), 각주는 정의가(`_notes`) 낸다
+            # 파트는 본문으로 내보내지 않는다 — 머리말·꼬리말 글자는 내지
+            # 않고(D-140 · D-151), 각주는 정의가(`_notes`) 낸다
             continue
         blocks.extend(_member(member, pen, notes))
     # 절에 담기지 못한 각주(절 밖에서 쓰인 것)는 문서 끝에 둔다
     blocks.extend(_notes(pen, notes))
-    return ir2.Document(front=_front(doc, result.nodes),
-                        blocks=tuple(_alternate(_flat(blocks))))
+    return ir2.Document(blocks=tuple(_alternate(_flat(blocks))))
 
 
 def _depths(root) -> Dict[str, int]:
@@ -1712,79 +1710,3 @@ def _note_sources(doc: ir0.Document, pen: _Pen) -> Dict[NoteKey, str]:
             out[(NOTE_KINDS[part.kind], note.ident)] = (
                 path if path in pen.node else "")
     return out
-
-
-def _front(doc: ir0.Document, nodes) -> ir2.Front:
-    """머리글 — 원본 파일 이름 · 문서 제목 · 머리말·꼬리말 글자 (D-140).
-
-    제목은 문서 속성(`core/title`)이 먼저고, 없으면 글자가 있는 첫 제목이다.
-    문서 제목(`title`)도 제목이다 — 그것이 `heading` 이던 때와 같은 셈이다.
-    """
-    title = ""
-    prop = doc.props.get("core/title")
-    if prop is not None:
-        title = prop.get("value", "").strip()
-    if not title:
-        title = next((n.text.strip() for n in nodes
-                      if n.tag in ("title", "heading") and n.text.strip()),
-                     "")
-    return ir2.Front(source_file=doc.source, doc_title=title,
-                     page_header=_pages(doc, "header"),
-                     page_footer=_pages(doc, "footer"))
-
-
-# 쪽 번호 필드 — 결과 글자가 쪽마다 다르다. 머리글에 싣지 않는다 (D-140)
-_PAGE_FIELDS = ("PAGE", "NUMPAGES", "SECTIONPAGES")
-
-
-def _kept(para: ir0.Paragraph) -> List[bool]:
-    """문단 글자(`text`)마다 머리글에 남는가. 쪽 번호 필드의 결과와 **모든
-    필드의 코드 범위**를 뺀다 — 코드 범위에 든 글자는 안쪽 필드의 결과이고
-    화면의 글자가 아니다.
-
-    필드 자리는 `text` 기준 offset 이다 (`ir0.FieldMark`). 인라인 `w:sdt`
-    안의 필드는 **안쪽 문단**에 붙어 있으므로(`parse._sdt_inline`) 그 자리에서
-    안쪽 문단으로 내려가 같은 규칙을 쓴다 — 바깥 문단의 `fields` 만 보면 그
-    안의 쪽 번호가 남는다.
-    """
-    keep = [True] * len(para.text)
-    for mark in para.fields:
-        if mark.part == "code" or mark.kind in _PAGE_FIELDS:
-            for at in range(mark.start, min(mark.end, len(keep))):
-                keep[at] = False
-    at = 0
-    for item in para.inlines:
-        size = len(ir0.text_of(item))
-        if isinstance(item, ir0.Sdt):
-            inner = [ok for block in item.blocks
-                     if isinstance(block, ir0.Paragraph)
-                     for ok in _kept(block)]
-            for step, ok in enumerate(inner[:size]):
-                keep[at + step] = keep[at + step] and ok
-        at += size
-    return keep
-
-
-def _pages(doc: ir0.Document, kind: str) -> Tuple[str, ...]:
-    """머리말(`header`) · 꼬리말(`footer`) 의 글자 — **서로 다른 것을 한 번씩**.
-
-    고르는 순서 — 파트는 IR₀ 의 파트 순서(경로 순 · `parse` 가 정한다), 파트
-    안은 문서 순서다 (`walk.parts` — 표 칸은 행 우선, `w:sdt` 안, 글상자
-    문단은 닻 문단 바로 뒤). 같은 글자는 처음 나온 자리에서 한 번만 낸다.
-    문단마다 쪽 번호 필드를 빼고(`_kept`) 공백을 접는다 — 비면 내지 않는다.
-
-    파트는 문단 경로의 **머리**로 가른다. `container` 로 가르면 표 칸이
-    빠진다 — 표 칸 문단의 `container` 는 파트 종류가 아니라 `cell` 이다
-    (F-75).
-    """
-    kinds = {part.name: part.kind for part in doc.parts}
-    out: List[str] = []
-    for site in walk.parts(doc):
-        if kinds.get(site.path.split("[", 1)[0]) != kind:
-            continue
-        text = "".join(char for char, ok
-                       in zip(site.para.text, _kept(site.para)) if ok)
-        text = " ".join(text.split())
-        if text and text not in out:
-            out.append(text)
-    return tuple(out)

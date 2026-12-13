@@ -69,9 +69,6 @@ _MARK = re.compile(r"\*{1,3}|`|~~")
 KNOWN = (
     ("의도적 차이", "중첩 표 라벨의 열 머리글 (materialize.md §3-0)",
      ("· 내용)",)),
-    ("열린 질문", "frontmatter 의 doc_id·revision·issued·classification "
-                "(emitter.md §3 Q1)",
-     ("doc_id:", "revision:", "issued:", "classification:")),
     ("의도적 차이", "장식 아이콘 유지 — 가를 선언 신호가 없다 "
                   "(materialize.md §3-0). 미디어 번호가 밀린다",
      ("media/img",)),

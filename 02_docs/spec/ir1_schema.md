@@ -137,7 +137,7 @@ DocLayNet 라벨에 맞추고 DOCX 전용 확장을 더한다.
 | `Callout` | 주의 박스 | — |
 | `TOC` | 목차 | — |
 | `Comment` | 주석 | — |
-| `Metadata` | frontmatter 로 갈 문서 수준 값 | 필드 이름 |
+| `Metadata` | frontmatter 로 갈 문서 수준 값 — **D-151 로 머리글이 없어져 갈 자리가 없다** | 필드 이름 |
 | `Artifact` | 내용 없는 자리. **표시만 하고 남긴다** | `empty` \| `page_break` \| `separator` |
 | **`Unsupported`** | 아직 다루지 않는 요소. **글자를 보존한다** | 원소 이름 |
 
