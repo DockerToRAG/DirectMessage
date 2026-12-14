@@ -46,6 +46,9 @@ from .ir1 import tree as _tree
 
 # 셀 경로의 마지막 칸 — `body[75].r2c1` → (`body[75]`, 2, 1)
 _CELL = re.compile(r"^(.*)\.r(\d+)c(\d+)$")
+# 본문 블록 `w:sdt` 의 안쪽 경로 — `body[3]sdt[0]` · `body[3]sdt[0]sdt[1]` ·
+# `body[3]sdt[0].r0c0[0]`. `group(1)` 이 그 `Sdt` 블록 자신의 경로(`body[3]`)다
+_IN_SDT = re.compile(r"^(body\[\d+\])sdt")
 
 # `Move.reason` 의 **닫힌 집합**. 네 가지 중 하나로 설명되지 않는 이동은
 # 규칙이 없는 이동이므로 일어나서는 안 된다.
@@ -672,6 +675,11 @@ def _carry_pages(nodes, pages):
 
     **자리를 옮긴 노드는 원래 위치의 쪽을 유지한다** — 여기서 싣는 값이
     `P₁` 이 준 그대로이고, `_arrange`·`_anchor` 가 옮겨도 속성은 따라간다.
+
+    **블록 `Sdt` 의 라벨은 그 안쪽 첫 노드가 싣는다** (F-113). 라벨은
+    본문 블록(`body[N]`)에 붙는데 IR₁ 에는 `Sdt` 자신의 노드가 없고 안쪽
+    블록(`body[N]sdt[k]`)만 있다 — 싣지 않으면 그 `Sdt` 가 연 쪽과 걸친 쪽의
+    표식이 사라진다. 첫 노드는 문서 순서로 첫째다(`nodes` 의 차례).
     """
     if not pages:
         return nodes
@@ -696,8 +704,14 @@ def _carry_pages(nodes, pages):
         # 시작하는 블록이 없으므로 표식을 낼 자리가 없다.
         previous = max(previous, label.page)
     out = []
+    wrapped: set = set()             # 안쪽 첫 노드를 이미 만난 `Sdt` 블록
     for node in nodes:
         extra = opens.get(node.path)
+        found = _IN_SDT.match(node.path)
+        if extra is None and found and found.group(1) not in wrapped:
+            extra = opens.get(found.group(1))
+        if found:
+            wrapped.add(found.group(1))
         if extra:
             node = dataclasses.replace(
                 node, attrs=tuple(sorted(node.attrs + extra)))

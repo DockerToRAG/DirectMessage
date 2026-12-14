@@ -15,7 +15,7 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 열네 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 열다섯 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
@@ -31,7 +31,9 @@
 최소값인가**를 (F-109), `witness_lists()` 가 **맨 위 목록의 가운데 글자 항목이
 쪽을 열면 그 항목에서 목록을 끊는가**를 (D-160 · 합성 `.docx` 를 제품 전체로),
 `witness_bundle()` 이 **캡션과 표가 둘 다 쪽을 열면 묶음 앞에 표지 하나인가**를
-(F-112 · 합성 `.docx`) 고정한다. 열넷 다 기댓값을 글자로 적는다.
+(F-112 · 합성 `.docx`), `witness_sdt()` 가 **블록 `Sdt` 가 연 쪽 · 걸친 쪽의
+표지를 그 안쪽 첫 노드가 내는가**를 (F-113 · 합성 `.docx`) 고정한다. 열다섯 다
+기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
 
@@ -1334,6 +1336,48 @@ def witness_bundle(bad: list) -> None:
                        "블록의 끝 쪽까지**" % (tag, got, want))
 
 
+def _w_sdt(inner: str) -> str:
+    """블록 자리의 `w:sdt` 하나 — 안에 블록들을 담는다."""
+    return "<w:sdt><w:sdtPr/><w:sdtContent>%s</w:sdtContent></w:sdt>" % inner
+
+
+def witness_sdt(bad: list) -> None:
+    """합성 증인 — **블록 `Sdt` 도 쪽 표지를 낸다** (F-113 · D-108).
+
+    블록 `w:sdt`(목차 등)는 본문의 블록 하나라 쪽 라벨이 `body[N]` 에 붙는데,
+    IR₁ 에는 그 경로의 노드가 없고 안쪽 블록(`body[N]sdt[k]`)만 있다. 전에는
+    그래서 `Sdt` 가 연 쪽의 표지와 걸친 쪽의 범위 표지가 사라졌다. 표지는 그
+    `Sdt` 의 **안쪽 첫 노드**가 낸다 — 다른 블록과 같은 규칙이다.
+
+    쪽 경계는 문단 끝 `w:br page`(다음 블록을 연다)와 `Sdt` 안 문단 글자
+    가운데 `w:br page`(블록 안 경계 — `Sdt` 가 걸친다)다. 기댓값은 빈 줄을 뺀
+    출력 줄을 **글자로 적는다**.
+
+        ㉠ 문단(끝에 나눔) · Sdt[가 · 나(가운데 나눔)다 · 라] · 문단
+             [Page_2-3] 이 `가` 앞 · 끝 문단은 [Page_3]
+        ㉡ Sdt[가 · 나] 가 문서 첫 블록 · 문단      [Page_1] 이 `가` 앞
+        ㉢ Sdt[Sdt[가] · 나] 가 문서 첫 블록 · 문단  [Page_1] 이 `가` 앞
+    """
+    head, tail = "머리 문단이다.", "끝 문단이다."
+    inside = ('<w:p><w:r><w:t>나</w:t></w:r>%s<w:r><w:t>다</w:t></w:r></w:p>'
+              % _BREAK)
+    for tag, body, want in (
+            ("㉠", "<w:p><w:r><w:t>%s</w:t></w:r>%s</w:p>" % (head, _BREAK)
+             + _w_sdt(_w_para("가") + inside + _w_para("라")) + _w_para(tail),
+             ["[Page_1]", head, "[Page_2-3]", "가", "나다", "라", "[Page_3]",
+              tail]),
+            ("㉡", _w_sdt(_w_para("가") + _w_para("나")) + _w_para(tail),
+             ["[Page_1]", "가", "나", tail]),
+            ("㉢", _w_sdt(_w_sdt(_w_para("가")) + _w_para("나"))
+             + _w_para(tail),
+             ["[Page_1]", "가", "나", tail])):
+        got = [line for line in _docx_text(body).split("\n") if line.strip()]
+        if got != want:
+            bad.append("증인 Sdt%s — 줄이 %r 다 (기대 %r). **블록 `Sdt` 가 연 "
+                       "쪽 · 걸친 쪽의 표지는 그 안쪽 첫 노드가 낸다**"
+                       % (tag, got, want))
+
+
 def _bundles(nodes) -> dict:
     """블록 경로 → 그 블록이 든 **캡션–표 묶음**의 표 경로 (F-112).
 
@@ -1451,6 +1495,7 @@ def main(argv=()) -> int:
     witness_atleast(bad)
     witness_lists(bad)
     witness_bundle(bad)
+    witness_sdt(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     for path in found:

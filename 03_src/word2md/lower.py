@@ -837,8 +837,8 @@ def page_mark(node) -> Optional[ir2.PageMark]:
     않은 블록이고, 그 쪽의 표식은 그 쪽을 연 앞 블록이 이미 냈다 — 여기서
     내면 같은 쪽이 두 번 나간다.
 
-    셀 안 문단에는 이 속성이 붙지 않으므로(경로가 `body[N]` 뿐이다) 표
-    안에서는 나오지 않는다.
+    셀 안 문단에는 이 속성이 붙지 않으므로(본문 블록 `body[N]` 과 블록
+    `Sdt` 의 안쪽 첫 노드에만 붙는다 — F-113) 표 안에서는 나오지 않는다.
     """
     page = _attr(node, "page") if node is not None else ""
     if not page:
