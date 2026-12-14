@@ -746,13 +746,17 @@ def _openers(group: tree.Group, pen: _Pen) -> Dict[str, ir2.PageMark]:
     목록 묶음의 **가운데 항목**이 쪽을 열면(`page`) 그 항목 앞에서 끊는다.
     그 항목이 아래 둘을 모두 만족할 때만이다.
 
-        수준 0     하위 목록 항목(수준 ≥ 1)은 끊지 않는다 — 끊으면 부모 항목이
-                  갈린다. 그 쪽은 표식이 없다
-        글자 문단  글자가 있는 문단이다 — 글자와 함께 든 그림은 상관없다.
-                  글자 없는 항목은 끊지 않는다
+        트리 맨 위  바깥 목록 묶음의 **직속** 항목이다. 하위 묶음의 항목은
+                   끊지 않는다 — 끊으면 표식 줄 뒤의 하위 목록이 맨 위로
+                   올라가 들여쓰기가 깨진다. 그 쪽은 표식이 없다
+        글자 문단   글자가 있는 문단이다 — 글자와 함께 든 그림은 상관없다.
+                   글자 없는 항목은 끊지 않는다
+
+    **수준(ilvl)은 보지 않는다** — 목록이 수준 1 이상에서 시작하면 트리
+    맨 위 직속 항목의 수준이 1 이상이지만, 출력에서는 0열이라 위의 까닭이
+    걸리지 않는다 (트리 깊이는 D-142 · 감독 결정 2026-12-14).
 
     머리 항목은 넣지 않는다 — 그 표식은 목록 앞에서 이미 낸다 (`_member`).
-    하위 목록 묶음은 보지 않는다 — 묶음의 **직속** 항목만이다.
     """
     out: Dict[str, ir2.PageMark] = {}
     for member in group.members:
@@ -760,8 +764,7 @@ def _openers(group: tree.Group, pen: _Pen) -> Dict[str, ir2.PageMark]:
             continue
         mark = page_mark(member)
         para = pen.source.get(member.path)
-        if (mark is not None and int(_attr(member, "lvl", "0") or 0) == 0
-                and para is not None and para.text.strip()):
+        if mark is not None and para is not None and para.text.strip():
             out[member.path] = mark
     return out
 

@@ -1099,7 +1099,7 @@ _PIC_RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
              '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
              '2006/relationships"><Relationship Id="rPic1" Type="%simage" '
              'Target="media/image1.png"/></Relationships>' % _REL)
-# 목록 넷 — 글머리(수준 0 · 1) · 번호 `%1.` · 번호 `[%1]`(D-137 — GFM 표지가
+# 목록 넷 — 글머리(수준 0 · 1 · 2) · 번호 `%1.` · 번호 `[%1]`(D-137 — GFM 표지가
 # 아니다) · 글머리 하나 더(`numId=4` — `numId=1` 과 이웃하면 다른 목록이다)
 _LIST_NUMBERING = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -1108,7 +1108,9 @@ _LIST_NUMBERING = (
     '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/>'
     '<w:lvlText w:val="•"/></w:lvl>'
     '<w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="bullet"/>'
-    '<w:lvlText w:val="◦"/></w:lvl></w:abstractNum>'
+    '<w:lvlText w:val="◦"/></w:lvl>'
+    '<w:lvl w:ilvl="2"><w:start w:val="1"/><w:numFmt w:val="bullet"/>'
+    '<w:lvlText w:val="▪"/></w:lvl></w:abstractNum>'
     '<w:abstractNum w:abstractNumId="1">'
     '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/>'
     '<w:lvlText w:val="%%1."/></w:lvl></w:abstractNum>'
@@ -1178,10 +1180,13 @@ def witness_lists(bad: list) -> None:
     """합성 증인 — **맨 위 목록의 가운데 항목이 쪽을 열면 그 항목에서 목록을
     끊는다** (D-160 · F-66).
 
-    쪽을 여는 블록이 맨 위 수준(수준 0) 목록의 가운데 항목이고 글자 문단이면
-    그 항목 앞에서 목록을 닫고 쪽 표지 줄을 단독 줄로 낸 뒤 같은 목록을
-    잇는다 — 번호 목록은 제 번호부터다. **하위 목록 항목(수준 ≥ 1)은 끊지
-    않는다** — 그 쪽은 표지가 없다(사용자 결정). 글자 없는 항목도 끊지 않는다.
+    쪽을 여는 블록이 **IR₁ 트리에서 맨 위 목록의 직속 가운데 항목**이고 글자
+    문단이면 그 항목 앞에서 목록을 닫고 쪽 표지 줄을 단독 줄로 낸 뒤 같은
+    목록을 잇는다 — 번호 목록은 제 번호부터다. **트리의 하위 묶음 항목은 끊지
+    않는다** — 끊으면 표지 줄 뒤의 하위 목록이 맨 위로 올라가 들여쓰기가
+    깨진다(사용자 결정 · 그 쪽은 표지가 없다). 수준(ilvl)은 보지 않는다 — 목록이
+    수준 1 이상에서 시작해도 트리 맨 위 직속 항목은 출력에서 0열이라 그
+    까닭이 걸리지 않는다(감독 결정 2026-12-14). 글자 없는 항목도 끊지 않는다.
     첫 항목이 쪽을 열면 전처럼 목록 앞이다.
 
     쪽 경계는 항목 문단의 `pageBreakBefore` 선언이다. 절이 없어 쪽 기하가
@@ -1191,13 +1196,20 @@ def witness_lists(bad: list) -> None:
         ⓐ 글머리 셋 · 둘째가 쪽을 연다              둘째 앞에서 끊는다
         ⓑ 번호 `%1.` 셋 · 셋째가 쪽을 연다          뒤 목록이 `3.` 부터
         ⓒ 번호 `[%1]` 둘 · 둘째가 쪽을 연다         `- [2] …` 로 잇는다 (D-137)
-        ⓓ 수준 0 · 1 · 0 · 수준 1 항목이 쪽을 연다   끊지 않는다 · 표지 없음
+        ⓓ 수준 0 · 1 · 0 · 하위 묶음의 머리(수준 1)가 쪽을 연다
+                                                  끊지 않는다 · 표지 없음
         ⓔ 문단 · 글머리 둘 · 첫 항목이 쪽을 연다     목록 앞 (전과 같다)
-        ⓕ 수준 1 항목만인 목록 · 둘째가 쪽을 연다    끊지 않는다 — 트리에서는
-                                                  맨 위지만 수준이 1 이다
+        ⓕ 수준 0 · 1 · 1 · 0 · 하위 묶음의 가운데(셋째)가 쪽을 연다
+                                                  끊지 않는다 · 표지 없음
         ⓖ 그림만 든 가운데 항목이 쪽을 연다          끊지 않는다 · 표지 없음
         ⓗ 글머리 목록 뒤 글머리 목록(`*` 를 받는다) · 그 둘째 항목이 쪽을
            연다                                    뒤 조각도 `*` 다
+        ⓘ 수준 1 · 2 · 1 · 셋째(트리 맨 위 직속 · 수준 1)가 쪽을 연다
+                                                  셋째 앞에서 끊는다 — 하위
+                                                  목록 `나` 는 부모에 붙은 채
+
+    ⓓⓕ 가 트리 하위 항목을 끊지 않음을, ⓘ 가 수준이 아니라 트리 깊이로
+    가름을 지킨다 — 수준으로 가르면 ⓘ 에서 끊지 않는다.
 
     ⓗ 는 D-147(이웃 글머리 목록의 번갈아 쓰기)과의 자리다. 끊은 조각은 한
     목록이므로 그 목록이 받은 표지를 함께 가진다 — 끊은 뒤에 번갈아 쓰면 뒤
@@ -1224,9 +1236,11 @@ def witness_lists(bad: list) -> None:
             ("ⓔ", _w_para(head) + _w_para("가", page=True, level=0, num=1)
              + _w_para("나", level=0, num=1), False,
              "[Page_1]\n\n%s\n\n[Page_2]\n\n- 가\n- 나\n" % head),
-            ("ⓕ", _w_para("가", level=1, num=1)
-             + _w_para("나", page=True, level=1, num=1), False,
-             "[Page_1]\n\n- 가\n- 나\n"),
+            ("ⓕ", _w_para("가", level=0, num=1)
+             + _w_para("나", level=1, num=1)
+             + _w_para("다", page=True, level=1, num=1)
+             + _w_para("라", level=0, num=1), False,
+             "[Page_1]\n\n- 가\n  - 나\n  - 다\n- 라\n"),
             ("ⓖ", _w_para("가", level=0, num=1)
              + _w_para(page=True, level=0, num=1, picture=True)
              + _w_para("다", level=0, num=1), True,
@@ -1234,7 +1248,11 @@ def witness_lists(bad: list) -> None:
             ("ⓗ", _w_para("가", level=0, num=1)
              + _w_para("나", level=0, num=4)
              + _w_para("다", page=True, level=0, num=4), False,
-             "[Page_1]\n\n- 가\n\n* 나\n\n[Page_2]\n\n* 다\n")):
+             "[Page_1]\n\n- 가\n\n* 나\n\n[Page_2]\n\n* 다\n"),
+            ("ⓘ", _w_para("가", level=1, num=1)
+             + _w_para("나", level=2, num=1)
+             + _w_para("다", page=True, level=1, num=1), False,
+             "[Page_1]\n\n- 가\n  - 나\n\n[Page_2]\n\n- 다\n")):
         got = _docx_text(body, _LIST_NUMBERING, picture)
         if got != want:
             bad.append("증인 목록%s — 출력이 %r 다 (기대 %r). **맨 위 목록의 "
