@@ -38,6 +38,21 @@
 
 그래서 파트 이름으로 묶어 담는다. 같은 코드를 파트마다 적용하는 것이라
 파트 하나만을 위한 분기가 아니다.
+
+## 본문 파트도 관계로 찾는다
+
+본문 파트는 패키지 뿌리 관계(`_rels/.rels`)의 `officeDocument` 관계가
+가리키는 파트다 (OPC · F-11). `word/document.xml` 은 관례의 이름일 뿐이고
+묶음이 `word/document2.xml` 처럼 달리 쓸 수 있다. 뿌리 관계는 파트 `""` 로
+담기고(`_owner`), 본문의 관계 파일은 본문 파트 이름을 따른다
+(`word/_rels/document2.xml.rels`). 그래서 `target` 이 파트를 받지 않으면
+**본문 파트**(`main`)의 관계에서 찾는다.
+
+관계의 종류는 다른 관계와 같이 `Type` 의 마지막 조각으로 본다 — transitional
+(`http://schemas.openxmlformats.org/officeDocument/2006/relationships/…`)과
+strict(`http://purl.oclc.org/ooxml/officeDocument/relationships/…`)의
+`officeDocument` 가 같은 조각으로 끝난다. 관계가 없거나 그 파트가 묶음에
+없으면 관례의 이름으로 되돌아간다. 증인은 `04_check/rels.py` ⑤ 에 있다.
 """
 
 from __future__ import annotations
@@ -45,9 +60,13 @@ from __future__ import annotations
 import dataclasses
 import posixpath
 import xml.etree.ElementTree as ET
-from typing import Dict, Mapping, Optional
+from typing import Collection, Dict, Mapping, Optional
 
 R = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+
+# 관례의 본문 이름. 뿌리 관계가 본문을 가리키지 않거나 그 파트가 묶음에
+# 없을 때만 쓴다 (F-11)
+MAIN = "word/document.xml"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -67,17 +86,26 @@ class Target:
 class Rels:
     """패키지의 `.rels` 를 파트별로 담고 `rId` 로 조회한다."""
 
-    def __init__(self, data: Optional[Mapping[str, bytes]] = None) -> None:
-        # 파트 경로("word/document.xml") → rId → Target
+    def __init__(self, data: Optional[Mapping[str, bytes]] = None,
+                 names: Collection[str] = ()) -> None:
+        # 파트 경로("word/document.xml") → rId → Target. 뿌리의
+        # `_rels/.rels` 는 파트 "" 다
         self._by_part: Dict[str, Dict[str, Target]] = {}
         for name, blob in sorted((data or {}).items()):
             part = _owner(name)
             self._by_part[part] = _parse(blob, posixpath.dirname(part))
+        # 본문 파트 — 뿌리 관계의 `officeDocument` 대상 가운데 `names`(묶음의
+        # 파트 이름)에 있는 첫 것. 없으면 관례의 이름이다 (머리말 참조)
+        self.main = next((one.path for _, one in
+                          self.by_kind("", ("officeDocument",))
+                          if one.path in names), MAIN)
 
-    def target(self, rid: str, part: str = "word/document.xml") -> Target:
+    def target(self, rid: str, part: Optional[str] = None) -> Target:
+        """`part` 의 관계에서 `rid` 를 찾는다. 주지 않으면 본문 파트다."""
         if not rid:
             return Target()
-        return self._by_part.get(part, {}).get(rid, Target())
+        return self._by_part.get(self.main if part is None else part,
+                                 {}).get(rid, Target())
 
     def by_kind(self, part: str, kinds) -> Tuple[Tuple[str, Target], ...]:
         """한 파트의 관계 중 `kinds` 에 드는 것을 `rId` 순으로 낸다.

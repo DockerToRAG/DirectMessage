@@ -63,6 +63,25 @@ CLI 의 변환(`convert`)을 불러 링크와 내보낸 이름 · 바이트를 �
 
 번호는 내보낸 순서다. 바이트는 원문 그대로 나가야 한다 — 이름만 바뀐다.
 
+**⑤ 본문 파트를 무엇으로 찾는가** — 합성 증인 (F-11 · Q-137).
+
+본문 파트는 패키지 뿌리 관계(`_rels/.rels`)의 `officeDocument` 관계가
+가리키는 파트다 (OPC). `word/document.xml` 은 관례의 이름일 뿐이다. 관계가
+없거나 그 파트가 묶음에 없으면 관례의 이름으로 되돌아간다. 본문의 `rId` 는
+**본문 파트 이름을 따른** 관계 파일(`word/_rels/main.xml.rels`)로 푼다.
+
+묶음은 넷이 같고 **뿌리 관계만** 다르다. 본문 후보가 둘이다 — `word/main.xml`
+과 관례 이름의 `word/document.xml`. 둘은 자기 관계 파일에 **같은 `rId`** 의
+링크와 꼬리말을 두고 대상만 달리 둔다 — 어느 본문을 읽었는지와 본문의 `rId`
+를 어느 관계 파일로 풀었는지가 글자로 갈린다.
+
+    (자) transitional 관계 → `/word/main.xml`    본문 · 링크 · 꼬리말이 main 쪽
+    (차) strict 관계      → `word/main.xml`     본문 · 링크 · 꼬리말이 main 쪽
+    (카) 뿌리 관계 없음                           document 쪽 (되돌아가는 길)
+    (타) 관계가 묶음에 없는 파트를 가리킨다         document 쪽 (되돌아가는 길)
+
+(차) 는 **관계의 꼴만** 본다 — 본문의 이름공간은 transitional 이다.
+
 사용법:
 
     PYTHONPATH=03_src python3 04_check/rels.py
@@ -184,6 +203,37 @@ _DRAW_NS = (
     'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/'
     'relationships"')
 
+# 증인 ⑤ — 본문 파트 (F-11 · Q-137). `(표시, 뿌리 관계의 Type, Target,
+# 기대 본문 글자, 기대 링크, 기대 꼬리말 파트)`. Type 이 None 이면 뿌리
+# 관계 파일을 두지 않는다. 기댓값은 **글자로 적는다** — 제품에서 끌어오지
+# 않는다
+_STRICT = "http://purl.oclc.org/ooxml/officeDocument/relationships/"
+BODIES = (
+    ("자 transitional", _RT + "officeDocument", "/word/main.xml",
+     "관계로 찾은 본문 링크", "https://example.org/main", "word/footer1.xml"),
+    ("차 strict", _STRICT + "officeDocument", "word/main.xml",
+     "관계로 찾은 본문 링크", "https://example.org/main", "word/footer1.xml"),
+    ("카 관계 없음", None, "",
+     "이름으로 찾은 본문 링크", "https://example.org/document",
+     "word/footer2.xml"),
+    ("타 없는 파트", _RT + "officeDocument", "word/absent.xml",
+     "이름으로 찾은 본문 링크", "https://example.org/document",
+     "word/footer2.xml"),
+)
+# 본문 후보 둘 — `(파트 이름, 첫 런의 글자, 링크 대상, 꼬리말 Target)`
+_CANDIDATES = (
+    ("word/main.xml", "관계로 찾은 본문 ", "https://example.org/main",
+     "footer1.xml"),
+    ("word/document.xml", "이름으로 찾은 본문 ", "https://example.org/document",
+     "footer2.xml"),
+)
+_BODY_TYPES = (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+    'content-types"><Default Extension="rels" ContentType="application/'
+    'vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml"'
+    ' ContentType="application/xml"/></Types>')
+
 
 def _refs(doc: ir0.Document):
     """본문의 `Drawing`·`Hyperlink` 를 경로와 함께 낸다."""
@@ -271,6 +321,36 @@ def _media_docx() -> str:
     return path
 
 
+def _body_docx(kind, target: str) -> str:
+    """증인 ⑤ 의 `.docx` — 본문 후보 둘과 그 관계 파일, 꼬리말 둘.
+
+    뿌리 관계는 `kind` 가 None 이 아닐 때만 둔다 (`Type` · `Target` 원문).
+    """
+    path = os.path.join(_scratch(), "body.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", _BODY_TYPES)
+        if kind is not None:
+            zf.writestr("_rels/.rels", _HEAD + '<Relationship Id="rId1" '
+                        'Type="%s" Target="%s"/>' % (kind, target)
+                        + "</Relationships>")
+        for name, text, url, footer in _CANDIDATES:
+            zf.writestr(name, (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<w:document %s xmlns:r="http://schemas.openxmlformats.org/'
+                'officeDocument/2006/relationships"><w:body><w:p><w:r>'
+                '<w:t xml:space="preserve">%s</w:t></w:r>'
+                '<w:hyperlink r:id="rLink"><w:r><w:t>링크</w:t></w:r>'
+                "</w:hyperlink></w:p></w:body></w:document>" % (_W, text)))
+            leaf = name.rsplit("/", 1)[-1]
+            zf.writestr("word/_rels/%s.rels" % leaf, (
+                _HEAD + '<Relationship Id="rLink" Type="%shyperlink" '
+                'TargetMode="External" Target="%s"/>' % (_RT, url)
+                + '<Relationship Id="rFoot" Type="%sfooter" Target="%s"/>'
+                % (_RT, footer) + "</Relationships>"))
+            zf.writestr("word/" + footer, _FOOTER)
+    return path
+
+
 def media(bad: list) -> None:
     """증인 ④ — 미디어 이름의 확장자를 바이트 머리로 정하는가 (F-43)."""
     markdown, blobs = convert(_media_docx())
@@ -329,12 +409,35 @@ def parts(bad: list) -> None:
                        % (label, text, PART_TEXT))
 
 
+def bodies(bad: list) -> None:
+    """증인 ⑤ — 본문 파트를 뿌리 관계로 찾는가 (F-11 · Q-137)."""
+    for label, kind, target, text, url, footer in BODIES:
+        try:
+            doc = parse.parse(_body_docx(kind, target))
+        except ValueError as exc:
+            print("  %-18s **변환 실패** %s" % ("증인 " + label, exc))
+            bad.append("증인 (%s) — 변환 실패 %s" % (label, exc))
+            continue
+        got = (tuple(getattr(block, "text", "") for block in doc.body),
+               tuple(item.url for _, item in _refs(doc)
+                     if isinstance(item, ir0.Hyperlink)),
+               tuple((part.name, part.kind) for part in doc.parts))
+        want = ((text,), (url,), ((footer, "footer"),))
+        print("  %-18s 본문 %r · 링크 %s · 파트 %s"
+              % ("증인 " + label, list(got[0]), list(got[1]),
+                 [name for name, _ in got[2]]))
+        if got != want:
+            bad.append("증인 (%s) — (본문 · 링크 · 파트) 가 %r 다 (기대 %r)"
+                       % (label, got, want))
+
+
 def main() -> int:
     good = True
     bad: list = []
     targets(bad)
     parts(bad)
     media(bad)
+    bodies(bad)
     for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
                                                 "*.golden.md"))):
         case = os.path.basename(golden)[:-len(".golden.md")]
@@ -349,8 +452,8 @@ def main() -> int:
         print("   %s" % line)
     # 증인의 수는 증인 목록에서 센다 — 글자로 박으면 증인을 더하고 빼도
     # 문구가 그대로 남는다 (Q-39)
-    print("증인 — Target %d꼴 · 파트 %d · 미디어 %d · 어긋남 %d건"
-          % (len(WITNESS), len(PARTS), len(MEDIA), len(bad)))
+    print("증인 — Target %d꼴 · 파트 %d · 미디어 %d · 본문 %d · 어긋남 %d건"
+          % (len(WITNESS), len(PARTS), len(MEDIA), len(BODIES), len(bad)))
     print("참조 해결과 정답지 URL: %s" % ("전부 일치" if good else "불일치 있음"))
     return 0 if good and not bad else 1
 

@@ -1092,13 +1092,18 @@ def parse(src: str) -> ir0.Document:
     # 것이므로 쓰이지 않는 분기가 아니다.
     # `word/_rels/` 만 보면 `word/charts/_rels/chart1.xml.rels` 를 놓친다.
     # `rels.py` 의 `_owner` 는 어느 깊이든 처리한다.
+    #
+    # **뿌리의 `_rels/.rels` 도 담는다** — 본문 파트를 그 관계로 찾는다
+    # (`Rels.main` · F-11). 뿌리 이름에는 앞 슬래시가 없어 `"/_rels/" in
+    # name` 만으로는 빠진다 (Q-40)
+    names = _names(src)
     blobs = {}
-    for name in _names(src):
-        if "/_rels/" in name and name.endswith(".rels"):
+    for name in names:
+        if "/_rels/" in "/" + name and name.endswith(".rels"):
             blob = _read(src, name)
             if blob:
                 blobs[name] = blob
-    _RELS = Rels(blobs)
+    _RELS = Rels(blobs, set(names))
 
     global _CHARTS
     parts = {}
@@ -1108,9 +1113,9 @@ def parse(src: str) -> ir0.Document:
             if blob:
                 parts[name] = blob
     _CHARTS = Charts(parts)
-    data = _read(src, "word/document.xml")
+    data = _read(src, _RELS.main)
     if data is None:
-        raise ValueError("word/document.xml 이 없다: %s" % src)
+        raise ValueError("%s 이 없다: %s" % (_RELS.main, src))
     root = ET.fromstring(data)
     body = root.find(W + "body")
     if body is None:
@@ -1122,7 +1127,7 @@ def parse(src: str) -> ir0.Document:
     parts = []
     found = []
     hangs: List[ir0.BookMark] = []       # 붙일 문단이 없던 책갈피 (F8-1)
-    for rid, target in _RELS.by_kind("word/document.xml", _PART_KINDS):
+    for rid, target in _RELS.by_kind(_RELS.main, _PART_KINDS):
         found.append((target.path, rid))
     for path, rid in sorted(set(found)):
         raw = _read(src, path)
