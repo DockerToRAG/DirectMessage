@@ -305,13 +305,19 @@ def effective(para: ir0.Paragraph, table: Optional[ir0.Table],
 def line_height(form: ir0.ParaFormat, sz_half: int) -> int:
     """줄 높이 (twip). 실효 `line` 과 `lineRule` 을 본다.
 
-        lineRule = exact | atLeast   →  `line` 을 그대로 (twip)
+        lineRule = exact             →  `line` 을 그대로 (twip)
+        lineRule = atLeast           →  `line` 과 글자 크기의 한 줄 가운데 큰 것
         lineRule = auto · 선언 없음   →  글자 크기 × (line / 240)
+
+    `atLeast` 는 **최소값**이다 (F-109 · D-157) — 전에는 `exact` 와 같이 읽어
+    `line="0"` 이면 줄 높이가 1 twip 이었다.
     """
     single = int(sz_half / 2 * PT)
     if form.line is None:
         return max(single, 1)
-    if form.line_rule in ("exact", "atLeast"):
+    if form.line_rule == "atLeast":
+        return max(form.line, single, 1)
+    if form.line_rule == "exact":
         return max(form.line, 1)
     return max(int(single * form.line / LINE_UNIT), 1)
 

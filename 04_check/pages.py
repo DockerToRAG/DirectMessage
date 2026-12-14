@@ -15,7 +15,7 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 열한 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 열두 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
@@ -27,7 +27,8 @@
 층(직접 · 번호 · 스타일 · 표 스타일 · 문서 기본값)과 표 행 · 칸 여백을
 읽는가**를 (D-157 · F-97), `witness_glyph()` 가 **하이퍼링크 · 인라인 `Sdt`
 안 글자도 줄 폭에 드는가**를 (F-96), `witness_columns()` 가 **다단 절이 한
-쪽에 단 수만큼 드는가**를 (F-108) 고정한다. 열한 다 기댓값을 글자로 적는다.
+쪽에 단 수만큼 드는가**를 (F-108), `witness_atleast()` 가 **`atLeast` 줄 간격이
+최소값인가**를 (F-109) 고정한다. 열두 다 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
 
@@ -1025,6 +1026,45 @@ def witness_columns(bad: list) -> None:
                        "한 쪽에 단 수만큼 들어간다**" % (tag, got, want))
 
 
+def witness_atleast(bad: list) -> None:
+    """합성 증인 — **`lineRule="atLeast"` 는 최소값이다** (F-109 · D-157).
+
+    `atLeast` 의 `line` 이 글자 크기의 한 줄보다 작으면 한 줄이 이긴다.
+    `exact` 는 그대로다 — 최소값이 아니다. 전에는 `atLeast` 를 `exact` 와 같이
+    읽어 `line="0"` 이면 줄 높이가 1 twip 이었다.
+
+    쪽 높이 1000 · 쪽 폭 12000 twip. 글자는 10pt 라 한 줄이 200 twip 이다.
+    기댓값을 **글자로 적는다** (§6.5).
+
+        ① atLeast 0 · 문단 여섯 — 한 줄 200 씩               body[5]
+        ② atLeast 600 · 문단 셋 — 600 씩(한 줄보다 크다)     body[1] · body[2]
+        ③ 대조 — exact 100 · 문단 여섯 — 100 씩              없음
+    """
+    size = {"rPr/sz": ir0.Prop(attrs=(("val", "20"),))}
+    page = (ir0.Section(page=(ir0.Length(12000, "twip"),
+                              ir0.Length(1000, "twip"))),)
+
+    def made(line, rule, count):
+        spacing = {"pPr/spacing": ir0.Prop(attrs=(("line", str(line)),
+                                                  ("lineRule", rule)))}
+        body = tuple(ir0.Paragraph(inlines=(ir0.Run(text="가", props=size),),
+                                   props=spacing) for _ in range(count))
+        labels = pipeline.run(ir0.Document(body=body, sections=page))
+        key0 = {(b.block, b.inside) for b in labels.bounds0}
+        key1 = {(b.block, b.inside) for b in labels.bounds1}
+        return [block for block, _ in sorted(key1 - key0)]
+
+    for tag, line, rule, count, want in (
+            ("①", 0, "atLeast", 6, ["body[5]"]),
+            ("②", 600, "atLeast", 3, ["body[1]", "body[2]"]),
+            ("③", 100, "exact", 6, [])):
+        got = made(line, rule, count)
+        if got != want:
+            bad.append("증인 최소%s — 추정 경계가 %r 다 (기대 %r). **atLeast 는 "
+                       "최소값이다 — 한 줄보다 작으면 한 줄**"
+                       % (tag, got, want))
+
+
 def marks(case: str, path: str, bad: list) -> None:
     """**쪽 표지 완전성** (F-28 · D-54).
 
@@ -1106,6 +1146,7 @@ def main(argv=()) -> int:
     witness_decl(bad)
     witness_glyph(bad)
     witness_columns(bad)
+    witness_atleast(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     for path in found:
