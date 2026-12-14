@@ -15,14 +15,15 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 일곱 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 여덟 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
-(F-92), `witness_tall()` 이 **쪽 높이를 넘는 블록이 걸친 쪽을 세는가**를
+(F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
+`witness_tall()` 이 **쪽 높이를 넘는 블록이 걸친 쪽을 세는가**를
 (F-93), `witness_kind()` 가 **절 나눔 종류를 다음 절에서 읽는가**를 (F-104),
 `witness_blank()` 가 **빈 문단을 사이에 둔 선언 경계와 캐시를 하나로 접는가**를
 (F-105), `witness_renumber()` 가 **P₁ 의 다시 매기기가 절 종류를 원천에서
-읽는가**를 (F-107) 고정한다. 일곱 다 기댓값을 글자로 적는다.
+읽는가**를 (F-107) 고정한다. 여덟 다 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
 
@@ -433,21 +434,26 @@ def witness_rows(bad: list) -> None:
 def witness_cache(bad: list) -> None:
     """합성 증인 — **캐시가 경계 어디에 있든 캐시 문서다** (F-92 · D-88).
 
-    `P₁` 은 캐시 문서에 추정 경계를 더하지 않는다 — `B₁ = B₀` (D-36 ·
-    `PAGE_CRITERION.md` §6). 캐시 문서인가는 경계 **어디든**(머리 · 블록 안)
-    **원천(`sources`)에 캐시가 있는가**로 가른다. 전에는 블록 머리의
+    `P₁` 은 캐시 문서의 마지막 캐시 **앞**에 추정 경계를 더하지 않는다 —
+    추정은 그 뒤(꼬리)에서만 한다 (D-36 · D-156). 캐시 문서인가, 그리고
+    마지막 캐시가 어디인가는 경계 **어디든**(머리 · 블록 안) **원천
+    (`sources`)에 캐시가 있는가**로 가른다. 전에는 블록 머리의
     `source == "cached"` 만 보아, 캐시가 블록 안에만 있거나 선언 경계와 같은
     자리여서 `source` 가 `schema` 로 합쳐진 문서를 "캐시 없음" 으로 읽고 추정
     경계를 겹쳐 더했다.
 
     세 문서의 기하는 같다 — 쪽 높이 1000 twip, 본문 문단 하나가 600 twip
-    (`lineRule="exact"`)이라 추정기는 문단 둘을 한 쪽에 넣지 않는다. 추정
-    경계는 `B₁ ∖ B₀` 의 `(block, inside)` 로 센다. 기댓값을 **글자로 적는다**
-    (§6.5).
+    (`lineRule="exact"`)이라 추정기는 문단 둘을 한 쪽에 넣지 않는다. ㉮㉯ 는
+    캐시 **앞**에 쪽 높이를 넘치는 문단 셋을 둔다 — 캐시를 못 보고 문서
+    처음부터 추정하면 그 앞에 경계가 생긴다. 추정 경계는 `B₁ ∖ B₀` 의
+    `(block, inside)` 열로 본다. 기댓값을 **글자로 적는다** (§6.5).
 
-        ㉮ 캐시가 표 둘째 행에만 있다 (블록 안)        추정 경계 0 · `cached`
-        ㉯ 캐시가 `w:br type="page"` 와 같은 자리다     추정 경계 0 · `cached`
-        ㉰ 대조 — 캐시가 없다                          추정 경계 3 · `estimated`
+        ㉮ 캐시가 표 body[3] 둘째 행에만 있다 (블록 안)
+             꼬리는 다음 블록 body[4] 부터 누적 0       body[5] · `cached`
+        ㉯ 캐시가 body[3] 머리에서 `w:br type="page"` 와 같은 자리다
+             꼬리는 body[3] 부터 누적 0                body[4] · body[5] · `cached`
+        ㉰ 대조 — 캐시가 없다 (문서 전체가 꼬리)
+                                    body[1] · body[2] · body[3] · `estimated`
 
     ㉰ 가 없으면 "어느 문서에도 더하지 않는다" 변이가 초록으로 지나간다.
     ㉮㉯ 의 `cached` 는 **판정할 자료가 없을 때의 선택**이다 — 판정의 `y_j` 는
@@ -465,29 +471,142 @@ def witness_cache(bad: list) -> None:
                              props=tall, page_marks=marks)
 
     def made(body):
-        """본문 → (`B₁ ∖ B₀` 의 수, provenance)."""
+        """본문 → (`B₁ ∖ B₀` 의 `(block, inside)` 열, provenance)."""
         labels = pipeline.run(ir0.Document(body=body, sections=page))
         key0 = {(b.block, b.inside) for b in labels.bounds0}
         key1 = {(b.block, b.inside) for b in labels.bounds1}
-        return len(key1 - key0), labels.verdict.provenance
+        return sorted(key1 - key0), labels.verdict.provenance
 
     table = ir0.Table(rows=(
         ir0.Row(cells=(ir0.Cell(blocks=(para(),)),)),
         ir0.Row(cells=(ir0.Cell(blocks=(para(marks=(0,)),)),))))
-    for tag, body, count, kind in (
-            ("㉮", (table, para(), para(), para()), 0, "cached"),
-            ("㉯", (para(ir0.Run(text="가"), ir0.Break(kind="page")),
-                   para(marks=(0,)), para(), para(), para()), 0, "cached"),
-            ("㉰", (para(), para(), para(), para()), 3, "estimated")):
+    for tag, body, want, kind in (
+            ("㉮", (para(), para(), para(), table, para(), para()),
+             [("body[5]", 0)], "cached"),
+            ("㉯", (para(), para(),
+                   para(ir0.Run(text="가"), ir0.Break(kind="page")),
+                   para(marks=(0,)), para(), para()),
+             [("body[4]", 0), ("body[5]", 0)], "cached"),
+            ("㉰", (para(), para(), para(), para()),
+             [("body[1]", 0), ("body[2]", 0), ("body[3]", 0)], "estimated")):
         got, told = made(body)
-        if got != count:
-            why = ("**캐시 문서를 '캐시 없음' 으로 읽었다**" if count == 0
-                   else "캐시가 없는 문서의 추정이 달라졌다")
-            bad.append("증인%s — 추정 경계가 %d개다 (기대 %d). %s"
-                       % (tag, got, count, why))
+        if got != want:
+            # 어느 쪽으로 어긋났는지 **글로 가린다** — 기대에 없는 경계가
+            # 있으면 캐시 앞까지 추정한 것이고, 모자라면 꼬리를 거른 것이다
+            if kind == "estimated":
+                why = "캐시가 없는 문서의 추정이 달라졌다"
+            elif set(got) - set(want):
+                why = ("**기대에 없는 경계가 있다 — 캐시 문서를 '캐시 없음' "
+                       "으로 읽으면 캐시 앞에 생긴다**")
+            else:
+                why = "꼬리(마지막 캐시 뒤)의 추정 경계가 모자란다"
+            bad.append("증인%s — 추정 경계가 %r 다 (기대 %r). %s"
+                       % (tag, got, want, why))
         if told != kind:
             bad.append("증인%s — provenance `%s` 다 (기대 `%s`)"
                        % (tag, told, kind))
+
+
+def witness_tail(bad: list) -> None:
+    """합성 증인 — **캐시가 끝난 뒤(꼬리)만 추정한다** (D-156 · F-106).
+
+    Word 가 쪽을 다 매기기 전에 저장한 문서는 캐시가 앞부분에만 있다. `P₁` 은
+    마지막 캐시 경계 뒤를 캐시 없는 문서와 **같은 길**로 추정한다 — 같은 누적 ·
+    같은 넘침 규칙 · 선언 경계 머리에서 누적 0 · 쪽 높이를 넘는 블록의 블록 안
+    경계(F-93) · 기하가 없으면 하지 않음. 시작 자리만 다르다.
+
+        마지막 캐시가 블록 머리     그 블록부터 누적 0
+        마지막 캐시가 블록 안       **다음 블록부터** 누적 0 — 그 블록에서 캐시
+                                   뒤에 남은 높이는 모른다
+
+    마지막 캐시 **앞**은 메우지 않는다 — 캐시 사이를 추정으로 채우는 보충안은
+    채택하지 않았다. 판정은 그대로다 — 꼬리에 추정 경계가 있어도 캐시 문서는
+    `cached`/`cached_low` 이고, `added` 는 꼬리에서 더한 수다.
+
+    기하는 `witness_cache` 와 같다 — 쪽 높이 1000 twip, 문단 높이는
+    `lineRule="exact"` 로 정하고(괄호 안 수), 큰 표는 행 다섯이 `trHeight`
+    500 이라 2500 twip 이다. 추정 경계는 `B₁ ∖ B₀` 의 `(block, inside)` 열로
+    본다. 기댓값을 **글자로 적는다** (§6.5).
+
+        ⑴ 꼬리가 쪽 높이의 여러 배 — 문단(600) 둘 · 머리 캐시 문단(600) ·
+           문단(600) · 큰 표 · 문단(600)
+             캐시 앞 body[0..1] 은 넘쳐도 그대로 · 꼬리는 body[2] 부터
+             body[3] · body[4] · body[4] 안 1 · 안 2 · body[5]
+        ⑵ 캐시 사이의 긴 구간 — 문단(600) · 머리 캐시 · 문단 셋 · 머리 캐시 ·
+           문단 (모두 600)
+             캐시 사이 body[1..4] 는 넘쳐도 그대로 · 꼬리는 body[5] 부터
+             body[6]
+        ⑶ 꼬리가 한 쪽 안 — 문단(600) 셋 · 머리 캐시 문단(400) · 문단(400)
+             없음 — 캐시가 끝까지 있는 문서는 그대로
+        ⑷ 마지막 캐시가 문단 body[1] 안 — 문단(600) · 캐시가 둘째 글자 앞에
+           있는 문단(600) · 문단(450) 셋
+             꼬리는 body[2] 부터 누적 0                 body[4]
+             (body[1] 부터 세거나 그 높이를 들고 시작하면 body[2] 도 생긴다)
+        ⑸ 꼬리 안의 선언 경계 — 문단(600) · 머리 캐시 문단(300) · 끝에
+           `w:br type="page"` 가 있는 문단(300) · 문단(300) 넷
+             body[3] 머리에서 누적 0                    body[6]
+             (누적을 이어 가면 body[4] 가 생긴다)
+        ⑹ 쪽 기하가 없는 캐시 문서 — ⑴ 의 본문에 절이 없다
+             없음
+
+    ⑴~⑹ 의 provenance 는 모두 `cached` 나 `cached_low` 다 — 판정 규칙은 이
+    증인의 대상이 아니므로 둘 중 어느 쪽인지는 적지 않는다.
+    """
+    page = (ir0.Section(page=(ir0.Length(12000, "twip"),
+                              ir0.Length(1000, "twip"))),)
+
+    def para(height, *inlines, marks=()):
+        spacing = ir0.Prop(attrs=(("line", str(height)),
+                                  ("lineRule", "exact")))
+        return ir0.Paragraph(inlines=inlines or (ir0.Run(text="가"),),
+                             props={"pPr/spacing": spacing},
+                             page_marks=marks)
+
+    def big():
+        """행 다섯 · 행마다 칸 하나 · `trHeight` 500."""
+        high = {"trPr/trHeight": ir0.Prop(attrs=(("val", "500"),))}
+        return ir0.Table(rows=tuple(
+            ir0.Row(cells=(ir0.Cell(blocks=(para(400),)),), props=high)
+            for _ in range(5)))
+
+    def made(body, sections):
+        """본문 → (`B₁ ∖ B₀` 의 `(block, inside)` 열, provenance, added)."""
+        labels = pipeline.run(ir0.Document(body=body, sections=sections))
+        key0 = {(b.block, b.inside) for b in labels.bounds0}
+        key1 = {(b.block, b.inside) for b in labels.bounds1}
+        return (sorted(key1 - key0), labels.verdict.provenance,
+                labels.verdict.added)
+
+    many = (para(600), para(600), para(600, marks=(0,)), para(600), big(),
+            para(600))
+    broken = para(300, ir0.Run(text="가"), ir0.Break(kind="page"))
+    for tag, body, sections, want in (
+            ("⑴", many, page,
+             [("body[3]", 0), ("body[4]", 0), ("body[4]", 1), ("body[4]", 2),
+              ("body[5]", 0)]),
+            ("⑵", (para(600), para(600, marks=(0,)), para(600), para(600),
+                   para(600), para(600, marks=(0,)), para(600)), page,
+             [("body[6]", 0)]),
+            ("⑶", (para(600), para(600), para(600), para(400, marks=(0,)),
+                   para(400)), page, []),
+            ("⑷", (para(600), para(600, ir0.Run(text="가나"), marks=(1,)),
+                   para(450), para(450), para(450)), page,
+             [("body[4]", 0)]),
+            ("⑸", (para(600), para(300, marks=(0,)), broken, para(300),
+                   para(300), para(300), para(300)), page,
+             [("body[6]", 0)]),
+            ("⑹", many, (), [])):
+        got, told, added = made(body, sections)
+        if got != want:
+            bad.append("증인%s — 추정 경계가 %r 다 (기대 %r). **추정은 마지막 "
+                       "캐시 뒤(꼬리)에서만 캐시 없는 문서와 같은 길로 한다**"
+                       % (tag, got, want))
+        if told not in ("cached", "cached_low"):
+            bad.append("증인%s — provenance `%s` 다 (기대 `cached` 나 "
+                       "`cached_low` — 캐시 문서다)" % (tag, told))
+        if added != len(want):
+            bad.append("증인%s — added 가 %d 다 (기대 %d — 꼬리에서 더한 수)"
+                       % (tag, added, len(want)))
 
 
 def witness_tall(bad: list) -> None:
@@ -791,6 +910,7 @@ def main(argv=()) -> int:
     witness(bad)
     witness_rows(bad)
     witness_cache(bad)
+    witness_tail(bad)
     witness_tall(bad)
     witness_kind(bad)
     witness_blank(bad)

@@ -82,7 +82,7 @@ TUNED_ON: Dict[str, Tuple[str, ...]] = {
 # `sources` 를 봐야 한다** — 아래 주석의 사고가 그 때문에 났다
 EVIDENCE_JOIN = " + "
 
-# 캐시 원천의 이름. `_signals` 가 `page_marks[k]` 꼴로 적고 `_has_cache` 가
+# 캐시 원천의 이름. `_signals` 가 `page_marks[k]` 꼴로 적고 `_is_cache` 가
 # 원천이 이 이름으로 시작하는지 본다 — 쓰는 쪽과 읽는 쪽이 한 이름을 본다
 CACHE_EVIDENCE = "page_marks"
 
@@ -384,15 +384,35 @@ def _cached_heads(bounds) -> Dict[int, bool]:
     return out
 
 
-def _has_cache(bounds) -> bool:
-    """경계 **어디든**(머리 · 블록 안) 원천에 캐시가 있는가 (D-88 · F-92).
+def _is_cache(item) -> bool:
+    """원천에 캐시가 든 경계인가 — **캐시 경계** (D-88 · F-92).
 
-    캐시 문서인가를 가른다. `source` 한 칸으로 보지 않는다 — 같은 자리의
-    선언과 합쳐지면 `source` 는 `schema` 이고 캐시는 `sources` 에만 남는다.
+    `source` 한 칸으로 보지 않는다 — 같은 자리의 선언과 합쳐지면 `source` 는
+    `schema` 이고 캐시는 `sources` 에만 남는다. 캐시 문서인가(`_has_cache`)와
+    꼬리가 어디서 시작하는가(`_tail_start`)를 이 눈 하나로 본다.
     """
     prefix = CACHE_EVIDENCE + "["
-    return any(piece.startswith(prefix)
-               for item in bounds for piece in item.sources)
+    return any(piece.startswith(prefix) for piece in item.sources)
+
+
+def _has_cache(bounds) -> bool:
+    """경계 **어디든**(머리 · 블록 안) 캐시 경계가 있는가. 캐시 문서인가를 가른다."""
+    return any(_is_cache(item) for item in bounds)
+
+
+def _tail_start(bounds) -> int:
+    """추정을 시작하는 블록 — **마지막 캐시 경계 뒤**(꼬리)의 첫 블록 (D-156).
+
+    캐시가 없으면 0 이다 — 문서 전체가 꼬리다. 마지막 캐시가 블록 머리면 그
+    블록이고, 블록 안이면 **다음 블록**이다 — 그 블록에서 캐시 뒤에 남은
+    높이는 모른다. 모르는 높이로 경계를 만들지 않는다.
+    """
+    last = max(((int(item.block[len("body["):-1]), item.inside)
+                for item in bounds if _is_cache(item)), default=None)
+    if last is None:
+        return 0
+    block, inside = last
+    return block if inside == 0 else block + 1
 
 
 def refine(doc: ir0.Document, bounds, scale):
@@ -404,14 +424,19 @@ def refine(doc: ir0.Document, bounds, scale):
     `CE ≥ τ` 여도 캐시가 남고 `cached_low` 표시만 붙는다. 추정기가 캐시를
     덮을 수 없는 것이 코드로 보장된다.
 
-    ## 캐시가 있으면 더하지 않는다
+    ## 마지막 캐시 앞에는 더하지 않는다 (D-156)
 
-    보충안(빠진 경계 메우기)은 **아직 채택하지 않았다** (기준 문서 §6).
-    그래서 캐시 문서에서는 `B₁ = B₀` 다. 추정기가 실제로 값을 내는 자리는
-    **캐시가 없는 문서**다.
+    추정 경계는 **꼬리**, 곧 마지막 캐시 경계 뒤에서만 더한다. Word 가 쪽을
+    다 매기기 전에 저장한 문서는 캐시가 앞부분에만 있다 — 꼬리는 관측이 없는
+    구간이므로 캐시 없는 문서와 **같은 길**로 추정하고 시작 자리만 다르다
+    (`_tail_start`). 캐시가 없는 문서는 문서 전체가 꼬리다.
 
-    **캐시 문서는 경계 어디든 `sources` 에 캐시가 있는 문서다** (`_has_cache`
-    · D-88 · F-92). 머리만 보지 않는다. 캐시가 블록 안에만 있거나, 선언
+    마지막 캐시 **앞**은 메우지 않는다 — 보충안(캐시 사이의 빠진 경계
+    메우기)은 **아직 채택하지 않았다** (기준 문서 §6). 그 구간의 경계는
+    `B₀` 그대로다.
+
+    **캐시 경계는 원천(`sources`) 어디든 캐시가 든 경계다** (`_is_cache` ·
+    D-88 · F-92). 머리만 보지 않는다. 캐시가 블록 안에만 있거나, 선언
     경계와 같은 자리여서 `source` 가 `schema` 로 합쳐진 문서도 캐시 문서다 —
     전에는 그런 문서를 "캐시 없음" 으로 읽고 캐시 경계 위에 추정 경계를 겹쳐
     더했다.
@@ -424,6 +449,9 @@ def refine(doc: ir0.Document, bounds, scale):
     없다는 뜻이라 틀리고, `cached_low` 는 `CE ≥ τ` 를 **재서 얻은** 표시인데
     `y_j` 가 모두 0 이면 `τ = H_b(0) = 0` 이라 어떤 문서든 그쪽으로 떨어진다 —
     판정이 아니라 식의 퇴화다. 캐시를 쓴다는 기본(기준 문서 §6)이 남는다.
+
+    꼬리에 추정 경계를 더해도 판정은 그대로다 — 캐시 문서는 `cached` 나
+    `cached_low` 이고, 꼬리에서 더한 경계 수는 `added` 가 말한다.
 
     ## 걸친 블록의 넘김도 경계다
 
@@ -473,19 +501,21 @@ def refine(doc: ir0.Document, bounds, scale):
     else:
         kind = "estimated"
 
-    # ── 추정 경계. **캐시가 없고 기하가 있는 문서에서만 더한다** ──
+    # ── 추정 경계. **꼬리(마지막 캐시 뒤)에서, 기하가 있을 때만 더한다** ──
     #
+    # 캐시가 없는 문서는 문서 전체가 꼬리다 — 머리말 "마지막 캐시 앞에는
+    # 더하지 않는다".
     # `pgSz` 가 없으면 `H` 가 1 twip 이 되어 블록마다 경계가 생긴다 —
     # 실측으로 `task_list.docx` 의 목록 7 항목이 7 쪽이 됐다. 기하 없이
     # 추정하는 것은 추정이 아니라 잡음이다
     usable = all(f.usable for f in box.values()) if box else False
     extra: List[Boundary] = []
-    if kind == "estimated" and usable:
+    if usable:
         # `P₀` 의 블록 안 경계가 이미 있는 블록 — 추정 넘김을 더하지 않는다
         split = {int(b.block[len("body["):-1]) for b in bounds if b.inside}
         page_no = 1
         filled = 0
-        for index in range(len(doc.body)):
+        for index in range(_tail_start(bounds), len(doc.body)):
             limit = box.get(index, _heights.Frame(height=1,
                                                   width=1)).height
             if index in head:
