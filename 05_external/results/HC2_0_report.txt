@@ -1,0 +1,494 @@
+# Q-129 — HC-2-0: 꼴(class) 단위 제목 판정 측정 (D-159 · HC-2 지시문 2절 · 측정 전용) · 묶음 해시 b5d599e70bdc4fc35da38bdf7edda8703dbf31f0
+
+만든 명령: `python3 -I -B 05_external/tools/q129_hc2.py --src <git archive 사본의 03_src> --tree b5d599e7 <경로 목록> 05_external/results/HC2_0_report.txt --review 08_output/external` — 경로 목록은 `find 05_external/data 00_test -name '*.docx' ! -name '~$*' | LC_ALL=C sort`
+
+경로 452 · 변환 450 · 건너뜀 2 — 05_external/data/pandoc/fixtures/alternate_document_path.docx (ValueError: word/document.xml 이 없다: 05_external/data/pandoc/fixtures/alternate_document_path) · 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx (ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_documen)
+판정 범위(본문 흐름 · 표 칸 밖 · 글상자 밖 · 파트 밖)의 선언 5332 · 글자 없음 7324 는 꼴 밖이다. **구성원 38100** — Q-127 과 같은 집합. `q127.group` 으로 다시 센 Q-127 변형 A 꼴 1914 · 번호 모양을 목록 판정의 눈으로 낸 꼴(HC-2 의 꼴 키) 1914
+D 셈 확인 — 도구의 D1 · D3 를 HC-1 후보 집합에 걸면 사본 `labels.grades` 의 D1 · D3 와 문단마다 같다: 후보 6825문단 · 어긋남 0 (어긋나면 멈춘다). 수준 확인 — 사본 등급으로 `headings.label` 을 다시 부르면 사본 `labels.headings` 와 같다: 450문서 · 어긋남 0 (어긋나면 멈춘다)
+등급 — HC-1 확정 1352 · 약함 40 · 아님 36708 · HC-2 확정 1117 · 약함 210 · 아님 36773 (구성원 38100)
+꼴 키의 글자는 Q-127 과 같다 — 번호 모양 · sz 실효 크기(반 포인트) · b 전체 굵음 · c 가운데 · u 대문자 또는 밑줄 · sp 앞 간격 서열(0 이 최상위 · `-` 는 없음). 까닭의 글자 — (가) 크기 > 본문 최빈 · (나) dot · head + 서식 증거 · `길다 a/n` 은 꼴 판정 구성원 n 가운데 본문 중위보다 긴 것 a · `문장 끝` 같은 꼴 · `D1 a/n` · `D3 쌍 a/m` 은 이웃 구성원 쌍 m 가운데 번호가 이어지는 쌍 a. HC-1 = 사본 `labels.grades` 의 등급 · HC-2 = 지시문 2절 본 값
+
+## ① 갈리는 꼴 — HC-2 등급이 꼴 안에서 둘 이상
+
+| 값 | 꼴 | 그 꼴의 구성원 | 꼴 등급과 다른 구성원 | 문서 |
+|---|---|---|---|---|
+| 갈리는 꼴 (구성원 전부를 본다) | 29 | 729 | 150 | 21 |
+|   꼴 등급과 다른 구성원의 갈래 — A 문단 | 15 | 583 | 50 | 11 |
+|   꼴 등급과 다른 구성원의 갈래 — 문단 반대 증거 | 14 | 146 | 100 | 11 |
+| 꼴 판정 구성원끼리 갈리는 꼴 (규칙상 0) | 0 |  |  |  |
+
+갈래: 문단 반대 증거(2-2 의 3) · A 문단(2-2 의 2 — 사본 등급) · 문서 제목 앞(D-144 ③). 아래는 갈리는 꼴 전부 — 구성원 수 차례
+
+| # | 문서 | 꼴 키 | 구성원 | HC-2 등급 | 꼴 등급 | 꼴 등급과 다른 구성원 · 갈래 |
+|---|---|---|---|---|---|---|
+| 1 | e374310fdb53db51d541c4dedd0f | none · sz=22 b=0 c=0 u=0 sp=- | 186 | 확정 1 · 약함 0 · 아님 185 | 아님 | 1 · A 문단 |
+| 2 | 88556f1dbf9bbb826ddad180f8b6 | none · sz=24 b=0 c=0 u=0 sp=1 | 96 | 확정 2 · 약함 0 · 아님 94 | 아님 | 2 · A 문단 |
+| 3 | dgs_annual_2024-25 | none · sz=14 b=0 c=0 u=0 sp=10 | 83 | 확정 3 · 약함 0 · 아님 80 | 아님 | 3 · A 문단 |
+| 4 | b5de15e4a6fb00a0092a85e3ba9d | none · sz=22 b=0 c=0 u=0 sp=3 | 77 | 확정 1 · 약함 0 · 아님 76 | 아님 | 1 · A 문단 |
+| 5 | a2545f5af0c0970fa1ce2204e0b0 | none · sz=24 b=0 c=0 u=0 sp=7 | 75 | 확정 0 · 약함 2 · 아님 73 | 약함 | 73 · 문단 반대 증거 |
+| 6 | 6d3479dd57da1e7cf32ba558df59 | none · sz=28 b=1 c=0 u=0 sp=- | 38 | 확정 14 · 약함 0 · 아님 24 | 아님 | 14 · A 문단 |
+| 7 | 79d8711a86e34c821ccafcea7a24 | none · sz=24 b=1 c=1 u=0 sp=- | 26 | 확정 2 · 약함 0 · 아님 24 | 아님 | 2 · A 문단 |
+| 8 | 55a8de2508e3b539a9be7edce34c | none · sz=22 b=0 c=0 u=0 sp=- | 19 | 확정 4 · 약함 0 · 아님 15 | 아님 | 4 · A 문단 |
+| 9 | b5de15e4a6fb00a0092a85e3ba9d | none · sz=22 b=0 c=0 u=0 sp=- | 19 | 확정 4 · 약함 0 · 아님 15 | 아님 | 4 · A 문단 |
+| 10 | 850810a01fbdc43c52730f8afd3f | none · sz=24 b=1 c=0 u=1 sp=- | 13 | 확정 8 · 약함 0 · 아님 5 | 아님 | 8 · A 문단 |
+| 11 | 18ba82c96de0e05bc386259d8308 | none · sz=32 b=1 c=1 u=0 sp=- | 11 | 확정 6 · 약함 0 · 아님 5 | 확정 | 5 · 문단 반대 증거 |
+| 12 | a0a38a3d00f0b0b112917ad93f25 | none · sz=28 b=0 c=0 u=0 sp=- | 11 | 확정 0 · 약함 9 · 아님 2 | 약함 | 2 · 문단 반대 증거 |
+| 13 | 79d8711a86e34c821ccafcea7a24 | none · sz=26 b=1 c=1 u=0 sp=- | 9 | 확정 5 · 약함 0 · 아님 4 | 확정 | 4 · A 문단 |
+| 14 | dgs_annual_2024-25 | none · sz=20 b=1 c=0 u=0 sp=- | 8 | 확정 1 · 약함 0 · 아님 7 | 확정 | 7 · 문단 반대 증거 |
+| 15 | 342a9a307ebf61d86ca754bb97f1 | none · sz=28 b=0 c=0 u=0 sp=- | 6 | 확정 0 · 약함 5 · 아님 1 | 약함 | 1 · 문단 반대 증거 |
+| 16 | 79d8711a86e34c821ccafcea7a24 | none · sz=32 b=1 c=1 u=0 sp=- | 6 | 확정 1 · 약함 5 · 아님 0 | 약함 | 1 · A 문단 |
+| 17 | c5d9fe0df75a5449724b4581bfea | none · sz=26 b=0 c=0 u=0 sp=1 | 6 | 확정 0 · 약함 4 · 아님 2 | 약함 | 2 · 문단 반대 증거 |
+| 18 | dgs_annual_2024-25 | none · sz=14 b=1 c=0 u=0 sp=8 | 5 | 확정 3 · 약함 0 · 아님 2 | 아님 | 3 · A 문단 |
+| 19 | a2545f5af0c0970fa1ce2204e0b0 | none · sz=24 b=0 c=0 u=0 sp=3 | 5 | 확정 0 · 약함 3 · 아님 2 | 약함 | 2 · 문단 반대 증거 |
+| 20 | f75e766484ce5d8f9fbb118860ee | none · sz=40 b=1 c=1 u=0 sp=- | 5 | 확정 0 · 약함 4 · 아님 1 | 약함 | 1 · 문단 반대 증거 |
+| 21 | 01d2072372ded73500eef1c7f7e9 | none · sz=36 b=1 c=0 u=0 sp=- | 4 | 확정 0 · 약함 3 · 아님 1 | 약함 | 1 · 문단 반대 증거 |
+| 22 | c5d9fe0df75a5449724b4581bfea | none · sz=30 b=0 c=0 u=0 sp=- | 4 | 확정 0 · 약함 2 · 아님 2 | 약함 | 2 · 문단 반대 증거 |
+| 23 | dd2425f70a8e9fa126faf1f5e97d | dot:1 · sz=24 b=1 c=0 u=0 sp=- | 4 | 확정 3 · 약함 0 · 아님 1 | 확정 | 1 · 문단 반대 증거 |
+| 24 | 9b699ede8725000b25cc7af550ee | none · sz=28 b=1 c=0 u=0 sp=- | 3 | 확정 0 · 약함 2 · 아님 1 | 약함 | 1 · 문단 반대 증거 |
+| 25 | finance_019 | none · sz=16 b=0 c=0 u=0 sp=4 | 2 | 확정 1 · 약함 0 · 아님 1 | 아님 | 1 · A 문단 |
+| 26 | 01d2072372ded73500eef1c7f7e9 | none · sz=48 b=1 c=1 u=0 sp=- | 2 | 확정 0 · 약함 1 · 아님 1 | 약함 | 1 · 문단 반대 증거 |
+| 27 | 387919cfe04f114abb0972f00186 | none · sz=36 b=1 c=0 u=0 sp=- | 2 | 확정 1 · 약함 0 · 아님 1 | 확정 | 1 · 문단 반대 증거 |
+| 28 | table_captions_with_field | none · sz=22 b=0 c=0 u=0 sp=- | 2 | 확정 1 · 약함 0 · 아님 1 | 아님 | 1 · A 문단 |
+| 29 | table_captions_with_field | none · sz=22 b=0 c=0 u=0 sp=- | 2 | 확정 1 · 약함 0 · 아님 1 | 아님 | 1 · A 문단 |
+
+## ② HC-1 대비 바뀌는 것 (구성원 38100 — 선언 문단은 그대로)
+
+| 행 HC-1 · 열 HC-2 | 확정 | 약함 | 아님 | 합 |
+|---|---|---|---|---|
+| HC-1 확정 | 1074 (91문서) | 144 (34문서) | 134 (21문서) | 1352 |
+| HC-1 약함 | 0 (0문서) | 36 (24문서) | 4 (4문서) | 40 |
+| HC-1 아님 | 43 (14문서) | 30 (15문서) | 36635 (401문서) | 36708 |
+
+| 묶음 (HC-1 → HC-2) | 문단 | 문서 | 꼴 판정의 갈래 |
+|---|---|---|---|
+| ㉮ 아님 → 확정 | 43 | 14 | 후보(가) · D1 · D3 16 · 후보(나) · D1 11 · 후보(가) · D1 10 · 후보(가)(나) · D1 · D3 2 · 후보(나) · D1 · D3 2 · 후보(가)(나) · D3 1 · 후보(나) · D3 1 |
+| ㉯ 확정 → 약함 | 144 | 34 | 후보(가) · D 과반 없음 144 |
+| ㉰ 확정 → 아님 | 134 | 21 | 반대 증거 — 길다 · 문장 끝 61 · 반대 증거 — 문장 끝 37 · 후보 아님 — 크기 > 본문 아님 · 서식 증거 없음 30 · 반대 증거 — 길다 6 |
+| 약함 → 확정 | 0 | 0 | - |
+| 약함 → 아님 | 4 | 4 | 반대 증거 — 문장 끝 4 |
+| 아님 → 약함 | 30 | 15 | 후보(가) · D 과반 없음 24 · 후보(나) · D 과반 없음 6 |
+
+㉯ 의 HC-1 관계 신호(사본 `labels.grades`): D2 87 · D1+D2 42 · D1 12 · D1+D2+D3 2 · D2+D3 1 — HC-2 의 꼴 등급은 D2(같은 서식 서명 둘 이상)를 쓰지 않는다(지시문 2-3 의 4)
+
+### ㉮ 아님 → 확정 — 문단 43 · 문서 14 · 무작위 30 (씨앗 20261214)
+
+| # | 문서 | 경로 | 글자 | 꼴 키 | 꼴 판정의 까닭 | 전 → 후 |
+|---|---|---|---|---|---|---|
+| 1 | finance_019 | body[847] | Please refer to the PDF version of the Tourism and Events Qu… | none · sz=20 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 1/3 · 문장 끝 1/3 · D1 2/3 · D3 쌍 0/2 → 확정 | 아님 (text) → 확정 h1 |
+| 2 | legal_021 | body[11] | ARTICLE 1 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 | 아님 (text) → 확정 h1 |
+| 3 | legal_021 | body[31] | ARTICLE 2 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 | 아님 (text) → 확정 h1 |
+| 4 | legal_021 | body[116] | ARTICLE 3 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 | 아님 (text) → 확정 h1 |
+| 5 | legal_021 | body[123] | ARTICLE 4 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 | 아님 (text) → 확정 h1 |
+| 6 | legal_021 | body[129] | ARTICLE 5 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 | 아님 (text) → 확정 h1 |
+| 7 | legal_021 | body[186] | ARTICLE 7 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 | 아님 (text) → 확정 h1 |
+| 8 | legal_021 | body[251] | ARTICLE 10 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 | 아님 (text) → 확정 h1 |
+| 9 | 03cd29dc2f67a29e0fb011b58e6c | body[77] | 제9조 （경기시간, 시작과 재개, 득점） | head:제N조 · sz=20 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 1/22 · 문장 끝 0/22 · D1 18/22 · D3 쌍 0/21 → 확정 | 아님 (text) → 확정 h1 |
+| 10 | 0ed0d60bb04b8b0a96f492152d3d | body[4] | об Идентификаторах спонсируемого доступа на фондовом рынке | none · sz=24 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 2/4 · 문장 끝 0/4 · D1 3/4 · D3 쌍 0/3 → 확정 | 아님 (text) → 확정 h1 |
+| 11 | 2711f7c963873a0daf9662c74788 | body[163] | 2. FCC: Federal Communications Commission | dot:1 · sz=28 b=1 c=0 u=0 sp=- | 후보(가)(나) 크기>본문·b · 길다 2/4 · 문장 끝 0/4 · D1 4/4 · D3 쌍 3/3 → 확정 | 아님 (text) → 확정 h1 |
+| 12 | 2711f7c963873a0daf9662c74788 | body[177] | 4. WEEE: Waste from Electrical and Electronic Equipment | dot:1 · sz=28 b=1 c=0 u=0 sp=- | 후보(가)(나) 크기>본문·b · 길다 2/4 · 문장 끝 0/4 · D1 4/4 · D3 쌍 3/3 → 확정 | 아님 (text) → 확정 h1 |
+| 13 | 3d162528b5d96053e4bc67db77b4 | body[129] | 2.5. Исчерпывающий перечень документов, необходимых  в соотв… | dot:2 · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 1/11 · 문장 끝 4/11 · D1 11/11 · D3 쌍 6/10 → 확정 | 아님 (text) → 확정 h4 |
+| 14 | 3d162528b5d96053e4bc67db77b4 | body[205] | 5. ПОРЯДОК ОБЖАЛОВАНИЯ ДЕЙСТВИЙ (БЕЗДЕЙСТВИЯ)ДОЛЖНОСТНОГО ЛИ… | dot:1 · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 1/4 · 문장 끝 0/4 · D1 4/4 · D3 쌍 3/3 → 확정 | 아님 (text) → 확정 h3 |
+| 15 | 4e2000aacda60115be9f401bef6a | body[6] | 온라인 수강신청 프로세스를 시작하려면,  Student Access 에 로그인합니다. | none · sz=24 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 1/6 · 문장 끝 1/6 · D1 6/6 · D3 쌍 0/5 → 확정 | 아님 (text) → 확정 h1 |
+| 16 | a2545f5af0c0970fa1ce2204e0b0 | body[5437] | 403.24—Criteria for Domestic Worker (Diplomatic or Consular)… | none · sz=26 b=1 c=0 u=0 sp=4 | 후보(가) 크기>본문·b·B7 · 길다 2/233 · 문장 끝 1/233 · D1 227/233 · D3 쌍 0/232 → 확정 | 아님 (text) → 확정 h1 |
+| 17 | a2545f5af0c0970fa1ce2204e0b0 | body[5482] | 403.29—Criteria for the Pacific Australia Labour Mobility st… | none · sz=26 b=1 c=0 u=0 sp=4 | 후보(가) 크기>본문·b·B7 · 길다 2/233 · 문장 끝 1/233 · D1 227/233 · D3 쌍 0/232 → 확정 | 아님 (text) → 확정 h1 |
+| 18 | b5de15e4a6fb00a0092a85e3ba9d | body[66] | An Act to provide for compensation payments in respect of ve… | none · sz=32 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b·B8 · 길다 1/2 · 문장 끝 0/2 · D1 2/2 · D3 쌍 0/1 → 확정 | 아님 (text) → 확정 h1 |
+| 19 | b5de15e4a6fb00a0092a85e3ba9d | body[158] | 6  Subsection 198(1) (paragraphs (b) and (c) of the definiti… | num:other · sz=24 b=1 c=0 u=0 sp=4 | 후보(가) 크기>본문·b·B7 · 길다 15/80 · 문장 끝 0/80 · D1 80/80 · D3 쌍 75/79 → 확정 | 아님 (text) → 확정 h1 |
+| 20 | b5de15e4a6fb00a0092a85e3ba9d | body[160] | 7  At the end of subsection 198(4) (before the note) | num:other · sz=24 b=1 c=0 u=0 sp=4 | 후보(가) 크기>본문·b·B7 · 길다 15/80 · 문장 끝 0/80 · D1 80/80 · D3 쌍 75/79 → 확정 | 아님 (text) → 확정 h1 |
+| 21 | b5de15e4a6fb00a0092a85e3ba9d | body[516] | 29  Subsection 3(1) (paragraph (a) of the definition of rece… | num:other · sz=24 b=1 c=0 u=0 sp=4 | 후보(가) 크기>본문·b·B7 · 길다 15/80 · 문장 끝 0/80 · D1 80/80 · D3 쌍 75/79 → 확정 | 아님 (text) → 확정 h1 |
+| 22 | b5de15e4a6fb00a0092a85e3ba9d | body[570] | 44  Transitional: claims made for social security pension or… | num:other · sz=24 b=1 c=0 u=0 sp=4 | 후보(가) 크기>본문·b·B7 · 길다 15/80 · 문장 끝 0/80 · D1 80/80 · D3 쌍 75/79 → 확정 | 아님 (text) → 확정 h1 |
+| 23 | b5de15e4a6fb00a0092a85e3ba9d | body[583] | 2  Subpoint SCH6A1(4) of Schedule 6 (after step 2 of method … | num:other · sz=24 b=1 c=0 u=0 sp=4 | 후보(가) 크기>본문·b·B7 · 길다 15/80 · 문장 끝 0/80 · D1 80/80 · D3 쌍 75/79 → 확정 | 아님 (text) → 확정 h1 |
+| 24 | b5de15e4a6fb00a0092a85e3ba9d | body[594] | 4  Subpoint SCH6A1(4) of Schedule 6 (step 6 of method statem… | num:other · sz=24 b=1 c=0 u=0 sp=4 | 후보(가) 크기>본문·b·B7 · 길다 15/80 · 문장 끝 0/80 · D1 80/80 · D3 쌍 75/79 → 확정 | 아님 (text) → 확정 h1 |
+| 25 | b5de15e4a6fb00a0092a85e3ba9d | body[596] | 5  Subpoint SCH6A1(5) of Schedule 6 (after step 1 of method … | num:other · sz=24 b=1 c=0 u=0 sp=4 | 후보(가) 크기>본문·b·B7 · 길다 15/80 · 문장 끝 0/80 · D1 80/80 · D3 쌍 75/79 → 확정 | 아님 (text) → 확정 h1 |
+| 26 | b5de15e4a6fb00a0092a85e3ba9d | body[599] | 6  Subpoint SCH6A1(5) of Schedule 6 (after paragraph (a) of … | num:other · sz=24 b=1 c=0 u=0 sp=4 | 후보(가) 크기>본문·b·B7 · 길다 15/80 · 문장 끝 0/80 · D1 80/80 · D3 쌍 75/79 → 확정 | 아님 (text) → 확정 h1 |
+| 27 | b5de15e4a6fb00a0092a85e3ba9d | body[602] | 7  Subpoint SCH6A1(6) of Schedule 6 (step 9 of method statem… | num:other · sz=24 b=1 c=0 u=0 sp=4 | 후보(가) 크기>본문·b·B7 · 길다 15/80 · 문장 끝 0/80 · D1 80/80 · D3 쌍 75/79 → 확정 | 아님 (text) → 확정 h1 |
+| 28 | b5de15e4a6fb00a0092a85e3ba9d | body[615] | 10  Subpoint SCH6A1(7) of Schedule 6 (after paragraph (a) of… | num:other · sz=24 b=1 c=0 u=0 sp=4 | 후보(가) 크기>본문·b·B7 · 길다 15/80 · 문장 끝 0/80 · D1 80/80 · D3 쌍 75/79 → 확정 | 아님 (text) → 확정 h1 |
+| 29 | d70ca03f952bfc5c32f6306502f9 | body[92] | 1.  Simple Revisions in Minor in Latin American, Caribbean &… | dot:1 · sz=24 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/3 · 문장 끝 0/3 · D1 1/3 · D3 쌍 2/2 → 확정 | 아님 (text) → 확정 h1 |
+| 30 | df3968f8a62828dc566b2ada0a9f | body[55] | 3  Regulation 3 (note to the definition of designated person… | num:other · sz=24 b=1 c=0 u=0 sp=6 | 후보(가) 크기>본문·b·B7 · 길다 1/34 · 문장 끝 0/34 · D1 34/34 · D3 쌍 33/33 → 확정 | 아님 (text) → 확정 h1 |
+
+### ㉯ 확정 → 약함 — 문단 144 · 문서 34 · 무작위 30 (씨앗 20261214)
+
+| # | 문서 | 경로 | 글자 | 꼴 키 | 꼴 판정의 까닭 | 전 → 후 |
+|---|---|---|---|---|---|---|
+| 1 | dtf_annual_2024-25 | body[13] | Telephone: (03) 9651 5111Website: dtf.vic.gov.au | none · sz=18 b=0 c=0 u=0 sp=9 | 후보(가) 크기>본문 · 길다 2/9 · 문장 끝 1/9 · D1 0/9 · D3 쌍 0/8 → 약함 | 확정 h2 (heading) → 약함 |
+| 2 | dtf_annual_2024-25 | body[21] | Published October 2025 | none · sz=18 b=0 c=0 u=0 sp=9 | 후보(가) 크기>본문 · 길다 2/9 · 문장 끝 1/9 · D1 0/9 · D3 쌍 0/8 → 약함 | 확정 h2 (heading) → 약함 |
+| 3 | legal_019 | body[187] | Granted in part | none · sz=24 b=0 c=0 u=1 sp=- | 후보(가) 크기>본문·u · 길다 0/1 · 문장 끝 0/1 · D1 0/1 · D3 쌍 0/0 → 약함 | 확정 h1 (heading) → 약함 |
+| 4 | 01d2072372ded73500eef1c7f7e9 | body[15] | Dinner: 6pm | none · sz=36 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 1/8 · 문장 끝 0/8 · D1 1/8 · D3 쌍 0/7 → 약함 | 확정 h2 (heading) → 약함 |
+| 5 | 01d2072372ded73500eef1c7f7e9 | body[18] | Cost: $30 | none · sz=36 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 1/8 · 문장 끝 0/8 · D1 1/8 · D3 쌍 0/7 → 약함 | 확정 h2 (heading) → 약함 |
+| 6 | 01d2072372ded73500eef1c7f7e9 | body[30] | Total amount of check: $________ | none · sz=36 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 1/3 · 문장 끝 0/3 · D1 1/3 · D3 쌍 0/2 → 약함 | 확정 h2 (heading) → 약함 |
+| 7 | 0ed0d60bb04b8b0a96f492152d3d | body[1] | в НКО НКЦ (АО) | none · sz=24 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 0/2 · 문장 끝 0/2 · D1 0/2 · D3 쌍 0/1 → 약함 | 확정 h1 (heading) → 약함 |
+| 8 | 18ba82c96de0e05bc386259d8308 | body[56] | «Как воспитывать в ребенке патриота?» | none · sz=28 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 0/4 · 문장 끝 1/4 · D1 2/4 · D3 쌍 0/3 → 약함 | 확정 h1 (heading) → 약함 |
+| 9 | 33f8f96c177e828475c85a12282c | body[0] | Электронный отпугиватель птиц и животных | none · sz=40 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 0/2 · 문장 끝 0/2 · D1 1/2 · D3 쌍 0/1 → 약함 | 확정 h1 (heading) → 약함 |
+| 10 | 33f8f96c177e828475c85a12282c | body[1] | Руководство пользователя | none · sz=40 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 0/2 · 문장 끝 0/2 · D1 1/2 · D3 쌍 0/1 → 약함 | 확정 h1 (heading) → 약함 |
+| 11 | 342a9a307ebf61d86ca754bb97f1 | body[14] | Авторы-составители: | none · sz=28 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 1/5 · 문장 끝 2/5 · D1 1/5 · D3 쌍 0/4 → 약함 | 확정 h1 (heading) → 약함 |
+| 12 | 342a9a307ebf61d86ca754bb97f1 | body[16] | Муравьева Е.Ю.- заведующий методическим кабинетом | none · sz=28 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 1/5 · 문장 끝 2/5 · D1 1/5 · D3 쌍 0/4 → 약함 | 확정 h1 (heading) → 약함 |
+| 13 | 3915d88815b1c70ec6483ce85d0c | body[2] | от | none · sz=24 b=0 c=0 u=0 sp=7 | 후보(가) 크기>본문 · 길다 0/2 · 문장 끝 0/2 · D1 1/2 · D3 쌍 0/1 → 약함 | 확정 h1 (heading) → 약함 |
+| 14 | 5447e54e900acb2b3b151748ad70 | body[4] | The proposed agenda: | none · sz=24 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 1/2 · 문장 끝 1/2 · D1 1/2 · D3 쌍 0/1 → 약함 | 확정 h1 (heading) → 약함 |
+| 15 | 79d8711a86e34c821ccafcea7a24 | body[11] | Синдром отмены психоактивных веществ | none · sz=32 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 0/5 · 문장 끝 1/5 · D1 1/5 · D3 쌍 0/4 → 약함 | 확정 h1 (heading) → 약함 |
+| 16 | 79d8711a86e34c821ccafcea7a24 | body[13] | вызванное употреблением психоактивных веществ)» | none · sz=32 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 0/5 · 문장 끝 1/5 · D1 1/5 · D3 쌍 0/4 → 약함 | 확정 h1 (heading) → 약함 |
+| 17 | 8406f1c0cc7f5a9fa82aa067bc1d | body[66] | В настоящее время работаю: | none · sz=24 b=0 c=0 u=0 sp=5 | 후보(가) 크기>본문 · 길다 1/2 · 문장 끝 0/2 · D1 1/2 · D3 쌍 0/1 → 약함 | 확정 h1 (heading) → 약함 |
+| 18 | 8406f1c0cc7f5a9fa82aa067bc1d | body[119] | к Правилам назначения на должности, освобождения от должност… | none · sz=20 b=0 c=1 u=0 sp=20 | 후보(가) 크기>본문·c · 길다 0/1 · 문장 끝 0/1 · D1 0/1 · D3 쌍 0/0 → 약함 | 확정 h1 (heading) → 약함 |
+| 19 | 8a6ee8e99fd4ecd484ee97c30ff3 | body[326] | Professional or statutory body information:  http://www.bcs.… | none · sz=24 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 0/3 · 문장 끝 0/3 · D1 1/3 · D3 쌍 0/2 → 약함 | 확정 h1 (heading) → 약함 |
+| 20 | 8d4f581bb5a39dcccdb097559594 | body[3] | (Version 1.00.00) | none · sz=32 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 0/3 · 문장 끝 0/3 · D1 0/3 · D3 쌍 0/2 → 약함 | 확정 h1 (heading) → 약함 |
+| 21 | 963cce32a7108f33923bf5930f1b | body[52] | 2⇥Cups Little Marshmallows | num:other · sz=28 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 1/4 · 문장 끝 0/4 · D1 0/4 · D3 쌍 1/3 → 약함 | 확정 h1 (heading) → 약함 |
+| 22 | 9b699ede8725000b25cc7af550ee | body[75] | Equal Opportunities Monitoring Form⇥Confidential | none · sz=22 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 0/1 · 문장 끝 0/1 · D1 0/1 · D3 쌍 0/0 → 약함 | 확정 h2 (heading) → 약함 |
+| 23 | a0a38a3d00f0b0b112917ad93f25 | body[90] | 4:00 pm | none · sz=28 b=0 c=1 u=0 sp=- | 후보(가) 크기>본문·c · 길다 0/4 · 문장 끝 0/4 · D1 1/4 · D3 쌍 0/3 → 약함 | 확정 h1 (heading) → 약함 |
+| 24 | a2545f5af0c0970fa1ce2204e0b0 | body[10] | Volume 1:⇥regulations 1.01–5.45 | none · sz=24 b=0 c=0 u=0 sp=3 | 후보(가) 크기>본문 · 길다 0/3 · 문장 끝 0/3 · D1 0/3 · D3 쌍 0/2 → 약함 | 확정 h1 (heading) → 약함 |
+| 25 | a2545f5af0c0970fa1ce2204e0b0 | body[16] | Each volume has its own contents | none · sz=24 b=0 c=0 u=0 sp=7 | 후보(가) 크기>본문 · 길다 0/2 · 문장 끝 0/2 · D1 0/2 · D3 쌍 0/1 → 약함 | 확정 h1 (heading) → 약함 |
+| 26 | ab781247fbae868b0cdd5fe019fb | body[0] | 인턴십 지원 서약서 | none · sz=32 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 0/2 · 문장 끝 0/2 · D1 1/2 · D3 쌍 0/1 → 약함 | 확정 h1 (heading) → 약함 |
+| 27 | b718caa5122a1b4dbe4fa4f43f09 | body[5] | 마이크로사이트 운영자 매뉴얼 | none · sz=52 b=0 c=1 u=0 sp=- | 후보(가) 크기>본문·c · 길다 0/1 · 문장 끝 0/1 · D1 0/1 · D3 쌍 0/0 → 약함 | 확정 h1 (heading) → 약함 |
+| 28 | c5d9fe0df75a5449724b4581bfea | body[0] | 국세청전자문서 다운로드 매뉴얼 | none · sz=48 b=1 c=1 u=1 sp=- | 후보(가) 크기>본문·b·c·u · 길다 0/1 · 문장 끝 0/1 · D1 0/1 · D3 쌍 0/0 → 약함 | 확정 h1 (heading) → 약함 |
+| 29 | f75e766484ce5d8f9fbb118860ee | body[20] | Макарова Елена Владимировна | none · sz=40 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 2/4 · 문장 끝 0/4 · D1 1/4 · D3 쌍 0/3 → 약함 | 확정 h1 (heading) → 약함 |
+| 30 | fd70c4d542b35994ac8eabf2ec79 | body[2] | КУРСОВОГО ПроЕКТА/РАБОТЫ по дисциплине | none · sz=28 b=1 c=1 u=1 sp=- | 후보(가) 크기>본문·b·c·u · 길다 0/2 · 문장 끝 0/2 · D1 1/2 · D3 쌍 0/1 → 약함 | 확정 h1 (heading) → 약함 |
+
+### ㉰ 확정 → 아님 — 문단 134 · 문서 21 · 무작위 30 (씨앗 20261214)
+
+| # | 문서 | 경로 | 글자 | 꼴 키 | 꼴 판정의 까닭 | 전 → 후 |
+|---|---|---|---|---|---|---|
+| 1 | dgs_annual_2024-25 | body[745] | 2.2.⇥Appropriations | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) | 확정 h2 (heading) → 아님 |
+| 2 | dgs_annual_2024-25 | body[1000] | 5.2.⇥Intangible assets | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) | 확정 h2 (heading) → 아님 |
+| 3 | dgs_annual_2024-25 | body[1347] | 9.3.⇥Reserves | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) | 확정 h2 (heading) → 아님 |
+| 4 | dgs_annual_2024-25 | body[1354] | 9.10.⇥Other accounting policies | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) | 확정 h2 (heading) → 아님 |
+| 5 | dgs_annual_2024-25 | body[1356] | 9.12.⇥Glossary of technical terms | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) | 확정 h2 (heading) → 아님 |
+| 6 | academic_008 | body[3] | A. Case Overview: presents a synopsis of the exercise that i… | num:other · sz=24 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 1/5 · 문장 끝 5/5 → 아님 | 확정 h1 (heading) → 아님 |
+| 7 | academic_008 | body[10] | B. Learning Objectives: after this lesson the following obje… | num:other · sz=24 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 1/5 · 문장 끝 5/5 → 아님 | 확정 h1 (heading) → 아님 |
+| 8 | legal_021 | body[20] | 1.5 ⇥Registered Agent. LAW FIRM shall maintain a registered … | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 | 확정 h2 (heading) → 아님 |
+| 9 | legal_021 | body[49] | 2.4.2⇥Sell, transfer, or pledge any asset of LAW FIRM; | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 | 확정 h3 (heading) → 아님 |
+| 10 | legal_021 | body[50] | 2.4.3⇥Issue a guaranty or agree in the name of LAW FIRM to i… | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 | 확정 h3 (heading) → 아님 |
+| 11 | legal_021 | body[51] | 2.4.4⇥Agree to share a fee with any lawyer not a Member or o… | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 | 확정 h3 (heading) → 아님 |
+| 12 | legal_021 | body[196] | 8.2 ⇥Fiscal Year; Taxable Year. The fiscal year and the taxa… | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 | 확정 h2 (heading) → 아님 |
+| 13 | 254b5753718934ec67626ab59b58 | body[2] | Section C – Scientific networking activity. | head:section · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 0/1 · 문장 끝 1/1 → 아님 | 확정 h1 (heading) → 아님 |
+| 14 | 2711f7c963873a0daf9662c74788 | body[116] | 3. 절대 임의로 제품을 분해하거나 개조하지 마십시오 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 | 확정 h1 (heading) → 아님 |
+| 15 | 2711f7c963873a0daf9662c74788 | body[125] | 8. 어린이와 반려동물에 대한 특별한 주의가 필요합니다. | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 | 확정 h1 (heading) → 아님 |
+| 16 | 2711f7c963873a0daf9662c74788 | body[127] | 9. 폭발 위험이 있는 환경에서 사용하지 마십시오. | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 | 확정 h1 (heading) → 아님 |
+| 17 | 2711f7c963873a0daf9662c74788 | body[129] | 10. 화재 위험에 주의하십시오 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 | 확정 h1 (heading) → 아님 |
+| 18 | 2711f7c963873a0daf9662c74788 | body[135] | 13. 배터리 취급에 주의하십시오. | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 | 확정 h1 (heading) → 아님 |
+| 19 | 471e57def91fca4c871381e3bd2f | body[31] | V. 결론 | num:other · sz=24 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 3/5 · 문장 끝 0/5 → 아님 | 확정 h2 (heading) → 아님 |
+| 20 | 531c49f3475a6d4868dc22fe2c2c | body[112] | Есть на земле категория людей, которые не хотят и не умеют п… | none · sz=18 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 19/26 · 문장 끝 23/26 → 아님 | 확정 h3 (heading) → 아님 |
+| 21 | 5e6f5744c54d9f34d80e8ddc8e81 | body[11] | 3. Контроль за исполнением настоящего приказа возложить на к… | dot:1 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 42/52 · 문장 끝 43/52 → 아님 | 확정 h1 (heading) → 아님 |
+| 22 | 5e6f5744c54d9f34d80e8ddc8e81 | body[68] | 31. Местные исполнительные органы выдают сведения о местонах… | dot:1 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 42/52 · 문장 끝 43/52 → 아님 | 확정 h1 (heading) → 아님 |
+| 23 | 5e6f5744c54d9f34d80e8ddc8e81 | body[86] | 2. До ближайших выступающих частей непроизводственных зданий… | dot:1 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 42/52 · 문장 끝 43/52 → 아님 | 확정 h1 (heading) → 아님 |
+| 24 | 85cb35fdf7932714261a91d7fc90 | body[7661] | Section 3.27(3) applies. | head:section · sz=22 b=0 c=0 u=0 sp=- | 후보(나) B7 · 길다 0/3 · 문장 끝 3/3 → 아님 | 확정 h1 (heading) → 아님 |
+| 25 | 85cb35fdf7932714261a91d7fc90 | body[8288] | 10.⇥In this Schedule — | dot:1 · sz=22 b=0 c=0 u=0 sp=9 | 후보(나) B7 · 길다 25/28 · 문장 끝 24/28 → 아님 | 확정 h1 (heading) → 아님 |
+| 26 | 963cce32a7108f33923bf5930f1b | body[49] | Ingredients:⇥8⇥Oz. Carton of Cool Whip | none · sz=28 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 3/5 · 문장 끝 2/5 → 아님 | 확정 h1 (heading) → 아님 |
+| 27 | 963cce32a7108f33923bf5930f1b | body[57] | for 2 hours. | none · sz=28 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 3/5 · 문장 끝 2/5 → 아님 | 확정 h1 (heading) → 아님 |
+| 28 | c5d9fe0df75a5449724b4581bfea | body[56] | 할 수 있으니 해당자료를 필히 함께 제출해주십시오. | none · sz=24 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 2/3 · 문장 끝 1/3 → 아님 | 확정 h4 (heading) → 아님 |
+| 29 | eda830930f8f833d881fbc2aafb7 | body[104] | 1. Общие положения. | dot:1 · sz=28 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 0/5 · 문장 끝 5/5 → 아님 | 확정 h1 (heading) → 아님 |
+| 30 | eda830930f8f833d881fbc2aafb7 | body[106] | 3. Контрольная деятельность. | dot:1 · sz=28 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 0/5 · 문장 끝 5/5 → 아님 | 확정 h1 (heading) → 아님 |
+
+### 약함 → 확정 — 문단 0 · 문서 0 · 무작위 0 (씨앗 20261214)
+
+### 약함 → 아님 — 문단 4 · 문서 4 · 무작위 4 (씨앗 20261214)
+
+| # | 문서 | 경로 | 글자 | 꼴 키 | 꼴 판정의 까닭 | 전 → 후 |
+|---|---|---|---|---|---|---|
+| 1 | 18396e5dd0a7c4ea7d7badfec8fa | body[59] | * 기업명 가나다순 정렬. | none · sz=28 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 0/1 · 문장 끝 1/1 → 아님 | 약함 (text) → 아님 |
+| 2 | 3256166d0e927547d3d5281dff0a | body[91] | Change nothing else on this page unless you understand the o… | none · sz=24 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 0/1 · 문장 끝 1/1 → 아님 | 약함 (text) → 아님 |
+| 3 | 397cf95664697f5b7024db958418 | body[0] | 2017년 담양 산타축제에 놀러 오세요. | none · sz=48 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 0/1 · 문장 끝 1/1 → 아님 | 약함 (text) → 아님 |
+| 4 | f75e766484ce5d8f9fbb118860ee | body[22] | ДОСТАВКА по всей России бесплатная! | none · sz=52 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 0/1 · 문장 끝 1/1 → 아님 | 약함 (text) → 아님 |
+
+### 아님 → 약함 — 문단 30 · 문서 15 · 무작위 30 (씨앗 20261214)
+
+| # | 문서 | 경로 | 글자 | 꼴 키 | 꼴 판정의 까닭 | 전 → 후 |
+|---|---|---|---|---|---|---|
+| 1 | dtf_annual_2024-25 | body[6] | The Victorian Department of Treasury and Finance acknowledge… | none · sz=18 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 3/7 · 문장 끝 3/7 · D1 3/7 · D3 쌍 0/6 → 약함 | 아님 (text) → 약함 |
+| 2 | dtf_annual_2024-25 | body[7] | As we work to ensure Victorian Aboriginal communities contin… | none · sz=18 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 3/7 · 문장 끝 3/7 · D1 3/7 · D3 쌍 0/6 → 약함 | 아님 (text) → 약함 |
+| 3 | dtf_annual_2024-25 | body[12] | The SecretaryDepartment of Treasury and Finance1 Treasury Pl… | none · sz=18 b=0 c=0 u=0 sp=9 | 후보(가) 크기>본문 · 길다 2/9 · 문장 끝 1/9 · D1 0/9 · D3 쌍 0/8 → 약함 | 아님 (text) → 약함 |
+| 4 | dtf_annual_2024-25 | body[18] | This work, Department of Treasury and Finance 2024-25 Annual… | none · sz=18 b=0 c=0 u=0 sp=9 | 후보(가) 크기>본문 · 길다 2/9 · 문장 끝 1/9 · D1 0/9 · D3 쌍 0/8 → 약함 | 아님 (text) → 약함 |
+| 5 | dtf_annual_2024-25 | body[1976] | During the 202425 reporting period, DTF's total water consum… | none · sz=18 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 3/7 · 문장 끝 3/7 · D1 3/7 · D3 쌍 0/6 → 약함 | 아님 (text) → 약함 |
+| 6 | legal_019 | body[191] | Northern Arapaho Tribal Industries, Inc. d/b/a Wind River In… | none · sz=24 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 1/3 · 문장 끝 1/3 · D1 0/3 · D3 쌍 0/2 → 약함 | 아님 (text) → 약함 |
+| 7 | 01d2072372ded73500eef1c7f7e9 | body[3] | American Legion Auxiliary Department Of Minnesota President | none · sz=36 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 1/8 · 문장 끝 0/8 · D1 1/8 · D3 쌍 0/7 → 약함 | 아님 (text) → 약함 |
+| 8 | 01d2072372ded73500eef1c7f7e9 | body[28] | Name: _________________ Unit ______ Post ______ | none · sz=36 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 1/3 · 문장 끝 0/3 · D1 1/3 · D3 쌍 0/2 → 약함 | 아님 (text) → 약함 |
+| 9 | 0ed0d60bb04b8b0a96f492152d3d | body[32] | Идентификаторах спонсируемого доступа на фондовом рынке | none · sz=24 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 2/6 · 문장 끝 0/6 · D1 0/6 · D3 쌍 0/5 → 약함 | 아님 (text) → 약함 |
+| 10 | 0ed0d60bb04b8b0a96f492152d3d | body[48] | Идентификаторах спонсируемого доступа на фондовом рынке | none · sz=24 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 2/6 · 문장 끝 0/6 · D1 0/6 · D3 쌍 0/5 → 약함 | 아님 (text) → 약함 |
+| 11 | 342a9a307ebf61d86ca754bb97f1 | body[4] | РАЗДЕЛ 1. ПАСПОРТ РАБОЧЕЙ ПРОГРАММЫ ВОСПИТАНИЯ | head:раздел · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/4 · 문장 끝 0/4 · D1 0/4 · D3 쌍 0/3 → 약함 | 아님 (text) → 약함 |
+| 12 | 342a9a307ebf61d86ca754bb97f1 | body[5] | РАЗДЕЛ 2.  ОЦЕНКА ОСВОЕНИЯ ОБУЧАЮЩИМИСЯ ОСНОВНОЙ  ОБРАЗОВАТЕ… | head:раздел · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/4 · 문장 끝 0/4 · D1 0/4 · D3 쌍 0/3 → 약함 | 아님 (text) → 약함 |
+| 13 | 342a9a307ebf61d86ca754bb97f1 | body[6] | РАЗДЕЛ 3. ТРЕБОВАНИЯ К РЕСУРСНОМУ ОБЕСПЕЧЕНИЮ ВОСПИТАТЕЛЬНОЙ… | head:раздел · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/4 · 문장 끝 0/4 · D1 0/4 · D3 쌍 0/3 → 약함 | 아님 (text) → 약함 |
+| 14 | 342a9a307ebf61d86ca754bb97f1 | body[10] | Рабочая программа воспитания разработана на основе требовани… | none · sz=28 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 1/5 · 문장 끝 2/5 · D1 1/5 · D3 쌍 0/4 → 약함 | 아님 (text) → 약함 |
+| 15 | 342a9a307ebf61d86ca754bb97f1 | body[106] | Планируемые личностные результаты в ходе реализации образова… | none · sz=28 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 1/2 · 문장 끝 0/2 · D1 1/2 · D3 쌍 0/1 → 약함 | 아님 (quote) → 약함 |
+| 16 | 342a9a307ebf61d86ca754bb97f1 | body[146] | РАЗДЕЛ 2. ОЦЕНКА ОСВОЕНИЯ ОБУЧАЮЩИМИСЯ ОСНОВНОЙ | head:раздел · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/4 · 문장 끝 0/4 · D1 0/4 · D3 쌍 0/3 → 약함 | 아님 (text) → 약함 |
+| 17 | 531c49f3475a6d4868dc22fe2c2c | body[60] | В этом году Абхазский государственный молодежный театр отмеч… | none · sz=18 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 1/7 · 문장 끝 2/7 · D1 3/7 · D3 쌍 0/6 → 약함 | 아님 (text) → 약함 |
+| 18 | 5447e54e900acb2b3b151748ad70 | body[2] | The Board of Commissioners of the County of LaGrange (“Commi… | none · sz=24 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 1/2 · 문장 끝 1/2 · D1 1/2 · D3 쌍 0/1 → 약함 | 아님 (text) → 약함 |
+| 19 | 5e6f5744c54d9f34d80e8ddc8e81 | body[19] | Глава 1. Общие положения | head:глава · sz=24 b=1 c=1 u=0 sp=0 | 후보(나) b·c·sp0 · 길다 0/2 · 문장 끝 0/2 · D1 1/2 · D3 쌍 0/1 → 약함 | 아님 (text) → 약함 |
+| 20 | 5e6f5744c54d9f34d80e8ddc8e81 | body[30] | Глава 2. Порядок установления охранных зон объектов электрич… | head:глава · sz=24 b=1 c=1 u=0 sp=0 | 후보(나) b·c·sp0 · 길다 0/2 · 문장 끝 0/2 · D1 1/2 · D3 쌍 0/1 → 약함 | 아님 (text) → 약함 |
+| 21 | 8406f1c0cc7f5a9fa82aa067bc1d | body[74] | Наличие⇥квалификационной⇥категории⇥(дата⇥присвоения/подтверж… | none · sz=24 b=0 c=0 u=0 sp=5 | 후보(가) 크기>본문 · 길다 1/2 · 문장 끝 0/2 · D1 1/2 · D3 쌍 0/1 → 약함 | 아님 (quote) → 약함 |
+| 22 | 963cce32a7108f33923bf5930f1b | body[51] | 16⇥Oz. Can Crushed Pineapple or 2 8-oz. Cans | num:other · sz=28 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 1/4 · 문장 끝 0/4 · D1 0/4 · D3 쌍 1/3 → 약함 | 아님 (quote) → 약함 |
+| 23 | a0a38a3d00f0b0b112917ad93f25 | body[104] | ×removal of Naome and Vern Bishop from checking & raffle acc… | none · sz=28 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 1/9 · 문장 끝 0/9 · D1 2/9 · D3 쌍 0/8 → 약함 | 아님 (quote) → 약함 |
+| 24 | b0878cb800b5d83c26e1293a7a25 | body[2] | Uniform Laws and Regulations | none · sz=52 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 1/4 · 문장 끝 0/4 · D1 0/4 · D3 쌍 0/3 → 약함 | 아님 (text) → 약함 |
+| 25 | b20242ef890ea86bb0c68b89f9f8 | body[3] | Community Controlled Affordable Housing Program | none · sz=28 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 1/2 · 문장 끝 0/2 · D1 1/2 · D3 쌍 0/1 → 약함 | 아님 (text) → 약함 |
+| 26 | c5d9fe0df75a5449724b4581bfea | body[18] | - 과세기간 중 신규입사자의 경우  입사이후 해당월만 체크 | none · sz=26 b=0 c=0 u=0 sp=1 | 후보(가) 크기>본문 · 길다 2/4 · 문장 끝 0/4 · D1 1/4 · D3 쌍 0/3 → 약함 | 아님 (quote) → 약함 |
+| 27 | c5d9fe0df75a5449724b4581bfea | body[19] | ※ 단, 당사 기준 신규입사자가 아닌 과세기간 20년 기준 | none · sz=26 b=0 c=0 u=0 sp=1 | 후보(가) 크기>본문 · 길다 2/4 · 문장 끝 0/4 · D1 1/4 · D3 쌍 0/3 → 약함 | 아님 (quote) → 약함 |
+| 28 | c5d9fe0df75a5449724b4581bfea | body[49] | * 연말정산 대상 임직원이 위의 내용까지 정상적으로 진행하셨으면, | none · sz=30 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 1/2 · 문장 끝 0/2 · D1 1/2 · D3 쌍 0/1 → 약함 | 아님 (quote) → 약함 |
+| 29 | f75e766484ce5d8f9fbb118860ee | body[15] | Заказ можно сделать, позвонив по номерам: | none · sz=40 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 2/4 · 문장 끝 0/4 · D1 1/4 · D3 쌍 0/3 → 약함 | 아님 (text) → 약함 |
+| 30 | f75e766484ce5d8f9fbb118860ee | body[18] | на e-mail: info-center@propaganda-obzh.ru | none · sz=40 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 2/4 · 문장 끝 0/4 · D1 1/4 · D3 쌍 0/3 → 약함 | 아님 (text) → 약함 |
+
+## ③ 05_external/data/bizdocbench/files/legal_021.docx
+
+선언 제목 0 — 그대로 · 이 목록에 넣지 않는다. 구성원 277 · HC-1 확정 36 · 약함 0 · 아님 241 → HC-2 확정 11 · 약함 2 · 아님 264 · 바뀐 문단 47
+
+| 경로 | 글자 | 전 (HC-1) | 후 (HC-2) | 바뀜 | 꼴 키 | 꼴 판정의 까닭 |
+|---|---|---|---|---|---|---|
+| body[3] | OPERATING AGREEMENT FOR | 확정 h1 (heading) | 약함 | 바뀜 | none · sz=28 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 0/2 · 문장 끝 1/2 · D1 1/2 · D3 쌍 0/1 → 약함 |
+| body[4] | LAW FIRM L.L.C. | 확정 h1 (heading) | 약함 | 바뀜 | none · sz=28 b=1 c=1 u=0 sp=- | 후보(가) 크기>본문·b·c · 길다 0/2 · 문장 끝 1/2 · D1 1/2 · D3 쌍 0/1 → 약함 |
+| body[11] | ARTICLE 1 | 아님 (text) | 확정 h1 | 바뀜 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 |
+| body[14] | 1.2⇥Name. | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[20] | 1.5 ⇥Registered Agent. LAW FIRM shall maintain a registered … | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[23] | 1.6 ⇥Term. LAW FIRM shall continue operation now and perpetu… | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[24] | 1.7⇥Title to Property. | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[26] | 1.7.2⇥Each Member’s interest in LAW FIRM shall be personal p… | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[28] | 1.8⇥Names and Addresses of Members. The present Members’ nam… | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[31] | ARTICLE 2 | 아님 (text) | 확정 h1 | 바뀜 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 |
+| body[48] | 2.4.1⇥Open or close a bank account or savings and loan accou… | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[49] | 2.4.2⇥Sell, transfer, or pledge any asset of LAW FIRM; | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[50] | 2.4.3⇥Issue a guaranty or agree in the name of LAW FIRM to i… | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[51] | 2.4.4⇥Agree to share a fee with any lawyer not a Member or o… | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[116] | ARTICLE 3 | 아님 (text) | 확정 h1 | 바뀜 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 |
+| body[123] | ARTICLE 4 | 아님 (text) | 확정 h1 | 바뀜 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 |
+| body[129] | ARTICLE 5 | 아님 (text) | 확정 h1 | 바뀜 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 |
+| body[131] | 5.1⇥Indemnification of Persons Acting for Firm. | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[138] | ARTICLE 6 | 아님 (text) | 확정 h1 | 바뀜 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 |
+| body[141] | 6.1.1.⇥The Manager(s) shall be responsible for the day-to-da… | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[164] | 6.4.1⇥Except where Members holding a majority of the ownersh… | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[179] | 6.4.2⇥In addition to the powers and responsibilities set for… | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[186] | ARTICLE 7 | 아님 (text) | 확정 h1 | 바뀜 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 |
+| body[192] | ARTICLE 8 | 아님 (text) | 확정 h1 | 바뀜 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 |
+| body[196] | 8.2 ⇥Fiscal Year; Taxable Year. The fiscal year and the taxa… | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[200] | ARTICLE 9 | 아님 (text) | 확정 h1 | 바뀜 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 |
+| body[203] | 9.0⇥Definitions. | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[206] | 9.1 ⇥Sale or Encumbrance Prohibited. | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[210] | 9.2.1⇥Violation of [ORGANIZING STATE’S] Rule of Professional… | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[213] | 9.2.4⇥Engaging in conduct that causes the highest court in a… | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[214] | 9.2.5⇥Engaging in conduct that injures the professional stan… | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[216] | 9.2.7⇥Committing a material breach of this Operating Agreeme… | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[220] | 9.3 ⇥Death, Incompetency, or Bankruptcy of Member. | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[224] | 9.4 ⇥Withdrawal of Members. | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[235] | 9.6⇥Return of Capital and Payment of Profits to Departing Me… | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[239] | 9.7⇥Division of Fees Received After Departure. | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[246] | 9.9⇥Demotion of Members. | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[251] | ARTICLE 10 | 아님 (text) | 확정 h1 | 바뀜 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 |
+| body[253] | 10.1 ⇥Dissolution. LAW FIRM will be dissolved when any of th… | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[254] | 10.1.1 Sale, transfer, or other disposition of all or substa… | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[255] | 10.1.2 The unanimous agreement of all of the Members; or | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[256] | 10.1.3 Operation of law effecting dissolution. | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[264] | ARTICLE 11 | 아님 (text) | 확정 h1 | 바뀜 | head:article · sz=24 b=1 c=1 u=0 sp=- | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 |
+| body[268] | 11.3 ⇥Entire Agreement; Modification. | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[270] | 11.3.2 On its effective date, this Operating Agreement super… | 확정 h3 (heading) | 아님 | 바뀜 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 |
+| body[272] | 11.4⇥Arbitration and Pre-Arbitration Dispute Resolution. | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+| body[278] | 11.5⇥Dispute: Venue and Confidentiality. | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 |
+
+## ③ 00_test/sample/sample.docx
+
+선언 제목 1 — 그대로 · 이 목록에 넣지 않는다. 구성원 18 · HC-1 확정 3 · 약함 0 · 아님 15 → HC-2 확정 3 · 약함 0 · 아님 15 · 바뀐 문단 0
+
+| 경로 | 글자 | 전 (HC-1) | 후 (HC-2) | 바뀜 | 꼴 키 | 꼴 판정의 까닭 |
+|---|---|---|---|---|---|---|
+| body[6] | 1. 연구 배경 | 확정 h1 (heading) | 확정 h1 |  | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 0/3 · 문장 끝 0/3 · D1 3/3 · D3 쌍 2/2 → 확정 |
+| body[21] | 2. 연구 목적 | 확정 h1 (heading) | 확정 h1 |  | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 0/3 · 문장 끝 0/3 · D1 3/3 · D3 쌍 2/2 → 확정 |
+| body[28] | 3. 크루아상 구조 설계 Process 및 개발 전략 | 확정 h1 (heading) | 확정 h1 |  | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 0/3 · 문장 끝 0/3 · D1 3/3 · D3 쌍 2/2 → 확정 |
+
+## ③ 05_external/data/docx-corpus/files/2711f7c963873a0daf9662c74788935278dd1e571ef8525c83fba0602e215fdc.docx
+
+선언 제목 24 — 그대로 · 이 목록에 넣지 않는다. 구성원 147 · HC-1 확정 18 · 약함 0 · 아님 129 → HC-2 확정 6 · 약함 1 · 아님 140 · 바뀐 문단 16
+
+| 경로 | 글자 | 전 (HC-1) | 후 (HC-2) | 바뀜 | 꼴 키 | 꼴 판정의 까닭 |
+|---|---|---|---|---|---|---|
+| body[3] | 닷패드 320 (DPA 320A)사용자 매뉴얼 | 확정 h1 (heading) | 확정 h1 |  | none · sz=60 b=0 c=1 u=0 sp=- | 후보(가) 크기>본문·c · 길다 0/1 · 문장 끝 0/1 · D1 1/1 · D3 쌍 0/0 → 확정 |
+| body[12] | 이메일: inquiry@dotincorp.com | 확정 h1 (heading) | 확정 h1 |  | none · sz=24 b=0 c=0 u=0 sp=- | 후보(가) 크기>본문 · 길다 0/1 · 문장 끝 0/1 · D1 1/1 · D3 쌍 0/0 → 확정 |
+| body[111] | 다음 상황에서 안전에 유의하여 사용하십시오: | 확정 h1 (heading) | 약함 | 바뀜 | none · sz=28 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 0/1 · 문장 끝 0/1 · D1 0/1 · D3 쌍 0/0 → 약함 |
+| body[112] | 1. 심한 뇌우 중에는 닷패드 320을 사용하지 마십시오 | 확정 h1 (heading) | 아님 | 바뀜 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 |
+| body[116] | 3. 절대 임의로 제품을 분해하거나 개조하지 마십시오 | 확정 h1 (heading) | 아님 | 바뀜 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 |
+| body[119] | 5. 고온 다습한 환경을 피하십시오. | 확정 h1 (heading) | 아님 | 바뀜 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 |
+| body[121] | 6. 화학 물질을 사용하지 마십시오. | 확정 h1 (heading) | 아님 | 바뀜 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 |
+| body[123] | 7. 금속 및 자기장으로부터 멀리하십시오. | 확정 h1 (heading) | 아님 | 바뀜 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 |
+| body[125] | 8. 어린이와 반려동물에 대한 특별한 주의가 필요합니다. | 확정 h1 (heading) | 아님 | 바뀜 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 |
+| body[127] | 9. 폭발 위험이 있는 환경에서 사용하지 마십시오. | 확정 h1 (heading) | 아님 | 바뀜 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 |
+| body[129] | 10. 화재 위험에 주의하십시오 | 확정 h1 (heading) | 아님 | 바뀜 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 |
+| body[131] | 11. 고온 상태에서 과도한 접촉을 피하십시오. | 확정 h1 (heading) | 아님 | 바뀜 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 |
+| body[133] | 12. 닷패드 320을 안전한 장소에 보관하십시오. | 확정 h1 (heading) | 아님 | 바뀜 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 |
+| body[135] | 13. 배터리 취급에 주의하십시오. | 확정 h1 (heading) | 아님 | 바뀜 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 |
+| body[143] | 14. 어떠한 충격도 가하지 마십시오. | 확정 h1 (heading) | 아님 | 바뀜 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 |
+| body[145] | 15. 승인되지 않은 충전기를 사용하지 마십시오. | 확정 h1 (heading) | 아님 | 바뀜 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 |
+| body[161] | 1. KC: 대한민국 인증 | 확정 h1 (heading) | 확정 h1 |  | dot:1 · sz=28 b=1 c=0 u=0 sp=- | 후보(가)(나) 크기>본문·b · 길다 2/4 · 문장 끝 0/4 · D1 4/4 · D3 쌍 3/3 → 확정 |
+| body[163] | 2. FCC: Federal Communications Commission | 아님 (text) | 확정 h1 | 바뀜 | dot:1 · sz=28 b=1 c=0 u=0 sp=- | 후보(가)(나) 크기>본문·b · 길다 2/4 · 문장 끝 0/4 · D1 4/4 · D3 쌍 3/3 → 확정 |
+| body[174] | 3. CE: European Conformity | 확정 h1 (heading) | 확정 h1 |  | dot:1 · sz=28 b=1 c=0 u=0 sp=- | 후보(가)(나) 크기>본문·b · 길다 2/4 · 문장 끝 0/4 · D1 4/4 · D3 쌍 3/3 → 확정 |
+| body[177] | 4. WEEE: Waste from Electrical and Electronic Equipment | 아님 (text) | 확정 h1 | 바뀜 | dot:1 · sz=28 b=1 c=0 u=0 sp=- | 후보(가)(나) 크기>본문·b · 길다 2/4 · 문장 끝 0/4 · D1 4/4 · D3 쌍 3/3 → 확정 |
+
+## ③ 05_external/data/au_gov/dgs_annual_2024-25.docx
+
+선언 제목 393 — 그대로 · 이 목록에 넣지 않는다. 구성원 1670 · HC-1 확정 38 · 약함 0 · 아님 1632 → HC-2 확정 7 · 약함 1 · 아님 1662 · 바뀐 문단 31
+
+| 경로 | 글자 | 전 (HC-1) | 후 (HC-2) | 바뀜 | 꼴 키 | 꼴 판정의 까닭 |
+|---|---|---|---|---|---|---|
+| body[11] | Accessibility | 확정 h1 (heading) | 약함 | 바뀜 | none · sz=28 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 0/1 · 문장 끝 0/1 · D1 0/1 · D3 쌍 0/0 → 약함 |
+| body[745] | 2.2.⇥Appropriations | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[747] | 2.4.⇥Income from transactions | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[748] | 2.5.⇥Annotated income agreements | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[821] | 3.2.⇥Employee benefits | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[822] | 3.3.⇥Grant expenses | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[823] | 3.4.⇥Purchase of services | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[824] | 3.5.⇥Accommodation expenses | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[825] | 3.6.⇥Information technology expenses | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[826] | 3.7.⇥Other operating expenses | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[829] | Note: | 확정 h1 (heading) | 확정 h1 |  | none · sz=14 b=0 c=0 u=0 sp=10 | 문단 단위 A4a — 사본 등급 |
+| body[921] | Note: | 확정 h1 (heading) | 확정 h1 |  | none · sz=14 b=0 c=0 u=0 sp=10 | 문단 단위 A4a — 사본 등급 |
+| body[999] | 5.1.⇥Total property, plant and equipment | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1000] | 5.2.⇥Intangible assets | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1001] | 5.3.⇥Investments and other financial assets | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1064] | 6.1.⇥Receivables | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1065] | 6.2.⇥Payables | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1066] | 6.3.⇥Other provisions | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1096] | 7.1.⇥Borrowings | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1097] | 7.2.⇥Cash flow information and balances | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1099] | 7.4.⇥Commitments for expenditure | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1138] | 8.1.⇥Financial instruments specific disclosures | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1139] | 8.2.⇥Contingent assets and contingent liabilities | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1345] | 9.1.⇥Ex gratia expenses | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1346] | 9.2.⇥Other economic flows included in the net result | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1347] | 9.3.⇥Reserves | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1349] | 9.5.⇥Responsible persons | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1350] | 9.6.⇥Remuneration of executives | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1351] | 9.7.⇥Related parties | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1352] | 9.8.⇥Remuneration of auditors | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1353] | 9.9.⇥Subsequent events | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1354] | 9.10.⇥Other accounting policies | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1356] | 9.12.⇥Glossary of technical terms | 확정 h2 (heading) | 아님 | 바뀜 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) |
+| body[1810] | Notes: | 확정 h1 (heading) | 확정 h1 |  | none · sz=14 b=0 c=0 u=0 sp=10 | 문단 단위 A4a — 사본 등급 |
+| body[2003] | Summary | 확정 h1 (heading) | 확정 h1 |  | none · sz=14 b=1 c=0 u=0 sp=8 | 문단 단위 A4a — 사본 등급 |
+| body[2016] | Summary | 확정 h1 (heading) | 확정 h1 |  | none · sz=14 b=1 c=0 u=0 sp=8 | 문단 단위 A4a — 사본 등급 |
+| body[2035] | Summary | 확정 h1 (heading) | 확정 h1 |  | none · sz=14 b=1 c=0 u=0 sp=8 | 문단 단위 A4a — 사본 등급 |
+| body[2060] | Notes on the following workforce data disclosures: | 확정 h1 (heading) | 확정 h1 |  | none · sz=20 b=1 c=0 u=0 sp=- | 후보(가) 크기>본문·b · 길다 0/1 · 문장 끝 0/1 · D1 1/1 · D3 쌍 0/0 → 확정 |
+
+## ④ 규칙마다의 몫
+
+### 꼴 반대 증거 — 후보 꼴 299 (꼴 판정 구성원 1663) 가운데
+
+| 반대 증거 | 꼴 | 꼴 판정 구성원 | 문서 |
+|---|---|---|---|
+| 길다 (과반이 본문 중위보다 길다) | 56 | 356 | 34 |
+| 문장 끝 (과반이 문장으로 끝난다) | 36 | 349 | 26 |
+| 둘 다 | 20 | 304 | 15 |
+| 길다만 | 36 | 52 | 24 |
+| 문장 끝만 | 16 | 45 | 15 |
+| 없음 (확정 · 약함) | 227 | 1262 | 106 |
+
+### 꼴의 서식 증거를 B7 · B8 과반에서만 얻은 꼴 (σ 에 b · c · u · sp0 없음)
+
+| 값 | 꼴 | 꼴 판정 구성원 | 문서 |
+|---|---|---|---|
+| B7 · B8 과반에서만 | 44 | 311 | 21 |
+|   B7 과반만 | 38 | 302 | 18 |
+|   B8 과반만 | 5 | 8 | 5 |
+|   B7 · B8 둘 다 과반 | 1 | 1 | 1 |
+| 그 가운데 그 증거로 후보가 된 꼴 — dot · head 이고 크기 ≤ 본문 | 4 | 43 | 1 |
+| 그 가운데 확정 · 약함 | 5 | 5 | 5 |
+
+B7 · B8 과반으로 후보가 된 꼴 (꼴 판정의 까닭은 첫 구성원)
+
+| 문서 | 꼴 키 | 꼴 판정 구성원 | HC-2 꼴 등급 | 꼴 판정의 까닭 |
+|---|---|---|---|---|
+| 85cb35fdf7932714261a91d7fc90 | dot:1 · sz=22 b=0 c=0 u=0 sp=9 | 28 | 아님 | 후보(나) B7 · 길다 25/28 · 문장 끝 24/28 → 아님 |
+| 85cb35fdf7932714261a91d7fc90 | dot:1 · sz=22 b=0 c=0 u=0 sp=10 | 9 | 아님 | 후보(나) B7 · 길다 7/9 · 문장 끝 7/9 → 아님 |
+| 85cb35fdf7932714261a91d7fc90 | head:section · sz=22 b=0 c=0 u=0 sp=9 | 3 | 아님 | 후보(나) B7 · 길다 0/3 · 문장 끝 3/3 → 아님 |
+| 85cb35fdf7932714261a91d7fc90 | head:section · sz=22 b=0 c=0 u=0 sp=- | 3 | 아님 | 후보(나) B7 · 길다 0/3 · 문장 끝 3/3 → 아님 |
+
+### F-111 — A5 를 뺀 문단
+
+| 값 | 문단 | 문서 | HC-1 → HC-2 |
+|---|---|---|---|
+| A5 가 걸렸고 같은 글자의 선언 제목이 있는 구성원 | 35 | 2 | 확정→아님 30 · 아님→아님 4 · 확정→확정 1 |
+|   그 가운데 다른 A · 문단 반대 증거가 없어 꼴로 간 문단 | 34 | 1 | 확정→아님 30 · 아님→아님 4 |
+
+### F-114 — 번호 모양이 목록 판정의 눈과 X3 의 눈에서 다른 구성원 (numId 빈 값 · 0)
+
+| 값 | 문단 | 문서 | 목록 판정 눈의 번호 모양 | HC-1 → HC-2 |
+|---|---|---|---|---|
+| auto 가 아니게 된 구성원 | 87 | 21 | none 53 · dot 31 · num 3 | 아님→아님 87 |
+
+### 규칙 하나를 끈 계산 — 본 값과의 차이 (묶음 칸은 그 계산의 HC-1 대비 문단 수)
+
+| 계산 | 본 값과 등급이 다른 문단 | 문서 | 꼴(본 값 키) | 본 값 → 그 값 | ㉮ | ㉯ | ㉰ | 약함→확정 | 약함→아님 | 아님→약함 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 본 값 | 0 | 0 | 0 | - | 43 | 144 | 134 | 0 | 4 | 30 |
+| 꼴 반대 증거 '길다' 끔 | 52 | 24 | 36 | 아님→약함 29 · 아님→확정 23 | 66 | 150 | 128 | 0 | 4 | 53 |
+| 꼴 반대 증거 '문장 끝' 끔 | 45 | 15 | 16 | 아님→확정 28 · 아님→약함 17 | 45 | 155 | 97 | 0 | 0 | 32 |
+| F-111 끔 (A5 를 사본 신호 그대로) | 30 | 1 | 1 | 아님→확정 30 | 43 | 144 | 104 | 0 | 4 | 30 |
+| B7 · B8 과반을 서식 증거에서 뺀다 | 0 | 0 | 0 | - | 43 | 144 | 134 | 0 | 4 | 30 |
+| F-114 끔 (numId 빈 값 · 0 도 auto) | 0 | 0 | 0 | - | 43 | 144 | 134 | 0 | 4 | 30 |
+
+## 정의가 갈리는 자리 — 다른 값의 계산과 본 값의 차이
+
+| 계산 | 본 값과 등급이 다른 문단 | 문서 | 꼴(본 값 키) | 본 값 → 그 값 | ㉮ | ㉯ | ㉰ | 약함→확정 | 약함→아님 | 아님→약함 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ㈎ B7 · B8 과반을 합으로 (B7 ∨ B8 인 구성원이 과반) | 0 | 0 | 0 | - | 43 | 144 | 134 | 0 | 4 | 30 |
+| ㈏ A 문단을 꼴 통계에 넣는다 | 1 | 1 | 1 | 확정→약함 1 | 43 | 145 | 134 | 0 | 4 | 30 |
+| ㈐ D3 = 구성원 과반이 문단 D3 | 0 | 0 | 0 | - | 43 | 144 | 134 | 0 | 4 | 30 |
+| ㈑ 반대 증거로 막힌 꼴을 D 의 후보 집합에서 뺀다 | 34 | 14 | 17 | 약함→확정 34 | 49 | 118 | 134 | 2 | 4 | 24 |
+| ㈒ 문서 제목 앞 구성원을 꼴 통계에 넣는다 | 0 | 0 | 0 | - | 43 | 144 | 134 | 0 | 4 | 30 |
+
+### ㈏ A 문단을 꼴 통계에 넣는다 — 본 값과 등급이 다른 문단 1
+
+| # | 문서 | 경로 | 글자 | 꼴 키 | HC-1 | 본 값 | 그 값 |
+|---|---|---|---|---|---|---|---|
+| 1 | 79d8711a86e34c821ccafcea7a24 | body[1008] | Алгоритм Наранжо | none · sz=26 b=1 c=1 u=0 sp=- | 확정 | 확정 | 약함 |
+
+### ㈑ 반대 증거로 막힌 꼴을 D 의 후보 집합에서 뺀다 — 본 값과 등급이 다른 문단 34
+
+| # | 문서 | 경로 | 글자 | 꼴 키 | HC-1 | 본 값 | 그 값 |
+|---|---|---|---|---|---|---|---|
+| 1 | tdf123054 | body[2] | EeeeeeeeeeeEee | none · sz=32 b=1 c=1 u=0 sp=- | 확정 | 약함 | 확정 |
+| 2 | tdf123054 | body[3] | eeeeeeeeeeeeeeeeeeeeeeeeeeeee | none · sz=32 b=1 c=1 u=0 sp=- | 확정 | 약함 | 확정 |
+| 3 | tdf123054 | body[8] | Eeeeeeeeee/Eeeeeeeeeeeeee | none · sz=32 b=1 c=1 u=0 sp=- | 확정 | 약함 | 확정 |
+| 4 | dgs_annual_2024-25 | body[11] | Accessibility | none · sz=28 b=1 c=0 u=0 sp=- | 확정 | 약함 | 확정 |
+| 5 | 18396e5dd0a7c4ea7d7badfec8fa | body[1] | 기업부문 2차 심사 결과 (3차 발표대상 기업) | none · sz=52 b=0 c=1 u=0 sp=- | 확정 | 약함 | 확정 |
+| 6 | 18ba82c96de0e05bc386259d8308 | body[1] | Как приобщить детей к нравственно-патриотическому воспитанию… | none · sz=28 b=1 c=1 u=0 sp=- | 확정 | 약함 | 확정 |
+| 7 | 18ba82c96de0e05bc386259d8308 | body[18] | Я и Мы | none · sz=28 b=1 c=1 u=0 sp=- | 확정 | 약함 | 확정 |
+| 8 | 18ba82c96de0e05bc386259d8308 | body[55] | Советы родителям | none · sz=28 b=1 c=1 u=0 sp=- | 확정 | 약함 | 확정 |
+| 9 | 18ba82c96de0e05bc386259d8308 | body[56] | «Как воспитывать в ребенке патриота?» | none · sz=28 b=1 c=1 u=0 sp=- | 확정 | 약함 | 확정 |
+| 10 | 2711f7c963873a0daf9662c74788 | body[111] | 다음 상황에서 안전에 유의하여 사용하십시오: | none · sz=28 b=1 c=0 u=0 sp=- | 확정 | 약함 | 확정 |
+| 11 | 5089ba70d8989dbb1f2e6121aef7 | body[4] | Код эмитента: 10196-F | none · sz=28 b=1 c=1 u=0 sp=5 | 약함 | 약함 | 확정 |
+| 12 | 531c49f3475a6d4868dc22fe2c2c | body[3] | Милана ЖИБА | none · sz=18 b=1 c=0 u=0 sp=- | 확정 | 약함 | 확정 |
+| 13 | 531c49f3475a6d4868dc22fe2c2c | body[23] | Фаина КОНДРАТЬЕВА,                                          … | none · sz=18 b=1 c=0 u=0 sp=- | 확정 | 약함 | 확정 |
+| 14 | 531c49f3475a6d4868dc22fe2c2c | body[24] | Откровенное признание про бизнес в тайной шкатулке. Что обще… | none · sz=18 b=1 c=0 u=0 sp=- | 확정 | 약함 | 확정 |
+| 15 | 531c49f3475a6d4868dc22fe2c2c | body[60] | В этом году Абхазский государственный молодежный театр отмеч… | none · sz=18 b=1 c=0 u=0 sp=- | 아님 | 약함 | 확정 |
+| 16 | 531c49f3475a6d4868dc22fe2c2c | body[103] | Интервью вела | none · sz=18 b=1 c=0 u=0 sp=- | 확정 | 약함 | 확정 |
+| 17 | 531c49f3475a6d4868dc22fe2c2c | body[136] | Л.Я. ХАРЧЛАА, | none · sz=18 b=1 c=0 u=0 sp=- | 확정 | 약함 | 확정 |
+| 18 | 531c49f3475a6d4868dc22fe2c2c | body[147] | Союз журналистов Республики Абхазия | none · sz=18 b=1 c=0 u=0 sp=- | 확정 | 약함 | 확정 |
+| 19 | 5e6f5744c54d9f34d80e8ddc8e81 | body[19] | Глава 1. Общие положения | head:глава · sz=24 b=1 c=1 u=0 sp=0 | 아님 | 약함 | 확정 |
+| 20 | 5e6f5744c54d9f34d80e8ddc8e81 | body[30] | Глава 2. Порядок установления охранных зон объектов электрич… | head:глава · sz=24 b=1 c=1 u=0 sp=0 | 아님 | 약함 | 확정 |
+| 21 | 8406f1c0cc7f5a9fa82aa067bc1d | body[78] | Имею следующие результаты работы: | none · sz=24 b=0 c=0 u=0 sp=- | 확정 | 약함 | 확정 |
+| 22 | 8406f1c0cc7f5a9fa82aa067bc1d | body[119] | к Правилам назначения на должности, освобождения от должност… | none · sz=20 b=0 c=1 u=0 sp=20 | 확정 | 약함 | 확정 |
+| 23 | 963cce32a7108f33923bf5930f1b | body[38] | THINGS TO MAKE YOU THINK | none · sz=28 b=1 c=0 u=1 sp=- | 확정 | 약함 | 확정 |
+| 24 | 963cce32a7108f33923bf5930f1b | body[43] | RECIPES FROM THE HEART | none · sz=28 b=1 c=0 u=1 sp=- | 확정 | 약함 | 확정 |
+| 25 | 963cce32a7108f33923bf5930f1b | body[47] | FRUIT SALAD | none · sz=28 b=1 c=1 u=1 sp=- | 확정 | 약함 | 확정 |
+| 26 | b718caa5122a1b4dbe4fa4f43f09 | body[5] | 마이크로사이트 운영자 매뉴얼 | none · sz=52 b=0 c=1 u=0 sp=- | 확정 | 약함 | 확정 |
+| 27 | c5d9fe0df75a5449724b4581bfea | body[35] | ① 공제요건을 충족하지 못하는 항목은 제출자료에서 제외 | num:other · sz=26 b=1 c=0 u=0 sp=- | 확정 | 약함 | 확정 |
+| 28 | c5d9fe0df75a5449724b4581bfea | body[49] | * 연말정산 대상 임직원이 위의 내용까지 정상적으로 진행하셨으면, | none · sz=30 b=0 c=0 u=0 sp=- | 아님 | 약함 | 확정 |
+| 29 | c5d9fe0df75a5449724b4581bfea | body[52] | 기입)인쇄, 제출해주십시오 | none · sz=30 b=0 c=0 u=0 sp=- | 확정 | 약함 | 확정 |
+| 30 | f75e766484ce5d8f9fbb118860ee | body[15] | Заказ можно сделать, позвонив по номерам: | none · sz=40 b=1 c=1 u=0 sp=- | 아님 | 약함 | 확정 |
+| 31 | f75e766484ce5d8f9fbb118860ee | body[17] | или отправить заявку | none · sz=40 b=1 c=1 u=0 sp=- | 확정 | 약함 | 확정 |
+| 32 | f75e766484ce5d8f9fbb118860ee | body[18] | на e-mail: info-center@propaganda-obzh.ru | none · sz=40 b=1 c=1 u=0 sp=- | 아님 | 약함 | 확정 |
+| 33 | f75e766484ce5d8f9fbb118860ee | body[20] | Макарова Елена Владимировна | none · sz=40 b=1 c=1 u=0 sp=- | 확정 | 약함 | 확정 |
+| 34 | document-properties | body[1] | This is a subtitle | none · sz=28 b=0 c=0 u=0 sp=- | 약함 | 약함 | 확정 |
+
+## ⑤ 지시문 5절 표의 꼴 — 본 값
+
+| 문서 | 꼴 키 | 구성원 | HC-1 | HC-2 | 꼴 판정의 까닭 (첫 구성원) | 구성원의 갈래 | 지시문 5절 '이 초안' 칸 (인용) |
+|---|---|---|---|---|---|---|---|
+| legal_021 | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 56 | 확정 18 · 약함 0 · 아님 38 | 확정 0 · 약함 0 · 아님 56 | 후보(나) sp0 · 길다 38/56 · 문장 끝 50/56 → 아님 | 반대 증거 — 길다 · 문장 끝 56 | 모두 아님(과반이 길다) |
+| legal_021 | dot:2 · sz=24 b=0 c=0 u=0 sp=- | 10 | 확정 0 · 약함 0 · 아님 10 | 확정 0 · 약함 0 · 아님 10 | 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) | 후보 아님 — 크기 > 본문 아님 · 서식 증거 없음 10 | 모두 아님(과반이 길다) |
+| legal_021 | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 73 | 확정 16 · 약함 0 · 아님 57 | 확정 0 · 약함 0 · 아님 73 | 후보(나) sp0 · 길다 57/73 · 문장 끝 51/73 → 아님 | 반대 증거 — 길다 · 문장 끝 73 | 모두 아님(과반이 길다) |
+| legal_021 | dot:3 · sz=24 b=0 c=0 u=0 sp=- | 15 | 확정 0 · 약함 0 · 아님 15 | 확정 0 · 약함 0 · 아님 15 | 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) | 후보 아님 — 크기 > 본문 아님 · 서식 증거 없음 15 | 모두 아님(과반이 길다) |
+| legal_021 | head:article · sz=24 b=1 c=1 u=0 sp=- | 11 | 확정 0 · 약함 0 · 아님 11 | 확정 11 · 약함 0 · 아님 0 | 후보(나) b·c · 길다 0/11 · 문장 끝 0/11 · D1 11/11 · D3 쌍 0/10 → 확정 | 후보(나) · D1 11 | 확정 11(C4 확장 · 뒤 본문 · 번호 이어짐) |
+| 5e6f5744c54d9f34d80e8ddc8e81 | dot:1 · sz=24 b=0 c=0 u=0 sp=0 | 52 | 확정 10 · 약함 0 · 아님 42 | 확정 0 · 약함 0 · 아님 52 | 후보(나) sp0 · 길다 42/52 · 문장 끝 43/52 → 아님 | 반대 증거 — 길다 · 문장 끝 52 | 모두 아님 |
+| dgs_annual_2024-25 | dot:2 · sz=16 b=0 c=0 u=0 sp=9 | 39 | 확정 0 · 약함 0 · 아님 39 | 확정 0 · 약함 0 · 아님 39 | - | 문단 반대 증거 39 | 아님(F-111 로 A5 가 빠지면 서식 증거가 없다) |
+| dgs_annual_2024-25 | dot:2 · sz=18 b=0 c=0 u=0 sp=- | 39 | 확정 30 · 약함 0 · 아님 9 | 확정 0 · 약함 0 · 아님 39 | A5 빠짐(F-111) · 후보 아님 (크기 > 본문 아님 · 서식 증거 없음) | 후보 아님 — 크기 > 본문 아님 · 서식 증거 없음 39 | 아님(F-111 로 A5 가 빠지면 서식 증거가 없다) |
+| 03cd29dc2f67a29e0fb011b58e6c | head:제N조 · sz=20 b=0 c=0 u=0 sp=- | 22 | 확정 21 · 약함 0 · 아님 1 | 확정 22 · 약함 0 · 아님 0 | 후보(가) 크기>본문 · 길다 1/22 · 문장 끝 0/22 · D1 18/22 · D3 쌍 0/21 → 확정 | 후보(가) · D1 22 | 확정 22 — `keepNext` 가 과반이면(2-3 의 1) |
+| 2711f7c963873a0daf9662c74788 | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 14 | 확정 13 · 약함 0 · 아님 1 | 확정 0 · 약함 0 · 아님 14 | 후보(나) b · 길다 1/14 · 문장 끝 10/14 → 아님 | 반대 증거 — 문장 끝 14 | 모두 아님(③) |
+| 2711f7c963873a0daf9662c74788 | dot:1 · sz=28 b=1 c=0 u=0 sp=- | 4 | 확정 2 · 약함 0 · 아님 2 | 확정 4 · 약함 0 · 아님 0 | 후보(가)(나) 크기>본문·b · 길다 2/4 · 문장 끝 0/4 · D1 4/4 · D3 쌍 3/3 → 확정 | 후보(가)(나) · D1 · D3 4 | 모두 아님(③) |
+| a2545f5af0c0970fa1ce2204e0b0 | none · sz=40 b=1 c=0 u=0 sp=3 | 1 | 확정 0 · 약함 1 · 아님 0 | 확정 0 · 약함 1 · 아님 0 | 후보(가) 크기>본문·b · 길다 0/1 · 문장 끝 0/1 · D1 0/1 · D3 쌍 0/0 → 약함 | 후보(가) · D 과반 없음 1 | 확정 231(나머지 2 는 문단 반대 증거로 아님) |
+| a2545f5af0c0970fa1ce2204e0b0 | none · sz=24 b=1 c=0 u=0 sp=3 | 1 | 확정 0 · 약함 1 · 아님 0 | 확정 0 · 약함 1 · 아님 0 | 후보(가) 크기>본문·b · 길다 0/1 · 문장 끝 0/1 · D1 0/1 · D3 쌍 0/0 → 약함 | 후보(가) · D 과반 없음 1 | 확정 231(나머지 2 는 문단 반대 증거로 아님) |
+| a2545f5af0c0970fa1ce2204e0b0 | none · sz=32 b=1 c=0 u=0 sp=0 | 1 | 확정 1 · 약함 0 · 아님 0 | 확정 1 · 약함 0 · 아님 0 | 후보(가) 크기>본문·b·sp0 · 길다 0/1 · 문장 끝 0/1 · D1 1/1 · D3 쌍 0/0 → 확정 | 후보(가) · D1 1 | 확정 231(나머지 2 는 문단 반대 증거로 아님) |
+| a2545f5af0c0970fa1ce2204e0b0 | none · sz=24 b=1 c=0 u=0 sp=- | 1 | 확정 0 · 약함 1 · 아님 0 | 확정 0 · 약함 1 · 아님 0 | 후보(가) 크기>본문·b · 길다 0/1 · 문장 끝 0/1 · D1 0/1 · D3 쌍 0/0 → 약함 | 후보(가) · D 과반 없음 1 | 확정 231(나머지 2 는 문단 반대 증거로 아님) |
+| a2545f5af0c0970fa1ce2204e0b0 | none · sz=32 b=1 c=0 u=0 sp=- | 1 | 확정 1 · 약함 0 · 아님 0 | 확정 1 · 약함 0 · 아님 0 | 후보(가) 크기>본문·b·B8 · 길다 0/1 · 문장 끝 0/1 · D1 1/1 · D3 쌍 0/0 → 확정 | 후보(가) · D1 1 | 확정 231(나머지 2 는 문단 반대 증거로 아님) |
+| a2545f5af0c0970fa1ce2204e0b0 | none · sz=28 b=1 c=0 u=0 sp=3 | 444 | 확정 444 · 약함 0 · 아님 0 | 확정 444 · 약함 0 · 아님 0 | 후보(가) 크기>본문·b·B7 · 길다 0/444 · 문장 끝 20/444 · D1 432/444 · D3 쌍 0/443 → 확정 | 후보(가) · D1 444 | 확정 231(나머지 2 는 문단 반대 증거로 아님) |
+| a2545f5af0c0970fa1ce2204e0b0 | none · sz=26 b=1 c=0 u=0 sp=4 | 233 | 확정 231 · 약함 0 · 아님 2 | 확정 233 · 약함 0 · 아님 0 | 후보(가) 크기>본문·b·B7 · 길다 2/233 · 문장 끝 1/233 · D1 227/233 · D3 쌍 0/232 → 확정 | 후보(가) · D1 233 | 확정 231(나머지 2 는 문단 반대 증거로 아님) |
+
