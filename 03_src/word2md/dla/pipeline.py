@@ -223,6 +223,12 @@ def _weak(out):
                  if item.grade == _headings.WEAK)
 
 
+def _joins(out):
+    """묶음 (D-158) — (앞 문단 경로, 뒤 문단 경로). 등급이 있는 묶음만 있다."""
+    return tuple((item.path, item.joins) for item in out["D3"][1]
+                 if item.joins)
+
+
 def _d7(doc, sites, tsites, out):
     return _captions.attribute(_body(sites), tsites)
 
@@ -236,8 +242,10 @@ def _d7b(doc, sites, tsites, out):
 
 def _dq(doc, sites, tsites, out):
     taken = {item.path: "heading" for item in out["D3"][0]}
-    # **약함도 뺀다** — 제목 후보이고 ℓ 이 굵은 문단으로 낸다 (D-155)
+    # **약함도 뺀다** — 제목 후보이고 ℓ 이 굵은 문단으로 낸다 (D-155).
+    # **묶음의 뒤 문단도 뺀다** — 글자가 앞 문단의 제목 줄에 든다 (D-158)
     taken.update({path: "weak" for path in _weak(out)})
+    taken.update({tail: "joined" for _, tail in _joins(out)})
     taken.update({item.path: item.kind for item in out["DB"]
                   if item.kind in ("list_item", "artifact")})
     return _quotes.label(_body(sites), taken)
@@ -247,7 +255,8 @@ def _dr(doc, sites, tsites, out):
     return _refined.build(sites, tsites, out["D3"][0],
                           tuple(out["D7"]) + tuple(out["D7b"][0]),
                           out["D1"][0], out["DB"], out["DQ"],
-                          over=out["D7b"][1], weak=_weak(out))
+                          over=out["D7b"][1], weak=_weak(out),
+                          joins=_joins(out))
 
 
 def _db(doc, sites, tsites, out):
@@ -357,12 +366,15 @@ def dump(labels: Labels) -> str:
     # **제목 후보 신호와 등급 · 꼴 키를 적는다** (D-155 · D-159). 적지 않으면
     # `order.py` 가 dump 바이트를 견주는 자리에서 이 등급의 **순서 무관성이
     # 검사되지 않는다** (D-37)
+    # 묶음(D-158)은 앞 문단에 `+뒤 경로`, 뒤 문단에 `<앞 경로` 를 붙인다
     for item in labels.grades:
-        lines.append("D3c %-23s %-9s %s t%-3s %s %s"
+        lines.append("D3c %-23s %-9s %s t%-3s %s %s%s"
                      % (item.path, item.grade or "-",
                         "d" if item.declared else "-",
                         "-" if item.tier is None else item.tier,
-                        ",".join(item.signals) or "-", item.cls or "-"))
+                        ",".join(item.signals) or "-", item.cls or "-",
+                        (" +" + item.joins if item.joins else "")
+                        + (" <" + item.joined if item.joined else "")))
     for item in sorted(labels.captions, key=lambda x: (x.source, x.path)):
         lines.append("D7 %-24s %-24s %-7s %-9s %-24s %s"
                      % (item.path, item.target or "-", item.kind or "-",

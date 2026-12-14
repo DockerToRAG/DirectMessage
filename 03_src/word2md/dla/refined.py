@@ -34,6 +34,10 @@ DLA 의 산출물이 라벨 목록 여러 개로 흩어져 있으면, IR₁ 파�
 그 짝을 다른 캡션이 다투지 않으면 caption 이 heading 을 이긴다. 그 판정도
 여기 한 곳(`build` 의 끝)에서 한다.
 
+**묶음도 태그가 아니다** (D-158). 같은 수준 제목 후보 둘을 묶은 자리는 앞
+문단에 `join_next`(뒤 문단 경로), 뒤 문단에 `join_prev`(앞 문단 경로)를
+싣는다 — 태그는 그대로이고 ℓ 이 두 문단의 글자를 한 줄로 잇는다.
+
 **약함 등급은 태그가 아니다** (D-155). 약한 제목 후보는 DB 가 붙인 블록
 태그를 그대로 두고 `attrs` 에 `heading_grade=weak` 를 싣는다 — IR₁ 에서 절을
 열지 않고 ℓ 이 굵은 문단으로 낸다. D-153 에서는 제목 라벨과 같이 본다 —
@@ -62,6 +66,11 @@ _SPLIT = re.compile(r"^(.*)\[(\d+)\]$")
 
 # 약함 등급의 속성 이름 (D-155). ℓ 은 `is_weak` 로 읽는다
 WEAK_GRADE = "heading_grade"
+
+# 묶음의 속성 이름 (D-158). 앞 문단에 "뒤 문단과 잇는다"(뒤 문단 경로), 뒤
+# 문단에 "앞 문단에 이어졌다"(앞 문단 경로)
+JOIN_NEXT = "join_next"
+JOIN_PREV = "join_prev"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -180,11 +189,13 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
           labels: Tuple[_blocks.BlockLabel, ...],
           quotes: Tuple[object, ...] = (),
           over: Tuple[_captions.CaptionLabel, ...] = (),
-          weak: Tuple[str, ...] = ()) -> Tuple[Node, ...]:
+          weak: Tuple[str, ...] = (),
+          joins: Tuple[Tuple[str, str], ...] = ()) -> Tuple[Node, ...]:
     """태그를 한 열로 합친다. 문서 순서, 태그 하나.
 
     `over` 는 캡션 꼴 문단의 짝이다 (`captions.over_heading` · D-153).
-    `weak` 는 약함 등급의 문단 경로다 (D-155).
+    `weak` 는 약함 등급의 문단 경로다 (D-155). `joins` 는 묶음의 (앞 문단,
+    뒤 문단) 경로다 (D-158).
     """
     text_of: Dict[str, str] = {s.path: s.text.strip() for s in sites}
     kind_of: Dict[str, str] = {s.path: s.container for s in sites}
@@ -274,6 +285,20 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
         put(item.path, "caption", item.kind, target=item.target,
             why=item.evidence, provenance="heuristic", evidence=item.count,
             attrs=((("number", item.number),) if item.number else ()))
+
+    # **묶음을 싣는다** (D-158). 태그는 그대로다 — 앞 문단은 제목이거나 약함,
+    # 뒤 문단은 DB 의 블록 태그다. 절은 앞 문단이 연다. 둘 가운데 하나가
+    # 위에서 캡션이 됐으면 싣지 않는다 — 캡션은 제목 줄에 들지 않는다
+    for head, tail in joins:
+        first, second = out.get(head), out.get(tail)
+        if (first is None or second is None
+                or not (first.tag == "heading" or is_weak(first))
+                or second.tag == "caption"):
+            continue
+        out[head] = dataclasses.replace(first, attrs=tuple(sorted(
+            first.attrs + ((JOIN_NEXT, tail),))))
+        out[tail] = dataclasses.replace(second, attrs=tuple(sorted(
+            second.attrs + ((JOIN_PREV, head),))))
 
     return tuple(sorted(out.values(), key=_sort_key))
 

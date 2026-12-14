@@ -95,6 +95,16 @@ D-154)이 하던 일을 후보 규칙과 관계 신호(D)가 맡는다. 아래 "
 `numId` 빈 값 · 0 은 번호가 아니다 (보충 ③ — 목록 판정의 눈 · F-114). 각주 ·
 미주 · 메모는 E1 이다 (보충 ④). 표 칸은 전부 E1 이다 (D-72 그대로).
 
+## 묶기 — 같은 수준 제목 후보 둘 (D-158 · HJ 지시문 2-2)
+
+같은 수준 후보가 사이 내용 없이 **정확히 둘** 붙어 있고 둘 다 글자가 있고
+뒤 후보가 자기 번호로 시작하지 않으면 **제목 하나**로 묶는다 (`_pairs`).
+묶기는 등급 앞이다 — 뒤에 두면 앞 줄이 바로 뒤의 같은 수준 후보 때문에 D1
+없이 약함이 되어 묶을 쌍이 사라진다. 묶음은 이후 판정에서 후보 하나다
+(`grade`). 등급이 아님인 묶음은 묶지 않는다 — 두 문단 그대로다. IR₀ 는
+바꾸지 않는다 — 앞 문단의 `Grade.joins` 와 뒤 문단의 `Grade.joined` 가
+묶음을 적고 ℓ 이 한 줄로 잇는다.
+
 **IR₀ 에 없는 값이 있다.** B3(글꼴 · 색) · B4(대문자 · 밑줄) · B6(가운데)은
 스타일 사슬의 값이 IR₀ 에 없으므로 **문단 · 런의 직접 선언만** 본다. 테마
 글꼴은 테마 파트를 읽지 않으므로 속성 이름 그대로 견준다. B3 이 후보를
@@ -351,14 +361,20 @@ def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
 
     선언 경로를 끄면(`declared=False`) 이 규칙도 꺼진다 — Title 스타일도
     선언이다.
+
+    ## 묶음의 뒤 문단 (D-158)
+
+    묶음은 제목 **하나**이고 절은 앞 문단이 연다. 뒤 문단은 선언이어도 제목
+    라벨을 받지 않는다 — 묶을지는 `grade` 가 정했다 (`Grade.joined`).
     """
     title = _title(sites, blocked) if declared else ""
     before = bool(title)       # 아직 문서 제목 앞이다
     confirmed = {item.path for item in graded
                  if item.grade == CONFIRMED and not item.declared}
+    inside = {item.path for item in graded if item.joined}
     found = []
     for site in sites:
-        if site.path in blocked:
+        if site.path in blocked or site.path in inside:
             continue
         if declared and site.para.style.key == "title":
             if site.path == title:
@@ -463,6 +479,10 @@ class Grade:
     문단이고 등급은 지금 판정 그대로다 — 제목 라벨이면 확정이다. `tier` 는
     후보 집합의 눈금이고 후보가 아니면 `None` 이다. `cls` 는 꼴의 구성원이면
     그 꼴 키의 글자(D-159)이고, 문단 단위로 판정한 문단이면 빈 값이다.
+
+    묶음(D-158)이면 앞 문단의 `joins` 가 뒤 문단 경로, 뒤 문단의 `joined` 가
+    앞 문단 경로다. 두 문단의 등급은 묶음의 등급이다. 등급이 아님인 묶음은
+    묶지 않으므로 둘 다 빈 값이다.
     """
 
     path: str
@@ -471,6 +491,8 @@ class Grade:
     tier: Optional[int] = None
     signals: Tuple[str, ...] = ()
     cls: str = ""
+    joins: str = ""
+    joined: str = ""
 
 
 def _order(path: str) -> Tuple[int, ...]:
@@ -832,6 +854,116 @@ def _linked(one: Optional[List[int]], two: Optional[List[int]]) -> bool:
     return len(one) < len(two) and two[:len(one)] == one
 
 
+
+# ── 묶기 — 같은 수준 후보 둘 (D-158 · HJ 지시문 2-2) ───────────────────────
+
+# "자기 번호로 시작" 의 숫자 머리 — 줄 머리가 숫자다 (지시문 2-1)
+_LEAD_DIGIT = re.compile(r"^\s*\d")
+
+
+def _beyond_text(inlines) -> bool:
+    """글자 밖의 내용이 있는가 — 그림(꺼낼 미디어가 있는 것) · 차트 · 수식 ·
+    개체 · 각주 참조. 하이퍼링크 · 인라인 `w:sdt` 안도 본다 (지시문 2-1 의
+    "내용"). 제목 문단 안의 그것은 **그 문단 뒤의 내용**이다 — ℓ 이 그림을
+    제목 줄 뒤에 내기 때문이다 (F-3)."""
+    for item in inlines:
+        if isinstance(item, ir0.Chart):
+            return True
+        if isinstance(item, ir0.Drawing) and item.target:
+            return True
+        if isinstance(item, (ir0.Math, ir0.Embed, ir0.FootnoteRef)):
+            return True
+        if isinstance(item, ir0.Hyperlink) and _beyond_text(item.children):
+            return True
+        if isinstance(item, ir0.Sdt) and any(
+                isinstance(block, ir0.Paragraph)
+                and _beyond_text(block.inlines) for block in item.blocks):
+            return True
+    return False
+
+
+def _level_keys(rows, tier: Dict[str, int], held, stat: _stats.Stats):
+    """후보의 수준 키 (결정 20 ② · D-134). 선언 라벨이 있는 문서는 눈금,
+    없는 문서는 `_by_size` 의 키다 — 크기 순위는 촘촘한 순위라 두 후보의
+    같음 · 높낮이가 키의 것과 같다."""
+    out = {}
+    for site, _unit, _found, _key in rows:
+        if site.path not in tier:
+            continue
+        if held:
+            out[site.path] = tier[site.path]
+            continue
+        size = _stats.para_size(site.para)
+        if size is None:
+            size = stat.body_size
+        out[site.path] = (size is None, -(size or 0), tier[site.path])
+    return out
+
+
+def _visible_numbers(doc, sites: Sequence[Site]) -> frozenset:
+    """번호 글자가 보이는 자동 번호 문단의 경로 — DN 의 글자(`numbers.label`)
+    그대로다. 번호를 두 곳에서 세지 않는다."""
+    if doc is None:
+        return frozenset()
+    return frozenset(item.path for item in _numbers.label(doc, tuple(sites))
+                     if item.text.strip())
+
+
+def _own_number(site: Site, numbered) -> bool:
+    """자기 번호로 시작하는가 (지시문 2-1 — 넓게 잡는다). 자동 번호의 글자 ·
+    줄 머리 숫자 · 그 밖의 번호 꼴(`_OTHER_NUMBER`) · 머리 낱말(C4)."""
+    text = site.text.strip()
+    return (site.path in numbered or bool(_LEAD_DIGIT.match(text))
+            or bool(_OTHER_NUMBER.match(text)) or bool(_HEAD_WORD.match(text)))
+
+
+def _pairs(flow, tier: Dict[str, int], level, title: str,
+           numbered) -> Dict[str, str]:
+    """묶을 쌍 — 앞 문단 경로 → 뒤 문단 경로 (D-158 · 지시문 2-2).
+
+    후보는 본문 흐름(`flow` — 본문 문단과 중첩 아닌 표의 차례)에서 후보
+    집합에 든 문단이다 — 문서 제목은 뺀다(글자 있는 문단으로 남는다).
+    **붙어 있다** = 두 후보 사이에 내용(표 · 글자나 글자 밖 내용이 있는
+    비후보 문단)이 없고 앞 후보 안에 글자 밖 내용도 없다. **연속** = 같은
+    수준으로 붙어 이어진 최대 묶음. 길이가 **정확히 2** 이고 둘 다 글자가
+    있고 뒤 후보가 자기 번호로 시작하지 않으면 묶는다. 글자 없는 선언 제목도
+    후보로 연속에 든다.
+    """
+    chosen = [index for index, item in enumerate(flow)
+              if isinstance(item, Site) and item.path in tier
+              and item.path != title]
+    picked = set(chosen)
+    full = [not isinstance(item, Site)
+            or (index not in picked and (bool(item.text.strip())
+                                         or _beyond_text(item.para.inlines)))
+            for index, item in enumerate(flow)]
+    prefix = [0]
+    for flag in full:
+        prefix.append(prefix[-1] + flag)
+
+    def apart(one: int, two: int) -> bool:
+        return (_beyond_text(flow[one].para.inlines)
+                or prefix[two] - prefix[one + 1] > 0)
+
+    runs: List[List[int]] = []
+    for pos, index in enumerate(chosen):
+        if pos and not apart(chosen[pos - 1], index) \
+                and level[flow[index].path] == level[flow[chosen[pos - 1]].path]:
+            runs[-1].append(index)
+            continue
+        runs.append([index])
+    out: Dict[str, str] = {}
+    for run in runs:
+        if len(run) != 2:
+            continue
+        head, tail = flow[run[0]], flow[run[1]]
+        if (not head.text.strip() or not tail.text.strip()
+                or _own_number(tail, numbered)):
+            continue
+        out[head.path] = tail.path
+    return out
+
+
 def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
           tsites: Sequence[TableSite], stat: _stats.Stats,
           labels: Sequence[Label], *, blocked=frozenset(),
@@ -850,7 +982,11 @@ def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
     제목은 일반 문단이다 (D-144 ③ 그대로). 꼴의 통계에도 넣지 않는다.
 
     차례는 한 번이다 — 문단마다 신호와 판정 단위 → 꼴마다 후보 · 반대 증거 →
-    후보 집합 위에서 D → 등급. 꼴의 등급으로 D 를 다시 세지 않는다.
+    후보 집합 · 수준 → **묶기**(D-158 · `_pairs`) → 후보 집합 위에서 D →
+    등급. 꼴의 등급으로 D 를 다시 세지 않는다. 묶음은 이후 모든 판정에서
+    후보 하나다 — D1 은 뒤 문단 다음부터 · D3 의 번호는 앞 문단의 것 · 꼴의
+    통계에서 뒤 문단을 뺀다(X1 · C3 는 앞 문단의 값) · 둘 가운데 하나라도
+    선언이면 확정.
     """
     title = _title(tuple(scope), blocked) if declared else ""
     book = _Book(doc, scope, sites, blocked, labels)
@@ -880,7 +1016,7 @@ def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
             classes.setdefault(row[3], []).append(row)
     opened = {key: _open(key, part, stat) for key, part in classes.items()}
 
-    # ── D — 후보 집합 위에서 한 번 ──────────────────────────────────────
+    # ── 후보 집합 — 묶기 전에 한 번 ──────────────────────────────────────
     tier: Dict[str, int] = {}
     for site, unit, found, key in rows:
         if unit == _DECLARED:
@@ -894,11 +1030,25 @@ def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
             tier[site.path] = inferred_tier(site)[0]
     extra: Dict[str, set] = {path: set() for path in tier}
 
+    # 본문 흐름 — 본문 문단(글상자 · `w:sdt` 안 포함)과 중첩 아닌 표
+    flow = sorted([(_order(site.path), site) for site in sites
+                   if site.container == "body"]
+                  + [(_order(one.path), one) for one in tsites
+                     if not one.nested], key=lambda entry: entry[0])
+
+    # ── 묶기 (D-158) — 후보 집합과 수준 위에서 한 번 ──────────────────────
+    level = _level_keys(rows, tier, held, stat)
+    pairs = _pairs([item for _, item in flow], tier, level, title,
+                   _visible_numbers(doc, sites))
+    seconds = set(pairs.values())
+
     # D3 — 번호가 이어진다. 같은 깊이의 가장 가까운 앞 · 뒤 후보와 마지막
     # 마디가 1 차이(앞 마디 같음), 또는 바로 앞 후보가 자기 번호의 접두다.
     # 번호는 `_number` — 머리 낱말 꼴은 머리 낱말의 번호다 (F-115). 문단
-    # 단위로 판정하는 A 문단이 이 D3 를 쓰고, 꼴은 이웃 구성원 쌍으로 센다
-    ordered = sorted((row[0] for row in rows if row[0].path in tier),
+    # 단위로 판정하는 A 문단이 이 D3 를 쓰고, 꼴은 이웃 구성원 쌍으로 센다.
+    # 묶음은 후보 하나이고 번호는 앞 문단의 것이다 — 뒤 문단은 세지 않는다
+    ordered = sorted((row[0] for row in rows if row[0].path in tier
+                      and row[0].path not in seconds),
                      key=lambda site: _order(site.path))
     numbers = [_number(site.text) for site in ordered]
 
@@ -923,18 +1073,18 @@ def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
             extra[site.path].add("D3")
 
     # D1 — 본문 흐름(본문 문단 · 중첩 아닌 표)에서 뒤에 눈금이 같거나 위인
-    # 후보가 오기 전에 글자 있는 비후보 문단이나 표가 있다
-    flow = sorted([(_order(site.path), site) for site in sites
-                   if site.container == "body"]
-                  + [(_order(one.path), one) for one in tsites
-                     if not one.nested], key=lambda entry: entry[0])
+    # 후보가 오기 전에 글자 있는 비후보 문단이나 표가 있다. 묶음의 뒤 문단은
+    # 흐름에서 뺀다 — 묶음의 D1 은 뒤 문단 다음부터다
     for pos, (_, item) in enumerate(flow):
-        if not isinstance(item, Site) or item.path not in tier:
+        if (not isinstance(item, Site) or item.path not in tier
+                or item.path in seconds):
             continue
         for _, after in flow[pos + 1:]:
             if not isinstance(after, Site):
                 extra[item.path].add("D1")
                 break
+            if after.path in seconds:
+                continue
             if after.path in tier:
                 if tier[after.path] <= tier[item.path]:
                     break
@@ -944,33 +1094,53 @@ def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
                 break
 
     # ── 꼴의 등급 — 구성원 과반 D1 · 이웃 구성원 쌍 과반 D3 ─────────────
+    # 묶음은 앞 문단의 꼴의 구성원 하나다 — 뒤 문단은 꼴의 통계에서 뺀다.
+    # 그 통계로 후보 · 반대 증거를 한 번 더 보지만 후보 집합은 묶기 전 값이다
     verdict: Dict[tuple, str] = {}
     for key, part in classes.items():
-        if not opened[key]:
+        part = [row for row in part if row[0].path not in seconds]
+        if not part or not _open(key, part, stat):
             verdict[key] = ""
             continue
-        first = sum(1 for row in part if "D1" in extra[row[0].path])
-        pairs = sum(1 for one, two in zip(part, part[1:])
-                    if _linked(_number(one[0].text), _number(two[0].text)))
+        first = sum(1 for row in part if "D1" in extra.get(row[0].path, ()))
+        linked = sum(1 for one, two in zip(part, part[1:])
+                     if _linked(_number(one[0].text), _number(two[0].text)))
         verdict[key] = (CONFIRMED if (_major(first, len(part))
-                                      or _major(pairs, len(part) - 1))
+                                      or _major(linked, len(part) - 1))
                         else WEAK)
+
+    given: Dict[str, str] = {}
+    for site, unit, found, key in rows:
+        names = set(found) | extra.get(site.path, set())
+        if unit == _DECLARED:
+            given[site.path] = CONFIRMED if site.path in held else ""
+        elif unit == _PARAGRAPH and site.path in tier:
+            given[site.path] = (CONFIRMED
+                                if any(name in names for name in _RELATION)
+                                else WEAK)
+        elif unit == _CLASS:
+            given[site.path] = verdict[key]
+        else:
+            given[site.path] = ""
+
+    # 묶음의 등급 — 둘 가운데 하나라도 선언이면 확정, 아니면 앞 문단의 등급.
+    # 두 문단이 같은 등급을 받는다. 아님이면 묶지 않는다 — 두 문단 그대로다
+    joins: Dict[str, str] = {}
+    for head, tail in pairs.items():
+        got = (CONFIRMED if head in held or tail in held else given[head])
+        given[head] = given[tail] = got
+        if got:
+            joins[head] = tail
+    joined = {tail: head for head, tail in joins.items()}
 
     out = []
     for site, unit, found, key in rows:
         names = set(found) | extra.get(site.path, set())
-        if unit == _DECLARED:
-            level = CONFIRMED if site.path in held else ""
-        elif unit == _PARAGRAPH and site.path in tier:
-            level = (CONFIRMED if any(name in names for name in _RELATION)
-                     else WEAK)
-        elif unit == _CLASS:
-            level = verdict[key]
-        else:
-            level = ""
-        out.append(Grade(path=site.path, grade=level,
+        out.append(Grade(path=site.path, grade=given[site.path],
                          declared=unit == _DECLARED,
                          tier=tier.get(site.path),
                          signals=tuple(n for n in SIGNALS if n in names),
-                         cls="" if key is None else _class_text(key)))
+                         cls="" if key is None else _class_text(key),
+                         joins=joins.get(site.path, ""),
+                         joined=joined.get(site.path, "")))
     return tuple(out)

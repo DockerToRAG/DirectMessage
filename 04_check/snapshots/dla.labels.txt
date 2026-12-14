@@ -1032,8 +1032,8 @@ embedded-xlsx | body[3] | artifact | empty | -
 embedded-xlsx | body[4] | text | - | -
 tdf123054 | body[0] | artifact | empty | -
 tdf123054 | body[1] | artifact | empty | -
-tdf123054 | body[2] | heading | 1 | -
-tdf123054 | body[3] | heading | 1 | -
+tdf123054 | body[2] | heading | 1 | join_next=body[3]
+tdf123054 | body[3] | text | - | join_prev=body[2]
 tdf123054 | body[4] | text | - | -
 tdf123054 | body[5] | artifact | empty | -
 tdf123054 | body[6] | artifact | empty | -

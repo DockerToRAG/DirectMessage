@@ -230,7 +230,7 @@ LONG = ("이 문단은 본문이다. 길이 관문의 바탕이 되는 중위 �
 
 def _para(body: str, style: str = "", bold: bool = False,
           outline: int = -1, size: int = 0, before: int = 0,
-          keep: bool = False, color: str = "") -> str:
+          keep: bool = False, color: str = "", center: bool = False) -> str:
     pr = "<w:pPr>"
     if style:
         pr += '<w:pStyle w:val="%s"/>' % style
@@ -238,6 +238,8 @@ def _para(body: str, style: str = "", bold: bool = False,
         pr += "<w:keepNext/>"
     if before:
         pr += '<w:spacing w:before="%d"/>' % before
+    if center:
+        pr += '<w:jc w:val="center"/>'
     if outline >= 0:
         pr += '<w:outlineLvl w:val="%d"/>' % outline
     pr += "</w:pPr>"
@@ -1090,8 +1092,10 @@ def _head_number_doc() -> str:
 #     body[41]  `4. …이다.`             → 아님
 #     body[43]  `5. 문장 아닌 줄`        → 아님 — 문장이 아니어도 꼴이 정한다
 #   꼴 Y — 번호 없음 · sz 26
-#     body[45]  `가 큰 이름`            → 약함 — 둘이 붙어 있어 D1 0/2 · 번호 없음.
-#     body[46]  `나 큰 이름`            → 약함   같은 서식 서명(D2)만으로는 확정이 아니다
+#     body[45]  `가 큰 이름`            → 약함 — 같은 수준 후보 둘이 붙어 있고 뒤가
+#     body[46]  `나 큰 이름`            → 약함   번호로 시작하지 않아 묶음 하나다(D-158).
+#               묶음의 D1 은 뒤 문단 다음부터인데 문서 끝이다 · 번호 없음. 같은 서식
+#               서명(D2)만으로는 확정이 아니다 — 약한 묶음은 `**…**` 한 줄이다
 #
 # 선언 제목이 없어 수준은 크기 순위다 — sz 30 (번호 없음) · sz 22 의 두 마디 ·
 # 세 마디 차례로 1 · 2 · 3
@@ -1112,7 +1116,7 @@ CLASS_GRADES = (
     ("body[39]", ""), ("body[41]", ""), ("body[43]", ""),
     ("body[45]", "weak"), ("body[46]", "weak"),
 )
-CLASS_WEAK_LINES = ("**가 큰 이름**", "**나 큰 이름**")
+CLASS_WEAK_LINES = ("**가 큰 이름 나 큰 이름**",)
 # 본문 중위 길이(`LONG` 의 길이)보다 길고 문장으로 끝나지 않는 제목 꼴의 이름
 LONG_NAME = ("아주 길게 늘여 적은 조항의 이름으로 본문 중위 길이를 넘기려고 "
              "여러 낱말을 이어 붙였지만 문장으로 끝나지 않는 줄")
@@ -1177,6 +1181,131 @@ def _class_doc() -> str:
             _para("나 큰 이름", size=26),                            # body[46]
         ])
     return _write("classes.docx", body, STYLES_PLAIN)
+
+
+# ── D-158 증인의 기댓값 — 묶기. **글자로 적는다** (AGENTS §6.5) ──────────
+#
+# 묶음 문서 가 (`_join_doc`). 선언 제목이 0 이라 수준은 크기 순위이고 본문 크기는
+# `sz` 22 다. 번호가 없거나 한 마디라 후보의 눈금은 모두 0 이다 — D1 은 바로 뒤의
+# 후보가 끊는다. 꼴 다섯(번호 모양 × 서식 서명)이 저마다 다르다.
+#   꼴 K1 — sz 28 · 굵게 · 가운데
+#     body[8]   `OPERATING AGREEMENT FOR`  ┐ 사이에 빈 문단(body[9])만 있어 붙어 있다 ·
+#     body[10]  `LAW FIRM L.L.C.`          ┘ 같은 수준 둘 · 뒤가 번호로 시작하지 않는다 →
+#               묶음. 묶기 전에는 둘 다 약함(D1 1/2)이고 묶음은 확정이다 — 묶음의 D1 은
+#               뒤 문단 다음(body[11] 본문)부터다 · 뒤 문단은 꼴의 통계에서 빠진다 ·
+#               문장 끝(C3)은 앞 문단의 값이다(뒤 문단이 `.` 로 끝나도 문장 끝이 아니다)
+#   꼴 K2 — sz 26 · 굵게
+#     body[12]  `Schedule of Members`  ┐ 묶음 · 뒤 문단 다음이 바로 후보(body[14])라
+#     body[13]  `Member Roster`        ┘ D1 이 없어 약함 — 굵은 문단 한 줄
+#   꼴 K3 — 점 번호 한 마디 · sz 28 · 굵게 · 가운데 (K1 과 같은 수준)
+#     body[14]  `1. Definitions`  → 확정 (D1 2/3)
+#     body[16]  `2. Purpose`      ┐ 같은 수준 둘이 붙어 있지만 뒤가 번호로 시작한다 →
+#     body[17]  `3. Scope`        ┘ 묶지 않는다. 둘 다 확정 그대로
+#   꼴 K4 — sz 24 · 굵게
+#     body[19..21]  `Alpha Item` · `Beta Item` · `Gamma Item` → 같은 수준 셋이 이어져
+#               묶지 않는다 — 셋 다 약함(D1 1/3)
+#   꼴 K5 — sz 32 · 가운데
+#     body[23]  `Housing Program`     ┐ 묶음 — 뒤 문단을 꼴의 통계에서 빼면 문장 끝이
+#     body[24]  `Photo Release Form`  ┘ 2/3(body[26] · body[28])로 과반이 되어 꼴이
+#     body[26]  `First notice applies.`    막힌다 → 묶음은 아님 — **묶지 않고 두 문단
+#     body[28]  `Second notice applies.`   그대로** 낸다(감독 결정). 꼴의 구성원 넷이 다
+#               아님이다. 묶기 전에는 문장 끝 2/4(동률)라 열려 있어 넷 다 확정이었다
+JOIN_GRADES = (
+    ("body[8]", "confirmed", "body[10]", ""),
+    ("body[10]", "confirmed", "", "body[8]"),
+    ("body[12]", "weak", "body[13]", ""),
+    ("body[13]", "weak", "", "body[12]"),
+    ("body[14]", "confirmed", "", ""),
+    ("body[16]", "confirmed", "", ""),
+    ("body[17]", "confirmed", "", ""),
+    ("body[19]", "weak", "", ""), ("body[20]", "weak", "", ""),
+    ("body[21]", "weak", "", ""),
+    ("body[23]", "", "", ""), ("body[24]", "", "", ""),
+    ("body[26]", "", "", ""), ("body[28]", "", "", ""),
+)
+# (경로, 태그, 묶음 속성) — 앞 문단은 `join_next`, 뒤 문단은 `join_prev`
+JOIN_TAGS = (
+    ("body[8]", "heading", ("join_next", "body[10]")),
+    ("body[10]", "text", ("join_prev", "body[8]")),
+    ("body[12]", "text", ("join_next", "body[13]")),
+    ("body[13]", "text", ("join_prev", "body[12]")),
+)
+# 출력 — 제목 줄 전부 · 굵은 문단 줄 전부 · K5 의 네 줄
+JOIN_HEAD_LINES = ("## OPERATING AGREEMENT FOR LAW FIRM L.L.C.",
+                   "## 1. Definitions", "## 2. Purpose", "## 3. Scope")
+JOIN_WEAK_LINES = ("**Schedule of Members Member Roster**", "**Alpha Item**",
+                   "**Beta Item**", "**Gamma Item**")
+JOIN_PLAIN_LINES = ("Housing Program", "Photo Release Form",
+                    "First notice applies.", "Second notice applies.")
+# IR₂ — 묶음의 블록은 앞 문단을 가리키고, 뒤 문단의 글자는 뒤 문단의 잎을 가리킨다.
+# 뒤 문단을 가리키는 블록은 없다 — 뒤 문단의 글자는 정확히 한 번 나간다
+JOIN_SRC = (("body[8]", "Heading", "body[10]", "LAW FIRM L.L.C."),
+            ("body[12]", "Paragraph", "body[13]", "Member Roster"))
+
+# 묶음 문서 나 (`_join_declared_doc`). 선언 `heading 2` 의 눈금은 1 이고 점 번호 두
+# 마디(`1.1`)의 눈금도 1 이라 같은 수준이다.
+#     body[8] + body[9]    `Приложение Г` · `Шкалы оценки` 둘 다 선언 → 묶음 · 확정
+#     body[11] + body[12]  `1.1 Mixed Name`(추론 — 점 번호 꼴 · 굵게) · `Notes on Terms`
+#                          (선언) → 묶음 · 하나가 선언이라 확정. 앞 문단은 번호가 있어도 된다
+#     body[14..16]         `Lone Heading` · 글자 없는 선언 제목 · `Next Heading` → 글자 없는
+#                          선언 제목도 연속의 후보라 셋이 이어진다 → 묶지 않는다
+JOIN_DECLARED_HEADINGS = (("body[8]", 1, "declared"), ("body[11]", 1, "inferred"),
+                          ("body[14]", 1, "declared"), ("body[15]", 1, "declared"),
+                          ("body[16]", 1, "declared"))
+JOIN_DECLARED_LINES = ("## Приложение Г Шкалы оценки",
+                       "## 1.1 Mixed Name Notes on Terms",
+                       "## Lone Heading", "## Next Heading")
+
+
+def _join_doc() -> str:
+    """D-158 묶음 증인 가 — 선언 제목이 없는 문서."""
+    k1 = dict(size=28, bold=True, center=True)
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [
+            _para("OPERATING AGREEMENT FOR", **k1),                 # body[8]
+            "<w:p/>",                                               # body[9]
+            _para("LAW FIRM L.L.C.", **k1),                         # body[10]
+            _para(LONG, size=22),                                  # body[11]
+            _para("Schedule of Members", size=26, bold=True),       # body[12]
+            _para("Member Roster", size=26, bold=True),             # body[13]
+            _para("1. Definitions", **k1),                          # body[14]
+            _para(LONG, size=22),                                  # body[15]
+            _para("2. Purpose", **k1),                              # body[16]
+            _para("3. Scope", **k1),                                # body[17]
+            _para(LONG, size=22),                                  # body[18]
+            _para("Alpha Item", size=24, bold=True),                # body[19]
+            _para("Beta Item", size=24, bold=True),                 # body[20]
+            _para("Gamma Item", size=24, bold=True),                # body[21]
+            _para(LONG, size=22),                                  # body[22]
+            _para("Housing Program", size=32, center=True),         # body[23]
+            _para("Photo Release Form", size=32, center=True),      # body[24]
+            _para(LONG, size=22),                                  # body[25]
+            _para("First notice applies.", size=32, center=True),   # body[26]
+            _para(LONG, size=22),                                  # body[27]
+            _para("Second notice applies.", size=32, center=True),  # body[28]
+            _para(LONG, size=22),                                  # body[29]
+        ])
+    return _write("join.docx", body, STYLES_PLAIN)
+
+
+def _join_declared_doc() -> str:
+    """D-158 묶음 증인 나 — 선언 제목이 있는 문서."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [
+            _para("Приложение Г", style="Heading2"),               # body[8]
+            _para("Шкалы оценки", style="Heading2"),               # body[9]
+            _para(LONG, size=22),                                  # body[10]
+            _para("1.1 Mixed Name", bold=True, size=22),            # body[11]
+            _para("Notes on Terms", style="Heading2"),              # body[12]
+            _para(LONG, size=22),                                  # body[13]
+            _para("Lone Heading", style="Heading2"),                # body[14]
+            '<w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr></w:p>',  # body[15]
+            _para("Next Heading", style="Heading2"),                # body[16]
+            _para(LONG, size=22),                                  # body[17]
+        ])
+    return _write("join_declared.docx", body, STYLES)
 
 
 # ── F-116 증인의 기댓값. **글자로 적는다** (AGENTS §6.5) ────────────────
@@ -1538,6 +1667,107 @@ def check_dash(bad: list) -> None:
 
 
 
+def _lowered(path: str):
+    """문서 하나 → (IR₂, 출력 글자). CLI 의 변환을 그대로 부르고 ℓ 이 낸 IR₂ 를 받아 둔다."""
+    from word2md import lower
+    seen = []
+    plain = lower.lower
+
+    def keep(*args, **kwargs):
+        made = plain(*args, **kwargs)
+        seen.append(made)
+        return made
+
+    lower.lower = keep
+    try:
+        markdown = convert(path)[0]
+    finally:
+        lower.lower = plain
+    return seen[-1], markdown
+
+
+def _srcs(inlines, acc):
+    """인라인 열의 (src, 글자) — 강조 · 링크 안까지."""
+    for node in inlines:
+        if hasattr(node, "inlines"):
+            _srcs(node.inlines, acc)
+        elif hasattr(node, "text"):
+            acc.append((node.src, node.text))
+    return acc
+
+
+def check_joins(bad: list) -> None:
+    """D-158 — 같은 수준 제목 후보 둘을 묶는다 (지시문 2-2 · 2-5)."""
+    print()
+    print("## 증인 — D-158 (묶기)")
+    path = _join_doc()
+    labels = pipeline.run(parse.parse(path))
+    grades = {item.path: item for item in labels.grades}
+    seen = tuple((one, grades[one].grade,
+                  getattr(grades[one], "joins", ""),
+                  getattr(grades[one], "joined", ""))
+                 if one in grades else (one, "-", "", "")
+                 for one, _, _, _ in JOIN_GRADES)
+    nodes = {node.path: node for node in labels.refined}
+    tags = tuple((one, nodes[one].tag,
+                  next((kv for kv in nodes[one].attrs
+                        if kv[0] in ("join_next", "join_prev")), ()))
+                 if one in nodes else (one, "-", ())
+                 for one, _, _ in JOIN_TAGS)
+    document, markdown = _lowered(path)
+    lines = [line for line in markdown.split("\n") if line.strip()]
+    heads = tuple(line for line in lines if line.startswith("#"))
+    weak = tuple(line for line in lines if line.startswith("**"))
+    plain = tuple(line for line in lines if line in JOIN_PLAIN_LINES)
+    for one, grade, joins, joined in seen:
+        print("   등급  %-9s %-9s %s" % (one, grade or "아님",
+                                       ("+" + joins if joins else "")
+                                       + ("<" + joined if joined else "")))
+    for line in heads + weak:
+        print("   출력  %s" % line)
+    if seen != JOIN_GRADES:
+        bad.append("D-158 묶음 증인 — 등급 · 묶음이 %s 다 (기대 %s)"
+                   % (list(seen), list(JOIN_GRADES)))
+    if tags != JOIN_TAGS:
+        bad.append("D-158 묶음 증인 — 태그 · 속성이 %s 다 (기대 %s)"
+                   % (list(tags), list(JOIN_TAGS)))
+    if heads != JOIN_HEAD_LINES:
+        bad.append("D-158 묶음 증인 — 제목 줄이 %s 다 (기대 %s)"
+                   % (list(heads), list(JOIN_HEAD_LINES)))
+    if weak != JOIN_WEAK_LINES:
+        bad.append("D-158 묶음 증인 — 굵은 문단 줄이 %s 다 (기대 %s)"
+                   % (list(weak), list(JOIN_WEAK_LINES)))
+    if plain != JOIN_PLAIN_LINES:
+        bad.append("D-158 묶음 증인 — 아님 묶음의 문단 줄이 %s 다 (기대 %s)"
+                   % (list(plain), list(JOIN_PLAIN_LINES)))
+    blocks = {block.src: block for block in document.blocks}
+    for head, kind, tail, text in JOIN_SRC:
+        block = blocks.get(head)
+        got = (type(block).__name__ if block is not None else "-",
+               "".join(t for src, t in _srcs(block.inlines, []) if src == tail)
+               if block is not None else "")
+        if got != (kind, text):
+            bad.append("D-158 묶음 증인 — IR₂ %s 이 %s 다 (기대 %s)"
+                       % (head, got, (kind, text)))
+        if tail in blocks:
+            bad.append("D-158 묶음 증인 — 뒤 문단 %s 을 가리키는 IR₂ 블록이 "
+                       "따로 있다" % tail)
+
+    path = _join_declared_doc()
+    got = _heads(pipeline.run(parse.parse(path)))
+    lines = tuple(line for line in convert(path)[0].split("\n")
+                  if line.startswith("#"))
+    print("   선언  %s" % (list(got),))
+    for line in lines:
+        print("   출력  %s" % line)
+    if got != JOIN_DECLARED_HEADINGS:
+        bad.append("D-158 선언 묶음 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(JOIN_DECLARED_HEADINGS)))
+    if lines != JOIN_DECLARED_LINES:
+        bad.append("D-158 선언 묶음 증인 — 제목 줄이 %s 다 (기대 %s)"
+                   % (list(lines), list(JOIN_DECLARED_LINES)))
+
+
 def main() -> int:
     rows = []
     for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
@@ -1594,6 +1824,7 @@ def main() -> int:
     check_head_number(bad)
     check_classes(bad)
     check_dash(bad)
+    check_joins(bad)
     if bad:
         print()
         for line in bad:

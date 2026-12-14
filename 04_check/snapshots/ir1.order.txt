@@ -1340,7 +1340,6 @@ tdf123054 | 0 | node | body[0] | -
 tdf123054 | 0 | node | body[1] | -
 tdf123054 | 0 | [section] | body[2] | -
 tdf123054 | 1 | node | body[2] | -
-tdf123054 | 0 | [section] | body[3] | -
 tdf123054 | 1 | node | body[3] | -
 tdf123054 | 1 | node | body[4] | -
 tdf123054 | 1 | node | body[5] | -

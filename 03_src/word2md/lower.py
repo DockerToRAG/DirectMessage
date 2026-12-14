@@ -426,15 +426,33 @@ def _fold(text: str) -> str:
 
 
 def _merged(nodes) -> List[ir2.Inline]:
-    """이웃한 글자 노드를 하나로 잇는다. 찍은 바이트는 같다."""
+    """이웃한 글자 노드를 하나로 잇는다. 찍은 바이트는 같다.
+
+    **가리키는 잎(`src`)이 같을 때만 잇는다** — 묶음의 뒤 문단 글자는 제
+    잎을 가리킨다 (D-158 · `_paired`).
+    """
     out: List[ir2.Inline] = []
     for node in nodes:
         if (isinstance(node, ir2.Text) and out
-                and isinstance(out[-1], ir2.Text)):
-            out[-1] = ir2.Text(text=out[-1].text + node.text)
+                and isinstance(out[-1], ir2.Text)
+                and out[-1].src == node.src):
+            out[-1] = ir2.Text(text=out[-1].text + node.text, src=node.src)
         else:
             out.append(node)
     return out
+
+
+def _paired(head: List[ir2.Inline], tail: List[ir2.Inline],
+            src: str) -> List[ir2.Inline]:
+    """묶음의 글자 (D-158) — 앞 문단 + 공백 하나 + 뒤 문단. 구분자를 넣지 않는다.
+
+    두 조각은 이미 앞뒤 공백을 걷었으므로 잇는 자리의 공백은 하나다. 줄 전체를
+    감싼 강조는 **조각마다** 벗겨서 넘긴다 — 이은 뒤에 벗기면 두 조각의 표지가
+    짝이 되어 `A** **B` 가 남는다 (F-80 의 꼴). 뒤 문단의 인라인은 그 잎을
+    `src` 로 가리킨다 — IR₂ 노드가 두 잎을 모두 가리킨다.
+    """
+    return (list(head) + [ir2.Text(text=" ")]
+            + [dataclasses.replace(node, src=src) for node in tail])
 
 
 def _folded(nodes) -> List[ir2.Inline]:
@@ -897,9 +915,18 @@ def paragraph(node, pen: _Pen) -> List[ir2.Block]:
     para = pen.source.get(node.path)
     if para is None:
         return []
-    body = _squeeze(_inline(para.inlines, pen, False))
     shots = _pictures(para)
     alt = _attr(node, "alt")
+    if _attr(node, refined.JOIN_PREV):
+        # **묶음의 뒤 문단** (D-158) — 글자는 앞 문단이 제목 줄에 이었다.
+        # 그림은 그 줄 뒤의 그림 문단이다 (F-3)
+        return _after_line(node, shots, alt, pen)
+    body = _squeeze(_inline(para.inlines, pen, False))
+    # 묶음의 앞 문단이면 뒤 문단의 글자 — 제목 줄 · 굵은 문단에 잇는다
+    tail = _attr(node, refined.JOIN_NEXT)
+    after = pen.source.get(tail) if tail else None
+    rest = (_unmark(_squeeze(_inline(after.inlines, pen, False)))
+            if after is not None else None)
     pointer = _attr(node, "ref_label")
     if pointer:
         body = _strip(_merged(
@@ -919,7 +946,10 @@ def paragraph(node, pen: _Pen) -> List[ir2.Block]:
     if node.tag == "title" or node.path in pen.depth:
         # **구조적 굵게를 벗긴다.** `#` 가 이미 제목을 말한다. 정답지도
         # `#### 4.2.1 시험 장비` 로 적는다 (`L1_spec02:123`, 원문은 굵다)
-        return ([heading(node, _unmark(body), pen.number_of(node.path), pen)]
+        line = _unmark(body)
+        if rest is not None:
+            line = _paired(line, rest, tail)
+        return ([heading(node, line, pen.number_of(node.path), pen)]
                 if body else []) + _after_line(node, shots, alt, pen)
     if node.tag == "heading":
         # **절을 열지 않은 제목** — 글자가 없다 (D-132). `#` 으로 내지 않는다.
@@ -930,8 +960,11 @@ def paragraph(node, pen: _Pen) -> List[ir2.Block]:
     if refined.is_weak(node):
         # **약한 제목 후보는 굵은 문단이다** (D-155) — 절을 열지 않고 글자
         # 전체를 `Strong` 으로 감싼다. 이미 전부 굵으면 겹치지 않는다 —
-        # `_bolded` 가 줄 전체를 감싼 강조를 벗기고 감싼다 (칸 안 제목과 같은 꼴)
-        return ([ir2.Paragraph(inlines=tuple(_bolded(body)), src=node.path)]
+        # `_bolded` 가 줄 전체를 감싼 강조를 벗기고 감싼다 (칸 안 제목과 같은 꼴).
+        # 약한 묶음은 두 문단의 글자를 한 줄에 이어 감싼다 (D-158)
+        made = (_bolded(body) if rest is None
+                else [_strong(_paired(_unmark(body), rest, tail))])
+        return ([ir2.Paragraph(inlines=tuple(made), src=node.path)]
                 if body else []) + _after_line(node, shots, alt, pen)
 
     # **떠 있지 않은 그림은 글자와 한 줄에 둔다.** 정답지가
