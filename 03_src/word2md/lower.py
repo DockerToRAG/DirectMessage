@@ -10,7 +10,8 @@
 각주 정의      FootnoteDef — 쓴 절의 끝, 절 밖에서 쓰였으면 문서 끝
 절            펼친다 — IR₂ 에는 절 노드가 없다. 칸 안에는 절이 없다 (D-129)
 칸 안 제목     칸 글자 안의 Strong (D-129) — `_plain` 판정 뒤에 넣는다
-쪽 표식        PageMark — 블록 앞. 목록은 묶음 앞 · 표는 캡션 앞
+쪽 표식        PageMark — 블록 앞. 목록은 묶음 앞 — 맨 위 가운데 글자 항목이
+              쪽을 열면 그 앞에서 끊는다 (D-160) · 표는 캡션 앞
 제목          Heading — 수준 1~6 접기 · 접힘 기록 · 번호 앞붙임
 문단 · 캡션    Paragraph — 캡션은 Strong(표) · Emph(그 밖)
 그림          Paragraph 안의 Image — 글자와 한 줄, 또는 블록 둘
@@ -592,7 +593,8 @@ def lower(doc: ir0.Document, result, pen: _Pen) -> ir2.Document:
         blocks.extend(_member(member, pen, notes))
     # 절에 담기지 못한 각주(절 밖에서 쓰인 것)는 문서 끝에 둔다
     blocks.extend(_notes(pen, notes))
-    return ir2.Document(blocks=tuple(_alternate(_flat(blocks))))
+    return ir2.Document(blocks=tuple(_cut(
+        _alternate(_flat(blocks)), _list_groups(result.tree), pen)))
 
 
 def _depths(root) -> Dict[str, int]:
@@ -635,7 +637,8 @@ def _member(item, pen: _Pen,
         return out + _notes(pen, notes)
     if isinstance(item, tree.Group) and item.kind == "list":
         # 쪽 표식은 목록 **앞**에서 낸다. 항목 안에서 내면 표식이 항목의
-        # 글자 자리를 차지한다 — 실측으로 `- [Page_1]\nUnchecked` 가 나왔다
+        # 글자 자리를 차지한다 — 실측으로 `- [Page_1]\nUnchecked` 가 나왔다.
+        # 가운데 항목이 연 쪽은 `lower` 가 목록을 끊어 낸다 (`_cut` · D-160)
         made = list_node(item, pen, notes)
         return (_marked(pen.node.get(item.head))
                 + ([made] if made.items else []))
@@ -734,6 +737,87 @@ def _flat(blocks) -> List[ir2.Block]:
 def _marked(node) -> List[ir2.Block]:
     mark = page_mark(node)
     return [mark] if mark is not None else []
+
+
+def _openers(group: tree.Group, pen: _Pen) -> Dict[str, ir2.PageMark]:
+    """목록을 끊을 항목의 경로 → 그 쪽 표식 (D-160 · 사용자 결정).
+
+    목록 묶음의 **가운데 항목**이 쪽을 열면(`page`) 그 항목 앞에서 끊는다.
+    그 항목이 아래 둘을 모두 만족할 때만이다.
+
+        수준 0     하위 목록 항목(수준 ≥ 1)은 끊지 않는다 — 끊으면 부모 항목이
+                  갈린다. 그 쪽은 표식이 없다
+        글자 문단  글자가 있는 문단이다 — 글자와 함께 든 그림은 상관없다.
+                  글자 없는 항목은 끊지 않는다
+
+    머리 항목은 넣지 않는다 — 그 표식은 목록 앞에서 이미 낸다 (`_member`).
+    하위 목록 묶음은 보지 않는다 — 묶음의 **직속** 항목만이다.
+    """
+    out: Dict[str, ir2.PageMark] = {}
+    for member in group.members:
+        if isinstance(member, tree.Group) or member.path == group.head:
+            continue
+        mark = page_mark(member)
+        para = pen.source.get(member.path)
+        if (mark is not None and int(_attr(member, "lvl", "0") or 0) == 0
+                and para is not None and para.text.strip()):
+            out[member.path] = mark
+    return out
+
+
+def _list_groups(root) -> Dict[str, tree.Group]:
+    """바깥 목록 묶음의 머리 경로 → 그 묶음. 목록 안의 하위 목록은 넣지 않는다."""
+    out: Dict[str, tree.Group] = {}
+
+    def walk(group) -> None:
+        for member in group.members:
+            if not isinstance(member, tree.Group) or member.kind == "part":
+                continue
+            if member.kind == "list":
+                out[member.head] = member
+            else:
+                walk(member)
+
+    walk(root)
+    return out
+
+
+def _cut(blocks, groups: Dict[str, tree.Group],
+         pen: _Pen) -> List[ir2.Block]:
+    """가운데 항목이 쪽을 연 목록을 그 항목 앞에서 끊고 쪽 표식을 사이에
+    둔다 (D-160). 끊을 항목은 `_openers` 가 고른다.
+
+    **문서 맨 위 블록의 목록만 끊는다** — 목록은 `src`(묶음 머리)로 IR₁
+    묶음을 찾는다. 상자 항목 안 · 표 칸 안의 목록은 맨 위 블록이 아니다.
+
+    **번갈아 쓰기(`_alternate` · D-147) 뒤에 끊는다.** 끊은 조각은 한 목록이
+    받은 글머리 표지를 그대로 가진다 — 끊은 뒤에 번갈아 쓰면 뒤 조각이 쪽
+    표식 뒤라 앞 목록과 견주지 않고 처음 표지로 돌아가, 항목 줄의 글자가
+    바뀐다. 항목은 `list_node` 가 한 번에 만든 그대로이므로 번호 목록도 제
+    번호부터 잇는다. 뒤 조각의 `src` 는 그 첫 항목이다.
+    """
+    out: List[ir2.Block] = []
+    for block in blocks:
+        group = (groups.get(block.src) if isinstance(block, ir2.List)
+                 else None)
+        opens = _openers(group, pen) if group is not None else {}
+        if not opens:
+            out.append(block)
+            continue
+        items: List[object] = []
+        src = block.src
+        for entry in block.items:
+            mark = (opens.get(entry.src) if isinstance(entry, ir2.ListItem)
+                    else None)
+            if mark is not None:
+                if items:
+                    out.append(ir2.List(items=tuple(items), src=src))
+                out.append(mark)
+                items, src = [], entry.src
+            items.append(entry)
+        if items:
+            out.append(ir2.List(items=tuple(items), src=src))
+    return out
 
 
 def page_mark(node) -> Optional[ir2.PageMark]:

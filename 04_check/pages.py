@@ -15,7 +15,7 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 열두 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 열세 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
@@ -28,7 +28,9 @@
 읽는가**를 (D-157 · F-97), `witness_glyph()` 가 **하이퍼링크 · 인라인 `Sdt`
 안 글자도 줄 폭에 드는가**를 (F-96), `witness_columns()` 가 **다단 절이 한
 쪽에 단 수만큼 드는가**를 (F-108), `witness_atleast()` 가 **`atLeast` 줄 간격이
-최소값인가**를 (F-109) 고정한다. 열두 다 기댓값을 글자로 적는다.
+최소값인가**를 (F-109), `witness_lists()` 가 **맨 위 목록의 가운데 글자 항목이
+쪽을 열면 그 항목에서 목록을 끊는가**를 (D-160 · 합성 `.docx` 를 제품 전체로)
+고정한다. 열셋 다 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
 
@@ -59,12 +61,15 @@
 
 from __future__ import annotations
 
+import atexit
 import collections
 import dataclasses
 import glob
 import re
 import os
+import shutil
 import sys
+import tempfile
 import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
@@ -1065,6 +1070,173 @@ def witness_atleast(bad: list) -> None:
                        % (tag, got, want))
 
 
+# ── 합성 `.docx` — 제품 전체(`convert`)로 돌리는 증인이 쓴다 ─────────────────
+
+_W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
+_PIC_NS = ('xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/'
+           'wordprocessingDrawing" '
+           'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+           'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/'
+           'picture" '
+           'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/'
+           'relationships"')
+_TYPES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+          'content-types"><Default Extension="xml" ContentType='
+          '"application/xml"/><Override PartName="/word/document.xml" '
+          'ContentType="application/vnd.openxmlformats-officedocument.'
+          'wordprocessingml.document.main+xml"/></Types>')
+_RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+         '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
+         '2006/relationships"><Relationship Id="rId1" Type="%sofficeDocument"'
+         ' Target="word/document.xml"/></Relationships>' % _REL)
+# 그림 관계 하나 — `rPic1` 이 `media/image1.png` 다
+_PIC_RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
+             '2006/relationships"><Relationship Id="rPic1" Type="%simage" '
+             'Target="media/image1.png"/></Relationships>' % _REL)
+# 목록 넷 — 글머리(수준 0 · 1) · 번호 `%1.` · 번호 `[%1]`(D-137 — GFM 표지가
+# 아니다) · 글머리 하나 더(`numId=4` — `numId=1` 과 이웃하면 다른 목록이다)
+_LIST_NUMBERING = (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    '<w:numbering %s>'
+    '<w:abstractNum w:abstractNumId="0">'
+    '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/>'
+    '<w:lvlText w:val="•"/></w:lvl>'
+    '<w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="bullet"/>'
+    '<w:lvlText w:val="◦"/></w:lvl></w:abstractNum>'
+    '<w:abstractNum w:abstractNumId="1">'
+    '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/>'
+    '<w:lvlText w:val="%%1."/></w:lvl></w:abstractNum>'
+    '<w:abstractNum w:abstractNumId="2">'
+    '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/>'
+    '<w:lvlText w:val="[%%1]"/></w:lvl></w:abstractNum>'
+    '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'
+    '<w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>'
+    '<w:num w:numId="3"><w:abstractNumId w:val="2"/></w:num>'
+    '<w:num w:numId="4"><w:abstractNumId w:val="0"/></w:num>'
+    '</w:numbering>' % _W)
+
+
+def _scratch() -> str:
+    """증인 `.docx` 를 쓸 임시 디렉터리. **부를 때마다 새로** 만들고 실행이
+    끝나면 지운다 — 고정 자리에 쓰면 검사 모음 두 벌을 함께 돌릴 때 서로의
+    파일을 덮는다 (`invariants._scratch` 와 같은 까닭)."""
+    where = tempfile.mkdtemp(prefix="w2m_pages_")
+    atexit.register(shutil.rmtree, where, True)
+    return where
+
+
+def _w_para(text: str = "", page: bool = False, level=None, num: int = 0,
+            picture: bool = False) -> str:
+    """문단 하나. `page` 면 `pageBreakBefore` 를 선언한다 — P₀ 의 schema
+    경계라 이 문단이 새 쪽을 연다. `level` 을 주면 `numId=num` 의 목록 항목.
+    `picture` 면 글자 뒤에 그림 런(`rPic1`)을 둔다."""
+    props = ("<w:pageBreakBefore/>" if page else "") + (
+        '<w:numPr><w:ilvl w:val="%d"/><w:numId w:val="%d"/></w:numPr>'
+        % (level, num) if level is not None else "")
+    runs = ('<w:r><w:t xml:space="preserve">%s</w:t></w:r>' % text
+            if text else "")
+    if picture:
+        runs += ('<w:r><w:drawing><wp:inline %s><wp:extent cx="9525" '
+                 'cy="9525"/><wp:docPr id="1" name="그림 1"/><a:graphic>'
+                 '<a:graphicData uri="http://schemas.openxmlformats.org/'
+                 'drawingml/2006/picture"><pic:pic><pic:blipFill>'
+                 '<a:blip r:embed="rPic1"/></pic:blipFill></pic:pic>'
+                 '</a:graphicData></a:graphic></wp:inline></w:drawing>'
+                 '</w:r>' % _PIC_NS)
+    return ("<w:p>" + ("<w:pPr>%s</w:pPr>" % props if props else "") + runs
+            + "</w:p>")
+
+
+def _docx_text(body: str, numbering: str = "", picture: bool = False) -> str:
+    """본문 XML 로 `.docx` 를 임시 자리에 쓰고 **제품 전체로** 변환한 글."""
+    path = os.path.join(_scratch(), "witness.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", _TYPES)
+        zf.writestr("_rels/.rels", _RELS)
+        if numbering:
+            zf.writestr("word/numbering.xml", numbering)
+        if picture:
+            zf.writestr("word/_rels/document.xml.rels", _PIC_RELS)
+            zf.writestr("word/media/image1.png", b"\x89PNG\r\n\x1a\n\x01")
+        zf.writestr("word/document.xml",
+                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                    "<w:document %s><w:body>%s</w:body></w:document>"
+                    % (_W, body))
+    return convert(path)[0]
+
+
+def witness_lists(bad: list) -> None:
+    """합성 증인 — **맨 위 목록의 가운데 항목이 쪽을 열면 그 항목에서 목록을
+    끊는다** (D-160 · F-66).
+
+    쪽을 여는 블록이 맨 위 수준(수준 0) 목록의 가운데 항목이고 글자 문단이면
+    그 항목 앞에서 목록을 닫고 쪽 표지 줄을 단독 줄로 낸 뒤 같은 목록을
+    잇는다 — 번호 목록은 제 번호부터다. **하위 목록 항목(수준 ≥ 1)은 끊지
+    않는다** — 그 쪽은 표지가 없다(사용자 결정). 글자 없는 항목도 끊지 않는다.
+    첫 항목이 쪽을 열면 전처럼 목록 앞이다.
+
+    쪽 경계는 항목 문단의 `pageBreakBefore` 선언이다. 절이 없어 쪽 기하가
+    없으므로 P₁ 은 경계를 더하지 않는다. 기댓값은 출력 전체를 **글자로
+    적는다** (§6.5).
+
+        ⓐ 글머리 셋 · 둘째가 쪽을 연다              둘째 앞에서 끊는다
+        ⓑ 번호 `%1.` 셋 · 셋째가 쪽을 연다          뒤 목록이 `3.` 부터
+        ⓒ 번호 `[%1]` 둘 · 둘째가 쪽을 연다         `- [2] …` 로 잇는다 (D-137)
+        ⓓ 수준 0 · 1 · 0 · 수준 1 항목이 쪽을 연다   끊지 않는다 · 표지 없음
+        ⓔ 문단 · 글머리 둘 · 첫 항목이 쪽을 연다     목록 앞 (전과 같다)
+        ⓕ 수준 1 항목만인 목록 · 둘째가 쪽을 연다    끊지 않는다 — 트리에서는
+                                                  맨 위지만 수준이 1 이다
+        ⓖ 그림만 든 가운데 항목이 쪽을 연다          끊지 않는다 · 표지 없음
+        ⓗ 글머리 목록 뒤 글머리 목록(`*` 를 받는다) · 그 둘째 항목이 쪽을
+           연다                                    뒤 조각도 `*` 다
+
+    ⓗ 는 D-147(이웃 글머리 목록의 번갈아 쓰기)과의 자리다. 끊은 조각은 한
+    목록이므로 그 목록이 받은 표지를 함께 가진다 — 끊은 뒤에 번갈아 쓰면 뒤
+    조각이 쪽 표지 뒤라 `-` 로 돌아가 항목 줄의 글자가 바뀐다. ⓐⓒ 의 뒤 조각이
+    `-` 인 것은 앞 조각이 `-` 이기 때문이다.
+    """
+    head = "머리 문단이다."
+    for tag, body, picture, want in (
+            ("ⓐ", _w_para("가", level=0, num=1)
+             + _w_para("나", page=True, level=0, num=1)
+             + _w_para("다", level=0, num=1), False,
+             "[Page_1]\n\n- 가\n\n[Page_2]\n\n- 나\n- 다\n"),
+            ("ⓑ", _w_para("가", level=0, num=2)
+             + _w_para("나", level=0, num=2)
+             + _w_para("다", page=True, level=0, num=2), False,
+             "[Page_1]\n\n1. 가\n2. 나\n\n[Page_2]\n\n3. 다\n"),
+            ("ⓒ", _w_para("가", level=0, num=3)
+             + _w_para("나", page=True, level=0, num=3), False,
+             "[Page_1]\n\n- [1] 가\n\n[Page_2]\n\n- [2] 나\n"),
+            ("ⓓ", _w_para("가", level=0, num=1)
+             + _w_para("나", page=True, level=1, num=1)
+             + _w_para("다", level=0, num=1), False,
+             "[Page_1]\n\n- 가\n  - 나\n- 다\n"),
+            ("ⓔ", _w_para(head) + _w_para("가", page=True, level=0, num=1)
+             + _w_para("나", level=0, num=1), False,
+             "[Page_1]\n\n%s\n\n[Page_2]\n\n- 가\n- 나\n" % head),
+            ("ⓕ", _w_para("가", level=1, num=1)
+             + _w_para("나", page=True, level=1, num=1), False,
+             "[Page_1]\n\n- 가\n- 나\n"),
+            ("ⓖ", _w_para("가", level=0, num=1)
+             + _w_para(page=True, level=0, num=1, picture=True)
+             + _w_para("다", level=0, num=1), True,
+             "[Page_1]\n\n- 가\n- ![](media/img001.png)\n- 다\n"),
+            ("ⓗ", _w_para("가", level=0, num=1)
+             + _w_para("나", level=0, num=4)
+             + _w_para("다", page=True, level=0, num=4), False,
+             "[Page_1]\n\n- 가\n\n* 나\n\n[Page_2]\n\n* 다\n")):
+        got = _docx_text(body, _LIST_NUMBERING, picture)
+        if got != want:
+            bad.append("증인 목록%s — 출력이 %r 다 (기대 %r). **맨 위 목록의 "
+                       "가운데 글자 항목이 쪽을 열면 그 항목에서 목록을 "
+                       "끊는다 — 하위 항목 · 글자 없는 항목은 끊지 않는다**"
+                       % (tag, got, want))
+
+
 def marks(case: str, path: str, bad: list) -> None:
     """**쪽 표지 완전성** (F-28 · D-54).
 
@@ -1147,6 +1319,7 @@ def main(argv=()) -> int:
     witness_glyph(bad)
     witness_columns(bad)
     witness_atleast(bad)
+    witness_lists(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     for path in found:
