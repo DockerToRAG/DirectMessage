@@ -56,6 +56,8 @@ KINDS = ("퇴화", "레코드 후보", "서식 후보")
 
 # 원점 좌표 또는 `행 밖` 표시
 Origin = Optional[Tuple[int, int]]
+# 원점 좌표 → **그 자리를 선언한 셀**
+Cells = Dict[Tuple[int, int], ir0.Cell]
 
 
 @dataclasses.dataclass(frozen=True)
@@ -128,8 +130,13 @@ def _h_merge(cell: ir0.Cell) -> str:
     return prop.val or "continue"
 
 
-def build(table: ir0.Table):
-    """기호 격자와 원점 지도. `(grid, origin, width, note)`."""
+def build_cells(table: ir0.Table):
+    """기호 격자 · 원점 지도 · 폭 · 메모 · **원점의 셀**.
+
+    `(grid, origin, width, note, cells)`. 격자 좌표를 셀로 잇는 자리는
+    여기 하나다 — 부르는 쪽이 자기 지도를 따로 만들면 좌표계가 또 갈린다
+    (D-98).
+    """
     width = len(table.grid)
     extent = 0
     for row in table.rows:
@@ -148,6 +155,7 @@ def build(table: ir0.Table):
 
     mark: List[List[str]] = [[OUT] * width for _ in table.rows]
     origin: List[List[Origin]] = [[None] * width for _ in table.rows]
+    cells: Cells = {}
     for r, row in enumerate(table.rows):
         before = _int(row.props, "trPr/gridBefore")
         cursor = before
@@ -169,10 +177,33 @@ def build(table: ir0.Table):
                 else:
                     mark[r][column] = FILL if filled(cell) else VOID
                     origin[r][column] = (r, column)
+                    cells[(r, column)] = cell
             if kind != "continue" or prev is None:
                 prev = origin[r][start] if start < width else None
             cursor += wide
-    return mark, origin, width, tuple(note)
+    return mark, origin, width, tuple(note), cells
+
+
+def build(table: ir0.Table):
+    """기호 격자와 원점 지도. `(grid, origin, width, note)`.
+
+    `build_cells` 의 앞 넷이다 — 셀이 필요한 쪽은 그쪽을 부른다.
+    """
+    mark, origin, width, note, _cells = build_cells(table)
+    return mark, origin, width, note
+
+
+def cell_at(mark_row, origin_row, cells: Cells,
+            column: int) -> Optional[ir0.Cell]:
+    """격자 열 하나를 **덮은 셀**. `·`(행 밖)이면 `None`.
+
+    `←`·`↑` 칸에서는 **원점의 셀**을 돌려준다 — 내용을 담은 칸이 그쪽이고,
+    병합은 그 내용이 여러 열에 걸쳐 있다는 선언이다.
+    """
+    if mark_row[column] == OUT:
+        return None
+    base = origin_row[column]
+    return None if base is None else cells.get(base)
 
 
 def check(mark, origin, width: int) -> Tuple[str, ...]:
@@ -198,13 +229,24 @@ def _key(mark_row, origin_row, column):
     return ("out",) if mark_row[column] == OUT else origin_row[column]
 
 
+def row_bounds(mark_row, origin_row, width: int) -> Tuple[int, ...]:
+    """행 하나의 열 경계 — **그 행에서 원점이 바뀌는 자리**와 양 끝.
+
+    경계의 정의는 여기 하나다 — `bounds` 는 이것을 모든 행에 대해 합친다.
+    표 나누기(D-130)가 구역마다 이것을 합친다.
+    """
+    marks = {0, width}
+    for c in range(1, width):
+        if _key(mark_row, origin_row, c) != _key(mark_row, origin_row, c - 1):
+            marks.add(c)
+    return tuple(sorted(marks))
+
+
 def bounds(mark, origin, width: int) -> Tuple[int, ...]:
     """논리 열 경계 — **어느 행에서든 원점이 바뀌는 자리.**"""
     marks = {0, width}
     for r in range(len(mark)):
-        for c in range(1, width):
-            if _key(mark[r], origin[r], c) != _key(mark[r], origin[r], c - 1):
-                marks.add(c)
+        marks.update(row_bounds(mark[r], origin[r], width))
     return tuple(sorted(marks))
 
 
@@ -252,6 +294,12 @@ def _runs(seq):
     return out
 
 
+# 퇴화 분류명. **상수로 둔다** — 글자를 두 곳에 적으면 한쪽만 고쳐진다.
+# 정의는 D-52 다: 원래 행이 1개 ∨ 가장자리를 뗀 뒤 본문 행이 0개 ∨
+# 격자 검사 실패
+DEGENERATE = "퇴화"
+
+
 def analyze(table: ir0.Table) -> Canon:
     """정규형 격자와 그 위의 판별. **순수 함수다.**"""
     mark, origin, width, note = build(table)
@@ -274,7 +322,7 @@ def analyze(table: ir0.Table) -> Canon:
     # 본문 행 1개인 23표 가운데 **21표**가 표로 남아야 하는 반례다
     # (빈칸 양식 20 · 나뉜 표의 머리 1). 1개는 퇴화가 아니다.
     if bad or not body or len(rows) <= 1:
-        return Canon(edge=tuple(rows), kind="퇴화", **base)
+        return Canon(edge=tuple(rows), kind=DEGENERATE, **base)
 
     keep = list(range(body[0], body[-1] + 1))
     edge = tuple(r for r in rows if r not in set(keep))

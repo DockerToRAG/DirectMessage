@@ -56,7 +56,18 @@ class Level:
 
     fmt: str = ""                  # w:numFmt    bullet | decimal | upperRoman …
     text: str = ""                 # w:lvlText   '%1.' | '●' | '[%1]'
-    start: Optional[int] = None    # w:start 또는 w:startOverride
+    start: Optional[int] = None    # w:start 또는 w:startOverride 의 **실효값**
+    # `w:startOverride` 선언 **그 자체**다. `None` 은 그 수준에 선언이
+    # 없었다는 뜻이고, 값이 있으면 "여기서 그 값으로 다시 시작" 이 선언됐다는
+    # 뜻이다. `start` 와 값이 같아도 뜻이 다르므로 따로 둔다 — `start` 만
+    # 보면 "원래 그 수부터" 와 구별할 수 없다. **전사이고 해석이 아니다**
+    start_override: Optional[int] = None   # w:startOverride
+    # 아래 넷은 **전사다.** 전에는 읽지도 않았다 (N-0) — 번호 글자를
+    # 만들려면 셋 다 필요하다 (S-1)
+    restart: Optional[int] = None  # w:lvlRestart  0 이면 다시 시작하지 않는다
+    legal: bool = False            # w:isLgl       켜지면 자리표시를 십진수로
+    suffix: str = "tab"            # w:suff        tab | space | nothing
+    style: str = ""                # w:pStyle      이 수준이 묶인 스타일
 
     @property
     def known(self) -> bool:
@@ -80,10 +91,15 @@ def _int(text: str) -> Optional[int]:
 
 
 def _level(node: ET.Element) -> Level:
-    """`w:lvl` 하나를 읽는다."""
+    """`w:lvl` 하나를 읽는다. **해석하지 않는다.**"""
+    suff = node.find(W + "suff")
     return Level(fmt=_val(node.find(W + "numFmt")),
                  text=_val(node.find(W + "lvlText")),
-                 start=_int(_val(node.find(W + "start"))))
+                 start=_int(_val(node.find(W + "start"))),
+                 restart=_int(_val(node.find(W + "lvlRestart"))),
+                 legal=node.find(W + "isLgl") is not None,
+                 suffix=(_val(suff) or "tab") if suff is not None else "tab",
+                 style=_val(node.find(W + "pStyle")))
 
 
 class Numbering:
@@ -94,6 +110,11 @@ class Numbering:
         self._abstract: Dict[str, Dict[int, Level]] = {}
         # numId → (abstractNumId, {ilvl: Level})   뒤쪽이 lvlOverride
         self._num: Dict[str, Tuple[str, Dict[int, Level]]] = {}
+        # abstractNumId → w:numStyleLink 의 styleId. **세 번째 간접 참조**다.
+        # 전에는 "코퍼스 0건" 이라며 따라가지 않았는데 외부에서 실재한다
+        # (N-1: numStyleLink 11개·4문서). 실측으로 겪었다 —
+        # `pc_productivity_vol3` 의 164문단이 여기 걸려 번호가 비었다
+        self._link: Dict[str, str] = {}
         if not data:
             return
         try:
@@ -109,6 +130,9 @@ class Numbering:
                 if index is not None:
                     levels[index] = _level(lvl)
             self._abstract[ident] = levels
+            link = node.find(W + "numStyleLink")
+            if link is not None:
+                self._link[ident] = _val(link)
 
         for node in root.findall(W + "num"):
             ident = node.get(W + "numId", "")
@@ -124,8 +148,26 @@ class Numbering:
                 else:
                     start = _int(_val(item.find(W + "startOverride")))
                     if start is not None:
-                        over[index] = Level(start=start)   # 시작 번호만
+                        # 실효값과 **선언됐다는 사실**을 함께 둔다
+                        over[index] = Level(start=start,
+                                            start_override=start)
             self._num[ident] = (abstract, over)
+
+    def link_of(self, num_id: str) -> str:
+        """`numId` 가 닿는 `w:numStyleLink` 의 `styleId`. 없으면 빈 값.
+
+        **따라가지는 않는다** — 그 스타일이 어느 `numId` 를 가리키는지는
+        `styles.xml` 을 아는 쪽(`parse`)이 푼다. 조회 모듈은 둘을 함께
+        알지 않는다.
+        """
+        found = self._num.get(num_id)
+        if found is None:
+            return ""
+        return self._link.get(found[0], "")
+
+    def ids(self):
+        """선언된 `numId` 전부. **정렬은 부르는 쪽이 한다.**"""
+        return tuple(self._num)
 
     def abstract(self, num_id: str) -> str:
         """`numId` 가 참조하는 `abstractNumId`. **조회만 한다.**
@@ -136,6 +178,28 @@ class Numbering:
         """
         found = self._num.get(num_id)
         return found[0] if found else ""
+
+    def levels(self, num_id: str):
+        """`numId` 가 가리키는 **모든 수준**. `{ilvl: Level}` 이다.
+
+        `%1.%2.` 를 풀려면 자기 수준만으로는 안 된다 — 앞 수준의
+        `numFmt` 를 알아야 한다. 그래서 통째로 낸다.
+        """
+        found = self._num.get(num_id)
+        if found is None:
+            return {}
+        abstract, over = found
+        base = dict(self._abstract.get(abstract, {}))
+        for index, patch in over.items():
+            if patch.fmt or patch.text:
+                base[index] = patch
+            elif index in base:
+                base[index] = dataclasses.replace(
+                    base[index], start=patch.start,
+                    start_override=patch.start_override)
+            else:
+                base[index] = patch
+        return base
 
     def level(self, num_id: str, index: int = 0) -> Level:
         """가장 가까운 선언이 이긴다 — `lvlOverride` → `abstractNum`."""
@@ -149,4 +213,5 @@ class Numbering:
             return base
         if patch.fmt or patch.text:
             return patch                               # 전체를 덮었다
-        return dataclasses.replace(base, start=patch.start)
+        return dataclasses.replace(base, start=patch.start,
+                                   start_override=patch.start_override)

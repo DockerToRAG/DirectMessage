@@ -30,6 +30,11 @@
 기준으로 정규화**한다 (`word/media/fig1.png`). 정규화하지 않으면 파트마다
 기준이 달라 같은 문자열이 다른 파일을 가리킨다.
 
+**단 `/` 로 시작하는 `Target` 은 이미 패키지 뿌리 기준이다** (OPC). 그것을
+파트 기준으로 다루면 `word/word/footer1.xml` 이 되어 파트를 잃는다 (F-40).
+두 꼴의 판별은 `raw.startswith("/")` 하나이고 증인은 `04_check/rels.py` 에
+있다.
+
 ## 파트마다 따로 있다
 
     word/_rels/document.xml.rels
@@ -114,7 +119,13 @@ def _parse(blob: bytes, base: str) -> Dict[str, Target]:
         if (node.get("TargetMode") or "Internal") == "External":
             out[rid] = Target(url=raw, kind=kind, external=True)
         else:
-            # 파트 기준 상대 경로를 패키지 기준으로 올린다
-            path = posixpath.normpath(posixpath.join(base, raw.lstrip("/")))
+            # 파트 기준 상대 경로를 패키지 기준으로 올린다.
+            #
+            # **`/` 로 시작하는 `Target` 은 이미 패키지 뿌리 기준이다** (OPC).
+            # `base` 와 이으면 `word/word/footer1.xml` 이 되고 그 파일이
+            # 없으므로 `parse` 가 그 파트를 통째로 건너뛴다 (F-40 · 실측:
+            # 외부 1문서에서 파트 4개 · 원문 `w:p` 8개).
+            where = raw if raw.startswith("/") else posixpath.join(base, raw)
+            path = posixpath.normpath(where).lstrip("/")
             out[rid] = Target(path=path, kind=kind)
     return out

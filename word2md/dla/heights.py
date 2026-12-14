@@ -163,33 +163,188 @@ def _size(para: ir0.Paragraph, scale: Scale,
     return scale.default_size or 20
 
 
-def line_height(para: ir0.Paragraph, sz_half: int) -> int:
-    """줄 높이 (twip). `w:spacing/@line` 과 `@lineRule` 을 본다.
+# ── 문단 서식 선언의 층 (D-157 · F-97) ──────────────────────────────────
+#
+# 줄 간격 · 앞뒤 간격 · 들여쓰기는 여러 층에서 오고 **속성마다** 가까운 층이
+# 이긴다 — `w:spacing` 의 `before` 와 `line` 이 다른 층에서 올 수 있다.
+#
+#     줄 간격 · 앞뒤 간격   문단 직접 > 문단 스타일 사슬 > 표 스타일 사슬
+#                          > 문서 기본값
+#     들여쓰기             문단 직접 > 번호 수준 > 문단 스타일 사슬
+#                          > 표 스타일 사슬 > 문서 기본값
+#
+# 표 안 문단에 걸린 스타일이 **기본 문단 스타일**이면 표 스타일 사슬이 문단
+# 스타일보다 앞이다 — Word 가 표 글자에서 보이는 순서다(Q-124 의 W). 줄 간격은
+# `line` 과 **그 층의** `lineRule` 을 한 짝으로 고른다. 정수로 읽히지 않는 값은
+# 그 층이 침묵한 것으로 본다. 문단 스타일 사슬은 reader 가 합성해 두었고
+# (`StyleRef.format`) 표 스타일 사슬은 여기서 걷는다 — `borders.sheet_of` 와
+# 같이 reader 는 표 스타일의 선언만 담았다 (D-90).
 
-        lineRule = exact | atLeast   →  `line` 을 그대로 (twip)
+# 표 스타일 사슬의 순환 방어. `styles._MAX_CHAIN` 과 같은 뜻이다
+_MAX_CHAIN = 16
+
+
+@dataclasses.dataclass(frozen=True)
+class Decl:
+    """문서 단위 선언 묶음 (D-157). `heights` · `line_scale` 가 문서에서 만든다."""
+
+    defaults: ir0.ParaFormat = ir0.ParaFormat()
+    # `styleId` → 표 스타일. 같은 id 가 둘이면 뒤의 것이다(`borders.sheet_of`)
+    tables: Dict[str, ir0.TableStyle] = dataclasses.field(
+        default_factory=dict)
+    default_table: str = ""
+    # `(numId, ilvl)` → 번호 수준의 들여쓰기
+    levels: Dict[Tuple[str, int], ir0.ParaFormat] = dataclasses.field(
+        default_factory=dict)
+
+
+def declarations(doc: ir0.Document) -> Decl:
+    """문서의 선언 묶음 — 문서 기본값 · 표 스타일 · 번호 수준."""
+    return Decl(
+        defaults=doc.para_defaults,
+        tables={one.ident: one for one in doc.table_styles},
+        default_table=next((one.ident for one in doc.table_styles
+                            if one.default), ""),
+        levels={(num.num_id, level.ilvl): level.ind
+                for num in doc.numbering_defs for level in num.levels})
+
+
+def _number(prop: Optional[ir0.Prop], *names: str) -> Optional[int]:
+    """이름 가운데 **정수로 읽히는** 첫 값. 없으면 `None` — 그 층은 침묵한다.
+
+    둘째 이름부터는 판마다 다른 같은 뜻의 이름이다(`left` · `start`).
+    """
+    for name in names:
+        got = _attr(prop, name)
+        if got is None:
+            continue
+        try:
+            return int(got)
+        except ValueError:
+            continue
+    return None
+
+
+def _layer(props) -> ir0.ParaFormat:
+    """`pPr/spacing` · `pPr/ind` 를 가진 속성 묶음 하나 → 한 층.
+
+    문단 직접(`Paragraph.props`)과 표 스타일(`TableStyle.props`)이 이 꼴이다.
+    """
+    spacing = props.get("pPr/spacing")
+    ind = props.get("pPr/ind")
+    line = _number(spacing, "line")
+    return ir0.ParaFormat(
+        before=_number(spacing, "before"), after=_number(spacing, "after"),
+        line=line,
+        line_rule=(_attr(spacing, "lineRule") or "") if line is not None
+        else "",
+        left=_number(ind, "left", "start"), right=_number(ind, "right",
+                                                          "end"))
+
+
+def _table_chain(table: Optional[ir0.Table], decl: Decl):
+    """표 스타일 사슬 — 가까운 것부터. 표에 스타일이 없거나 문서에 없는
+    스타일을 가리키면 **기본 표 스타일**의 사슬이다."""
+    if table is None:
+        return []
+    ident = table.style.ident
+    if ident not in decl.tables:
+        ident = decl.default_table
+    out = []
+    seen = set()
+    while (ident and ident in decl.tables and ident not in seen
+           and len(out) < _MAX_CHAIN):
+        seen.add(ident)
+        out.append(decl.tables[ident])
+        ident = decl.tables[ident].based
+    return out
+
+
+def _numbered(para: ir0.Paragraph, decl: Decl) -> Optional[ir0.ParaFormat]:
+    """번호 수준의 들여쓰기 층. 문단 직접 `numPr` 가 이기고 없으면 스타일
+    사슬의 번호다. `numId` 0 은 번호를 끈 것이다."""
+    ref = para.numbering
+    if ref is not None and ref.num_id:
+        key = (ref.num_id, ref.level)
+    elif para.style.num_id:
+        key = (para.style.num_id, para.style.num_ilvl or 0)
+    else:
+        return None
+    if key[0] == "0":
+        return None
+    return decl.levels.get(key)
+
+
+def _first(layers, name: str) -> Optional[int]:
+    return next((getattr(one, name) for one in layers
+                 if getattr(one, name) is not None), None)
+
+
+def effective(para: ir0.Paragraph, table: Optional[ir0.Table],
+              decl: Decl) -> ir0.ParaFormat:
+    """문단 하나의 **실효** 간격 · 줄 간격 · 들여쓰기 — 머리말의 층 순서.
+
+    `table` 은 문단을 담은 **가장 안쪽** 표다(표 밖이면 `None`).
+    """
+    style = [para.style.format]
+    tables = [_layer(one.props) for one in _table_chain(table, decl)]
+    middle = (tables + style if table is not None and para.style.default
+              else style + tables)
+    spaced = [_layer(para.props)] + middle + [decl.defaults]
+    number = _numbered(para, decl)
+    indented = spaced[:1] + ([number] if number is not None else []) \
+        + spaced[1:]
+    line = next((one for one in spaced if one.line is not None), None)
+    return ir0.ParaFormat(
+        before=_first(spaced, "before"), after=_first(spaced, "after"),
+        line=line.line if line is not None else None,
+        line_rule=line.line_rule if line is not None else "",
+        left=_first(indented, "left"), right=_first(indented, "right"))
+
+
+def line_height(form: ir0.ParaFormat, sz_half: int) -> int:
+    """줄 높이 (twip). 실효 `line` 과 `lineRule` 을 본다.
+
+        lineRule = exact             →  `line` 을 그대로 (twip)
+        lineRule = atLeast           →  `line` 과 글자 크기의 한 줄 가운데 큰 것
         lineRule = auto · 선언 없음   →  글자 크기 × (line / 240)
+
+    `atLeast` 는 **최소값**이다 (F-109 · D-157) — 전에는 `exact` 와 같이 읽어
+    `line="0"` 이면 줄 높이가 1 twip 이었다.
     """
     single = int(sz_half / 2 * PT)
-    spacing = para.props.get("pPr/spacing")
-    line = _attr(spacing, "line")
-    rule = _attr(spacing, "lineRule") or "auto"
-    if line is None:
+    if form.line is None:
         return max(single, 1)
-    try:
-        value = int(line)
-    except ValueError:
-        return max(single, 1)
-    if rule in ("exact", "atLeast"):
-        return max(value, 1)
-    return max(int(single * value / LINE_UNIT), 1)
+    if form.line_rule == "atLeast":
+        return max(form.line, single, 1)
+    if form.line_rule == "exact":
+        return max(form.line, 1)
+    return max(int(single * form.line / LINE_UNIT), 1)
+
+
+def _runs(inlines):
+    """글자를 가진 런 — `ir0.text_of` 와 **같은 길**이다 (F-96 · D-157).
+
+    하이퍼링크는 직속 런을, 인라인 `Sdt` 는 감싼 문단의 인라인을 다시 본다.
+    전에는 문단 직속 런만 보아 그 안의 글자가 줄 폭에서 빠졌다.
+    """
+    for item in inlines:
+        if isinstance(item, ir0.Run):
+            yield item
+        elif isinstance(item, ir0.Hyperlink):
+            for inner in item.children:
+                if isinstance(inner, ir0.Run):
+                    yield inner
+        elif isinstance(item, ir0.Sdt):
+            for block in item.blocks:
+                if isinstance(block, ir0.Paragraph):
+                    yield from _runs(block.inlines)
 
 
 def text_width(para: ir0.Paragraph, scale: Scale) -> float:
     """문단 글자의 폭 합 (twip). **런마다 자기 크기를 쓴다.**"""
     total = 0.0
-    for item in para.inlines:
-        if not isinstance(item, ir0.Run):
-            continue
+    for item in _runs(para.inlines):
         single = _size(para, scale, item) / 2 * PT
         for ch in item.text:
             if ch == "\t":
@@ -198,10 +353,9 @@ def text_width(para: ir0.Paragraph, scale: Scale) -> float:
     return total
 
 
-def _indent(para: ir0.Paragraph) -> int:
-    """`w:ind` 가 깎는 폭. 지시의 `line alignment` 가 이것이다."""
-    prop = para.props.get("pPr/ind")
-    return max(_int(prop, "left", 0), 0) + max(_int(prop, "right", 0), 0)
+def _indent(form: ir0.ParaFormat) -> int:
+    """실효 `w:ind` 가 깎는 폭. 지시의 `line alignment` 가 이것이다."""
+    return max(form.left or 0, 0) + max(form.right or 0, 0)
 
 
 def picture_height(para: ir0.Paragraph) -> int:
@@ -216,19 +370,68 @@ def picture_height(para: ir0.Paragraph) -> int:
     return total
 
 
-def para_height(para: ir0.Paragraph, box: Frame, scale: Scale) -> int:
-    """문단 높이 = 줄 수 × 줄 높이 + 앞뒤 간격 + 인라인 그림."""
-    usable = max(box.width - _indent(para), 1)
+def para_height(para: ir0.Paragraph, box: Frame, scale: Scale, decl: Decl,
+                table: Optional[ir0.Table] = None) -> int:
+    """문단 높이 = 줄 수 × 줄 높이 + 앞뒤 간격 + 인라인 그림.
+
+    간격 · 줄 간격 · 들여쓰기는 **실효** 선언이다 (`effective` · D-157).
+    """
+    form = effective(para, table, decl)
+    usable = max(box.width - _indent(form), 1)
     lines = max(1, math.ceil(text_width(para, scale) / usable))
-    spacing = para.props.get("pPr/spacing")
-    gap = max(_int(spacing, "before", 0), 0) + max(_int(spacing, "after", 0),
-                                                   0)
-    return lines * line_height(para, _size(para, scale)) + gap \
+    gap = max(form.before or 0, 0) + max(form.after or 0, 0)
+    return lines * line_height(form, _size(para, scale)) + gap \
         + picture_height(para)
 
 
-def table_height(table: ir0.Table, box: Frame, scale: Scale) -> int:
-    """표 높이. `trHeight` 가 있으면 그 값, 없으면 셀로 추정한다.
+# 칸 여백의 쪽 이름. 좌우는 판마다 다른 이름(`start` · `end`)을 함께 읽는다
+_MARGIN_NAMES = (("top", ("top",)), ("bottom", ("bottom",)),
+                 ("left", ("left", "start")), ("right", ("right", "end")))
+
+
+def _margins(prop: Optional[ir0.Prop]) -> Dict[str, int]:
+    """`w:tblCellMar` · `w:tcMar` 하나 → 선언한 쪽만 `{쪽: twip}`.
+
+    `w:type` 이 `dxa`(또는 없음)이면 `w:w` 이고 그 밖(`nil` · `pct` · `auto`)은
+    0 이다 — 선언은 했으므로 그 쪽은 이 층에서 끝난다.
+    """
+    out: Dict[str, int] = {}
+    if prop is None:
+        return out
+    for side, names in _MARGIN_NAMES:
+        for name in names:
+            child = prop.child(name)
+            if child is None:
+                continue
+            value = 0
+            if (child.get("type") or "dxa") == "dxa":
+                value = max(_number(child, "w") or 0, 0)
+            out[side] = value
+            break
+    return out
+
+
+def cell_margins(table: ir0.Table, cell: ir0.Cell, decl: Decl) -> Dict[str,
+                                                                    int]:
+    """칸 여백 (twip) — 칸 `tcMar` > 표 `tblCellMar` > 표 스타일 사슬.
+
+    쪽마다 따로 물려받는다. 아무 층도 말하지 않은 쪽은 0 이다 (D-157 · ㉣-2).
+    """
+    layers = ([_margins(cell.props.get("tcPr/tcMar")),
+               _margins(table.props.get("tblPr/tblCellMar"))]
+              + [_margins(one.props.get("tblPr/tblCellMar"))
+                 for one in _table_chain(table, decl)])
+    return {side: next((one[side] for one in layers if side in one), 0)
+            for side, _ in _MARGIN_NAMES}
+
+
+def table_height(table: ir0.Table, box: Frame, scale: Scale,
+                 decl: Decl) -> int:
+    """표 높이. 행마다 `trHeight` 와 칸 내용 가운데 큰 것을 더한다.
+
+    `hRule="exact"` 면 선언값 그대로다 — 그 밖(`atLeast` · 선언 없음)은
+    **최소값**이라 내용이 더 크면 내용이다 (D-157 · ㉣-1). 칸 내용은 칸
+    여백을 깎은 폭으로 줄을 세고 위아래 여백을 더한다(㉣-2).
 
     셀 폭은 `w:tblGrid/w:gridCol` 이 **절대값으로** 선언한다. 없으면 단
     폭을 셀 수로 나눈다.
@@ -236,8 +439,9 @@ def table_height(table: ir0.Table, box: Frame, scale: Scale) -> int:
     total = 0
     grid = [length.value for length in table.grid]
     for row in table.rows:
-        told = max(_int(row.props.get("trPr/trHeight"), "val", 0), 0)
-        if told:
+        prop = row.props.get("trPr/trHeight")
+        told = max(_int(prop, "val", 0), 0)
+        if told and _attr(prop, "hRule") == "exact":
             total += told
             continue
         tallest = 0
@@ -249,58 +453,74 @@ def table_height(table: ir0.Table, box: Frame, scale: Scale) -> int:
             else:
                 wide = max(box.width // max(len(row.cells), 1), 1)
             at += span
-            inner = dataclasses.replace(box, width=max(wide, 1))
-            tallest = max(tallest, block_height(cell.blocks, inner, scale))
-        total += tallest
+            mar = cell_margins(table, cell, decl)
+            inner = dataclasses.replace(
+                box, width=max(wide - mar["left"] - mar["right"], 1))
+            tallest = max(tallest,
+                          block_height(cell.blocks, inner, scale, decl, table)
+                          + mar["top"] + mar["bottom"])
+        total += max(told, tallest)
     return total
 
 
-def block_height(blocks, box: Frame, scale: Scale) -> int:
+def block_height(blocks, box: Frame, scale: Scale, decl: Decl,
+                 table: Optional[ir0.Table] = None) -> int:
+    """블록 열의 높이 합. `table` 은 그 블록들을 담은 가장 안쪽 표다."""
     total = 0
     for block in blocks:
         if isinstance(block, ir0.Paragraph):
-            total += para_height(block, box, scale)
+            total += para_height(block, box, scale, decl, table)
         elif isinstance(block, ir0.Table):
-            total += table_height(block, box, scale)
+            total += table_height(block, box, scale, decl)
         elif isinstance(block, ir0.Sdt):
-            total += block_height(block.blocks, box, scale)
+            total += block_height(block.blocks, box, scale, decl, table)
     return total
 
 
 def heights(doc: ir0.Document, scale: Scale) -> List[int]:
-    """최상위 block 마다의 높이 (twip). 문서 순서다."""
+    """최상위 block 마다 **쪽에서 차지하는** 높이 (twip). 문서 순서다.
+
+    다단 절의 블록은 단 폭으로 줄을 센 높이를 **단 수로 나눈다**(올림) — 한
+    쪽에 단 수만큼 들어간다 (F-108 · D-157). 전에는 그 높이를 한 단짜리 쪽에
+    쌓아 단이 둘이면 쪽을 두 배로 썼다.
+    """
     box = frames(doc)
+    decl = declarations(doc)
     out = []
     for index, block in enumerate(doc.body):
         here = box.get(index, Frame(height=1, width=1))
-        out.append(block_height([block], here, scale))
+        tall = block_height([block], here, scale, decl)
+        out.append(-(-tall // here.columns))
     return out
 
 
 def line_scale(doc: ir0.Document, scale: Scale) -> int:
     """척도 `s` — **그 문서의 줄 높이 중위값**. 상수가 아니다."""
+    decl = declarations(doc)
     found = []
     for block in doc.body:
-        for para in _every(block):
+        for para, table in _every(block):
             if para.text.strip():
-                found.append(line_height(para, _size(para, scale)))
+                found.append(line_height(effective(para, table, decl),
+                                         _size(para, scale)))
     if not found:
         return max(int(20 / 2 * PT), 1)
     found.sort()
     return max(found[len(found) // 2], 1)
 
 
-def _every(block):
+def _every(block, table: Optional[ir0.Table] = None):
+    """`(문단, 그 문단을 담은 가장 안쪽 표)` — 표 칸과 블록 `Sdt` 안까지."""
     if isinstance(block, ir0.Paragraph):
-        yield block
+        yield block, table
     elif isinstance(block, ir0.Table):
         for row in block.rows:
             for cell in row.cells:
                 for inner in cell.blocks:
-                    yield from _every(inner)
+                    yield from _every(inner, block)
     elif isinstance(block, ir0.Sdt):
         for inner in block.blocks:
-            yield from _every(inner)
+            yield from _every(inner, table)
 
 
 # ── 경계 확률과 판정 (기준 문서 §4·§5) ──────────────────────────────────

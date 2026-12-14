@@ -20,18 +20,41 @@
 
 쪽 경계가 문단이나 표 중간에 있어도 **블록을 쪼개지 않는다.** 그 블록은
 통째로 시작한 쪽에 속하고, 걸친 범위를 `span` 에 남긴다. 번호 건너뜀을
-허용한다 — 실측으로 두 쪽 이상 걸치는 블록이 358 개이고 최대 **211 쪽**이다.
+허용한다 — 걸치는 블록의 수와 가장 넓은 범위는 **측정 기록**이 가진다
+(`05_external/results/Q82_row.txt` · 그 전은 `Q80_wide.txt`).
 
-쪼개지 않는 이유는 `materialize.py` 의 `_anchor` 가 적어 둔 것과 같다 —
-IR₀ 에 없는 노드가 생기면 I2 와 I4 가 동시에 걸린다.
+쪼개지 않는 이유는 블록마다 다르다.
 
-## 마지막 절은 경계가 아니다
+- **문단** — 쪼개면 IR₀ 에 없는 잎이 생긴다. 잎은 IR₀ 에서만 온다
+  (`materialize.py` 의 `_anchor` 가 적은 것과 같다 — I2 와 I4 가 동시에
+  걸린다).
+- **표** — 표는 그릇이라 나눌 수 있다 (D-130 · 나뉜 표). 그래도 쪽 경계에서는
+  나누지 않는다 — 그 길은 사용자 결정이 기각했다 (D-108). D-48 이 기각한 머리
+  중복 · 문맥 단절에 더해, 쪽 경계가 행 **안**에 드는 자리에서 나누면 행이
+  깨진다 (Q-80 §9 측정 기록).
 
-본문 끝 `sectPr`(`Section.at == -1`)은 **뒤에 내용이 없다.** 실측: 전체
-`sectPr` 487 개 중 본문 끝이 307 개이고, 그중 275 개가 `w:type` 선언이
-없어서 기본값 `nextPage` 다. 경계로 쓰면 **307 문서 전부가 쪽 하나씩
-과다**해진다. `끝 · nextPage` 5 건은 선언이 **명시적으로** 있는데도
-경계가 아니다.
+## 절 나눔 종류는 다음 절에서 읽는다 (F-104)
+
+`w:sectPr` 은 자기 절의 **끝** 문단에 붙고, 그 안의 `w:type` 은 **이 절이
+앞 절에 대해 어떻게 놓이는가**다 — 이 절이 시작할 때 쪽을 넘기는지다
+(ECMA-376 Part 1 `w:type`). 그래서
+
+    절 k 의 끝(블록 at_k) 뒤의 경계  =  절 k+1 의 w:type
+                                     (마지막 부착 절이면 본문 끝 sectPr)
+
+첫 절의 `w:type` 은 아무 경계도 정하지 않는다 — 앞 절이 없다. 본문 끝
+`sectPr`(`Section.at == -1`)의 종류는 **마지막 절의 시작**, 곧 마지막 부착
+절 뒤의 경계를 정한다. 본문 끝 **뒤**에는 내용이 없으므로 경계가 없다.
+다음 절이 없는 부착 절(본문 끝 `sectPr` 이 없는 문서)은 경계를 만들지
+않는다.
+
+전에는 절 k **자신의** 종류로 at_k 뒤를 정했다. 이웃 절의 종류가 같으면 두
+읽기가 같은 답을 내고, `continuous` 와 나누는 종류가 섞이면 한 절씩
+어긋난다. 이 자리의 옛 머리말("마지막 절은 경계가 아니다")은 본문 끝
+`sectPr` 의 수와 그 기본값 `nextPage` 의 수를 들어 **본문 끝의 종류는 쓰이지
+않는다**고 적었다. 그 실측과 판단은 옛 읽기 위의 것이다 — 새 읽기에서 본문
+끝 `sectPr` 의 종류는 마지막 부착 절 뒤의 경계를 정한다. 본문 끝 **뒤**에
+경계가 없다는 것만 그대로다.
 """
 
 from __future__ import annotations
@@ -46,22 +69,47 @@ NO_BREAK = ("continuous",)
 
 # 이 규칙이 **어느 픽스처를 보고 만들어졌는가** (`tables.TUNED_ON` 과 같은 뜻)
 TUNED_ON: Dict[str, Tuple[str, ...]] = {
-    # 부착 `sectPr` 둘(`nextPage` · `continuous`)이 한 문서에 있다
+    # 부착 `sectPr` 둘(`nextPage` · `continuous`)과 본문 끝 `continuous` 가 한
+    # 문서에 있다. 다음 절의 종류로 읽으면(F-104) 절 경계가 없다 — 절 2 와
+    # 본문 끝 절이 모두 `continuous` 다
     "section_break": ("L2_complex_spec body[82]", "L2_complex_spec body[89]"),
     # 캐시가 문단 머리와 문단 중간에 하나씩
     "cache_head_and_mid": ("sample body[7]", "sample body[29]"),
 }
 
 
+# `evidence` 를 사람이 읽을 한 줄로 이을 때 쓰는 구분자. **읽는 쪽은
+# `sources` 를 봐야 한다** — 아래 주석의 사고가 그 때문에 났다
+EVIDENCE_JOIN = " + "
+
+# 캐시 원천의 이름. `_signals` 가 `page_marks[k]` 꼴로 적고 `_is_cache` 가
+# 원천이 이 이름으로 시작하는지 본다 — 쓰는 쪽과 읽는 쪽이 한 이름을 본다
+CACHE_EVIDENCE = "page_marks"
+
+
 @dataclasses.dataclass(frozen=True)
 class Boundary:
-    """쪽 경계 하나. `I3-P` 가 `(block, inside)` 로 집합 비교를 한다."""
+    """쪽 경계 하나. `I3-P` 가 `(block, inside)` 로 집합 비교를 한다.
+
+    **원천은 `sources` 에 목록으로 담는다** (D-88). `evidence` 는 그것을
+    한 줄로 이은 **표시용 값**이고 판정에 쓰면 안 된다.
+
+    전에는 `evidence` 문자열만 있었다. 같은 자리에 원천이 둘 이상이면
+    `sorted()` 가 순서를 정하므로 `page_marks[0] + sectPr@2 nextPage` 가
+    되고, 앞부분으로 판정하는 쪽이 **절 경계를 통째로 놓쳤다** — F-38 이
+    그 사고이고 제품이 아니라 검사기를 고쳐야 했다.
+    """
 
     block: str        # 최상위 block 경로 (`body[N]`)
     inside: int       # 0 = 이 block 이 새 쪽에서 시작 · k≥1 = block 안 k 번째
     page: int         # 이 경계가 **여는** 쪽 번호
     source: str       # schema | cached
-    evidence: str
+    sources: Tuple[str, ...] = ()     # 원천 목록 — **판정은 이것으로**
+
+    @property
+    def evidence(self) -> str:
+        """표시용 한 줄. `sources` 에서 유도한다 — 두 곳에 담지 않는다."""
+        return EVIDENCE_JOIN.join(self.sources)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -74,22 +122,72 @@ class PageLabel:
     source: str
 
 
-def _paragraphs(block):
-    """블록 안의 문단을 **문서 순서로**. 표 셀과 `Sdt` 안까지 내려간다."""
+# on/off 의 "끔". **글자로 적는다** — `styles._OFF` 를 읽으면 그 상수를
+# 바꾼 변이를 못 잡는다 (AGENTS §6.5)
+_OFF = ("0", "false", "off")
+
+
+def _break_before(block) -> bool:
+    """실효 `pageBreakBefore` (PG-1 K · D-86).
+
+    우선순위는 **문단 직접 지정 > 스타일 사슬**이다 (D-69 와 같은 꼴).
+    문단이 `w:val="0"` 으로 **끈** 것을 스타일이 되살리면 안 되므로,
+    문단 선언이 있으면 거기서 끝낸다.
+
+    전에는 문단 직접만 보아 스타일이 건 쪽 나눔을 놓쳤다 — 실측 **켬 35 ·
+    끔 3 · 4문서**이고 PG-1 이 "스타일 사슬 38" 로 센 것이 그 합이다.
+    문단이 스타일을 덮는 경우는 **0건**이나 분기를 빼지 않는다 (D-79):
+    덮는 문서를 만나면 스타일이 문단을 이기게 되어 조용히 틀린다.
+    """
+    if not isinstance(block, ir0.Paragraph):
+        return False
+    prop = block.props.get("pPr/pageBreakBefore")
+    if prop is not None:
+        return prop.val not in _OFF
+    got = getattr(block.style, "page_break_before", None)
+    return bool(got)
+
+
+def _paragraphs(block, row=None, cell=None, seq=None):
+    """블록 안의 문단을 **문서 순서로**, 그 문단이 든 **(행, 칸) 자리**와 함께.
+
+    표 셀과 `Sdt` 안까지 내려간다. 자리는 **가장 안쪽** 행·칸이다 — 중첩 표의
+    칸에 든 문단은 그 안쪽 행에 속한다. 표 밖이면 둘 다 `None` 이고 **묶지
+    않는다**는 뜻이다 (`_signals` 가 그렇게 읽는다).
+
+    자리를 글자로 만드는 이유는 `id()` 를 쓰지 않기 위함이다 — 같은 칸에 표가
+    둘 있으면 자리가 겹치므로 표마다 번호를 매긴다 (`seq`).
+    """
+    if seq is None:
+        seq = [0]
     if isinstance(block, ir0.Paragraph):
-        yield block
+        yield block, row, cell
         for item in block.inlines:
             if isinstance(item, ir0.Sdt):
                 for inner in item.blocks:
-                    yield from _paragraphs(inner)
+                    yield from _paragraphs(inner, row, cell, seq)
     elif isinstance(block, ir0.Table):
-        for row in block.rows:
-            for cell in row.cells:
-                for inner in cell.blocks:
-                    yield from _paragraphs(inner)
+        seq[0] += 1
+        here = "%s/t%d" % (cell or "", seq[0])
+        for r, row_node in enumerate(block.rows):
+            at_row = "%s/r%d" % (here, r)
+            for c, cell_node in enumerate(row_node.cells):
+                at_cell = "%s/c%d" % (at_row, c)
+                for inner in cell_node.blocks:
+                    yield from _paragraphs(inner, at_row, at_cell, seq)
     elif isinstance(block, ir0.Sdt):
         for inner in block.blocks:
-            yield from _paragraphs(inner)
+            yield from _paragraphs(inner, row, cell, seq)
+
+
+def _runless(block) -> bool:
+    """런이 없는 문단인가 — 쪽 시작을 적을 자리가 없다 (F-105).
+
+    IR₀ 에서 `inlines` 도 `page_marks` 도 없는 문단이다. 흔히 `sectPr` 만 든
+    빈 문단이다. 표와 `Sdt` 는 문단이 아니므로 아니다.
+    """
+    return (isinstance(block, ir0.Paragraph) and not block.inlines
+            and not block.page_marks)
 
 
 def _page_break_in(para: ir0.Paragraph) -> Tuple[int, bool]:
@@ -115,25 +213,40 @@ def _signals(doc: ir0.Document):
     head: Dict[int, List[Tuple[str, str]]] = {i: [] for i in range(size)}
     body: Dict[int, List[Tuple[str, str]]] = {i: [] for i in range(size)}
 
-    # ── 절. **`at == -1` 은 건너뛴다** (본문 끝 — 뒤에 내용이 없다) ──
-    for section in doc.sections:
-        if section.at < 0 or section.kind in NO_BREAK:
+    # ── 절. 절 k 끝 뒤의 경계는 **절 k+1 의 종류**가 정한다 (F-104) ──
+    #
+    # `doc.sections` 는 본문 순서이고 본문 끝 절이 마지막이다. **`at == -1`
+    # 은 건너뛴다** (본문 끝 — 뒤에 내용이 없다). 원천 글자는 경계 자리를
+    # 댄 절과 종류를 댄 절을 함께 적는다 — 종류는 **마지막 낱말**이다
+    # (`_kind_of` 가 그렇게 읽는다)
+    for section, following in zip(doc.sections, doc.sections[1:]):
+        if section.at < 0 or following.kind in NO_BREAK:
             continue
         nxt = section.at + 1
         if nxt < size:
-            head[nxt].append(("schema", "sectPr@%d %s"
-                              % (section.at, section.kind)))
+            head[nxt].append(("schema", "sectPr@%d→%d %s"
+                              % (section.at, following.at, following.kind)))
 
     for index, block in enumerate(doc.body):
-        # ── pageBreakBefore. 문단 선언이고 그 블록을 새 쪽에서 시작한다 ──
-        if (isinstance(block, ir0.Paragraph)
-                and "pPr/pageBreakBefore" in block.props):
-            prop = block.props["pPr/pageBreakBefore"]
-            if prop.val not in ("0", "false"):
-                head[index].append(("schema", "pageBreakBefore"))
+        # ── pageBreakBefore. **실효값**이고 그 블록을 새 쪽에서 시작한다 ──
+        got = _break_before(block)
+        if got:
+            head[index].append(("schema", "pageBreakBefore"))
 
         seen_text = False
-        for para in _paragraphs(block):
+        # ── 한 행 안의 **같은** 넘김을 하나로 묶는다 (F-68) ──
+        #
+        # Word 는 쪽 넘김이 지나간 **칸마다** 캐시를 적는다. 넘김 하나가
+        # 캐시 여러 개가 되므로 캐시를 세면 쪽이 부푼다.
+        #
+        # 묶는 단위는 **(행, 그 칸 안에서 몇 번째인가)** 다.
+        #   · 같은 행의 서로 다른 칸     하나로 묶는다
+        #   · 한 칸 안에 둘 이상        각각 센다 — 그 칸 자신이 두 쪽에
+        #                              걸친 것이다(높은 칸)
+        #   · 서로 다른 행 · 표 밖       각각 센다
+        counted: set = set()
+        nth: Dict[str, int] = {}
+        for para, at_row, at_cell in _paragraphs(block):
             # ── 수동 나눔 ──
             count, trailing = _page_break_in(para)
             for k in range(count):
@@ -144,16 +257,42 @@ def _signals(doc: ir0.Document):
                     body[index].append(("schema", 'br type="page"'))
             # ── 캐시 ──
             for off in para.page_marks:
+                if at_row is not None:
+                    order = nth.get(at_cell, 0)
+                    nth[at_cell] = order + 1
+                    if (at_row, order) in counted:
+                        continue      # 같은 넘김을 다른 칸이 이미 적었다
+                    counted.add((at_row, order))
                 # 앞에 글자가 있었으면 **이 블록 안**이고, 없으면 이
                 # 블록이 새 쪽에서 시작한다. 0 단계가 센 `문단 머리
                 # 2,050 / 문단 중간 472` 가 이 구분이다
                 before = seen_text or bool(para.text[:off].strip())
                 if before:
-                    body[index].append(("cached", "page_marks[%d]" % off))
+                    body[index].append(("cached", "%s[%d]"
+                                        % (CACHE_EVIDENCE, off)))
                 else:
-                    head[index].append(("cached", "page_marks[0]"))
+                    head[index].append(("cached", "%s[0]" % CACHE_EVIDENCE))
             if para.text.strip():
                 seen_text = True
+
+    # ── 빈 문단을 사이에 둔 선언 경계와 캐시를 하나로 접는다 (F-105) ──
+    #
+    # 선언 경계가 연 블록이 **런 없는 문단**이면 Word 는 그 쪽 시작을 거기
+    # 적지 못하고 **다음 런이 있는 블록 머리**에 캐시를 적는다. 그 캐시는
+    # 같은 쪽 시작의 기록이므로 선언 경계에 접는다 — 같은 블록 머리에서
+    # 선언이 이기는 것과 같은 결이다. 경계는 선언 자리에 남고 원천에 캐시가
+    # 더해진다. 사이에 표나 런 있는 문단이 있으면 접지 않고, 다음 블록 머리에
+    # 선언이 함께 있어도 접지 않는다 — 그 캐시는 그 선언의 기록이다
+    for index in range(size):
+        if not any(source == "schema" for source, _ in head[index]):
+            continue
+        later = index
+        while later < size and _runless(doc.body[later]):
+            later += 1
+        if (index < later < size and head[later]
+                and all(source == "cached" for source, _ in head[later])):
+            head[index].extend(head[later])
+            head[later] = []
     return head, body
 
 
@@ -193,13 +332,13 @@ def label(doc: ir0.Document):
             page = _advance(page, _kind_of(head[index]))
             bounds.append(Boundary(
                 block=path, inside=0, page=page, source=source,
-                evidence=" + ".join(sorted({e for _, e in head[index]}))))
+                sources=tuple(sorted({e for _, e in head[index]}))))
             page_source = source
         start = page
         for order, (source, evidence) in enumerate(body[index], 1):
             page = _advance(page, "nextPage")
             bounds.append(Boundary(block=path, inside=order, page=page,
-                                   source=source, evidence=evidence))
+                                   source=source, sources=(evidence,)))
         marks.append(PageLabel(path=path, page=start, span=(start, page),
                                source=page_source))
     return tuple(marks), tuple(bounds)
@@ -216,7 +355,9 @@ class Verdict:
     ce: float = 0.0       # 크로스 엔트로피
     tau: float = 0.0      # H_b(p̄) — 상수 예측기의 CE
     rate: float = 0.0     # p̄ — 그 문서의 경계당 쪽 나눔 비율
-    cached: int = 0       # 캐시 경계 수
+    # 판정에 쓴 머리 캐시 경계 수(`y_j = 1`). 0 이어도 캐시 문서일 수 있다 —
+    # 캐시가 블록 안이나 선언 경계와 같은 자리에만 있으면 그렇다 (`refine`)
+    cached: int = 0
     added: int = 0        # P₁ 이 **더한** 경계 수
     pages: int = 1        # 추정 쪽 수
     # 쪽 기하(`pgSz`)가 쓸 수 있는가. 거짓이면 **추정하지 않는다**
@@ -228,6 +369,12 @@ def _cached_heads(bounds) -> Dict[int, bool]:
 
     `y_j` 다. 기준 문서 §5 가 "`y_j` 는 캐시의 쪽 나눔 여부" 라고 정의한다 —
     선언 경계는 추정기가 맞혀야 할 대상이 아니므로 넣지 않는다.
+
+    **선언과 같은 자리의 캐시도 넣지 않는다** — 그래서 `sources` 가 아니라
+    `source` 로 본다 (`_has_cache` 와 다르다 · Q-112). 그 자리는 선언이
+    나눈다. 그리고 `refine` 은 선언 경계의 `p_j` 를 높이로 계산한다 — 기준
+    문서 §4 의 `p_j = 1-ε` 를 두지 않는다 — 그래서 선언이 쪽을 채우기 전에
+    나눈 자리를 1 로 세면 판정이 캐시가 아니라 그 어긋남을 잰다.
     """
     out: Dict[int, bool] = {}
     for item in bounds:
@@ -235,6 +382,37 @@ def _cached_heads(bounds) -> Dict[int, bool]:
             continue
         out[int(item.block[len("body["):-1])] = True
     return out
+
+
+def _is_cache(item) -> bool:
+    """원천에 캐시가 든 경계인가 — **캐시 경계** (D-88 · F-92).
+
+    `source` 한 칸으로 보지 않는다 — 같은 자리의 선언과 합쳐지면 `source` 는
+    `schema` 이고 캐시는 `sources` 에만 남는다. 캐시 문서인가(`_has_cache`)와
+    꼬리가 어디서 시작하는가(`_tail_start`)를 이 눈 하나로 본다.
+    """
+    prefix = CACHE_EVIDENCE + "["
+    return any(piece.startswith(prefix) for piece in item.sources)
+
+
+def _has_cache(bounds) -> bool:
+    """경계 **어디든**(머리 · 블록 안) 캐시 경계가 있는가. 캐시 문서인가를 가른다."""
+    return any(_is_cache(item) for item in bounds)
+
+
+def _tail_start(bounds) -> int:
+    """추정을 시작하는 블록 — **마지막 캐시 경계 뒤**(꼬리)의 첫 블록 (D-156).
+
+    캐시가 없으면 0 이다 — 문서 전체가 꼬리다. 마지막 캐시가 블록 머리면 그
+    블록이고, 블록 안이면 **다음 블록**이다 — 그 블록에서 캐시 뒤에 남은
+    높이는 모른다. 모르는 높이로 경계를 만들지 않는다.
+    """
+    last = max(((int(item.block[len("body["):-1]), item.inside)
+                for item in bounds if _is_cache(item)), default=None)
+    if last is None:
+        return 0
+    block, inside = last
+    return block if inside == 0 else block + 1
 
 
 def refine(doc: ir0.Document, bounds, scale):
@@ -246,11 +424,47 @@ def refine(doc: ir0.Document, bounds, scale):
     `CE ≥ τ` 여도 캐시가 남고 `cached_low` 표시만 붙는다. 추정기가 캐시를
     덮을 수 없는 것이 코드로 보장된다.
 
-    ## 캐시가 있으면 더하지 않는다
+    ## 마지막 캐시 앞에는 더하지 않는다 (D-156)
 
-    보충안(빠진 경계 메우기)은 **아직 채택하지 않았다** (기준 문서 §6).
-    그래서 캐시가 있는 문서에서는 `B₁ = B₀` 다. 추정기가 실제로 값을 내는
-    자리는 **캐시가 없는 문서**이고 외부 코퍼스의 54.6% 가 그렇다.
+    추정 경계는 **꼬리**, 곧 마지막 캐시 경계 뒤에서만 더한다. Word 가 쪽을
+    다 매기기 전에 저장한 문서는 캐시가 앞부분에만 있다 — 꼬리는 관측이 없는
+    구간이므로 캐시 없는 문서와 **같은 길**로 추정하고 시작 자리만 다르다
+    (`_tail_start`). 캐시가 없는 문서는 문서 전체가 꼬리다.
+
+    마지막 캐시 **앞**은 메우지 않는다 — 보충안(캐시 사이의 빠진 경계
+    메우기)은 **아직 채택하지 않았다** (기준 문서 §6). 그 구간의 경계는
+    `B₀` 그대로다.
+
+    **캐시 경계는 원천(`sources`) 어디든 캐시가 든 경계다** (`_is_cache` ·
+    D-88 · F-92). 머리만 보지 않는다. 캐시가 블록 안에만 있거나, 선언
+    경계와 같은 자리여서 `source` 가 `schema` 로 합쳐진 문서도 캐시 문서다 —
+    전에는 그런 문서를 "캐시 없음" 으로 읽고 캐시 경계 위에 추정 경계를 겹쳐
+    더했다.
+
+    ## 판정은 머리 캐시로만 한다
+
+    `CE`·`τ` 의 `y_j` 는 지금처럼 `_cached_heads` 다. 캐시 문서인데 그것이
+    0 이면 **판정할 자료가 없다** — 그때 provenance 는 `cached` 다. 닫힌 집합
+    `cached | cached_low | estimated` 안에서 고른 것이다. `estimated` 는 캐시가
+    없다는 뜻이라 틀리고, `cached_low` 는 `CE ≥ τ` 를 **재서 얻은** 표시인데
+    `y_j` 가 모두 0 이면 `τ = H_b(0) = 0` 이라 어떤 문서든 그쪽으로 떨어진다 —
+    판정이 아니라 식의 퇴화다. 캐시를 쓴다는 기본(기준 문서 §6)이 남는다.
+
+    꼬리에 추정 경계를 더해도 판정은 그대로다 — 캐시 문서는 `cached` 나
+    `cached_low` 이고, 꼬리에서 더한 경계 수는 `added` 가 말한다.
+
+    ## 걸친 블록의 넘김도 경계다
+
+    추정기가 블록이 쪽 높이를 넘는다고 세면, 넘어가는 자리마다 **블록 안
+    경계**(`inside ≥ 1` · `estimated`)를 더한다 (F-93). 쪽 번호는 아래에서
+    경계만으로 다시 매기므로, 경계로 남기지 않은 넘김은 사라진다 — 걸친
+    블록이 한 쪽으로 나오고 그 뒤의 쪽 번호가 모두 작았다. `inside` 는 캐시의
+    블록 안 경계와 같은 뜻이다 — 그 블록 안 k 번째 쪽 넘김이고 `page` 는
+    그것이 여는 쪽이다.
+
+    `P₀` 의 블록 안 경계(선언된 `w:br`)가 이미 있는 블록에는 더하지 않는다.
+    추정기는 블록 안의 자리를 모르므로 추정 넘김을 선언 경계와 한 줄의
+    순서로 셀 수 없다 — 그 블록의 넘김은 선언이 맡는다.
     """
     from . import heights as _heights
 
@@ -282,20 +496,26 @@ def refine(doc: ir0.Document, bounds, scale):
 
     if count:
         kind = "cached" if ce < tau else "cached_low"
+    elif _has_cache(bounds):
+        kind = "cached"           # 판정할 `y_j` 가 없다 — 머리말
     else:
         kind = "estimated"
 
-    # ── 추정 경계. **캐시가 없고 기하가 있는 문서에서만 더한다** ──
+    # ── 추정 경계. **꼬리(마지막 캐시 뒤)에서, 기하가 있을 때만 더한다** ──
     #
+    # 캐시가 없는 문서는 문서 전체가 꼬리다 — 머리말 "마지막 캐시 앞에는
+    # 더하지 않는다".
     # `pgSz` 가 없으면 `H` 가 1 twip 이 되어 블록마다 경계가 생긴다 —
     # 실측으로 `task_list.docx` 의 목록 7 항목이 7 쪽이 됐다. 기하 없이
     # 추정하는 것은 추정이 아니라 잡음이다
     usable = all(f.usable for f in box.values()) if box else False
     extra: List[Boundary] = []
-    if kind == "estimated" and usable:
+    if usable:
+        # `P₀` 의 블록 안 경계가 이미 있는 블록 — 추정 넘김을 더하지 않는다
+        split = {int(b.block[len("body["):-1]) for b in bounds if b.inside}
         page_no = 1
         filled = 0
-        for index in range(len(doc.body)):
+        for index in range(_tail_start(bounds), len(doc.body)):
             limit = box.get(index, _heights.Frame(height=1,
                                                   width=1)).height
             if index in head:
@@ -310,23 +530,36 @@ def refine(doc: ir0.Document, bounds, scale):
                 extra.append(Boundary(
                     block="body[%d]" % index, inside=0, page=page_no,
                     source="estimated",
-                    evidence="height %d+%d>%d" % (filled, tall[index],
-                                                  limit)))
+                    sources=("height %d+%d>%d" % (filled, tall[index],
+                                                  limit),)))
                 filled = 0
             filled += tall[index]
-            # 한 블록이 쪽 높이를 넘으면 그 블록이 여러 쪽에 걸친다
+            # 한 블록이 쪽 높이를 넘으면 그 블록이 여러 쪽에 걸친다. 넘어가는
+            # 자리마다 **블록 안 경계**로 남긴다 — 머리말 "걸친 블록의 넘김도
+            # 경계다"
+            inside = 0
             while filled > limit:
-                filled -= limit
                 page_no += 1
+                if index not in split:
+                    inside += 1
+                    extra.append(Boundary(
+                        block="body[%d]" % index, inside=inside,
+                        page=page_no, source="estimated",
+                        sources=("height %d>%d" % (filled, limit),)))
+                filled -= limit
 
     merged = tuple(sorted(
         tuple(bounds) + tuple(extra),
         key=lambda b: (int(b.block[len("body["):-1]), b.inside)))
-    # 쪽 번호를 다시 매긴다 — 더한 경계가 끼어들었다
+    # 쪽 번호를 다시 매긴다 — 더한 경계가 끼어들었다. 절 종류는 **원천 목록의
+    # 조각**에서 읽는다. 이은 표시 글자(`evidence`)의 머리로 읽으면 절 원천이
+    # 다른 원천과 합쳐진 경계에서 `sectPr@…` 가 머리에 오지 않아 `oddPage` ·
+    # `evenPage` 를 잃는다 (F-107 · D-88)
     page_no = 1
     renumber: List[Boundary] = []
     for item in merged:
-        page_no = _advance(page_no, _kind_of([(item.source, item.evidence)]))
+        page_no = _advance(page_no, _kind_of([(item.source, piece)
+                                              for piece in item.sources]))
         renumber.append(dataclasses.replace(item, page=page_no))
     opened = {b.block: b for b in renumber if b.inside == 0}
 

@@ -43,6 +43,7 @@ from . import pages as _pages
 from . import refined as _refined
 from . import captions as _captions
 from . import headings as _headings
+from . import numbers as _numbers
 from . import quotes as _quotes
 from . import stats as _stats
 from . import tables as _tables
@@ -70,6 +71,9 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
     # **D1·D7 에는 의존한다.** 격자 안의 캡션은 같은 열 바로 위 셀까지 보므로
     # 어느 표가 `table/grid` 인지 알아야 하고, 앞뒤 양쪽이 후보일 때는 같은
     # 문서의 **방향 관례**로 고르는데 그 근거에 D7a 의 선언 간선이 들어간다.
+    #
+    # **D-153 의 짝도 여기서 낸다** (`captions.over_heading`). 같은 짝짓기와
+    # 같은 관례를 쓰므로 같은 패스다 — 제목을 이기는지는 DR 이 정한다.
     "D7b": ("D1", "D7"),
     # 나머지 문단을 전부 태그한다. D3·D7 이 이미 붙인 자리를 건너뛰어야
     # 문단이 태그를 둘 받지 않는다 — 불변식("정확히 하나")이 그 의존이다.
@@ -88,6 +92,10 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
     # **`DR` 은 이 둘을 읽지 않는다.** 쪽 라벨은 Materialize 가 노드
     # 속성으로 싣는다. 그래서 간선이 늘지 않고 I5′ 의 검증력이 유지된다 —
     # `04_check/order.py` 가 이 전제를 `DEPENDS` 로 확인한다 (D-37).
+    # 번호 글자 (S-1). IR₀ 만 읽는다 — `numbering_defs` 와 문단의
+    # 실효 `numPr` 뿐이다. 다른 패스가 이 라벨을 읽지 않으므로 간선이
+    # 늘지 않는다
+    "DN": (),
     "P0": (),
     # 추론. `P₀` 의 경계를 입력으로 받고(`I3-P` 가 **더하기만** 하도록
     # 묶는다), `D0` 에서 글자 크기의 폴백(`body_size`)을 받는다.
@@ -97,7 +105,7 @@ DEPENDS: Mapping[str, Tuple[str, ...]] = {
 }
 
 # `DEPENDS` 를 만족하는 한 가지 선형화. 바꿔도 출력이 같아야 한다
-ORDER: Tuple[str, ...] = ("D0", "P0", "P1", "D1", "D3", "D7", "D7b",
+ORDER: Tuple[str, ...] = ("D0", "DN", "P0", "P1", "D1", "D3", "D7", "D7b",
                           "DB", "DQ", "DR")
 
 
@@ -111,11 +119,20 @@ class Labels:
     # 라벨 열로 둔다 (I2 는 **블록 태그**의 유일성이고 이것은 다른 축이다)
     tocs: Tuple[_tocs.TocLabel, ...] = ()
     headings: Tuple[_headings.Label, ...] = ()
+    # 제목 후보 신호와 등급 (D-155 · 꼴 단위 D-159). `D3` 이 제목 라벨과 함께
+    # 낸다 — 판정 범위(`_outside_box`)의 문단마다 하나다. 확정은 `headings`
+    # 의 추론 라벨이고 약함은 `refined` 의 `heading_grade=weak` 이다
+    grades: Tuple[_headings.Grade, ...] = ()
     # D7a(선언)와 D7b(패턴)를 한 열로 둔다. `source` 가 둘을 가른다 —
     # `declared` 는 I3 의 보호를 받고 `pattern` 은 받지 않는다.
     captions: Tuple[_captions.CaptionLabel, ...] = ()
+    # D-153 — 캡션 꼴 문단의 짝 (`captions.over_heading`). 라벨이 아니라
+    # **후보**다. 제목을 이기는지는 `refined.build` 가 정한다
+    over: Tuple[_captions.CaptionLabel, ...] = ()
     blocks: Tuple[_blocks.BlockLabel, ...] = ()
     quotes: Tuple[_quotes.QuoteLabel, ...] = ()
+    # 자동 번호의 글자 (S-1). `text` 가 비면 보이지 않는 번호다
+    numbers: Tuple[_numbers.NumberLabel, ...] = ()
     # DLA 의 최종 산출물 — 문서 순서의 평면 태그 열. IR₁ 파서의 입력이다.
     refined: Tuple[_refined.Node, ...] = ()
     # 쪽. `pages0` 은 블록마다의 쪽, `bounds0` 은 경계 집합이다 —
@@ -132,6 +149,11 @@ def _d0(doc, sites, tsites, out):
     return _stats.measure(_outside_box(sites), doc.default_size)
 
 
+def _dn(doc, sites, tsites, out):
+    """번호 글자 (S-1). **라벨만 낸다** — Emit 은 S-2 에서 읽는다."""
+    return _numbers.label(doc, sites)
+
+
 def _d1(doc, sites, tsites, out):
     """표 분류와 **목차 라벨**을 함께 낸다 (F8-2).
 
@@ -143,7 +165,7 @@ def _d1(doc, sites, tsites, out):
     붙인다" 였으므로 그 자리에 둔다. 정책은 모듈로 갈라 둔다 —
     표는 `tables.py`, 목차는 `tocs.py` 다.
     """
-    return _tables.classify(tsites), _tocs.label(doc, sites)
+    return _tables.classify(tsites, doc), _tocs.label(doc, sites)
 
 
 def _p0(doc, sites, tsites, out):
@@ -185,8 +207,32 @@ def _d3(doc, sites, tsites, out):
     # 있는 문단은 목차 **자신의 제목**이다 (실측 3문단: `목차`·`Оглавление`)
     blocked = frozenset(item.path for item in out["D1"][1]
                         if item.field >= 0 or item.style is not None)
-    return _headings.label(_outside_box(sites), out["D0"],
-                           blocked=blocked)
+    # **추론 제목은 등급의 확정이다** (D-155). 선언 라벨로 후보 집합을 세워
+    # 등급을 한 번 매기고, 그 등급으로 라벨을 낸다 — `_d1` 처럼 튜플이다
+    scope = _outside_box(sites)
+    first = _headings.label(scope, out["D0"], blocked=blocked, inferred=False)
+    graded = _headings.grade(doc, scope, sites, tsites, out["D0"], first,
+                             blocked=blocked)
+    return (_headings.label(scope, out["D0"], blocked=blocked, graded=graded),
+            graded)
+
+
+def _weak(out):
+    """약함 등급의 문단 (D-155). 제목 라벨이 아니라 문단에 붙는 등급이다."""
+    return tuple(item.path for item in out["D3"][1]
+                 if item.grade == _headings.WEAK)
+
+
+def _joins(out):
+    """묶음 (D-158) — (앞 문단 경로, 뒤 문단 경로). 등급이 있는 묶음만 있다."""
+    return tuple((item.path, item.joins) for item in out["D3"][1]
+                 if item.joins)
+
+
+def _emptied(out):
+    """빈 절이라 내린 제목의 문단 (D-158). 약함 등급이고 사유가 `EMPTY` 다."""
+    return tuple(item.path for item in out["D3"][1]
+                 if item.why == _headings.EMPTY)
 
 
 def _d7(doc, sites, tsites, out):
@@ -194,32 +240,41 @@ def _d7(doc, sites, tsites, out):
 
 
 def _d7b(doc, sites, tsites, out):
-    return _captions.pattern(_body(sites), tsites, out["D1"][0],
-                             out["D7"])
+    """패턴 캡션과 **D-153 의 짝**을 함께 낸다 — `_d1` 과 같은 꼴이다."""
+    body = _body(sites)
+    return (_captions.pattern(body, tsites, out["D1"][0], out["D7"]),
+            _captions.over_heading(body, tsites, out["D1"][0], out["D7"]))
 
 
 def _dq(doc, sites, tsites, out):
-    taken = {item.path: "heading" for item in out["D3"]}
+    taken = {item.path: "heading" for item in out["D3"][0]}
+    # **약함도 뺀다** — 제목 후보이고 ℓ 이 굵은 문단으로 낸다 (D-155).
+    # **묶음의 뒤 문단도 뺀다** — 글자가 앞 문단의 제목 줄에 든다 (D-158)
+    taken.update({path: "weak" for path in _weak(out)})
+    taken.update({tail: "joined" for _, tail in _joins(out)})
     taken.update({item.path: item.kind for item in out["DB"]
-                  if item.kind in ("list", "artifact")})
+                  if item.kind in ("list_item", "artifact")})
     return _quotes.label(_body(sites), taken)
 
 
 def _dr(doc, sites, tsites, out):
-    return _refined.build(sites, tsites, out["D3"],
-                          tuple(out["D7"]) + tuple(out["D7b"]),
-                          out["D1"][0], out["DB"], out["DQ"])
+    return _refined.build(sites, tsites, out["D3"][0],
+                          tuple(out["D7"]) + tuple(out["D7b"][0]),
+                          out["D1"][0], out["DB"], out["DQ"],
+                          over=out["D7b"][1], weak=_weak(out),
+                          joins=_joins(out), emptied=_emptied(out))
 
 
 def _db(doc, sites, tsites, out):
-    taken = {item.path: "heading" for item in out["D3"]}
+    taken = {item.path: "heading" for item in out["D3"][0]}
     taken.update({item.path: "caption" for item in out["D7"]})
-    taken.update({item.path: "caption" for item in out["D7b"]})
-    return _blocks.label(sites, taken)
+    taken.update({item.path: "caption" for item in out["D7b"][0]})
+    return _blocks.label(sites, taken, doc)
 
 
 _RUN = {"D0": _d0, "D1": _d1, "D3": _d3, "D7": _d7, "D7b": _d7b,
-        "DB": _db, "DQ": _dq, "DR": _dr, "P0": _p0, "P1": _p1}
+        "DB": _db, "DQ": _dq, "DR": _dr, "DN": _dn,
+        "P0": _p0, "P1": _p1}
 
 
 def run(doc: ir0.Document, order: Sequence[str] = ORDER,
@@ -247,10 +302,13 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
     return Labels(stats=out.get("D0"),
                   tables=tuple((out.get("D1") or ((), ()))[0]),
                   tocs=tuple((out.get("D1") or ((), ()))[1]),
-                  headings=tuple(out.get("D3") or ()),
+                  headings=tuple((out.get("D3") or ((), ()))[0]),
+                  grades=tuple((out.get("D3") or ((), ()))[1]),
                   captions=(tuple(out.get("D7") or ())
-                            + tuple(out.get("D7b") or ())),
+                            + tuple((out.get("D7b") or ((), ()))[0])),
+                  over=tuple((out.get("D7b") or ((), ()))[1]),
                   blocks=tuple(out.get("DB") or ()),
+                  numbers=tuple(out.get("DN") or ()),
                   quotes=tuple(out.get("DQ") or ()),
                   refined=tuple(out.get("DR") or ()),
                   pages0=tuple((out.get("P0") or ((), ()))[0]),
@@ -264,6 +322,11 @@ def dump(labels: Labels) -> str:
     """결정적 텍스트. 순서를 바꿔 돌린 결과를 바이트로 비교하기 위한 것이다."""
     lines = []
     stat = labels.stats
+    for item in labels.numbers:
+        lines.append("DN %s %r depth=%d %s %s/%d%s"
+                     % (item.path, item.text, item.depth, item.source,
+                        item.num_id, item.ilvl,
+                        " 모르는꼴" if item.unknown_fmt else ""))
     if stat is not None:
         lines.append("D0 body_size=%s median_len=%d size_tiers=%s "
                      "space_tiers=%s" % (stat.body_size, stat.median_len,
@@ -306,10 +369,29 @@ def dump(labels: Labels) -> str:
         lines.append("D3 %-24s h%-3d %-9s %-18s %s"
                      % (item.path, item.level, item.source,
                         item.evidence, item.text))
+    # **제목 후보 신호와 등급 · 꼴 키를 적는다** (D-155 · D-159). 적지 않으면
+    # `order.py` 가 dump 바이트를 견주는 자리에서 이 등급의 **순서 무관성이
+    # 검사되지 않는다** (D-37)
+    # 묶음(D-158)은 앞 문단에 `+뒤 경로`, 뒤 문단에 `<앞 경로` 를 붙이고, 빈
+    # 절이라 내린 제목은 `=사유` 를 붙인다
+    for item in labels.grades:
+        lines.append("D3c %-23s %-9s %s t%-3s %s %s%s"
+                     % (item.path, item.grade or "-",
+                        "d" if item.declared else "-",
+                        "-" if item.tier is None else item.tier,
+                        ",".join(item.signals) or "-", item.cls or "-",
+                        (" +" + item.joins if item.joins else "")
+                        + (" <" + item.joined if item.joined else "")
+                        + (" =" + item.why if item.why else "")))
     for item in sorted(labels.captions, key=lambda x: (x.source, x.path)):
         lines.append("D7 %-24s %-24s %-7s %-9s %-24s %s"
                      % (item.path, item.target or "-", item.kind or "-",
                         item.source, item.evidence, item.text))
+    # **D-153 의 짝을 적는다.** 적지 않으면 `order.py` 가 dump 바이트를
+    # 견주는 자리에서 이 후보의 **순서 무관성이 검사되지 않는다** (D-37)
+    for item in labels.over:
+        lines.append("D7h %-23s %-24s %-7s %s"
+                     % (item.path, item.target, item.kind, item.evidence))
     for item in labels.blocks:
         lines.append("DB %-24s %-12s %-9s %s"
                      % (item.path, item.kind, item.detail or "-",

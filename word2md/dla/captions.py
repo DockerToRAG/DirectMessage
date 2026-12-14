@@ -132,6 +132,7 @@ class CaptionLabel:
     target: str        # 귀속 대상의 경로. 못 찾으면 빈 문자열
     kind: str          # table | figure. 대상이 없으면 빈 문자열
     source: str        # declared (D7a, 스타일 선언) | pattern (D7b, 글자)
+    #                    | over (D-153, 제목을 이길 수 있는 캡션 꼴의 짝)
     evidence: str      # 어느 근거로 귀속했는가
     text: str = ""     # 캡션 원문 (판정이 아니다)
     # 캡션 번호. `_NUMBER` 의 포획값이고 **판정에 쓰지 않는다** — Materialize
@@ -279,7 +280,8 @@ def _declared(site: Site) -> bool:
 
     추론으로 붙은 제목은 여기서 걸러내지 않는다 — 선언이 아니기 때문이다.
     한 자리에 둘이 붙으면 `refined` 의 우선순위(heading > caption)가 가른다.
-    실측 충돌 0 건.
+    그 우선순위의 예외(D-153)는 `over_heading` 이 짝을 내고
+    `refined.build` 가 정한다.
     """
     return (site.para.style.key == _CAPTION
             or _headings.declared_tier(site) is not None)
@@ -409,57 +411,136 @@ def pattern(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
     grids = {item.path for item in tables_labels if item.kind == "grid"}
 
     # 1단계 — 후보를 모은다. 아직 고르지 않는다.
+    draft = _draft(sites, paragraphs, tables, grids)
+
+    # 2단계 — 모호하지 않은 간선으로 관례를 센다
+    rule = _rule(draft, declared)
+
+    # 3단계 — 라벨을 낸다
+    found = []
+    for site, text, want, hits in draft:
+        where, what, why, count = _choose(hits, want, rule)
+        found.append(CaptionLabel(path=site.path, target=where, kind=what,
+                                  source="pattern", evidence="패턴 + " + why,
+                                  text=text, number=number_of(text),
+                                  count=count))
+    return tuple(found)
+
+
+def _hits(site: Site, want, paragraphs, tables, sites, grids):
+    """한 문단의 짝 후보 — 종류가 맞는 **인접 블록**. `(경로, 종류, 쪽)` 의 열.
+
+    앞뒤를 대칭으로 보고(`_neighbour`), 둘 다 없으면 격자 같은 열 바로 위
+    칸(`_column_above`)까지 본다. `pattern` 과 `over_heading` 이 함께 쓴다 —
+    **인접의 뜻은 한 벌이다** (D-153).
+    """
+    hits = []
+    for side, step in (("앞", -1), ("뒤", 1)):
+        where, what = _neighbour(site.path, step, paragraphs, tables)
+        if where and what in want:
+            hits.append((where, what, side))
+    if not hits:
+        where, what = _column_above(site.path, sites, grids)
+        if where and what in want:
+            hits.append((where, what, "격자 같은 열 위"))
+    return hits
+
+
+def _draft(sites, paragraphs, tables, grids):
+    """D7b 의 후보와 그 짝 후보 — `(문단, 글자, 바라는 종류, 후보)` 의 열."""
     draft = []
     for site in sites:
         text = site.text.strip()
         if _declared(site) or not _PATTERN.match(text):
             continue
         want = ("table",) if _expects_table(text) else ("figure", "chart")
-        hits = []
-        for side, step in (("앞", -1), ("뒤", 1)):
-            where, what = _neighbour(site.path, step, paragraphs, tables)
-            if where and what in want:
-                hits.append((where, what, side))
-        if not hits:
-            where, what = _column_above(site.path, sites, grids)
-            if where and what in want:
-                hits.append((where, what, "격자 같은 열 위"))
-        draft.append((site, text, want, hits))
+        draft.append((site, text, want,
+                      _hits(site, want, paragraphs, tables, sites, grids)))
+    return draft
 
-    # 2단계 — 모호하지 않은 간선으로 관례를 센다
-    rule = convention(declared, [(site.path, hits[0][0], hits[0][1])
+
+def _rule(draft, declared) -> dict:
+    """D7b 후보 가운데 **모호하지 않은** 간선으로 센 관례 (`convention`)."""
+    return convention(declared, [(site.path, hits[0][0], hits[0][1])
                                  for site, _, _, hits in draft
                                  if len(hits) == 1])
 
-    # 3단계 — 라벨을 낸다
+
+def _choose(hits, want, rule):
+    """후보에서 짝을 고른다 — `(대상, 종류, 근거, 증거 수)`.
+
+        후보가 정확히 하나   →  그것
+        양쪽 다 후보        →  같은 문서의 관례로 방향을 고른다. ⊥ 면 없음
+        후보 없음           →  없음
+    """
+    count = 2
+    if len(hits) == 1:
+        where, what, side = hits[0]
+        return where, what, "%s 블록이 %s" % (side, what), count
+    if len(hits) > 1:
+        family = _FAMILY["table" if want == ("table",) else "figure"]
+        way, basis = rule.get(family, ("", 0))
+        # `after` = 캡션이 대상 **뒤**다. 그러면 대상은 캡션 **앞**에 있다.
+        pick = {"after": "앞", "before": "뒤"}.get(way, "")
+        chosen = next((h for h in hits if h[2] == pick), None)
+        if chosen is None:
+            return "", want[0], "앞뒤 양쪽이 후보, 관례 ⊥", count
+        where, what, side = chosen
+        return (where, what, "양쪽 후보, 관례 %s(근거 %d건) → %s"
+                % (way, basis, side), count + basis)
+    # **종류는 접두어가 말한다.** 대상을 못 찾았어도 `표` 인지 `그림`
+    # 인지는 안다 — D7b 의 성격이 그것이다(D7a 는 구조에서 읽는다).
+    # 비우면 Emitter 가 표 캡션을 그림 서식으로 낸다 (실측
+    # `sample body[18]` 의 `Table 2` 가 기울임으로 나왔다).
+    return "", want[0], "인접 후보 없음", count
+
+
+# ── D-153 — 캡션이 제목 선언보다 우선한다 ─────────────────────────────
+
+# 캡션 꼴. **사용자가 정한 여섯 낱말 + 숫자**이고 대소문자(키릴 포함)를
+# 가리지 않는다 (D-153). `_PATTERN` 과 따로 둔다 — `_PATTERN` 은 D7b 가
+# 측정 때 쓴 집합이라 넓히지 않는다(위). 이 꼴의 짝을 쓰는 곳은 **제목
+# 라벨이 붙은 문단**뿐이고 정하는 곳은 `refined.build` 하나다.
+_OVER = re.compile(r"^\s*(그림|표|figure|table|рисунок|таблица)\s*\d",
+                   re.IGNORECASE)
+# 여섯 낱말 가운데 표를 가리키는 것. `casefold` 한 글자로 견준다
+_OVER_TABLE = ("표", "table", "таблица")
+
+
+def over_heading(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
+                 tables_labels=(), declared=()) -> Tuple[CaptionLabel, ...]:
+    """D-153 의 **짝** — 캡션 꼴 문단이 캡션이라면 붙을 그림 · 표.
+
+    대상은 `_OVER` 에 맞는 문단 전부다. 그 문단이 제목인지는 이 패스가
+    모른다(제목 판정은 D3 이다) — **짝을 낼 뿐 이기는지는 정하지 않는다.**
+    제목 라벨과 만나 캡션이 이기는지, 그 짝을 다른 캡션이 다투는지는
+    `refined.build` 한 곳이 정한다.
+
+    짝짓기는 **D7b 그대로**다 (`_hits` · `_choose`) — 빈 문단만 건너뛰는
+    인접 블록, 종류는 낱말이 말한다, 양쪽이면 같은 문서의 관례, 없으면
+    격자 같은 열 바로 위 칸. 관례도 `pattern` 과 **같은 근거**로 센다 — 이
+    짝은 관례의 근거에 넣지 않는다. 넣으면 다른 캡션의 방향이 이 결정에
+    따라 흔들린다.
+
+    짝이 없으면 내지 않는다 — 짝 없는 캡션 꼴 제목은 제목으로 남는다.
+    """
+    paragraphs = {site.path: site for site in sites}
+    tables = {site.path: site for site in tsites}
+    grids = {item.path for item in tables_labels if item.kind == "grid"}
+    rule = _rule(_draft(sites, paragraphs, tables, grids), declared)
     found = []
-    for site, text, want, hits in draft:
-        count = 2
-        if len(hits) == 1:
-            where, what, side = hits[0]
-            why = "패턴 + %s 블록이 %s" % (side, what)
-        elif len(hits) > 1:
-            family = _FAMILY["table" if want == ("table",) else "figure"]
-            way, basis = rule.get(family, ("", 0))
-            # `after` = 캡션이 대상 **뒤**다. 그러면 대상은 캡션 **앞**에 있다.
-            pick = {"after": "앞", "before": "뒤"}.get(way, "")
-            chosen = next((h for h in hits if h[2] == pick), None)
-            if chosen is None:
-                where, what = "", want[0]
-                why = "패턴 + 앞뒤 양쪽이 후보, 관례 ⊥"
-            else:
-                where, what, side = chosen
-                count += basis
-                why = ("패턴 + 양쪽 후보, 관례 %s(근거 %d건) → %s"
-                       % (way, basis, side))
-        else:
-            # **종류는 접두어가 말한다.** 대상을 못 찾았어도 `표` 인지 `그림`
-            # 인지는 안다 — D7b 의 성격이 그것이다(D7a 는 구조에서 읽는다).
-            # 비우면 Emitter 가 표 캡션을 그림 서식으로 낸다 (실측
-            # `sample body[18]` 의 `Table 2` 가 기울임으로 나왔다).
-            where, what = "", want[0]
-            why = "패턴 + 인접 후보 없음"
-        found.append(CaptionLabel(path=site.path, target=where, kind=what,
-                                  source="pattern", evidence=why, text=text,
-                                  number=number_of(text), count=count))
+    for site in sites:
+        text = site.text.strip()
+        hit = _OVER.match(text)
+        if not hit:
+            continue
+        want = (("table",) if hit.group(1).casefold() in _OVER_TABLE
+                else ("figure", "chart"))
+        where, what, why, count = _choose(
+            _hits(site, want, paragraphs, tables, sites, grids), want, rule)
+        if where:
+            found.append(CaptionLabel(path=site.path, target=where,
+                                      kind=what, source="over",
+                                      evidence="캡션 꼴 + " + why, text=text,
+                                      number=number_of(text), count=count))
     return tuple(found)

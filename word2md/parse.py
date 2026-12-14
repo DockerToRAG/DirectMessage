@@ -26,7 +26,7 @@ from . import ir0
 from .charts import Charts
 from .numbering import Numbering
 from .rels import Rels
-from .styles import Styles
+from .styles import Styles, indent
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
@@ -35,6 +35,8 @@ WP = ("{http://schemas.openxmlformats.org/drawingml/2006/"
       "wordprocessingDrawing}")
 C = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+O = "{urn:schemas-microsoft-com:office:office}"
+V = "{urn:schemas-microsoft-com:vml}"
 
 # 본문 흐름 밖에서 읽는 파트의 **관계 종류**. 파일 이름으로 찾지 않는다 —
 # 이름은 관례일 뿐이고 묶음이 `document2.xml` 처럼 달리 쓸 수 있다. 실측: 이름
@@ -332,8 +334,26 @@ def _run(node: ET.Element) -> Tuple[List[ir0.Inline], Tuple[int, ...],
                 if drawing is not None:
                     out.append(drawing)
                     break
+        elif child.tag == W + "object":
+            # **OLE 개체. 내용을 읽지 않는다** (D-83 · F-34). `w:object`
+            # 안에 `w:p` 는 0 개이고 데이터는 `word/embeddings/` 에 있다
+            # (`T2_offpath.txt`). 그 파일을 여는 결정은 미뤘으므로 여기서는
+            # **XML 의 사실만 옮긴다** — 자리 · ProgID · 포함/연결.
+            #
+            # 분기가 없어 **개체가 있었다는 사실 자체가 사라지고 있었다.**
+            # 실측 324경로에서 12건이고 전부 `Embed` 다. `Link` 는 0 건이나
+            # 분기를 빼지 않는다 (D-79) — 연결 개체는 묶음 안에 데이터가
+            # 아예 없으므로 표시가 없으면 그 사실도 사라진다
+            got = _embed(child)
+            if got is not None:
+                out.append(got)
         elif child.tag == W + "footnoteReference":
             out.append(ir0.FootnoteRef(ident=child.get(W + "id", "")))
+        elif child.tag == W + "endnoteReference":
+            # **미주 참조** (D-140). 분기가 없어 참조 표지도 미주 글자도
+            # 출력에 없었다 (F-5). 각주와 `w:id` 공간이 따로라 종류를 적는다
+            out.append(ir0.FootnoteRef(ident=child.get(W + "id", ""),
+                                       kind="endnote"))
         elif child.tag == W + "fldChar":
             # **필드 경계는 글자가 없다** — 캐시(`lastRenderedPageBreak`)와
             # 같은 규약으로 자리만 적는다 (F8-1)
@@ -430,6 +450,46 @@ def _inlines(owner: ET.Element, inside_link: bool = False
             base += 0 if inside_link else len(ir0.text_of(item))
         elif child.tag in (W + "bookmarkStart", W + "bookmarkEnd"):
             events.append(_book_event(child, base))
+        elif child.tag in (W + "smartTag", W + "customXml"):
+            # **투명한 포장이다** (D-82 · 2026-12-03). Word 2003 의
+            # 스마트태그와 사용자 XML 표시이고, 자식이 그냥 런이다.
+            # 분기가 없어 글자를 잃고 있었다 — 실측 `w:smartTag`
+            # **172건·7문서·1,519자** · `w:customXml` 1건·1문서·85자
+            # (`T3_wrap.txt` · 371경로).
+            #
+            # **중첩한다.** `nested_smart_tags.docx` 가 그 꼴이고
+            # `_inlines` 가 재귀라 저절로 풀린다.
+            #
+            # `w:ins` 와 **같은 꼴로 묶지 않는다** — 그쪽은 변경 추적의
+            # 정책 판단(D-81)이고 이쪽은 꾸밈 없는 포장이다. 한 분기로
+            # 합치면 `w:del`·`w:moveFrom` 을 버리는 근거가 흐려진다
+            inner, inner_marks, inner_events = _inlines(child, inside_link)
+            step = sum(len(ir0.text_of(one)) for one in inner)
+            marks.extend(base + off for off in inner_marks)
+            events.extend(_lift(inner_events, base))
+            out.extend(inner)
+            base += step
+        elif child.tag in (W + "ins", W + "moveTo"):
+            # **변경 추적 — "모든 변경 수락" 기준으로 읽는다**
+            # (사용자 결정 2026-12-03 · D-81).
+            #
+            #     w:ins · w:moveTo        최종본에 **있는** 글자 → 통과
+            #     w:del · w:moveFrom      최종본에 **없는** 글자 → 버린다
+            #
+            # 뒤의 둘에 분기를 두지 않는 것이 그 결정이다. `w:del` 안의
+            # 글자는 `w:delText` 라서 `_run` 이 애초에 읽지 않지만,
+            # `w:moveFrom` 안은 `w:t` 라서 **분기가 없는 것이 곧 정책**
+            # 이다. 실측 `w:ins` 129건·9문서·570자 · `w:moveTo` 2건·
+            # 2문서·138자 · `w:moveFrom` 2건·2문서·138자 (`T3_wrap.txt`).
+            #
+            # `w:fldSimple` 과 같은 **투명한 포장**이므로 자식을 그대로
+            # 통과시킨다 — 글자가 겉 문단의 `text` 에 들어와야 한다
+            inner, inner_marks, inner_events = _inlines(child, inside_link)
+            step = sum(len(ir0.text_of(one)) for one in inner)
+            marks.extend(base + off for off in inner_marks)
+            events.extend(_lift(inner_events, base))
+            out.extend(inner)
+            base += step
         elif child.tag == W + "fldSimple":
             # **투명한 포장이다** — 결과 글자가 문단 글자에 들어와야 한다.
             # 분기가 없어 글자를 잃고 있었다 (코퍼스 본문 0건 · 파트 4건)
@@ -485,7 +545,155 @@ def _ref(ident: str) -> ir0.StyleRef:
                         outline=found.outline,
                         size=found.size, bold=found.bold,
                         space_before=found.space_before,
-                        keep_next=found.keep_next, broken=found.broken)
+                        keep_next=found.keep_next,
+                        page_break_before=found.page_break_before,
+                        num_id=found.num_id, num_ilvl=found.num_ilvl,
+                        broken=found.broken)
+
+
+def _format(found) -> ir0.ParaFormat:
+    """`styles.Style` 의 서식 필드를 IR₀ 의 `ParaFormat` 으로 (D-157)."""
+    return ir0.ParaFormat(before=found.space_before, after=found.space_after,
+                          line=found.line, line_rule=found.line_rule,
+                          left=found.ind_left, right=found.ind_right,
+                          first_line=found.ind_first_line,
+                          hanging=found.ind_hanging)
+
+
+def _para_ref(ident: str) -> ir0.StyleRef:
+    """문단의 스타일 — `_ref` 에 **문단 서식 사슬 값**을 더한다 (D-157).
+
+    pStyle 이 없거나 styles.xml 에 없는 스타일을 가리키면 그 값은 **기본 문단
+    스타일**(`w:default` 가 켜진 첫 문단 스타일)의 사슬에서 온다 — Word 가 그
+    문단에 거는 스타일이다. **`_ref` 의 다른 필드는 그대로 둔다** — `name` ·
+    `size` · `space_before` 는 판정(D0 · 제목)이 읽고, 그 값을 바꾸는 것은 이
+    결정의 범위가 아니다.
+    """
+    ref = _ref(ident)
+    own = ident if _STYLES.known(ident) else _STYLES.default_para
+    if not own:
+        return ref
+    return dataclasses.replace(ref, format=_format(_STYLES.resolve(own)),
+                               default=own == _STYLES.default_para)
+
+
+def _table_styles():
+    """표 스타일의 테두리 선언을 IR₀ 로 **전사한다** (D-90).
+
+    패스는 IR₀ 만 받으므로(`pipeline.run`) 재료가 여기 있어야 한다.
+    **담기만 하고 계산하지 않는다** — `basedOn` 사슬을 걷는 순서와 층을
+    덮는 규칙이 곧 정책이고 그것은 패스의 일이다 (AGENTS §4).
+
+    `w:tblStylePr` 는 **문서 순서로** 담는다. 종류의 우선은 ECMA-376 이
+    정하지만 그 목록도 패스가 가진다 — 여기서 정렬하면 reader 가 우선을
+    정하는 셈이 된다.
+    """
+    out = []
+    for ident, based, node in _STYLES.table_nodes:
+        cond = []
+        for part in node.findall(W + "tblStylePr"):
+            kind = part.get(W + "type", "")
+            if not kind:
+                continue
+            cond.append((kind, _props(part)))
+        out.append(ir0.TableStyle(ident=ident, based=based,
+                                  props=_props(node),
+                                  cond=tuple(cond),
+                                  default=bool(ident) and
+                                  ident == _STYLES.default_table))
+    return tuple(out)
+
+
+def _lvl_indents(data: Optional[bytes]) -> Dict[Tuple[str, int],
+                                                 ir0.ParaFormat]:
+    """수준마다 `w:lvl/w:pPr/w:ind` — `{(numId, ilvl): ParaFormat}` (D-157).
+
+    **가까운 선언이 이긴다.** `w:num/w:lvlOverride/w:lvl` 이 있으면 그 정의가
+    `abstractNum` 의 수준을 **통째로** 대신한다(ECMA-376 Part 1
+    `w:lvlOverride`) — 들여쓰기가 없는 정의면 그 수준의 들여쓰기도 없다.
+    `numbering.Numbering` 은 들여쓰기를 읽지 않으므로 여기서 읽는다.
+    같은 번호가 둘이면 뒤의 것이다 — `Numbering` 과 같다.
+    """
+    root = None
+    if data:
+        try:
+            root = ET.fromstring(data)
+        except ET.ParseError:
+            root = None
+    if root is None:
+        return {}
+
+    def form(lvl):
+        left, right, first, hanging = indent(lvl.find(W + "pPr/" + W + "ind"))
+        return ir0.ParaFormat(left=left, right=right, first_line=first,
+                              hanging=hanging)
+
+    abstract: Dict[str, Dict[int, ir0.ParaFormat]] = {}
+    for node in root.findall(W + "abstractNum"):
+        levels = {}
+        for lvl in node.findall(W + "lvl"):
+            index = _int(lvl.get(W + "ilvl"))
+            if index is not None:
+                levels[index] = form(lvl)
+        abstract[node.get(W + "abstractNumId", "")] = levels
+    nums: Dict[str, Dict[int, ir0.ParaFormat]] = {}
+    for node in root.findall(W + "num"):
+        base = node.find(W + "abstractNumId")
+        levels = dict(abstract.get(base.get(W + "val", "")
+                                   if base is not None else "", {}))
+        for item in node.findall(W + "lvlOverride"):
+            index = _int(item.get(W + "ilvl"))
+            lvl = item.find(W + "lvl")
+            if index is not None and lvl is not None:
+                levels[index] = form(lvl)
+        nums[node.get(W + "numId", "")] = levels
+    return {(ident, index): one for ident, levels in nums.items()
+            for index, one in levels.items()}
+
+
+def _num_defs(data: Optional[bytes]):
+    """`numbering.xml` 을 IR₀ 로 **전사한다** (S-1).
+
+    패스는 IR₀ 만 받으므로(`pipeline.run`) 재료가 여기 있어야 한다.
+    **담기만 하고 계산하지 않는다** — 카운터도 `%n` 치환도 패스의 일이다.
+
+    `numId` 순서로 낸다 — `set` 순회를 출력에 쓰지 않는다 (AGENTS §2-3).
+    """
+    indents = _lvl_indents(data)
+    out = []
+    for num_id in sorted(_NUMBERING.ids(), key=lambda s: (len(s), s)):
+        levels = _NUMBERING.levels(num_id)
+        # 수준을 가져온 `numId` — `numStyleLink` 를 따라가면 그쪽이다
+        source = num_id
+        # **`w:numStyleLink` 를 따라간다.** 수준이 비어 있고 링크가 있으면
+        # 그 스타일이 가리키는 `numId` 의 수준을 쓴다 — 선언을 따라가는
+        # 것이고 추론이 아니다. 실측: `pc_productivity_vol3` 의 164문단이
+        # 이 경로이고, 따라가지 않으면 번호가 통째로 빈다
+        seen = set()
+        ident = _NUMBERING.link_of(num_id) if not levels else ""
+        while ident and ident not in seen and len(seen) < 8:
+            seen.add(ident)
+            other = _STYLES.resolve(ident).num_id
+            if not other:
+                break
+            levels = _NUMBERING.levels(other)
+            if levels:
+                source = other
+                break
+            ident = _NUMBERING.link_of(other)
+        out.append(ir0.NumDef(
+            num_id=num_id,
+            abstract=_NUMBERING.abstract(num_id),
+            levels=tuple(
+                ir0.NumLevel(ilvl=index, start=one.start,
+                             start_override=one.start_override,
+                             fmt=one.fmt, text=one.text,
+                             restart=one.restart, legal=one.legal,
+                             suffix=one.suffix, style=one.style,
+                             ind=indents.get((source, index),
+                                             ir0.ParaFormat()))
+                for index, one in sorted(levels.items()))))
+    return tuple(out)
 
 
 def _paragraph(node: ET.Element) -> ir0.Paragraph:
@@ -507,7 +715,8 @@ def _paragraph(node: ET.Element) -> ir0.Paragraph:
                                           for one in inlines))
     return ir0.Paragraph(
         inlines=inlines, page_marks=marks, fields=fields, bookmarks=books,
-        style=_ref(style.get(W + "val", "") if style is not None else ""),
+        style=_para_ref(style.get(W + "val", "") if style is not None
+                        else ""),
         outline=_int(outline.get(W + "val") if outline is not None else None),
         numbering=numbering, props=props)
 
@@ -612,6 +821,29 @@ def _sdt(node: ET.Element, boxes: bool = False) -> ir0.Sdt:
 MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
 
 
+def _embed(node: ET.Element) -> Optional[ir0.Embed]:
+    """`w:object` → `ir0.Embed`. **계산하지 않고 옮겨 적는다.**
+
+    `o:OLEObject` 가 없으면 개체가 아니다 — VML 도형만 든 `w:object` 가
+    그렇고, 그 경로는 F-4 다.
+    """
+    ole = node.find(O + "OLEObject")
+    if ole is None:
+        return None
+    rid = ole.get(R + "id", "")
+    found = _RELS.target(rid)
+    shot = ""
+    for picture in node.iter(V + "imagedata"):
+        got = _RELS.target(picture.get(R + "id", ""))
+        shot = got.path or got.url
+    return ir0.Embed(prog_id=ole.get("ProgID", ""),
+                     kind=ole.get("Type", "") or "Embed",
+                     rid=rid,
+                     target=found.path or found.url,
+                     external=found.external,
+                     preview=shot)
+
+
 def _textboxes(para: ET.Element) -> List[ET.Element]:
     """그 문단에 앵커된 `w:txbxContent`. **`mc:Fallback` 쪽은 뺀다** (D-53).
 
@@ -637,28 +869,43 @@ def _textboxes(para: ET.Element) -> List[ET.Element]:
     return out
 
 
+def _boxed(para: ET.Element, at: int, boxes: bool) -> List[ir0.Block]:
+    """그 문단에 앵커된 상자의 블록. `at` 은 **앵커 문단의 색인**이다.
+
+    **선형화 규칙** — 블록은 문단 안에 들어갈 수 없으므로 담고 있는 문단
+    **바로 뒤**에 펼친다. 화면 위치로 순서를 바꾸지 않는다 (D-53).
+
+    본문(`_blocks`)과 파트(`_blocks_of`)가 **같은 함수를 쓴다.** 두 벌로
+    적었을 때 파트 쪽에 분기가 없어 201문단을 잃었다 (F-36).
+
+    `box` 는 `_textboxes` 가 내는 순서의 색인이다 (D-138). 안쪽 상자의
+    블록도 여기서 `anchor` 와 함께 **바깥 번호로 덮인다** — 안쪽 상자는
+    바깥 상자의 내용으로 접힌다.
+    """
+    out: List[ir0.Block] = []
+    if not boxes:
+        return out
+    for number, box in enumerate(_textboxes(para)):
+        for block in _blocks(box, boxes):
+            out.append(dataclasses.replace(block, origin="textbox",
+                                           anchor=str(at), box=str(number))
+                       if hasattr(block, "origin") else block)
+    return out
+
+
 def _blocks(owner: ET.Element,
             boxes: bool = False) -> Tuple[ir0.Block, ...]:
     """블록 열. `boxes` 가 참이면 **텍스트 상자를 펼친다** (D-53).
 
-    `boxes` 를 본문 쪽에서만 참으로 준다 — 머리말·꼬리말·각주의 상자는
-    지금 정책대로 버린다 (`AGENTS.md` §5 가 그 파트를 버린다).
+    본문과 파트 둘 다 참으로 준다. 파트에서 끄면 **상자 안 문단이 IR₀ 에
+    아예 오지 않는다** — reader 의 "원본 정보를 손실 없이 옮긴다" 를 깨는
+    것이고, 출력하지 않는 것은 뒤 단계(`emit`)의 정책이다 (F-36).
     """
     out: List[ir0.Block] = []
     for child in owner:
         if child.tag == W + "p":
             out.append(_paragraph(child))
-            if not boxes:
-                continue
-            # **선형화 규칙** — 블록은 문단 안에 들어갈 수 없으므로 담고
-            # 있는 문단 **바로 뒤**에 펼친다. 화면 위치로 순서를 바꾸지
-            # 않는다
-            where = str(len(out) - 1)
-            for box in _textboxes(child):
-                for block in _blocks(box, boxes):
-                    out.append(dataclasses.replace(
-                        block, origin="textbox", anchor=where)
-                        if hasattr(block, "origin") else block)
+            out.extend(_boxed(child, len(out) - 1, boxes))
         elif child.tag == W + "tbl":
             out.append(_table(child, boxes))
         elif child.tag == W + "sdt":
@@ -668,7 +915,7 @@ def _blocks(owner: ET.Element,
     return tuple(out)
 
 
-def _part_blocks(root: ET.Element) -> Tuple[ir0.Block, ...]:
+def _part_blocks(root: ET.Element):
     """파트 루트에서 블록을 거둔다.
 
     `header1.xml`·`footer1.xml` 은 루트 직속이 `w:p` 지만,
@@ -677,21 +924,37 @@ def _part_blocks(root: ET.Element) -> Tuple[ir0.Block, ...]:
     실측: 세 문서에서 각주 각 4문단.
     """
     out: List[ir0.Block] = []
+    notes: List[ir0.Note] = []
     for child in root:
         if child.tag in (W + "footnote", W + "endnote", W + "comment"):
-            out.extend(_blocks(child))
+            # **id 를 지킨다** (D-62 · F-1). 래퍼를 펴면서 버리면 참조와
+            # 정의를 짝지을 근거가 사라지고, 뒤 단계가 위치로 메우게 된다
+            #
+            # **상자를 펼친다** (F-36). `anchor` 는 **래퍼 안 색인**이다 —
+            # `w:footnote` 가 그 블록을 담은 컨테이너다
+            inner = tuple(_blocks(child, True))
+            notes.append(ir0.Note(ident=child.get(W + "id", ""),
+                                  blocks=inner))
+            out.extend(inner)
         else:
-            out.extend(_blocks_of(child))
-    return tuple(out)
+            out.extend(_blocks_of(child, True, len(out)))
+    return tuple(out), tuple(notes)
 
 
-def _blocks_of(child: ET.Element) -> List[ir0.Block]:
+def _blocks_of(child: ET.Element, boxes: bool = False,
+               at: int = 0) -> List[ir0.Block]:
+    """파트 루트의 자식 하나를 블록으로. `at` 은 **담길 컨테이너 안 색인**.
+
+    `_blocks` 와 같은 분기를 쓴다 — 셋 다 `boxes` 를 넘기지 않아 파트 안
+    상자 문단 201개가 IR₀ 에 오지 않았다 (F-36 · 직속 198 · 표 칸 2 ·
+    `sdt` 1).
+    """
     if child.tag == W + "p":
-        return [_paragraph(child)]
+        return [_paragraph(child)] + _boxed(child, at, boxes)
     if child.tag == W + "tbl":
-        return [_table(child)]
+        return [_table(child, boxes)]
     if child.tag == W + "sdt":
-        return [_sdt(child)]
+        return [_sdt(child, boxes)]
     return []
 
 def _int_attr(node: Optional[ET.Element], name: str, fallback: int) -> int:
@@ -821,7 +1084,8 @@ def parse(src: str) -> ir0.Document:
     global _STYLES
     _STYLES = Styles(_read(src, "word/styles.xml"))
     global _NUMBERING
-    _NUMBERING = Numbering(_read(src, "word/numbering.xml"))
+    numbering = _read(src, "word/numbering.xml")
+    _NUMBERING = Numbering(numbering)
     global _RELS
     # 파트마다 따로 있다. 실측상 파트 안의 Drawing·Hyperlink 는 0 건이라 지금
     # 쓰이는 것은 `document.xml.rels` 뿐이지만, 같은 코드를 파트마다 적용하는
@@ -871,11 +1135,12 @@ def parse(src: str) -> ir0.Document:
         # **루트마다 필드 스택과 책갈피 대기열을 비운다** (F8-1) — 본문에서
         # 열린 필드가 파트로 새면 구간이 엉킨다
         _reset_marks()
-        blocks = _part_blocks(sub)
+        blocks, notes = _part_blocks(sub)
         tail = list(_hangs())
         parts.append(ir0.Part(name=path,
                               kind=_RELS.target(rid).kind,
-                              blocks=blocks))
+                              blocks=blocks,
+                              notes=notes))
         hangs.extend(tail)
 
     _reset_marks()
@@ -886,4 +1151,7 @@ def parse(src: str) -> ir0.Document:
                         parts=tuple(parts), props=_doc_props(src),
                         bookmarks=tuple(hangs),
                         source=name + ".docx" if os.path.isdir(src) else name,
-                        default_size=_STYLES.default_size)
+                        default_size=_STYLES.default_size,
+                        numbering_defs=_num_defs(numbering),
+                        table_styles=_table_styles(),
+                        para_defaults=_format(_STYLES.defaults))

@@ -61,8 +61,8 @@ def parts(doc: ir0.Document) -> Tuple[Site, ...]:
     경로에 파트 이름을 접두어로 둔다 — `word/header1.xml[0]`. 본문 경로
     (`body[0]`)와 섞이지 않게 하고, `container` 가 `Part.kind` 에서 온다.
 
-    DLA 가 이것을 덮지 않으면 **머리말의 분류 표시가 라벨 없이 남는다** —
-    frontmatter 추출이 그 값을 요구한다. 실측: 파트 15 개 · 문단 18 개.
+    DLA 가 이것을 덮지 않으면 **머리말의 분류 표시가 라벨 없이 남는다**.
+    실측: 파트 15 개 · 문단 18 개.
     """
     out = []
     for part in doc.parts:

@@ -29,7 +29,10 @@ def convert(src: str, media: str = "media"):
     result = materialize.apply(labels.refined, labels.tables,
                                walk.tables(doc),
                                pages=labels.pages1)
-    out = emit.render(doc, labels, result, prefix=media)
+    # 그림 이름의 확장자를 바이트 머리로 정한다 (F-43) — 바이트는 아래와
+    # **같은 길**(`parse.part`)로 읽는다
+    out = emit.render(doc, labels, result, prefix=media,
+                      read=lambda target: parse.part(src, target))
 
     # **`parse.part` 로 꺼낸다.** `zipfile` 만 쓰면 풀어놓은 OOXML 트리에서
     # 미디어가 하나도 안 나온다 — 하네스가 그 모양으로 넘긴다.

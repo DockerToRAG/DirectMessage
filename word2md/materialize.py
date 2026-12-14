@@ -4,7 +4,7 @@
 명세: `02_docs/spec/materialize.md`.
 
 ```
-IR₀  →  DLA(라벨)  →  IR₁(평면)  →  **여기**  →  트리  →  Emitter
+IR₀  →  DLA(라벨)  →  태그 열  →  **여기**  →  IR₁(트리)  →  Emitter
 ```
 
 ## 선언적 배치
@@ -15,11 +15,12 @@ IR₀  →  DLA(라벨)  →  IR₁(평면)  →  **여기**  →  트리  →  
 
 인접과 정위치 판정은 **원문 순서** 기준이다.
 
-## 합성 노드를 만들지 않는다
+## 잎은 IR₀ 에서만 온다
 
-IR₀ 에 없는 노드를 만들면 I2 의 `IR₀ 에 없는 경로` 와 I4 의 추적성이 동시에
-걸린다. 필요한 것은 노드가 아니라 **맥락**이고, 맥락은 `attrs` 로 간다
-(명세 §1-1 attrs 경계 원칙).
+**잎은 IR₀ 에서만 온다. 그릇(Section · Title · 나뉜 표 · 상자 묶음)은 만들 수
+있다.** IR₀ 에 없는 잎을 만들면 I2 의 `IR₀ 에 없는 경로` 와 I4 의 추적성이
+동시에 걸린다. 필요한 것은 새 잎이 아니라 **맥락**이고, 맥락은 `attrs` 로
+간다 (명세 §1-1 attrs 경계 원칙).
 
 ## 지금은 항등이다
 
@@ -34,15 +35,20 @@ from __future__ import annotations
 import collections
 import dataclasses
 import re
-from typing import Dict, List, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import canon as _canon
+from . import grid as _grid
 from . import ir0
 from .dla import refined
 from .dla import stats as _stats
+from .ir1 import tree as _tree
 
 # 셀 경로의 마지막 칸 — `body[75].r2c1` → (`body[75]`, 2, 1)
 _CELL = re.compile(r"^(.*)\.r(\d+)c(\d+)$")
+# 본문 블록 `w:sdt` 의 안쪽 경로 — `body[3]sdt[0]` · `body[3]sdt[0]sdt[1]` ·
+# `body[3]sdt[0].r0c0[0]`. `group(1)` 이 그 `Sdt` 블록 자신의 경로(`body[3]`)다
+_IN_SDT = re.compile(r"^(body\[\d+\])sdt")
 
 # `Move.reason` 의 **닫힌 집합**. 네 가지 중 하나로 설명되지 않는 이동은
 # 규칙이 없는 이동이므로 일어나서는 안 된다.
@@ -67,14 +73,62 @@ class Move:
             raise ValueError("모르는 이유: %s" % self.reason)
 
 
+# `Reshape` 의 종류와 그 까닭 — **둘 다 닫힌 집합**이다. 여기 없는 종류나
+# 까닭으로 설명되는 변형은 규칙이 없는 변형이므로 일어나서는 안 된다.
+#
+#     unwrap     풀리는 표 (D-91 · D-145). 까닭은 **어느 갈래로 풀렸는가** —
+#                `tree._unwrapped` 가 푸는 갈래 넷이다. 퇴화 표는 DLA 가
+#                적은 사유(`TableLabel.unwrap_why`), 격자 · 키-값 표는 그 종류
+#     edge_row   표 묶음 밖에 놓이는 가장자리 행 (D-48 규칙 1 · D-146)
+#     split      표를 나누는 묶음 — 그 묶음의 행이 조각 사이에 놓인다 (D-130)
+#     box_group  닻 문단 하나에 붙은 글상자를 상자 묶음 하나로 (D-138) —
+#                무엇을 은 닻 문단 경로다
+RESHAPES = {
+    "unwrap": ("(가) 1×1", "(나) 정렬용", "grid", "key_value"),
+    "edge_row": ("D-48 규칙 1",),
+    "split": ("D-130",),
+    "box_group": ("D-138",),
+}
+
+
+@dataclasses.dataclass(frozen=True)
+class Reshape:
+    """순서를 바꾸지 않는 구조 변형 하나 (D-141 보류 · 회의록 §3 끝).
+
+    **무엇을**(`path` — IR₀ 의 표 경로 · `rows` — 그 표의 행. 상자 묶음은 닻
+    문단 경로) · **어떻게**(`kind`) · **왜**(`why`). 순서를 바꾸지 않으므로
+    `Move` 가 아니다 — 잎 순서는 그대로이고 IR₁ 의 묶음 모양만 바뀐다.
+
+    **출력(ℓ · E)은 이 기록을 읽지 않는다** (지시문 §4). 읽는 곳은 검사기
+    (`04_check/ir1.py`)이고, 트리가 기록대로 변형됐는지 견준다.
+    """
+
+    path: str
+    kind: str
+    why: str
+    rows: Tuple[int, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.kind not in RESHAPES:
+            raise ValueError("모르는 구조 변형: %s" % self.kind)
+        if self.why not in RESHAPES[self.kind]:
+            raise ValueError("모르는 까닭: %s · %s" % (self.kind, self.why))
+
+
 @dataclasses.dataclass(frozen=True)
 class Result:
-    """Materialize 의 산출물. **순서와 그 순서를 설명하는 기록.**"""
+    """Materialize 의 산출물. **순서와 그 순서를 설명하는 기록**, 그리고 트리."""
 
     nodes: Tuple[refined.Node, ...] = ()
     moves: Tuple[Move, ...] = ()
+    # 순서를 바꾸지 않는 구조 변형의 기록 — `moves` 와 나란히 둔다
+    # (D-141 보류). 출력은 읽지 않는다
+    reshapes: Tuple[Reshape, ...] = ()
     # 규칙이 자리를 찾지 못한 곳. 진단으로 간다 — 추측으로 메우지 않는다
     notes: Tuple[str, ...] = ()
+    # IR₁ — 최종 태그 열(`nodes`)을 묶은 트리. **여기서 한 번 만든다**
+    # (D-127). Emitter 와 검사기는 다시 만들지 않고 이것을 읽는다
+    tree: Optional[_tree.Group] = None
 
 
 def span(order: Sequence[str], path: str) -> List[str]:
@@ -234,7 +288,7 @@ def _anchor(nodes: List[refined.Node],
 
     ## 왜 노드를 쪼개지 않는가
 
-    쪼개면 IR₀ 에 없는 노드가 생기고 I2 의 `IR₀ 에 없는 경로` 와 I4 의
+    쪼개면 IR₀ 에 없는 잎이 생기고 I2 의 `IR₀ 에 없는 경로` 와 I4 의
     추적성이 동시에 걸린다 (명세 §1-1). 필요한 것은 노드가 아니라 **맥락**이고,
     맥락은 `attrs` 로 간다. Emitter 는 자기 노드의 `attrs` 만 읽어 두 블록으로
     낸다.
@@ -279,7 +333,8 @@ def _extract_nested(nodes: List[refined.Node], tables, tsites,
     표를 셀 안에 두면 GFM 으로 낼 수 없고, 셀 안에서 평탄화하면 행·열 관계가
     한 칸에 뭉개진다. 꺼내는 것이 **둘 다 피하는 유일한 길**이다.
 
-    **합성 노드를 만들지 않는다.** 맥락은 `attrs` 로 간다 (명세 §1-1).
+    **새 잎을 만들지 않는다** — 잎은 IR₀ 에서만 온다. 맥락은 `attrs` 로
+    간다 (명세 §1-1).
 
         추출한 표        origin_number · origin_seq · origin_row · origin_col
         앞 문단          ref_to
@@ -287,6 +342,13 @@ def _extract_nested(nodes: List[refined.Node], tables, tsites,
     `attrs` 가 (이름, 값) 쌍이므로 `origin` 을 평평하게 펴서 적는다. 덤프에서
     읽기 쉽고 정렬이 결정적이다.
     """
+    # **표로 나가는 표**의 경로 — 풀리지 않는 표다 (D-91). 풀지는
+    # `tree._unwrapped` **한 곳**이 정한다 — IR₁ 이 표 묶음을 지을 때 쓰는
+    # 그 함수다. 두 벌이면 한쪽만 고쳐진다. 전에는 `data` 뿐이어서 퇴화
+    # 표가 표로 남자 그 안의 중첩 표가 꺼내지지 않고 **글자가 사라졌다** —
+    # I8 이 2건으로 잡았다 (`textbox-table` 의 `InnerA1`·`InnerB1`)
+    as_table = {node.path for node in nodes
+                if node.tag == "table" and not _tree._unwrapped(node)}
     kind = {item.path: item.kind for item in tables}
     shape = {site.path: site.table for site in tsites}
     number = {node.target: _attr(node, "number")
@@ -303,8 +365,8 @@ def _extract_nested(nodes: List[refined.Node], tables, tsites,
         if not cell:
             continue                       # 셀 안이 아니다 — 최상위 표
         outer = cell.group(1)
-        if kind.get(outer) != "data":
-            continue                       # 명세는 `data` 만 다룬다
+        if outer not in as_table:
+            continue                       # 풀리는 표 — 셀이 블록이 된다
         seen[outer] += 1
         plan.append((node, outer, int(cell.group(2)), int(cell.group(3)),
                      seen[outer]))
@@ -434,10 +496,15 @@ def _rowwise(nodes: List[refined.Node]) -> List[refined.Node]:
         if node.tag == "table":
             if node.detail == "key_value":
                 extra = (("row_join", "1"),)
-            elif node.detail in _DEGEN:
+            elif node.detail in _DEGEN and _tree._unwrapped(node):
                 # **퇴화 표도 행을 묶는다** (U-2 규칙 ② · D-73). `row_pipe`
                 # 가 "이을 때 `' | '` 로 잇는다" 를 말한다 — 이을지 말지는
                 # Emitter 가 칸마다의 블록 수를 보고 정한다
+                #
+                # **풀리는가를 함께 본다** (D-91 · D-92) — 판정은
+                # `tree._unwrapped` 한 곳이다. U-2 ② 는 **(가)·(나)로 풀리는
+                # 표에만** 적용된다 — 표로 남는 퇴화 표에 이 표시를 실으면
+                # 행이 `' | '` 로 이어진 **한 칸**이 되어 GFM 표가 깨진다
                 extra = (("row_join", "1"), ("row_pipe", "1"))
         out.append(dataclasses.replace(
             node, attrs=tuple(sorted(node.attrs + extra))) if extra else node)
@@ -445,22 +512,28 @@ def _rowwise(nodes: List[refined.Node]) -> List[refined.Node]:
 
 
 def _plan(table, edge, full, reasons=None) -> Dict[str, str]:
-    """R1 의 계획. **사이의 전폭 행에서는 자르지 않는다** (D-48).
+    """R1 의 계획. **사이의 전폭 행에서는 자르지 않는다** (D-48) — 위·아래
+    열 경계가 서로 포함 관계가 아닐 때만 나눈다 (D-130 · `_splits`).
 
     자르려면 뒤 조각의 **머리**를 알아야 하고, 머리 판정이 불안정한 한
     자르기는 추론을 늘린다. 실측으로 겪은 네 갈래가 전부 "사이에서 자른다"
-    에서 나왔다 (`DECISIONS.md` D-48 의 A~D).
+    에서 나왔다 (`DECISIONS.md` D-48 의 A~D). 열 구조가 다르면 아래 조각이
+    위 머리를 쓰지 않으므로 나눠도 머리 판정이 필요 없다 (D-130).
 
-    싣는 것 셋. `own`·`carry`·`thin`·`r1_head`·`r1_line` 은 **없다.**
+    싣는 것. `own`·`carry`·`thin`·`r1_head`·`r1_line` 은 **없다.**
 
         r1_cut    문단으로 꺼낼 행 — 맨 앞·맨 뒤의 전폭 행 (내용 있음)
         r1_drop   버릴 행 — 맨 앞·맨 뒤의 전폭 행 (빈 행)
         r1_keep   표 안에 남기고 **글자를 한 번만** 낼 전폭 행 (사이의 전부)
+        r1_split  표를 나누는 행 — 나누는 묶음의 전폭 행 전부 (빈 것 포함)
+        r1_rows   표의 행 수 — 나눌 때만. 마지막 조각이 어디까지인지
+                  IR₁ 이 이 값으로 안다 (조각은 담는 행을 밝힌다)
 
     사이의 **빈** 전폭 행은 아무 표시도 하지 않는다 — 표 안의 빈 행으로
-    그대로 둔다. 되풀이해도 전부 빈 칸이라 출력이 같다.
+    그대로 둔다. 되풀이해도 전부 빈 칸이라 출력이 같다. 나누는 묶음의 빈
+    행은 `r1_split` 이다 — 표 밖이고 낼 글자가 없다.
 
-    `reasons` 를 주면 `(행, 사유)` 를 담는다. `edge`·`keep` **둘**이고
+    `reasons` 를 주면 `(행, 사유)` 를 담는다. `edge`·`keep`·`split` 이고
     측정용이다.
 
     ## 가장자리를 **읽는다** (T2-2 · D-50)
@@ -475,6 +548,7 @@ def _plan(table, edge, full, reasons=None) -> Dict[str, str]:
         · 전폭 행을 **행 밖 칸(`·`)을 고려해** 인식한다 (F-25 의 4표)
     """
     cut, drop, keep = [], [], []
+    split = _splits(table, edge, full)
     for index in range(len(table.rows)):
         content = any(_canon.filled(cell)
                       for cell in table.rows[index].cells)
@@ -484,6 +558,10 @@ def _plan(table, edge, full, reasons=None) -> Dict[str, str]:
                 reasons.append((index, "edge"))
             continue
         if index not in full:
+            continue
+        if index in split:                                  # D-130
+            if reasons is not None:
+                reasons.append((index, "split"))
             continue
         if reasons is not None:                             # 규칙 2
             reasons.append((index, "keep"))
@@ -497,6 +575,60 @@ def _plan(table, edge, full, reasons=None) -> Dict[str, str]:
         out["r1_drop"] = ",".join(str(i) for i in drop)
     if keep:
         out["r1_keep"] = ",".join(str(i) for i in keep)
+    if split:
+        out["r1_split"] = ",".join(str(i) for i in split)
+        out["r1_rows"] = str(len(table.rows))
+    return out
+
+
+def _splits(table, edge, full) -> List[int]:
+    """표를 나누는 행 (D-130). 격자는 **`canon` 한 벌**이다.
+
+        가운데 전폭 행  D1 이 낸 `full` 가운데 첫 본문 행과 마지막 본문 행
+                        사이의 것 (D-50 — 다시 세지 않는다. 가장자리 `edge`
+                        밖이 곧 첫 ~ 마지막 본문 행이다)
+        묶음            연속한 가운데 전폭 행
+        위 구역         첫 본문 행(또는 직전에 나눈 묶음 다음 행)부터 이 묶음
+                        앞까지 — **누적**한다. 머리 행이 위 구역에 있어야
+                        "아래가 머리에 묶여 있는가" 를 본다
+        아래 구역       이 묶음 다음 행부터 다음 묶음 앞까지 (마지막 묶음이면
+                        마지막 본문 행까지)
+        열 경계         구역의 행마다 원점이 바뀌는 자리(`canon.row_bounds`)
+                        의 합집합
+        나눈다          위 ⊄ 아래 ∧ 아래 ⊄ 위
+
+    같다 · 아래 ⊂ 위(병합 · 소계로 줄었다) · 위 ⊂ 아래(아래가 위 칸을 잘게
+    나눠 쓴다)는 지금처럼 표 안에 둔다 (D-48). `grid.columns` 를 쓰지
+    않는다 — `gridSpan` 기준이라 병합의 원점을 보지 않는다.
+    """
+    inner = [r for r in range(len(table.rows)) if r not in edge]
+    bands: List[List[int]] = []
+    for row in inner:
+        if row not in full:
+            continue
+        if bands and bands[-1][-1] + 1 == row:
+            bands[-1].append(row)
+        else:
+            bands.append([row])
+    if not bands:
+        return []
+    mark, origin, width, _note = _canon.build(table)
+
+    def cols(rows) -> set:
+        found = {0, width}
+        for row in rows:
+            found.update(_canon.row_bounds(mark[row], origin[row], width))
+        return found
+
+    out: List[int] = []
+    start = inner[0]
+    for at, band in enumerate(bands):
+        stop = bands[at + 1][0] if at + 1 < len(bands) else inner[-1] + 1
+        upper = cols(range(start, band[0]))
+        lower = cols(range(band[-1] + 1, stop))
+        if not upper <= lower and not lower <= upper:
+            out.extend(band)
+            start = band[-1] + 1
     return out
 
 
@@ -543,6 +675,11 @@ def _carry_pages(nodes, pages):
 
     **자리를 옮긴 노드는 원래 위치의 쪽을 유지한다** — 여기서 싣는 값이
     `P₁` 이 준 그대로이고, `_arrange`·`_anchor` 가 옮겨도 속성은 따라간다.
+
+    **블록 `Sdt` 의 라벨은 그 안쪽 첫 노드가 싣는다** (F-113). 라벨은
+    본문 블록(`body[N]`)에 붙는데 IR₁ 에는 `Sdt` 자신의 노드가 없고 안쪽
+    블록(`body[N]sdt[k]`)만 있다 — 싣지 않으면 그 `Sdt` 가 연 쪽과 걸친 쪽의
+    표식이 사라진다. 첫 노드는 문서 순서로 첫째다(`nodes` 의 차례).
     """
     if not pages:
         return nodes
@@ -567,8 +704,14 @@ def _carry_pages(nodes, pages):
         # 시작하는 블록이 없으므로 표식을 낼 자리가 없다.
         previous = max(previous, label.page)
     out = []
+    wrapped: set = set()             # 안쪽 첫 노드를 이미 만난 `Sdt` 블록
     for node in nodes:
         extra = opens.get(node.path)
+        found = _IN_SDT.match(node.path)
+        if extra is None and found and found.group(1) not in wrapped:
+            extra = opens.get(found.group(1))
+        if found:
+            wrapped.add(found.group(1))
         if extra:
             node = dataclasses.replace(
                 node, attrs=tuple(sorted(node.attrs + extra)))
@@ -610,7 +753,133 @@ def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
                        reason=reason)
                   for path, reason in sorted(record,
                                              key=lambda x: (last[x[0]], x[1])))
-    return Result(nodes=tuple(final), moves=moves, notes=tuple(notes))
+    done = tuple(final)
+    sites = {getattr(site, "path", ""): getattr(site, "table", None)
+             for site in tsites}
+    return Result(nodes=done, moves=moves, notes=tuple(notes),
+                  reshapes=_reshapes(done, tables),
+                  tree=_laid(_tree.build(done), sites,
+                             {node.path: node for node in done}))
+
+
+def _laid(group: _tree.Group, sites, nodes) -> _tree.Group:
+    """표 묶음마다 **병합 원형**을 싣는다 (D-136). 묶음 모양 · 순서는 그대로다.
+
+    묶는 것은 `ir1/tree.py` 이고 그 모듈은 IR₀ 를 읽지 않는다. 원형은 IR₀
+    기하에서 오므로 IR₀ 표(`tsites`)를 가진 M 이 트리를 다 지은 뒤에 싣는다.
+    IR₀ 표를 받지 못한 표 묶음은 원형이 없고, ℓ 은 원형이 없는 표를 내지
+    않는다.
+    """
+    kids = [_laid(item, sites, nodes) if isinstance(item, _tree.Group)
+            else item for item in group.members]
+    extra = {}
+    if any(new is not old for new, old in zip(kids, group.members)):
+        extra["members"] = tuple(kids)
+    if group.kind == "table" and sites.get(group.head) is not None:
+        extra["layout"] = _layout(sites[group.head], nodes.get(group.head),
+                                  group.rows, group.head)
+    return dataclasses.replace(group, **extra) if extra else group
+
+
+def _layout(table: ir0.Table, node, rows: Sequence[int],
+            path: str) -> _tree.Layout:
+    """표 묶음 하나의 원형 — 표로 내는 행 · 논리 열 수 · 원점 + 덮는 범위.
+
+    **표로 내는 행**은 묶음이 담는 행(나뉜 표의 조각 · D-130) 또는 표의 모든
+    행에서 R1 계획이 표 밖으로 보낸 가장자리 행(`r1_cut` 꺼냄 · `r1_drop`
+    버림 · D-48 규칙 1)을 뺀 것이다. 가장자리 행은 표의 앞 · 뒤에만 있으므로
+    남는 행은 이어져 있다.
+
+    자리마다의 원점은 `grid.layout` 한 벌로 잰다 (D-39 — 두 벌로 두지
+    않는다). 같은 원점이 행 안에서 이어진 열 구간을 원형 하나로 두고, 바로 앞
+    행에 같은 원점 · 같은 열 구간이 있으면 그 원형의 행을 늘린다.
+    """
+    stop = set()
+    if node is not None:
+        stop = set(_tree._marks(node, "r1_cut")) \
+            | set(_tree._marks(node, "r1_drop"))
+    lines = tuple(index for index in (rows or range(len(table.rows)))
+                  if index not in stop)
+    shape = _grid.layout(table, lines)
+    width = len(shape[0]) if shape else 0
+    where = {}
+    for r, row in enumerate(table.rows):
+        for c, cell in enumerate(row.cells):
+            where[id(cell)] = "%s.r%dc%d" % (path, r, c)
+    found: List[List] = []                 # [원점, 첫 행, 끝 행, 첫 열, 끝 열]
+    open_: Dict[Tuple[str, int, int], int] = {}
+    for place, line in enumerate(shape):
+        here: Dict[Tuple[str, int, int], int] = {}
+        column = 0
+        while column < width:
+            cell = line[column]
+            end = column + 1
+            while end < width and line[end] is cell:
+                end += 1
+            if cell is not None:
+                key = (where[id(cell)], column, end)
+                if key in open_:
+                    found[open_[key]][2] = lines[place]
+                    here[key] = open_[key]
+                else:
+                    found.append([key[0], lines[place], lines[place],
+                                  column, end])
+                    here[key] = len(found) - 1
+            column = end
+        open_ = here
+    return _tree.Layout(
+        lines=lines, width=width,
+        merges=tuple(_tree.Merge(origin=one[0], rows=(one[1], one[2]),
+                                 cols=(one[3], one[4])) for one in found))
+
+
+def _reshapes(nodes: Sequence[refined.Node],
+              tables: Sequence[object] = ()) -> Tuple[Reshape, ...]:
+    """구조 변형 기록 — 트리가 **할 변형**을 판정에서 적는다 (D-141 보류).
+
+    판정을 새로 하지 않는다. 표를 풀지는 `tree._unwrapped` 가, 어느 행이 표
+    묶음 밖에 놓이는지는 `tree._taken` 이 R1 계획(`_plan`)을 읽어 정한다 —
+    트리가 쓰는 그 함수를 그대로 부른다. 검사기가 트리의 **모양**과 견주므로
+    트리를 짜는 쪽(`_pair` · `_table_group`)이 기록과 다르게 움직이면 잡힌다.
+
+    **버리는 행**(`r1_drop`)은 트리가 표 묶음 밖에 둘 때만 적는다 — 꺼낸 행과
+    표 가장자리 사이에 있으면 잎 순서(I1′ (c)) 때문에 함께 나간다. 표 묶음
+    안에 남는 버리는 행은 트리가 바꾸지 않았으므로 적지 않는다 (ℓ 이 R1
+    계획을 보고 내지 않는다).
+
+    **나누기**(D-130)는 나누는 묶음 하나에 기록 하나다 — 행은 그 묶음의 행
+    전부(빈 것 포함)이고 묶음은 `tree._bands` 가 R1 계획에서 읽는다.
+
+    **상자 묶음**(D-138)은 닻 문단 하나에 기록 하나다 — 그 닻의 상자 블록
+    가운데 상자에 남는 잎(`tree._box_of` — M 이 옮긴 잎은 빠진다)이 있으면
+    적는다. 본문만 적는다 — 파트(머리말 · 꼬리말 · 각주)는 묶지 않는다.
+    """
+    why = {getattr(label, "path", ""): getattr(label, "unwrap_why", "")
+           for label in tables}
+    out: List[Reshape] = []
+    anchors = set()
+    for node in nodes:
+        box = _tree._box_of(node)
+        if box and box[0] not in anchors \
+                and _tree._part_head(node) == "body":
+            anchors.add(box[0])
+            out.append(Reshape(path=box[0], kind="box_group", why="D-138"))
+        if node.tag != "table":
+            continue
+        if _tree._unwrapped(node):
+            out.append(Reshape(path=node.path, kind="unwrap",
+                               why=(why.get(node.path, "")
+                                    if node.detail in _DEGEN
+                                    else node.detail)))
+            continue
+        head, rear = _tree._taken(node)
+        out.extend(Reshape(path=node.path, kind="edge_row",
+                           why="D-48 규칙 1", rows=(row,))
+                   for row in sorted(head | rear))
+        out.extend(Reshape(path=node.path, kind="split", why="D-130",
+                           rows=tuple(band))
+                   for band in _tree._bands(node))
+    return tuple(out)
 
 
 def check(before: Sequence[refined.Node], result: Result) -> str:

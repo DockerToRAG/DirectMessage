@@ -114,6 +114,31 @@ class Length:
 
 
 @dataclasses.dataclass(frozen=True)
+class ParaFormat:
+    """문단 서식 선언 한 층 — 앞뒤 간격 · 줄 간격 · 들여쓰기 (D-157).
+
+    높이 추정기의 재료다 (F-97). **선언을 옮긴 것이고 계산이 아니다** — 문단
+    직접 · 스타일 · 표 스타일 · 번호 · 문서 기본값 가운데 어느 층이 이기는지는
+    추정기가 정한다 (AGENTS §4). 값은 twip 이고 선언이 없거나 정수로 읽히지
+    않으면 `None` 이다.
+
+    줄 간격은 `line` 과 `line_rule` 이 **한 짝**이다 — `line_rule` 은 그
+    `line` 을 선언한 층의 `@w:lineRule` 이고 빈 글자는 선언이 없다는 뜻이다.
+    들여쓰기의 `left` · `right` 는 판마다 이름이 다른 `@w:start` · `@w:end` 를
+    같은 값으로 읽는다 — 같은 원소에 둘 다 있으면 `left` · `right` 가 앞이다.
+    """
+
+    before: Optional[int] = None       # w:spacing/@w:before
+    after: Optional[int] = None        # w:spacing/@w:after
+    line: Optional[int] = None         # w:spacing/@w:line
+    line_rule: str = ""                # w:spacing/@w:lineRule — `line` 과 한 짝
+    left: Optional[int] = None         # w:ind/@w:left  (없으면 @w:start)
+    right: Optional[int] = None        # w:ind/@w:right (없으면 @w:end)
+    first_line: Optional[int] = None   # w:ind/@w:firstLine
+    hanging: Optional[int] = None      # w:ind/@w:hanging
+
+
+@dataclasses.dataclass(frozen=True)
 class StyleRef:
     """문단·런·표가 가리키는 스타일.
 
@@ -141,8 +166,31 @@ class StyleRef:
     # 같은 규칙으로 합성한 굵게와 문단 앞 간격. 문단·런의 직접 선언이 이긴다.
     bold: Optional[bool] = None
     space_before: Optional[int] = None
+    # **스타일 사슬이 거는 자동 번호** (S-1 · 승인 2026-12-01).
+    # 문단이 직접 선언한 `numPr`(`Paragraph.numbering`)과 **다른**
+    # 값이다 — 어느 쪽이 이기는지는 패스가 정한다.
+    num_id: Optional[str] = None
+    num_ilvl: Optional[int] = None
     keep_next: bool = False       # 스타일이 준 w:keepNext
+    # **스타일이 거는 쪽 나눔** (PG-1 K · D-86). `w:pPr/w:pageBreakBefore`
+    # 이고 **`Optional`** 이다 — 스타일이 `w:val="0"` 으로 **끌 수** 있어서
+    # `False`("끔")와 `None`("선언 없음")을 갈라야 한다. 실측 켬 35 · 끔 3
+    page_break_before: Optional[bool] = None
     broken: bool = False          # basedOn 체인이 끊겼다
+    # **문단 서식 사슬 값** (D-157). `space_before` 와 같은 꼴로 `basedOn`
+    # 사슬에서 합성한다. **문단의 스타일에만 채운다** — 런 · 표의 스타일에서는
+    # 비어 있다(표 스타일은 `TableStyle` 이 선언을 담는다).
+    #
+    # pStyle 이 없거나 styles.xml 에 없는 스타일을 가리키면 **기본 문단
+    # 스타일**(`w:type="paragraph" w:default="1"`)의 사슬 값이다 — Word 가 그
+    # 문단에 거는 스타일이다. `space_before` 는 그 자리에서 **지금처럼 비어
+    # 있다** — 판정(D0 · 제목)이 읽는 값이고 이 결정의 범위가 아니다. 그래서
+    # `format.before` 와 다를 수 있다
+    format: ParaFormat = ParaFormat()
+    # 이 문단에 걸린 스타일이 **기본 문단 스타일**인가 — pStyle 이 없거나, 없는
+    # 스타일을 가리키거나, 기본 스타일 자신이면 참이다 (D-157). 표 안 문단에서
+    # 표 스타일과 문단 스타일의 순서를 가르는 재료다 — 순서는 추정기가 정한다
+    default: bool = False
 
     @property
     def key(self) -> str:
@@ -353,6 +401,32 @@ class Hyperlink:
 
 
 @dataclasses.dataclass(frozen=True)
+class Embed:
+    """OLE 개체(`w:object`). **내용을 읽지 않는다** (D-83).
+
+    `word/embeddings/` 의 통합 문서·문서를 열면 reader 의 전사 범위가
+    넓어지고 IR₀ 스키마가 바뀐다. 그 결정은 발주처 문서에서 빈도가
+    확인된 뒤로 미뤘다 (F-34). 여기서는 **XML 의 사실만 옮긴다.**
+
+    `kind` 는 `o:OLEObject/@Type` 그대로다 — `Embed` 면 데이터가 묶음
+    안에 있고 `Link` 면 **바깥 파일**을 가리킨다. 실측 324경로에서
+    `Embed` **12건 · `Link` 0건**이다. 0건이라고 분기를 빼지 않는다
+    (D-79): 연결 개체는 묶음 안에 데이터가 **아예 없으므로** 표시가
+    없으면 그 사실도 사라진다.
+
+    `preview` 는 `v:imagedata` 가 가리키는 미리보기 그림이다. 지금은
+    출력에 쓰지 않는다 — 그 경로는 F-4 다.
+    """
+
+    prog_id: str = ""             # o:OLEObject/@ProgID
+    kind: str = "Embed"           # o:OLEObject/@Type — Embed | Link
+    rid: str = ""                 # o:OLEObject/@r:id (선언)
+    target: str = ""              # rels 조회 결과 (포함이면 embeddings/…)
+    external: bool = False        # rels 의 TargetMode="External"
+    preview: str = ""             # v:imagedata 가 가리키는 그림
+
+
+@dataclasses.dataclass(frozen=True)
 class Break:
     kind: str = "textWrapping"    # textWrapping | page | column
 
@@ -364,7 +438,15 @@ class Tab:
 
 @dataclasses.dataclass(frozen=True)
 class FootnoteRef:
+    """각주 참조(`w:footnoteReference`)와 미주 참조(`w:endnoteReference`).
+
+    `kind` 가 가른다 — 각주와 미주는 `w:id` 공간이 따로다. 실측
+    `notes.docx` 는 각주와 미주가 둘 다 `w:id="1"` 이다. 미주 참조를 옮기는
+    것은 IR₀ 스키마 변경이고 사용자가 승인했다 (D-140 · 2026-12-13).
+    """
+
     ident: str = ""
+    kind: str = "footnote"        # footnote | endnote
 
 
 @dataclasses.dataclass(frozen=True)
@@ -415,7 +497,7 @@ class BookMark:
 # `Sdt` 가 들어 있는 이유: `w:sdt` 는 블록 자리에도, **런 자리에도** 온다.
 # 실측 `sample.docx` 에 인라인 `w:sdt` 가 2 건이고 둘 다 `docProps` 결속이다
 # (`제목` · `회사`). 선언에서 빼면 파서가 넣는 값과 타입이 어긋난다.
-Inline = Union[Run, Drawing, Chart, Math, Hyperlink, Break, Tab,
+Inline = Union[Run, Drawing, Chart, Math, Hyperlink, Break, Tab, Embed,
                FootnoteRef, "Sdt"]
 
 
@@ -451,6 +533,11 @@ class Paragraph:
     origin: str = ""
     # 앵커 문단의 **같은 컨테이너 안 색인**. 펼친 블록만 채운다
     anchor: str = ""
+    # 앵커 문단의 상자 가운데 **몇 번째 상자**에서 왔는가 (`"0"`, `"1"`, …).
+    # 펼친 블록만 채운다 (D-138). `anchor` 만으로는 한 문단에 상자가 여럿
+    # 앵커됐을 때 상자 경계가 사라진다. 순서는 XML 순서다 (D-115).
+    # 안쪽 상자의 블록은 바깥 상자의 번호를 받는다 — `anchor` 와 같은 접힘
+    box: str = ""
 
     @property
     def text(self) -> str:
@@ -513,6 +600,7 @@ class Table:
     props: Props = dataclasses.field(default_factory=dict)
     origin: str = ""           # D-53 — 텍스트 상자에서 펼친 표
     anchor: str = ""
+    box: str = ""              # D-138 — `Paragraph.box` 와 같은 뜻
 
 
 @dataclasses.dataclass(frozen=True)
@@ -543,8 +631,9 @@ def text_of(item: Inline) -> str:
     두 곳에 있으면 어긋난다 (`DECISIONS.md` D-33 비용 1). 그래서 `text`
     property 와 `parse._inlines` 가 **둘 다 이 함수만** 쓴다.
 
-    `Math`·`Drawing`·`Chart`·`Break`·`Tab`·`FootnoteRef` 는 글자가 없다 —
-    `text` 가 세지 않으므로 여기서도 `""` 다.
+    `Math`·`Drawing`·`Chart`·`Break`·`Tab`·`FootnoteRef`·`Embed` 는 글자가
+    없다 — `text` 가 세지 않으므로 여기서도 `""` 다. `Embed` 의 표시는
+    Emitter 가 만드는 **표기**이고 원문 글자가 아니다.
     """
     if isinstance(item, Run):
         return item.text
@@ -599,6 +688,24 @@ class Section:
 
 
 @dataclasses.dataclass(frozen=True)
+class Note:
+    """각주·미주·주석 하나. **`w:id` 를 지킨다** (D-62 · F-1).
+
+    참조(`w:footnoteReference/@w:id`)와 정의(`w:footnote/@w:id`)를 짝짓는
+    유일한 근거다. 전에는 `parse` 가 래퍼를 펴면서 id 를 버렸고 `emit` 이
+    그 손실을 **위치**로 메웠다 — 실측으로 각주가 있는 15문서 가운데
+    **5문서**에서 참조 78개가 다른 각주의 글자를 받았다.
+
+    위치로는 복원할 수 없다. 글자 없는 래퍼(`separator` −1 ·
+    `continuationSeparator` 0 · `continuationNotice` 1)의 가짓수가 문서마다
+    다르고, 삭제 뒤 번호(Word 가 쓰는 `1·2·4`)는 위치에 담겨 있지 않다.
+    """
+
+    ident: str = ""
+    blocks: Tuple["Block", ...] = ()
+
+
+@dataclasses.dataclass(frozen=True)
 class Part:
     """머리말·꼬리말·각주처럼 본문 흐름 밖의 파트.
 
@@ -611,7 +718,79 @@ class Part:
     name: str = ""                # word/header1.xml — 묶음 안의 경로
     kind: str = ""                # header | footer | footnotes | endnotes
                                   # | comments
+    # **평평한 보기.** 기존 순회(`walk.parts` · `roundtrip` · `once`)가
+    # 그대로 쓴다
     blocks: Tuple[Block, ...] = ()
+    # 래퍼가 있는 파트(각주·미주·주석)의 **묶음과 id** (D-62). 래퍼가 없는
+    # 파트(머리말·꼬리말)에서는 비어 있다
+    notes: Tuple[Note, ...] = ()
+
+
+@dataclasses.dataclass(frozen=True)
+class NumLevel:
+    """`w:lvl` 하나의 선언. **전사다** — 해석하지 않는다 (S-1).
+
+    번호 글자를 만드는 일은 패스가 한다. 그런데 패스는 IR₀ 만 받으므로
+    (`pipeline.run`), 재료인 `numbering.xml` 이 여기 있어야 한다.
+    **담기만 하고 계산하지 않는다** — reader 정책은 그 뜻이다.
+    """
+
+    ilvl: int = 0
+    start: Optional[int] = None   # w:start 또는 w:startOverride 의 실효값
+    # `w:startOverride` 선언 자체. `None` = 선언이 없었다. `start` 와 값이
+    # 같아도 뜻이 다르다 — 읽는 자리는 `dla/numbers.py` 하나이고 선언이
+    # **있는지**만 묻는다(값은 `start` 가 든다). 있으면 그 실례를 처음 쓰는
+    # 문단에서 공유 카운터를 다시 시작시킨다 (D-105 · F-58)
+    start_override: Optional[int] = None   # w:startOverride
+    fmt: str = ""                 # w:numFmt
+    text: str = ""                # w:lvlText
+    restart: Optional[int] = None  # w:lvlRestart
+    legal: bool = False           # w:isLgl
+    suffix: str = "tab"           # w:suff
+    style: str = ""               # w:pStyle
+    # `w:lvl/w:pPr/w:ind` (D-157). 들여쓰기 넷만 채운다 — 간격은 비어 있다.
+    # `w:lvlOverride/w:lvl` 이 있으면 그 정의가 수준을 **통째로** 대신하므로
+    # 들여쓰기도 그쪽 것이다 (ECMA-376 Part 1 `w:lvlOverride`)
+    ind: ParaFormat = ParaFormat()
+
+
+@dataclasses.dataclass(frozen=True)
+class NumDef:
+    """`w:num` 하나 — `numId` 가 가리키는 실효 수준들 (S-1)."""
+
+    num_id: str = ""
+    abstract: str = ""            # w:abstractNumId. 목록 사이의 이어짐 판정용
+    levels: Tuple[NumLevel, ...] = ()
+
+
+@dataclasses.dataclass(frozen=True)
+class TableStyle:
+    """표 스타일의 **테두리 선언**. 사슬은 걷지 않고 선언만 담는다 (D-90).
+
+    `blayer.Layer` 가 측정 도구에서만 하던 층 합성을 제품으로 옮기기
+    위한 전사다 (사용자 결정 2026-12-04). 그 층은 넷이고 **뒤가 앞을
+    덮는다** — 표 스타일 전체 → 조건부(`tblLook` 이 켠 것) → 표 → 칸.
+    앞의 둘이 여기 있고 뒤의 둘은 이미 `Table.props`·`Cell.props` 에 있다.
+
+    **합성은 패스가 한다.** 여기서 `basedOn` 을 걷지 않는 이유는 reader
+    가 정책 판단을 하지 않기 때문이다 — 사슬을 걷는 순서와 덮는 규칙이
+    곧 정책이다 (AGENTS §4).
+
+    `cond` 의 종류 순서는 **ECMA-376** 이 정한 우선이고 그 목록은 패스가
+    가진다. 여기서는 선언된 것을 **문서 순서로** 담는다.
+    """
+
+    ident: str = ""
+    based: str = ""
+    # `w:tblPr/w:tblBorders` 하나. 키는 `Table.props` 와 같은 꼴이다
+    props: Props = dataclasses.field(default_factory=dict)
+    # `(w:tblStylePr/@w:type, 그 안의 props)`. 문서 순서다
+    cond: Tuple[Tuple[str, Props], ...] = ()
+    # **기본 표 스타일**인가 — `w:type="table"` 이고 `w:default` 가 켜진 첫
+    # 스타일이다 (D-157). 표 스타일이 없는 표의 칸 문단 · 칸 여백이 이 사슬을
+    # 쓴다. `props` 는 테두리 밖의 선언(`pPr/spacing` · `tblPr/tblCellMar`)도
+    # 담고 있다 — `_props` 가 묶음 전부를 거둔다
+    default: bool = False
 
 
 @dataclasses.dataclass(frozen=True)
@@ -631,3 +810,11 @@ class Document:
     # `L1_spec02` 의 `body_size` 가 캡션 크기 18 로 잡힌다 — 본문 문단이 아무
     # 선언도 않기 때문이다.
     default_size: Optional[int] = None
+    # `numbering.xml` 의 전사 (S-1). 패스가 번호 글자를 만드는 재료다
+    numbering_defs: Tuple[NumDef, ...] = ()
+    # 표 스타일의 테두리 선언 (D-90). `styleId` 순이 아니라 **선언 순서**다
+    table_styles: Tuple[TableStyle, ...] = ()
+    # `w:docDefaults/w:pPrDefault/w:pPr` 의 간격 · 들여쓰기 (D-157). 모든 사슬의
+    # 뿌리다 — 문단 · 표 스타일이 침묵할 때 쓴다. `default_size` 와 같이
+    # `StyleRef` 마다 주입하지 않는다
+    para_defaults: ParaFormat = ParaFormat()

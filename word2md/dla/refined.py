@@ -17,15 +17,31 @@ DLA 의 산출물이 라벨 목록 여러 개로 흩어져 있으면, IR₁ 파�
     text      원문 글자 (판정이 아니다)
     target    캡션이 가리키는 곳. 캡션만
     evidence  어느 선언에서 왔는가
+    box       글상자에서 펼친 블록이면 (닻 문단 경로, 상자 번호) — IR₀ 의
+              사실이다 (D-138). 라벨이 아니므로 `attrs` 에 두지 않고 Λ 덤프
+              (`pipeline.dump` · `04_check/labels.py`)에 나가지 않는다
 
 ## 태그 하나 원칙
 
 한 자리에 태그가 둘이면 IR₁ 파서가 어느 것으로 파싱할지 모른다. 그래서 이
 모듈이 **우선순위를 한곳에서 정한다**:
 
-    heading  >  caption  >  table  >  quote  >  (DB 의 블록 태그)
+    heading · title  >  caption  >  table  >  quote  >  (DB 의 블록 태그)
 
 앞의 셋은 역할 선언에서 오고 DB 는 구성에서 온다. 역할이 더 구체적이다.
+
+**예외는 하나다 — D-153.** 제목 라벨이 붙은 문단이 캡션 꼴이고 짝이 있으며
+그 짝을 다른 캡션이 다투지 않으면 caption 이 heading 을 이긴다. 그 판정도
+여기 한 곳(`build` 의 끝)에서 한다.
+
+**묶음도 태그가 아니다** (D-158). 같은 수준 제목 후보 둘을 묶은 자리는 앞
+문단에 `join_next`(뒤 문단 경로), 뒤 문단에 `join_prev`(앞 문단 경로)를
+싣는다 — 태그는 그대로이고 ℓ 이 두 문단의 글자를 한 줄로 잇는다.
+
+**약함 등급은 태그가 아니다** (D-155). 약한 제목 후보는 DB 가 붙인 블록
+태그를 그대로 두고 `attrs` 에 `heading_grade=weak` 를 싣는다 — IR₁ 에서 절을
+열지 않고 ℓ 이 굵은 문단으로 낸다. D-153 에서는 제목 라벨과 같이 본다 —
+캡션 꼴 · 짝 · 다툼 없음이면 캡션이 이기고 등급은 사라진다.
 
 ## 불변식
 
@@ -48,6 +64,16 @@ from .walk import Site, TableSite
 # `body[7].r0c1[2]` → 컨테이너 `body[7].r0c1`, 색인 2
 _SPLIT = re.compile(r"^(.*)\[(\d+)\]$")
 
+# 약함 등급의 속성 이름 (D-155). ℓ 은 `is_weak` 로 읽는다
+WEAK_GRADE = "heading_grade"
+
+# 묶음의 속성 이름 (D-158). 앞 문단에 "뒤 문단과 잇는다"(뒤 문단 경로), 뒤
+# 문단에 "앞 문단에 이어졌다"(앞 문단 경로)
+JOIN_NEXT = "join_next"
+JOIN_PREV = "join_prev"
+# 약함의 사유 (D-158) — 빈 절이라 내린 제목은 `heading_why=empty`
+WEAK_WHY = "heading_why"
+
 
 @dataclasses.dataclass(frozen=True)
 class Node:
@@ -69,6 +95,30 @@ class Node:
     # `02_docs/spec/ir1_schema.md` §6. 라벨마다 쓰는 열이 다르다.
     # 정렬된 (이름, 값) 쌍이라 결정적이고 비교가 공짜다.
     attrs: Tuple[Tuple[str, str], ...] = ()
+    # 글상자에서 펼친 블록이면 `(닻 문단 경로, 상자 번호)`. **IR₀ 의 사실이고
+    # 라벨이 아니다** — `origin` · `anchor` · `box`(D-138 · 지시문 1단계가
+    # 승인한 IR₀ 상자 번호)를 상자 묶음을 짓는 M(`ir1/tree.py`)으로 나르는
+    # 통로다. `text` 와 같은 지위다. 그래서 `attrs` 에 두지 않고 **Λ 덤프
+    # (`pipeline.dump` · `04_check/labels.py`)에 나가지 않는다** — 이 필드가
+    # 생겨도 Λ 는 그대로다
+    box: Tuple[str, ...] = ()
+
+
+def _boxes(sites: Tuple[Site, ...],
+           tsites: Tuple[TableSite, ...]) -> Dict[str, Tuple[str, str]]:
+    """글상자에서 펼친 블록 → `(닻 문단 경로, 상자 번호)` (D-138).
+
+    닻은 블록과 **같은 컨테이너** 안의 색인이다 (`parse._boxed`). 상자 표의
+    칸 안 문단은 상자 블록이 아니다 — 그 표가 상자 블록이다.
+    """
+    out: Dict[str, Tuple[str, str]] = {}
+    for path, block in ([(s.path, s.para) for s in sites]
+                        + [(t.path, t.table) for t in tsites]):
+        if getattr(block, "origin", "") != "textbox":
+            continue
+        container, _ = _place(path)
+        out[path] = ("%s[%s]" % (container, block.anchor), block.box)
+    return out
 
 
 def _place(path: str) -> Tuple[str, int]:
@@ -116,8 +166,8 @@ def _sort_key(node) -> Tuple:
 
 # 블록 태그의 근거 등급. `blocks.py` 가 적은 선언 이름으로 가른다.
 _BLOCK_GRADE = {
-    "list": ("schema", 1),
-    "math": ("schema", 1),
+    "list_item": ("schema", 1),
+    "formula": ("schema", 1),
     "artifact": ("schema", 1),
     "chart": ("heuristic", 2),
     "figure": ("heuristic", 2),
@@ -139,10 +189,21 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
           captions: Tuple[_captions.CaptionLabel, ...],
           tables: Tuple[_tables.TableLabel, ...],
           labels: Tuple[_blocks.BlockLabel, ...],
-          quotes: Tuple[object, ...] = ()) -> Tuple[Node, ...]:
-    """태그를 한 열로 합친다. 문서 순서, 태그 하나."""
+          quotes: Tuple[object, ...] = (),
+          over: Tuple[_captions.CaptionLabel, ...] = (),
+          weak: Tuple[str, ...] = (),
+          joins: Tuple[Tuple[str, str], ...] = (),
+          emptied: Tuple[str, ...] = ()) -> Tuple[Node, ...]:
+    """태그를 한 열로 합친다. 문서 순서, 태그 하나.
+
+    `over` 는 캡션 꼴 문단의 짝이다 (`captions.over_heading` · D-153).
+    `weak` 는 약함 등급의 문단 경로다 (D-155). `joins` 는 묶음의 (앞 문단,
+    뒤 문단) 경로다 (D-158). `emptied` 는 빈 절이라 내린 제목의 문단 경로다
+    (D-158) — `weak` 에도 든다.
+    """
     text_of: Dict[str, str] = {s.path: s.text.strip() for s in sites}
     kind_of: Dict[str, str] = {s.path: s.container for s in sites}
+    box_of = _boxes(sites, tsites)
     out: Dict[str, Node] = {}
 
     def put(path: str, tag: str, detail: str = "", target: str = "",
@@ -154,7 +215,7 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
                          depth=_depth(parent), parent=parent,
                          text=text_of.get(path, ""), target=target,
                          provenance=provenance, evidence=evidence, why=why,
-                         attrs=tuple(sorted(attrs)))
+                         attrs=tuple(sorted(attrs)), box=box_of.get(path, ()))
 
     # 낮은 우선순위부터 넣어 높은 것이 덮는다 (§2 태그 하나 원칙)
     for item in labels:
@@ -162,7 +223,7 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
         extra = []
         if item.anchored:
             extra.append(("anchored", "1"))
-        if item.kind == "list":
+        if item.kind == "list_item":
             extra.append(("lvl", str(item.level)))
             extra.append(("num_id", item.num_id))
             if item.lvl_text:
@@ -178,9 +239,15 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
             evidence=1 if declared else 2)
     for item in tables:
         prov = "schema" if item.source == "structural" else "heuristic"
+        # **`unwrap` 을 싣는다** (D-91). `kind` 는 분석용으로 그대로 두고
+        # 푸는 결정만 따로 전한다 — Emitter 가 라벨 어휘를 다시 읽지
+        # 않게 하는 경계 원칙(D-05)이다
         put(item.path, "table", item.kind, why=item.evidence,
             provenance=prov, evidence=1 if prov == "schema" else 2,
-            attrs=(("rows", str(item.rows)), ("cols", str(item.cols))))
+            attrs=(("rows", str(item.rows)), ("cols", str(item.cols))
+                   ) + ((("unwrap", "1"),) if item.unwrap else ())
+                  + ((("head_src", item.head_src),) if item.head_src
+                     else ()))
     for item in captions:
         # D7a 는 스타일 **선언**, D7b 는 글자 **패턴**이다. `source` 가
         # 그것을 가르고, I3 은 `style` 만 보호한다.
@@ -192,10 +259,65 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
             attrs=((("number", item.number),) if item.number else ()))
     for item in headings:
         prov = "heuristic" if item.source == "inferred" else _head_prov(item)
-        put(item.path, "heading", str(item.level), why=item.evidence,
-            provenance=prov, evidence=1 if prov != "heuristic" else 2)
+        # 문서 제목은 `title` 이다 (D-133 · D-144) — 절을 열지 않는 잎이다
+        put(item.path, "title" if item.title else "heading", str(item.level),
+            why=item.evidence, provenance=prov,
+            evidence=1 if prov != "heuristic" else 2)
+
+    # **약함 등급을 싣는다** (D-155). 태그는 DB 가 붙인 그대로다
+    for path in weak:
+        node = out.get(path)
+        if node is not None:
+            out[path] = dataclasses.replace(node, attrs=tuple(sorted(
+                node.attrs + ((WEAK_GRADE, _headings.WEAK),))))
+
+    # **D-153 — 캡션이 제목 선언보다 우선한다.** 제목 라벨(선언 · 추론)이
+    # 붙은 문단에 캡션 꼴의 짝이 있고 그 그림 · 표를 **다른 캡션이 다투지
+    # 않으면** 캡션이다. 다투는 것은 같은 대상을 가리키는 다른 캡션 라벨
+    # (D7a · D7b)과 같은 규칙의 다른 후보다 — 모호하면 하지 않는다.
+    # 제목을 이기는 자리는 여기 하나다 (I3 의 예외 · `spec/invariants.md`).
+    # 약한 제목 후보도 같이 본다 — 캡션이 이기면 등급은 사라진다
+    heads = {item.path for item in headings} | set(weak)
+    wins = [item for item in over if item.path in heads]
+    claims: Dict[str, set] = {}
+    for item in tuple(captions) + tuple(wins):
+        if item.target:
+            claims.setdefault(item.target, set()).add(item.path)
+    for item in wins:
+        if claims[item.target] != {item.path}:
+            continue
+        put(item.path, "caption", item.kind, target=item.target,
+            why=item.evidence, provenance="heuristic", evidence=item.count,
+            attrs=((("number", item.number),) if item.number else ()))
+
+    # **빈 절이라 내린 제목의 사유를 싣는다** (D-158). 약함 등급과 같은
+    # 모양이다 — 위에서 캡션이 이겼으면 등급과 함께 사라졌다
+    for path in emptied:
+        node = out.get(path)
+        if node is not None and is_weak(node):
+            out[path] = dataclasses.replace(node, attrs=tuple(sorted(
+                node.attrs + ((WEAK_WHY, _headings.EMPTY),))))
+
+    # **묶음을 싣는다** (D-158). 태그는 그대로다 — 앞 문단은 제목이거나 약함,
+    # 뒤 문단은 DB 의 블록 태그다. 절은 앞 문단이 연다. 둘 가운데 하나가
+    # 위에서 캡션이 됐으면 싣지 않는다 — 캡션은 제목 줄에 들지 않는다
+    for head, tail in joins:
+        first, second = out.get(head), out.get(tail)
+        if (first is None or second is None
+                or not (first.tag == "heading" or is_weak(first))
+                or second.tag == "caption"):
+            continue
+        out[head] = dataclasses.replace(first, attrs=tuple(sorted(
+            first.attrs + ((JOIN_NEXT, tail),))))
+        out[tail] = dataclasses.replace(second, attrs=tuple(sorted(
+            second.attrs + ((JOIN_PREV, head),))))
 
     return tuple(sorted(out.values(), key=_sort_key))
+
+
+def is_weak(node: Node) -> bool:
+    """약함 등급의 문단인가 (D-155)."""
+    return (WEAK_GRADE, _headings.WEAK) in node.attrs
 
 
 def missing(nodes: Tuple[Node, ...], sites: Tuple[Site, ...],

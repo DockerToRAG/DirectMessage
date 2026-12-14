@@ -34,8 +34,8 @@
 이긴다 — 문단 수준 선언이 인라인 구성보다 구체적이고, 인라인 중에서는 울타리를
 가진 것(`oMathPara`)이 그렇지 않은 것보다 구체적이다.
 
-    1. pPr/numPr        문단이 목록 소속을 선언          list
-    2. Math.display     `m:oMathPara` 울타리 선언        math
+    1. pPr/numPr        문단이 목록 소속을 선언          list_item
+    2. Math.display     `m:oMathPara` 울타리 선언        formula
     3. Chart            인라인 타입                     chart
     4. Drawing          인라인 타입                     figure
     5. Break(page) 뿐    인라인 타입                     artifact/page_break
@@ -77,6 +77,7 @@ import dataclasses
 from typing import Mapping, Optional, Tuple
 
 from .. import ir0
+from . import numbers as _numbers
 from .walk import Site
 
 
@@ -86,8 +87,9 @@ class BlockLabel:
     """문단 하나의 블록 종류. 전부 IR₀ 선언에서 온다."""
 
     path: str
-    kind: str              # list | math | chart | figure | artifact | text
-    detail: str = ""       # 종류 안의 갈래. list 의 bullet/ordered 등
+    kind: str              # list_item | formula | chart | figure
+                           # | artifact | text
+    detail: str = ""       # 종류 안의 갈래. list_item 의 bullet/ordered 등
     anchored: bool = False   # `wp:anchor` 로 선언된 그림·차트를 담았는가
     level: int = 0           # 목록 깊이 (`w:ilvl`). 목록이 아니면 0
     num_id: str = ""         # `w:numId`. 목록의 **경계**를 가른다
@@ -110,6 +112,15 @@ def _only_page_break(para: ir0.Paragraph) -> bool:
                                for i in items)
 
 
+# `label()` 이 도는 동안만 채운다. **전역 상태가 아니다** — 패스 사이에
+# 남지 않고 `finally` 로 비운다
+_LEVELS: dict = {}
+
+
+def _level_of(num_id: str, ilvl: int):
+    return _LEVELS.get(num_id, {}).get(ilvl)
+
+
 def classify(site: Site) -> BlockLabel:
     """문단 하나를 태그한다. IR₀ 선언만 본다."""
     para = site.para
@@ -120,20 +131,29 @@ def classify(site: Site) -> BlockLabel:
                           anchored=para.anchored, level=level,
                           num_id=num_id, lvl_text=lvl_text, evidence=why)
 
-    num = para.numbering
-    if num is not None and num.num_id != "0":
+    # **실효 `numPr` 을 본다** (S-2 · D-77). 문단 직접 선언이 없으면
+    # 스타일 사슬이 건 것이다 (D-75). 전에는 직접 선언만 보아 스타일로
+    # 번호를 건 문단이 목록이 되지 못했다 — 실측 389문단(우리 코퍼스) ·
+    # 1,534문단(공개 보고서)이고, Word 정답 대비 번호 전체 손실 146건
+    # 가운데 **131건**이 그 경로다 (N-2)
+    got = _numbers.effective(para)
+    if got is not None and got[0] not in ("", "0"):
         # `numId=0` 은 OOXML 에서 "목록에서 제거" 다. 빼지 않으면 목록이 아닌
         # 문단이 목록이 된다.
-        return made("list", "bullet" if num.fmt == "bullet" else "ordered",
-                    "pPr/numPr numId=%s ilvl=%d numFmt=%s"
-                    % (num.num_id, num.level, num.fmt or "?"),
-                    level=num.level, num_id=num.num_id,
-                    lvl_text=num.lvl_text)
+        num_id, ilvl, source = got
+        here = _level_of(num_id, ilvl)
+        fmt = here.fmt if here is not None else ""
+        return made("list_item", "bullet" if fmt == "bullet" else "ordered",
+                    "%s numId=%s ilvl=%d numFmt=%s"
+                    % ("pPr/numPr" if source == "direct" else "pStyle/numPr",
+                       num_id, ilvl, fmt or "?"),
+                    level=ilvl, num_id=num_id,
+                    lvl_text=here.text if here is not None else "")
 
     if any(isinstance(i, ir0.Math) and i.display for i in para.inlines):
-        return made("math", "display", "m:oMathPara")
+        return made("formula", "display", "m:oMathPara")
     if _first(para, ir0.Math) is not None:
-        return made("math", "inline", "m:oMath")
+        return made("formula", "inline", "m:oMath")
 
     if _first(para, ir0.Chart) is not None:
         return made("chart", "", "c:chart")
@@ -152,7 +172,23 @@ def classify(site: Site) -> BlockLabel:
 
 
 def label(sites: Tuple[Site, ...],
-          taken: Optional[Mapping[str, str]] = None) -> Tuple[BlockLabel, ...]:
-    """다른 패스가 태그하지 않은 문단을 전부 태그한다."""
+          taken: Optional[Mapping[str, str]] = None,
+          doc=None) -> Tuple[BlockLabel, ...]:
+    """다른 패스가 태그하지 않은 문단을 전부 태그한다.
+
+    `doc` 는 `numbering_defs` 를 보려고 받는다 — 스타일 사슬이 건 번호는
+    IR₀ 의 `StyleRef` 에 `numId`·`ilvl` 만 있고 `numFmt` 은 정의 쪽에
+    있다 (D-75 · D-76).
+    """
     skip = taken or {}
-    return tuple(classify(site) for site in sites if site.path not in skip)
+    levels = {}
+    if doc is not None:
+        for one in doc.numbering_defs:
+            levels[one.num_id] = {lvl.ilvl: lvl for lvl in one.levels}
+    global _LEVELS
+    _LEVELS = levels
+    try:
+        return tuple(classify(site) for site in sites
+                     if site.path not in skip)
+    finally:
+        _LEVELS = {}
