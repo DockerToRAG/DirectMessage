@@ -112,6 +112,19 @@ D1 을 준다 — 없으면 바로 뒤의 같은 눈금 후보가 D1 을 끊거�
 안의 숫자다. 붙어 있는 머리 낱말 꼴 둘(구성원 둘씩)에 D1 을 주지 않고 이웃
 구성원 쌍의 번호 이어짐(D3)만 남긴다 → 넷 다 확정.
 
+## 증인 — **F-116** (번호 바로 뒤의 줄표)
+
+번호 바로 뒤의 줄표(`—` · `–` · `-` · `‐` · `‑`)도 번호의 끝이고, 줄표 뒤가
+숫자면 번호의 끝이 아니다. 번호는 추론 제목의 눈금(번호 깊이)과 D3 에 쓰인다.
+점 번호 꼴(C1)은 줄표를 받지 않으므로 이 문단들의 꼴은 `none` 이다. 문서 셋이다.
+
+    눈금   `030.1—Interpretation` 과 줄표 넷의 형제 · 줄표 뒤 문장부호
+           (`030.6—[No criteria]`) → 눈금 1 (깊이 2) · 선언 `heading 2` 와
+           같은 수준이다
+    범위   `1–2 years` · `2024-2025 Annual Plan` → 번호가 아니다 — 이웃한 `1.` ·
+           `2.` 의 D3 를 끊지 않는다
+    이어짐 `155.6—Conditions` 다음 `155.7—Visa period` → D3 로 확정 (D1 없음)
+
 사용법:
 
     PYTHONPATH=03_src python3 04_check/headings.py
@@ -1149,6 +1162,119 @@ def _class_doc() -> str:
     return _write("classes.docx", body, STYLES_PLAIN)
 
 
+# ── F-116 증인의 기댓값. **글자로 적는다** (AGENTS §6.5) ────────────────
+#
+# 세 문서 모두 본문 크기는 `sz` 22 · 본문 중위 길이는 `LONG` 의 길이다. 줄표
+# 번호 문단은 굵게 · `sz` 28 — 점 번호 꼴(C1)이 아니라 `none` 꼴이고 본문보다
+# 커서 꼴 후보다.
+#
+# 눈금 문서 (`_dash_tier_doc`). 번호 `030.N` 은 마디 둘이라 눈금 1 이다 (깊이
+# d → 눈금 d − 1). 앞 다섯 문단의 줄표가 저마다 다르다 — 줄표 하나를 빼면 그
+# 문단만 번호 없음(눈금 0)이 된다. 여섯째는 줄표 뒤가 문장부호다 — 줄표 뒤에
+# 올 것은 공백도 숫자도 아닌 글자이고 문장부호도 든다. 여섯 다 뒤에 본문이
+# 있어 확정(D1)이다.
+#     body[8]   `Schedule 2—Provisions` heading 1      → 눈금 0 · h1
+#     body[9]   `Subclass 030—Bridging C` heading 2    → 눈금 1 · h2
+#     body[10]  `030.1—Interpretation`  U+2014          → 눈금 1 · h2
+#     body[12]  `030.2–Primary criteria`  U+2013        → 눈금 1 · h2
+#     body[14]  `030.3-Secondary criteria`  U+002D      → 눈금 1 · h2
+#     body[16]  `030.4‐Circumstances`  U+2010           → 눈금 1 · h2
+#     body[18]  `030.5‑When visa is in effect`  U+2011  → 눈금 1 · h2
+#     body[20]  `030.6—[No criteria]`  줄표 뒤 문장부호  → 눈금 1 · h2
+# 번호를 읽지 못하면 눈금 0 이라 선언 `heading 2` 위의 h1 이 된다
+DASH_TIERS = (("body[10]", 1), ("body[12]", 1), ("body[14]", 1),
+              ("body[16]", 1), ("body[18]", 1), ("body[20]", 1))
+DASH_HEADINGS = (
+    ("body[8]", 1, "declared"), ("body[9]", 2, "declared"),
+    ("body[10]", 2, "inferred"), ("body[12]", 2, "inferred"),
+    ("body[14]", 2, "inferred"), ("body[16]", 2, "inferred"),
+    ("body[18]", 2, "inferred"), ("body[20]", 2, "inferred"),
+)
+STYLES_DASH = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+               '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+               'wordprocessingml/2006/main">'
+               '<w:style w:styleId="Heading1"><w:name w:val="heading 1"/>'
+               '</w:style>'
+               '<w:style w:styleId="Heading2"><w:name w:val="heading 2"/>'
+               '</w:style></w:styles>')
+
+# 범위 문서 (`_dash_range_doc`). 줄표 뒤가 숫자인 둘은 번호가 아니다 — 눈금 0 이고
+# D3 를 갖지 않는다. 그 둘을 점 번호 `1.` 과 `2.`(굵게 · 한 꼴) 사이에 둔다.
+# 번호가 없으면 D3 가 건너뛰므로 `1.` 과 `2.` 가 서로 같은 깊이의 가장 가까운
+# 후보가 되어 이어진다. 둘 가운데 하나라도 번호로 읽히면(`1–2` → 1 ·
+# `2024-2025` → 2024) 그것이 가장 가까운 후보가 되어 `1.` 이나 `2.` 의 D3 가
+# 끊긴다. 넷 다 뒤에 본문이 있어 등급은 D3 와 무관하게 확정이다.
+#     body[8]   `1. Scope`               → D3
+#     body[10]  `1–2 years`              → 눈금 0 · D3 없음
+#     body[12]  `2024-2025 Annual Plan`  → 눈금 0 · D3 없음
+#     body[14]  `2. Terms`               → D3
+RANGE_D3 = (("body[8]", True), ("body[10]", False), ("body[12]", False),
+            ("body[14]", True))
+RANGE_TIERS = (("body[10]", 0), ("body[12]", 0))
+
+# 이어짐 문서 (`_dash_d3_doc`). 한 꼴(굵게 · `sz` 28 · `none`)의 구성원 둘이 붙어
+# 있다 — 앞의 것은 바로 뒤가 같은 눈금 후보이고 뒤의 것은 문서 끝이라 D1 이 0/2
+# 다. 이웃 구성원 쌍 (155.6, 155.7) 이 이어져(앞 마디 같음 · 마지막 마디 1 차이)
+# 1/1 로 과반이다 → 둘 다 확정. 번호를 읽지 못하면 쌍이 0/1 이라 약함이다.
+# 선언 제목이 없어 수준은 크기 순위다 — 같은 크기 · 같은 눈금이라 둘 다 h1
+CONT_GRADES = (("body[8]", "confirmed"), ("body[9]", "confirmed"))
+CONT_HEADINGS = (("body[8]", 1, "inferred"), ("body[9]", 1, "inferred"))
+
+
+def _dash_tier_doc() -> str:
+    """F-116 눈금 증인 — 선언 제목 둘 뒤에 줄표 번호 문단 여섯."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [
+            _para("Schedule 2\u2014Provisions", style="Heading1"),  # body[8]
+            _para("Subclass 030\u2014Bridging C",                   # body[9]
+                  style="Heading2"),
+            _para("030.1\u2014Interpretation", bold=True, size=28),  # body[10]
+            _para(LONG, size=22),                                  # body[11]
+            _para("030.2\u2013Primary criteria", bold=True,         # body[12]
+                  size=28),
+            _para(LONG, size=22),                                  # body[13]
+            _para("030.3-Secondary criteria", bold=True, size=28),  # body[14]
+            _para(LONG, size=22),                                  # body[15]
+            _para("030.4\u2010Circumstances", bold=True, size=28),  # body[16]
+            _para(LONG, size=22),                                  # body[17]
+            _para("030.5\u2011When visa is in effect", bold=True,   # body[18]
+                  size=28),
+            _para(LONG, size=22),                                  # body[19]
+            _para("030.6\u2014[No criteria]", bold=True, size=28),  # body[20]
+            _para(LONG, size=22),                                  # body[21]
+        ])
+    return _write("dash_tier.docx", body, STYLES_DASH)
+
+
+def _dash_range_doc() -> str:
+    """F-116 범위 증인 — 줄표 뒤가 숫자인 문단은 번호가 아니다."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [
+            _para("1. Scope", bold=True, size=22),                  # body[8]
+            _para(LONG, size=22),                                  # body[9]
+            _para("1\u20132 years", bold=True, size=28),            # body[10]
+            _para(LONG, size=22),                                  # body[11]
+            _para("2024-2025 Annual Plan", bold=True, size=28),     # body[12]
+            _para(LONG, size=22),                                  # body[13]
+            _para("2. Terms", bold=True, size=22),                  # body[14]
+            _para(LONG, size=22),                                  # body[15]
+        ])
+    return _write("dash_range.docx", body, STYLES_PLAIN)
+
+
+def _dash_d3_doc() -> str:
+    """F-116 이어짐 증인 — 붙어 있는 줄표 번호 문단 둘 (D1 없음)."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [
+            _para("155.6\u2014Conditions", bold=True, size=28),     # body[8]
+            _para("155.7\u2014Visa period", bold=True, size=28),    # body[9]
+        ])
+    return _write("dash_d3.docx", body, STYLES_PLAIN)
+
+
 def _heads(labels):
     return tuple((item.path, item.level, item.source)
                  for item in labels.headings)
@@ -1329,6 +1455,56 @@ def check_classes(bad: list) -> None:
             bad.append("D-159 꼴 증인 — 약함 줄 %r 가 출력에 없다" % line)
 
 
+def check_dash(bad: list) -> None:
+    """F-116 — 번호 바로 뒤의 줄표도 번호의 끝이다 (줄표 뒤가 숫자면 아니다)."""
+    print()
+    print("## 증인 — F-116 (번호 바로 뒤의 줄표)")
+
+    labels = pipeline.run(parse.parse(_dash_tier_doc()))
+    got = _heads(labels)
+    tiers = {item.path: item.tier for item in labels.grades}
+    seen = tuple((one, tiers.get(one)) for one, _ in DASH_TIERS)
+    for row in got:
+        print("   눈금 문서  %-10s h%d  %s" % row)
+    if seen != DASH_TIERS:
+        bad.append("F-116 눈금 증인 — 눈금이 %s 다 (기대 %s)"
+                   % (list(seen), list(DASH_TIERS)))
+    if got != DASH_HEADINGS:
+        bad.append("F-116 눈금 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(DASH_HEADINGS)))
+
+    labels = pipeline.run(parse.parse(_dash_range_doc()))
+    tiers = {item.path: item.tier for item in labels.grades}
+    signals = {item.path: item.signals for item in labels.grades}
+    seen = tuple((one, "D3" in signals.get(one, ())) for one, _ in RANGE_D3)
+    print("   범위 문서  D3 %s · 눈금 %s" % (
+        list(seen), [(one, tiers.get(one)) for one, _ in RANGE_TIERS]))
+    if seen != RANGE_D3:
+        bad.append("F-116 범위 증인 — D3 가 %s 다 (기대 %s)"
+                   % (list(seen), list(RANGE_D3)))
+    seen = tuple((one, tiers.get(one)) for one, _ in RANGE_TIERS)
+    if seen != RANGE_TIERS:
+        bad.append("F-116 범위 증인 — 눈금이 %s 다 (기대 %s)"
+                   % (list(seen), list(RANGE_TIERS)))
+
+    labels = pipeline.run(parse.parse(_dash_d3_doc()))
+    got = _heads(labels)
+    grades = {item.path: item.grade for item in labels.grades}
+    signals = {item.path: item.signals for item in labels.grades}
+    seen = tuple((one, grades.get(one, "-")) for one, _ in CONT_GRADES)
+    for one, grade in seen:
+        print("   이어짐 문서  %-8s %s" % (one, grade or "아님"))
+    if seen != CONT_GRADES:
+        bad.append("F-116 이어짐 증인 — 등급이 %s 다 (기대 %s)"
+                   % (list(seen), list(CONT_GRADES)))
+    if got != CONT_HEADINGS:
+        bad.append("F-116 이어짐 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(CONT_HEADINGS)))
+    for path, _ in CONT_GRADES:
+        if "D3" not in signals.get(path, ()):
+            bad.append("F-116 이어짐 증인 — %s 에 D3 가 없다" % path)
+
+
 
 def main() -> int:
     rows = []
@@ -1384,6 +1560,7 @@ def main() -> int:
     check_dup(bad)
     check_head_number(bad)
     check_classes(bad)
+    check_dash(bad)
     if bad:
         print()
         for line in bad:
