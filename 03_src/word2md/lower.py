@@ -11,7 +11,8 @@
 절            펼친다 — IR₂ 에는 절 노드가 없다. 칸 안에는 절이 없다 (D-129)
 칸 안 제목     칸 글자 안의 Strong (D-129) — `_plain` 판정 뒤에 넣는다
 쪽 표식        PageMark — 블록 앞. 목록은 묶음 앞 — 맨 위 가운데 글자 항목이
-              쪽을 열면 그 앞에서 끊는다 (D-160) · 표는 캡션 앞
+              쪽을 열면 그 앞에서 끊는다 (D-160) · 표는 캡션 앞 — 앞 캡션과
+              표가 둘 다 쪽을 열면 표식 하나로 합친다 (F-112)
 제목          Heading — 수준 1~6 접기 · 접힘 기록 · 번호 앞붙임
 문단 · 캡션    Paragraph — 캡션은 Strong(표) · Emph(그 밖)
 그림          Paragraph 안의 Image — 글자와 한 줄, 또는 블록 둘
@@ -1262,9 +1263,6 @@ def _table(group: tree.Group, pen: _Pen,
     head = next((m for m in group.members
                  if not isinstance(m, tree.Group) and m.path == group.head),
                 None)
-    # 표 노드는 `paragraph` 를 거치지 않으므로 여기서 낸다. **묶음 안에
-    # 없으면** 앞 토막을 꺼낸 표다 — 표 노드 잎이 이미 냈다 (D-146)
-    out = _marked(pen.node.get(group.head)) if head is not None else []
     # **캡션을 앞뒤로 가른다.** 표가 한 블록이라 그 바깥에 둘 자리가 앞
     # 또는 뒤뿐이기 때문이다 (F-78 · D-92 — 표로 나가는 퇴화 표도 여기 온다)
     #
@@ -1280,8 +1278,22 @@ def _table(group: tree.Group, pen: _Pen,
     head_at = order.index(group.head) if group.head in order else 0
     before = [m for m in captions if order.index(m.path) < head_at]
     after = [m for m in captions if m not in before]
-    for item in before:
-        out.extend(_member(item, pen, notes))
+    # 표 노드는 `paragraph` 를 거치지 않으므로 여기서 낸다. **묶음 안에
+    # 없으면** 앞 토막을 꺼낸 표다 — 표 노드 잎이 이미 냈다 (D-146).
+    # 표 앞에 나가는 캡션과 표는 한 묶음이다 — 둘 이상이 쪽을 열면 표식을
+    # 하나로 합친다 (`_bundled` · F-112)
+    marks = [mark for mark in ([page_mark(m) for m in before]
+                               + ([page_mark(pen.node.get(group.head))]
+                                  if head is not None else []))
+             if mark is not None]
+    if len(marks) > 1:
+        out: List[ir2.Block] = [_bundled(marks)]
+        for item in before:
+            out.extend(paragraph(item, pen))
+    else:
+        out = _marked(pen.node.get(group.head)) if head is not None else []
+        for item in before:
+            out.extend(_member(item, pen, notes))
     label = _nested_label(head) if head is not None else None
     if label is not None:
         out.append(label)
@@ -1289,6 +1301,22 @@ def _table(group: tree.Group, pen: _Pen,
     for item in after:
         out.extend(_member(item, pen, notes))
     return out
+
+
+def _bundled(marks: List[ir2.PageMark]) -> ir2.PageMark:
+    """캡션과 표의 묶음이 낼 표식 하나 (F-112).
+
+    묶음 앞에 나가는 캡션과 표가 **둘 다** 쪽을 열면 표식이 묶음 앞에 둘
+    선다 — 표의 것을 캡션 앞에 내므로 캡션이 앞 쪽이면 표식 차례가 줄었다
+    (`[Page_171-174]` 다음 `[Page_170]`). 그래서 하나로 합친다 — **가장 앞
+    쪽부터 가장 뒤 끝 쪽까지**다. 캡션이 표 아래에서 옮겨진 묶음도 같다.
+    한 블록만 쪽을 열면 부르지 않는다 — 다른 블록의 쪽은 앞에서 이미 표식을
+    받았으므로 범위에 넣으면 같은 쪽이 두 번 나간다.
+
+    `src` 는 가장 앞 쪽을 연 블록이다.
+    """
+    first = min(marks, key=lambda mark: mark.first)
+    return dataclasses.replace(first, last=max(mark.last for mark in marks))
 
 
 def _in_cell(path: str, table: str) -> bool:

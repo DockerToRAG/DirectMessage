@@ -15,7 +15,7 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 열세 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 열네 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
@@ -29,8 +29,9 @@
 안 글자도 줄 폭에 드는가**를 (F-96), `witness_columns()` 가 **다단 절이 한
 쪽에 단 수만큼 드는가**를 (F-108), `witness_atleast()` 가 **`atLeast` 줄 간격이
 최소값인가**를 (F-109), `witness_lists()` 가 **맨 위 목록의 가운데 글자 항목이
-쪽을 열면 그 항목에서 목록을 끊는가**를 (D-160 · 합성 `.docx` 를 제품 전체로)
-고정한다. 열셋 다 기댓값을 글자로 적는다.
+쪽을 열면 그 항목에서 목록을 끊는가**를 (D-160 · 합성 `.docx` 를 제품 전체로),
+`witness_bundle()` 이 **캡션과 표가 둘 다 쪽을 열면 묶음 앞에 표지 하나인가**를
+(F-112 · 합성 `.docx`) 고정한다. 열넷 다 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
 
@@ -84,7 +85,7 @@ from word2md import emit                             # noqa: E402
 from word2md import lower                            # noqa: E402
 from word2md import materialize                      # noqa: E402
 from word2md.dla import pages as _pages              # noqa: E402
-from word2md.dla import pipeline, refined            # noqa: E402
+from word2md.dla import pipeline, refined, walk      # noqa: E402
 
 W = parse.W
 
@@ -1150,7 +1151,8 @@ def _w_para(text: str = "", page: bool = False, level=None, num: int = 0,
             + "</w:p>")
 
 
-def _docx_text(body: str, numbering: str = "", picture: bool = False) -> str:
+def _docx_text(body: str, numbering: str = "", picture: bool = False,
+               styles: str = "") -> str:
     """본문 XML 로 `.docx` 를 임시 자리에 쓰고 **제품 전체로** 변환한 글."""
     path = os.path.join(_scratch(), "witness.docx")
     with zipfile.ZipFile(path, "w") as zf:
@@ -1158,6 +1160,8 @@ def _docx_text(body: str, numbering: str = "", picture: bool = False) -> str:
         zf.writestr("_rels/.rels", _RELS)
         if numbering:
             zf.writestr("word/numbering.xml", numbering)
+        if styles:
+            zf.writestr("word/styles.xml", styles)
         if picture:
             zf.writestr("word/_rels/document.xml.rels", _PIC_RELS)
             zf.writestr("word/media/image1.png", b"\x89PNG\r\n\x1a\n\x01")
@@ -1237,6 +1241,118 @@ def witness_lists(bad: list) -> None:
                        % (tag, got, want))
 
 
+_CAPTION_STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                   '<w:styles %s><w:style w:styleId="Caption">'
+                   '<w:name w:val="caption"/></w:style></w:styles>' % _W)
+# 쪽 나눔 런 — 문단 끝에 두면 **다음 블록**이 새 쪽을 연다(뒤에 글자가 없다)
+_BREAK = '<w:r><w:br w:type="page"/></w:r>'
+
+
+def _w_caption(text: str, page: bool = False, tail: str = "") -> str:
+    """`Caption` 스타일 문단. `tail` 은 글자 뒤에 둘 런이다."""
+    props = "<w:pPr><w:pStyle w:val=\"Caption\"/>%s</w:pPr>" % (
+        "<w:pageBreakBefore/>" if page else "")
+    return ("<w:p>" + props + '<w:r><w:t xml:space="preserve">%s</w:t></w:r>'
+            % text + tail + "</w:p>")
+
+
+def _w_table(spans: bool) -> str:
+    """선이 있는 2×2 표(D-91 — 표로 남는다). `spans` 면 둘째 행 둘째 칸 글자
+    **가운데** 쪽 나눔이 있다 — 표가 두 쪽에 걸친다."""
+    line = '<w:%s w:val="single" w:sz="4" w:space="0" w:color="auto"/>'
+    borders = ("<w:tblBorders>" + "".join(line % side for side in (
+        "top", "left", "bottom", "right", "insideH", "insideV"))
+        + "</w:tblBorders>")
+
+    def cell(*runs):
+        return "<w:tc><w:p>%s</w:p></w:tc>" % "".join(
+            '<w:r><w:t xml:space="preserve">%s</w:t></w:r>' % run
+            if run != _BREAK else run for run in runs)
+    last = cell("라", _BREAK, "마") if spans else cell("라")
+    return ("<w:tbl><w:tblPr>" + borders + "</w:tblPr><w:tblGrid>"
+            + '<w:gridCol w:w="2000"/>' * 2 + "</w:tblGrid>"
+            + "<w:tr>" + cell("가") + cell("나") + "</w:tr>"
+            + "<w:tr>" + cell("다") + last + "</w:tr></w:tbl>")
+
+
+def _shape(text: str) -> list:
+    """출력을 **쪽 표지 · 캡션 · 표의 차례**로 접는다 — 빈 줄을 빼고, 표 한
+    덩이(`|` 로 시작하는 줄들)를 `<표>` 한 줄로. 표 칸의 꼴은 이 증인이 보는
+    것이 아니다."""
+    out = []
+    for line in text.split("\n"):
+        if not line.strip():
+            continue
+        if line.startswith("|"):
+            if out and out[-1] == "<표>":
+                continue
+            line = "<표>"
+        out.append(line)
+    return out
+
+
+def witness_bundle(bad: list) -> None:
+    """합성 증인 — **캡션과 표의 묶음은 쪽 표지 하나다** (F-112).
+
+    표 앞에 나가는 캡션(원래 표 위에 있던 것과 M2′ 가 표 아래에서 옮긴 것)과
+    표가 **둘 다 쪽을 열면** 묶음 앞에 표지 하나를 낸다 — 두 블록 가운데 앞
+    쪽부터 뒤 블록의 끝 쪽까지다. 전에는 표의 표지를 캡션 앞에 내고 캡션의
+    표지를 그 뒤에 내서, 캡션이 앞 쪽이면 표지 차례가 줄었다(`dgs` 4자리 ·
+    `[Page_171-174]` 다음 `[Page_170]`). 한 블록만 쪽을 열면 지금 그대로다 —
+    앞 블록의 쪽은 이미 앞에서 표지를 받았으므로 범위에 넣을 수 없다.
+
+    쪽 경계는 `pageBreakBefore` · 문단 끝 `w:br page`(다음 블록을 연다) · 칸
+    글자 가운데 `w:br page`(표 안 경계 — 표가 걸친다)다. 기하가 없어 P₁ 은
+    더하지 않는다. 기댓값은 쪽 표지 · 캡션 · 표의 차례를 **글자로 적는다**.
+
+        ㉮ 캡션(2쪽을 연다 · 끝에 나눔) · 표(3쪽을 연다 · 3~4쪽) · 문단
+             [Page_2-4] · 캡션 · 표 · [Page_4] · 문단
+        ㉯ 문단(끝에 나눔) · 표(2쪽을 연다 · 2~3쪽) · 캡션(4쪽을 연다) · 문단
+           캡션은 M2′ 가 표 위로 옮긴다
+             [Page_2-4] · 캡션 · 표 · 문단
+        ㉰ 캡션(1쪽 · 끝에 나눔) · 표(2쪽을 연다 · 2~3쪽) · 문단 — 표만 연다
+             [Page_2-3] · 캡션 · 표 · [Page_3] · 문단     (지금 그대로)
+    """
+    head, tail, name = "머리 문단이다.", "끝 문단이다.", "표 1. 측정값"
+    shown = "**%s**" % name
+    for tag, body, want in (
+            ("㉮", _w_para(head) + _w_caption(name, page=True, tail=_BREAK)
+             + _w_table(True) + _w_para(tail),
+             ["[Page_1]", head, "[Page_2-4]", shown, "<표>", "[Page_4]",
+              tail]),
+            ("㉯", "<w:p><w:r><w:t>%s</w:t></w:r>%s</w:p>" % (head, _BREAK)
+             + _w_table(True) + _w_caption(name, page=True) + _w_para(tail),
+             ["[Page_1]", head, "[Page_2-4]", shown, "<표>", tail]),
+            ("㉰", _w_para(head) + _w_caption(name, tail=_BREAK)
+             + _w_table(True) + _w_para(tail),
+             ["[Page_1]", head, "[Page_2-3]", shown, "<표>", "[Page_3]",
+              tail])):
+        got = _shape(_docx_text(body, styles=_CAPTION_STYLES))
+        if got != want:
+            bad.append("증인 묶음%s — 차례가 %r 다 (기대 %r). **캡션과 표가 "
+                       "둘 다 쪽을 열면 묶음 앞에 표지 하나 — 앞 쪽부터 뒤 "
+                       "블록의 끝 쪽까지**" % (tag, got, want))
+
+
+def _bundles(nodes) -> dict:
+    """블록 경로 → 그 블록이 든 **캡션–표 묶음**의 표 경로 (F-112).
+
+    표 앞에 나가는 캡션은 짝(`target`)이 표이고 배치된 순서에서 그 표보다
+    앞이다 — 원래 표 위에 있던 것과 M2′ 가 표 아래에서 옮긴 것이 다 든다.
+    그 캡션과 표가 한 묶음이다. **묶음의 구성만 IR₁ 노드(짝 · 배치 순서)에서
+    읽는다** — 이 검사가 보는 것은 표지이고, 표지의 값은 `pages1` 에서 센다.
+    """
+    at = {node.path: index for index, node in enumerate(nodes)}
+    tag = {node.path: node.tag for node in nodes}
+    out = {}
+    for node in nodes:
+        if (node.tag == "caption" and tag.get(node.target) == "table"
+                and at[node.path] < at[node.target]):
+            out[node.path] = node.target
+            out[node.target] = node.target
+    return out
+
+
 def marks(case: str, path: str, bad: list) -> None:
     """**쪽 표지 완전성** (F-28 · D-54).
 
@@ -1257,12 +1373,20 @@ def marks(case: str, path: str, bad: list) -> None:
 
     ④ 는 두 갈래를 **모두** 센다 — 범위로 내야 하는데 안 낸 블록과, 범위로
     내지 말아야 하는데 낸 블록이다 (§6.6).
+
+    ③④ 의 단위는 블록이고, **캡션–표 묶음**(표 앞에 나가는 캡션과 그 표)만
+    한 단위다 (F-112 · `_bundles`). 단위 안에서 쪽을 연 블록이 둘 이상이면
+    표지 하나 — 가장 앞 쪽부터 그 블록들의 가장 뒤 끝 쪽까지 — 를 기대하고,
+    뒤 블록이 연 쪽은 그 범위가 덮는다. 하나면 블록 하나와 같다.
     """
     doc = parse.parse(path)
     labels = pipeline.run(doc)
     if not labels.pages1:
         return
     text, _ = convert(path)
+    unit = _bundles(materialize.apply(labels.refined, labels.tables,
+                                      walk.tables(doc),
+                                      pages=labels.pages1).nodes)
     seen = list(PAGE.finditer(text))
     got = [int(m.group(1)) for m in seen]
 
@@ -1275,12 +1399,18 @@ def marks(case: str, path: str, bad: list) -> None:
         bad.append("%s — 표지가 두 번 이상 나온 쪽 %s" % (case, sorted(repeat)))
 
     want, ranges, previous = [], [], 0
+    opened: dict = {}               # 단위 → 쪽을 연 라벨 (문서 순서)
     for label in labels.pages1:
         if label.page > previous:
-            want.append(label.page)
-            if label.span[1] > label.span[0]:
-                ranges.append("[Page_%d-%d]" % label.span)
+            opened.setdefault(unit.get(label.path, label.path),
+                              []).append(label)
         previous = max(previous, label.page)
+    for members in opened.values():
+        first = min(label.span[0] for label in members)
+        last = max(label.span[1] for label in members)
+        want.append(first)
+        if last > first:
+            ranges.append("[Page_%d-%d]" % (first, last))
     shown = [m.group(0) for m in seen if m.group(2)]
     lost = [x for x in ranges if x not in shown]
     if lost:
@@ -1320,6 +1450,7 @@ def main(argv=()) -> int:
     witness_columns(bad)
     witness_atleast(bad)
     witness_lists(bad)
+    witness_bundle(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     for path in found:
