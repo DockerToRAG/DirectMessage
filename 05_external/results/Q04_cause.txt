@@ -146,4 +146,4 @@
    image_vml.docx                   pict 본문 표 밖 ×1
    image_vml_as_object.docx         object 본문 표 밖 OLEObject 있다 ×1
 
-실패 alternate_document_path.docx — ValueError: word/document.xml 이 없다: /Users/minssu_kim/Desktop/word2md/05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
+실패 alternate_document_path.docx — ValueError: word/document.xml 이 없다: ~/Desktop/word2md/05_external/data/pandoc/repo/test/docx/alternate_document_path.docx

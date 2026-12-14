@@ -8,7 +8,7 @@ import sys
 
 SRC = sys.argv[1]
 OUT = sys.argv[2]
-ROOT = "/Users/minssu_kim/Desktop/word2md"
+ROOT = "~/Desktop/word2md"
 sys.path.insert(0, SRC)
 
 from word2md import emit, materialize, parse

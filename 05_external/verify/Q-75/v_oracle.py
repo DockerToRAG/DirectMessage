@@ -128,7 +128,7 @@ def split_link(link):
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--rel", action="append", required=True)
-ap.add_argument("--root", default="/Users/minssu_kim/Desktop/word2md")
+ap.add_argument("--root", default="~/Desktop/word2md")
 ap.add_argument("--dump", action="append", required=True)
 ap.add_argument("--show", action="store_true")
 a = ap.parse_args()

@@ -67,7 +67,7 @@
 ===== table_stage1.py (before) =====
 
 경로 325개 · 잰 것 324개 · 실패 1개
-   실패 alternate_document_path.docx — ValueError: word/document.xml 이 없다: /Users/minssu_kim/Desktop/word2md/05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
+   실패 alternate_document_path.docx — ValueError: word/document.xml 이 없다: ~/Desktop/word2md/05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
 `data` 표 466개 · 조각 535개
 
 ## 1. 포장
@@ -435,7 +435,7 @@ NOTE:	Usage of this value is described in 3GPP TS 29.582 [48].
 ===== table_stage1.py (after) =====
 
 경로 325개 · 잰 것 324개 · 실패 1개
-   실패 alternate_document_path.docx — ValueError: word/document.xml 이 없다: /Users/minssu_kim/Desktop/word2md/05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
+   실패 alternate_document_path.docx — ValueError: word/document.xml 이 없다: ~/Desktop/word2md/05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
 `data` 표 466개 · 조각 657개
 
 ## 1. 포장

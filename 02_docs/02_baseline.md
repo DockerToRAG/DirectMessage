@@ -22,7 +22,7 @@
 0.435/17 → 0.431/15 로 달라졌고, 기록된 값이 캐시 출력에서 나온 것이었다.
 
 ```bash
-cd /Users/minssu_kim/Desktop/word2md
+cd ~/Desktop/word2md
 export PATH="/opt/anaconda3/bin:$PATH"      # pandoc 2.12. PATH 에 없으면 건너뛴다
 ./05_run_tests.sh                               # 엔진 재실행 (캐시 사용 안 함)
 ```

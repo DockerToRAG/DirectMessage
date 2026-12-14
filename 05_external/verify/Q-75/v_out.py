@@ -9,7 +9,7 @@ import argparse, io, os, sys
 ap = argparse.ArgumentParser()
 ap.add_argument("--src", required=True)
 ap.add_argument("--paths", required=True)
-ap.add_argument("--root", default="/Users/minssu_kim/Desktop/word2md")
+ap.add_argument("--root", default="~/Desktop/word2md")
 ap.add_argument("--out", required=True)
 a = ap.parse_args()
 sys.path.insert(0, a.src)

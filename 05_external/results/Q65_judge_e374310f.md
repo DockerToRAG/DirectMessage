@@ -4,11 +4,11 @@
 
 | 제품 | 적재한 파일 |
 |---|---|
-| `pre` | `/private/tmp/claude-501/-Users-minssu-kim-Desktop-word2md/17b67e31-bda6-4b3b-b95b-22b629a39b7c/scratchpad/q65/pre/03_src/word2md/dla/numbers.py` |
-| `post` | `/private/tmp/claude-501/-Users-minssu-kim-Desktop-word2md/17b67e31-bda6-4b3b-b95b-22b629a39b7c/scratchpad/q65/post/03_src/word2md/dla/numbers.py` |
-| `nb` | `/private/tmp/claude-501/-Users-minssu-kim-Desktop-word2md/17b67e31-bda6-4b3b-b95b-22b629a39b7c/scratchpad/q65/nb/03_src/word2md/dla/numbers.py` |
-| `sh` | `/private/tmp/claude-501/-Users-minssu-kim-Desktop-word2md/17b67e31-bda6-4b3b-b95b-22b629a39b7c/scratchpad/q65/sh/03_src/word2md/dla/numbers.py` |
-| `nbsh` | `/private/tmp/claude-501/-Users-minssu-kim-Desktop-word2md/17b67e31-bda6-4b3b-b95b-22b629a39b7c/scratchpad/q65/nbsh/03_src/word2md/dla/numbers.py` |
+| `pre` | `/private/tmp/claude-501/-Users-USER-Desktop-word2md/17b67e31-bda6-4b3b-b95b-22b629a39b7c/scratchpad/q65/pre/03_src/word2md/dla/numbers.py` |
+| `post` | `/private/tmp/claude-501/-Users-USER-Desktop-word2md/17b67e31-bda6-4b3b-b95b-22b629a39b7c/scratchpad/q65/post/03_src/word2md/dla/numbers.py` |
+| `nb` | `/private/tmp/claude-501/-Users-USER-Desktop-word2md/17b67e31-bda6-4b3b-b95b-22b629a39b7c/scratchpad/q65/nb/03_src/word2md/dla/numbers.py` |
+| `sh` | `/private/tmp/claude-501/-Users-USER-Desktop-word2md/17b67e31-bda6-4b3b-b95b-22b629a39b7c/scratchpad/q65/sh/03_src/word2md/dla/numbers.py` |
+| `nbsh` | `/private/tmp/claude-501/-Users-USER-Desktop-word2md/17b67e31-bda6-4b3b-b95b-22b629a39b7c/scratchpad/q65/nbsh/03_src/word2md/dla/numbers.py` |
 
 ## 분모 사다리
 

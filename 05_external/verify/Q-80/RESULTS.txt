@@ -23,40 +23,40 @@
    폭 8    [Page_2-10]  0221.md  eb1eea3a774fdeaf29f907c07703fb4976ae90c1373267559c6602bd129f9220.docx
 
 ── 바뀐 문서 목록
-   0011.md  /Users/minssu_kim/Desktop/word2md/00_test/witness/60329.docx
-   0021.md  /Users/minssu_kim/Desktop/word2md/05_external/data/au_gov/dtf_annual_2024-25.docx
-   0024.md  /Users/minssu_kim/Desktop/word2md/05_external/data/au_gov/pc_annual_2017-18.docx
-   0025.md  /Users/minssu_kim/Desktop/word2md/05_external/data/au_gov/pc_productivity_vol3 copy.docx
-   0026.md  /Users/minssu_kim/Desktop/word2md/05_external/data/au_gov/pc_productivity_vol3.docx
-   0028.md  /Users/minssu_kim/Desktop/word2md/05_external/data/bizdocbench/files/finance_019.docx
-   0031.md  /Users/minssu_kim/Desktop/word2md/05_external/data/bizdocbench/files/legal_021.docx
-   0039.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/07eecf7ad737871ca1956758fba71910a6ad9fcf463d521400c010736a533505.docx
-   0040.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/08c4879d10a6d77960836102e2bf758bcd9e3a1a906c798085ec8666d82bed53.docx
-   0047.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx
-   0049.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/14908a53de2c26e28f122cc89c19ce57150e02050adf4c5ff4dc9edde6441e03.docx
-   0056.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/1f1910fc44079d614e8bda137522c7285f267c5e5e057e73e8b25c4cb6db091d.docx
-   0071.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/331965935cf7526ee1e24ac5ef22474f626038cf7b9fb5bf1e00b377a1024a38.docx
-   0074.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/342a9a307ebf61d86ca754bb97f18adae66531027b8929171537b726ce52c745.docx
-   0078.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx
-   0093.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/43e0fe2175cfbe176e8ab55f8f5848c37d2ae724b2f8fc6959d0f493fb983b83.docx
-   0102.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx
-   0114.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/5d23778106a93364e995c54886421673d20e43da3b76a6afc8b7af79d3507761.docx
-   0129.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx
-   0137.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx
-   0147.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/88db1921ee70ffb9b3e031beafd36e8c4aaa1d80c0b4966fb58260d674e7552f.docx
-   0152.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx
-   0155.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/8f5289cf0b50f2cf10d8ee511e6e46a7abb30f8bebe5c325aa2276f480bbcd42.docx
-   0159.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/97fa04b54f35c0865a9d0947a880167b7f8e74c4d8141503bc4f5e676f4d5002.docx
-   0170.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx
-   0171.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/a9dbf0ebd813e06473d539e42171230be6b5e0fd15f367f57801e5851717525b.docx
-   0172.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/ab1e9a3d59a8d7f5c0ef28594babf11ff8f17bf51974ab2f4e1325caa33b83c6.docx
-   0185.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx
-   0186.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx
-   0195.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx
-   0200.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
-   0205.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/d341b469b034a583f0bd55acf10c9dfe9b6f590fda70c1125f5a4fe0a6279b24.docx
-   0219.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx
-   0221.md  /Users/minssu_kim/Desktop/word2md/05_external/data/docx-corpus/files/eb1eea3a774fdeaf29f907c07703fb4976ae90c1373267559c6602bd129f9220.docx
+   0011.md  ~/Desktop/word2md/00_test/witness/60329.docx
+   0021.md  ~/Desktop/word2md/05_external/data/au_gov/dtf_annual_2024-25.docx
+   0024.md  ~/Desktop/word2md/05_external/data/au_gov/pc_annual_2017-18.docx
+   0025.md  ~/Desktop/word2md/05_external/data/au_gov/pc_productivity_vol3 copy.docx
+   0026.md  ~/Desktop/word2md/05_external/data/au_gov/pc_productivity_vol3.docx
+   0028.md  ~/Desktop/word2md/05_external/data/bizdocbench/files/finance_019.docx
+   0031.md  ~/Desktop/word2md/05_external/data/bizdocbench/files/legal_021.docx
+   0039.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/07eecf7ad737871ca1956758fba71910a6ad9fcf463d521400c010736a533505.docx
+   0040.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/08c4879d10a6d77960836102e2bf758bcd9e3a1a906c798085ec8666d82bed53.docx
+   0047.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx
+   0049.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/14908a53de2c26e28f122cc89c19ce57150e02050adf4c5ff4dc9edde6441e03.docx
+   0056.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/1f1910fc44079d614e8bda137522c7285f267c5e5e057e73e8b25c4cb6db091d.docx
+   0071.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/331965935cf7526ee1e24ac5ef22474f626038cf7b9fb5bf1e00b377a1024a38.docx
+   0074.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/342a9a307ebf61d86ca754bb97f18adae66531027b8929171537b726ce52c745.docx
+   0078.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx
+   0093.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/43e0fe2175cfbe176e8ab55f8f5848c37d2ae724b2f8fc6959d0f493fb983b83.docx
+   0102.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx
+   0114.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/5d23778106a93364e995c54886421673d20e43da3b76a6afc8b7af79d3507761.docx
+   0129.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx
+   0137.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx
+   0147.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/88db1921ee70ffb9b3e031beafd36e8c4aaa1d80c0b4966fb58260d674e7552f.docx
+   0152.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx
+   0155.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/8f5289cf0b50f2cf10d8ee511e6e46a7abb30f8bebe5c325aa2276f480bbcd42.docx
+   0159.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/97fa04b54f35c0865a9d0947a880167b7f8e74c4d8141503bc4f5e676f4d5002.docx
+   0170.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx
+   0171.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/a9dbf0ebd813e06473d539e42171230be6b5e0fd15f367f57801e5851717525b.docx
+   0172.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/ab1e9a3d59a8d7f5c0ef28594babf11ff8f17bf51974ab2f4e1325caa33b83c6.docx
+   0185.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx
+   0186.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx
+   0195.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx
+   0200.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx
+   0205.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/d341b469b034a583f0bd55acf10c9dfe9b6f590fda70c1125f5a4fe0a6279b24.docx
+   0219.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx
+   0221.md  ~/Desktop/word2md/05_external/data/docx-corpus/files/eb1eea3a774fdeaf29f907c07703fb4976ae90c1373267559c6602bd129f9220.docx
 ```
 ## 2. 표식 줄을 뺀 글자 대조 (vstrip.py)
 ```

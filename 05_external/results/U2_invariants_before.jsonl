@@ -213,7 +213,7 @@
 {"src": "0_level_headers.docx", "notes": {"I1′ 텍스트 보존 + σ": "", "I2 라벨 하나": "", "I3 선언 불변": "", "I4 추적성": "", "I6 트리 적형성": "", "R1 사이 자르기 없음": ""}}
 {"src": "adjacent_codeblocks.docx", "notes": {"I1′ 텍스트 보존 + σ": "", "I2 라벨 하나": "", "I3 선언 불변": "", "I4 추적성": "", "I6 트리 적형성": "", "R1 사이 자르기 없음": ""}}
 {"src": "already_auto_ident.docx", "notes": {"I1′ 텍스트 보존 + σ": "", "I2 라벨 하나": "", "I3 선언 불변": "", "I4 추적성": "", "I6 트리 적형성": "", "R1 사이 자르기 없음": ""}}
-{"src": "alternate_document_path.docx", "error": "ValueError: word/document.xml 이 없다: /Users/minssu_kim/Desktop/word2md/05_external/data/pandoc/repo/test/docx/alternate_document_path.docx"}
+{"src": "alternate_document_path.docx", "error": "ValueError: word/document.xml 이 없다: ~/Desktop/word2md/05_external/data/pandoc/repo/test/docx/alternate_document_path.docx"}
 {"src": "anchor_header_after_anchor.docx", "notes": {"I1′ 텍스트 보존 + σ": "", "I2 라벨 하나": "", "I3 선언 불변": "", "I4 추적성": "", "I6 트리 적형성": "", "R1 사이 자르기 없음": ""}}
 {"src": "block_quotes.docx", "notes": {"I1′ 텍스트 보존 + σ": "", "I2 라벨 하나": "", "I3 선언 불변": "", "I4 추적성": "", "I6 트리 적형성": "", "R1 사이 자르기 없음": ""}}
 {"src": "char_styles.docx", "notes": {"I1′ 텍스트 보존 + σ": "", "I2 라벨 하나": "", "I3 선언 불변": "", "I4 추적성": "", "I6 트리 적형성": "", "R1 사이 자르기 없음": ""}}

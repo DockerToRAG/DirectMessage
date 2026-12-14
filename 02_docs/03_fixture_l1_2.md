@@ -244,7 +244,7 @@ LLM 에 넣어 본문 원고를 받을 때 쓴다. `.docx` 조립(스타일·표
 ## 7. 채점과 판정
 
 ```bash
-cd /Users/minssu_kim/Desktop/word2md
+cd ~/Desktop/word2md
 export PATH="/opt/anaconda3/bin:$PATH"
 
 # 2호를 넣은 뒤 — 케이스 자동 발견

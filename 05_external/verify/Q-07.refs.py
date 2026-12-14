@@ -8,7 +8,7 @@ import re
 import subprocess
 import sys
 
-ROOT = "/Users/minssu_kim/Desktop/word2md"
+ROOT = "~/Desktop/word2md"
 DOC = "02_docs/PIPELINE_MAP.md"
 REV = "de2f237"  # 작업자의 마지막 커밋. HEAD 는 검증 중에 움직였다
 

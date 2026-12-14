@@ -213,7 +213,7 @@
 {"src": "0_level_headers.docx", "same": true}
 {"src": "adjacent_codeblocks.docx", "same": true}
 {"src": "already_auto_ident.docx", "same": true}
-{"src": "alternate_document_path.docx", "error": "ValueError: word/document.xml 이 없다: /Users/minssu_kim/Desktop/word2md/05_external/data/pandoc/repo/test/docx/alternate_document_path"}
+{"src": "alternate_document_path.docx", "error": "ValueError: word/document.xml 이 없다: ~/Desktop/word2md/05_external/data/pandoc/repo/test/docx/alternate_document_path"}
 {"src": "anchor_header_after_anchor.docx", "same": true}
 {"src": "block_quotes.docx", "same": true}
 {"src": "char_styles.docx", "same": true}

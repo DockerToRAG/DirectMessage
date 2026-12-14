@@ -14,7 +14,7 @@ import io, os, re, sys, zipfile
 import xml.etree.ElementTree as ET
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-ROOT = "/Users/minssu_kim/Desktop/word2md"
+ROOT = "~/Desktop/word2md"
 paths = [l.strip() for l in io.open(ROOT + "/05_external/results/Q64_paths.txt",
                                     encoding="utf-8") if l.strip()]
 

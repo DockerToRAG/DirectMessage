@@ -11,7 +11,7 @@
   … 275/316
   … 300/316
 경로 316 · 잰 것 315 · 실패 1
-   실패 alternate_document_path.docx — ValueError: word/document.xml 이 없다: /Users/minssu_kim/Desktop/word2md/05_external/data/pan
+   실패 alternate_document_path.docx — ValueError: word/document.xml 이 없다: ~/Desktop/word2md/05_external/data/pan
 
 ## 규칙 ① — 풀려 나온 블록은 선언된 제목만
    사라지는 제목 **0개 · 0문서**
