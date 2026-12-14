@@ -631,7 +631,8 @@ def witness_blank(bad: list) -> None:
     빈 문단이면 Word 는 그 쪽 시작을 거기 적지 못하고 **다음 런이 있는 블록
     머리**에 캐시를 적는다. 그 캐시는 같은 쪽 시작의 기록이다 — 따로 세면 한
     쪽 시작이 두 쪽이 된다. 선언 경계에 접고(선언이 이긴다) 원천에 캐시를
-    남긴다. 사이에 런 있는 문단이나 표가 있으면 접지 않는다.
+    남긴다. 사이에 런 있는 문단이나 표가 있으면 접지 않는다. 캐시 문단의
+    머리에 선언이 함께 있어도 접지 않는다 — 그 캐시는 그 선언의 기록이다.
 
     기댓값을 **글자로 적는다** (§6.5). 경계는 `(블록, 안, 여는 쪽, 원천에
     캐시가 있는가)` 로 본다.
@@ -642,6 +643,8 @@ def witness_blank(bad: list) -> None:
              경계 둘                              body[1] · 2쪽 · body[2] · 3쪽
         Ⅲ 대조 — 빈 문단과 캐시 문단 사이에 표가 있다
              경계 둘                              body[1] · 2쪽 · body[3] · 3쪽
+        Ⅳ 대조 — 캐시 문단 머리에 `pageBreakBefore` 가 함께 있다
+             경계 둘                              body[1] · 2쪽 · body[2] · 3쪽
     """
     def text(*inlines, marks=()):
         return ir0.Paragraph(inlines=inlines or (ir0.Run(text="가"),),
@@ -657,13 +660,18 @@ def witness_blank(bad: list) -> None:
     broken = text(ir0.Run(text="가"), ir0.Break(kind="page"))
     cached = text(marks=(0,))
     table = ir0.Table(rows=(ir0.Row(cells=(ir0.Cell(blocks=(text(),)),)),))
+    # `w:pageBreakBefore` 를 값 없이 선언한 문단 — 값이 없으면 켬이다
+    before = ir0.Paragraph(inlines=(ir0.Run(text="가"),), page_marks=(0,),
+                           props={"pPr/pageBreakBefore": ir0.Prop()})
     for tag, body, want in (
             ("Ⅰ", (broken, ir0.Paragraph(), cached),
              [("body[1]", 0, 2, True)]),
             ("Ⅱ", (broken, text(), cached),
              [("body[1]", 0, 2, False), ("body[2]", 0, 3, True)]),
             ("Ⅲ", (broken, ir0.Paragraph(), table, cached),
-             [("body[1]", 0, 2, False), ("body[3]", 0, 3, True)])):
+             [("body[1]", 0, 2, False), ("body[3]", 0, 3, True)]),
+            ("Ⅳ", (broken, ir0.Paragraph(), before),
+             [("body[1]", 0, 2, False), ("body[2]", 0, 3, True)])):
         got = made(body)
         if got != want:
             bad.append("증인%s — 경계가 %r 다 (기대 %r). **런 없는 문단 뒤의 "
