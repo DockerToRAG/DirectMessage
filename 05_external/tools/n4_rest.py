@@ -45,12 +45,25 @@
 0번(손실)은 센다. 1번과 **2번 이상(중복)은 세지 않는다** — 같은 자리에서
 글자가 두 번 나가도 이 도구의 어느 칸에도 나타나지 않는다. 이 도구의 수로
 말할 수 있는 것은 손실뿐이다.
+
+## 결과 머리에 **읽은 제품의 묶음 해시**를 적는다 (Q-36)
+
+결과가 어느 제품의 값인지 결과 안에 없으면, 제품이 바뀌어 같은 명령이 다른
+수를 내도 아무도 모른다 — 이 도구의 결과(`N4_rest.txt`)가 `51147cb` 에서
+움직였는데 그랬다. 그래서 import 한 `03_src` 를 git 의 tree 객체 규칙으로 다시
+세어(`git rev-parse <커밋>:03_src` 와 같다) 둘째 줄에 적는다. 자리는 적지
+않는다 — 남이 바이트로 다시 낼 수 없다 (`SUPERVISOR.md` §4-2).
+
+지금 제품에서는 이 도구가 스스로 멈춘다(아래 `emitted_pieces` — Q-90b 뒤 문단이
+`emit._paragraph` 를 지나지 않는다). 다시 내려면 그 앞 커밋의 `03_src` 를
+`git archive` 로 꺼내 이 도구를 그 사본의 `05_external/tools/` 에 두고 돌린다.
 """
 
 from __future__ import annotations
 
 import argparse
 import collections
+import hashlib
 import os
 import re
 import sys
@@ -285,6 +298,32 @@ ORDER = ("(ㄱ) 라벨·출력 둘 다 있다", "(ㄴ) 오라클 대기 꼴",
          "(ㅁ) 라벨이 아예 없다")
 
 
+def tree_hash(path: str) -> str:
+    """디렉터리의 git tree 객체 해시 — `git rev-parse <커밋>:<경로>` 와 같다.
+
+    `q135_cases.py` 의 것과 같다. `__pycache__` 는 import 가 만드는 것이라
+    뺀다.
+    """
+    entries = []
+    for name in os.listdir(path):
+        if name == "__pycache__":
+            continue
+        full = os.path.join(path, name)
+        if os.path.isdir(full):
+            entries.append((name + "/", b"40000", name,
+                            bytes.fromhex(tree_hash(full))))
+            continue
+        with open(full, "rb") as handle:
+            data = handle.read()
+        mode = b"100755" if os.stat(full).st_mode & 0o100 else b"100644"
+        entries.append((name, mode, name,
+                        hashlib.sha1(b"blob %d\0" % len(data) + data).digest()))
+    entries.sort(key=lambda entry: entry[0].encode("utf-8"))
+    body = b"".join(mode + b" " + name.encode("utf-8") + b"\0" + digest
+                    for _, mode, name, digest in entries)
+    return hashlib.sha1(b"tree %d\0" % len(body) + body).hexdigest()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("docx")
@@ -295,6 +334,10 @@ def main(argv=None):
     got = run(args.docx, args.truth)
     rows = got["rows"]
     print("# N-4 · 남은 \"전체 손실\" 을 원인별로")
+    # 읽은 제품 — 이 결과가 어느 `03_src` 의 값인가 (Q-36)
+    print("제품 `03_src` 묶음 해시 `%s`"
+          % tree_hash(os.path.dirname(os.path.dirname(
+              os.path.abspath(emit.__file__)))))
     print()
     print("문서 `%s`" % got["docx"])
     print("정답 `%s` (인코딩 **%s**)" % (got["truth"], got["enc"]))

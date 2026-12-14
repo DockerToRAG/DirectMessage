@@ -1,4 +1,5 @@
 # N-4 · 남은 "전체 손실" 을 원인별로
+제품 `03_src` 묶음 해시 `b530830456d74d0e6f68952b703c3c6b48335e16`
 
 문서 `05_external/data/au_gov/pc_productivity_vol3.docx`
 정답 `05_external/data/au_gov/pc_productivity_vol3 copy.txt` (인코딩 **mac-roman**)
