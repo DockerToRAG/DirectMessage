@@ -402,6 +402,10 @@ _SENTENCE_END = ".?!。"
 _OFF = ("0", "false", "off")
 # B8 — 최상위 본문 문단의 경로
 _TOP_BODY = re.compile(r"^body\[(\d+)\]$")
+# X3 — `numId` 이 빈 값 · `0` 인 실효 `numPr` 은 "번호 제거" 다 (ECMA-376).
+# 목록 판정(`blocks.classify`)과 번호 라벨(`numbers.label`)이 그렇게 읽으므로
+# X3 도 같은 눈으로 본다 (D-155 보충 ③ · F-114)
+_NO_NUMBER = ("", "0")
 # 글상자 · 머리말 · 꼬리말 · 각주 · 미주 · 메모 — E1 의 자리 (D-53 · 보충 ④)
 _OUTSIDE = ("header", "footer", "footnotes", "endnotes", "comments")
 
@@ -652,7 +656,8 @@ def _signals(site: Site, stat: _stats.Stats, book: _Book, blocked,
         on.add("X1")
     if blocked_by_outline(site):
         on.add("X2")
-    if _numbers.effective(para) is not None and not a6:
+    got = _numbers.effective(para)
+    if got is not None and got[0] not in _NO_NUMBER and not a6:
         on.add("X3")
     return [name for name in SIGNALS if name in on]
 

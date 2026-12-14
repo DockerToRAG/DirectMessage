@@ -83,6 +83,12 @@ D2 로 엮인다.
 확정. 대문자(`ARTICLE` · `ГЛАВА`)도 둔다 — 머리 낱말은 대소문자를 가리지
 않는다.
 
+## 증인 — **F-114** (번호를 끈 문단)
+
+스타일이 건 번호를 문단 직접 `numPr` 로 끈 큰 문단(`numId` 0 · `numId` 없음)은
+자동 번호 문단이 아니다 — X3 의 눈이 목록 판정(`blocks.classify`)과 같다
+(D-155 보충 ③). 둘 다 확정.
+
 사용법:
 
     PYTHONPATH=03_src python3 04_check/headings.py
@@ -889,6 +895,40 @@ def _words_doc() -> str:
     return _write("words.docx", body, STYLES_PLAIN)
 
 
+# 번호 끈 문서 (`_numid0_doc` · F-114). 스타일 `Num Body` 가 `numPr` 을 걸고
+# 문단이 직접 `numPr` 로 그 번호를 끈다 — `numId` 0 과 `numId` 없음(빈 값).
+# 목록 판정(`blocks.classify`)이 그 둘을 번호로 세지 않으므로 X3 도 걸지
+# 않는다 (D-155 보충 ③ — 목록 판정과 같은 눈).
+#     body[8]   `번호 끈 큰 항목` numId 0 · sz 32    → 확정 — B1 · 뒤의 본문이 D1
+#     body[10]  `번호 빈 큰 항목` numId 없음 · sz 32 → 확정 — 같다
+# 스타일 사슬 번호를 끄지 않은 큰 문단이 아님인 것은 번호 문단 증인이 지킨다
+NUMID0_HEADINGS = (("body[8]", 1, "inferred"), ("body[10]", 1, "inferred"))
+
+
+def _off_para(body: str, num_id) -> str:
+    """스타일 `Num Body` 의 번호를 문단 직접 `numPr` 로 끈 큰 문단 (`sz` 32).
+    `num_id` 가 `None` 이면 `w:numId` 를 두지 않는다."""
+    num = "" if num_id is None else '<w:numId w:val="%s"/>' % num_id
+    return ('<w:p><w:pPr><w:pStyle w:val="NumBody"/><w:numPr>'
+            '<w:ilvl w:val="0"/>' + num + '</w:numPr></w:pPr>'
+            '<w:r><w:rPr><w:sz w:val="32"/></w:rPr>'
+            '<w:t xml:space="preserve">%s</w:t></w:r></w:p>' % body)
+
+
+def _numid0_doc() -> str:
+    """F-114 증인 — 스타일 번호를 끈 문단은 자동 번호 문단이 아니다."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [
+            _off_para("번호 끈 큰 항목", "0"),                       # body[8]
+            _para(LONG, size=22),                                  # body[9]
+            _off_para("번호 빈 큰 항목", None),                      # body[10]
+            _para(LONG, size=22),                                  # body[11]
+        ])
+    return _write("numid0.docx", body, STYLES_NUMBER,
+                  (("word/numbering.xml", NUMBERING),))
+
+
 def _heads(labels):
     return tuple((item.path, item.level, item.source)
                  for item in labels.headings)
@@ -985,6 +1025,25 @@ def check_words(bad: list) -> None:
             bad.append("D-159 머리 낱말 증인 — %s 에 C4 가 없다" % path)
 
 
+def check_numid0(bad: list) -> None:
+    """F-114 — `numId` 빈 값 · 0 은 번호가 아니다 (X3 의 눈 = 목록 판정의 눈)."""
+    labels = pipeline.run(parse.parse(_numid0_doc()))
+    got = _heads(labels)
+    signals = {item.path: item.signals for item in labels.grades}
+    print()
+    print("## 증인 — F-114 (번호를 끈 문단은 자동 번호가 아니다)")
+    for row in got:
+        print("   %-20s h%d  %s" % row)
+    if not got:
+        print("   (제목 없음)")
+    if got != NUMID0_HEADINGS:
+        bad.append("F-114 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(NUMID0_HEADINGS)))
+    for path, _, _ in NUMID0_HEADINGS:
+        if "X3" in signals.get(path, ()):
+            bad.append("F-114 증인 — 번호를 끈 %s 에 X3 가 걸렸다" % path)
+
+
 
 def main() -> int:
     rows = []
@@ -1036,6 +1095,7 @@ def main() -> int:
     check_fold(bad)
     check_hc(bad)
     check_words(bad)
+    check_numid0(bad)
     if bad:
         print()
         for line in bad:
