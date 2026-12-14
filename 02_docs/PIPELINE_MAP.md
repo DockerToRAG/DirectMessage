@@ -442,7 +442,7 @@ sources: Tuple[str, ...]      # 원천 목록 — **판정은 이것으로**
 | 척도 | `heights.py:280 line_scale` | 그 문서의 **줄 높이 중위값**. 절대 상수가 아니다 |
 | 판정 | `heights.py:323 cross_entropy` · `:334 binary_entropy` | `CE < τ = H_b(p̄)` 면 `cached`, 아니면 `cached_low` |
 | `Verdict` | `pages.py:255` | `provenance`(`cached`·`cached_low`·`estimated`) · `ce` · `tau` · `rate` · `cached` · `added` · `pages` · `geometry` |
-| **더하기만 한다** | `pages.py:288` | `B₀ ⊆ B₁` (`I3-P` · D-36). 캐시가 있으면 `B₁ = B₀` — 보충안은 아직 채택하지 않았다 |
+| **더하기만 한다** | `pages.py` `refine` | `B₀ ⊆ B₁` (`I3-P` · D-36). **마지막 캐시 앞에서는 `B₁ = B₀`** — 보충안(캐시 사이 메우기)은 채택하지 않았다. **꼬리(마지막 캐시 뒤)는 캐시 없는 문서와 같은 길로 추정한다**(D-156 · `_tail_start`) |
 | 기하가 없으면 추정하지 않는다 | `pages.py:336` | `pgSz` 가 없으면 `H` 가 1 twip 이 되어 블록마다 경계가 생긴다 (실측 `task_list.docx` 의 목록 7항목이 7쪽) |
 
 `TUNED_ON` (`pages.py:48`) = `section_break`(`L2_complex_spec body[82]`·
