@@ -1,0 +1,43 @@
+# Q-59b D — F-60 · Q-40 이 지금 출력을 틀리게 내는가 (측정 전용)
+
+03_src 묶음 해시 286a8d8949843239731a561ee0ff5cccdeca10f0
+경로 목록 sha256 d74b6f948e49c87bf214481353a6c031b9b8248596947ef6dfdd084ccf402b5b · 452줄
+도구 05_external/tools/q59b_d.py
+
+## D1 · F-60 — `w:numStyleLink` 의 ECMA 길 (`w:styleLink`)
+
+변환 450 · 실패 2
+   실패  05_external/data/pandoc/fixtures/alternate_document_path.docx  ValueError: word/document.xml 이 없다: 05_external/data/pandoc/fixtures/alternate_document_path.docx
+   실패  05_external/data/pandoc/repo/test/docx/alternate_document_path.docx  ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx
+
+수준이 빈 `numId` 가운데 `w:numStyleLink` 를 가진 것 — 길마다 (num 정의 수 · 문서 수)
+
+| 길 | num 정의 | 문서 |
+|---|---:|---:|
+| 지금 길(`styles.xml`)로 닿는다 | 32 | 6 |
+| 지금 길로 못 닿고 ECMA 길로만 닿는다 | 0 | 0 |
+| 어느 길로도 못 닿는다 | 0 | 0 |
+
+두 길이 함께 닿는 정의에서 수준(`numFmt` · `lvlText` · 시작)이 — 같다 32
+그 `numId` 를 쓰는 문단 (본문 · 파트 · 목록 갈래) — bullet 332
+
+ECMA 길을 더한 제품 — 출력이 바뀐 문서 0
+
+바뀐 줄의 꼴 — 지운 줄 0 · 더한 줄 0
+
+## D2 · Q-40 — 뿌리 관계 `_rels/.rels`
+
+경로 452 · 뿌리 관계가 있는 것 452
+관계 종류 — classificationlabels 1 · core-properties 281 · custom-properties 109 · extended-properties 279 · officeDocument 452 · thumbnail 12 · webextensiontaskpanes 3
+
+| 본문(`officeDocument`)의 대상 | 경로 |
+|---|---:|
+| `word/document.xml` — 제품이 이름으로 읽는 자리와 같다 | 450 |
+| 다른 자리 — 제품이 본문을 못 찾는다 (F-11) | 2 |
+| 관계가 없거나 본문 관계가 없다 | 0 |
+   05_external/data/pandoc/fixtures/alternate_document_path.docx  대상 ['word/document2.xml'] · `word/document.xml` 없다 · sha256 9c84f23a39139dcd
+   05_external/data/pandoc/repo/test/docx/alternate_document_path.docx  대상 ['word/document2.xml'] · `word/document.xml` 없다 · sha256 9c84f23a39139dcd
+
+문서 속성(`core` · `app` · `custom`)의 대상이 제품이 읽는 이름과 다른 관계 1
+   05_external/data/docx-corpus/files/3b21e5156c5e8ee02a724ac20350fef4bb0982ec0dd0537d3d7d35e7257fb958.docx  core-properties → package/services/metadata/core-properties/3a2137f276cd409f8cfc6de79e0c601e.psmdcp
+
