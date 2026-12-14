@@ -387,11 +387,12 @@ _RELATION = ("D1", "D2", "D3")
 
 # A6 — 번호 수준이 가리키는 스타일이 제목 스타일인가 (`StyleRef.key` 꼴)
 _HEADING_STYLE = re.compile(r"^(heading\d+|title|제목\d+)$")
-# C4 — 머리 낱말로 시작한다 (D-155 · 지시문 2-1 의 C4). 영문은 대소문자를
-# 가리지 않는다
+# C4 — 머리 낱말로 시작한다 (D-155 · 지시문 2-1 의 C4). `Article` ·
+# `Статья` · `Глава` · `Раздел` 은 D-159 가 더했다 — 앞의 낱말 뒤에 둔다.
+# 대소문자를 가리지 않는다 (키릴 글자도)
 _HEAD_WORD = re.compile(
-    r"^\s*(제\s*\d+\s*[장절조항편부]|부록|Chapter|Section|Part|Appendix|Annex)\b",
-    re.IGNORECASE)
+    r"^\s*(제\s*\d+\s*[장절조항편부]|부록|Chapter|Section|Part|Appendix|Annex"
+    r"|Article|Статья|Глава|Раздел)\b", re.IGNORECASE)
 # E5 — 글자가 숫자 · 기호뿐이다
 _ONLY_MARKS = re.compile(r"[\W\d_]+")
 # C3 — 끝에서 떼는 닫는 괄호 · 따옴표와 문장을 끝내는 부호

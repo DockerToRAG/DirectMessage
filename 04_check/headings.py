@@ -76,6 +76,13 @@ D2 로 엮인다.
 표 칸 안 점 번호 + 굵게 → 아님(D-72)은 D-154 증인의 `body[14].r0c0[0]` 이
 지킨다.
 
+## 증인 — **D-159** (C4 머리 낱말)
+
+선언 제목이 없는 문서에 D-159 가 C4 에 더한 머리 낱말 넷(`Article` ·
+`Статья` · `Глава` · `Раздел`)을 하나씩 굵게 두고 뒤에 본문을 둔다 → 넷 다
+확정. 대문자(`ARTICLE` · `ГЛАВА`)도 둔다 — 머리 낱말은 대소문자를 가리지
+않는다.
+
 사용법:
 
     PYTHONPATH=03_src python3 04_check/headings.py
@@ -851,6 +858,37 @@ def _hc_declared_doc() -> str:
     return _write("hc_declared.docx", body, STYLES)
 
 
+# ── D-159 증인의 기댓값. **글자로 적는다** (AGENTS §6.5) ────────────────
+#
+# 머리 낱말 문서 (`_words_doc`). 선언 제목이 0 이고 본문 크기는 `sz` 22 다.
+# D-159 가 C4 머리 낱말에 더한 넷을 하나씩 굵게 둔다 — 대문자 · 소문자 ·
+# 키릴. 굵게(B2) + 머리 낱말(C4)이 후보이고 뒤의 본문 문단이 D1 이다.
+#     body[8]   `ARTICLE 1` 굵게   → 확정
+#     body[10]  `Статья 2` 굵게    → 확정
+#     body[12]  `ГЛАВА 3` 굵게     → 확정
+#     body[14]  `Раздел 4` 굵게    → 확정
+# 넷 다 본문 크기이고 줄 머리 번호 세그먼트가 없어 크기 순위의 같은 칸이다
+WORDS_HEADINGS = (("body[8]", 1, "inferred"), ("body[10]", 1, "inferred"),
+                  ("body[12]", 1, "inferred"), ("body[14]", 1, "inferred"))
+
+
+def _words_doc() -> str:
+    """D-159 머리 낱말 증인. 긴 문단 여덟이 본문 크기와 중위 길이를 정한다."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [
+            _para("ARTICLE 1", bold=True, size=22),               # body[8]
+            _para(LONG, size=22),                                  # body[9]
+            _para("Статья 2", bold=True, size=22),                # body[10]
+            _para(LONG, size=22),                                  # body[11]
+            _para("ГЛАВА 3", bold=True, size=22),                 # body[12]
+            _para(LONG, size=22),                                  # body[13]
+            _para("Раздел 4", bold=True, size=22),                # body[14]
+            _para(LONG, size=22),                                  # body[15]
+        ])
+    return _write("words.docx", body, STYLES_PLAIN)
+
+
 def _heads(labels):
     return tuple((item.path, item.level, item.source)
                  for item in labels.headings)
@@ -928,6 +966,25 @@ def check_hc(bad: list) -> None:
                    % (list(got), list(HC_DECLARED_HEADINGS)))
 
 
+def check_words(bad: list) -> None:
+    """D-159 — C4 머리 낱말에 `Article` · `Статья` · `Глава` · `Раздел`."""
+    labels = pipeline.run(parse.parse(_words_doc()))
+    got = _heads(labels)
+    signals = {item.path: item.signals for item in labels.grades}
+    print()
+    print("## 증인 — D-159 (C4 머리 낱말 넷)")
+    for row in got:
+        print("   %-20s h%d  %s" % row)
+    if not got:
+        print("   (제목 없음)")
+    if got != WORDS_HEADINGS:
+        bad.append("D-159 머리 낱말 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(WORDS_HEADINGS)))
+    for path, _, _ in WORDS_HEADINGS:
+        if "C4" not in signals.get(path, ()):
+            bad.append("D-159 머리 낱말 증인 — %s 에 C4 가 없다" % path)
+
+
 
 def main() -> int:
     rows = []
@@ -978,6 +1035,7 @@ def main() -> int:
     check_d144_blank(bad)
     check_fold(bad)
     check_hc(bad)
+    check_words(bad)
     if bad:
         print()
         for line in bad:
