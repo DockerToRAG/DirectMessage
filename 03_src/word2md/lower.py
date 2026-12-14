@@ -1707,7 +1707,15 @@ def _strong(middle: List[ir2.Inline]) -> ir2.Strong:
     CommonMark 는 그 여는 표지를 짝짓지 못한다. 그래서 그 `*` 앞에 `\\` 를
     둔다 — 문장부호 앞의 `\\` 가 정준 꼴이다 (D-143 · F-84). E 는 강조 안의
     글자를 피하지 않으므로 이 자리는 감싸는 여기서 막는다.
+
+    **안의 굵게는 푼다** — 줄 전체가 굵으므로 일부만 굵은 런을 그대로 두면
+    `****…**…**` 가 된다. 줄 전체를 감싼 강조가 아니라 벗겨지지 않은 일부
+    굵게다 (내린 제목 — D-158).
     """
+    flat: List[ir2.Inline] = []
+    for node in middle:
+        flat.extend(node.inlines if isinstance(node, ir2.Strong) else [node])
+    middle = _merged(flat)
     if middle and isinstance(middle[0], ir2.Text) \
             and middle[0].text.startswith("*"):
         middle = [ir2.Text(text="\\" + middle[0].text,

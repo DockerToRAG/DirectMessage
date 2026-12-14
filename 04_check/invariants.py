@@ -270,14 +270,16 @@ def _i4(doc, out) -> str:
     return ("추적 안 되는 블록 %d개 %s" % (len(lost), lost[:3])) if lost else ""
 
 
-def _grammar(root) -> List[str]:
-    """문서 문법 — **절의 자리와 수준**을 IR₁ 트리에서 본다 (회의록 §7-4).
+def _grammar(root, media=frozenset()) -> List[str]:
+    """문서 문법 — **절의 자리와 수준 · 빈 절**을 IR₁ 트리에서 본다 (회의록 §7-4).
 
         Doc        → Title? Block* Section*
-        Section_k  → Heading_k Block* Section_{>k}*
+        Section_k  → Heading_k (Block⁺ Section_{>k}* | Section_{>k}⁺)
         Cell       → (Block | CellHeading)*
 
-    둘을 본다. 한 절에는 위반을 하나만 센다 — 자리가 먼저다.
+    셋을 본다. 자리 · 수준은 한 절에 위반을 하나만 센다 — 자리가 먼저다. 빈
+    절은 `_empty_sections` 가 따로 센다 (D-158). `media` 는 글자 밖 내용(그림 ·
+    차트 · 수식 · 개체 · 각주 참조)을 가진 잎의 경로다.
 
         자리   절 묶음의 부모는 뿌리나 절이다. 절은 문서 본문(과 `w:sdt`
                흐름)에서만 열린다 — 표 · 행 · 목록 · 그림 묶음 · 파트
@@ -308,7 +310,93 @@ def _grammar(root) -> List[str]:
             visit(member, holder, member.level)
 
     visit(root, "", 0)
+    bad.extend("%s — 빈 절" % path for path in _empty_sections(root, media)[0])
     return bad
+
+
+# 칸 안 문단의 경로 — `body[3].r0c1[0]`
+_CELL_HEAD = re.compile(r"\.r\d+c\d+")
+
+
+def _shown(inlines) -> bool:
+    """글자 밖의 내용 — 꺼낼 미디어가 있는 그림 · 차트 · 수식 · 개체 · 각주 참조.
+    하이퍼링크 · 인라인 `w:sdt` 안도 본다. **제품의 판정을 부르지 않는다**."""
+    for item in inlines:
+        if isinstance(item, ir0.Chart) or (isinstance(item, ir0.Drawing)
+                                           and item.target):
+            return True
+        if isinstance(item, (ir0.Math, ir0.Embed, ir0.FootnoteRef)):
+            return True
+        if isinstance(item, ir0.Hyperlink) and _shown(item.children):
+            return True
+        if isinstance(item, ir0.Sdt) and any(
+                isinstance(one, ir0.Paragraph) and _shown(one.inlines)
+                for one in item.blocks):
+            return True
+    return False
+
+
+def _media(doc) -> frozenset:
+    """글자 밖 내용을 가진 IR₀ 문단의 경로."""
+    return frozenset(site.path for site in _all_sites(doc)
+                     if _shown(site.para.inlines))
+
+
+def _empty_sections(root, media=frozenset()):
+    """**빈 절** — 아무것도 담지 않은 절 (D-158 · HJ 지시문 1절의 문법).
+
+    절은 블록이든 하위 절이든 하나 이상 담는다. 블록은 표(표 잎 · 표 묶음),
+    그리고 글자나 글자 밖 내용이 있는 잎이다 — 빈 문단은 블록이 아니다. 절의
+    머리 잎과 묶음의 뒤 문단(`join_prev`)은 글자가 제목 줄이므로 글자 밖
+    내용만 센다 — 제목 문단 안의 그림은 그 줄 뒤에 나간다 (F-3).
+
+    **선언 제목의 절은 선언 제목만 닫는다** (D-161 · 감독 2026-12-15). 트리
+    모양으로 빈 절이어도 머리가 선언 제목(`provenance` schema · style)이고 그
+    절을 닫은 다음 제목이 추론 제목이면 D-161 이 지킨 절이다 — 빈 절로 세지
+    않고 따로 센다. 표 칸 안 문단이 연 절(풀리는 표 D-145 · 꺼낸 가장자리 행
+    D-146)도 따로 센다 — 빈 절을 내리는 규칙의 대상이 아니다(지시문 2-3).
+
+    돌려주는 것: (빈 절, D-161 이 지킨 절, 칸 안 제목의 빈 절) — 머리 경로 열.
+    """
+    heads = []                  # (머리 경로, 선언인가, 트리 모양으로 비었나)
+
+    def leaf(node, head: bool = False) -> bool:
+        if node.tag == "table":
+            return True
+        if head or dict(node.attrs).get("join_prev"):
+            return node.path in media
+        return bool(node.text.strip()) or node.path in media
+
+    def held(member) -> bool:
+        if isinstance(member, tree.Group):
+            return any(leaf(node) for node in member.nodes())
+        return leaf(member)
+
+    def visit(group) -> None:
+        for member in group.members:
+            if not isinstance(member, tree.Group) or member.kind == "part":
+                continue
+            if member.kind == "section":
+                head, rest = member.members[0], member.members[1:]
+                filled = leaf(head, True) or any(
+                    (isinstance(one, tree.Group) and one.kind == "section")
+                    or held(one) for one in rest)
+                heads.append((member.head, head.provenance in _DECLARED,
+                              not filled))
+            visit(member)
+
+    visit(root)
+    empty, kept, cells = [], [], []
+    for pos, (path, mine, hollow) in enumerate(heads):
+        if not hollow:
+            continue
+        if _CELL_HEAD.search(path):
+            cells.append(path)
+        elif mine and pos + 1 < len(heads) and not heads[pos + 1][1]:
+            kept.append(path)
+        else:
+            empty.append(path)
+    return empty, kept, cells
 
 
 def _i6(doc, out) -> str:
@@ -318,7 +406,7 @@ def _i6(doc, out) -> str:
     표 칸 안 제목이 표 안에서 연 절(F-13)을 알려진 실패로 두었다. 이제 칸
     안 제목은 절을 열지 않으므로(D-129) 그 자리가 문법 위반이다.
     """
-    bad = _grammar(_done(doc, out).tree)
+    bad = _grammar(_done(doc, out).tree, _media(doc))
     if not bad:
         return ""
     return "문법 위반 %d건 %s" % (len(bad), bad[:3])
@@ -982,25 +1070,119 @@ def _grammar_trees():
             group(kind="section", head="body[0]", level=2, members=(
                 _leaf("body[0]", "heading"),
                 group(kind="section", head="body[2]", level=2,
-                      members=(_leaf("body[2]", "heading"),)))),)),
+                      members=(_leaf("body[2]", "heading"),
+                               _leaf("body[3]"))))),)),
          ["body[2] 부모2 ≥ 자식2"]),
         ("(다) 맞는 꼴", group(kind="root", members=(
             group(kind="section", head="body[0]", level=1, members=(
                 _leaf("body[0]", "heading"), kept,
                 group(kind="section", head="body[2]", level=3,
-                      members=(_leaf("body[2]", "heading"),)))),)),
+                      members=(_leaf("body[2]", "heading"),
+                               _leaf("body[3]"))))),)),
          []),
     )
 
 
+# ── 합성 증인 ⑨ 빈 절 — **절은 블록이든 하위 절이든 하나 이상 담는다** (D-158) ──
+#
+# 손으로 만든 IR₁ 트리마다 (빈 절, D-161 이 지킨 절, 칸 안 제목의 빈 절)을
+# **글자로 적는다**. 잎의 글자는 경로이고 `""` 면 빈 문단이다. `media` 는 글자
+# 밖 내용을 가진 잎이다.
+#
+#     (라) 같은 수준 둘 — 앞 절이 비었다
+#     (마) 선언 제목 바로 뒤의 같은 수준 추론 제목 → D-161 이 지킨 절 (빈 절 아님)
+#     (바) 하위 절만 담은 절 → 빈 절 아님
+#     (사) 묶음의 뒤 문단(`join_prev`)은 블록이 아니다 → 앞 절이 비었다
+#     (아) 묶음의 뒤 문단의 그림은 블록이다 → 빈 절 아님
+#     (자) 제목 문단 안의 그림은 그 뒤의 블록이다 → 빈 절 아님
+#     (차) 빈 문단은 블록이 아니고 표 잎은 블록이다
+#     (카) 선언 제목 → 문서 끝 → 빈 절 (D-161 은 추론 제목이 닫을 때만)
+#     (타) 추론 제목 → 같은 수준 선언 제목 → 빈 절
+#     (파) 칸 안 제목이 연 절 → 따로 센다 (빈 절 아님)
+def _hj_node(path: str, tag: str = "text", text=None, prov: str = "",
+             attrs=()):
+    return refined.Node(path=path, tag=tag, parent="body",
+                        text=path if text is None else text,
+                        provenance=prov, attrs=attrs)
+
+
+def _hj_section(head, level: int, *members):
+    return tree.Group(kind="section", head=head.path, level=level,
+                      members=(head,) + members)
+
+
+def _empty_trees():
+    def root(*members):
+        return tree.Group(kind="root", members=members)
+
+    def head(path, prov="", attrs=()):
+        return _hj_node(path, "heading", prov=prov, attrs=attrs)
+
+    body = _hj_node
+    joined = (head("body[0]", attrs=(("join_next", "body[1]"),)),
+              body("body[1]", attrs=(("join_prev", "body[0]"),)))
+    none = frozenset()
+    return (
+        ("(라) 같은 수준 둘", root(
+            _hj_section(head("body[0]"), 2),
+            _hj_section(head("body[1]"), 2, body("body[2]"))),
+         none, (["body[0]"], [], [])),
+        ("(마) D-161", root(
+            _hj_section(head("body[0]", "style"), 2),
+            _hj_section(head("body[1]"), 2, body("body[2]"))),
+         none, ([], ["body[0]"], [])),
+        ("(바) 하위 절만", root(
+            _hj_section(head("body[0]"), 1,
+                        _hj_section(head("body[1]"), 2, body("body[2]")))),
+         none, ([], [], [])),
+        ("(사) 묶음의 뒤 문단", root(
+            _hj_section(joined[0], 2, joined[1]),
+            _hj_section(head("body[2]"), 2, body("body[3]"))),
+         none, (["body[0]"], [], [])),
+        ("(아) 뒤 문단의 그림", root(
+            _hj_section(joined[0], 2, joined[1]),
+            _hj_section(head("body[2]"), 2, body("body[3]"))),
+         frozenset({"body[1]"}), ([], [], [])),
+        ("(자) 제목 안 그림", root(
+            _hj_section(head("body[0]"), 2),
+            _hj_section(head("body[1]"), 2, body("body[2]"))),
+         frozenset({"body[0]"}), ([], [], [])),
+        ("(차) 빈 문단 · 표 잎", root(
+            _hj_section(head("body[0]"), 2, body("body[1]", text="")),
+            _hj_section(head("body[2]"), 2,
+                        body("body[3]", tag="table", text=""))),
+         none, (["body[0]"], [], [])),
+        ("(카) 선언 → 문서 끝", root(
+            _hj_section(head("body[0]", "style"), 2)),
+         none, (["body[0]"], [], [])),
+        ("(타) 추론 → 선언", root(
+            _hj_section(head("body[0]"), 2),
+            _hj_section(head("body[1]", "style"), 2, body("body[2]"))),
+         none, (["body[0]"], [], [])),
+        ("(파) 칸 안 제목의 절", root(
+            _hj_section(head("body[0].r0c0[0]", "style"), 2),
+            _hj_section(head("body[1]"), 2, body("body[2]"))),
+         none, ([], [], ["body[0].r0c0[0]"])),
+    )
+
+
 def probe_grammar() -> List[str]:
-    """합성 증인 ⑨. **문법 검사가 칸 안 절과 수준 역전을 잡는가.**"""
+    """합성 증인 ⑨. **문법 검사가 칸 안 절 · 수준 역전 · 빈 절을 잡는가.**"""
     bad = []
     for name, root, want in _grammar_trees():
         got = _grammar(root)
         if got != want:
             bad.append("합성⑨ %s — 위반이 %s 다 (기대 %s)"
                        % (name, got, want))
+    for name, root, media, want in _empty_trees():
+        got = _empty_sections(root, media)
+        if got != want:
+            bad.append("합성⑨ %s — (빈 절, D-161 이 지킨 절, 칸 안 제목의 "
+                       "빈 절)이 %s 다 (기대 %s)" % (name, got, want))
+        got = _grammar(root, media)
+        if got != ["%s — 빈 절" % path for path in want[0]]:
+            bad.append("합성⑨ %s — 문법 위반이 %s 다 (기대 빈 절 %s)"
+                       % (name, got, want[0]))
     return bad
 
 
@@ -1856,6 +2038,110 @@ def probe_figures() -> List[str]:
         bad.append("합성⑲ 출력 — 본문 글이 %r 다 (기대 %r)" % (got, FIG_OUT))
     return bad
 
+# ── 합성 증인 ⑳ — **제목 · 묶음 문단 안의 그림은 절의 내용이다** (D-158 · F-3) ──
+#
+# 빈 절을 내리는 규칙(Λ)과 문서 문법의 빈 절 조항(이 검사)이 그림을 같은 눈으로
+# 보는가를 제품 전체로 돌려 본다. 그림은 제목 줄 바로 뒤에 나가므로(F-3) 그림을
+# 품은 제목의 절은 비지 않았다. 넣는 글자와 기댓값을 **따로 글자로 적는다**.
+#
+#     body[1]  선언 h2 `그림 든 제목` + 그림  → 남는다 — 바로 뒤가 같은 수준 제목이어도
+#              그림이 절의 내용이다
+#     body[2]  선언 h2 `다음 제목`             → 남는다
+#     body[4]  선언 h2 `앞 줄`                ┐ 묶음 — 뒤 문단 안의 그림 때문에 셋째 제목과
+#     body[5]  선언 h2 `뒤 줄` + 그림         ┘ 붙지 않아 연속이 둘이다. 그림이 절의 내용이라
+#              남는다 — 제목 줄 한 줄 · 그 뒤 그림 문단
+#     body[6]  선언 h2 `셋째 제목`             → 남는다
+#     body[8]  선언 h2 `외톨이 제목`           → 내린다 — 바로 뒤가 같은 수준 선언 제목
+#              (번호로 시작해 묶지 않는다)이라 절이 비었다. 내리지 않으면 이 검사의 빈 절
+#              조항이 그 절을 잡는다
+#     body[9]  선언 h2 `2. 번호 제목`          → 남는다
+HJ_IN = ("머리 문단이다. 이 문서는 그림을 품은 제목과 묶음을 담는다.",
+         "그림 든 제목", "다음 제목", "본문 하나.", "앞 줄", "뒤 줄",
+         "셋째 제목", "본문 둘.", "외톨이 제목", "2. 번호 제목", "본문 셋.")
+HJ_OUT = (
+    "머리 문단이다. 이 문서는 그림을 품은 제목과 묶음을 담는다.\n"
+    "\n"
+    "## 그림 든 제목\n"
+    "\n"
+    "![](media/img001.png)\n"
+    "\n"
+    "## 다음 제목\n"
+    "\n"
+    "본문 하나.\n"
+    "\n"
+    "## 앞 줄 뒤 줄\n"
+    "\n"
+    "![](media/img002.png)\n"
+    "\n"
+    "## 셋째 제목\n"
+    "\n"
+    "본문 둘.\n"
+    "\n"
+    "**외톨이 제목**\n"
+    "\n"
+    "## 2. 번호 제목\n"
+    "\n"
+    "본문 셋.")
+HJ_SECTIONS = ["body[1]", "body[2]", "body[4]", "body[6]", "body[9]"]
+
+
+def _hj_doc() -> str:
+    """증인 ⑳ 의 `.docx` — 그림 관계 둘과 그 미디어 파트를 둔다."""
+    (head, pictured, after, one, front, back, third, two, lone, numbered,
+     tail) = HJ_IN
+    body = "".join((
+        _w_para(head),                                          # body[0]
+        _w_fig_para("Heading2", _w_run(pictured) + _w_pic(1)),  # body[1]
+        _w_fig_para("Heading2", _w_run(after)),                 # body[2]
+        _w_para(one),                                           # body[3]
+        _w_fig_para("Heading2", _w_run(front)),                 # body[4]
+        _w_fig_para("Heading2", _w_run(back) + _w_pic(2)),      # body[5]
+        _w_fig_para("Heading2", _w_run(third)),                 # body[6]
+        _w_para(two),                                           # body[7]
+        _w_fig_para("Heading2", _w_run(lone)),                  # body[8]
+        _w_fig_para("Heading2", _w_run(numbered)),              # body[9]
+        _w_para(tail),                                          # body[10]
+    ))
+    rels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/'
+            'package/2006/relationships">' + "".join(
+                '<Relationship Id="rFig%d" Type="%simage" '
+                'Target="media/image%d.png"/>' % (index, _NOTE_REL, index)
+                for index in range(1, 3)) + "</Relationships>")
+    path = os.path.join(_scratch(), "hj.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", EMIT_TYPES)
+        zf.writestr("_rels/.rels", EMIT_RELS)
+        zf.writestr("word/_rels/document.xml.rels", rels)
+        zf.writestr("word/styles.xml", I3_STYLES)
+        zf.writestr("word/document.xml", EMIT_HEAD + body + EMIT_TAIL)
+        for index in range(1, 3):
+            zf.writestr("word/media/image%d.png" % index,
+                        b"\x89PNG\r\n\x1a\n" + bytes([index]))
+    return path
+
+
+def probe_hj() -> List[str]:
+    """합성 증인 ⑳. **그림을 품은 제목 · 묶음의 절은 빈 절이 아니다.**"""
+    path = _hj_doc()
+    doc = parse.parse(path)
+    out = pipeline.run(doc)
+    done = materialize.apply(out.refined, out.tables, walk.tables(doc),
+                             pages=out.pages1)
+    bad = []
+    heads = _section_heads(done.tree)
+    if heads != HJ_SECTIONS:
+        bad.append("합성⑳ IR₁ — 절 머리가 %s 다 (기대 %s)"
+                   % (heads, HJ_SECTIONS))
+    got = _empty_sections(done.tree, _media(doc))
+    if got != ([], [], []):
+        bad.append("합성⑳ IR₁ — 빈 절 셈이 %s 다 (기대 없음)" % (got,))
+    got = _body_text(path)
+    if got != HJ_OUT:
+        bad.append("합성⑳ 출력 — 본문 글이 %r 다 (기대 %r)" % (got, HJ_OUT))
+    return bad
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -2116,13 +2402,31 @@ def _d_materialize(doc, out) -> str:
             if notes else "")
 
 
+def _d_empty_kept(doc, out) -> str:
+    """트리 모양으로는 빈 절인데 빈 절로 세지 않는 자리 (D-158). 보고만 한다.
+
+    D-161 이 지킨 선언 절(바로 뒤가 같거나 위 수준의 추론 제목)과 표 칸 안
+    문단이 연 절이다. 출력 `#` 계층에서는 여전히 내용 없는 절이다 — 앞의 것은
+    선언 · 추론 눈금을 섞는 문제(F-116 (나))의 몫이고 뒤의 것은 빈 절을 내리는
+    규칙의 대상 밖이다 (지시문 2-3).
+    """
+    _, kept, cells = _empty_sections(_done(doc, out).tree, _media(doc))
+    parts = []
+    if kept:
+        parts.append("D-161 이 지킨 선언 절 %d건 %s" % (len(kept), kept[:3]))
+    if cells:
+        parts.append("칸 안 제목의 빈 절 %d건 %s" % (len(cells), cells[:3]))
+    return " · ".join(parts)
+
+
 _DIAGNOSTICS = (("수준 건너뜀", _d_skip),
                 ("제목 스타일 + 캡션 패턴", _d_mislabel),
                 ("미지원 필드 코드", _d_fields),
                 ("목록 경계 — numId 변경 + 추상 정의 공유", _d_list_boundary),
                 ("D7b 캡션 미귀속", _d_caption_edge),
                 ("D7b 관례 기반 결정", _d_caption_convention),
-                ("Materialize 미해결", _d_materialize))
+                ("Materialize 미해결", _d_materialize),
+                ("트리 모양의 빈 절 (D-161 · 칸 안)", _d_empty_kept))
 
 
 def main(argv=()) -> int:
@@ -2282,7 +2586,8 @@ def main(argv=()) -> int:
         for line in note:
             print("   %s" % line)
         return 1
-    print("합성 증인 ⑨ 통과 — 문법 검사가 칸 안 절과 수준 역전을 잡는다")
+    print("합성 증인 ⑨ 통과 — 문법 검사가 칸 안 절 · 수준 역전 · 빈 절(D-158 · "
+          "D-161 의 눈 — 선언 절은 선언 제목만 닫는다)을 잡는다")
     note = probe_cell_head()
     if note:
         print()
@@ -2374,6 +2679,16 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ⑲ 통과 — 제목 · 캡션 문단 안의 그림은 그 줄 바로 뒤 그림 "
           "문단 · 글자 없는 제목 · 캡션은 그림 문단만 · 뒤 그림 이름은 차례대로")
+    note = probe_hj()
+    if note:
+        print()
+        print("── 합성 증인 ⑳ (제목 · 묶음 안의 그림 · D-158) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ⑳ 통과 — 그림을 품은 제목 · 묶음의 절은 빈 절이 아니다 "
+          "(묶음은 한 줄 · 그 뒤 그림 문단) · 빈 절의 제목은 굵은 문단으로 "
+          "내려 문법의 빈 절이 없다")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

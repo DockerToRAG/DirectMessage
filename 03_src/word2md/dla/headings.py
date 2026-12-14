@@ -105,6 +105,16 @@ D-154)이 하던 일을 후보 규칙과 관계 신호(D)가 맡는다. 아래 "
 바꾸지 않는다 — 앞 문단의 `Grade.joins` 와 뒤 문단의 `Grade.joined` 가
 묶음을 적고 ℓ 이 한 줄로 잇는다.
 
+## 빈 절 내리기 (D-158 · D-161 · HJ 지시문 2-3)
+
+등급 판정이 끝난 뒤 남은 제목(선언 · 추론 · 묶음) 가운데 **빈 절**(첫 내용
+전에 수준이 같거나 위인 제목이 오거나 문서가 끝난다)의 제목을 내린다 —
+약함과 같은 모양이고 사유가 `EMPTY` 다 (`Grade.why`). 빈 절은 내리기 전의
+트리에서 한꺼번에 정한다 (`_empty_heads`). **선언 제목의 절은 선언 제목만
+닫는다** (D-161) — 선언 제목 바로 뒤의 추론 제목은 그 절의 내용이다. 선언 ·
+추론 눈금을 한 눈금에 섞는 문제(F-116 (나))는 열린 물음이고 그 자리는 출력
+`#` 계층에서 여전히 빈 절이다.
+
 **IR₀ 에 없는 값이 있다.** B3(글꼴 · 색) · B4(대문자 · 밑줄) · B6(가운데)은
 스타일 사슬의 값이 IR₀ 에 없으므로 **문단 · 런의 직접 선언만** 본다. 테마
 글꼴은 테마 파트를 읽지 않으므로 속성 이름 그대로 견준다. B3 이 후보를
@@ -362,16 +372,17 @@ def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
     선언 경로를 끄면(`declared=False`) 이 규칙도 꺼진다 — Title 스타일도
     선언이다.
 
-    ## 묶음의 뒤 문단 (D-158)
+    ## 묶음의 뒤 문단 · 내린 제목 (D-158)
 
     묶음은 제목 **하나**이고 절은 앞 문단이 연다. 뒤 문단은 선언이어도 제목
-    라벨을 받지 않는다 — 묶을지는 `grade` 가 정했다 (`Grade.joined`).
+    라벨을 받지 않는다 — 묶을지는 `grade` 가 정했다 (`Grade.joined`). 빈
+    절이라 내린 제목(`Grade.why`)도 선언이어도 라벨을 받지 않는다.
     """
     title = _title(sites, blocked) if declared else ""
     before = bool(title)       # 아직 문서 제목 앞이다
     confirmed = {item.path for item in graded
                  if item.grade == CONFIRMED and not item.declared}
-    inside = {item.path for item in graded if item.joined}
+    inside = {item.path for item in graded if item.joined or item.why}
     found = []
     for site in sites:
         if site.path in blocked or site.path in inside:
@@ -405,6 +416,8 @@ def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
 # 등급. **약함은 제목 라벨이 아니다** — 절을 열지 않는 문단에 붙는 등급이다
 CONFIRMED = "confirmed"
 WEAK = "weak"
+# 약함의 사유 — 빈 절이라 내린 제목 (D-158). 등급은 약함과 같다
+EMPTY = "empty"
 
 # 신호의 이름. 기록(`Grade.signals`)과 덤프가 이 차례로 적는다
 SIGNALS = ("A4a", "A4b", "A5", "A6", "B1", "B2", "B3", "B4", "B5", "B6",
@@ -483,6 +496,9 @@ class Grade:
     묶음(D-158)이면 앞 문단의 `joins` 가 뒤 문단 경로, 뒤 문단의 `joined` 가
     앞 문단 경로다. 두 문단의 등급은 묶음의 등급이다. 등급이 아님인 묶음은
     묶지 않으므로 둘 다 빈 값이다.
+
+    `why` 가 `EMPTY` 면 **빈 절이라 내린 제목**이다 (D-158) — 등급은 약함이고
+    선언 제목이어도 제목 라벨을 받지 않는다. 묶음이면 두 문단이 함께 내려간다.
     """
 
     path: str
@@ -493,6 +509,7 @@ class Grade:
     cls: str = ""
     joins: str = ""
     joined: str = ""
+    why: str = ""
 
 
 def _order(path: str) -> Tuple[int, ...]:
@@ -964,6 +981,73 @@ def _pairs(flow, tier: Dict[str, int], level, title: str,
     return out
 
 
+
+def _empty_heads(flow, given: Dict[str, str], joins: Dict[str, str], held,
+                 title: str, level) -> List[str]:
+    """빈 절의 제목 — **내리기 전의 트리에서 한꺼번에** 정한다 (D-158 · 지시문 2-3).
+
+    제목은 본문 흐름(`flow`)의 선언 제목(글자 있음 · 문서 제목 아님) · 확정
+    문단 · 확정 묶음이다 — 묶음은 앞 문단이 열고 뒤 문단까지가 제목이다.
+    약함 · 아님 · 묶지 않은 묶음의 문단은 글자 있는 문단이라 **내용**이다.
+
+    빈 절 = 제목 다음의 첫 내용이 나오기 전에 수준이 같거나 위인 제목이 오거나
+    문서가 끝난다. 바로 뒤가 더 깊은 제목이면 하위 절을 담았으므로 비지 않았다
+    (1절의 문법). 내용은 표, 그리고 글자나 글자 밖 내용이 있는 비제목 문단이다
+    — 제목 문단 안의 글자 밖 내용은 그 뒤의 내용이다 (F-3).
+
+    **선언 제목의 절은 선언 제목만 닫는다** (D-161) — 앞 문단이 선언인 제목
+    바로 뒤의 추론 제목은 수준이 같거나 위여도 그 절의 내용이다. 추론 제목의
+    절은 어느 제목이든 닫는다.
+
+    차례대로 내리지 않는다 — 내린 제목이 앞 제목의 내용이 되어 그 제목을
+    남기는 일이 없다. 내리기는 제목을 그 자리의 블록으로 바꿀 뿐이라 남은
+    제목의 절에서 내용을 빼지 않으므로 한 번에 끝난다.
+    """
+    at = {item.path: index for index, item in enumerate(flow)}
+    inside = set(joins.values())
+    heads = []           # (처음, 끝, 경로, 수준 키, 앞 문단이 선언인가)
+    for index, item in enumerate(flow):
+        if (not isinstance(item, Site) or item.path == title
+                or item.path in inside):
+            continue
+        if item.path in joins:
+            if given[item.path] == CONFIRMED:
+                heads.append((index, at[joins[item.path]], item.path,
+                              level[item.path], item.path in held))
+            continue
+        if not item.text.strip():
+            continue
+        if item.path in held or given.get(item.path) == CONFIRMED:
+            heads.append((index, index, item.path, level[item.path],
+                          item.path in held))
+    covered = set()
+    for start, end, _, _, _ in heads:
+        covered.update(range(start, end + 1))
+    full = [not isinstance(item, Site)
+            or (index not in covered and (bool(item.text.strip())
+                                          or _beyond_text(item.para.inlines)))
+            for index, item in enumerate(flow)]
+    prefix = [0]
+    for flag in full:
+        prefix.append(prefix[-1] + flag)
+
+    def holds(end: int, upto: int) -> bool:
+        return (_beyond_text(flow[end].para.inlines)
+                or prefix[upto] - prefix[end + 1] > 0)
+
+    out = []
+    for pos, (_, end, path, key, mine) in enumerate(heads):
+        if pos + 1 < len(heads):
+            start, _, _, other, theirs = heads[pos + 1]
+            if holds(end, start) or (mine and not theirs):
+                continue
+            if other <= key:
+                out.append(path)
+        elif not holds(end, len(flow)):
+            out.append(path)
+    return out
+
+
 def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
           tsites: Sequence[TableSite], stat: _stats.Stats,
           labels: Sequence[Label], *, blocked=frozenset(),
@@ -983,7 +1067,8 @@ def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
 
     차례는 한 번이다 — 문단마다 신호와 판정 단위 → 꼴마다 후보 · 반대 증거 →
     후보 집합 · 수준 → **묶기**(D-158 · `_pairs`) → 후보 집합 위에서 D →
-    등급. 꼴의 등급으로 D 를 다시 세지 않는다. 묶음은 이후 모든 판정에서
+    등급 → **빈 절 내리기**(D-158 · D-161 · `_empty_heads`). 꼴의 등급으로 D
+    를 다시 세지 않고 내린 뒤에 다시 묶거나 내리지 않는다. 묶음은 이후 모든 판정에서
     후보 하나다 — D1 은 뒤 문단 다음부터 · D3 의 번호는 앞 문단의 것 · 꼴의
     통계에서 뒤 문단을 뺀다(X1 · C3 는 앞 문단의 값) · 둘 가운데 하나라도
     선언이면 확정.
@@ -1133,6 +1218,17 @@ def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
             joins[head] = tail
     joined = {tail: head for head, tail in joins.items()}
 
+    # ── 빈 절 내리기 (D-158 · D-161) — 내리기 전의 트리에서 한꺼번에 ────
+    # 내린 제목은 약함이다. 묶음이면 두 문단이 함께 내려가고 묶음은 남는다
+    emptied = set()
+    for head in _empty_heads([item for _, item in flow], given, joins, held,
+                             title, level):
+        emptied.add(head)
+        if head in joins:
+            emptied.add(joins[head])
+    for path in emptied:
+        given[path] = WEAK
+
     out = []
     for site, unit, found, key in rows:
         names = set(found) | extra.get(site.path, set())
@@ -1142,5 +1238,6 @@ def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
                          signals=tuple(n for n in SIGNALS if n in names),
                          cls="" if key is None else _class_text(key),
                          joins=joins.get(site.path, ""),
-                         joined=joined.get(site.path, "")))
+                         joined=joined.get(site.path, ""),
+                         why=EMPTY if site.path in emptied else ""))
     return tuple(out)

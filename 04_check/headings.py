@@ -257,6 +257,16 @@ def _cell(body: str) -> str:
     return "<w:tc>" + body + "</w:tc>"
 
 
+def _math_para() -> str:
+    """수식 하나만 든 문단 — **내용이지만 D1 을 주지 않는다** (글자가 없다).
+
+    HJ(D-158) 뒤로 내용 없는 절의 제목은 내려간다. 제목의 다른 판정(D3 · 크기
+    순위 등)을 재는 증인은 제목 뒤에 이 문단을 두어 절을 채우고 D1 은 주지 않는다.
+    """
+    return ('<w:p><m:oMath xmlns:m="http://schemas.openxmlformats.org/'
+            'officeDocument/2006/math"><m:r><m:t>x</m:t></m:r></m:oMath></w:p>')
+
+
 def _witness_doc() -> str:
     """증인 문서. **표라는 조건 하나만** 다른 큰 문단 둘을 담는다.
 
@@ -296,8 +306,8 @@ def _witness_doc() -> str:
 # 더 깊은 눈금 후보(body[13])를 지나 body[14], body[15] 는 뒤의 본문 body[16]
 D134_EXPECT = (
     ("body[12]", 2, "inferred"),
-    ("body[13]", 1, "inferred"),
-    ("body[15]", 3, "inferred"),
+    ("body[14]", 1, "inferred"),
+    ("body[16]", 3, "inferred"),
 )
 # (가) — 신호 하나만 가진 문단. **제목이 되면 안 된다**
 D134_NOT = (
@@ -319,8 +329,12 @@ def _d134_doc() -> str:
 
     긴 문단 열이 본문 크기(`sz` 22)와 중위 길이를 정한다. 짧은 문단이
     일곱이므로 긴 문단이 그보다 많아야 중위값이 긴 문단의 길이가 되고
-    짧은 문단이 모두 길이 관문을 지난다. 아홉째 긴 문단(body[14])은 큰 쪽
-    제목과 작은 쪽 제목의 D1, 열째(body[16])는 깊은 번호 제목의 D1 이다.
+    짧은 문단이 모두 길이 관문을 지난다. 아홉째 긴 문단(body[15])은 큰 쪽
+    제목과 작은 쪽 제목의 D1, 열째(body[17])는 깊은 번호 제목의 D1 이다.
+
+    작은 쪽 제목 바로 뒤에 수식 문단(body[13])을 둔다 — 바로 뒤가 더 위인 큰
+    쪽 제목이면 그 절이 비어 내려가므로(D-158) 절을 채운다. 수식은 글자가 없어
+    D1 을 주지 않는다.
     """
     body = "".join(
         [_para(LONG, size=22) for _ in range(8)]                 # body[0..7]
@@ -330,10 +344,11 @@ def _d134_doc() -> str:
             _para("앞 간격만 넓은 짧은 문단", before=480, size=22),  # body[10]
             _para("2.3 번호만 있는 짧은 문단", size=22),            # body[11]
             _para("작은 쪽 제목", size=28),                        # body[12]
-            _para("1.1 큰 쪽 제목", size=32),                      # body[13]
-            _para(LONG, size=22),                                 # body[14]
-            _para("1.1 같은 크기 깊은 번호 제목", size=28),           # body[15]
-            _para(LONG, size=22),                                 # body[16]
+            _math_para(),                                         # body[13]
+            _para("1.1 큰 쪽 제목", size=32),                      # body[14]
+            _para(LONG, size=22),                                 # body[15]
+            _para("1.1 같은 크기 깊은 번호 제목", size=28),           # body[16]
+            _para(LONG, size=22),                                 # body[17]
         ])
     where = _scratch()
     path = os.path.join(where, "d134.docx")
@@ -533,6 +548,7 @@ def _d144_blank_doc() -> str:
             _para("사이 추론 제목", size=32),                       # body[10]
             _para("문서 제목", style="Title", size=32),             # body[11]
             _para("가 본문 제목", style="Heading1"),                 # body[12]
+            _para(LONG, size=22),                                 # body[13]
         ])
     where = _scratch()
     path = os.path.join(where, "d144_blank.docx")
@@ -566,7 +582,8 @@ def _fold_doc() -> str:
     """
     body = "".join([_para(LONG), _para(LONG)]
                    + [_para("수준 %d 제목" % (k + 1), outline=k)
-                      for k in range(8)])
+                      for k in range(8)]
+                   + [_para(LONG)])
     where = _scratch()
     path = os.path.join(where, "fold_h7.docx")
     with zipfile.ZipFile(path, "w") as zf:
@@ -1038,9 +1055,9 @@ def _dup_doc() -> str:
 #     body[10]  `제 7 장 총칙`  → 확정 — 쌍 (7, 8) 이 이어진다 (1/1)
 #     body[11]  `제 8 장 보칙`  → 확정
 # 선언 제목이 없어 수준은 크기 순위다 — 넷 다 같은 크기 · 번호 세그먼트 없음
-HEAD_NUMBER_HEADINGS = (("body[8]", 1, "inferred"), ("body[9]", 1, "inferred"),
-                        ("body[10]", 1, "inferred"),
-                        ("body[11]", 1, "inferred"))
+HEAD_NUMBER_HEADINGS = (("body[8]", 1, "inferred"), ("body[10]", 1, "inferred"),
+                        ("body[12]", 1, "inferred"),
+                        ("body[14]", 1, "inferred"))
 
 
 def _head_number_doc() -> str:
@@ -1049,9 +1066,13 @@ def _head_number_doc() -> str:
         [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
         + [
             _para("РАЗДЕЛ 1", bold=True, size=22),                # body[8]
-            _para("РАЗДЕЛ 2", bold=True, size=22),                # body[9]
-            _para("제 7 장 총칙", bold=True, size=22),              # body[10]
-            _para("제 8 장 보칙", bold=True, size=22),              # body[11]
+            _math_para(),                                          # body[9]
+            _para("РАЗДЕЛ 2", bold=True, size=22),                # body[10]
+            _math_para(),                                          # body[11]
+            _para("제 7 장 총칙", bold=True, size=22),              # body[12]
+            _math_para(),                                          # body[13]
+            _para("제 8 장 보칙", bold=True, size=22),              # body[14]
+            _math_para(),                                          # body[15]
         ])
     return _write("head_number.docx", body, STYLES_PLAIN)
 
@@ -1200,7 +1221,8 @@ def _class_doc() -> str:
 #   꼴 K3 — 점 번호 한 마디 · sz 28 · 굵게 · 가운데 (K1 과 같은 수준)
 #     body[14]  `1. Definitions`  → 확정 (D1 2/3)
 #     body[16]  `2. Purpose`      ┐ 같은 수준 둘이 붙어 있지만 뒤가 번호로 시작한다 →
-#     body[17]  `3. Scope`        ┘ 묶지 않는다. 둘 다 확정 그대로
+#     body[17]  `3. Scope`        ┘ 묶지 않는다. 등급은 둘 다 확정인데 `2. Purpose` 의
+#               절은 비어 있어(바로 뒤가 같은 수준 제목) 내린다 — 굵은 문단 (D-158 ②)
 #   꼴 K4 — sz 24 · 굵게
 #     body[19..21]  `Alpha Item` · `Beta Item` · `Gamma Item` → 같은 수준 셋이 이어져
 #               묶지 않는다 — 셋 다 약함(D1 1/3)
@@ -1216,7 +1238,7 @@ JOIN_GRADES = (
     ("body[12]", "weak", "body[13]", ""),
     ("body[13]", "weak", "", "body[12]"),
     ("body[14]", "confirmed", "", ""),
-    ("body[16]", "confirmed", "", ""),
+    ("body[16]", "weak", "", ""),
     ("body[17]", "confirmed", "", ""),
     ("body[19]", "weak", "", ""), ("body[20]", "weak", "", ""),
     ("body[21]", "weak", "", ""),
@@ -1232,9 +1254,9 @@ JOIN_TAGS = (
 )
 # 출력 — 제목 줄 전부 · 굵은 문단 줄 전부 · K5 의 네 줄
 JOIN_HEAD_LINES = ("## OPERATING AGREEMENT FOR LAW FIRM L.L.C.",
-                   "## 1. Definitions", "## 2. Purpose", "## 3. Scope")
-JOIN_WEAK_LINES = ("**Schedule of Members Member Roster**", "**Alpha Item**",
-                   "**Beta Item**", "**Gamma Item**")
+                   "## 1. Definitions", "## 3. Scope")
+JOIN_WEAK_LINES = ("**Schedule of Members Member Roster**", "**2. Purpose**",
+                   "**Alpha Item**", "**Beta Item**", "**Gamma Item**")
 JOIN_PLAIN_LINES = ("Housing Program", "Photo Release Form",
                     "First notice applies.", "Second notice applies.")
 # IR₂ — 묶음의 블록은 앞 문단을 가리키고, 뒤 문단의 글자는 뒤 문단의 잎을 가리킨다.
@@ -1248,13 +1270,14 @@ JOIN_SRC = (("body[8]", "Heading", "body[10]", "LAW FIRM L.L.C."),
 #     body[11] + body[12]  `1.1 Mixed Name`(추론 — 점 번호 꼴 · 굵게) · `Notes on Terms`
 #                          (선언) → 묶음 · 하나가 선언이라 확정. 앞 문단은 번호가 있어도 된다
 #     body[14..16]         `Lone Heading` · 글자 없는 선언 제목 · `Next Heading` → 글자 없는
-#                          선언 제목도 연속의 후보라 셋이 이어진다 → 묶지 않는다
+#                          선언 제목도 연속의 후보라 셋이 이어진다 → 묶지 않는다. 글자 없는
+#                          제목은 절을 열지 않고 내용도 아니라 `Lone Heading` 의 절은 비어
+#                          내린다 — 굵은 문단 (D-158 ②)
 JOIN_DECLARED_HEADINGS = (("body[8]", 1, "declared"), ("body[11]", 1, "inferred"),
-                          ("body[14]", 1, "declared"), ("body[15]", 1, "declared"),
-                          ("body[16]", 1, "declared"))
+                          ("body[15]", 1, "declared"), ("body[16]", 1, "declared"))
 JOIN_DECLARED_LINES = ("## Приложение Г Шкалы оценки",
                        "## 1.1 Mixed Name Notes on Terms",
-                       "## Lone Heading", "## Next Heading")
+                       "## Next Heading")
 
 
 def _join_doc() -> str:
@@ -1308,6 +1331,89 @@ def _join_declared_doc() -> str:
     return _write("join_declared.docx", body, STYLES)
 
 
+# ── D-158 · D-161 증인의 기댓값 — 빈 절 내리기. **글자로 적는다** ──────
+#
+# 내림 문서 (`_empty_doc`). 선언은 `outlineLvl` 0 · 1 (눈금 0 · 1 → h1 · h2)이고
+# 추론 제목 `030.1—Interpretation` 은 줄표 번호 두 마디라 눈금 1 이다.
+#     body[8]   o0 `Part A`               → 남는다 — 바로 뒤가 더 깊은 제목(하위 절을 담았다)
+#     body[9]   o1 `Section A1`           → 남는다 — 뒤에 본문
+#     body[11]  o1 `2.4.2 First Item`     ┐ 같은 수준 셋이 이어진다 — 셋 다 내린다. 차례대로
+#     body[12]  o1 `2.4.3 Second Item`    │ 내리면 `2.4.3` 이 내려간 `2.4.4` 를 내용으로 얻어
+#     body[13]  o1 `2.4.4 Third Item`     ┘ 남는다 — 내리기 전의 트리에서 한꺼번에 정한다
+#     body[14]  o0 `3. Next Part`         → 남는다
+#     body[16]  o1 `Commercial Division`      ┐ 묶음(선언 둘) · 바로 뒤가 위 수준 제목이라
+#     body[17]  o1 `Commercial Transactions`  ┘ 비었다 → 묶음째 내린다 — 굵은 문단 한 줄
+#     body[18]  o0 `4. Closing Part`      → 남는다
+#     body[20]  o1 `Subclass 030—Bridging C` → **남는다** — 바로 뒤가 같은 수준 **추론**
+#               제목이다. 선언 제목의 절은 선언 제목만 닫는다 (D-161)
+#     body[21]  `030.1—Interpretation` 굵게 · sz 28 → 추론 확정 · 남는다
+#     body[23]  o1 `* Starred Note`       → 내린다 — 바로 뒤가 같은 수준 선언 제목(번호로
+#               시작해 묶지 않는다) · 글자 머리 `*` 는 막는다 (F-110)
+#     body[24]  o1 `5.1 Numbered Next`    → 남는다
+#     body[26]  o0 `Partly` 굵게 + ` bold words` → 내린다 — 바로 뒤가 같은 수준 제목(번호로
+#               시작해 묶지 않는다). 줄 전체가 굵으므로 안의 일부 굵게는 푼다 — 겹치면
+#               `****Partly** bold words**` 다
+#     body[27]  o0 `6. Last Part`         → 내린다 — 문서 끝
+EMPTY_GRADES = (
+    ("body[8]", "confirmed", ""), ("body[9]", "confirmed", ""),
+    ("body[11]", "weak", "empty"), ("body[12]", "weak", "empty"),
+    ("body[13]", "weak", "empty"), ("body[14]", "confirmed", ""),
+    ("body[16]", "weak", "empty"), ("body[17]", "weak", "empty"),
+    ("body[18]", "confirmed", ""), ("body[20]", "confirmed", ""),
+    ("body[21]", "confirmed", ""), ("body[23]", "weak", "empty"),
+    ("body[24]", "confirmed", ""), ("body[26]", "weak", "empty"),
+    ("body[27]", "weak", "empty"),
+)
+EMPTY_HEADINGS = (
+    ("body[8]", 1, "declared"), ("body[9]", 2, "declared"),
+    ("body[14]", 1, "declared"), ("body[18]", 1, "declared"),
+    ("body[20]", 2, "declared"), ("body[21]", 2, "inferred"),
+    ("body[24]", 2, "declared"),
+)
+# (경로, 태그, 약함 사유) — 내린 제목은 약함과 같은 모양이고 사유가 `empty` 다
+EMPTY_TAGS = (("body[11]", "text", "empty"), ("body[16]", "text", "empty"),
+              ("body[27]", "text", "empty"), ("body[20]", "heading", ""))
+EMPTY_HEAD_LINES = ("## Part A", "### Section A1", "## 3. Next Part",
+                    "## 4. Closing Part", "### Subclass 030—Bridging C",
+                    "### 030.1—Interpretation", "### 5.1 Numbered Next")
+EMPTY_WEAK_LINES = ("**2.4.2 First Item**", "**2.4.3 Second Item**",
+                    "**2.4.4 Third Item**",
+                    "**Commercial Division Commercial Transactions**",
+                    "**\\* Starred Note**", "**Partly bold words**",
+                    "**6. Last Part**")
+
+
+def _empty_doc() -> str:
+    """D-158 ② · D-161 증인 — 빈 절 내리기. 선언은 `outlineLvl` 이다."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [
+            _para("Part A", outline=0),                             # body[8]
+            _para("Section A1", outline=1),                         # body[9]
+            _para(LONG, size=22),                                  # body[10]
+            _para("2.4.2 First Item", outline=1),                   # body[11]
+            _para("2.4.3 Second Item", outline=1),                  # body[12]
+            _para("2.4.4 Third Item", outline=1),                   # body[13]
+            _para("3. Next Part", outline=0),                       # body[14]
+            _para(LONG, size=22),                                  # body[15]
+            _para("Commercial Division", outline=1),                # body[16]
+            _para("Commercial Transactions", outline=1),            # body[17]
+            _para("4. Closing Part", outline=0),                    # body[18]
+            _para(LONG, size=22),                                  # body[19]
+            _para("Subclass 030—Bridging C", outline=1),            # body[20]
+            _para("030.1—Interpretation", bold=True, size=28),      # body[21]
+            _para(LONG, size=22),                                  # body[22]
+            _para("* Starred Note", outline=1),                     # body[23]
+            _para("5.1 Numbered Next", outline=1),                  # body[24]
+            _para(LONG, size=22),                                  # body[25]
+            '<w:p><w:pPr><w:outlineLvl w:val="0"/></w:pPr>'          # body[26]
+            '<w:r><w:rPr><w:b/></w:rPr><w:t>Partly</w:t></w:r>'
+            '<w:r><w:t xml:space="preserve"> bold words</w:t></w:r></w:p>',
+            _para("6. Last Part", outline=0),                       # body[27]
+        ])
+    return _write("empty.docx", body, STYLES_PLAIN)
+
+
 # ── F-116 증인의 기댓값. **글자로 적는다** (AGENTS §6.5) ────────────────
 #
 # 세 문서 모두 본문 크기는 `sz` 22 · 본문 중위 길이는 `LONG` 의 길이다. 줄표
@@ -1358,13 +1464,14 @@ RANGE_D3 = (("body[8]", True), ("body[10]", False), ("body[12]", False),
             ("body[14]", True))
 RANGE_TIERS = (("body[10]", 0), ("body[12]", 0))
 
-# 이어짐 문서 (`_dash_d3_doc`). 한 꼴(굵게 · `sz` 28 · `none`)의 구성원 둘이 붙어
-# 있다 — 앞의 것은 바로 뒤가 같은 눈금 후보이고 뒤의 것은 문서 끝이라 D1 이 0/2
+# 이어짐 문서 (`_dash_d3_doc`). 한 꼴(굵게 · `sz` 28 · `none`)의 구성원 둘 뒤에
+# 저마다 수식 문단을 둔다 — 절을 채우지만(D-158 의 내용) 글자가 없어 D1 을 주지
+# 않으므로 앞의 것은 다음 후보까지 · 뒤의 것은 문서 끝까지 D1 이 없다 — 0/2
 # 다. 이웃 구성원 쌍 (155.6, 155.7) 이 이어져(앞 마디 같음 · 마지막 마디 1 차이)
 # 1/1 로 과반이다 → 둘 다 확정. 번호를 읽지 못하면 쌍이 0/1 이라 약함이다.
 # 선언 제목이 없어 수준은 크기 순위다 — 같은 크기 · 같은 눈금이라 둘 다 h1
-CONT_GRADES = (("body[8]", "confirmed"), ("body[9]", "confirmed"))
-CONT_HEADINGS = (("body[8]", 1, "inferred"), ("body[9]", 1, "inferred"))
+CONT_GRADES = (("body[8]", "confirmed"), ("body[10]", "confirmed"))
+CONT_HEADINGS = (("body[8]", 1, "inferred"), ("body[10]", 1, "inferred"))
 
 
 def _dash_tier_doc() -> str:
@@ -1411,12 +1518,14 @@ def _dash_range_doc() -> str:
 
 
 def _dash_d3_doc() -> str:
-    """F-116 이어짐 증인 — 붙어 있는 줄표 번호 문단 둘 (D1 없음)."""
+    """F-116 이어짐 증인 — 줄표 번호 문단 둘 · 뒤마다 수식 문단 (D1 없음)."""
     body = "".join(
         [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
         + [
             _para("155.6\u2014Conditions", bold=True, size=28),     # body[8]
-            _para("155.7\u2014Visa period", bold=True, size=28),    # body[9]
+            _math_para(),                                          # body[9]
+            _para("155.7\u2014Visa period", bold=True, size=28),    # body[10]
+            _math_para(),                                          # body[11]
         ])
     return _write("dash_d3.docx", body, STYLES_PLAIN)
 
@@ -1768,6 +1877,46 @@ def check_joins(bad: list) -> None:
                    % (list(lines), list(JOIN_DECLARED_LINES)))
 
 
+def check_empty(bad: list) -> None:
+    """D-158 ② · D-161 — 빈 절의 제목을 내린다 (선언 제목 포함 · 한꺼번에)."""
+    print()
+    print("## 증인 — D-158 ② · D-161 (빈 절 내리기)")
+    path = _empty_doc()
+    labels = pipeline.run(parse.parse(path))
+    grades = {item.path: item for item in labels.grades}
+    seen = tuple((one, grades[one].grade, getattr(grades[one], "why", ""))
+                 if one in grades else (one, "-", "")
+                 for one, _, _ in EMPTY_GRADES)
+    nodes = {node.path: node for node in labels.refined}
+    tags = tuple((one, nodes[one].tag,
+                  dict(nodes[one].attrs).get("heading_why", ""))
+                 if one in nodes else (one, "-", "")
+                 for one, _, _ in EMPTY_TAGS)
+    got = _heads(labels)
+    lines = [line for line in convert(path)[0].split("\n") if line.strip()]
+    heads = tuple(line for line in lines if line.startswith("#"))
+    weak = tuple(line for line in lines if line.startswith("**"))
+    for one, grade, why in seen:
+        print("   등급  %-9s %-9s %s" % (one, grade or "아님", why))
+    for line in heads + weak:
+        print("   출력  %s" % line)
+    if seen != EMPTY_GRADES:
+        bad.append("D-158 ② 증인 — 등급 · 사유가 %s 다 (기대 %s)"
+                   % (list(seen), list(EMPTY_GRADES)))
+    if got != EMPTY_HEADINGS:
+        bad.append("D-158 ② 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(EMPTY_HEADINGS)))
+    if tags != EMPTY_TAGS:
+        bad.append("D-158 ② 증인 — 태그 · 사유가 %s 다 (기대 %s)"
+                   % (list(tags), list(EMPTY_TAGS)))
+    if heads != EMPTY_HEAD_LINES:
+        bad.append("D-158 ② 증인 — 제목 줄이 %s 다 (기대 %s)"
+                   % (list(heads), list(EMPTY_HEAD_LINES)))
+    if weak != EMPTY_WEAK_LINES:
+        bad.append("D-158 ② 증인 — 굵은 문단 줄이 %s 다 (기대 %s)"
+                   % (list(weak), list(EMPTY_WEAK_LINES)))
+
+
 def main() -> int:
     rows = []
     for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
@@ -1825,6 +1974,7 @@ def main() -> int:
     check_classes(bad)
     check_dash(bad)
     check_joins(bad)
+    check_empty(bad)
     if bad:
         print()
         for line in bad:

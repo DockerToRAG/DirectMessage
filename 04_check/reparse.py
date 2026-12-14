@@ -1706,13 +1706,19 @@ def _guard_docx() -> str:
 #     heading 2 다                  → `###`  깊이 2
 #     heading 1 라 … heading 6 자   → `##` … `######` · 깊이 6 의 `자` 는 6 으로
 #                                      접히고 접힘 기록에 (경로, 7) 로 남는다
+#
+# `나` · `다` · `자` 뒤에 본문을 둔다 — 아무것도 담지 않은 절의 제목은 굵은
+# 문단으로 내려가므로(D-158) 그 절을 채워 이 증인이 재는 깊이 · 접힘을 지킨다
 OUTLINE_IN = (("Title", "문서 제목"), ("Heading1", "가"), ("", "가 본문"),
-              ("Heading3", "나"), ("Heading1", ""), ("Heading2", "다"),
+              ("Heading3", "나"), ("", "나 본문"), ("Heading1", ""),
+              ("Heading2", "다"), ("", "다 본문"),
               ("Heading1", "라"), ("Heading2", "마"), ("Heading3", "바"),
-              ("Heading4", "사"), ("Heading5", "아"), ("Heading6", "자"))
-OUTLINE_OUT = ("# 문서 제목", "## 가", "가 본문", "### 나", "### 다", "## 라",
-               "### 마", "#### 바", "##### 사", "###### 아", "###### 자")
-OUTLINE_FOLDED = (("body[11]", 7),)
+              ("Heading4", "사"), ("Heading5", "아"), ("Heading6", "자"),
+              ("", "자 본문"))
+OUTLINE_OUT = ("# 문서 제목", "## 가", "가 본문", "### 나", "나 본문", "### 다",
+               "다 본문", "## 라", "### 마", "#### 바", "##### 사", "###### 아",
+               "###### 자", "자 본문")
+OUTLINE_FOLDED = (("body[13]", 7),)
 _OUTLINE_STYLES = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles '
     'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'

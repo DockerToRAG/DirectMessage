@@ -71,6 +71,8 @@ WEAK_GRADE = "heading_grade"
 # 문단에 "앞 문단에 이어졌다"(앞 문단 경로)
 JOIN_NEXT = "join_next"
 JOIN_PREV = "join_prev"
+# 약함의 사유 (D-158) — 빈 절이라 내린 제목은 `heading_why=empty`
+WEAK_WHY = "heading_why"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -190,12 +192,14 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
           quotes: Tuple[object, ...] = (),
           over: Tuple[_captions.CaptionLabel, ...] = (),
           weak: Tuple[str, ...] = (),
-          joins: Tuple[Tuple[str, str], ...] = ()) -> Tuple[Node, ...]:
+          joins: Tuple[Tuple[str, str], ...] = (),
+          emptied: Tuple[str, ...] = ()) -> Tuple[Node, ...]:
     """태그를 한 열로 합친다. 문서 순서, 태그 하나.
 
     `over` 는 캡션 꼴 문단의 짝이다 (`captions.over_heading` · D-153).
     `weak` 는 약함 등급의 문단 경로다 (D-155). `joins` 는 묶음의 (앞 문단,
-    뒤 문단) 경로다 (D-158).
+    뒤 문단) 경로다 (D-158). `emptied` 는 빈 절이라 내린 제목의 문단 경로다
+    (D-158) — `weak` 에도 든다.
     """
     text_of: Dict[str, str] = {s.path: s.text.strip() for s in sites}
     kind_of: Dict[str, str] = {s.path: s.container for s in sites}
@@ -285,6 +289,14 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
         put(item.path, "caption", item.kind, target=item.target,
             why=item.evidence, provenance="heuristic", evidence=item.count,
             attrs=((("number", item.number),) if item.number else ()))
+
+    # **빈 절이라 내린 제목의 사유를 싣는다** (D-158). 약함 등급과 같은
+    # 모양이다 — 위에서 캡션이 이겼으면 등급과 함께 사라졌다
+    for path in emptied:
+        node = out.get(path)
+        if node is not None and is_weak(node):
+            out[path] = dataclasses.replace(node, attrs=tuple(sorted(
+                node.attrs + ((WEAK_WHY, _headings.EMPTY),))))
 
     # **묶음을 싣는다** (D-158). 태그는 그대로다 — 앞 문단은 제목이거나 약함,
     # 뒤 문단은 DB 의 블록 태그다. 절은 앞 문단이 연다. 둘 가운데 하나가
