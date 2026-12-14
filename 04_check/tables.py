@@ -134,16 +134,28 @@ def witness(bad: list) -> int:
     """합성 증인 — **기댓값을 손으로 적는다** (AGENTS §6.5).
 
     셈을 코퍼스와 **섞지 않는다** — 증인은 증인으로 센다.
+
+    라벨의 **근거 두 칸**도 본다 — 분류 근거(`evidence`)와 풀기 사유
+    (`unwrap_why`)는 다른 판정의 답이다. 한 변수로 두 답을 받으면 뒤 판정이
+    앞 근거를 덮어 두 칸에 같은 글자가 든다 (Q-59b A3).
     """
     cases = (
-        ("밀린 선언", _pushed(), "grid", None),
-        ("덮인 키 칸", _spanned(), "key_value", 2),
+        ("밀린 선언", _pushed(), "grid", None,
+         "모든 열에 그림 또는 차트", "퇴화가 아니다"),
+        ("덮인 키 칸", _spanned(), "key_value", 2,
+         "구분자 열 c2", "퇴화가 아니다"),
     )
-    for name, table, kind, sep in cases:
+    for name, table, kind, sep, evidence, unwrap_why in cases:
         site = walk.TableSite(table=table, path="body[0]", nested=False)
         got = tables.classify((site,))[0]
         if got.kind != kind:
             bad.append("증인 %s — 라벨 %r (기대 %r)" % (name, got.kind, kind))
+        if got.evidence != evidence:
+            bad.append("증인 %s — 분류 근거 %r (기대 %r)"
+                       % (name, got.evidence, evidence))
+        if got.unwrap_why != unwrap_why:
+            bad.append("증인 %s — 풀기 사유 %r (기대 %r)"
+                       % (name, got.unwrap_why, unwrap_why))
         here = tables.separator_column(table)
         if here != sep:
             bad.append("증인 %s — 구분자 열 %s (기대 %s)"

@@ -448,7 +448,7 @@ def classify(sites: Tuple[TableSite, ...],
         else:
             kind, source, why = "data", "inferred", "증거 없음"
         shape = _canon.analyze(table)
-        can, why = unwrap_of(table, shape, sheet)
+        can, unwrap_why = unwrap_of(table, shape, sheet)
         head_src = head_source(table, sheet)
         # **DC** — 띠·구간·띠 제목. 분석용 라벨이고 출력은 바꾸지 않는다
         band, segs, titles = _segments.split(table, shape)
@@ -459,6 +459,6 @@ def classify(sites: Tuple[TableSite, ...],
                                 edge=shape.edge, full=shape.full,
                                 logical=shape.logical,
                                 bands=band, segs=segs, titles=titles,
-                                unwrap=can, unwrap_why=why,
+                                unwrap=can, unwrap_why=unwrap_why,
                                 head_src=head_src))
     return tuple(found)
