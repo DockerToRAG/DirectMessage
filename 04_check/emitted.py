@@ -26,11 +26,20 @@ Emitter 는 글자를 **더한다** — `(중첩 표 6-1 참조)` · 그림의 a
 **굵게** · *기울임* · `코드`    표식을 벗긴다
 \\| · \\# · 1\\. · 1\\) 등        이스케이프를 되돌린다
 <br>                           줄바꿈으로 되돌린다 (다중 문단 셀)
+수식 · 인용 표지 `> `            E 가 낸 자리만 걷어낸다 — IR₂ 의 노드가 안다
 공백                            전부 지운다
 ```
 
 표식을 벗기는 이유: IR₁ 의 `text` 는 원문이고 MD 는 서식을 입힌 것이라 글자가
 다르다. 벗기지 않으면 **서식 때문에 보존 실패로 보인다.**
+
+**수식과 인용 표지는 출력 글자의 꼴로 가르지 않는다** (F-46 M1 · M4 · Q-50).
+E 는 글자 속 `$` 와 블록 안 줄바꿈 뒤의 `>` 를 피하지 않으므로, 수식 `$x$` 와
+글자 `$5 … $10` 의 사이가, 인용 표지 `> ` 와 줄 머리의 글자 `>` 가 출력에서
+같은 꼴이다. 꼴로 지우면 글자를 지우고(M1 — 달러 금액 사이를 수식으로 보고
+지웠다) 꼴로 안 지우면 표기가 잎을 끊는다(M4 — 여러 줄 인용 문단). 그래서 같은
+출력을 **E 의 수식 · 인용 규칙에 표를 달고** 다시 찍어 그 노드가 낸 자리만
+걷어낸다 (`_marked` · `_page`).
 
 ## 합성 증인
 
@@ -39,7 +48,8 @@ Emitter 는 글자를 **더한다** — `(중첩 표 6-1 참조)` · 그림의 a
 못하므로**(F-82) 여기 있던 증인 셋 — U-2 규칙 ② · F-30 · F-79 — 은 초록
 검사기 `invariants.py` 의 증인 ⑥⑦⑧ 로 옮겼다 (Q-109). 거름을 파트 머리로
 바꾼 뒤(Q-97) 이 검사가 초록이 됐고, 그 거름을 지키는 증인 하나를 여기 둔다
-(`witness`).
+(`witness`). 수식 · 인용 표지를 E 가 낸 자리로만 걷어내는 것은 증인
+`witness_marks` 가 지킨다 (Q-50).
 
 ## 머리말·꼬리말·메모는 대상이 아니다 — **의도한 손실이다** (D-140)
 
@@ -152,10 +162,15 @@ _ESCAPED = re.compile(r"\\([|#>*+\-\[\]])|(?<=\d)\\([.)])")
 # Emitter 가 **더한** 문법. 글자가 아니라 표기이므로 비교 전에 걷어낸다
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 _NOTE = re.compile(r"\[\^[^\]]+\]")
-_MATH = re.compile(r"\$\$.*?\$\$|\$[^$\n]*\$", re.S)
 # `\tag{1}` 은 LaTeX 가 `(1)` 로 렌더한다. **글자가 바뀐 것이 아니라 표기가
 # 바뀐 것**이므로 되돌려 비교한다 — 안 되돌리면 식 번호가 사라진 것으로 보인다
 _TAG = re.compile(r"\\tag\{([^}]*)\}")
+# E 가 낸 수식 · 인용 표지에 다는 표 (`_marked`). 문자가 아닌 코드 포인트
+# (noncharacter)라 원문 글자와 겹치지 않는다 — 출력에 있으면 멈춘다 (`_page`)
+_QUOTE = chr(0xFDD0)          # 인용이 줄마다 붙인 `> ` 하나
+_MATH_OPEN = chr(0xFDD1)      # 수식 노드 하나가 낸 글자의 시작
+_MATH_CLOSE = chr(0xFDD2)     # 그 끝
+_MARKED_MATH = re.compile("%s(.*?)%s" % (_MATH_OPEN, _MATH_CLOSE), re.S)
 
 
 def _flat(text: str) -> str:
@@ -165,8 +180,6 @@ def _flat(text: str) -> str:
 
         [글자](url)   →  글자        링크 글자는 남는다
         [^1]         →  지움        각주 번호는 IR₁ 의 글자가 아니다
-        $…$ · $$…$$  →  지움        수식 노드의 `text` 는 비어 있다
-        \tag{1}      →  (1)         식 번호는 표기가 바뀐 것이다
         **…** · `…`  →  표식만      원문 글자는 남는다
         \| · \#      →  되돌림      이스케이프는 표기다
         1\. · 1\)    →  1. · 1)    줄 머리 번호 표지의 막음도 표기다
@@ -175,20 +188,78 @@ def _flat(text: str) -> str:
 
     문자 정규화를 같이 하는 이유: Emitter 가 U+2212 를 `-` 로, 둥근 따옴표를
     직선으로 바꾼다. 여기서 안 하면 **정규화가 보존 실패로 보인다.**
+
+    수식과 인용 표지는 여기서 지우지 않는다 — 출력 쪽에서 `_page` 가 E 가 낸
+    자리만 걷어낸다. 잎의 `$` · `>` 는 글자다.
     """
     out = unicodedata.normalize("NFC", text)
     for old, new in lower.NORMALIZE.items():
         out = out.replace(old, new)
     out = out.replace("<br>", "\n")
-    out = _MATH.sub(lambda m: " ".join(_TAG.findall(m.group(0))
-                                       and ["(%s)" % x for x in
-                                            _TAG.findall(m.group(0))]
-                                       or []), out)
     out = _LINK.sub(r"\1", out)
     out = _NOTE.sub("", out)
     out = _ESCAPED.sub(r"\1\2", out)
     out = _MARK.sub("", out)
     return "".join(out.split())
+
+
+class Unmarked(ValueError):
+    """표를 단 출력이 출력과 다르다 — 표의 자리가 그 출력의 자리가 아니다."""
+
+
+def _marked(run):
+    """`run()` 을 **E 의 수식 · 인용 규칙에 표를 달고** 부른다 — 값 그대로.
+
+    원래 규칙을 부르고 낸 글자 바깥에 표만 더한다 — 무엇을 찍는지는 E 가
+    정한다. 인용은 원래 규칙이 줄마다 붙인 `> ` 를 표 하나로 바꾼다. 행 한 줄
+    (`lower._printed`)도 이 규칙으로 찍으므로 그 안의 수식 · 인용에도 표가
+    붙는다.
+    """
+    inline = emit._INLINE[ir2.MathInline]
+    block = emit._BLOCK[ir2.MathBlock]
+    entry = emit._BLOCK[ir2.BlockQuote]
+    quote = emit._quote
+
+    def quoted(node, head=True):
+        lines = quote(node, head).split("\n")
+        if not all(line.startswith("> ") for line in lines):
+            raise Unmarked("인용 줄이 `> ` 로 시작하지 않는다 — E 의 인용 "
+                           "규칙이 이 표의 전제와 다르다")
+        return "\n".join(_QUOTE + line[2:] for line in lines)
+
+    emit._INLINE[ir2.MathInline] = (
+        lambda node, cell: _MATH_OPEN + inline(node, cell) + _MATH_CLOSE)
+    emit._BLOCK[ir2.MathBlock] = (
+        lambda node: _MATH_OPEN + block(node) + _MATH_CLOSE)
+    emit._BLOCK[ir2.BlockQuote] = quoted
+    emit._quote = quoted
+    try:
+        return run()
+    finally:
+        emit._INLINE[ir2.MathInline] = inline
+        emit._BLOCK[ir2.MathBlock] = block
+        emit._BLOCK[ir2.BlockQuote] = entry
+        emit._quote = quote
+
+
+def _page(markdown: str, marked: str) -> str:
+    """비교용 출력 글 — **E 가 낸 수식 · 인용 표지를 걷어낸** 뒤의 `_flat`.
+
+    `marked` 는 같은 출력을 `_marked` 로 다시 찍은 글이다. 표를 지운 글이
+    `markdown` 과 같을 때만 쓴다 — 다르면 표의 자리가 이 출력의 자리가
+    아니므로 멈춘다(`Unmarked`). 수식은 통째로 걷어내고 식 번호(`\\tag{N}`)만
+    `(N)` 으로 남긴다. 인용 표지는 지운다 — 표가 없는 `$` · `>` 는 글자다.
+    """
+    if any(mark in markdown for mark in (_QUOTE, _MATH_OPEN, _MATH_CLOSE)):
+        raise Unmarked("출력에 표 글자가 있다")
+    if (marked.replace(_QUOTE, "> ").replace(_MATH_OPEN, "")
+            .replace(_MATH_CLOSE, "")) != markdown:
+        raise Unmarked("표를 단 출력이 출력과 다르다")
+    bare = _MARKED_MATH.sub(
+        lambda found: " ".join("(%s)" % tag
+                               for tag in _TAG.findall(found.group(1))),
+        marked)
+    return _flat(bare.replace(_QUOTE, ""))
 
 
 def _leaves(doc):
@@ -217,9 +288,8 @@ def _leaves_of(doc, result):
     return out
 
 
-def _lost(leaves, markdown: str):
-    """잎 가운데 Markdown 에서 **찾지 못한 것** — `(경로, 글자)` 의 열."""
-    page = _flat(markdown)
+def _lost(leaves, page: str):
+    """잎 가운데 비교용 출력 글(`_page`)에서 **찾지 못한 것** — `(경로, 글자)` 의 열."""
     cursor = {"body": 0, "notes": 0}
     lost = []
     for family, path, body in leaves:
@@ -231,7 +301,7 @@ def _lost(leaves, markdown: str):
     return lost
 
 
-def _split(lost, markdown: str):
+def _split(lost, page: str):
     """`_lost` 가 낸 잎을 **없음**과 **차례**로 가른다 — `(없음, 차례)` (Q-31).
 
     `_lost` 의 커서는 앞 잎이 맞은 자리 **뒤**에서만 찾는다. I8 은 "같은
@@ -241,7 +311,6 @@ def _split(lost, markdown: str):
     그 꼴이었다(머리말 표 칸 잎이 열의 맨 뒤에 와서 본문에 있는 글자도 잃은
     것으로 셌다). 둘 다 I8 위반이다 — 끝값은 가르기 전과 같다.
     """
-    page = _flat(markdown)
     absent = [(path, body) for path, body in lost if page.find(body) < 0]
     moved = [(path, body) for path, body in lost if page.find(body) >= 0]
     return absent, moved
@@ -257,8 +326,9 @@ def _check_split(case: str, src: str, markdown: str):
     """`_check` 에 **없음**의 수를 더한 것 — `(잎 수, 어긋난 잎 수, 없음)`."""
     doc, labels, result, leaves = _leaves(parse.parse(src))
     del labels, result
-    lost = _lost(leaves, markdown)
-    absent, moved = _split(lost, markdown)
+    page = _page(markdown, _marked(lambda: convert(src))[0])
+    lost = _lost(leaves, page)
+    absent, moved = _split(lost, page)
     print("%-28s 잎 %4d개   %s"
           % (case[:28], len(leaves),
              "보존" if not lost else "**%d개 어긋남** (없음 %d · 차례 %d)"
@@ -339,25 +409,111 @@ def witness():
     if leaves != WITNESS_LEAVES:
         return ["잎이 %s 다 (기대 %s)" % (list(leaves), list(WITNESS_LEAVES))]
     bad = []
-    lost = tuple(_lost(leaves, WITNESS_KEEP))
+    # 손으로 적은 글에는 수식 · 인용이 없다 — 표를 단 글이 그 글 자신이다
+    keep, drop, swap = (_page(text, text) for text in
+                        (WITNESS_KEEP, WITNESS_DROP, WITNESS_SWAP))
+    lost = tuple(_lost(leaves, keep))
     if lost:
         bad.append("본문을 다 담은 글에서 잃은 잎이 %s 다 (기대 없음)"
                    % list(lost))
-    lost = tuple(_lost(leaves, WITNESS_DROP))
+    lost = tuple(_lost(leaves, drop))
     if lost != WITNESS_DROP_LOST:
         bad.append("본문 표 칸을 뺀 글에서 잃은 잎이 %s 다 (기대 %s)"
                    % (list(lost), list(WITNESS_DROP_LOST)))
-    absent, moved = (tuple(one) for one in _split(lost, WITNESS_DROP))
+    absent, moved = (tuple(one) for one in _split(lost, drop))
     if (absent, moved) != (WITNESS_DROP_LOST, ()):
         bad.append("본문 표 칸을 뺀 글에서 없음 %s · 차례 %s 다 (기대 없음 %s"
                    " · 차례 없음)" % (list(absent), list(moved),
                                      list(WITNESS_DROP_LOST)))
-    lost = tuple(_lost(leaves, WITNESS_SWAP))
-    absent, moved = (tuple(one) for one in _split(lost, WITNESS_SWAP))
+    lost = tuple(_lost(leaves, swap))
+    absent, moved = (tuple(one) for one in _split(lost, swap))
     if (absent, moved) != ((), WITNESS_SWAP_MOVED):
         bad.append("표를 문단 앞에 둔 글에서 없음 %s · 차례 %s 다 (기대 없음"
                    " 없음 · 차례 %s)" % (list(absent), list(moved),
                                          list(WITNESS_SWAP_MOVED)))
+    return bad
+
+
+# ── 합성 증인 — **E 가 낸 수식 · 인용 표지만 걷어낸다** (F-46 M1 · M4 · Q-50) ──
+#
+# 문단 넷 — 머리 문단 · 달러 금액 둘 사이에 진짜 수식 하나가 든 문단 · 줄바꿈
+# 뒤가 글자 `>` 로 시작하는 문단 · 들여 써 인용이 된 문단(줄바꿈 셋 — 빈 줄
+# 하나 · 글자 `>` 로 시작하는 줄 하나). 견줄 값은 **손으로 적는다** — 제품
+# 출력에 기대지 않는다 (AGENTS.md §6-5).
+#
+#     잎          달러 금액과 그 사이 글자가 남는다
+#     출력 줄      E 는 글자 속 `$` 와 줄바꿈 뒤 `>` 를 피하지 않는다 — 수식 ·
+#                 인용 표지와 같은 꼴이다. 이 증인의 전제다
+#     비교용 글    수식과 인용 표지만 빠진다 — 글자 `$` · `>` 는 남는다
+#     잃은 잎      없음
+MARK_LEAVES = ("머리문단이다.", "값은$5이고다음은$10이다.", "앞줄>뒷줄",
+               "인용첫줄인용둘째줄>인용속글자")
+MARK_LINES = ("머리 문단이다.", "값은 $5 이고 $x$ 다음은 $10 이다.", "앞 줄",
+              "> 뒷 줄", "> 인용 첫 줄", "> ", "> 인용 둘째 줄",
+              "> > 인용 속 글자")
+MARK_PAGE = ("[Page_1]머리문단이다.값은$5이고다음은$10이다.앞줄>뒷줄"
+             "인용첫줄인용둘째줄>인용속글자")
+
+_M = "http://schemas.openxmlformats.org/officeDocument/2006/math"
+
+
+def _w_run(text: str) -> str:
+    return '<w:r><w:t xml:space="preserve">%s</w:t></w:r>' % text
+
+
+def _marks_docx() -> str:
+    """수식 · 인용 증인 문서. 저장소 밖 임시 자리에 쓴다."""
+    head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    br = "<w:r><w:br/></w:r>"
+    body = ("<w:p>%s</w:p>" % _w_run("머리 문단이다.")
+            + "<w:p>%s<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>%s</w:p>"
+            % (_w_run("값은 $5 이고 "), _w_run(" 다음은 $10 이다."))
+            + "<w:p>%s%s%s</w:p>" % (_w_run("앞 줄"), br,
+                                     _w_run("&gt; 뒷 줄"))
+            + '<w:p><w:pPr><w:ind w:left="720"/></w:pPr>%s</w:p>'
+            % (_w_run("인용 첫 줄") + br + br + _w_run("인용 둘째 줄") + br
+               + _w_run("&gt; 인용 속 글자")))
+    files = (
+        ("[Content_Types].xml",
+         head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+         'content-types"><Default Extension="xml" ContentType="application/'
+         'xml"/></Types>'),
+        ("_rels/.rels",
+         head + '<Relationships xmlns="http://schemas.openxmlformats.org/'
+         'package/2006/relationships"><Relationship Id="rId1" Type="%s'
+         'officeDocument" Target="word/document.xml"/></Relationships>'
+         % _REL),
+        ("word/document.xml",
+         head + '<w:document xmlns:w="%s" xmlns:m="%s"><w:body>%s</w:body>'
+         '</w:document>' % (_W, _M, body)),
+    )
+    path = os.path.join(_scratch(), "marks.docx")
+    with zipfile.ZipFile(path, "w") as handle:
+        for name, data in files:
+            handle.writestr(name, data)
+    return path
+
+
+def witness_marks():
+    """수식 · 인용 표지 증인 — 어긋남을 글로 돌려준다 (없으면 빈 목록)."""
+    path = _marks_docx()
+    leaves = _leaves(parse.parse(path))[3]
+    got = tuple(body for _, _, body in leaves)
+    if got != MARK_LEAVES:
+        return ["잎이 %s 다 (기대 %s)" % (list(got), list(MARK_LEAVES))]
+    markdown, _ = convert(path)
+    bad = []
+    lines = tuple(line for line in markdown.split("\n")
+                  if line.strip() and not line.startswith("[Page_"))
+    if lines != MARK_LINES:
+        bad.append("출력 줄이 %s 다 (기대 %s)" % (list(lines),
+                                              list(MARK_LINES)))
+    page = _page(markdown, _marked(lambda: convert(path))[0])
+    if page != MARK_PAGE:
+        bad.append("비교용 글이 %r 다 (기대 %r)" % (page, MARK_PAGE))
+    lost = _lost(leaves, page)
+    if lost:
+        bad.append("잃은 잎이 %s 다 (기대 없음)" % list(lost))
     return bad
 
 
@@ -673,7 +829,7 @@ def _docs(argv=()):
 
 
 def main(argv=()) -> int:
-    total = bad = absent = broken = 0
+    total = bad = absent = broken = unmarked = 0
     docs = _docs(argv)
     cells = collections.Counter()
     cell_notes = []
@@ -694,18 +850,25 @@ def main(argv=()) -> int:
             print("%-28s **변환 실패** %s: %s"
                   % (case[:28], type(exc).__name__, exc))
             continue
-        seen, lost, gone = _check_split(case, src, markdown)
-        total += seen
-        bad += lost
-        absent += gone
+        try:
+            seen, lost, gone = _check_split(case, src, markdown)
+        except Unmarked as exc:
+            # E 표기의 자리를 모르면 이 문서의 I8 을 셀 수 없다 — 실패로 센다
+            unmarked += 1
+            print("%-28s **표기 자리 모름** %s" % (case[:28], exc))
+        else:
+            total += seen
+            bad += lost
+            absent += gone
         _cell_tally(made, root, tables, cells, cell_notes, case[:24])
     print()
     # **분모를 가려 찍는다** — 어느 집합을 겨눴는지와 문서 수를 함께 찍는다
-    print("I8 — %s · 문서 %d개 · 잎 %d개 중 %s%s"
+    print("I8 — %s · 문서 %d개 · 잎 %d개 중 %s%s%s"
           % ("겨눈 집합" if argv else "상시 집합", len(docs), total,
              "전부 보존" if not bad else "**%d개 어긋남** (없음 %d · 차례 %d)"
              % (bad, absent, bad - absent),
-             "" if not broken else "  (변환 실패 %d개)" % broken))
+             "" if not broken else "  (변환 실패 %d개)" % broken,
+             "" if not unmarked else "  (표기 자리 모름 %d개)" % unmarked))
     # 증인의 수는 위 분모에 넣지 않는다 — 따로 찍는다
     print()
     print("── 합성 증인 (위 수에 넣지 않는다) — 머리말 표 칸 · 메모 · 본문 표 칸"
@@ -716,6 +879,15 @@ def main(argv=()) -> int:
     if not missed:
         print("   증인 통과 — 잎은 본문 둘 · 머리말칸 · 메모글이 없어도 잃지 않음 ·"
               " 본문칸이 없으면 잃음 1(없음) · 표가 문단 앞이면 어긋남 1(차례)")
+    print()
+    print("── 합성 증인 (위 수에 넣지 않는다) — 수식 · 인용 표지 (F-46 M1 · M4)"
+          " ──")
+    mark_missed = witness_marks()
+    for line in mark_missed:
+        print("   **증인** %s" % line)
+    if not mark_missed:
+        print("   증인 통과 — 잎 4 · 달러 금액 둘과 그 사이 글자 · 줄 머리의 글자"
+              " `>` 가 남고 수식과 인용 표지만 빠짐 · 잃은 잎 없음")
 
     # ── 표 칸 — 원점 칸의 출력 횟수 · 세 갈래 (`Cell.src`) ──
     print()
@@ -740,7 +912,8 @@ def main(argv=()) -> int:
         print("   증인 통과 — 되풀이한 칸은 원점 src · 전폭 행 글자 한 번 · 그림 "
               "칸 아래 빈 칸 · 원점 칸 19 = 0번 0 · 1번 17 · 2번 이상 2")
     cell_bad = cells["src 어긋남"] + cells["0번"] + cells["표 짝 어긋남"]
-    return 1 if bad or broken or missed or cell_bad or cell_missed else 0
+    return (1 if bad or broken or unmarked or missed or mark_missed
+            or cell_bad or cell_missed else 0)
 
 
 if __name__ == "__main__":

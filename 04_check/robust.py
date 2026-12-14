@@ -293,8 +293,12 @@ def main(argv=()) -> int:
         # 잎을 고르고 찾는 것은 `emitted` 의 함수 그대로다 — 머리말 ·
         # 꼬리말 · 메모는 **파트 종류**로 뺀다 (D-140). 전에는 여기서
         # `container` 로 따로 걸러 파트 안 표 칸이 빠져나갔다 (F-75 와 같은 함정)
+        # 견주는 글도 `emitted` 가 만든다 — 같은 출력을 E 의 수식 · 인용 규칙에
+        # 표를 달고 다시 찍어 E 가 낸 자리만 걷어낸다 (`_page` · Q-50)
+        marked = emitted._marked(lambda: emit.render(doc, out, done))
         lost = len(emitted._lost(emitted._leaves_of(doc, done),
-                                 page.markdown))
+                                 emitted._page(page.markdown,
+                                               marked.markdown)))
         marks.append("OK" if not lost else "**%d" % lost)
         if lost:
             broken += 1
