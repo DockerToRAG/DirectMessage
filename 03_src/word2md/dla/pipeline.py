@@ -119,6 +119,9 @@ class Labels:
     # 라벨 열로 둔다 (I2 는 **블록 태그**의 유일성이고 이것은 다른 축이다)
     tocs: Tuple[_tocs.TocLabel, ...] = ()
     headings: Tuple[_headings.Label, ...] = ()
+    # 제목 후보 신호와 등급 (D-155). `D3` 이 제목 라벨과 함께 낸다 —
+    # 판정 범위(`_outside_box`)의 문단마다 하나다
+    grades: Tuple[_headings.Grade, ...] = ()
     # D7a(선언)와 D7b(패턴)를 한 열로 둔다. `source` 가 둘을 가른다 —
     # `declared` 는 I3 의 보호를 받고 `pattern` 은 받지 않는다.
     captions: Tuple[_captions.CaptionLabel, ...] = ()
@@ -203,8 +206,12 @@ def _d3(doc, sites, tsites, out):
     # 있는 문단은 목차 **자신의 제목**이다 (실측 3문단: `목차`·`Оглавление`)
     blocked = frozenset(item.path for item in out["D1"][1]
                         if item.field >= 0 or item.style is not None)
-    return _headings.label(_outside_box(sites), out["D0"],
-                           blocked=blocked)
+    scope = _outside_box(sites)
+    found = _headings.label(scope, out["D0"], blocked=blocked)
+    # **제목 후보 신호와 등급을 함께 낸다** (D-155) — `_d1` 처럼 튜플이다.
+    # 등급은 싣기만 하고 판정은 아직 `label` 이다
+    return found, _headings.grade(doc, scope, sites, tsites, out["D0"],
+                                  found, blocked=blocked)
 
 
 def _d7(doc, sites, tsites, out):
@@ -219,21 +226,21 @@ def _d7b(doc, sites, tsites, out):
 
 
 def _dq(doc, sites, tsites, out):
-    taken = {item.path: "heading" for item in out["D3"]}
+    taken = {item.path: "heading" for item in out["D3"][0]}
     taken.update({item.path: item.kind for item in out["DB"]
                   if item.kind in ("list_item", "artifact")})
     return _quotes.label(_body(sites), taken)
 
 
 def _dr(doc, sites, tsites, out):
-    return _refined.build(sites, tsites, out["D3"],
+    return _refined.build(sites, tsites, out["D3"][0],
                           tuple(out["D7"]) + tuple(out["D7b"][0]),
                           out["D1"][0], out["DB"], out["DQ"],
                           over=out["D7b"][1])
 
 
 def _db(doc, sites, tsites, out):
-    taken = {item.path: "heading" for item in out["D3"]}
+    taken = {item.path: "heading" for item in out["D3"][0]}
     taken.update({item.path: "caption" for item in out["D7"]})
     taken.update({item.path: "caption" for item in out["D7b"][0]})
     return _blocks.label(sites, taken, doc)
@@ -269,7 +276,8 @@ def run(doc: ir0.Document, order: Sequence[str] = ORDER,
     return Labels(stats=out.get("D0"),
                   tables=tuple((out.get("D1") or ((), ()))[0]),
                   tocs=tuple((out.get("D1") or ((), ()))[1]),
-                  headings=tuple(out.get("D3") or ()),
+                  headings=tuple((out.get("D3") or ((), ()))[0]),
+                  grades=tuple((out.get("D3") or ((), ()))[1]),
                   captions=(tuple(out.get("D7") or ())
                             + tuple((out.get("D7b") or ((), ()))[0])),
                   over=tuple((out.get("D7b") or ((), ()))[1]),
@@ -335,6 +343,15 @@ def dump(labels: Labels) -> str:
         lines.append("D3 %-24s h%-3d %-9s %-18s %s"
                      % (item.path, item.level, item.source,
                         item.evidence, item.text))
+    # **제목 후보 신호와 등급을 적는다** (D-155). 적지 않으면 `order.py` 가
+    # dump 바이트를 견주는 자리에서 이 등급의 **순서 무관성이 검사되지
+    # 않는다** (D-37)
+    for item in labels.grades:
+        lines.append("D3c %-23s %-9s %s t%-3s %s"
+                     % (item.path, item.grade or "-",
+                        "d" if item.declared else "-",
+                        "-" if item.tier is None else item.tier,
+                        ",".join(item.signals) or "-"))
     for item in sorted(labels.captions, key=lambda x: (x.source, x.path)):
         lines.append("D7 %-24s %-24s %-7s %-9s %-24s %s"
                      % (item.path, item.target or "-", item.kind or "-",

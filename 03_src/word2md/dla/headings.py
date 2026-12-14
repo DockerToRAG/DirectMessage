@@ -53,16 +53,50 @@
 **그 문서에서 유도한 값**과 견준다 — 길이는 본문 문단 중위길이
 (`stats.median_len`), 크기는 본문 최빈 크기(`stats.body_size`)다. 상수가
 없으므로 임계값 스윕으로 분리 불가능한 쌍을 만들 수 없다.
+
+## 제목 후보와 세 등급 (D-155 · HC)
+
+`grade` 가 문단마다 신호를 세고 등급을 매긴다 — **확정**(제목) · **약함**
+(절을 열지 않는 굵은 문단) · 아님. 신호는 다섯 묶음이다.
+
+    A  문서가 스스로 적은 것   A4 목차가 가리킨다 · A5 손으로 친 목차 항목 ·
+                              A6 제목 스타일에 걸린 자동 번호
+    B  서식                   B1 본문보다 큼 · B2~B8 굵게 · 글꼴/색 · 대문자/밑줄 ·
+                              앞 간격 최상위 · 가운데 · keepNext · 쪽/구역 나눔
+    C  글자                   C1 점 번호 · C3 문장 아님 · C4 머리 낱말
+    D  관계                   D1 뒤에 본문 · D2 같은 서식 서명 · D3 번호 이어짐
+    E · X  반대 증거           하나라도 있으면 후보가 아니다
+
+    후보 = E · X 없음 ∧ (A4~A6 ∨ B1 ∨ (B2~B8 ∧ (C1 ∨ C4)))
+    확정 = 후보 ∧ (D1 ∨ D2 ∨ D3)      약함 = 후보 ∧ D 없음
+
+**선언 문단은 지금 판정 그대로다** (보충 ①) — `declared_tier` 가 잡는 문단과
+Title 스타일 문단에는 E · X 도 B · C 도 걸지 않는다. **C3 은 후보를 만들지
+않는다** (보충 ②) — 계산해 싣기만 한다. 자동 번호는 **실효 번호**다 (보충 ③ —
+`numbers.effective`). 각주 · 미주 · 메모는 E1 이다 (보충 ④). 표 칸은 전부
+E1 이다 (D-72 그대로).
+
+D 는 **한 번** 센다. 후보 집합은 지금 판정의 선언 제목과 위의 후보를 합친
+것이고, 판정을 고쳐 가며 다시 세지 않는다.
+
+**IR₀ 에 없는 값이 있다.** B3(글꼴 · 색) · B4(대문자 · 밑줄) · B6(가운데)은
+스타일 사슬의 값이 IR₀ 에 없으므로 **문단 · 런의 직접 선언만** 본다. 테마
+글꼴은 테마 파트를 읽지 않으므로 속성 이름 그대로 견준다.
 """
 
 from __future__ import annotations
 
+import collections
 import dataclasses
 import re
-from typing import Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
+from .. import ir0
+from . import numbers as _numbers
+from . import pages as _pages
 from . import stats as _stats
-from .walk import Site
+from . import tocs as _tocs
+from .walk import Site, TableSite
 
 # `1. 개요` · `1.1 적용 범위` · `3.1.1 센서 노드 배치`
 # 숫자 뒤에 **공백이 와야** 한다. `2026-09-15` · `130g/km` 은 걸리지 않는다.
@@ -384,3 +418,435 @@ def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
                        evidence=evidence, text=site.text.strip(),
                        title=site.path == title)
                  for site, tier, evidence, source in found)
+
+
+# ── 제목 후보와 세 등급 (D-155 · HC) ─────────────────────────────────
+
+# 등급. **약함은 제목 라벨이 아니다** — 절을 열지 않는 문단에 붙는 등급이다
+CONFIRMED = "confirmed"
+WEAK = "weak"
+
+# 신호의 이름. 기록(`Grade.signals`)과 덤프가 이 차례로 적는다
+SIGNALS = ("A4a", "A4b", "A5", "A6", "B1", "B2", "B3", "B4", "B5", "B6",
+           "B7", "B8", "C1", "C3", "C4", "D1", "D2", "D3", "E1", "E2",
+           "E3", "E4", "E5", "E6", "E7", "E8", "X1", "X2", "X3")
+# 하나라도 있으면 후보가 아니다
+_AGAINST = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "X1", "X2", "X3")
+# 혼자서 후보를 만드는 신호
+_ALONE = ("A4a", "A4b", "A5", "A6", "B1")
+# 약한 서식. 글자 신호와 **함께일 때만** 후보를 만든다
+_FORMAT = ("B2", "B3", "B4", "B5", "B6", "B7", "B8")
+# 글자 신호. **C3 은 넣지 않는다** (D-155 보충 ②)
+_WORDING = ("C1", "C4")
+_RELATION = ("D1", "D2", "D3")
+
+# A6 — 번호 수준이 가리키는 스타일이 제목 스타일인가 (`StyleRef.key` 꼴)
+_HEADING_STYLE = re.compile(r"^(heading\d+|title|제목\d+)$")
+# C4 — 머리 낱말로 시작한다 (D-155 · 지시문 2-1 의 C4). 영문은 대소문자를
+# 가리지 않는다
+_HEAD_WORD = re.compile(
+    r"^\s*(제\s*\d+\s*[장절조항편부]|부록|Chapter|Section|Part|Appendix|Annex)\b",
+    re.IGNORECASE)
+# E5 — 글자가 숫자 · 기호뿐이다
+_ONLY_MARKS = re.compile(r"[\W\d_]+")
+# C3 — 끝에서 떼는 닫는 괄호 · 따옴표와 문장을 끝내는 부호
+_CLOSERS = ")]}〉》」』】）〕\"'”’"
+_SENTENCE_END = ".?!。"
+# 켜고 끄는 속성의 끔 (ECMA-376 `ST_OnOff`)
+_OFF = ("0", "false", "off")
+# B8 — 최상위 본문 문단의 경로
+_TOP_BODY = re.compile(r"^body\[(\d+)\]$")
+# 글상자 · 머리말 · 꼬리말 · 각주 · 미주 · 메모 — E1 의 자리 (D-53 · 보충 ④)
+_OUTSIDE = ("header", "footer", "footnotes", "endnotes", "comments")
+
+
+@dataclasses.dataclass(frozen=True)
+class Grade:
+    """문단 하나의 제목 후보 신호와 등급 (D-155).
+
+    `grade` 는 `CONFIRMED` · `WEAK` · 빈 값(아님)이다. `declared` 면 선언
+    문단이고 등급은 지금 판정 그대로다 — 제목 라벨이면 확정이다. `tier` 는
+    후보 집합의 눈금이고 후보가 아니면 `None` 이다.
+    """
+
+    path: str
+    grade: str = ""
+    declared: bool = False
+    tier: Optional[int] = None
+    signals: Tuple[str, ...] = ()
+
+
+def _order(path: str) -> Tuple[int, ...]:
+    """문서 순서를 가르는 키 — 경로의 숫자 열."""
+    return tuple(int(x) for x in re.findall(r"\d+", path))
+
+
+def _text_runs(para: ir0.Paragraph) -> List[ir0.Run]:
+    return [run for run in para.inlines
+            if isinstance(run, ir0.Run) and run.text.strip()]
+
+
+def _run_font(run: ir0.Run) -> Tuple[Optional[str], Optional[str]]:
+    """런이 **직접** 선언한 글꼴 — `(ascii 자리, eastAsia 자리)`.
+
+    자리마다 테마 속성이 이름 속성보다 앞선다. 선언이 없으면 `None` 이다 —
+    스타일 사슬의 글꼴은 IR₀ 에 없다.
+    """
+    prop = run.props.get("rPr/rFonts")
+    if prop is None:
+        return None, None
+    attrs = dict(prop.attrs)
+
+    def pick(theme: str, plain: str) -> Optional[str]:
+        if theme in attrs:
+            return attrs[theme]
+        return attrs.get(plain)
+
+    return pick("asciiTheme", "ascii"), pick("eastAsiaTheme", "eastAsia")
+
+
+def _run_color(run: ir0.Run) -> str:
+    """런이 직접 선언한 글자 색. 선언이 없거나 `auto` 면 같은 값(`auto`)이다."""
+    prop = run.props.get("rPr/color")
+    if prop is None:
+        return "auto"
+    return prop.val or "auto"
+
+
+def _run_marked(run: ir0.Run) -> bool:
+    """런이 직접 대문자(`caps`)나 밑줄(`u` — `none` 아님)을 켰는가."""
+    caps = run.props.get("rPr/caps")
+    under = run.props.get("rPr/u")
+    return ((caps is not None and caps.val not in _OFF)
+            or (under is not None and (under.val or "single") != "none"))
+
+
+def _mode(weights: Dict) -> object:
+    """글자 수로 가중한 최빈값. 동점이면 글자 표현이 작은 쪽이다."""
+    if not weights:
+        return None
+    return sorted(weights.items(), key=lambda kv: (-kv[1], str(kv[0])))[0][0]
+
+
+def _has_picture(inlines) -> bool:
+    """인라인(하이퍼링크 · 인라인 `w:sdt` 안 포함)에 그림이나 차트가 있는가."""
+    for item in inlines:
+        if isinstance(item, (ir0.Drawing, ir0.Chart)):
+            return True
+        if isinstance(item, ir0.Hyperlink) and _has_picture(item.children):
+            return True
+        if isinstance(item, ir0.Sdt) and any(
+                isinstance(block, ir0.Paragraph)
+                and _has_picture(block.inlines) for block in item.blocks):
+            return True
+    return False
+
+
+def _sentence(text: str) -> bool:
+    """문장으로 끝나는가 — 끝의 닫는 괄호 · 따옴표를 떼고 문장 끝 부호인가."""
+    body = text.rstrip().rstrip(_CLOSERS).rstrip()
+    return not body or body[-1] in _SENTENCE_END
+
+
+def _toc_key(text: str) -> str:
+    """목차 줄의 항목 글자 — 끝의 탭 + 쪽 번호를 뗀다."""
+    return _TOC_TAIL.sub("", text.strip()).strip()
+
+
+class _Book:
+    """문서 하나에서 **한 번** 유도하는 값 — 신호마다 문서를 다시 훑지 않는다.
+
+    A4 의 목차 필드 항목 글자 · A5 의 손으로 친 목차 묶음 · A6 의 번호
+    수준 → 스타일 · B3 의 본문 최빈 글꼴과 색 · B8 의 구역 나눔 자리.
+    """
+
+    def __init__(self, doc, scope: Sequence[Site], sites: Sequence[Site],
+                 blocked) -> None:
+        # A4 (나) — 목차 필드 결과 문단의 항목 글자
+        self.toc_items = {key for key in (
+            _toc_key(site.text) for site in sites
+            if any(mark.kind == "TOC" and mark.part == "result"
+                   for mark in site.para.fields)) if key}
+        # A5 — 목차 필드 밖 · `toc N` 밖에서 끝이 탭 + 숫자인 본문 문단이
+        # 셋 이상 이어진 묶음
+        self.typed_items, self.typed_lines = set(), set()
+        run: List[Site] = []
+        for site in tuple(sites) + (None,):
+            if (site is not None and site.container in ("body", "cell")
+                    and site.path not in blocked
+                    and _TOC_TAIL.search(site.text.strip())):
+                run.append(site)
+                continue
+            if len(run) >= 3:
+                for one in run:
+                    self.typed_lines.add(one.path)
+                    key = _toc_key(one.text)
+                    if key:
+                        self.typed_items.add(key)
+            run = []
+        # A6 — 번호 수준이 건 스타일(`w:pStyle` 의 styleId)과 그 이름. 스타일
+        # 표가 IR₀ 에 없으므로 문서 안 문단들의 `StyleRef` 로 맞댄다
+        self.level_style = {}
+        if doc is not None:
+            for one in doc.numbering_defs:
+                self.level_style[one.num_id] = {
+                    lvl.ilvl: lvl.style for lvl in one.levels}
+        self.style_key: Dict[str, str] = {}
+        for site in sites:
+            ident = site.para.style.ident
+            if ident and ident not in self.style_key:
+                self.style_key[ident] = site.para.style.key
+        # B3 — 본문 최빈 글꼴과 색. D0 와 같은 집합(표 밖)에서 런 글자 수로
+        font, color = {}, {}
+        for site in scope:
+            if site.in_table:
+                continue
+            for run in site.para.inlines:
+                if isinstance(run, ir0.Run) and run.text:
+                    key = _run_font(run)
+                    font[key] = font.get(key, 0) + len(run.text)
+                    key = _run_color(run)
+                    color[key] = color.get(key, 0) + len(run.text)
+        self.font = _mode(font)
+        self.color = _mode(color)
+        # B8 — 구역이 끝난 블록의 **다음** 최상위 블록
+        self.after_section = set()
+        if doc is not None:
+            self.after_section = {one.at + 1 for one in doc.sections
+                                  if one.at >= 0}
+
+    def heading_number(self, para: ir0.Paragraph) -> bool:
+        """A6 — 실효 번호의 그 수준이 제목 스타일에 걸려 있는가."""
+        got = _numbers.effective(para)
+        if got is None:
+            return False
+        ident = self.level_style.get(got[0], {}).get(got[1], "")
+        return bool(ident) and bool(
+            _HEADING_STYLE.match(self.style_key.get(ident, "")))
+
+
+def _signals(site: Site, stat: _stats.Stats, book: _Book, blocked,
+             caption) -> List[str]:
+    """선언 없는 문단 하나의 신호 (D 를 뺀 것). 이름의 차례는 `SIGNALS` 다."""
+    para, text = site.para, site.text.strip()
+    runs = _text_runs(para)
+    on = set()
+    # ── A ──
+    if any(mark.kind == "start" and mark.name.startswith("_Toc")
+           for mark in para.bookmarks):
+        on.add("A4a")
+    if site.path not in blocked and text:
+        if text in book.toc_items:
+            on.add("A4b")
+        if site.path not in book.typed_lines and text in book.typed_items:
+            on.add("A5")
+    a6 = book.heading_number(para)
+    if a6:
+        on.add("A6")
+    # ── B ──
+    size = _stats.para_size(para)
+    if (size is not None and stat.body_size is not None
+            and size > stat.body_size):
+        on.add("B1")
+    whole = _stats.para_bold(para)
+    if whole:
+        on.add("B2")
+    if runs and (all(_run_font(run) != book.font for run in runs)
+                 or all(_run_color(run) != book.color for run in runs)):
+        on.add("B3")
+    if runs and all(_run_marked(run) for run in runs):
+        on.add("B4")
+    if stat.space_tier(_stats.space_before(para)) == 0:
+        on.add("B5")
+    jc = para.props.get("pPr/jc")
+    if jc is not None and jc.val == "center":
+        on.add("B6")
+    keep = para.props.get("pPr/keepNext")
+    if ((keep is not None and keep.val not in ("0", "false"))
+            or para.style.keep_next):
+        on.add("B7")
+    top = _TOP_BODY.match(site.path)
+    if _pages._break_before(para) or (
+            top is not None and int(top.group(1)) in book.after_section):
+        on.add("B8")
+    # ── C ──
+    found = _DOTTED.match(text)
+    if found and ("." in found.group(1) or found.group(2) == "."):
+        on.add("C1")
+    if text and not _sentence(text):
+        on.add("C3")
+    if _HEAD_WORD.match(text):
+        on.add("C4")
+    # ── E · X ──
+    if (site.in_table or getattr(para, "origin", "") == "textbox"
+            or site.container in _OUTSIDE):
+        on.add("E1")
+    if site.path in blocked:
+        on.add("E2")
+    if caption(text):
+        on.add("E3")
+    if (para.style.key in _OTHER_ROLES
+            or _tocs.TOC_STYLE.match(para.style.own_key)):
+        on.add("E4")
+    frame = para.props.get("pPr/framePr")
+    if ((frame is not None and frame.get("dropCap")) or not text
+            or _ONLY_MARKS.fullmatch(text)):
+        on.add("E5")
+    if _has_picture(para.inlines):
+        on.add("E6")
+    # 런 하나의 굵음은 `stats.para_bold` 의 규칙 그대로다 — 그 런 하나만 든
+    # 문단으로 묻는다 (굵음의 정의를 두 벌로 적지 않는다)
+    if not whole and any(
+            _stats.para_bold(dataclasses.replace(para, inlines=(run,)))
+            for run in runs):
+        on.add("E7")
+    if _TOC_TAIL.search(text):
+        on.add("E8")
+    if stat.median_len and len(text) > stat.median_len:
+        on.add("X1")
+    if blocked_by_outline(site):
+        on.add("X2")
+    if _numbers.effective(para) is not None and not a6:
+        on.add("X3")
+    return [name for name in SIGNALS if name in on]
+
+
+def _caption_shape(text: str) -> bool:
+    """E3 — D7b 가 캡션 라벨을 붙이는 글자 꼴인가.
+
+    D7b 의 **라벨을 읽지 않는다** — 같은 글자 꼴(`captions._PATTERN`)을 본다.
+    D7b 의 대상은 선언 없는 문단이고 HC 도 선언 없는 문단만 다루므로 두
+    집합이 같다. 순수 함수라 패스 의존이 생기지 않는다 (`captions._declared`
+    가 `declared_tier` 를 부르는 것과 같은 꼴). `captions` 가 이 모듈을
+    import 하므로 여기서는 부를 때 import 한다.
+    """
+    from . import captions as _captions                    # noqa: PLC0415
+    return bool(_captions._PATTERN.match(text))
+
+
+def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
+          tsites: Sequence[TableSite], stat: _stats.Stats,
+          labels: Sequence[Label], *, blocked=frozenset(),
+          declared: bool = True) -> Tuple[Grade, ...]:
+    """`scope` 의 문단마다 신호와 등급을 낸다 (D-155). 문서 순서다.
+
+    `scope` 는 제목을 판정하는 문단(`label` 이 받는 것), `sites` 는 문서의
+    **모든** 문단이다 — 본문 흐름(D1)에는 글상자 문단도 들고, 목차 항목
+    (A4 · A5)은 문서 어디서 오든 센다. `labels` 는 지금 판정의 제목 라벨이고
+    그 가운데 **선언 제목**이 후보 집합에 든다.
+
+    `declared` 를 끄면 선언 문단도 선언 없는 문단처럼 센다 — `label` 의
+    `declared` 와 같은 뜻이다.
+
+    **문서 제목보다 앞의 문단은 후보가 아니다** — 문서 제목 앞의 추론
+    제목은 일반 문단이다 (D-144 ③ 그대로).
+    """
+    title = _title(tuple(scope), blocked) if declared else ""
+    book = _Book(doc, scope, sites, blocked)
+    held = {item.path for item in labels if item.source == "declared"}
+    rows = []                 # [문단, 선언인가, 신호, 후보 집합에 드는가]
+    before = bool(title)
+    for site in scope:
+        if site.path == title:
+            before = False
+        if declared and (declared_tier(site) is not None
+                         or site.para.style.key == "title"):
+            rows.append([site, True, [], site.path in held])
+            continue
+        found = _signals(site, stat, book, blocked, _caption_shape)
+        member = (not before
+                  and not any(name in found for name in _AGAINST)
+                  and (any(name in found for name in _ALONE)
+                       or (any(name in found for name in _FORMAT)
+                           and any(name in found for name in _WORDING))))
+        rows.append([site, False, found, member])
+
+    # ── D — 후보 집합 위에서 한 번 ──────────────────────────────────────
+    tier: Dict[str, int] = {}
+    members = [row for row in rows if row[3]]
+    for site, own, _, _ in members:
+        if own:
+            got = declared_tier(site)
+            tier[site.path] = got[0] if got is not None else _TOP
+        else:
+            tier[site.path] = inferred_tier(site)[0]
+    extra: Dict[str, set] = {row[0].path: set() for row in members}
+
+    # D2 — 같은 서식 서명 σ = (실효 크기, 전체 굵음, 앞 간격 서열)
+    sigma = {}
+    for site, _, _, _ in members:
+        size = _stats.para_size(site.para)
+        if size is None:
+            size = stat.body_size
+        sigma[site.path] = (size, _stats.para_bold(site.para),
+                            stat.space_tier(_stats.space_before(site.para)))
+    count = collections.Counter(sigma.values())
+    for path, key in sigma.items():
+        if count[key] >= 2:
+            extra[path].add("D2")
+
+    # D3 — 번호가 이어진다. 같은 깊이의 가장 가까운 앞 · 뒤 후보와 마지막
+    # 마디가 1 차이(앞 마디 같음), 또는 바로 앞 후보가 자기 번호의 접두다
+    ordered = sorted((row[0] for row in members),
+                     key=lambda site: _order(site.path))
+    numbers = []
+    for site in ordered:
+        found = _SEGMENT.match(site.text)
+        numbers.append([int(x) for x in found.group(1).split(".")]
+                       if found else None)
+
+    def near(parts, others) -> bool:
+        for other in others:
+            if other is not None and len(other) == len(parts):
+                return (other[:-1] == parts[:-1]
+                        and abs(other[-1] - parts[-1]) == 1)
+        return False
+
+    for pos, site in enumerate(ordered):
+        parts = numbers[pos]
+        if parts is None:
+            continue
+        linked = (near(parts, reversed(numbers[:pos]))
+                  or near(parts, numbers[pos + 1:]))
+        if not linked and pos > 0:
+            prev = numbers[pos - 1]
+            linked = (prev is not None and len(prev) < len(parts)
+                      and parts[:len(prev)] == prev)
+        if linked:
+            extra[site.path].add("D3")
+
+    # D1 — 본문 흐름(본문 문단 · 중첩 아닌 표)에서 뒤에 눈금이 같거나 위인
+    # 후보가 오기 전에 글자 있는 비후보 문단이나 표가 있다
+    flow = sorted([(_order(site.path), site) for site in sites
+                   if site.container == "body"]
+                  + [(_order(one.path), one) for one in tsites
+                     if not one.nested], key=lambda entry: entry[0])
+    for pos, (_, item) in enumerate(flow):
+        if not isinstance(item, Site) or item.path not in tier:
+            continue
+        for _, after in flow[pos + 1:]:
+            if not isinstance(after, Site):
+                extra[item.path].add("D1")
+                break
+            if after.path in tier:
+                if tier[after.path] <= tier[item.path]:
+                    break
+                continue
+            if after.text.strip():
+                extra[item.path].add("D1")
+                break
+
+    out = []
+    for site, own, found, member in rows:
+        names = set(found) | extra.get(site.path, set())
+        if own:
+            level = CONFIRMED if member else ""
+        elif member:
+            level = (CONFIRMED if any(name in names for name in _RELATION)
+                     else WEAK)
+        else:
+            level = ""
+        out.append(Grade(path=site.path, grade=level, declared=own,
+                         tier=tier.get(site.path),
+                         signals=tuple(n for n in SIGNALS if n in names)))
+    return tuple(out)
