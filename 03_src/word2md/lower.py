@@ -1639,11 +1639,12 @@ def _cell_text(paths, pen: _Pen, inside_table: bool = True
 
 
 def _bolded(body: List[ir2.Inline]) -> List[ir2.Inline]:
-    """칸 안 제목을 굵게 감싼다 (D-129).
+    """칸 안 제목을 굵게 감싼다 (D-129). 약한 제목 후보도 이 꼴이다 (D-155).
 
     **줄 전체를 감싼 강조는 벗기고 감싼다** — 겹치면 `****…****` 다 (캡션과
     같은 꼴). **앞뒤의 칸 안 줄바꿈(`<br>`)과 공백은 감싸지 않고 밖에
-    둔다** — 런의 앞뒤 공백을 밖에 두는 것(`_wrap`)과 같은 까닭이다.
+    둔다** — 런의 앞뒤 공백을 밖에 두는 것(`_wrap`)과 같은 까닭이다. 감싸는
+    것은 `_strong` 이다.
     """
     head, tail = 0, len(body)
     while head < tail and isinstance(body[head], ir2.RawInline):
@@ -1663,7 +1664,22 @@ def _bolded(body: List[ir2.Inline]) -> List[ir2.Inline]:
         text = inner[-1].text
         if text[len(text.rstrip()):]:
             trail.insert(0, ir2.Text(text=text[len(text.rstrip()):]))
-    return lead + [ir2.Strong(inlines=tuple(middle))] + trail
+    return lead + [_strong(middle)] + trail
+
+
+def _strong(middle: List[ir2.Inline]) -> ir2.Strong:
+    """`**…**` 로 감싼다. **글자 머리의 `*` 는 막는다** (F-110).
+
+    감싼 글자가 `*` 로 시작하면 여는 표지와 이어져 `***…**` 가 되고
+    CommonMark 는 그 여는 표지를 짝짓지 못한다. 그래서 그 `*` 앞에 `\\` 를
+    둔다 — 문장부호 앞의 `\\` 가 정준 꼴이다 (D-143 · F-84). E 는 강조 안의
+    글자를 피하지 않으므로 이 자리는 감싸는 여기서 막는다.
+    """
+    if middle and isinstance(middle[0], ir2.Text) \
+            and middle[0].text.startswith("*"):
+        middle = [ir2.Text(text="\\" + middle[0].text,
+                           src=middle[0].src)] + list(middle[1:])
+    return ir2.Strong(inlines=tuple(middle))
 
 
 def _cell_heading(node) -> bool:

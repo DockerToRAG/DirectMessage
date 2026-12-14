@@ -792,6 +792,15 @@ HC_NOTE_TEXT = "각주 안 큰 글자"
 #              숫자 · 기호만(E5)이라 아님이다 — 선언에는 E · X 를 걸지 않는다
 HC_DECLARED_HEADINGS = (("body[8]", 1, "declared"),)
 
+# 별표 문서 (`_hc_star_doc` · F-110).
+#     body[8]  `* 기업명 가나다순 정렬` sz 32 → 약함 — 번호 없는 꼴이고 본문보다 커서
+#              후보 · 짧고 문장 끝이 아니라 반대 증거가 없다 · 문서 끝이라 D1 이 없다
+# 약함은 `**…**` 로 나간다. 글자 머리의 `*` 는 강조 안에서 **문장부호 앞의 `\`** 로
+# 막는다(D-143 · F-84 의 정준 꼴) — 막지 않으면 `*** 기업명…**` 가 되어 CommonMark 가
+# 여는 표지를 짝짓지 못한다
+HC_STAR_GRADE = ("body[8]", "weak")
+HC_STAR_LINE = "**\\* 기업명 가나다순 정렬**"
+
 NUMBERING = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
              '<w:numbering xmlns:w="http://schemas.openxmlformats.org/'
              'wordprocessingml/2006/main">'
@@ -912,6 +921,14 @@ def _hc_declared_doc() -> str:
             _para(LONG, size=22),                                  # body[9]
         ])
     return _write("hc_declared.docx", body, STYLES)
+
+
+def _hc_star_doc() -> str:
+    """F-110 증인 — 글자가 `* ` 로 시작하는 약함 문단 하나."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [_para("* 기업명 가나다순 정렬", size=32)])                # body[8]
+    return _write("hc_star.docx", body, STYLES_PLAIN)
 
 
 # ── D-159 증인의 기댓값. **글자로 적는다** (AGENTS §6.5) ────────────────
@@ -1352,6 +1369,21 @@ def check_hc(bad: list) -> None:
                    % (list(got), list(HC_DECLARED_HEADINGS)))
 
 
+def check_star(bad: list) -> None:
+    """F-110 — 약함 문단 글자 머리의 `*` 는 강조 안에서 막는다."""
+    path = _hc_star_doc()
+    labels = pipeline.run(parse.parse(path))
+    grades = {item.path: item.grade for item in labels.grades}
+    seen = (HC_STAR_GRADE[0], grades.get(HC_STAR_GRADE[0], "-"))
+    lines = [line for line in convert(path)[0].split("\n") if line.strip()]
+    print("   별표  %s %s · %s" % (seen[0], seen[1] or "아님", lines[-1]))
+    if seen != HC_STAR_GRADE:
+        bad.append("F-110 증인 — 등급이 %s 다 (기대 %s)" % (seen, HC_STAR_GRADE))
+    if lines[-1] != HC_STAR_LINE:
+        bad.append("F-110 증인 — 약함 줄이 %r 다 (기대 %r)"
+                   % (lines[-1], HC_STAR_LINE))
+
+
 def check_words(bad: list) -> None:
     """D-159 — C4 머리 낱말에 `Article` · `Статья` · `Глава` · `Раздел`."""
     labels = pipeline.run(parse.parse(_words_doc()))
@@ -1555,6 +1587,7 @@ def main() -> int:
     check_d144_blank(bad)
     check_fold(bad)
     check_hc(bad)
+    check_star(bad)
     check_words(bad)
     check_numid0(bad)
     check_dup(bad)
