@@ -506,12 +506,13 @@ def _toc_key(text: str) -> str:
 class _Book:
     """문서 하나에서 **한 번** 유도하는 값 — 신호마다 문서를 다시 훑지 않는다.
 
-    A4 의 목차 필드 항목 글자 · A5 의 손으로 친 목차 묶음 · A6 의 번호
-    수준 → 스타일 · B3 의 본문 최빈 글꼴과 색 · B8 의 구역 나눔 자리.
+    A4 의 목차 필드 항목 글자 · A5 의 손으로 친 목차 묶음과 선언 제목의
+    글자 · A6 의 번호 수준 → 스타일 · B3 의 본문 최빈 글꼴과 색 · B8 의 구역
+    나눔 자리.
     """
 
     def __init__(self, doc, scope: Sequence[Site], sites: Sequence[Site],
-                 blocked) -> None:
+                 blocked, labels: Sequence[Label]) -> None:
         # A4 (나) — 목차 필드 결과 문단의 항목 글자
         self.toc_items = {key for key in (
             _toc_key(site.text) for site in sites
@@ -534,6 +535,10 @@ class _Book:
                     if key:
                         self.typed_items.add(key)
             run = []
+        # A5 — 선언 제목의 글자. 손으로 친 목차 항목과 같은 글자의 선언 제목이
+        # 문서에 있으면 그 항목이 가리키는 것은 그 선언 제목이다 (F-111)
+        self.declared_text = {item.text for item in labels
+                              if item.source == "declared"}
         # A6 — 번호 수준이 건 스타일(`w:pStyle` 의 styleId)과 그 이름. 스타일
         # 표가 IR₀ 에 없으므로 문서 안 문단들의 `StyleRef` 로 맞댄다
         self.level_style = {}
@@ -588,7 +593,8 @@ def _signals(site: Site, stat: _stats.Stats, book: _Book, blocked,
     if site.path not in blocked and text:
         if text in book.toc_items:
             on.add("A4b")
-        if site.path not in book.typed_lines and text in book.typed_items:
+        if (site.path not in book.typed_lines and text in book.typed_items
+                and text not in book.declared_text):
             on.add("A5")
     a6 = book.heading_number(para)
     if a6:
@@ -693,7 +699,7 @@ def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
     제목은 일반 문단이다 (D-144 ③ 그대로).
     """
     title = _title(tuple(scope), blocked) if declared else ""
-    book = _Book(doc, scope, sites, blocked)
+    book = _Book(doc, scope, sites, blocked, labels)
     held = {item.path for item in labels if item.source == "declared"}
     rows = []                 # [문단, 선언인가, 신호, 후보 집합에 드는가]
     before = bool(title)

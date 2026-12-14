@@ -89,6 +89,12 @@ D2 로 엮인다.
 자동 번호 문단이 아니다 — X3 의 눈이 목록 판정(`blocks.classify`)과 같다
 (D-155 보충 ③). 둘 다 확정.
 
+## 증인 — **F-111** (A5 와 같은 글자의 선언 제목)
+
+손으로 친 목차 항목과 같은 글자의 문단 둘 — 같은 글자의 선언 제목이 문서에
+없는 것은 A5 로 확정, 있는 것은 A5 를 걸지 않아 아님이다(그 목차 항목이
+가리키는 것은 선언 제목이다).
+
 사용법:
 
     PYTHONPATH=03_src python3 04_check/headings.py
@@ -929,6 +935,35 @@ def _numid0_doc() -> str:
                   (("word/numbering.xml", NUMBERING),))
 
 
+# 목차 중복 문서 (`_dup_doc` · F-111). 손으로 친 목차 줄 셋 뒤에 그 항목과
+# 같은 글자의 문단 둘이 있고, 하나(`나. 둘째`)는 같은 글자의 선언 제목이 문서에
+# 따로 있다 — 그 목차 항목이 가리키는 것은 선언 제목이므로 A5 를 걸지 않는다.
+#     body[12]  `가. 머리`          → 확정 — A5 · 뒤의 본문이 D1 (같은 글자의 선언 없음)
+#     body[14]  `나. 둘째`          → 아님 — A5 를 걸지 않고 다른 후보 신호가 없다
+#     body[16]  `나. 둘째` heading 1 → 선언 제목
+# 선언 제목이 있어 수준은 눈금 그대로다 — 번호 없는 추론 제목(0)과 heading 1(0)
+DUP_HEADINGS = (("body[12]", 1, "inferred"), ("body[16]", 1, "declared"))
+
+
+def _dup_doc() -> str:
+    """F-111 증인 — A5 는 같은 글자의 선언 제목이 있는 문단에 걸지 않는다."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [
+            _toc_line("가. 머리", "3"),                             # body[8]
+            _toc_line("나. 둘째", "5"),                             # body[9]
+            _toc_line("다. 셋째", "7"),                             # body[10]
+            _para(LONG, size=22),                                  # body[11]
+            _para("가. 머리", size=22),                             # body[12]
+            _para(LONG, size=22),                                  # body[13]
+            _para("나. 둘째", size=22),                             # body[14]
+            _para(LONG, size=22),                                  # body[15]
+            _para("나. 둘째", style="Heading1"),                    # body[16]
+            _para(LONG, size=22),                                  # body[17]
+        ])
+    return _write("dup.docx", body, STYLES_D144)
+
+
 def _heads(labels):
     return tuple((item.path, item.level, item.source)
                  for item in labels.headings)
@@ -1044,6 +1079,26 @@ def check_numid0(bad: list) -> None:
             bad.append("F-114 증인 — 번호를 끈 %s 에 X3 가 걸렸다" % path)
 
 
+def check_dup(bad: list) -> None:
+    """F-111 — A5 는 같은 글자의 선언 제목이 문서에 있는 문단에 걸지 않는다."""
+    labels = pipeline.run(parse.parse(_dup_doc()))
+    got = _heads(labels)
+    signals = {item.path: item.signals for item in labels.grades}
+    print()
+    print("## 증인 — F-111 (A5 와 같은 글자의 선언 제목)")
+    for row in got:
+        print("   %-20s h%d  %s" % row)
+    if got != DUP_HEADINGS:
+        bad.append("F-111 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(DUP_HEADINGS)))
+    if "A5" not in signals.get("body[12]", ()):
+        bad.append("F-111 증인 — 같은 글자의 선언 제목이 없는 body[12] 에 A5 가"
+                   " 없다")
+    if "A5" in signals.get("body[14]", ()):
+        bad.append("F-111 증인 — 같은 글자의 선언 제목이 있는 body[14] 에 A5 가"
+                   " 걸렸다")
+
+
 
 def main() -> int:
     rows = []
@@ -1096,6 +1151,7 @@ def main() -> int:
     check_hc(bad)
     check_words(bad)
     check_numid0(bad)
+    check_dup(bad)
     if bad:
         print()
         for line in bad:
