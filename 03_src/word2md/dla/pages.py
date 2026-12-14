@@ -521,11 +521,15 @@ def refine(doc: ir0.Document, bounds, scale):
     merged = tuple(sorted(
         tuple(bounds) + tuple(extra),
         key=lambda b: (int(b.block[len("body["):-1]), b.inside)))
-    # 쪽 번호를 다시 매긴다 — 더한 경계가 끼어들었다
+    # 쪽 번호를 다시 매긴다 — 더한 경계가 끼어들었다. 절 종류는 **원천 목록의
+    # 조각**에서 읽는다. 이은 표시 글자(`evidence`)의 머리로 읽으면 절 원천이
+    # 다른 원천과 합쳐진 경계에서 `sectPr@…` 가 머리에 오지 않아 `oddPage` ·
+    # `evenPage` 를 잃는다 (F-107 · D-88)
     page_no = 1
     renumber: List[Boundary] = []
     for item in merged:
-        page_no = _advance(page_no, _kind_of([(item.source, item.evidence)]))
+        page_no = _advance(page_no, _kind_of([(item.source, piece)
+                                              for piece in item.sources]))
         renumber.append(dataclasses.replace(item, page=page_no))
     opened = {b.block: b for b in renumber if b.inside == 0}
 

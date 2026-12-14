@@ -15,13 +15,14 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 여섯 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 일곱 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tall()` 이 **쪽 높이를 넘는 블록이 걸친 쪽을 세는가**를
 (F-93), `witness_kind()` 가 **절 나눔 종류를 다음 절에서 읽는가**를 (F-104),
 `witness_blank()` 가 **빈 문단을 사이에 둔 선언 경계와 캐시를 하나로 접는가**를
-(F-105) 고정한다. 여섯 다 기댓값을 글자로 적는다.
+(F-105), `witness_renumber()` 가 **P₁ 의 다시 매기기가 절 종류를 원천에서
+읽는가**를 (F-107) 고정한다. 일곱 다 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
 
@@ -679,6 +680,44 @@ def witness_blank(bad: list) -> None:
                        % (tag, got, want))
 
 
+def witness_renumber(bad: list) -> None:
+    """합성 증인 — **P₁ 의 다시 매기기가 절 종류를 원천에서 읽는다** (F-107).
+
+    `refine` 은 더한 경계가 끼어들 수 있으므로 쪽 번호를 경계 열에서 다시
+    매긴다. 그때 절 종류(`oddPage`·`evenPage`)를 **원천 목록**(`sources`)의
+    조각에서 읽어야 한다. 원천을 이은 표시용 글자(`evidence`)의 머리로 읽으면,
+    절 원천이 다른 원천(캐시 · `pageBreakBefore`)과 합쳐진 경계에서 `sectPr@…`
+    가 머리에 오지 않아 종류를 잃고 한 쪽만 민다 (D-88 · F-38 과 같은 꼴).
+    `P₀` 는 낱 신호를 보므로 맞고, 출력이 쓰는 `P₁` 쪽 번호만 틀린다.
+
+    본문은 글자 문단 셋이고 부착 절이 `body[1]` 끝에(`nextPage`) 있고 본문 끝
+    절이 `oddPage` 다 — 1쪽에서 끝난 절 뒤의 경계가 다음 홀수 쪽 3 을 연다
+    (빈 쪽 2 를 건너뛴다). 쪽 기하가 없어 추정 경계는 더해지지 않는다.
+    기댓값을 **글자로 적는다** (§6.5).
+
+        ㈎ body[2] 머리에 캐시가 겹친다             P₁ 쪽 1 · 1 · 3
+        ㈏ body[2] 에 `pageBreakBefore` 가 겹친다     P₁ 쪽 1 · 1 · 3
+    """
+    def made(last):
+        """셋째 문단 → 블록마다의 `P₁` 쪽."""
+        doc = ir0.Document(
+            body=(ir0.Paragraph(inlines=(ir0.Run(text="가"),)),
+                  ir0.Paragraph(inlines=(ir0.Run(text="가"),)), last),
+            sections=(ir0.Section(at=1, kind="nextPage"),
+                      ir0.Section(at=-1, kind="oddPage")))
+        return [label.page for label in pipeline.run(doc).pages1]
+
+    cached = ir0.Paragraph(inlines=(ir0.Run(text="가"),), page_marks=(0,))
+    # `w:pageBreakBefore` 를 값 없이 선언한 문단 — 값이 없으면 켬이다
+    before = ir0.Paragraph(inlines=(ir0.Run(text="가"),),
+                           props={"pPr/pageBreakBefore": ir0.Prop()})
+    for tag, last in (("㈎", cached), ("㈏", before)):
+        got = made(last)
+        if got != [1, 1, 3]:
+            bad.append("증인%s — P₁ 쪽이 %r 다 (기대 [1, 1, 3]). **다시 매기기는 "
+                       "절 종류를 원천 조각에서 읽는다**" % (tag, got))
+
+
 def marks(case: str, path: str, bad: list) -> None:
     """**쪽 표지 완전성** (F-28 · D-54).
 
@@ -755,6 +794,7 @@ def main(argv=()) -> int:
     witness_tall(bad)
     witness_kind(bad)
     witness_blank(bad)
+    witness_renumber(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     for path in found:
