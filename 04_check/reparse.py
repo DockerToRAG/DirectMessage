@@ -93,11 +93,12 @@ F-80(지금 출력의 비정준 꼴 장부) · F-83.
 갈래 꼴은 **그 갈래 하나로** 세어짐 · 갈래 밖 꼴은 갈래 밖. 기댓값은 글자로
 적는다. 증인의 수는 코퍼스 수에 섞지 않고 따로 찍는다.
 
-E 의 정준형을 정한 결정(D-148 · D-149)은 **찍은 글자와 왕복을 함께** 본다 —
-IR₂ 하나와 E 가 찍을 글자를 글자로 적는다. "항목 둘째 블록" · "항목 안 이음
-줄" 갈래의 증인은 D-149 와 그 보강이 그 꼴(둘째 블록 · 첫 블록의 표)을
-정준형으로 만들었으므로 이 쪽으로 옮겼다. 두 갈래는 E 가 옛 꼴로 돌아갈 때의
-어긋남을 세는 자리로 남는다.
+E 의 정준형을 정한 결정(D-148 · D-149 · D-158 ③)은 **찍은 글자와 왕복을 함께**
+본다 — IR₂ 하나와 E 가 찍을 글자를 글자로 적는다. D-158 ③ 은 강조 런 안 글자의
+머리 · 꼬리 `*` 를 E 가 막는 꼴이다 (F-110 · F-120 — `**\* x**` · `**x\***`).
+"항목 둘째 블록" · "항목 안 이음 줄" 갈래의 증인은 D-149 와 그 보강이 그
+꼴(둘째 블록 · 첫 블록의 표)을 정준형으로 만들었으므로 이 쪽으로 옮겼다. 두
+갈래는 E 가 옛 꼴로 돌아갈 때의 어긋남을 세는 자리로 남는다.
 
 절 트리도 같다 — 손으로 만든 IR₁ 트리와 IR₂ 로 갈래마다 하나씩, 그리고
 `.docx` 하나를 제품 전체로 돌려 제목 줄 · 접힘 기록 · 절 트리를 글자로
@@ -1651,6 +1652,48 @@ SECOND = (
      "- | a |\n  | --- |\n  | 1 |"),
 )
 
+# F-110 · F-120 (D-158 ③) — 강조 런 안 글자의 머리 · 꼬리 `*` 는 **E 가** 막는다. 그
+# `*` 가 표지와 한 구분자 열이 되면(`*** x**`) CommonMark 가 표지를 짝짓지 못한다.
+# `\` 는 그 `*` 마다 앞에 둔다 — 머리 · 꼬리의 `*` 열 전부다. IR₂ 글자 노드는 원문
+# 글자 그대로이고(D-122) 막음은 E 의 표기다. 찍은 글자와 G 의 되읽기를 함께 본다
+_S, _E = ir2.Strong, ir2.Emph
+STARS = (
+    ("F-120 굵게 · 머리", _doc(_P(inlines=(_S(inlines=(_T(text="* x"),)),))),
+     "**\\* x**"),
+    ("F-120 기울임 · 머리", _doc(_P(inlines=(_E(inlines=(_T(text="* x"),)),))),
+     "*\\* x*"),
+    ("F-120 굵은 기울임 · 머리",
+     _doc(_P(inlines=(_E(inlines=(_S(inlines=(_T(text="* x"),)),)),))),
+     "***\\* x***"),
+    ("F-120 굵게 · 꼬리", _doc(_P(inlines=(_S(inlines=(_T(text="x*"),)),))),
+     "**x\\***"),
+    ("F-120 기울임 · 꼬리", _doc(_P(inlines=(_E(inlines=(_T(text="x*"),)),))),
+     "*x\\**"),
+    ("F-120 머리 `*` 둘 · 뒤 글자",
+     _doc(_P(inlines=(_S(inlines=(_T(text="** x"),)), _T(text=" y")))),
+     "**\\*\\* x** y"),
+    ("F-120 글자가 `*` 하나뿐", _doc(_P(inlines=(_S(inlines=(_T(text="*"),)),))),
+     "**\\***"),
+    # 맨 앞에 이어진 글자 노드는 함께 본다 — 첫 노드가 `*` 뿐이면 열이 다음
+    # 노드로 이어진다 (`emit._lead` 와 같은 꼴)
+    ("F-120 이어진 글자 노드 둘",
+     _doc(_P(inlines=(_S(inlines=(_T(text="*", src="a"),
+                                  _T(text="* x", src="b"))),))),
+     "**\\*\\* x**"),
+    ("F-120 표 칸",
+     _doc(ir2.Table(align=("", ""),
+                    head=ir2.Row(cells=(ir2.Cell(inlines=(_T(text="a"),)),
+                                        ir2.Cell(inlines=(_T(text="b"),)))),
+                    rows=(ir2.Row(cells=(
+                        ir2.Cell(inlines=(_S(inlines=(_T(text="* x"),)),)),
+                        ir2.Cell(inlines=(_S(inlines=(_T(text="y*"),)),)))),))),
+     "| a | b |\n| --- | --- |\n| **\\* x** | **y\\*** |"),
+    ("F-120 인용",
+     _doc(ir2.BlockQuote(blocks=(_P(inlines=(_S(inlines=(_T(text="* x"),)),
+                                            _T(text=" y"))),))),
+     "> **\\* x** y"),
+)
+
 # 인용 가드 (F-79 순서). 넣는 글자와 기댓값을 **따로 글자로 적는다**
 GUARD_HEAD = "머리 문단이다. 이 문서는 별표와 공백으로만 된 인용 줄을 담는다."
 GUARD_LINE = "* * * *"
@@ -1866,7 +1909,7 @@ def witness():
         seen = {k: v for k, v in got.count.items() if v}
         if got.broken or seen != want:
             bad.append("%s — %s (기대 %s)" % (name, seen or got.broken, want))
-    for name, document, want in LATE + SECOND:
+    for name, document, want in LATE + SECOND + STARS:
         shown = printed(document.blocks[0])
         if shown != want:
             bad.append("%s — E 가 %r 를 찍는다 (기대 %r)" % (name, shown, want))
@@ -1982,9 +2025,9 @@ def main(argv=()) -> int:
     rc |= bool(+shape) and not argv
     print()
     print("── 합성 증인 (코퍼스 수에 넣지 않는다) — %d개 + D-148 %d개 + D-149 %d개 "
-          "+ 절 트리 %d개 + 절 트리 제품 증인 + 인용 가드 + 머리글 없음 "
-          "제품 증인 ──"
-          % (len(WITNESSES), len(LATE), len(SECOND),
+          "+ F-120 %d개 + 절 트리 %d개 + 절 트리 제품 증인 + 인용 가드 + 머리글 "
+          "없음 제품 증인 ──"
+          % (len(WITNESSES), len(LATE), len(SECOND), len(STARS),
              len(_outline_witnesses())))
     bad = witness()
     for line in bad:
@@ -1992,7 +2035,8 @@ def main(argv=()) -> int:
     if not bad:
         print("합성 증인 통과 — 정준 꼴 0 · 갈래 꼴은 그 갈래 하나 · 갈래 밖 꼴은 "
               "갈래 밖 · D-148 하위 목록 앞 빈 줄과 왕복 · D-149 둘째 블록 앞 "
-              "빈 줄 · 들여쓰기 · 첫 블록의 표 들여쓰기와 왕복 · 절 트리 갈래는 그 갈래 "
+              "빈 줄 · 들여쓰기 · 첫 블록의 표 들여쓰기와 왕복 · F-120 강조 안 머리 · "
+              "꼬리 `*` 의 막음과 왕복 · 절 트리 갈래는 그 갈래 "
               "하나 · 제품 증인의 제목 줄 · 인용 줄 `> \\* * * *` · "
               "머리글 없음 — 출력이 첫 본문 블록부터")
     return 1 if rc or bad else 0

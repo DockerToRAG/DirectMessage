@@ -2142,6 +2142,86 @@ def probe_hj() -> List[str]:
     return bad
 
 
+# ── 합성 증인 ㉑ — **강조 런 안 글자의 머리 · 꼬리 `*` 를 E 가 막는다** (F-110 · F-120) ──
+#
+# 강조 런 안 글자가 `*` 로 시작하거나 끝나면 그 `*` 가 표지와 한 구분자 열이 되어
+# (`*** x**`) CommonMark 가 표지를 짝짓지 못한다. 그 `*` 마다 앞에 `\` 를 둔다 —
+# 문장부호 앞의 `\` 가 정준 꼴이다 (D-143 · F-84). 머리 · 꼬리의 `*` 열 전부를
+# 막는다 — 하나만 막으면 남은 `*` 가 새 구분자 열이 된다. 막는 것은 E 다 —
+# IR₂ 글자 노드는 원문 글자 그대로다 (D-122 · D-158 ③). 줄 전체를 감싼 강조를
+# 벗기는 자리(인용 · 제목 · 캡션)는 벗긴 뒤 줄 머리 표지로 막으므로 인용 줄은
+# **일부만 굵은** 꼴로 둔다. 넣는 글자와 기댓값을 **따로 글자로 적는다**.
+#
+#     body[1]  굵게 `* 굵게 머리`                 → `**\* 굵게 머리**`
+#     body[2]  기울임 `* 기울임 머리`             → `*\* 기울임 머리*`
+#     body[3]  굵은 기울임 `* 굵은 기울임 머리`   → `***\* 굵은 기울임 머리***`
+#     body[4]  굵게 `굵게 꼬리*`                 → `**굵게 꼬리\***`
+#     body[5]  기울임 `기울임 꼬리*`             → `*기울임 꼬리\**`
+#     body[6]  굵은 기울임 `굵은 기울임 꼬리*`   → `***굵은 기울임 꼬리\****`
+#     body[7]  굵게 `** 두 별 머리` + ` 뒤 글자`  → `**\*\* 두 별 머리** 뒤 글자`
+#     body[8]  표 3×2 — 칸 굵게 `* 칸 머리` · `칸 꼬리*` → `**\* 칸 머리**` · `**칸 꼬리\***`
+#     body[9]  인용 — 굵게 `** 두 별 인용` + ` 뒤 글자` → `> **\*\* 두 별 인용** 뒤 글자`
+STAR_HEAD = "머리 문단이다. 이 문서는 강조 안 글자의 머리 · 꼬리가 별표인 줄을 담는다."
+# 문단마다 (글자, 굵게, 기울임) 런의 열
+STAR_RUNS = (
+    (("* 굵게 머리", True, False),),
+    (("* 기울임 머리", False, True),),
+    (("* 굵은 기울임 머리", True, True),),
+    (("굵게 꼬리*", True, False),),
+    (("기울임 꼬리*", False, True),),
+    (("굵은 기울임 꼬리*", True, True),),
+    (("** 두 별 머리", True, False), (" 뒤 글자", False, False)),
+)
+STAR_CELLS = (("머리 가", "머리 나"), ("본문 가", "* 칸 머리"),
+              ("본문 나", "칸 꼬리*"))  # 둘째 열의 본문 칸만 굵게
+STAR_QUOTE = (("** 두 별 인용", True, False), (" 뒤 글자", False, False))
+STAR_OUT = (
+    "머리 문단이다. 이 문서는 강조 안 글자의 머리 · 꼬리가 별표인 줄을 담는다.",
+    "**\\* 굵게 머리**",
+    "*\\* 기울임 머리*",
+    "***\\* 굵은 기울임 머리***",
+    "**굵게 꼬리\\***",
+    "*기울임 꼬리\\**",
+    "***굵은 기울임 꼬리\\****",
+    "**\\*\\* 두 별 머리** 뒤 글자",
+    "| 머리 가 | 머리 나 |",
+    "| --- | --- |",
+    "| 본문 가 | **\\* 칸 머리** |",
+    "| 본문 나 | **칸 꼬리\\*** |",
+    "> **\\*\\* 두 별 인용** 뒤 글자",
+)
+
+
+def _w_runs(runs) -> str:
+    """(글자, 굵게, 기울임) 런의 열 → 런 XML."""
+    return "".join(
+        '<w:r>%s<w:t xml:space="preserve">%s</w:t></w:r>'
+        % ("<w:rPr>%s%s</w:rPr>" % ("<w:b/>" if bold else "",
+                                    "<w:i/>" if italic else "")
+           if bold or italic else "", text)
+        for text, bold, italic in runs)
+
+
+def probe_star() -> List[str]:
+    """합성 증인 ㉑. **강조 안 글자의 머리 · 꼬리 `*` 를 막아 내는가.**"""
+    rows = "".join(
+        "<w:tr>" + _w_cell(_w_para(left)) + _w_cell(
+            "<w:p>%s</w:p>" % _w_runs(((right, index > 0, False),)))
+        + "</w:tr>" for index, (left, right) in enumerate(STAR_CELLS))
+    table = ("<w:tbl><w:tblPr/><w:tblGrid>" + '<w:gridCol w:w="2000"/>' * 2
+             + "</w:tblGrid>" + rows + "</w:tbl>")
+    body = (_w_para(STAR_HEAD)
+            + "".join("<w:p>%s</w:p>" % _w_runs(runs) for runs in STAR_RUNS)
+            + table
+            + '<w:p><w:pPr><w:pStyle w:val="Quote"/></w:pPr>%s</w:p>'
+            % _w_runs(STAR_QUOTE))
+    got = _body_lines(_witness_zip("star.docx", body, QUOTE_STYLES))
+    if got != STAR_OUT:
+        return ["합성㉑ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(got), list(STAR_OUT))]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -2689,6 +2769,15 @@ def main(argv=()) -> int:
     print("합성 증인 ⑳ 통과 — 그림을 품은 제목 · 묶음의 절은 빈 절이 아니다 "
           "(묶음은 한 줄 · 그 뒤 그림 문단) · 빈 절의 제목은 굵은 문단으로 "
           "내려 문법의 빈 절이 없다")
+    note = probe_star()
+    if note:
+        print()
+        print("── 합성 증인 ㉑ (강조 안 머리 · 꼬리 `*` · F-120) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ㉑ 통과 — 강조 런 안 글자의 머리 · 꼬리 `*` 열을 E 가 `\\*` "
+          "로 막는다 (굵게 · 기울임 · 굵은 기울임 · 표 칸 · 인용)")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

@@ -21,6 +21,7 @@ IR₁ ──ℓ (lower.py)──▶ IR₂ ──E (이 모듈)──▶ Markdown
 ```text
 블록의 줄 머리   문단의 첫 글자 노드 — 줄 머리 표지(`_LEAD`)를 피한다
 표 칸 안        글자 · 코드 — `|` 를 피한다
+강조 런 안      맨 앞 · 맨 뒤 글자 노드의 `*` 열 — 표지와 이어지지 않게 (F-120)
 ```
 
 글자가 어디서 왔는지는 보지 않는다 — 같은 자리면 같게 피한다. 줄 머리는
@@ -138,6 +139,41 @@ def _inlines(items, cell: bool = False) -> str:
 
 def _text(text: str, cell: bool) -> str:
     return _escape(text) if cell else text
+
+
+def _emphasis(node, cell: bool, mark: str) -> str:
+    """강조 런 — `mark` 로 감싼다. **안 글자의 머리 · 꼬리 `*` 는 막는다** (F-120).
+
+    감싼 글자가 `*` 로 시작하거나 끝나면 그 `*` 가 표지와 한 구분자 열이 되어
+    (`*** 기업명…**`) CommonMark 가 표지를 짝짓지 못한다. 그래서 그 `*` 마다
+    앞에 `\\` 를 둔다 — 문장부호 앞의 `\\` 가 정준 꼴이다 (D-143 · F-84).
+    머리 · 꼬리의 `*` 열 **전부**를 막는다 — 하나만 막으면 남은 `*` 가 새
+    구분자 열이 된다.
+
+    보는 것은 맨 앞 · 맨 뒤에 이어진 **글자 노드**다 (`_lead` 와 같은 꼴). 그
+    자리가 강조 노드면 그 노드의 표지가 맞닿고 그 노드가 제 안을 막는다. IR₂
+    글자 노드는 원문 글자 그대로다 — 막음은 E 의 표기다 (D-122 · D-158 ③).
+    """
+    items = node.inlines
+    head = 0
+    while head < len(items) and isinstance(items[head], ir2.Text):
+        head += 1
+    tail = len(items)
+    while tail > head and isinstance(items[tail - 1], ir2.Text):
+        tail -= 1
+    front = _text("".join(item.text for item in items[:head]), cell)
+    back = _text("".join(item.text for item in items[tail:]), cell)
+    return (mark + _starred(front, True, head == len(items))
+            + _inlines(items[head:tail], cell)
+            + _starred(back, False, True) + mark)
+
+
+def _starred(text: str, head: bool, tail: bool) -> str:
+    """머리(`head`) · 꼬리(`tail`)의 `*` 열을 `\\*` 로. 글자가 모두 `*` 면 한 번씩."""
+    lead = len(text) - len(text.lstrip("*")) if head else 0
+    trail = min(len(text) - len(text.rstrip("*")) if tail else 0,
+                len(text) - lead)
+    return "\\*" * lead + text[lead:len(text) - trail] + "\\*" * trail
 
 
 def _lead(items) -> str:
@@ -296,8 +332,8 @@ _BLOCK = {
 _INLINE = {
     ir2.Text: lambda node, cell: _text(node.text, cell),
     ir2.Code: lambda node, cell: "`%s`" % _text(node.text, cell),
-    ir2.Strong: lambda node, cell: "**%s**" % _inlines(node.inlines, cell),
-    ir2.Emph: lambda node, cell: "*%s*" % _inlines(node.inlines, cell),
+    ir2.Strong: lambda node, cell: _emphasis(node, cell, "**"),
+    ir2.Emph: lambda node, cell: _emphasis(node, cell, "*"),
     ir2.Link: lambda node, cell: "[%s](%s)" % (_inlines(node.inlines, cell),
                                                node.url),
     ir2.Image: lambda node, cell: "![%s](%s)" % (node.alt, node.url),

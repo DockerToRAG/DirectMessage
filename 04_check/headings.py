@@ -816,9 +816,11 @@ HC_DECLARED_HEADINGS = (("body[8]", 1, "declared"),)
 #              후보 · 짧고 문장 끝이 아니라 반대 증거가 없다 · 문서 끝이라 D1 이 없다
 # 약함은 `**…**` 로 나간다. 글자 머리의 `*` 는 강조 안에서 **문장부호 앞의 `\`** 로
 # 막는다(D-143 · F-84 의 정준 꼴) — 막지 않으면 `*** 기업명…**` 가 되어 CommonMark 가
-# 여는 표지를 짝짓지 못한다
+# 여는 표지를 짝짓지 못한다. **막는 것은 E 다** (D-158 ③) — IR₂ 의 그 문단은 굵게
+# 하나 · 그 안 글자 노드 하나이고 글자는 원문 그대로다 (`\` 가 없다 · D-122)
 HC_STAR_GRADE = ("body[8]", "weak")
 HC_STAR_LINE = "**\\* 기업명 가나다순 정렬**"
+HC_STAR_IR2 = (("Strong", ("* 기업명 가나다순 정렬",)),)
 
 NUMBERING = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
              '<w:numbering xmlns:w="http://schemas.openxmlformats.org/'
@@ -1608,18 +1610,27 @@ def check_hc(bad: list) -> None:
 
 
 def check_star(bad: list) -> None:
-    """F-110 — 약함 문단 글자 머리의 `*` 는 강조 안에서 막는다."""
+    """F-110 — 약함 문단 글자 머리의 `*` 는 강조 안에서 막는다 · 막는 것은 E 다."""
     path = _hc_star_doc()
     labels = pipeline.run(parse.parse(path))
     grades = {item.path: item.grade for item in labels.grades}
     seen = (HC_STAR_GRADE[0], grades.get(HC_STAR_GRADE[0], "-"))
-    lines = [line for line in convert(path)[0].split("\n") if line.strip()]
-    print("   별표  %s %s · %s" % (seen[0], seen[1] or "아님", lines[-1]))
+    made, markdown = _lowered(path)
+    lines = [line for line in markdown.split("\n") if line.strip()]
+    shape = tuple((type(node).__name__,
+                   tuple(getattr(kid, "text", "") for kid in node.inlines))
+                  for block in made.blocks if block.src == HC_STAR_GRADE[0]
+                  for node in block.inlines)
+    print("   별표  %s %s · %s · IR₂ %s"
+          % (seen[0], seen[1] or "아님", lines[-1], shape))
     if seen != HC_STAR_GRADE:
         bad.append("F-110 증인 — 등급이 %s 다 (기대 %s)" % (seen, HC_STAR_GRADE))
     if lines[-1] != HC_STAR_LINE:
         bad.append("F-110 증인 — 약함 줄이 %r 다 (기대 %r)"
                    % (lines[-1], HC_STAR_LINE))
+    if shape != HC_STAR_IR2:
+        bad.append("F-110 증인 — IR₂ 가 %s 다 (기대 %s — 글자 노드는 원문 "
+                   "글자 그대로 · 막음은 E 가 한다)" % (shape, HC_STAR_IR2))
 
 
 def check_words(bad: list) -> None:
