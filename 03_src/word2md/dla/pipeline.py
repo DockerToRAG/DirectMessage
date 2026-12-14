@@ -120,7 +120,8 @@ class Labels:
     tocs: Tuple[_tocs.TocLabel, ...] = ()
     headings: Tuple[_headings.Label, ...] = ()
     # 제목 후보 신호와 등급 (D-155). `D3` 이 제목 라벨과 함께 낸다 —
-    # 판정 범위(`_outside_box`)의 문단마다 하나다
+    # 판정 범위(`_outside_box`)의 문단마다 하나다. 확정은 `headings` 의
+    # 추론 라벨이고 약함은 `refined` 의 `heading_grade=weak` 이다
     grades: Tuple[_headings.Grade, ...] = ()
     # D7a(선언)와 D7b(패턴)를 한 열로 둔다. `source` 가 둘을 가른다 —
     # `declared` 는 I3 의 보호를 받고 `pattern` 은 받지 않는다.
@@ -206,12 +207,20 @@ def _d3(doc, sites, tsites, out):
     # 있는 문단은 목차 **자신의 제목**이다 (실측 3문단: `목차`·`Оглавление`)
     blocked = frozenset(item.path for item in out["D1"][1]
                         if item.field >= 0 or item.style is not None)
+    # **추론 제목은 등급의 확정이다** (D-155). 선언 라벨로 후보 집합을 세워
+    # 등급을 한 번 매기고, 그 등급으로 라벨을 낸다 — `_d1` 처럼 튜플이다
     scope = _outside_box(sites)
-    found = _headings.label(scope, out["D0"], blocked=blocked)
-    # **제목 후보 신호와 등급을 함께 낸다** (D-155) — `_d1` 처럼 튜플이다.
-    # 등급은 싣기만 하고 판정은 아직 `label` 이다
-    return found, _headings.grade(doc, scope, sites, tsites, out["D0"],
-                                  found, blocked=blocked)
+    first = _headings.label(scope, out["D0"], blocked=blocked, inferred=False)
+    graded = _headings.grade(doc, scope, sites, tsites, out["D0"], first,
+                             blocked=blocked)
+    return (_headings.label(scope, out["D0"], blocked=blocked, graded=graded),
+            graded)
+
+
+def _weak(out):
+    """약함 등급의 문단 (D-155). 제목 라벨이 아니라 문단에 붙는 등급이다."""
+    return tuple(item.path for item in out["D3"][1]
+                 if item.grade == _headings.WEAK)
 
 
 def _d7(doc, sites, tsites, out):
@@ -227,6 +236,8 @@ def _d7b(doc, sites, tsites, out):
 
 def _dq(doc, sites, tsites, out):
     taken = {item.path: "heading" for item in out["D3"][0]}
+    # **약함도 뺀다** — 제목 후보이고 ℓ 이 굵은 문단으로 낸다 (D-155)
+    taken.update({path: "weak" for path in _weak(out)})
     taken.update({item.path: item.kind for item in out["DB"]
                   if item.kind in ("list_item", "artifact")})
     return _quotes.label(_body(sites), taken)
@@ -236,7 +247,7 @@ def _dr(doc, sites, tsites, out):
     return _refined.build(sites, tsites, out["D3"][0],
                           tuple(out["D7"]) + tuple(out["D7b"][0]),
                           out["D1"][0], out["DB"], out["DQ"],
-                          over=out["D7b"][1])
+                          over=out["D7b"][1], weak=_weak(out))
 
 
 def _db(doc, sites, tsites, out):

@@ -34,6 +34,11 @@ DLA 의 산출물이 라벨 목록 여러 개로 흩어져 있으면, IR₁ 파�
 그 짝을 다른 캡션이 다투지 않으면 caption 이 heading 을 이긴다. 그 판정도
 여기 한 곳(`build` 의 끝)에서 한다.
 
+**약함 등급은 태그가 아니다** (D-155). 약한 제목 후보는 DB 가 붙인 블록
+태그를 그대로 두고 `attrs` 에 `heading_grade=weak` 를 싣는다 — IR₁ 에서 절을
+열지 않고 ℓ 이 굵은 문단으로 낸다. D-153 에서는 제목 라벨과 같이 본다 —
+캡션 꼴 · 짝 · 다툼 없음이면 캡션이 이기고 등급은 사라진다.
+
 ## 불변식
 
 IR₀ 의 모든 문단과 표가 열에 **정확히 한 번** 나타난다. 빠지면 IR₁ 이 그
@@ -54,6 +59,9 @@ from .walk import Site, TableSite
 
 # `body[7].r0c1[2]` → 컨테이너 `body[7].r0c1`, 색인 2
 _SPLIT = re.compile(r"^(.*)\[(\d+)\]$")
+
+# 약함 등급의 속성 이름 (D-155). ℓ 은 `is_weak` 로 읽는다
+WEAK_GRADE = "heading_grade"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -171,10 +179,12 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
           tables: Tuple[_tables.TableLabel, ...],
           labels: Tuple[_blocks.BlockLabel, ...],
           quotes: Tuple[object, ...] = (),
-          over: Tuple[_captions.CaptionLabel, ...] = ()) -> Tuple[Node, ...]:
+          over: Tuple[_captions.CaptionLabel, ...] = (),
+          weak: Tuple[str, ...] = ()) -> Tuple[Node, ...]:
     """태그를 한 열로 합친다. 문서 순서, 태그 하나.
 
     `over` 는 캡션 꼴 문단의 짝이다 (`captions.over_heading` · D-153).
+    `weak` 는 약함 등급의 문단 경로다 (D-155).
     """
     text_of: Dict[str, str] = {s.path: s.text.strip() for s in sites}
     kind_of: Dict[str, str] = {s.path: s.container for s in sites}
@@ -239,12 +249,20 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
             why=item.evidence, provenance=prov,
             evidence=1 if prov != "heuristic" else 2)
 
+    # **약함 등급을 싣는다** (D-155). 태그는 DB 가 붙인 그대로다
+    for path in weak:
+        node = out.get(path)
+        if node is not None:
+            out[path] = dataclasses.replace(node, attrs=tuple(sorted(
+                node.attrs + ((WEAK_GRADE, _headings.WEAK),))))
+
     # **D-153 — 캡션이 제목 선언보다 우선한다.** 제목 라벨(선언 · 추론)이
     # 붙은 문단에 캡션 꼴의 짝이 있고 그 그림 · 표를 **다른 캡션이 다투지
     # 않으면** 캡션이다. 다투는 것은 같은 대상을 가리키는 다른 캡션 라벨
     # (D7a · D7b)과 같은 규칙의 다른 후보다 — 모호하면 하지 않는다.
-    # 제목을 이기는 자리는 여기 하나다 (I3 의 예외 · `spec/invariants.md`)
-    heads = {item.path for item in headings}
+    # 제목을 이기는 자리는 여기 하나다 (I3 의 예외 · `spec/invariants.md`).
+    # 약한 제목 후보도 같이 본다 — 캡션이 이기면 등급은 사라진다
+    heads = {item.path for item in headings} | set(weak)
     wins = [item for item in over if item.path in heads]
     claims: Dict[str, set] = {}
     for item in tuple(captions) + tuple(wins):
@@ -258,6 +276,11 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
             attrs=((("number", item.number),) if item.number else ()))
 
     return tuple(sorted(out.values(), key=_sort_key))
+
+
+def is_weak(node: Node) -> bool:
+    """약함 등급의 문단인가 (D-155)."""
+    return (WEAK_GRADE, _headings.WEAK) in node.attrs
 
 
 def missing(nodes: Tuple[Node, ...], sites: Tuple[Site, ...],

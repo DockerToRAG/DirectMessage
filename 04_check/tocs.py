@@ -161,12 +161,15 @@ def check_witness(bad: list) -> None:
 def release_doc() -> str:
     """해제 증인 — 목차 항목 둘. 규칙을 끄면 추론이 제목으로 올린다.
 
-    `toc 1`·`toc 2` 스타일이고 글자가 `1. 소개` 꼴이다. 추론의 인정 신호는
-    **본문보다 큰가**와 **굵게 + 점이 있는 번호** 둘이고(D-134 ① · D-154)
-    항목이 굵지 않으므로 두 항목을 본문보다 큰 글자(`sz` 28)로 두고, 본문
-    크기(`sz` 22)와 중위 길이는 뒤의 긴 문단 둘이 정한다. 번호 꼴만으로는
-    제목이 되지 않는다 — 크기를 주지 않으면 규칙을 꺼도 제목이 없어 이
-    증인이 아무것도 재지 않는다.
+    두 항목은 **목차 필드의 결과 구역**에만 들고 `toc N` 스타일이 아니다.
+    D-155 의 반대 증거 E4 가 `toc N` 스타일을 따로 막으므로, 스타일을 두면
+    규칙(D-67)을 꺼도 제목이 되지 않아 이 증인이 D-67 을 재지 못한다 — 그래서
+    필드 결과 구역(`toc_field`)으로만 막히는 자리를 둔다.
+
+    글자는 `1. 소개` 꼴이다. 두 항목이 본문보다 큰 글자(`sz` 28)라 후보(B1)이고
+    서식 서명이 같아(D2) 확정이다. 본문 크기(`sz` 22)와 중위 길이는 뒤의 긴
+    문단 둘이 정한다. 크기를 주지 않으면 후보가 아니어서 규칙을 꺼도 제목이
+    없고 이 증인이 아무것도 재지 않는다.
     """
     big = '<w:rPr><w:sz w:val="28"/></w:rPr>'
     body_sz = '<w:rPr><w:sz w:val="22"/></w:rPr>'
@@ -174,8 +177,8 @@ def release_doc() -> str:
                  "중위 길이를 정하려고 충분히 길게 적었다.")
     body = "".join((
         para(run(char("begin")) + run(code(' TOC \\o "1-3" \\h '))
-             + run(char("separate")) + run(big, text("1. 소개")), "TOC1"),
-        para(run(big, text("1.1. 배경")) + run(char("end")), "TOC2"),
+             + run(char("separate")) + run(big, text("1. 소개"))),
+        para(run(big, text("1.1. 배경")) + run(char("end"))),
         para(run(body_sz, text(long_text))),
         para(run(body_sz, text(long_text))),
     ))
@@ -194,9 +197,16 @@ def check_release(bad: list) -> None:
     doc = parse.parse(release_doc())
     labels = pipeline.run(doc)
     on = tuple(item.path for item in labels.headings)
-    sites = pipeline._outside_box(walk.paragraphs(doc) + walk.parts(doc))
+    # 규칙을 끈 판정 — `pipeline._d3` 와 같은 차례(선언 라벨 → 등급 → 라벨)를
+    # `blocked=()` 로 밟는다. 추론 제목은 등급의 확정이다 (D-155)
+    every = walk.paragraphs(doc) + walk.parts(doc)
+    sites = pipeline._outside_box(every)
+    first = _headings.label(sites, labels.stats, blocked=(), inferred=False)
+    graded = _headings.grade(doc, sites, every, walk.tables(doc),
+                             labels.stats, first, blocked=())
     off = tuple(item.path for item in
-                _headings.label(sites, labels.stats, blocked=()))
+                _headings.label(sites, labels.stats, blocked=(),
+                                graded=graded))
     print("%-28s 규칙 켬 %s · 끔 %s" % ("증인 해제", list(on), list(off)))
     if on != RELEASE_ON:
         bad.append("증인 ⑥ — 규칙이 켜졌는데 제목이 %s 다 (기대 %s)"

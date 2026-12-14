@@ -839,6 +839,12 @@ def paragraph(node, pen: _Pen) -> List[ir2.Block]:
         # 절 트리에 IR₁ 에 없는 절이 생긴다
         return ([ir2.Paragraph(inlines=tuple(_unmark(body)), src=node.path)]
                 if body else []) + _after_line(node, shots, alt, pen)
+    if refined.is_weak(node):
+        # **약한 제목 후보는 굵은 문단이다** (D-155) — 절을 열지 않고 글자
+        # 전체를 `Strong` 으로 감싼다. 이미 전부 굵으면 겹치지 않는다 —
+        # `_bolded` 가 줄 전체를 감싼 강조를 벗기고 감싼다 (칸 안 제목과 같은 꼴)
+        return ([ir2.Paragraph(inlines=tuple(_bolded(body)), src=node.path)]
+                if body else []) + _after_line(node, shots, alt, pen)
 
     # **떠 있지 않은 그림은 글자와 한 줄에 둔다.** 정답지가
     # `![](media/img005.png) 공기 누설 시험기 …` 로 적는다

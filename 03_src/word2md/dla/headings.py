@@ -36,16 +36,16 @@
 바꾸지 않는다 (D-134 ②).
 
 글자 크기가 선언되지 않은 추론 제목은 **본문 크기로 본다** (D-154 보충).
-"굵게 + 점이 있는 번호" 로 인정된 제목은 본문보다 크지 않아도 되므로 크기가
-없을 수 있다.
+서식 + 글자 신호로 확정된 제목은 본문보다 크지 않아도 되므로 크기가 없을 수
+있다.
 
-## 인정 신호는 둘이다 (D-134 ① · D-154)
+## 추론 제목은 확정 등급이다 (D-155)
 
-    본문 최빈 크기보다 큼
-    전체 굵게 **그리고** 점이 있는 번호로 시작 (마디 1~2자리 · 끝이 탭 + 숫자가 아님)
-
-둘째는 **두 조건이 함께일 때만** 인정한다 — 굵게만, 번호만으로는 제목이
-아니다 (`is_candidate`).
+선언 없는 문단의 제목 판정은 `grade` 의 등급이다 — **확정**만 제목 라벨을
+받는다(`label` 의 `graded`). **약함**은 제목 라벨이 아니고 절을 열지 않는
+문단의 등급이다. 전에 인정 신호 둘(본문보다 큼 · 굵게 + 점 번호 — D-134 ① ·
+D-154)이 하던 일을 후보 규칙과 관계 신호(D)가 맡는다. 아래 "제목 후보와 세
+등급" 절이 규칙이다.
 
 ## 임계값이 없다
 
@@ -67,21 +67,22 @@
     D  관계                   D1 뒤에 본문 · D2 같은 서식 서명 · D3 번호 이어짐
     E · X  반대 증거           하나라도 있으면 후보가 아니다
 
-    후보 = E · X 없음 ∧ (A4~A6 ∨ B1 ∨ (B2~B8 ∧ (C1 ∨ C4)))
+    후보 = E · X 없음 ∧ (A4~A6 ∨ B1 ∨ (B2 · B4~B8 ∧ (C1 ∨ C4)))
     확정 = 후보 ∧ (D1 ∨ D2 ∨ D3)      약함 = 후보 ∧ D 없음
 
 **선언 문단은 지금 판정 그대로다** (보충 ①) — `declared_tier` 가 잡는 문단과
-Title 스타일 문단에는 E · X 도 B · C 도 걸지 않는다. **C3 은 후보를 만들지
-않는다** (보충 ②) — 계산해 싣기만 한다. 자동 번호는 **실효 번호**다 (보충 ③ —
-`numbers.effective`). 각주 · 미주 · 메모는 E1 이다 (보충 ④). 표 칸은 전부
-E1 이다 (D-72 그대로).
+Title 스타일 문단에는 E · X 도 B · C 도 걸지 않는다. **C3 과 B3 은 후보를
+만들지 않는다** (보충 ② · 보충 둘째) — 계산해 싣기만 한다. 자동 번호는
+**실효 번호**다 (보충 ③ — `numbers.effective`). 각주 · 미주 · 메모는 E1
+이다 (보충 ④). 표 칸은 전부 E1 이다 (D-72 그대로).
 
 D 는 **한 번** 센다. 후보 집합은 지금 판정의 선언 제목과 위의 후보를 합친
 것이고, 판정을 고쳐 가며 다시 세지 않는다.
 
 **IR₀ 에 없는 값이 있다.** B3(글꼴 · 색) · B4(대문자 · 밑줄) · B6(가운데)은
 스타일 사슬의 값이 IR₀ 에 없으므로 **문단 · 런의 직접 선언만** 본다. 테마
-글꼴은 테마 파트를 읽지 않으므로 속성 이름 그대로 견준다.
+글꼴은 테마 파트를 읽지 않으므로 속성 이름 그대로 견준다. B3 이 후보를
+만들지 않는 것은 사용자 결정이다(보충 둘째) — 이 한계 때문이 아니다.
 """
 
 from __future__ import annotations
@@ -215,72 +216,6 @@ def blocked_by_outline(site: Site) -> bool:
     return True
 
 
-def is_candidate(site: Site, stat: _stats.Stats) -> bool:
-    """추론 후보인가 (D-134 ① · D-154).
-
-    **배제는 AND, 인정은 둘 가운데 하나**다. 배제 관문은 전부 불리언이거나
-    문서 상대값(`median_len`)이고, 인정 신호는 둘이다.
-
-        본문 최빈 크기(`body_size`)보다 큼
-        전체 굵게(`stats.para_bold`) **그리고** 점이 있는 번호로 시작
-                                    (`_DOTTED` · 끝이 탭 + 숫자인 줄은 뺀다)
-
-    **둘째는 두 조건이 함께일 때만** 인정한다 (D-154 — D-134 의 부분
-    되돌림). 굵게만 · 번호만 · keepNext · 앞 간격 최상위 서열은 여전히
-    인정 신호가 아니다 (D-134). 본문보다 크지 않은데 그 신호 하나로 제목이
-    된 문단은 표본에서 대부분 제목이 아니었다 — 번호만으로 된 것은 회의록
-    항목 · 조항 본문 · 필드 없는 목차 줄 · 주소와 날짜 · 빈칸 양식이었다
-    (회의록 §7-10 ①②). 굵은 번호 절 제목(`1. 서론` 꼴)은 둘이 함께라서
-    다시 인정한다. 번호는 그 밖에 **수준의 근거로** 쓴다
-    (`inferred_tier` · `_by_size`).
-
-    그보다 먼저 **`첫 문단` 신호**를 뺐다 (D-30) — 문단이 스스로 내는
-    신호가 아니라 자리뿐이어서 글자가 무엇이든 인정했다.
-
-    **선언은 이 함수를 지나지 않는다.** `label()` 에서 `declared_tier` 가
-    먼저 잡으므로 `heading N` · `outlineLvl` · `Title` 은 본문보다 작아도
-    제목이다 — 선언은 크기로 막지 않는다 (D-134 ①).
-    """
-    # **선언이 '제목 아님' 이면 추론도 막는다** (D-87). 다른 관문보다
-    # 앞에 둔다 — 뒤에 두면 신호를 먼저 세고 버리게 된다
-    if blocked_by_outline(site):
-        return False
-    para, text = site.para, site.text.strip()
-    if not text:
-        return False
-    if para.numbering is not None:
-        return False            # 워드 목록. 번호를 워드가 그린다
-    if site.in_table:
-        # **표 안에서는 추론하지 않는다** (U-2 규칙 ① · D-72).
-        #
-        # 전에는 해체 대상 표의 셀을 통과시켰다 — "그 표는 표로 남지 않으니
-        # 셀은 본문 흐름" 이라는 근거였다. 코퍼스로 재 보니 그 예외가 올린
-        # 제목 **238개 · 21문서**가 **전부 추론**이고, 셋 이상을 낸 표 8개가
-        # 그중 190개를 낸다 — 설문 문항 · 용어집 · 제품 표의 **라벨 목록**
-        # 이다. 진짜 제목 24개를 함께 잃는 것이 받아들인 비용이다.
-        #
-        # 선언은 막지 않는다. `declared_tier` 가 `label()` 에서 이 함수
-        # **앞에** 있으므로 `heading N` 을 선언한 셀 문단은 그대로 제목이다.
-        return False
-    if para.style.key in _OTHER_ROLES:
-        return False            # 스타일이 다른 역할을 선언했다
-    if stat.median_len and len(text) > stat.median_len:
-        return False            # 본문보다 길면 제목이 아니다
-
-    size = _stats.para_size(para)
-    if (size is not None and stat.body_size is not None
-            and size > stat.body_size):
-        return True                                             # 본문보다 큼
-    return _stats.para_bold(para) and _dotted(text)             # 굵게 + 점 번호
-
-
-def _dotted(text: str) -> bool:
-    """점이 있는 번호로 시작하고 목차 꼴이 아닌가 (D-154)."""
-    found = _DOTTED.match(text)
-    return (bool(found) and ("." in found.group(1) or found.group(2) == ".")
-            and not _TOC_TAIL.search(text))
-
-
 def inferred_tier(site: Site) -> Tuple[int, str]:
     """후보에서 오는 눈금. 번호가 없으면 **번호 절과 형제**로 본다.
 
@@ -305,7 +240,7 @@ def _by_size(found, stat: _stats.Stats):
     """선언 제목이 **하나도 없는** 문서의 눈금 (D-134 ②).
 
     키는 `(크기 — 큰 것이 위, 번호 깊이)` 이고 그 사전순의 **촘촘한 순위**를
-    눈금으로 준다. 크기는 `is_candidate` 가 견준 것과 같은 `para_size` 이고,
+    눈금으로 준다. 크기는 B1 이 견준 것과 같은 `para_size` 이고,
     번호 깊이는 `inferred_tier` 의 눈금이다 — 번호가 없으면 `1.` 과 같은
     깊이다 (D-16).
 
@@ -362,12 +297,19 @@ def _title(sites: Tuple[Site, ...], blocked) -> str:
 
 def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
           declared: bool = True, inferred: bool = True,
-          blocked=()) -> Tuple[Label, ...]:
+          blocked=(), graded: Sequence["Grade"] = ()) -> Tuple[Label, ...]:
     """제목 라벨을 문서 순서로 낸다.
 
     `declared`·`inferred` 로 경로를 따로 끌 수 있다. 선언 경로를 끄면 추론만
     남으므로, **같은 정답지로 추론 경로를 채점**할 수 있다 — 추론이 필요한
     제목이 정답지에 0건이라는 측정 결과를 우회하는 유일한 길이다.
+
+    ## 추론 제목 — `graded` 의 확정 (D-155)
+
+    선언 없는 문단은 `grade` 가 **확정**으로 매긴 것만 제목이다. 등급이
+    없으면(`graded` 가 비면) 추론 제목도 없다 — 등급을 여기서 다시 세지
+    않는다. 판정은 `grade` 한 곳이다. 그래서 부르는 쪽이 선언 라벨로
+    `grade` 를 먼저 부르고(`inferred=False`) 그 등급을 넘긴다.
 
     ## `blocked` — 목차 구역 (F8-3 · D-67)
 
@@ -392,6 +334,8 @@ def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
     """
     title = _title(sites, blocked) if declared else ""
     before = bool(title)       # 아직 문서 제목 앞이다
+    confirmed = {item.path for item in graded
+                 if item.grade == CONFIRMED and not item.declared}
     found = []
     for site in sites:
         if site.path in blocked:
@@ -404,7 +348,7 @@ def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
         tier = declared_tier(site) if declared else None
         source = "declared"
         if tier is None:
-            if before or not inferred or not is_candidate(site, stat):
+            if before or not inferred or site.path not in confirmed:
                 continue
             tier, source = inferred_tier(site), "inferred"
         found.append((site, tier[0], tier[1], source))
@@ -434,8 +378,9 @@ SIGNALS = ("A4a", "A4b", "A5", "A6", "B1", "B2", "B3", "B4", "B5", "B6",
 _AGAINST = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "X1", "X2", "X3")
 # 혼자서 후보를 만드는 신호
 _ALONE = ("A4a", "A4b", "A5", "A6", "B1")
-# 약한 서식. 글자 신호와 **함께일 때만** 후보를 만든다
-_FORMAT = ("B2", "B3", "B4", "B5", "B6", "B7", "B8")
+# 약한 서식. 글자 신호와 **함께일 때만** 후보를 만든다. **B3 은 넣지
+# 않는다** (D-155 보충 둘째) — 계산해 싣기만 한다
+_FORMAT = ("B2", "B4", "B5", "B6", "B7", "B8")
 # 글자 신호. **C3 은 넣지 않는다** (D-155 보충 ②)
 _WORDING = ("C1", "C4")
 _RELATION = ("D1", "D2", "D3")

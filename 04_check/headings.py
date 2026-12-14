@@ -42,6 +42,11 @@
 (다) 의 큰 쪽에는 **더 깊은 번호**를 줬다 — 키가 `(크기, 번호 깊이)` 의
 사전순이므로 크기가 이긴다. 키의 순서를 뒤집는 변이가 그 자리에서 깨진다.
 
+D-155 뒤로 (나) · (다) 의 문단은 **관계 신호(D)가 있어야** 확정이다. 큰 쪽
+뒤에 본문 문단을 하나 두어 D1 을 준다 — 없으면 바로 뒤의 같은 눈금 후보가
+D1 을 끊고 서식 서명도 혼자라 약함이 되어, 크기 순위를 재는 자리가 사라진다.
+작은 쪽 둘은 같은 서식 서명(D2)으로 확정이다.
+
 ## 증인 — **D-154** (굵게 + 점이 있는 번호)
 
 선언 제목이 없는 문서 둘이다. 첫째는 인정 신호의 갈래를 문단마다 하나씩
@@ -49,6 +54,27 @@
 `4.` · 굵게 + `5.` + 탭 + 숫자(목차 꼴) · 굵게 + 날짜(마디 셋 이상 자리) ·
 표 안 → 제목 아님. 둘째는 **크기 없는 추론 제목**의 수준이다 — 본문 크기로
 보므로 본문보다 작은 굵은 번호 제목보다 **위**에 온다 (D-154 보충).
+
+## 증인 — **D-155** (제목 후보와 세 등급 · 보충 넷 · 보충 둘째)
+
+선언 없는 문단은 후보 규칙과 관계 신호(D)로 등급을 받는다 — 확정은 제목,
+약함은 절을 열지 않는 굵은 문단(`**…**`), 그 밖은 문단이다. 문서 다섯에
+나눠 담는다 — 서식 서명(D2)이 문서 안에서 세어지므로 한 문서에 몰면 증인끼리
+D2 로 엮인다.
+
+    등급        점 번호 + 굵게 + 뒤에 본문            → 확정 (D1)
+                점 번호 + keepNext · D 없음           → 약함 — `**…**` 를 ℓ 이 더한다
+                점 번호 + 굵게 · D 없음 · 작은 글자    → 약함 — `**` 를 겹치지 않는다
+                굵게 + 문장 아님(C3)만                → 아님 (보충 ②)
+                점 번호 + 직접 선언한 색(B3)만         → 아님 (보충 둘째)
+    목차        손으로 친 목차 항목과 같은 글자(A5)    → 확정
+                `_Toc` 책갈피(A4)                    → 확정
+    번호        스타일 사슬이 건 번호 + 큰 글자        → 아님 (보충 ③ — 실효 번호)
+    각주        각주 안 큰 글자                       → 아님 (보충 ④)
+    선언        숫자만인 선언 제목                    → 제목 그대로 (보충 ①)
+
+표 칸 안 점 번호 + 굵게 → 아님(D-72)은 D-154 증인의 `body[14].r0c0[0]` 이
+지킨다.
 
 사용법:
 
@@ -70,6 +96,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md import emit, materialize, parse                 # noqa: E402
+from word2md.__main__ import convert                         # noqa: E402
 from word2md.dla import headings, pipeline, stats, walk      # noqa: E402
 
 
@@ -146,25 +173,29 @@ HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         'wordprocessingml/2006/main"><w:body>')
 TAIL = "</w:body></w:document>"
 
-# 본문 중위 길이를 올리는 긴 문단. `is_candidate` 의 길이 관문이
+# 본문 중위 길이를 올리는 긴 문단. 후보의 반대 증거 X1 이
 # `len(text) > stat.median_len` 이므로 짧은 증인이 통과할 바탕이 필요하다
 LONG = ("이 문단은 본문이다. 길이 관문의 바탕이 되는 중위 길이를 올리려고 "
         "충분히 길게 적었고 제목 신호는 하나도 주지 않았다.")
 
 
 def _para(body: str, style: str = "", bold: bool = False,
-          outline: int = -1, size: int = 0, before: int = 0) -> str:
+          outline: int = -1, size: int = 0, before: int = 0,
+          keep: bool = False, color: str = "") -> str:
     pr = "<w:pPr>"
     if style:
         pr += '<w:pStyle w:val="%s"/>' % style
+    if keep:
+        pr += "<w:keepNext/>"
     if before:
         pr += '<w:spacing w:before="%d"/>' % before
     if outline >= 0:
         pr += '<w:outlineLvl w:val="%d"/>' % outline
     pr += "</w:pPr>"
     rpr = ""
-    if bold or size:
+    if bold or size or color:
         rpr = ("<w:rPr>" + ("<w:b/>" if bold else "")
+               + ('<w:color w:val="%s"/>' % color if color else "")
                + ('<w:sz w:val="%d"/>' % size if size else "") + "</w:rPr>")
     return ("<w:p>" + pr + "<w:r>" + rpr
             + '<w:t xml:space="preserve">%s</w:t>' % body
@@ -208,11 +239,13 @@ def _witness_doc() -> str:
 # 수준은 키 `(크기 — 큰 것이 위, 번호 깊이)` 의 촘촘한 순위다.
 #     body[12]  sz 28 · 번호 없음      → 둘째
 #     body[13]  sz 32 · `1.1` (깊이 2) → 첫째 (크기가 번호보다 먼저다)
-#     body[14]  sz 28 · `1.1` (깊이 2) → 셋째 (같은 크기 · 번호가 더 깊다)
+#     body[15]  sz 28 · `1.1` (깊이 2) → 셋째 (같은 크기 · 번호가 더 깊다)
+# 셋 다 확정이다 (D-155) — body[13] 은 뒤의 본문 body[14] 로 D1, body[12] 와
+# body[15] 는 같은 서식 서명 (28 · 굵지 않음 · 앞 간격 없음)으로 D2 다
 D134_EXPECT = (
     ("body[12]", 2, "inferred"),
     ("body[13]", 1, "inferred"),
-    ("body[14]", 3, "inferred"),
+    ("body[15]", 3, "inferred"),
 )
 # (가) — 신호 하나만 가진 문단. **제목이 되면 안 된다**
 D134_NOT = (
@@ -232,9 +265,10 @@ STYLES_D134 = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 def _d134_doc() -> str:
     """D-134 증인 문서. **선언 제목이 하나도 없다.**
 
-    긴 문단 여덟이 본문 크기(`sz` 22)와 중위 길이를 정한다. 짧은 문단이
+    긴 문단 아홉이 본문 크기(`sz` 22)와 중위 길이를 정한다. 짧은 문단이
     일곱이므로 긴 문단이 그보다 많아야 중위값이 긴 문단의 길이가 되고
-    짧은 문단이 모두 길이 관문을 지난다.
+    짧은 문단이 모두 길이 관문을 지난다. 아홉째 긴 문단(body[14])은 큰 쪽
+    제목의 D1 이다 (D-155).
     """
     body = "".join(
         [_para(LONG, size=22) for _ in range(8)]                 # body[0..7]
@@ -245,7 +279,8 @@ def _d134_doc() -> str:
             _para("2.3 번호만 있는 짧은 문단", size=22),            # body[11]
             _para("작은 쪽 제목", size=28),                        # body[12]
             _para("1.1 큰 쪽 제목", size=32),                      # body[13]
-            _para("1.1 같은 크기 깊은 번호 제목", size=28),           # body[14]
+            _para(LONG, size=22),                                 # body[14]
+            _para("1.1 같은 크기 깊은 번호 제목", size=28),           # body[15]
         ])
     where = _scratch()
     path = os.path.join(where, "d134.docx")
@@ -639,6 +674,260 @@ def check_d144_blank(bad: list) -> None:
         bad.append("D-144 보완 증인 — 태그가 %s 다 (기대 %s)"
                    % (list(seen), list(D144_BLANK_TAGS)))
 
+# ── D-155 증인의 기댓값. **글자로 적는다** (AGENTS §6.5) ────────────────
+#
+# 등급 문서 (`_hc_grade_doc`). 선언 제목이 0 이고 본문 크기는 `sz` 22 다.
+#     body[8]   `1. 굵은 번호 절` 굵게 · sz 22     → 확정 — 점 번호(C1) + 굵게(B2) ·
+#               뒤의 본문 body[9] 가 D1
+#     body[10]  `굵은 머리 줄` 굵게 · sz 22        → 아님 — 글자 신호가 C3 하나뿐 (보충 ②)
+#     body[12]  `3. 색이 다른 번호 줄` 색 직접 선언 → 아님 — 서식 신호가 B3 하나뿐 (보충 둘째)
+#     body[14]  `7. 붙임 외톨이` keepNext · sz 22  → 약함 — 바로 뒤가 같은 눈금 후보라 D1 이
+#               없고, 서식 서명(22 · 굵지 않음)이 혼자이고, 번호가 1 · 9 와 1 차이가 아니다
+#     body[15]  `9. 굵은 외톨이` 굵게 · sz 20      → 약함 — 문서 끝이라 D1 이 없고, 서명
+#               (20 · 굵게)이 혼자이고, 번호가 7 과 2 차이다
+# 약함은 제목 라벨이 아니다 — 절을 열지 않고 `**글자**` 로 나간다. body[15] 는
+# 이미 굵으므로 `**` 를 겹치지 않는다. 수준은 크기 순위이고 제목이 하나뿐이다
+HC_HEADINGS = (("body[8]", 1, "inferred"),)
+HC_GRADES = (
+    ("body[8]", "confirmed"),
+    ("body[10]", ""),
+    ("body[12]", ""),
+    ("body[14]", "weak"),
+    ("body[15]", "weak"),
+)
+# (경로, 태그, `heading_grade` 속성) — 약함은 문단 태그에 실리는 속성이다
+HC_TAGS = (
+    ("body[8]", "heading", ""),
+    ("body[10]", "text", ""),
+    ("body[12]", "text", ""),
+    ("body[14]", "text", "weak"),
+    ("body[15]", "text", "weak"),
+)
+# 출력의 제목 줄 전부와 약함 두 줄
+HC_HEAD_LINES = ("## 1. 굵은 번호 절",)
+HC_WEAK_LINES = ("**7. 붙임 외톨이**", "**9. 굵은 외톨이**")
+
+# 목차 문서 (`_hc_toc_doc`).
+#     body[8..10]  `가. 머리⇥3` · `나. 둘째⇥5` · `다. 셋째⇥7` — 손으로 친 목차 줄 셋
+#     body[12]  `가. 머리`                  → 확정 — 목차 항목과 같은 글자(A5) · 뒤의 본문이 D1
+#     body[14]  `라. 책갈피 절` + `_Toc` 책갈피 → 확정 — A4 · 뒤의 본문이 D1
+# 선언 제목이 0 이라 크기 순위다 — 둘 다 본문 크기이고 번호 세그먼트가 없어 같은 칸
+HC_TOC_HEADINGS = (("body[12]", 1, "inferred"), ("body[14]", 1, "inferred"))
+
+# 번호 문서 (`_hc_number_doc`). 스타일 `Num Body` 가 `numPr` 을 건다 — 문단은
+# 번호를 직접 선언하지 않는다.
+#     body[8]  `큰 번호 항목` sz 32 · 스타일 사슬 번호 → 아님 — 실효 번호 문단(X3 · 보충 ③)
+# 제목 라벨이 하나도 없다
+HC_NUMBER_HEADINGS = ()
+
+# 각주 문서 (`_hc_note_doc`). 각주의 글자가 본문보다 크다 (sz 32).
+#     word/footnotes.xml 의 그 문단 → 아님 (E1 · 보충 ④) — 제목 라벨도 약함도 없다
+HC_NOTE_TEXT = "각주 안 큰 글자"
+
+# 선언 문서 (`_hc_declared_doc`).
+#     body[8]  `051.221` heading 2 → 제목 그대로 (보충 ①). 선언 없는 문단이라면
+#              숫자 · 기호만(E5)이라 아님이다 — 선언에는 E · X 를 걸지 않는다
+HC_DECLARED_HEADINGS = (("body[8]", 1, "declared"),)
+
+NUMBERING = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<w:numbering xmlns:w="http://schemas.openxmlformats.org/'
+             'wordprocessingml/2006/main">'
+             '<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0">'
+             '<w:start w:val="1"/><w:numFmt w:val="decimal"/>'
+             '<w:lvlText w:val="%1."/></w:lvl></w:abstractNum>'
+             '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'
+             '</w:numbering>')
+STYLES_NUMBER = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                 '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+                 'wordprocessingml/2006/main">'
+                 '<w:style w:type="paragraph" w:styleId="NumBody">'
+                 '<w:name w:val="Num Body"/><w:pPr><w:numPr>'
+                 '<w:numId w:val="1"/></w:numPr></w:pPr></w:style>'
+                 '</w:styles>')
+NOTE_RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<Relationships xmlns="http://schemas.openxmlformats.org/'
+             'package/2006/relationships"><Relationship Id="rId1" '
+             'Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+             'relationships/footnotes" Target="footnotes.xml"/>'
+             '</Relationships>')
+
+
+def _write(name: str, body: str, styles: str, extra=()) -> str:
+    """증인 `.docx` 하나를 쓴다. `extra` 는 `(묶음 안 경로, 글자)` 의 열이다."""
+    path = os.path.join(_scratch(), name)
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", TYPES)
+        zf.writestr("_rels/.rels", RELS)
+        zf.writestr("word/styles.xml", styles)
+        zf.writestr("word/document.xml", HEAD + body + TAIL)
+        for where, data in extra:
+            zf.writestr(where, data)
+    return path
+
+
+def _hc_grade_doc() -> str:
+    """D-155 등급 증인. 긴 문단 열하나가 본문 크기(`sz` 22)와 중위 길이를 정한다."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [
+            _para("1. 굵은 번호 절", bold=True, size=22),            # body[8]
+            _para(LONG, size=22),                                  # body[9]
+            _para("굵은 머리 줄", bold=True, size=22),               # body[10]
+            _para(LONG, size=22),                                  # body[11]
+            _para("3. 색이 다른 번호 줄", color="FF0000", size=22),   # body[12]
+            _para(LONG, size=22),                                  # body[13]
+            _para("7. 붙임 외톨이", keep=True, size=22),             # body[14]
+            _para("9. 굵은 외톨이", bold=True, size=20),             # body[15]
+        ])
+    return _write("hc_grade.docx", body, STYLES_PLAIN)
+
+
+def _toc_line(head: str, page: str) -> str:
+    """손으로 친 목차 줄 — 글자 · `w:tab` · 쪽 번호 (필드도 `toc N` 도 없다)."""
+    return ('<w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr>'
+            '<w:t xml:space="preserve">%s</w:t><w:tab/>'
+            '<w:t>%s</w:t></w:r></w:p>' % (head, page))
+
+
+def _hc_toc_doc() -> str:
+    """D-155 목차 증인 — A5(손으로 친 목차 항목) · A4(`_Toc` 책갈피)."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [
+            _toc_line("가. 머리", "3"),                             # body[8]
+            _toc_line("나. 둘째", "5"),                             # body[9]
+            _toc_line("다. 셋째", "7"),                             # body[10]
+            _para(LONG, size=22),                                  # body[11]
+            _para("가. 머리", size=22),                             # body[12]
+            _para(LONG, size=22),                                  # body[13]
+            '<w:p><w:bookmarkStart w:id="1" w:name="_Toc100"/>'     # body[14]
+            '<w:r><w:rPr><w:sz w:val="22"/></w:rPr>'
+            '<w:t xml:space="preserve">라. 책갈피 절</w:t></w:r>'
+            '<w:bookmarkEnd w:id="1"/></w:p>',
+            _para(LONG, size=22),                                  # body[15]
+        ])
+    return _write("hc_toc.docx", body, STYLES_PLAIN)
+
+
+def _hc_number_doc() -> str:
+    """D-155 보충 ③ 증인 — 스타일 사슬이 건 번호 + 큰 글자."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [
+            _para("큰 번호 항목", style="NumBody", size=32),          # body[8]
+            _para(LONG, size=22),                                  # body[9]
+        ])
+    return _write("hc_number.docx", body, STYLES_NUMBER,
+                  (("word/numbering.xml", NUMBERING),))
+
+
+def _hc_note_doc() -> str:
+    """D-155 보충 ④ 증인 — 각주 안 큰 글자. 본문의 마지막 긴 문단이 각주를 부른다."""
+    run = '<w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t xml:space="preserve">%s</w:t></w:r>'
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + ['<w:p>' + run % LONG                                     # body[8]
+           + '<w:r><w:footnoteReference w:id="1"/></w:r></w:p>'])
+    notes = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<w:footnotes xmlns:w="http://schemas.openxmlformats.org/'
+             'wordprocessingml/2006/main">'
+             '<w:footnote w:id="0"><w:p><w:r><w:separator/></w:r></w:p>'
+             '</w:footnote><w:footnote w:id="1"><w:p><w:r><w:rPr>'
+             '<w:sz w:val="32"/></w:rPr><w:t>%s</w:t></w:r></w:p>'
+             '</w:footnote></w:footnotes>' % HC_NOTE_TEXT)
+    return _write("hc_note.docx", body, STYLES_PLAIN,
+                  (("word/_rels/document.xml.rels", NOTE_RELS),
+                   ("word/footnotes.xml", notes)))
+
+
+def _hc_declared_doc() -> str:
+    """D-155 보충 ① 증인 — 글자가 숫자 · 기호뿐인 선언 제목."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [
+            _para("051.221", style="Heading2"),                     # body[8]
+            _para(LONG, size=22),                                  # body[9]
+        ])
+    return _write("hc_declared.docx", body, STYLES)
+
+
+def _heads(labels):
+    return tuple((item.path, item.level, item.source)
+                 for item in labels.headings)
+
+
+def check_hc(bad: list) -> None:
+    """D-155 — 후보 · 등급 · 약함 출력 · 보충 넷 · 보충 둘째."""
+    print()
+    print("## 증인 — D-155 (제목 후보와 세 등급)")
+
+    path = _hc_grade_doc()
+    labels = pipeline.run(parse.parse(path))
+    got = _heads(labels)
+    grades = {item.path: item.grade for item in labels.grades}
+    seen = tuple((one, grades.get(one, "-")) for one, _ in HC_GRADES)
+    nodes = {node.path: node for node in labels.refined}
+    tags = tuple((one, nodes[one].tag if one in nodes else "-",
+                  dict(nodes[one].attrs).get("heading_grade", "")
+                  if one in nodes else "")
+                 for one, _, _ in HC_TAGS)
+    lines = convert(path)[0].split("\n")
+    heads = tuple(line for line in lines if line.startswith("#"))
+    for one, grade in seen:
+        print("   등급  %-12s %s" % (one, grade or "아님"))
+    for line in heads + tuple(line for line in lines if line in HC_WEAK_LINES):
+        print("   출력  %s" % line)
+    if got != HC_HEADINGS:
+        bad.append("D-155 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(HC_HEADINGS)))
+    if seen != HC_GRADES:
+        bad.append("D-155 증인 — 등급이 %s 다 (기대 %s)"
+                   % (list(seen), list(HC_GRADES)))
+    if tags != HC_TAGS:
+        bad.append("D-155 증인 — 태그가 %s 다 (기대 %s)"
+                   % (list(tags), list(HC_TAGS)))
+    if heads != HC_HEAD_LINES:
+        bad.append("D-155 증인 — 출력의 제목 줄이 %s 다 (기대 %s)"
+                   % (list(heads), list(HC_HEAD_LINES)))
+    for line in HC_WEAK_LINES:
+        if line not in lines:
+            bad.append("D-155 증인 — 약함 줄 %r 가 출력에 없다" % line)
+    if any("****" in line for line in lines):
+        bad.append("D-155 증인 — 출력에 `****` 가 있다 (굵게를 겹쳤다)")
+
+    got = _heads(pipeline.run(parse.parse(_hc_toc_doc())))
+    print("   목차  %s" % (list(got),))
+    if got != HC_TOC_HEADINGS:
+        bad.append("D-155 목차 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(HC_TOC_HEADINGS)))
+
+    got = _heads(pipeline.run(parse.parse(_hc_number_doc())))
+    print("   번호  %s" % (list(got),))
+    if got != HC_NUMBER_HEADINGS:
+        bad.append("D-155 보충 ③ 증인 — 스타일 사슬 번호 문단이 제목이 됐다: %s"
+                   % (list(got),))
+
+    labels = pipeline.run(parse.parse(_hc_note_doc()))
+    notes = [node for node in labels.refined
+             if node.path.startswith("word/footnotes.xml")]
+    print("   각주  %s" % ([(node.path, node.tag, node.attrs)
+                           for node in notes if node.text],))
+    if not any(node.text == HC_NOTE_TEXT for node in notes):
+        bad.append("D-155 보충 ④ 증인 — 각주 문단을 읽지 못했다 (증인이 비었다)")
+    if any(node.tag in ("heading", "title")
+           or dict(node.attrs).get("heading_grade") for node in notes):
+        bad.append("D-155 보충 ④ 증인 — 각주 문단이 제목이나 약함이 됐다")
+    if any(item.path.startswith("word/footnotes.xml") and item.grade
+           for item in labels.grades):
+        bad.append("D-155 보충 ④ 증인 — 각주 문단이 등급을 받았다")
+
+    got = _heads(pipeline.run(parse.parse(_hc_declared_doc())))
+    print("   선언  %s" % (list(got),))
+    if got != HC_DECLARED_HEADINGS:
+        bad.append("D-155 보충 ① 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(HC_DECLARED_HEADINGS)))
+
+
 
 def main() -> int:
     rows = []
@@ -652,14 +941,22 @@ def main() -> int:
         doc = parse.parse(docx)
         sites = walk.paragraphs(doc)
         stat = stats.measure(sites, doc.default_size)
+        everything = sites + walk.parts(doc)
         modes = (
             ("선언만", dict(declared=True, inferred=False)),
             ("추론만", dict(declared=False, inferred=True)),
             ("둘 다", dict(declared=True, inferred=True)),
         )
         for name, flags in modes:
+            # 추론 제목은 등급의 확정이다 (D-155) — 선언 라벨로 등급을 먼저 낸다
+            first = headings.label(sites, stat, declared=flags["declared"],
+                                   inferred=False)
+            graded = headings.grade(doc, sites, everything, walk.tables(doc),
+                                    stat, first, declared=flags["declared"])
             rows.append((case, name, len(gold),
-                         *_score(gold, headings.label(sites, stat, **flags))))
+                         *_score(gold, headings.label(sites, stat,
+                                                      graded=graded,
+                                                      **flags))))
 
     width = "%-17s %-6s %5s %5s %5s %5s %5s"
     print(width % ("케이스", "모드", "정답", "일치", "틀림", "놓침", "오탐"))
@@ -680,6 +977,7 @@ def main() -> int:
     check_d144(bad)
     check_d144_blank(bad)
     check_fold(bad)
+    check_hc(bad)
     if bad:
         print()
         for line in bad:
