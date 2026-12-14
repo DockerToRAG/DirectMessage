@@ -3541,3 +3541,25 @@ n=0; for f in 05_external/tools/*.py; do
 **등재를 관문에 넣지 않는다** (감독 결정 2026-12-15). 장부가 세고도 초록이 될 수
 있는지(`coarse` · `golden` 과 같은 성질인지)는 이 절이 재지 않았다 — 장부는
 어긋남이 있으면 끝값 1 이다.
+
+---
+
+## 2026-12-15 · `q20_known.py` — Q-20 · `roundtrip` 의 `Math` KNOWN 을 원소로 가른다 (측정 전용 · 등재는 Q-59b B5)
+
+| 파일 | 줄 | sha256 |
+|---|---:|---|
+| `q20_known.py` | 1096 | `72a4c3179ac66449c0cc677af9483df421c2cf156c0c3201a5409c759cc7d0d8` |
+
+Q-20 작업자가 낸 줄을 지금 파일로 다시 냈다(`tools_audit.py --rows q20_known` · 커밋
+`c22a03e` 의 파일) — 같다.
+
+**결과**: `05_external/results/Q20_report.txt` — 머리에 제품 `03_src`
+`4a63134a3119f38a3a424b51f327c5774da9a4c3` · 검사기 `04_check`
+`468e4cdbde1cb61c0ff0f4a29ac841e7bbbf8186` · 경로 목록 sha256
+`d74b6f948e49c87bf214481353a6c031b9b8248596947ef6dfdd084ccf402b5b`(452줄).
+**재현**: 저장소 뿌리에서 `find 05_external/data 00_test -name '*.docx' ! -name '~$*' |
+LC_ALL=C sort` 로 목록을 만들고(sha256 이 위와 같아야 한다) 그 묶음 해시의 커밋을
+`git archive <커밋> 03_src 04_check` 로 꺼내 `python3 -I -B 05_external/tools/q20_known.py
+--src <사본>/03_src --tree <묶음 해시> --check <사본>/04_check --check-tree <묶음 해시>
+<경로 목록 파일>`. 도구가 두 사본의 묶음 해시를 스스로 다시 세어 맞대 보고, 저장소
+안을 겨누면 멈춘다(㉠).
