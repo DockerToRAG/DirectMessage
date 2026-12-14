@@ -15,7 +15,7 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 열다섯 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 열여섯 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
@@ -28,11 +28,12 @@
 읽는가**를 (D-157 · F-97), `witness_glyph()` 가 **하이퍼링크 · 인라인 `Sdt`
 안 글자도 줄 폭에 드는가**를 (F-96), `witness_columns()` 가 **다단 절이 한
 쪽에 단 수만큼 드는가**를 (F-108), `witness_atleast()` 가 **`atLeast` 줄 간격이
-최소값인가**를 (F-109), `witness_lists()` 가 **맨 위 목록의 가운데 글자 항목이
+최소값인가**를 (F-109), `witness_before()` 가 **칸 폭을 `gridBefore` 뒤의 격자
+열에서 읽는가**를 (F-50), `witness_lists()` 가 **맨 위 목록의 가운데 글자 항목이
 쪽을 열면 그 항목에서 목록을 끊는가**를 (D-160 · 합성 `.docx` 를 제품 전체로),
 `witness_bundle()` 이 **캡션과 표가 둘 다 쪽을 열면 묶음 앞에 표지 하나인가**를
 (F-112 · 합성 `.docx`), `witness_sdt()` 가 **블록 `Sdt` 가 연 쪽 · 걸친 쪽의
-표지를 그 안쪽 첫 노드가 내는가**를 (F-113 · 합성 `.docx`) 고정한다. 열다섯 다
+표지를 그 안쪽 첫 노드가 내는가**를 (F-113 · 합성 `.docx`) 고정한다. 열여섯 다
 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
@@ -1176,6 +1177,53 @@ def _docx_text(body: str, numbering: str = "", picture: bool = False,
     return convert(path)[0]
 
 
+def witness_before(bad: list) -> None:
+    """합성 증인 — **칸 폭은 `gridBefore` 뒤의 격자 열에서 읽는다** (F-50 · D-51).
+
+    칸 폭은 그 칸이 덮는 격자 열의 `w:tblGrid/w:gridCol` 을 더한 것이다. 행이
+    `w:gridBefore` 로 앞쪽 격자 칸을 비우면 첫 칸은 그 뒤 열에서 시작한다 —
+    전에는 열 커서가 0 에서 시작해 비운 칸의 폭을 읽었다.
+
+    쪽 높이 1000 · 쪽 폭 12000 twip. 격자는 두 열(2000 · 10000)이고 행 하나에
+    칸 하나다. 칸 글자는 "가"×20(10pt — 4000 twip) · 줄 400
+    (`lineRule="exact"`) · 칸 여백 0. 표 뒤에 문단(500) 하나를 둔다. 기댓값을
+    **글자로 적는다** (§6.5).
+
+        ㈎ `gridBefore=1` — 칸이 둘째 열(10000) · 한 줄 400 · 합 900   없음
+        ㈏ 대조 — `gridBefore` 없음 · 칸이 첫 열(2000) · 두 줄 800 ·
+           합 1300                                                   body[1]
+    """
+    size = {"rPr/sz": ir0.Prop(attrs=(("val", "20"),))}
+    page = (ir0.Section(page=(ir0.Length(12000, "twip"),
+                              ir0.Length(1000, "twip"))),)
+    columns = (ir0.Length(2000, "twip"), ir0.Length(10000, "twip"))
+
+    def para(text, line):
+        spacing = {"pPr/spacing": ir0.Prop(attrs=(("line", str(line)),
+                                                  ("lineRule", "exact")))}
+        return ir0.Paragraph(inlines=(ir0.Run(text=text, props=size),),
+                             props=spacing)
+
+    def made(row_props):
+        table = ir0.Table(grid=columns, rows=(ir0.Row(
+            cells=(ir0.Cell(blocks=(para("가" * 20, 400),)),),
+            props=row_props),))
+        labels = pipeline.run(ir0.Document(body=(table, para("가", 500)),
+                                           sections=page))
+        key0 = {(b.block, b.inside) for b in labels.bounds0}
+        key1 = {(b.block, b.inside) for b in labels.bounds1}
+        return [block for block, _ in sorted(key1 - key0)]
+
+    before = {"trPr/gridBefore": ir0.Prop(attrs=(("val", "1"),))}
+    for tag, row_props, want in (("㈎", before, []),
+                                 ("㈏", {}, ["body[1]"])):
+        got = made(row_props)
+        if got != want:
+            bad.append("증인 앞칸%s — 추정 경계가 %r 다 (기대 %r). **칸 폭은 "
+                       "`gridBefore` 뒤의 격자 열에서 읽는다**"
+                       % (tag, got, want))
+
+
 def witness_lists(bad: list) -> None:
     """합성 증인 — **맨 위 목록의 가운데 항목이 쪽을 열면 그 항목에서 목록을
     끊는다** (D-160 · F-66).
@@ -1511,6 +1559,7 @@ def main(argv=()) -> int:
     witness_glyph(bad)
     witness_columns(bad)
     witness_atleast(bad)
+    witness_before(bad)
     witness_lists(bad)
     witness_bundle(bad)
     witness_sdt(bad)
