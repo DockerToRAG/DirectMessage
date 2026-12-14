@@ -68,7 +68,7 @@ import os
 import re
 from typing import Dict, List, Optional, Tuple
 
-from . import ir0, ir2, omml
+from . import canon, ir0, ir2, omml
 from .dla import refined
 from .ir1 import tree
 
@@ -1396,8 +1396,9 @@ def _data_table(group: tree.Group, pen: _Pen) -> List[ir2.Block]:
     표 하나에 쓰는 규칙 그대로다 (`_segment` — 논리 열은 그 행만으로).
 
     **어느 행을 표로 내고 칸이 어느 자리를 덮는지는 M 이 정했다** — 표
-    묶음의 병합 원형(`group.layout` · D-136)이다. ℓ 은 IR₀ 의 `gridSpan` ·
-    `vMerge` 를 읽지 않는다.
+    묶음의 병합 원형(`group.layout` · D-136)이다. ℓ 은 덮는 자리를 IR₀ 의
+    `gridSpan` · `vMerge` 에서 다시 재지 않는다 — 전폭 행에서 글자를 남길
+    첫 칸만 `_first_cell`(정규형 격자)로 읽는다 (Q-43).
     """
     table = pen.tables.get(group.head)
     if table is None or group.layout is None:
@@ -1489,15 +1490,15 @@ def _segment(table: ir0.Table, layout: tree.Layout, once: set, pen: _Pen,
         if place in once:
             # 자르지 않은 전폭 행 — **글자를 한 번만** 낸다 (규칙 3 · F-21).
             #
-            # 남기는 자리는 **그 행이 실제로 가진 첫 칸**이다. 0열로 고정
-            # 하면 `gridBefore` 로 앞쪽이 행 밖(`·`)인 전폭 행에서 0열이
-            # 비어 있어 글자가 **어느 칸에도** 남지 않는다 — 전폭 판정이
+            # 남기는 자리는 **그 행의 첫 칸**(`_first_cell`)이 놓인 열이다.
+            # 0열로 고정하면 `gridBefore` 로 앞쪽이 행 밖(`·`)인 전폭 행에서
+            # 0열이 비어 있어 글자가 **어느 칸에도** 남지 않는다 — 전폭 판정이
             # 행 밖 칸을 고려하므로(D-50) 전폭 행의 칸이 0열에서 시작한다는
-            # 보장이 없다. 꺼내는 쪽(`_data_table`)도 격자 0열이 아니라 그
-            # 행이 선언한 첫 칸을 읽는다
+            # 보장이 없다. 꺼내는 행(`_edge_row`)도 같은 함수로 첫 칸을 읽는다
+            first = _first_cell(table, place)
             at = next((column for column in range(width)
-                       if column < len(line) and line[column] is not None),
-                      0)
+                       if column < len(line) and first is not None
+                       and line[column] is first), 0)
             cells = [cells[column] if column == at else []
                      for column in range(width)]
             heads = [heads[column] if column == at else None
@@ -1605,6 +1606,23 @@ def _marks(plan: Dict[str, str], key: str) -> List[int]:
 
 # 칸 → 그 칸이 담은 문단의 경로. `lower` 가 문서마다 비운다
 _INDEX: Dict[int, List[str]] = {}
+
+
+def _first_cell(table: ir0.Table, index: int) -> Optional[ir0.Cell]:
+    """행 하나의 **첫 칸** — 행 밖(`·`)이 아닌 첫 격자 열을 덮은 셀.
+
+    "그 행의 첫 칸" 을 읽는 자리는 이것 하나다 (Q-43). 남기는 전폭 행
+    (`_segment`)과 꺼내는 행(`_edge_row`)이 함께 부른다 — 한쪽은 격자
+    좌표로, 다른 쪽은 선언 순서(`row.cells[0]`)로 읽으면 `gridBefore` ·
+    `vMerge` 에서 두 답이 갈린다. F-42 가 그 갈림에서 태어났다. 격자 열을
+    셀로 잇는 것은 `canon.cell_at` 이다 (D-98) — `↑` 칸이면 원점의 셀이다.
+    """
+    mark, origin, width, _note, cells = canon.build_cells(table)
+    for column in range(width):
+        cell = canon.cell_at(mark[index], origin[index], cells, column)
+        if cell is not None:
+            return cell
+    return None
 
 
 def _cell_index(table: ir0.Table, cell: ir0.Cell, head: str) -> List[str]:
@@ -1821,10 +1839,11 @@ def _edge_row(group: tree.Group, owner,
             and index not in _marks(plan, "r1_split"):
         return None
     table = pen.tables.get(owner.path)
-    if table is None or not table.rows[index].cells:
+    first = _first_cell(table, index) if table is not None else None
+    if first is None:
         return []
     out: List[ir2.Block] = []
-    for path in _cell_index(table, table.rows[index].cells[0], owner.path):
+    for path in _cell_index(table, first, owner.path):
         # **글자 벌만 쓴다** — 꺼낸 행은 표 밖이라 칸 안 제목 규칙(D-129)이
         # 걸리지 않는다 (D-146). 문단 하나씩 부른다 — 칸 글자 규칙이 문단
         # 사이에 넣는 `<br>` 가 생기지 않는다 (D-152). 문단 안 줄바꿈도 표
