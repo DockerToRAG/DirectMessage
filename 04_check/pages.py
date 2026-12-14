@@ -9,27 +9,36 @@
 
 ## 보는 것 넷
 
-    ① 마지막 절 제외   `Section.at == -1` 이 만든 경계 수 == 0
-    ② 경계를 만든 절    열거값별로 원문과 대조
+    ① 마지막 절 제외   본문 끝 `sectPr` **뒤**에 만든 경계 수 == 0
+    ② 경계를 만든 절    **다음 절**의 종류로 열거값별로 원문과 대조 (F-104)
     ③ 쪽 단조성        문서 순서로 π₀·π₁ 이 감소하지 않는다
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 네 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 다섯 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tall()` 이 **쪽 높이를 넘는 블록이 걸친 쪽을 세는가**를
-(F-93) 고정한다. 넷 다 기댓값을 글자로 적는다.
+(F-93), `witness_kind()` 가 **절 나눔 종류를 다음 절에서 읽는가**를 (F-104)
+고정한다. 다섯 다 기댓값을 글자로 적는다.
 
-### ① 이 왜 필요한가 — 실측
+### ① 이 왜 필요한가
 
-본문 끝 `sectPr` 은 **뒤에 내용이 없으므로** 쪽 경계가 아니다. 그런데
-0 단계가 센 `w:type 선언 없음 416` 에 **마지막 절이 275 개(66.1%)**
-들어 있다. 그것을 `nextPage` 로 때리면 **307 문서 전부가 쪽 하나씩
-과다**해진다.
+본문 끝 `sectPr`(`Section.at == -1`)은 **뒤에 내용이 없으므로** 그 뒤에 쪽
+경계가 없다. 그 끝 자리 `-1` 을 다른 절처럼 `at + 1` 로 옮기면 경계가
+`body[0]` 에 생겨 **모든 문서가 쪽 하나씩 과다**해진다.
 
-`끝 · nextPage` 5 건이 특히 함정이다 — 선언이 **명시적으로** 있는데도
-경계가 아니다.
+본문 끝 `sectPr` 의 **종류**는 쓰인다 — 마지막 절의 시작, 곧 마지막 부착 절
+뒤의 경계를 정한다 (② · F-104). 그 경계의 원천은 `sectPr@<부착 절>→-1
+<종류>` 꼴이라 `sectPr@-1` 로 시작하지 않는다. ① 이 세는 것은 본문 끝 절이
+**자기 끝 뒤에** 만든 경계뿐이다.
+
+### ② 의 기댓값 — 다음 절의 종류
+
+`w:sectPr` 은 자기 절의 **끝** 문단에 붙고, 그 안의 `w:type` 은 **이 절이
+앞 절에 대해 어떻게 놓이는가**다 (ECMA-376 Part 1 `w:type`). 그래서 절 k 끝
+뒤의 경계는 **절 k+1** 의 종류가 정한다. 전에는 이 검사도 제품과 같이 절 k
+**자신의** 종류를 셌다 — 같은 오독을 나눠 가져 초록이었다 (F-104).
 
 ### ③ 이 허용하는 것
 
@@ -83,7 +92,7 @@ def _docs():
 
 def source(path):
     """원문에서 **독립으로** 센다. `parse.py` 를 쓰지 않는다."""
-    out = {"부착": {}, "끝": {}, "캐시": 0, "br": 0, "before": 0}
+    out = {"경계": {}, "끝": {}, "캐시": 0, "br": 0, "before": 0}
     with zipfile.ZipFile(path) as zf:
         root = ET.fromstring(zf.read("word/document.xml"))
     body = root.find(W + "body")
@@ -95,24 +104,37 @@ def source(path):
         return (found.get(W + "val", "nextPage") if found is not None
                 else "nextPage")
 
+    # 절을 **본문 순서로** 늘어놓는다 — (끝나는 블록 번호, 종류). 블록은 본문
+    # 직속 `w:p`·`w:tbl`·`w:sdt` 이고, 본문 끝 `sectPr` 은 블록이 없다(-1)
+    blocks = [child for child in body
+              if child.tag in (W + "p", W + "tbl", W + "sdt")]
+    order = []
+    for index, child in enumerate(blocks):
+        for para in child.iter(W + "p"):
+            props = para.find(W + "pPr")
+            if props is None:
+                continue
+            for node in props.findall(W + "sectPr"):
+                order.append((index, kind_of(node)))
     for child in body:
         if child.tag == W + "sectPr":
             key = kind_of(child)
             out["끝"][key] = out["끝"].get(key, 0) + 1
+            order.append((-1, key))
+    # 절 k 끝 뒤의 경계 = **절 k+1 의 종류** (F-104). 뒤에 블록이 없는 절
+    # (본문 끝 · 마지막 블록에 붙은 절)은 경계를 만들지 않는다
+    for (at, _), (_, key) in zip(order, order[1:]):
+        if 0 <= at < len(blocks) - 1:
+            out["경계"][key] = out["경계"].get(key, 0) + 1
     for para in body.iter(W + "p"):
         props = para.find(W + "pPr")
-        if props is None:
-            continue
-        for node in props.findall(W + "sectPr"):
-            key = kind_of(node)
-            out["부착"][key] = out["부착"].get(key, 0) + 1
-        if props.find(W + "pageBreakBefore") is not None:
+        if props is not None and props.find(W + "pageBreakBefore") is not None:
             out["before"] += 1
     out["캐시"] = len(list(root.iter(W + "lastRenderedPageBreak")))
     out["br"] = sum(1 for node in root.iter(W + "br")
                     if node.get(W + "type") == "page")
-    # 경계를 만드는 절 = 부착 ∧ 종류가 나누는 것
-    out["절경계"] = sum(n for k, n in out["부착"].items() if k not in NO_BREAK)
+    # 경계를 만드는 절 = 다음 절의 종류가 나누는 것
+    out["절경계"] = sum(n for k, n in out["경계"].items() if k not in NO_BREAK)
     return out
 
 
@@ -145,7 +167,9 @@ def check(case: str, path: str, bad: list) -> None:
     if tail:
         bad.append("%s — 본문 끝 sectPr 이 경계 %d개를 만들었다" % (case, tail))
 
-    # ② 경계를 만든 절의 수 (열거값별)
+    # ② 경계를 만든 절의 수 (열거값별). 기댓값은 원문의 **다음 절** 종류다
+    # (F-104). 두 쪽의 열거값을 **합쳐** 본다 — 기댓값 쪽만 돌면 원문에 없는
+    # 종류로 만든 경계가 보이지 않는다
     by_kind = {}
     for b in bounds:
         for piece in _sources(b):
@@ -153,9 +177,9 @@ def check(case: str, path: str, bad: list) -> None:
                 continue
             key = piece.split()[-1]
             by_kind[key] = by_kind.get(key, 0) + 1
-    for key, n in sorted(want["부착"].items()):
+    for key in sorted(set(want["경계"]) | set(by_kind)):
         got = by_kind.get(key, 0)
-        expect = 0 if key in NO_BREAK else n
+        expect = 0 if key in NO_BREAK else want["경계"].get(key, 0)
         if got != expect:
             bad.append("%s — 절 `%s` 경계 원문 %d / P₀ %d"
                        % (case, key, expect, got))
@@ -552,6 +576,53 @@ def witness_tall(bad: list) -> None:
                    "더했다 (기대 0)" % added)
 
 
+def witness_kind(bad: list) -> None:
+    """합성 증인 — **절 나눔 종류는 다음 절의 `w:type` 에서 읽는다** (F-104).
+
+    `w:sectPr` 은 자기 절의 **끝** 문단에 붙고, 그 안의 `w:type` 은 **이 절이
+    앞 절에 대해 어떻게 놓이는가**다 (ECMA-376 Part 1 `w:type`). 그래서 절 k
+    끝 뒤의 경계는 **절 k+1** 의 종류가 정하고, 마지막 부착 절 뒤는 본문 끝
+    `sectPr` 의 종류가 정한다. 두 읽기는 이웃 절의 종류가 같으면 같은 답을
+    내고, `continuous` 와 나누는 종류가 섞이면 한 절씩 어긋난다.
+
+    ② 의 독립 기댓값이 전에 제품과 같은 오독을 했으므로 여기서는 기댓값을
+    **글자로 적는다** (§6.5). 본문은 글자 문단이고 부착 절은 `body[1]` ·
+    `body[3]` 끝에 있다. 경계는 `(블록, 안, 여는 쪽, 종류)` 로 본다 — 종류는
+    원천 글자의 마지막 낱말이다 (② 와 같은 읽기).
+
+        Ⓐ 부착 nextPage · 부착 continuous · 끝 nextPage     문단 다섯
+             body[1] 뒤 없음 · body[3] 뒤 하나     body[4] · 2쪽 · nextPage
+        Ⓑ 부착 continuous · 부착 nextPage · 끝 continuous   문단 다섯
+             body[1] 뒤 하나 · body[3] 뒤 없음     body[2] · 2쪽 · nextPage
+        Ⓒ 부착 nextPage · 끝 oddPage                         문단 셋
+             body[1] 뒤가 홀수 쪽으로 민다          body[2] · 3쪽 · oddPage
+    """
+    def made(size, kinds):
+        """문단 `size` 개 · `kinds` = (끝 블록, 종류) 열 → 경계 열."""
+        doc = ir0.Document(
+            body=tuple(ir0.Paragraph(inlines=(ir0.Run(text="가"),))
+                       for _ in range(size)),
+            sections=tuple(ir0.Section(at=at, kind=kind)
+                           for at, kind in kinds))
+        _, bounds = _pages.label(doc)
+        return [(b.block, b.inside, b.page,
+                 [piece.split()[-1] for piece in _sources(b)
+                  if piece.startswith("sectPr")])
+                for b in bounds]
+
+    for tag, size, kinds, want in (
+            ("Ⓐ", 5, ((1, "nextPage"), (3, "continuous"), (-1, "nextPage")),
+             [("body[4]", 0, 2, ["nextPage"])]),
+            ("Ⓑ", 5, ((1, "continuous"), (3, "nextPage"), (-1, "continuous")),
+             [("body[2]", 0, 2, ["nextPage"])]),
+            ("Ⓒ", 3, ((1, "nextPage"), (-1, "oddPage")),
+             [("body[2]", 0, 3, ["oddPage"])])):
+        got = made(size, kinds)
+        if got != want:
+            bad.append("증인%s — 절 경계가 %r 다 (기대 %r). **절 k 끝 뒤의 "
+                       "경계는 절 k+1 의 종류가 정한다**" % (tag, got, want))
+
+
 def marks(case: str, path: str, bad: list) -> None:
     """**쪽 표지 완전성** (F-28 · D-54).
 
@@ -626,6 +697,7 @@ def main(argv=()) -> int:
     witness_rows(bad)
     witness_cache(bad)
     witness_tall(bad)
+    witness_kind(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     for path in found:

@@ -33,13 +33,28 @@
   중복 · 문맥 단절에 더해, 쪽 경계가 행 **안**에 드는 자리에서 나누면 행이
   깨진다 (Q-80 §9 측정 기록).
 
-## 마지막 절은 경계가 아니다
+## 절 나눔 종류는 다음 절에서 읽는다 (F-104)
 
-본문 끝 `sectPr`(`Section.at == -1`)은 **뒤에 내용이 없다.** 실측: 전체
-`sectPr` 487 개 중 본문 끝이 307 개이고, 그중 275 개가 `w:type` 선언이
-없어서 기본값 `nextPage` 다. 경계로 쓰면 **307 문서 전부가 쪽 하나씩
-과다**해진다. `끝 · nextPage` 5 건은 선언이 **명시적으로** 있는데도
-경계가 아니다.
+`w:sectPr` 은 자기 절의 **끝** 문단에 붙고, 그 안의 `w:type` 은 **이 절이
+앞 절에 대해 어떻게 놓이는가**다 — 이 절이 시작할 때 쪽을 넘기는지다
+(ECMA-376 Part 1 `w:type`). 그래서
+
+    절 k 의 끝(블록 at_k) 뒤의 경계  =  절 k+1 의 w:type
+                                     (마지막 부착 절이면 본문 끝 sectPr)
+
+첫 절의 `w:type` 은 아무 경계도 정하지 않는다 — 앞 절이 없다. 본문 끝
+`sectPr`(`Section.at == -1`)의 종류는 **마지막 절의 시작**, 곧 마지막 부착
+절 뒤의 경계를 정한다. 본문 끝 **뒤**에는 내용이 없으므로 경계가 없다.
+다음 절이 없는 부착 절(본문 끝 `sectPr` 이 없는 문서)은 경계를 만들지
+않는다.
+
+전에는 절 k **자신의** 종류로 at_k 뒤를 정했다. 이웃 절의 종류가 같으면 두
+읽기가 같은 답을 내고, `continuous` 와 나누는 종류가 섞이면 한 절씩
+어긋난다. 이 자리의 옛 머리말("마지막 절은 경계가 아니다")은 본문 끝
+`sectPr` 의 수와 그 기본값 `nextPage` 의 수를 들어 **본문 끝의 종류는 쓰이지
+않는다**고 적었다. 그 실측과 판단은 옛 읽기 위의 것이다 — 새 읽기에서 본문
+끝 `sectPr` 의 종류는 마지막 부착 절 뒤의 경계를 정한다. 본문 끝 **뒤**에
+경계가 없다는 것만 그대로다.
 """
 
 from __future__ import annotations
@@ -54,7 +69,9 @@ NO_BREAK = ("continuous",)
 
 # 이 규칙이 **어느 픽스처를 보고 만들어졌는가** (`tables.TUNED_ON` 과 같은 뜻)
 TUNED_ON: Dict[str, Tuple[str, ...]] = {
-    # 부착 `sectPr` 둘(`nextPage` · `continuous`)이 한 문서에 있다
+    # 부착 `sectPr` 둘(`nextPage` · `continuous`)과 본문 끝 `continuous` 가 한
+    # 문서에 있다. 다음 절의 종류로 읽으면(F-104) 절 경계가 없다 — 절 2 와
+    # 본문 끝 절이 모두 `continuous` 다
     "section_break": ("L2_complex_spec body[82]", "L2_complex_spec body[89]"),
     # 캐시가 문단 머리와 문단 중간에 하나씩
     "cache_head_and_mid": ("sample body[7]", "sample body[29]"),
@@ -186,14 +203,19 @@ def _signals(doc: ir0.Document):
     head: Dict[int, List[Tuple[str, str]]] = {i: [] for i in range(size)}
     body: Dict[int, List[Tuple[str, str]]] = {i: [] for i in range(size)}
 
-    # ── 절. **`at == -1` 은 건너뛴다** (본문 끝 — 뒤에 내용이 없다) ──
-    for section in doc.sections:
-        if section.at < 0 or section.kind in NO_BREAK:
+    # ── 절. 절 k 끝 뒤의 경계는 **절 k+1 의 종류**가 정한다 (F-104) ──
+    #
+    # `doc.sections` 는 본문 순서이고 본문 끝 절이 마지막이다. **`at == -1`
+    # 은 건너뛴다** (본문 끝 — 뒤에 내용이 없다). 원천 글자는 경계 자리를
+    # 댄 절과 종류를 댄 절을 함께 적는다 — 종류는 **마지막 낱말**이다
+    # (`_kind_of` 가 그렇게 읽는다)
+    for section, following in zip(doc.sections, doc.sections[1:]):
+        if section.at < 0 or following.kind in NO_BREAK:
             continue
         nxt = section.at + 1
         if nxt < size:
-            head[nxt].append(("schema", "sectPr@%d %s"
-                              % (section.at, section.kind)))
+            head[nxt].append(("schema", "sectPr@%d→%d %s"
+                              % (section.at, following.at, following.kind)))
 
     for index, block in enumerate(doc.body):
         # ── pageBreakBefore. **실효값**이고 그 블록을 새 쪽에서 시작한다 ──
