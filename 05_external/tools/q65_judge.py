@@ -9,8 +9,13 @@
 
 `--product 이름=<03_src 경로>` 로 **인자로 받는다.** 작업 트리를 읽지
 않는다 — 같은 트리에서 남이 `03_src` 를 변이하고 있을 수 있다
-(`SUPERVISOR.md` §4). `git archive <커밋> 03_src` 로 꺼낸 사본을 겨누고,
-적재한 파일 경로를 **출력 머리에 찍는다.**
+(`SUPERVISOR.md` §4). `git archive <커밋> 03_src` 로 꺼낸 사본을 겨눈다.
+
+출력 머리에는 사본의 **묶음 해시**(git 의 tree 객체 규칙으로 다시 센 값 —
+`git rev-parse <커밋>:03_src` 와 같다)를 적고, 적재한 파일의 자리는
+**표준오류로만** 찍는다 — 자리를 결과에 박으면 남이 바이트로 다시 낼 수
+없다 (`SUPERVISOR.md` §4-2). 적재한 `numbers.py` 가 사본 밖에서 왔으면
+멈춘다 — 해시가 적재한 제품을 말하게 한다.
 
 여럿을 주면 하나씩 `sys.modules` 에서 `word2md` 를 지우고 다시 적재한다 —
 한 번 돌려 전·후를 한 표에 놓는다.
@@ -78,6 +83,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import re
 import sys
@@ -97,6 +103,34 @@ def _purge():
             del sys.modules[name]
 
 
+def tree_hash(path: str) -> str:
+    """디렉터리의 git tree 객체 해시 — `git rev-parse <커밋>:<경로>` 와 같다.
+
+    `q135_cases.py` 의 것과 같다. 파일은 `blob <길이>\\0<바이트>` 의 SHA-1 이고
+    디렉터리는 항목 `<모드> <이름>\\0<해시 20바이트>` 를 이름 차례(디렉터리
+    이름은 끝에 `/` 를 붙여 견준다)로 이은 것의 SHA-1 이다. `__pycache__` 는
+    import 가 만드는 것이라 뺀다.
+    """
+    entries = []
+    for name in os.listdir(path):
+        if name == "__pycache__":
+            continue
+        full = os.path.join(path, name)
+        if os.path.isdir(full):
+            entries.append((name + "/", b"40000", name,
+                            bytes.fromhex(tree_hash(full))))
+            continue
+        with open(full, "rb") as handle:
+            data = handle.read()
+        mode = b"100755" if os.stat(full).st_mode & 0o100 else b"100644"
+        entries.append((name, mode, name,
+                        hashlib.sha1(b"blob %d\0" % len(data) + data).digest()))
+    entries.sort(key=lambda entry: entry[0].encode("utf-8"))
+    body = b"".join(mode + b" " + name.encode("utf-8") + b"\0" + digest
+                    for _, mode, name, digest in entries)
+    return hashlib.sha1(b"tree %d\0" % len(body) + body).hexdigest()
+
+
 def product_labels(src: str, docx: str):
     """제품 하나로 `(책갈피 이름 → 라벨 글자, 적재한 파일)` 을 낸다."""
     _purge()
@@ -105,6 +139,9 @@ def product_labels(src: str, docx: str):
         from word2md import parse                          # noqa: PLC0415
         from word2md.dla import numbers, walk              # noqa: PLC0415
         where = numbers.__file__
+        if not os.path.realpath(where).startswith(
+                os.path.realpath(src) + os.sep):
+            raise SystemExit("word2md 가 %s 밖에서 왔다: %s" % (src, where))
         doc = parse.parse(docx)
         sites = walk.paragraphs(doc)
         labels = numbers.label(doc, sites)
@@ -239,10 +276,11 @@ def run(docx: str, products, split=None):
     out.append("")
     out.append("출력 횟수(0번·1번·2번 이상)를 세지 않는다 — **값의 옳음**만 본다.")
     out.append("")
-    out.append("| 제품 | 적재한 파일 |")
+    out.append("| 제품 | `03_src` 묶음 해시 |")
     out.append("|---|---|")
-    for name, _src in products:
-        out.append("| `%s` | `%s` |" % (name, where[name]))
+    for name, src in products:
+        out.append("| `%s` | `%s` |" % (name, tree_hash(src)))
+        sys.stderr.write("적재 %s — %s\n" % (name, where[name]))
     out.append("")
 
     # ── 사다리 ───────────────────────────────────────────────────────

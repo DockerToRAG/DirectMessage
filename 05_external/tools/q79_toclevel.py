@@ -209,7 +209,7 @@ def rows_of(docx):
 
 COLS = ("문서", "항목순", "꼴", "앵커", "앵커수", "번호", "제목", "가름",
         "항목스타일ID", "항목스타일이름", "⑤수준", "⑤신호", "③수준", "③신호",
-        "ㄴ범위")
+        "ㄴ상한")
 
 
 def main(argv=None):
@@ -230,7 +230,7 @@ def main(argv=None):
             heads.append("# 실패\t%s\t%s: %s"
                          % (path, type(exc).__name__, exc))
             continue
-        heads.append("# 선언\t%s\t선언 %d\tㄴ범위 %s\tㄴt짝 %d\tㄴ\\u %s\t%s"
+        heads.append("# 선언\t%s\t선언 %d\tㄴ상한 %s\tㄴt짝 %d\tㄴ\\u %s\t%s"
                      % (path, meta["decls"],
                         "-" if meta["span"] is None
                         else "%d-%d" % meta["span"],
