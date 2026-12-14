@@ -3381,3 +3381,9 @@ import 를 금지한 것이다.
 - 스타일 사슬 · `docDefaults` · 번호 정의 · `docGrid` 는 IR₀ 에 없어 도구가 `styles.xml` · `numbering.xml` · `document.xml` 을 직접 읽는다.
 - 정의가 갈리는 자리 둘(표 안 문단의 스타일 순서 W/E · 번호 들여쓰기 순서 A/B)은 두 값을 모두 낸다 — 지표가 거의 같다.
 - `dgs` 의 꼬리 고리가 Q-123 제품(`0305bba`)과 같은 170쪽 · 같은 21개 오차를 낸다(교차 점검).
+
+## `headings.is_candidate` · `_dotted` 가 없어졌다 (2026-12-14 · Q-125 ② `10d1e5d`)
+
+추론 제목 판정이 D-155 의 후보 · 등급(`headings.grade`)으로 바뀌며 두 함수를 지웠다. 그것을 부르는 옛 측정 도구 **15개**는 `10d1e5d` 이후 사본으로 돌리면 깨진다 —
+`d12_gates.py` · `decide.py` · `dc_title.py` · `f18_split.py` · `first_signal.py` · `h2_recur.py` · `h2_spacing.py` · `i6_source.py` · `n0_path.py` · `n3_levels.py` · `q83_gates.py` · `q84_level.py` · `toc_promote.py` · `u2.py` · `u2_worker.py`.
+그 도구들의 결과는 측정 당시 커밋에 묶인 기록이다 — 다시 낼 때는 그 커밋의 사본으로 돌린다. 도구를 고치지 않았다.
