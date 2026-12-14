@@ -15,12 +15,13 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 다섯 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 여섯 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tall()` 이 **쪽 높이를 넘는 블록이 걸친 쪽을 세는가**를
-(F-93), `witness_kind()` 가 **절 나눔 종류를 다음 절에서 읽는가**를 (F-104)
-고정한다. 다섯 다 기댓값을 글자로 적는다.
+(F-93), `witness_kind()` 가 **절 나눔 종류를 다음 절에서 읽는가**를 (F-104),
+`witness_blank()` 가 **빈 문단을 사이에 둔 선언 경계와 캐시를 하나로 접는가**를
+(F-105) 고정한다. 여섯 다 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
 
@@ -623,6 +624,53 @@ def witness_kind(bad: list) -> None:
                        "경계는 절 k+1 의 종류가 정한다**" % (tag, got, want))
 
 
+def witness_blank(bad: list) -> None:
+    """합성 증인 — **빈 문단을 사이에 둔 선언 경계와 캐시를 하나로 접는다** (F-105).
+
+    문단 끝의 `w:br type="page"` 는 다음 블록을 연다. 그 블록이 **런이 없는**
+    빈 문단이면 Word 는 그 쪽 시작을 거기 적지 못하고 **다음 런이 있는 블록
+    머리**에 캐시를 적는다. 그 캐시는 같은 쪽 시작의 기록이다 — 따로 세면 한
+    쪽 시작이 두 쪽이 된다. 선언 경계에 접고(선언이 이긴다) 원천에 캐시를
+    남긴다. 사이에 런 있는 문단이나 표가 있으면 접지 않는다.
+
+    기댓값을 **글자로 적는다** (§6.5). 경계는 `(블록, 안, 여는 쪽, 원천에
+    캐시가 있는가)` 로 본다.
+
+        Ⅰ 글자 + 끝 수동 나눔 · 빈 문단 · 머리 캐시 + 글자
+             경계 하나 — 빈 문단이 연다            body[1] · 2쪽 · 캐시 있음
+        Ⅱ 대조 — 가운데 문단에 글자가 있다
+             경계 둘                              body[1] · 2쪽 · body[2] · 3쪽
+        Ⅲ 대조 — 빈 문단과 캐시 문단 사이에 표가 있다
+             경계 둘                              body[1] · 2쪽 · body[3] · 3쪽
+    """
+    def text(*inlines, marks=()):
+        return ir0.Paragraph(inlines=inlines or (ir0.Run(text="가"),),
+                             page_marks=marks)
+
+    def made(body):
+        """본문 → `(블록, 안, 여는 쪽, 원천에 캐시)` 열."""
+        _, bounds = _pages.label(ir0.Document(body=body))
+        return [(b.block, b.inside, b.page,
+                 any(piece.startswith("page_marks[") for piece in _sources(b)))
+                for b in bounds]
+
+    broken = text(ir0.Run(text="가"), ir0.Break(kind="page"))
+    cached = text(marks=(0,))
+    table = ir0.Table(rows=(ir0.Row(cells=(ir0.Cell(blocks=(text(),)),)),))
+    for tag, body, want in (
+            ("Ⅰ", (broken, ir0.Paragraph(), cached),
+             [("body[1]", 0, 2, True)]),
+            ("Ⅱ", (broken, text(), cached),
+             [("body[1]", 0, 2, False), ("body[2]", 0, 3, True)]),
+            ("Ⅲ", (broken, ir0.Paragraph(), table, cached),
+             [("body[1]", 0, 2, False), ("body[3]", 0, 3, True)])):
+        got = made(body)
+        if got != want:
+            bad.append("증인%s — 경계가 %r 다 (기대 %r). **런 없는 문단 뒤의 "
+                       "캐시는 그 문단을 연 선언 경계의 기록이다**"
+                       % (tag, got, want))
+
+
 def marks(case: str, path: str, bad: list) -> None:
     """**쪽 표지 완전성** (F-28 · D-54).
 
@@ -698,6 +746,7 @@ def main(argv=()) -> int:
     witness_cache(bad)
     witness_tall(bad)
     witness_kind(bad)
+    witness_blank(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     for path in found:

@@ -180,6 +180,16 @@ def _paragraphs(block, row=None, cell=None, seq=None):
             yield from _paragraphs(inner, row, cell, seq)
 
 
+def _runless(block) -> bool:
+    """런이 없는 문단인가 — 쪽 시작을 적을 자리가 없다 (F-105).
+
+    IR₀ 에서 `inlines` 도 `page_marks` 도 없는 문단이다. 흔히 `sectPr` 만 든
+    빈 문단이다. 표와 `Sdt` 는 문단이 아니므로 아니다.
+    """
+    return (isinstance(block, ir0.Paragraph) and not block.inlines
+            and not block.page_marks)
+
+
 def _page_break_in(para: ir0.Paragraph) -> Tuple[int, bool]:
     """(문단 안 `w:br page` 수, 마지막 것 뒤에 글자가 있는가).
 
@@ -264,6 +274,25 @@ def _signals(doc: ir0.Document):
                     head[index].append(("cached", "%s[0]" % CACHE_EVIDENCE))
             if para.text.strip():
                 seen_text = True
+
+    # ── 빈 문단을 사이에 둔 선언 경계와 캐시를 하나로 접는다 (F-105) ──
+    #
+    # 선언 경계가 연 블록이 **런 없는 문단**이면 Word 는 그 쪽 시작을 거기
+    # 적지 못하고 **다음 런이 있는 블록 머리**에 캐시를 적는다. 그 캐시는
+    # 같은 쪽 시작의 기록이므로 선언 경계에 접는다 — 같은 블록 머리에서
+    # 선언이 이기는 것과 같은 결이다. 경계는 선언 자리에 남고 원천에 캐시가
+    # 더해진다. 사이에 표나 런 있는 문단이 있으면 접지 않고, 다음 블록 머리에
+    # 선언이 함께 있어도 접지 않는다 — 그 캐시는 그 선언의 기록이다
+    for index in range(size):
+        if not any(source == "schema" for source, _ in head[index]):
+            continue
+        later = index
+        while later < size and _runless(doc.body[later]):
+            later += 1
+        if (index < later < size and head[later]
+                and all(source == "cached" for source, _ in head[later])):
+            head[index].extend(head[later])
+            head[later] = []
     return head, body
 
 
