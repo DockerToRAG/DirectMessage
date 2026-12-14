@@ -107,7 +107,10 @@ WITNESS = (
     ("rOut", "hyperlink", "",                                   # (라)
      "https://standards.example.co.kr/GR-HS-0311", True),
 )
-# 파트 증인 — 되찾아야 하는 파트와 그 안의 글자
+# 파트 증인 — `(이름, 표시, 꼬리말 관계의 Target)`. 되찾아야 하는 파트와
+# 그 안의 글자는 아래 셋이다
+PARTS = (("abs", "가 절대", "/word/footer1.xml"),
+         ("rel", "나 상대", "footer1.xml"))
 PART_NAME = "word/footer1.xml"
 PART_KIND = "footer"
 PART_TEXT = "꼬리말 글자"
@@ -297,15 +300,14 @@ def targets(bad: list) -> None:
                        " (기대 %r · %r · %r · %r)"
                        % (rid, one.kind, one.path, one.url, one.external,
                           kind, path, url, external))
-    print("  %-18s %s" % ("증인 Target 4꼴",
+    print("  %-18s %s" % ("증인 Target %d꼴" % len(WITNESS),
                           " · ".join("%s→%s" % (r[0], r[2] or r[3])
                                      for r in rows)))
 
 
 def parts(bad: list) -> None:
     """증인 (가)·(나) — 그 관계로 **파트를 되찾는가** (F-40 의 증상)."""
-    for name, label, target in (("abs", "가 절대", "/word/footer1.xml"),
-                                ("rel", "나 상대", "footer1.xml")):
+    for name, label, target in PARTS:
         doc = parse.parse(_made(name, target))
         got = tuple((part.name, part.kind) for part in doc.parts)
         text = ""
@@ -340,8 +342,10 @@ def main() -> int:
     print()
     for line in bad:
         print("   %s" % line)
-    print("증인 — Target 4꼴 · 파트 2 · 미디어 %d · 어긋남 %d건"
-          % (len(MEDIA), len(bad)))
+    # 증인의 수는 증인 목록에서 센다 — 글자로 박으면 증인을 더하고 빼도
+    # 문구가 그대로 남는다 (Q-39)
+    print("증인 — Target %d꼴 · 파트 %d · 미디어 %d · 어긋남 %d건"
+          % (len(WITNESS), len(PARTS), len(MEDIA), len(bad)))
     print("참조 해결과 정답지 URL: %s" % ("전부 일치" if good else "불일치 있음"))
     return 0 if good and not bad else 1
 

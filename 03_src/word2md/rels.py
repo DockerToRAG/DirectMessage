@@ -11,11 +11,7 @@
     <a:blip r:embed="rImgA"/>            그림
     <w:hyperlink r:id="rLink">…          링크
 
-참조를 풀지 않으면 둘 다 미해결로 남는다. 실측:
-
-    Drawing.rid     22 건이 미해결 참조
-    Hyperlink.rid    3 건 — 그리고 이쪽이 더 심각하다
-
+참조를 풀지 않으면 둘 다 미해결로 남는다 — 그리고 링크 쪽이 더 심각하다.
 링크의 **글자와 URL 이 다르다.** `L1_spec02` 의 링크 글자는 `사내 표준 포털`
 이고 URL 은 `https://standards.example.co.kr/GR-HS-0311` 이다. 정답지는
 `[사내 표준 포털](https://standards.example.co.kr/GR-HS-0311)` 을 요구하는데,
@@ -23,8 +19,7 @@
 
 ## 내부와 외부를 가른다
 
-`TargetMode="External"` 이면 URL 이고, 없으면 패키지 안의 경로다. 실측: 외부
-대상이 문서마다 1 건이고 **전부 하이퍼링크**다. 내부 대상은 전부 미디어다.
+`TargetMode="External"` 이면 URL 이고, 없으면 패키지 안의 경로다.
 
 내부 경로는 `Target` 이 파트 기준 상대 경로(`media/fig1.png`)이므로 **패키지
 기준으로 정규화**한다 (`word/media/fig1.png`). 정규화하지 않으면 파트마다
@@ -41,9 +36,8 @@
     word/_rels/header1.xml.rels      ← L1_naive_spec 에 실제로 있다
     word/_rels/footnotes.xml.rels
 
-그래서 파트 이름으로 묶어 담는다. 실측상 **파트 안의 Drawing·Hyperlink 는
-0 건**이라 지금 쓰이는 것은 `document.xml.rels` 뿐이지만, 같은 코드를 파트마다
-적용하는 것이라 쓰이지 않는 분기가 아니다.
+그래서 파트 이름으로 묶어 담는다. 같은 코드를 파트마다 적용하는 것이라
+파트 하나만을 위한 분기가 아니다.
 """
 
 from __future__ import annotations
@@ -123,8 +117,7 @@ def _parse(blob: bytes, base: str) -> Dict[str, Target]:
             #
             # **`/` 로 시작하는 `Target` 은 이미 패키지 뿌리 기준이다** (OPC).
             # `base` 와 이으면 `word/word/footer1.xml` 이 되고 그 파일이
-            # 없으므로 `parse` 가 그 파트를 통째로 건너뛴다 (F-40 · 실측:
-            # 외부 1문서에서 파트 4개 · 원문 `w:p` 8개).
+            # 없으므로 `parse` 가 그 파트를 통째로 건너뛴다 (F-40).
             where = raw if raw.startswith("/") else posixpath.join(base, raw)
             path = posixpath.normpath(where).lstrip("/")
             out[rid] = Target(path=path, kind=kind)
