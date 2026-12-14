@@ -1,0 +1,413 @@
+# Q-20 · roundtrip 의 Math KNOWN — 원소로 가르기
+
+도구 `05_external/tools/q20_known.py` · 측정 전용 · 출력 그대로
+제품 묶음 해시 03_src 4a63134a3119f38a3a424b51f327c5774da9a4c3 · 검사기 묶음 해시 04_check 468e4cdbde1cb61c0ff0f4a29ac841e7bbbf8186
+경로 목록 sha256 d74b6f948e49c87bf214481353a6c031b9b8248596947ef6dfdd084ccf402b5b · 452줄 · 읽은 문서 450 · 읽기 실패 2
+   읽기 실패  05_external/data/pandoc/fixtures/alternate_document_path.docx  ValueError
+   읽기 실패  05_external/data/pandoc/repo/test/docx/alternate_document_path.docx  ValueError
+변환한 문서 31 (w:pict 뿌리 Math 또는 바이트 딸린 VML 이 있는 문서)
+
+## ① KNOWN 다시 재기 — 검사기와 같은 셈 (폭 = roundtrip.source − roundtrip.tally)
+
+   문서         원문 Math  IR₀ Math  폭    기록 폭  발화   IR₀ 뿌리 oMath · oMathPara · w:pict  폭 = −w:pict
+   tdf81345   0        10        -10  -10   F-4  0 · 0 · 10                         예
+   tdf164065  0        1         -1   -1    F-4  0 · 0 · 1                          예
+
+## ② 건별 — KNOWN 문서의 w:pict 뿌리 ir0.Math
+
+ #1  tdf81345 · word/document.xml · body[4]
+     앵커 글자    'Founded in 1999, OpiaVision is an embedded orig…'
+     원문 사슬    w:pict < w:r < w:p < w:body < w:document
+     바깥 원소    w:pict (w:r 직속 · mc:Fallback 밖)
+     안쪽 원소    v:shape(#_x0000_t202) > v:textbox
+     VML 원소     v:imagedata 0 · v:textbox 1 · v:shape 1
+     r:id         없음
+     글자         상자 1 · 문단 4 · 글자 있는 문단 2 · 글자 161 · 상자 안 표 1
+     to_latex     빈 글자
+     앵커 라벨    formula/inline (m:oMath) · 태그 formula
+     포장 빼면    text/ (선언 없음) · 태그 text
+     출력 범위    나간다 (본문 · 각주 · 미주)
+     성질         글상자 · 글자 있음
+
+ #2  tdf81345 · word/document.xml · body[33]
+     앵커 글자    '“When we decided to move from Red Hat Linux, we…'
+     원문 사슬    w:pict < w:r < w:p < w:body < w:document
+     바깥 원소    w:pict (w:r 직속 · mc:Fallback 밖)
+     안쪽 원소    v:shape(#_x0000_t202) > v:textbox
+     VML 원소     v:imagedata 0 · v:textbox 1 · v:shape 1
+     r:id         없음
+     글자         상자 1 · 문단 4 · 글자 있는 문단 2 · 글자 217 · 상자 안 표 1
+     to_latex     빈 글자
+     앵커 라벨    formula/inline (m:oMath) · 태그 formula
+     포장 빼면    text/ (선언 없음) · 태그 text
+     출력 범위    나간다 (본문 · 각주 · 미주)
+     성질         글상자 · 글자 있음
+
+ #3  tdf81345 · word/document.xml · body[74]
+     앵커 글자    'Microsoft Visual Studio 2005'
+     원문 사슬    w:pict < w:r < w:p < w:body < w:document
+     바깥 원소    w:pict (w:r 직속 · mc:Fallback 밖)
+     안쪽 원소    v:shape(#_x0000_t202) > v:textbox
+     VML 원소     v:imagedata 0 · v:textbox 1 · v:shape 1
+     r:id         없음
+     글자         상자 1 · 문단 12 · 글자 있는 문단 10 · 글자 197 · 상자 안 표 1
+     to_latex     빈 글자
+     앵커 라벨    — (블록 라벨 없음) · 태그 heading
+     포장 빼면    — (블록 라벨 없음) · 태그 heading
+     출력 범위    나간다 (본문 · 각주 · 미주)
+     성질         글상자 · 글자 있음
+
+ #4  tdf81345 · word/document.xml · body[74]
+     앵커 글자    'Microsoft Visual Studio 2005'
+     원문 사슬    w:pict < w:r < w:p < w:body < w:document
+     바깥 원소    w:pict (w:r 직속 · mc:Fallback 밖)
+     안쪽 원소    v:shape(#_x0000_t202) > v:textbox
+     VML 원소     v:imagedata 0 · v:textbox 1 · v:shape 1
+     r:id         없음
+     글자         상자 1 · 문단 5 · 글자 있는 문단 2 · 글자 488 · 상자 안 표 1
+     to_latex     빈 글자
+     앵커 라벨    — (블록 라벨 없음) · 태그 heading
+     포장 빼면    — (블록 라벨 없음) · 태그 heading
+     출력 범위    나간다 (본문 · 각주 · 미주)
+     성질         글상자 · 글자 있음
+
+ #5  tdf81345 · word/document.xml · body[74]
+     앵커 글자    'Microsoft Visual Studio 2005'
+     원문 사슬    w:pict < w:r < w:p < w:body < w:document
+     바깥 원소    w:pict (w:r 직속 · mc:Fallback 밖)
+     안쪽 원소    v:shape(#_x0000_t202) > v:textbox
+     VML 원소     v:imagedata 0 · v:textbox 1 · v:shape 1
+     r:id         w:hyperlink/@r:id=rId9 → hyperlink http://www.microsoft.com 외부
+                  w:hyperlink/@r:id=rId10 → hyperlink http://www.opiavision.com 외부
+     글자         상자 1 · 문단 3 · 글자 있는 문단 3 · 글자 669 · 상자 안 표 0
+     to_latex     빈 글자
+     앵커 라벨    — (블록 라벨 없음) · 태그 heading
+     포장 빼면    — (블록 라벨 없음) · 태그 heading
+     출력 범위    나간다 (본문 · 각주 · 미주)
+     성질         글상자 · 글자 있음
+
+ #6  tdf81345 · word/header1.xml · word/header1.xml[0].r2c1[0]
+     앵커 글자    ''
+     원문 사슬    w:pict < w:r < w:p < w:tc < w:tr < w:tbl < w:hdr
+     바깥 원소    w:pict (w:r 직속 · mc:Fallback 밖)
+     안쪽 원소    v:shape(#_x0000_t202) > v:textbox
+     VML 원소     v:imagedata 0 · v:textbox 1 · v:shape 1
+     r:id         없음
+     글자         상자 1 · 문단 1 · 글자 있는 문단 0 · 글자 0 · 상자 안 표 0
+     to_latex     빈 글자
+     앵커 라벨    formula/inline (m:oMath) · 태그 formula
+     포장 빼면    artifact/empty (인라인 없음) · 태그 artifact
+     출력 범위    나가지 않는다 (header · D-140)
+     성질         글상자 · 글자 없음
+
+ #7  tdf81345 · word/header1.xml · word/header1.xml[0].r3c2[0]
+     앵커 글자    ''
+     원문 사슬    w:pict < w:r < w:p < w:tc < w:tr < w:tbl < w:hdr
+     바깥 원소    w:pict (w:r 직속 · mc:Fallback 밖)
+     안쪽 원소    v:shape(#_x0000_t202) > v:textbox
+     VML 원소     v:imagedata 0 · v:textbox 1 · v:shape 1
+     r:id         없음
+     글자         상자 1 · 문단 1 · 글자 있는 문단 0 · 글자 0 · 상자 안 표 0
+     to_latex     빈 글자
+     앵커 라벨    formula/inline (m:oMath) · 태그 formula
+     포장 빼면    artifact/empty (인라인 없음) · 태그 artifact
+     출력 범위    나가지 않는다 (header · D-140)
+     성질         글상자 · 글자 없음
+
+ #8  tdf81345 · word/header2.xml · word/header2.xml[0]
+     앵커 글자    ''
+     원문 사슬    w:pict < w:r < w:p < w:hdr
+     바깥 원소    w:pict (w:r 직속 · mc:Fallback 밖)
+     안쪽 원소    v:line
+     VML 원소     v:imagedata 0 · v:line 1
+     r:id         없음
+     글자         상자 0 · 문단 0 · 글자 있는 문단 0 · 글자 0 · 상자 안 표 0
+     to_latex     빈 글자
+     앵커 라벨    formula/inline (m:oMath) · 태그 formula
+     포장 빼면    artifact/empty (인라인 없음) · 태그 artifact
+     출력 범위    나가지 않는다 (header · D-140)
+     성질         그려진 도형
+
+ #9  tdf81345 · word/header2.xml · word/header2.xml[0]
+     앵커 글자    ''
+     원문 사슬    w:pict < w:r < w:p < w:hdr
+     바깥 원소    w:pict (w:r 직속 · mc:Fallback 밖)
+     안쪽 원소    v:shape(#_x0000_t202) > v:textbox
+     VML 원소     v:imagedata 0 · v:textbox 1 · v:shape 1
+     r:id         없음
+     글자         상자 1 · 문단 1 · 글자 있는 문단 0 · 글자 0 · 상자 안 표 0
+     to_latex     빈 글자
+     앵커 라벨    formula/inline (m:oMath) · 태그 formula
+     포장 빼면    artifact/empty (인라인 없음) · 태그 artifact
+     출력 범위    나가지 않는다 (header · D-140)
+     성질         글상자 · 글자 없음
+
+ #10  tdf81345 · word/header2.xml · word/header2.xml[0]
+     앵커 글자    ''
+     원문 사슬    w:pict < w:r < w:p < w:hdr
+     바깥 원소    w:pict (w:r 직속 · mc:Fallback 밖)
+     안쪽 원소    v:shape(#_x0000_t202) > v:textbox
+     VML 원소     v:imagedata 0 · v:textbox 1 · v:shape 1
+     r:id         없음
+     글자         상자 1 · 문단 1 · 글자 있는 문단 0 · 글자 0 · 상자 안 표 0
+     to_latex     빈 글자
+     앵커 라벨    formula/inline (m:oMath) · 태그 formula
+     포장 빼면    artifact/empty (인라인 없음) · 태그 artifact
+     출력 범위    나가지 않는다 (header · D-140)
+     성질         글상자 · 글자 없음
+
+ #11  tdf164065 · word/document.xml · body[0]
+     앵커 글자    ''
+     원문 사슬    w:pict < w:r < w:p < w:body < w:document
+     바깥 원소    w:pict (w:r 직속 · mc:Fallback 밖)
+     안쪽 원소    v:group[v:shape(#_x0000_t75) · v:shape(#_x0000_t202) > v:textbox]
+     VML 원소     v:imagedata 0 · v:textbox 1 · v:group 1 · v:shape 2
+     r:id         없음
+     글자         상자 1 · 문단 9 · 글자 있는 문단 8 · 글자 8 · 상자 안 표 1
+     to_latex     빈 글자
+     앵커 라벨    formula/inline (m:oMath) · 태그 formula
+     포장 빼면    artifact/empty (인라인 없음) · 태그 artifact
+     출력 범위    나간다 (본문 · 각주 · 미주)
+     성질         글상자 · 글자 있음
+
+### 건별 요약
+
+   #   문서         파트            블록 경로                        안쪽 원소                                         r:id  글자   성질
+   1   tdf81345   document.xml  body[4]                      v:shape(#_x0000_t202) > v:textbox             0     161  글상자 · 글자 있음
+   2   tdf81345   document.xml  body[33]                     v:shape(#_x0000_t202) > v:textbox             0     217  글상자 · 글자 있음
+   3   tdf81345   document.xml  body[74]                     v:shape(#_x0000_t202) > v:textbox             0     197  글상자 · 글자 있음
+   4   tdf81345   document.xml  body[74]                     v:shape(#_x0000_t202) > v:textbox             0     488  글상자 · 글자 있음
+   5   tdf81345   document.xml  body[74]                     v:shape(#_x0000_t202) > v:textbox             2     669  글상자 · 글자 있음
+   6   tdf81345   header1.xml   word/header1.xml[0].r2c1[0]  v:shape(#_x0000_t202) > v:textbox             0     0    글상자 · 글자 없음
+   7   tdf81345   header1.xml   word/header1.xml[0].r3c2[0]  v:shape(#_x0000_t202) > v:textbox             0     0    글상자 · 글자 없음
+   8   tdf81345   header2.xml   word/header2.xml[0]          v:line                                        0     0    그려진 도형
+   9   tdf81345   header2.xml   word/header2.xml[0]          v:shape(#_x0000_t202) > v:textbox             0     0    글상자 · 글자 없음
+   10  tdf81345   header2.xml   word/header2.xml[0]          v:shape(#_x0000_t202) > v:textbox             0     0    글상자 · 글자 없음
+   11  tdf164065  document.xml  body[0]                      v:group[v:shape(#_x0000_t75) · v:shape(#_x00  0     8    글상자 · 글자 있음
+
+   성질별  그림 0 · 글상자 · 글자 있음 6 · 글상자 · 글자 없음 4 · 그림+글상자 0 · 그려진 도형 1 · 합 11
+
+## ③ 세 갈래 (§6.6) — KNOWN 문서의 상자 글자, 값으로 센다
+
+ #1  tdf81345 body[4]
+   상자 안  원문 s  출력 o  갈래  품은 조각  조각 (첫 값)
+   1     2     2     1번         “All our core products are now running on the W…
+   1     2     2     1번         Clive Swatton, Director, OpiaVision
+   합 — 조각 0번 0 · 1번 2 · 2번 이상 0 · 값 없음 0 / 글자 0번 0 · 1번 161 · 2번 이상 0 · 값 없음 0
+
+ #2  tdf81345 body[33]
+   상자 안  원문 s  출력 o  갈래  품은 조각  조각 (첫 값)
+   1     1     1     1번         “Since moving to Windows CE, I’ve discovered ju…
+   1     1     1     1번         David Douglas, Director, OpiaVision
+   합 — 조각 0번 0 · 1번 2 · 2번 이상 0 · 값 없음 0 / 글자 0번 0 · 1번 217 · 2번 이상 0 · 값 없음 0
+
+ #3  tdf81345 body[74]
+   상자 안  원문 s  출력 o  갈래  품은 조각  조각 (첫 값)
+   1     1     1     1번         Software and Services
+   1     1     1     1번         Products
+   1     1     1     1번         Microsoft Visual C++ .NET
+   1     1     1     1번         Microsoft Visual Studio .NET 2003
+   1     1     1     1번         Microsoft Windows CE 5.0
+   1     1     1     1번         Microsoft Windows XP
+   1     1     1     1번         Hardware
+   1     1     1     1번         2x Dell 8200 servers
+   1     1     1     1번         1x Dell 4000 servers
+   1     1     1     1번         5x Generic P4 PCs
+   합 — 조각 0번 0 · 1번 10 · 2번 이상 0 · 값 없음 0 / 글자 0번 0 · 1번 197 · 2번 이상 0 · 값 없음 0
+
+ #4  tdf81345 body[74]
+   상자 안  원문 s  출력 o  갈래  품은 조각  조각 (첫 값)
+   1     1     1     1번         © 2006 Microsoft Corporation. All rights reserv…
+   1     1     1     1번         Document published May 2006
+   합 — 조각 0번 0 · 1번 2 · 2번 이상 0 · 값 없음 0 / 글자 0번 0 · 1번 488 · 2번 이상 0 · 값 없음 0
+
+ #5  tdf81345 body[74]
+   상자 안  원문 s  출력 o  갈래  품은 조각  조각 (첫 값)
+   1     1     1     1번         For More Information
+   1     1     1     1번         For more information about Microsoft products a…
+   1     1     1     1번         For more information about OpiaVision products …
+   합 — 조각 0번 0 · 1번 3 · 2번 이상 0 · 값 없음 0 / 글자 0번 0 · 1번 669 · 2번 이상 0 · 값 없음 0
+
+ #6  tdf81345 word/header1.xml[0].r2c1[0] — 글자 없음 (조각 0 · 글자 0)
+
+ #7  tdf81345 word/header1.xml[0].r3c2[0] — 글자 없음 (조각 0 · 글자 0)
+
+ #8  tdf81345 word/header2.xml[0] — 글자 없음 (조각 0 · 글자 0)
+
+ #9  tdf81345 word/header2.xml[0] — 글자 없음 (조각 0 · 글자 0)
+
+ #10  tdf81345 word/header2.xml[0] — 글자 없음 (조각 0 · 글자 0)
+
+ #11  tdf164065 body[0]
+   상자 안  원문 s  출력 o  갈래  품은 조각  조각 (첫 값)
+   4     4     4     1번         a
+   4     4     4     1번         b
+   합 — 조각 0번 0 · 1번 8 · 2번 이상 0 · 값 없음 0 / 글자 0번 0 · 1번 8 · 2번 이상 0 · 값 없음 0
+
+## ④ 포장 빼기 — w:pict 뿌리 ir0.Math 를 메모리에서 거른 변환
+
+   문서         md  미디어  바뀐 줄
+   tdf81345   같다  같다   0
+   tdf164065  같다  같다   0
+
+## ⑤ 전수 — 읽은 문서 450
+
+### 원소 수 — 파서가 읽는 파트(본문 + 파서가 찾은 파트) 의 mc:Fallback 밖 · 안 · 읽지 않는 파트
+
+   원소           읽는 파트 · Fallback 밖  읽는 파트 · Fallback 안  읽지 않는 파트
+   w:pict       53 (22문서)           548 (64문서)          2 (2문서)
+   v:textbox    20 (11문서)           406 (46문서)          4 (2문서)
+   v:imagedata  25 (18문서)           3 (1문서)             2 (2문서)
+   v:line       7 (5문서)             58 (14문서)           0 (0문서)
+
+   v:imagedata 의 r:id — Fallback 밖 r:id 있음 25 · Fallback 밖 r:id 없음 0 · Fallback 안 r:id 있음 3 · Fallback 안 r:id 없음 0 · 읽지 않는 파트 r:id 있음 2 · 읽지 않는 파트 r:id 없음 0
+   w:pict (읽는 파트 · Fallback 밖) 53 = ir0.Math 51 + 담기지 않음 2 (부모 — mc:Choice 2)
+      담기지 않음  05_external/data/pandoc/fixtures/textbox_image_duplicate_encoding.docx  mc:Choice 1
+      담기지 않음  05_external/data/pandoc/repo/test/docx/textbox_image_duplicate_encoding.docx  mc:Choice 1
+
+### w:pict → ir0.Math (KNOWN 과 같은 꼴) — 성질 × 출력 범위
+
+   성질           나가는 파트     안 나가는 파트  나감 00_test · 그 밖  안 나감 00_test · 그 밖
+   그림           8 (6문서)    2 (1문서)   0 · 8             0 · 2
+   글상자 · 글자 있음  9 (4문서)    3 (3문서)   6 · 3             0 · 3
+   글상자 · 글자 없음  2 (2문서)    4 (1문서)   0 · 2             4 · 0
+   그림+글상자       0 (0문서)    0 (0문서)   0 · 0             0 · 0
+   그려진 도형       19 (6문서)   4 (3문서)   0 · 19            1 · 3
+   합            38 (16문서)  13 (7문서)  6 · 32            5 · 8
+
+   w:pict 뿌리 Math 가 있는 문서 20 (00_test 2 · 그 밖 18)
+
+### 같은 꼴 건별 — 문서 · 블록 경로 · 안쪽 원소 · 성질 · 출력 범위
+
+   문서                                                                                                        블록 경로                        안쪽 원소                                                         성질           출력 범위
+   00_test/witness/tdf164065.docx                                                                            body[0]                      v:group[v:shape(#_x0000_t75) · v:shape(#_x0000_t202) > v:tex  글상자 · 글자 있음  나감
+   00_test/witness/tdf81345.docx                                                                             body[4]                      v:shape(#_x0000_t202) > v:textbox                             글상자 · 글자 있음  나감
+   00_test/witness/tdf81345.docx                                                                             body[33]                     v:shape(#_x0000_t202) > v:textbox                             글상자 · 글자 있음  나감
+   00_test/witness/tdf81345.docx                                                                             body[74]                     v:shape(#_x0000_t202) > v:textbox                             글상자 · 글자 있음  나감
+   00_test/witness/tdf81345.docx                                                                             body[74]                     v:shape(#_x0000_t202) > v:textbox                             글상자 · 글자 있음  나감
+   00_test/witness/tdf81345.docx                                                                             body[74]                     v:shape(#_x0000_t202) > v:textbox                             글상자 · 글자 있음  나감
+   00_test/witness/tdf81345.docx                                                                             word/header1.xml[0].r2c1[0]  v:shape(#_x0000_t202) > v:textbox                             글상자 · 글자 없음  안 나감 (header)
+   00_test/witness/tdf81345.docx                                                                             word/header1.xml[0].r3c2[0]  v:shape(#_x0000_t202) > v:textbox                             글상자 · 글자 없음  안 나감 (header)
+   00_test/witness/tdf81345.docx                                                                             word/header2.xml[0]          v:line                                                        그려진 도형       안 나감 (header)
+   00_test/witness/tdf81345.docx                                                                             word/header2.xml[0]          v:shape(#_x0000_t202) > v:textbox                             글상자 · 글자 없음  안 나감 (header)
+   00_test/witness/tdf81345.docx                                                                             word/header2.xml[0]          v:shape(#_x0000_t202) > v:textbox                             글상자 · 글자 없음  안 나감 (header)
+   05_external/data/docx-corpus/files/14908a53de2c26e28f122cc89c19ce57150e02050adf4c5ff4dc9edde6441e03.docx  word/header1.xml[0]          v:shape(#_x0000_t75) > v:imagedata                            그림           안 나감 (header)
+   05_external/data/docx-corpus/files/14908a53de2c26e28f122cc89c19ce57150e02050adf4c5ff4dc9edde6441e03.docx  word/header2.xml[0]          v:shape(#_x0000_t75) > v:imagedata                            그림           안 나감 (header)
+   05_external/data/docx-corpus/files/18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aaeee3b9c0e331229816bd.docx  body[5]                      v:group[v:rect · v:shape · v:rect · v:shape · v:rect · v:sha  그려진 도형       나감
+   05_external/data/docx-corpus/files/18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aaeee3b9c0e331229816bd.docx  body[21]                     v:shape(#_x0000_t202) > v:textbox                             글상자 · 글자 있음  나감
+   05_external/data/docx-corpus/files/18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aaeee3b9c0e331229816bd.docx  body[24]                     v:shape(#_x0000_t202) > v:textbox                             글상자 · 글자 있음  나감
+   05_external/data/docx-corpus/files/1f2668ba99b6b34a62f7c79ce4b09319e4400b1ee42cce3b2041515c1ef11c8e.docx  body[0].r1c0[0]              v:shape(#_x0000_t75) > v:imagedata                            그림           나감
+   05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx  body[5]                      v:line                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/33f8f96c177e828475c85a12282c17bc0eda14bf9fb263ae87358975c5c1106c.docx  word/footer1.xml[0]sdt[0]    v:group[v:shape(#_x0000_t202) > v:textbox · v:group[v:shape(  글상자 · 글자 있음  안 나감 (footer)
+   05_external/data/docx-corpus/files/5862793bc9058bb271da11a443e3583291475f5494e5e80c05d69718e410e6df.docx  word/footer2.xml[0]          v:rect                                                        그려진 도형       안 나감 (footer)
+   05_external/data/docx-corpus/files/5862793bc9058bb271da11a443e3583291475f5494e5e80c05d69718e410e6df.docx  word/header1.xml[1]          v:rect                                                        그려진 도형       안 나감 (header)
+   05_external/data/docx-corpus/files/6e6d444be20d085e4be6c811a4d4978318018f7a86d1bfe95431ed66397b7b4e.docx  body[0]                      v:shape(#_x0000_t75) > v:imagedata                            그림           나감
+   05_external/data/docx-corpus/files/6e6d444be20d085e4be6c811a4d4978318018f7a86d1bfe95431ed66397b7b4e.docx  body[63]                     v:shape(#_x0000_t75) > v:imagedata                            그림           나감
+   05_external/data/docx-corpus/files/6e6d444be20d085e4be6c811a4d4978318018f7a86d1bfe95431ed66397b7b4e.docx  body[91]                     v:shape(#_x0000_t75) > v:imagedata                            그림           나감
+   05_external/data/docx-corpus/files/70539a6c24b2f7c04ad117f5ae4d45ffde79d11a09b407195859fa2882b237af.docx  body[0].r1c0[0]              v:shape(#_x0000_t75) > v:imagedata                            그림           나감
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx  body[50]                     v:rect                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx  body[64]                     v:rect                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx  body[85]                     v:rect                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx  body[120]                    v:rect                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx  body[139]                    v:rect                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx  body[168]                    v:rect                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx  body[179]                    v:rect                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx  body[236]                    v:rect                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx  body[346]                    v:rect                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx  body[368]                    v:rect                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx  body[446]                    v:rect                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/a57732c3537d9d458a0f8b7b7c73a47e8c83e23f07b4ed4c90ecac290983d9d8.docx  body[35].r0c0[0]             v:shape(#_x0000_t75) > v:imagedata                            그림           나감
+   05_external/data/docx-corpus/files/ab781247fbae868b0cdd5fe019fbc209ec7ecd098880d0e389ac4c03963b0e96.docx  body[26]                     v:line                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/ab781247fbae868b0cdd5fe019fbc209ec7ecd098880d0e389ac4c03963b0e96.docx  body[28]                     v:line                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/ab781247fbae868b0cdd5fe019fbc209ec7ecd098880d0e389ac4c03963b0e96.docx  body[28]                     v:line                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/b0878cb800b5d83c26e1293a7a250439c32260745ccd7411b9f3ed0b324ac98d.docx  word/footer1.xml[0]          v:line                                                        그려진 도형       안 나감 (footer)
+   05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx  body[12]                     v:rect > v:textbox                                            글상자 · 글자 있음  나감
+   05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx  body[12]                     v:rect                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx  body[29]                     v:rect                                                        그려진 도형       나감
+   05_external/data/docx-corpus/files/f1dc64d49d4435f4839b7a758520dda668f93f1f39780a61855e2e6af8fff3b7.docx  body[1]                      v:rect                                                        그려진 도형       나감
+   05_external/data/pandoc/fixtures/image_vml.docx                                                           body[2]                      v:rect > v:imagedata                                          그림           나감
+   05_external/data/pandoc/fixtures/image_vml.docx                                                           word/footer1.xml[0]          v:rect > v:textbox                                            글상자 · 글자 있음  안 나감 (footer)
+   05_external/data/pandoc/fixtures/textbox_image.docx                                                       body[2]                      v:shape > v:textbox                                           글상자 · 글자 없음  나감
+   05_external/data/pandoc/repo/test/docx/image_vml.docx                                                     body[2]                      v:rect > v:imagedata                                          그림           나감
+   05_external/data/pandoc/repo/test/docx/image_vml.docx                                                     word/footer1.xml[0]          v:rect > v:textbox                                            글상자 · 글자 있음  안 나감 (footer)
+   05_external/data/pandoc/repo/test/docx/textbox_image.docx                                                 body[2]                      v:shape > v:textbox                                           글상자 · 글자 없음  나감
+
+### 검사기 셈의 Math 폭 — 폭 ≠ 0 이거나 w:pict 뿌리 Math 가 있는 문서
+
+   문서                                                                                                        원문  IR₀  폭    w:pict 뿌리  폭 = −w:pict
+   00_test/witness/tdf164065.docx                                                                            0   1    -1   1          예
+   00_test/witness/tdf81345.docx                                                                             0   10   -10  10         예
+   05_external/data/docx-corpus/files/14908a53de2c26e28f122cc89c19ce57150e02050adf4c5ff4dc9edde6441e03.docx  0   2    -2   2          예
+   05_external/data/docx-corpus/files/18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aaeee3b9c0e331229816bd.docx  0   3    -3   3          예
+   05_external/data/docx-corpus/files/1f2668ba99b6b34a62f7c79ce4b09319e4400b1ee42cce3b2041515c1ef11c8e.docx  0   1    -1   1          예
+   05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx  0   1    -1   1          예
+   05_external/data/docx-corpus/files/33f8f96c177e828475c85a12282c17bc0eda14bf9fb263ae87358975c5c1106c.docx  0   1    -1   1          예
+   05_external/data/docx-corpus/files/5862793bc9058bb271da11a443e3583291475f5494e5e80c05d69718e410e6df.docx  0   2    -2   2          예
+   05_external/data/docx-corpus/files/6e6d444be20d085e4be6c811a4d4978318018f7a86d1bfe95431ed66397b7b4e.docx  0   3    -3   3          예
+   05_external/data/docx-corpus/files/70539a6c24b2f7c04ad117f5ae4d45ffde79d11a09b407195859fa2882b237af.docx  0   1    -1   1          예
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx  0   11   -11  11         예
+   05_external/data/docx-corpus/files/a57732c3537d9d458a0f8b7b7c73a47e8c83e23f07b4ed4c90ecac290983d9d8.docx  0   1    -1   1          예
+   05_external/data/docx-corpus/files/ab781247fbae868b0cdd5fe019fbc209ec7ecd098880d0e389ac4c03963b0e96.docx  0   3    -3   3          예
+   05_external/data/docx-corpus/files/b0878cb800b5d83c26e1293a7a250439c32260745ccd7411b9f3ed0b324ac98d.docx  0   1    -1   1          예
+   05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx  0   3    -3   3          예
+   05_external/data/docx-corpus/files/f1dc64d49d4435f4839b7a758520dda668f93f1f39780a61855e2e6af8fff3b7.docx  0   1    -1   1          예
+   05_external/data/pandoc/fixtures/image_vml.docx                                                           0   2    -2   2          예
+   05_external/data/pandoc/fixtures/textbox_image.docx                                                       0   1    -1   1          예
+   05_external/data/pandoc/repo/test/docx/image_vml.docx                                                     0   2    -2   2          예
+   05_external/data/pandoc/repo/test/docx/textbox_image.docx                                                 0   1    -1   1          예
+
+   폭 ≠ 0 문서 20 · 그 가운데 폭 = −w:pict 20 · 폭 = 0 인데 w:pict 뿌리가 있는 문서 0
+
+### 세 갈래 — 나가는 파트의 글자 있는 VML 글상자 전부 (값으로)
+
+   상자 9 · 문서 4
+   조각 0번 0 · 1번 30 · 2번 이상 0 · 값 없음 0
+   글자 0번 0 · 1번 1748 · 2번 이상 0 · 값 없음 0
+
+### 포장 빼기 — w:pict 뿌리 ir0.Math 가 있는 문서 전부
+
+   문서 20 · md 같다 18 · 미디어 같다 20 · 묶기만 뺀 변환의 md 가 포장 빼기와 같다 20
+
+   출력이 바뀐 문서  05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx  (바뀐 줄 4)
+      -**Additional Student Support**
+      -
+      -## Special Education Services
+      +## Additional Student Support Special Education Services
+
+   출력이 바뀐 문서  05_external/data/docx-corpus/files/f1dc64d49d4435f4839b7a758520dda668f93f1f39780a61855e2e6af8fff3b7.docx  (바뀐 줄 4)
+      -## The 88th Annual Meeting of the American Association of Physical Anthropologists (2019)
+      -
+      -## The application of histomorphometry to puberty in the archaeological record
+      +## The 88th Annual Meeting of the American Association of Physical Anthropologists (2019) The application of histomorphometry to puberty in the archaeological…
+
+   앵커 문단의 블록 라벨 — 지금 → 포장 빼면
+
+   지금                 포장 빼면                앵커 문단
+   formula/inline     artifact/empty       21
+   formula/inline     artifact/page_break  1
+   formula/inline     figure/              2
+   formula/inline     text/                8
+   formula/inline     —                    1
+   list_item/ordered  list_item/ordered    1
+   —                  —                    11
+
+   글자 문단 · 빈 문단 밖으로 옮기는 앵커 — 태그까지
+
+   문서                                                                                                        블록 경로      지금              포장 빼면                태그 지금    태그 포장 빼면
+   05_external/data/docx-corpus/files/6e6d444be20d085e4be6c811a4d4978318018f7a86d1bfe95431ed66397b7b4e.docx  body[63]   formula/inline  artifact/page_break  formula  artifact
+   05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx  body[346]  formula/inline  —                    formula  heading
+   05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx  body[12]   formula/inline  figure/              formula  figure
+   05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx  body[29]   formula/inline  figure/              formula  figure
+
+## ⑥ F-4 분모 — 바이트가 딸린 VML (Q-04 의 규칙)
+
+   꼴       자리  표    OLEObject     건   문서
+   object  본문  표 밖  OLEObject 있음  13  9
+   object  파트  표 밖  OLEObject 있음  2   2
+   pict    본문  표 밖  —             5   3
+   pict    본문  표 안  —             3   3
+   pict    파트  표 밖  —             2   1
+
+   합 25건 · 18문서 (pict 10건 7문서 · object 15건 11문서)
+   pict   바이트의 출력 — 0번 10 · 1번 0 · 2번 이상 0 · 같은 파트를 가리키는 a:blip 0
+   object 바이트의 출력 — 0번 15 · 1번 0 · 2번 이상 0 · 같은 파트를 가리키는 a:blip 0
