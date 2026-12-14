@@ -1034,7 +1034,7 @@ tdf123054 | body[0] | artifact | empty | -
 tdf123054 | body[1] | artifact | empty | -
 tdf123054 | body[2] | heading | 1 | -
 tdf123054 | body[3] | heading | 1 | -
-tdf123054 | body[4] | heading | 1 | -
+tdf123054 | body[4] | text | - | -
 tdf123054 | body[5] | artifact | empty | -
 tdf123054 | body[6] | artifact | empty | -
 tdf123054 | body[7] | artifact | empty | -

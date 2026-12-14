@@ -42,10 +42,10 @@
 (다) 의 큰 쪽에는 **더 깊은 번호**를 줬다 — 키가 `(크기, 번호 깊이)` 의
 사전순이므로 크기가 이긴다. 키의 순서를 뒤집는 변이가 그 자리에서 깨진다.
 
-D-155 뒤로 (나) · (다) 의 문단은 **관계 신호(D)가 있어야** 확정이다. 큰 쪽
-뒤에 본문 문단을 하나 두어 D1 을 준다 — 없으면 바로 뒤의 같은 눈금 후보가
-D1 을 끊고 서식 서명도 혼자라 약함이 되어, 크기 순위를 재는 자리가 사라진다.
-작은 쪽 둘은 같은 서식 서명(D2)으로 확정이다.
+D-155 뒤로 (나) · (다) 의 문단은 **관계 신호(D)가 있어야** 확정이다. 셋 다
+번호 모양이나 크기가 달라 꼴이 혼자이므로(D-159) 저마다 뒤에 본문 문단을 두어
+D1 을 준다 — 없으면 바로 뒤의 같은 눈금 후보가 D1 을 끊거나 문서가 끝나 약함이
+되어, 크기 순위를 재는 자리가 사라진다.
 
 ## 증인 — **D-154** (굵게 + 점이 있는 번호)
 
@@ -57,19 +57,20 @@ D1 을 끊고 서식 서명도 혼자라 약함이 되어, 크기 순위를 재�
 
 ## 증인 — **D-155** (제목 후보와 세 등급 · 보충 넷 · 보충 둘째)
 
-선언 없는 문단은 후보 규칙과 관계 신호(D)로 등급을 받는다 — 확정은 제목,
-약함은 절을 열지 않는 굵은 문단(`**…**`), 그 밖은 문단이다. 문서 다섯에
-나눠 담는다 — 서식 서명(D2)이 문서 안에서 세어지므로 한 문서에 몰면 증인끼리
-D2 로 엮인다.
+선언 없는 문단은 등급을 받는다 — 확정은 제목, 약함은 절을 열지 않는 굵은
+문단(`**…**`), 그 밖은 문단이다. D-159 뒤로 등급은 **꼴**(번호 모양 × 서식
+서명)마다 한 번 매긴다. 문서 다섯에 나눠 담고, 등급 문서의 문단은 번호 모양
+이나 서식 서명을 서로 달리 두어 저마다 혼자인 꼴이다 — 꼴이 엮이면 한
+문단의 신호가 다른 문단의 등급을 정해 그 줄이 재는 것이 흐려진다.
 
-    등급        점 번호 + 굵게 + 뒤에 본문            → 확정 (D1)
-                점 번호 + keepNext · D 없음           → 약함 — `**…**` 를 ℓ 이 더한다
-                점 번호 + 굵게 · D 없음 · 작은 글자    → 약함 — `**` 를 겹치지 않는다
-                굵게 + 문장 아님(C3)만                → 아님 (보충 ②)
-                점 번호 + 직접 선언한 색(B3)만         → 아님 (보충 둘째)
-    목차        손으로 친 목차 항목과 같은 글자(A5)    → 확정
-                `_Toc` 책갈피(A4)                    → 확정
-    번호        스타일 사슬이 건 번호 + 큰 글자        → 아님 (보충 ③ — 실효 번호)
+    등급        점 번호 꼴 + 굵게 + 뒤에 본문         → 확정 (D1)
+                점 번호 꼴 + keepNext · D 없음        → 약함 — `**…**` 를 ℓ 이 더한다
+                점 번호 꼴 + 굵게 · D 없음 · 작은 글자 → 약함 — `**` 를 겹치지 않는다
+                굵게 + 번호 없음 · 본문 크기           → 아님 (보충 ② — 글자 신호 없음)
+                점 번호 꼴 + 직접 선언한 색(B3)만      → 아님 (보충 둘째)
+    목차        손으로 친 목차 항목과 같은 글자(A5)    → 확정 (문단 단위)
+                `_Toc` 책갈피(A4)                    → 확정 (문단 단위)
+    번호        스타일 사슬이 건 번호 + 큰 글자        → 아님 (보충 ③ — 자동 번호 꼴)
     각주        각주 안 큰 글자                       → 아님 (보충 ④)
     선언        숫자만인 선언 제목                    → 제목 그대로 (보충 ①)
 
@@ -82,6 +83,16 @@ D2 로 엮인다.
 `Статья` · `Глава` · `Раздел`)을 하나씩 굵게 두고 뒤에 본문을 둔다 → 넷 다
 확정. 대문자(`ARTICLE` · `ГЛАВА`)도 둔다 — 머리 낱말은 대소문자를 가리지
 않는다.
+
+## 증인 — **D-159** (꼴 단위 판정)
+
+선언 제목이 없는 문서 하나에 꼴 일곱을 담는다 — 같은 꼴의 긴 형제와 짧은
+형제가 한 등급 · 과반이 길면 아님 · 과반이 문장 끝이면 아님 · A4 문단은 꼴
+판정 밖에서 문단마다 · 문단 반대 증거(E6 그림)는 꼴과 무관하게 아님이고 꼴의
+통계에서 빠진다 · 구성원 과반의 keepNext 가 서식 증거(동률은 과반이 아니다) ·
+구성원 하나짜리 꼴 · 반대 증거로 막힌 꼴은 앞 제목의 D1 을 막지 않는다(보충
+셋째) · 같은 서식 서명(D2)만으로는 확정이 아니다(보충 셋째). 자동 번호 꼴이
+아님인 것은 D-155 번호 문서가 지킨다.
 
 ## 증인 — **F-114** (번호를 끈 문단)
 
@@ -98,8 +109,8 @@ D2 로 엮인다.
 ## 증인 — **F-115** (머리 낱말 꼴의 번호 이어짐)
 
 머리 낱말 꼴의 번호는 머리 낱말 뒤의 숫자(`РАЗДЕЛ 1`)이고 `제 N 장` 꼴은 낱말
-안의 숫자다. 붙어 있는 머리 낱말 후보 넷에 D1 · D2 를 주지 않고 번호 이어짐
-(D3)만 남긴다 → 넷 다 확정.
+안의 숫자다. 붙어 있는 머리 낱말 꼴 둘(구성원 둘씩)에 D1 을 주지 않고 이웃
+구성원 쌍의 번호 이어짐(D3)만 남긴다 → 넷 다 확정.
 
 사용법:
 
@@ -265,8 +276,9 @@ def _witness_doc() -> str:
 #     body[12]  sz 28 · 번호 없음      → 둘째
 #     body[13]  sz 32 · `1.1` (깊이 2) → 첫째 (크기가 번호보다 먼저다)
 #     body[15]  sz 28 · `1.1` (깊이 2) → 셋째 (같은 크기 · 번호가 더 깊다)
-# 셋 다 확정이다 (D-155) — body[13] 은 뒤의 본문 body[14] 로 D1, body[12] 와
-# body[15] 는 같은 서식 서명 (28 · 굵지 않음 · 앞 간격 없음)으로 D2 다
+# 셋 다 확정이다 — 번호 모양(번호 없음 · `1.1`)이나 크기가 달라 저마다 혼자인
+# 꼴(D-159)이고, 셋 다 D1 이다. body[13] 은 뒤의 본문 body[14], body[12] 는 뒤의
+# 더 깊은 눈금 후보(body[13])를 지나 body[14], body[15] 는 뒤의 본문 body[16]
 D134_EXPECT = (
     ("body[12]", 2, "inferred"),
     ("body[13]", 1, "inferred"),
@@ -290,10 +302,10 @@ STYLES_D134 = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 def _d134_doc() -> str:
     """D-134 증인 문서. **선언 제목이 하나도 없다.**
 
-    긴 문단 아홉이 본문 크기(`sz` 22)와 중위 길이를 정한다. 짧은 문단이
+    긴 문단 열이 본문 크기(`sz` 22)와 중위 길이를 정한다. 짧은 문단이
     일곱이므로 긴 문단이 그보다 많아야 중위값이 긴 문단의 길이가 되고
     짧은 문단이 모두 길이 관문을 지난다. 아홉째 긴 문단(body[14])은 큰 쪽
-    제목의 D1 이다 (D-155).
+    제목과 작은 쪽 제목의 D1, 열째(body[16])는 깊은 번호 제목의 D1 이다.
     """
     body = "".join(
         [_para(LONG, size=22) for _ in range(8)]                 # body[0..7]
@@ -306,6 +318,7 @@ def _d134_doc() -> str:
             _para("1.1 큰 쪽 제목", size=32),                      # body[13]
             _para(LONG, size=22),                                 # body[14]
             _para("1.1 같은 크기 깊은 번호 제목", size=28),           # body[15]
+            _para(LONG, size=22),                                 # body[16]
         ])
     where = _scratch()
     path = os.path.join(where, "d134.docx")
@@ -335,14 +348,15 @@ D154_NOT = (
 )
 # 크기 없는 추론 제목의 수준. 본문 크기는 `sz` 22 이다.
 #     body[8]   굵게 + `1.` · `sz` 20 (본문보다 작다)   → 셋째
-#     body[9]   굵게 + `2.` · 크기 없음 → 본문 크기   → 첫째
-#     body[10]  굵게 + `2.1` · 크기 없음 → 본문 크기  → 둘째 (번호가 깊다)
+#     body[10]  굵게 + `2.` · 크기 없음 → 본문 크기   → 첫째
+#     body[12]  굵게 + `2.1` · 크기 없음 → 본문 크기  → 둘째 (번호가 깊다)
 # 크기 없는 것을 가장 작은 쪽으로 두면 순서가 뒤집히고, 본문 크기로 보지
-# 않으면 크기 순위가 셈을 하지 못한다
+# 않으면 크기 순위가 셈을 하지 못한다. 셋은 크기나 번호 깊이가 달라 저마다
+# 혼자인 꼴이므로(D-159) 저마다 뒤에 본문 문단을 두어 D1 로 확정한다
 D154_SIZE_EXPECT = (
     ("body[8]", 3, "inferred"),
-    ("body[9]", 1, "inferred"),
-    ("body[10]", 2, "inferred"),
+    ("body[10]", 1, "inferred"),
+    ("body[12]", 2, "inferred"),
 )
 STYLES_PLAIN = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
                 '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
@@ -387,8 +401,11 @@ def _d154_size_doc() -> str:
         [_para(LONG, size=22) for _ in range(8)]                 # body[0..7]
         + [
             _para("1. 작은 굵은 제목", bold=True, size=20),        # body[8]
-            _para("2. 크기 없는 제목", bold=True),                 # body[9]
-            _para("2.1 크기 없는 깊은 제목", bold=True),           # body[10]
+            _para(LONG, size=22),                                 # body[9]
+            _para("2. 크기 없는 제목", bold=True),                 # body[10]
+            _para(LONG, size=22),                                 # body[11]
+            _para("2.1 크기 없는 깊은 제목", bold=True),           # body[12]
+            _para(LONG, size=22),                                 # body[13]
         ])
     where = _scratch()
     path = os.path.join(where, "d154_size.docx")
@@ -412,7 +429,8 @@ def _d154_size_doc() -> str:
 #     body[10]  Title 스타일 · 둘째 · 본문보다 큼         → 일반 문단 (②)
 #     body[11]  heading 1                                  → 본문 제목
 #     body[12]  Title 스타일 · 첫 본문 제목 뒤 · 큼       → 일반 문단 (②)
-#     body[13]  본문보다 큰 짧은 문단 · 문서 제목 뒤      → 추론 제목
+#     body[13]  본문보다 큰 짧은 문단 · 문서 제목 뒤      → 추론 제목 (뒤의
+#               본문 body[14] 가 D1 — 혼자인 꼴이라 D 가 없으면 약함이다)
 #
 # 일반 문단이 되는 Title 스타일 문단은 **본문보다 크게** 둔다 — 추론으로
 # 새어 들어가면 제목이 되어 이 증인이 깨진다. 수준은 상대값이다: 문서
@@ -450,6 +468,7 @@ def _d144_doc() -> str:
             _para("가 본문 제목", style="Heading1"),                 # body[11]
             _para("뒤 Title", style="Title", size=32),              # body[12]
             _para("뒤 추론 제목", size=32),                         # body[13]
+            _para(LONG, size=22),                                 # body[14]
         ])
     where = _scratch()
     path = os.path.join(where, "d144.docx")
@@ -701,15 +720,20 @@ def check_d144_blank(bad: list) -> None:
 
 # ── D-155 증인의 기댓값. **글자로 적는다** (AGENTS §6.5) ────────────────
 #
-# 등급 문서 (`_hc_grade_doc`). 선언 제목이 0 이고 본문 크기는 `sz` 22 다.
-#     body[8]   `1. 굵은 번호 절` 굵게 · sz 22     → 확정 — 점 번호(C1) + 굵게(B2) ·
-#               뒤의 본문 body[9] 가 D1
-#     body[10]  `굵은 머리 줄` 굵게 · sz 22        → 아님 — 글자 신호가 C3 하나뿐 (보충 ②)
-#     body[12]  `3. 색이 다른 번호 줄` 색 직접 선언 → 아님 — 서식 신호가 B3 하나뿐 (보충 둘째)
-#     body[14]  `7. 붙임 외톨이` keepNext · sz 22  → 약함 — 바로 뒤가 같은 눈금 후보라 D1 이
-#               없고, 서식 서명(22 · 굵지 않음)이 혼자이고, 번호가 1 · 9 와 1 차이가 아니다
-#     body[15]  `9. 굵은 외톨이` 굵게 · sz 20      → 약함 — 문서 끝이라 D1 이 없고, 서명
-#               (20 · 굵게)이 혼자이고, 번호가 7 과 2 차이다
+# 등급 문서 (`_hc_grade_doc`). 선언 제목이 0 이고 본문 크기는 `sz` 22 다. 다섯
+# 문단은 번호 모양이나 서식 서명이 서로 달라 저마다 혼자인 꼴이다 (D-159).
+#     body[8]   `1. 굵은 번호 절` 굵게 · sz 22       → 확정 — 점 번호 꼴 + 굵게(꼴의 서식
+#               증거) · 뒤의 본문 body[9] 가 D1
+#     body[10]  `굵은 머리 줄` 굵게 · sz 22          → 아님 — 번호 없는 꼴이고 본문보다 크지
+#               않다. 문장 아님(C3)은 후보를 만들지 않는다 (보충 ②)
+#     body[12]  `3. 색이 다른 번호 줄` 색 직접 선언   → 아님 — 서식이 B3 하나뿐이고 B3 은 꼴의
+#               서식 증거가 아니다 (보충 둘째)
+#     body[14]  `7.1 붙임 외톨이` keepNext · sz 22  → 약함 — 구성원 과반(1/1)의 keepNext 가
+#               서식 증거 · 바로 뒤가 같거나 위인 눈금의 후보라 D1 이 없고, 쌍이 없다
+#     body[15]  `9. 굵은 외톨이` 굵게 · sz 20        → 약함 — 문서 끝이라 D1 이 없고 쌍이 없다
+# body[14] 를 `7.` 이 아니라 `7.1` 로 둔 것은 body[12] 와 꼴을 가르려는 것이다 —
+# 같은 꼴(점 번호 한 마디 · 22 · 굵지 않음)이면 keepNext 가 1/2 로 과반이 아니어서
+# 둘 다 아님이 되고, 이 줄이 재던 "약함에 `**` 를 더한다" 가 사라진다.
 # 약함은 제목 라벨이 아니다 — 절을 열지 않고 `**글자**` 로 나간다. body[15] 는
 # 이미 굵으므로 `**` 를 겹치지 않는다. 수준은 크기 순위이고 제목이 하나뿐이다
 HC_HEADINGS = (("body[8]", 1, "inferred"),)
@@ -730,7 +754,7 @@ HC_TAGS = (
 )
 # 출력의 제목 줄 전부와 약함 두 줄
 HC_HEAD_LINES = ("## 1. 굵은 번호 절",)
-HC_WEAK_LINES = ("**7. 붙임 외톨이**", "**9. 굵은 외톨이**")
+HC_WEAK_LINES = ("**7.1 붙임 외톨이**", "**9. 굵은 외톨이**")
 
 # 목차 문서 (`_hc_toc_doc`).
 #     body[8..10]  `가. 머리⇥3` · `나. 둘째⇥5` · `다. 셋째⇥7` — 손으로 친 목차 줄 셋
@@ -741,7 +765,8 @@ HC_TOC_HEADINGS = (("body[12]", 1, "inferred"), ("body[14]", 1, "inferred"))
 
 # 번호 문서 (`_hc_number_doc`). 스타일 `Num Body` 가 `numPr` 을 건다 — 문단은
 # 번호를 직접 선언하지 않는다.
-#     body[8]  `큰 번호 항목` sz 32 · 스타일 사슬 번호 → 아님 — 실효 번호 문단(X3 · 보충 ③)
+#     body[8]  `큰 번호 항목` sz 32 · 스타일 사슬 번호 → 아님 — 실효 번호(보충 ③)의 자동
+#              번호 꼴은 본문보다 커도 후보가 아니다 (D-159 · 지시문 2-3 의 2)
 # 제목 라벨이 하나도 없다
 HC_NUMBER_HEADINGS = ()
 
@@ -801,7 +826,7 @@ def _hc_grade_doc() -> str:
             _para(LONG, size=22),                                  # body[11]
             _para("3. 색이 다른 번호 줄", color="FF0000", size=22),   # body[12]
             _para(LONG, size=22),                                  # body[13]
-            _para("7. 붙임 외톨이", keep=True, size=22),             # body[14]
+            _para("7.1 붙임 외톨이", keep=True, size=22),            # body[14]
             _para("9. 굵은 외톨이", bold=True, size=20),             # body[15]
         ])
     return _write("hc_grade.docx", body, STYLES_PLAIN)
@@ -909,10 +934,10 @@ def _words_doc() -> str:
 
 # 번호 끈 문서 (`_numid0_doc` · F-114). 스타일 `Num Body` 가 `numPr` 을 걸고
 # 문단이 직접 `numPr` 로 그 번호를 끈다 — `numId` 0 과 `numId` 없음(빈 값).
-# 목록 판정(`blocks.classify`)이 그 둘을 번호로 세지 않으므로 X3 도 걸지
-# 않는다 (D-155 보충 ③ — 목록 판정과 같은 눈).
-#     body[8]   `번호 끈 큰 항목` numId 0 · sz 32    → 확정 — B1 · 뒤의 본문이 D1
-#     body[10]  `번호 빈 큰 항목` numId 없음 · sz 32 → 확정 — 같다
+# 목록 판정(`blocks.classify`)이 그 둘을 번호로 세지 않으므로 X3 도 걸지 않고
+# 자동 번호 꼴도 아니다 (D-155 보충 ③ — 목록 판정과 같은 눈 · D-159).
+#     body[8]   `번호 끈 큰 항목` numId 0 · sz 32    → 확정 — 본문보다 큰 꼴 · 뒤의 본문이 D1
+#     body[10]  `번호 빈 큰 항목` numId 없음 · sz 32 → 확정 — 같은 꼴이다
 # 스타일 사슬 번호를 끄지 않은 큰 문단이 아님인 것은 번호 문단 증인이 지킨다
 NUMID0_HEADINGS = (("body[8]", 1, "inferred"), ("body[10]", 1, "inferred"))
 
@@ -972,17 +997,18 @@ def _dup_doc() -> str:
 
 # 머리 낱말 번호 문서 (`_head_number_doc` · F-115). 머리 낱말 꼴의 번호는 머리
 # 낱말 뒤의 숫자(`РАЗДЕЛ 1` → 1)이고 `제 N 장` 꼴은 낱말 안의 숫자다. 넷 다
-# 굵게(B2) + 머리 낱말(C4) 후보이고 서로 붙어 있어 D1 이 없다 — 바로 뒤가 같은
-# 눈금 후보이거나 문서 끝이다. 크기를 넷 다 달리 두어 서식 서명이 혼자라 D2 도
-# 없다. 남는 관계는 번호 이어짐(D3)뿐이다.
-#     body[8]   `РАЗДЕЛ 1` sz 22     → 확정 — 뒤의 `РАЗДЕЛ 2` 와 1 · 2
-#     body[9]   `РАЗДЕЛ 2` sz 20     → 확정
-#     body[10]  `제 7 장 총칙` sz 18  → 확정 — 앞의 2 와는 이어지지 않고 뒤의 8 과 이어진다
-#     body[11]  `제 8 장 보칙` sz 16  → 확정
-# 선언 제목이 없어 수준은 크기 순위다 (22 · 20 · 18 · 16 → 1 · 2 · 3 · 4)
-HEAD_NUMBER_HEADINGS = (("body[8]", 1, "inferred"), ("body[9]", 2, "inferred"),
-                        ("body[10]", 3, "inferred"),
-                        ("body[11]", 4, "inferred"))
+# 굵게 · sz 22 이고 머리 낱말이 같은 둘씩 한 꼴이다(머리 낱말이 다르면 다른 꼴 —
+# D-159). 굵게가 꼴의 서식 증거라 두 꼴 다 후보다. 넷이 서로 붙어 있어 D1 이
+# 없다 — 바로 뒤가 같은 눈금 후보이거나 문서 끝이다. 같은 서식 서명(D2)은 쓰지
+# 않으므로 남는 관계는 이웃 구성원 쌍의 번호 이어짐(D3)뿐이다.
+#     body[8]   `РАЗДЕЛ 1`     → 확정 — 쌍 (1, 2) 가 이어진다 (1/1)
+#     body[9]   `РАЗДЕЛ 2`     → 확정
+#     body[10]  `제 7 장 총칙`  → 확정 — 쌍 (7, 8) 이 이어진다 (1/1)
+#     body[11]  `제 8 장 보칙`  → 확정
+# 선언 제목이 없어 수준은 크기 순위다 — 넷 다 같은 크기 · 번호 세그먼트 없음
+HEAD_NUMBER_HEADINGS = (("body[8]", 1, "inferred"), ("body[9]", 1, "inferred"),
+                        ("body[10]", 1, "inferred"),
+                        ("body[11]", 1, "inferred"))
 
 
 def _head_number_doc() -> str:
@@ -991,11 +1017,136 @@ def _head_number_doc() -> str:
         [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
         + [
             _para("РАЗДЕЛ 1", bold=True, size=22),                # body[8]
-            _para("РАЗДЕЛ 2", bold=True, size=20),                # body[9]
-            _para("제 7 장 총칙", bold=True, size=18),              # body[10]
-            _para("제 8 장 보칙", bold=True, size=16),              # body[11]
+            _para("РАЗДЕЛ 2", bold=True, size=22),                # body[9]
+            _para("제 7 장 총칙", bold=True, size=22),              # body[10]
+            _para("제 8 장 보칙", bold=True, size=22),              # body[11]
         ])
     return _write("head_number.docx", body, STYLES_PLAIN)
+
+
+# ── D-159 꼴 증인의 기댓값. **글자로 적는다** (AGENTS §6.5) ─────────────
+#
+# 꼴 문서 (`_class_doc`). 선언 제목이 0 이고 본문 크기는 `sz` 22 · 본문 중위
+# 길이는 `LONG` 의 길이다(긴 문단이 과반이다). 꼴 = 번호 모양 × 서식 서명이고
+# 판정은 꼴마다 한 번 · 구성원 모두에 같다. 과반은 절반을 넘는 것이다.
+#
+#   꼴 P — 점 번호 두 마디 · 굵게 (꼴의 서식 증거)
+#     body[10]  `1.1 짧은 조항`         → 확정
+#     body[12]  `1.2 ` + 긴 문장        → 확정 — 본문 중위보다 길어도 꼴이 정한다
+#     body[14]  `1.3 짧은 조항`         → 확정 — 셋 다 뒤에 본문(D1 3/3) · 길다 1/3 ·
+#                                         문장 끝 1/3
+#     body[16]  `1.4 …이다.` + 그림     → 아님 — 문단 반대 증거(E6) · 꼴 통계에서 뺀다
+#     body[18]  `1.5 …이다.` + 그림     → 아님 — 같다. 둘을 통계에 넣으면 문장 끝이
+#                                         3/5 로 과반이 되어 P 가 막힌다
+#   꼴 Q — 점 번호 세 마디 · 굵게
+#     body[20]  `2.1.1 ` + 긴 이름      → 아님 — 길다 2/3 로 과반 (꼴의 반대 증거)
+#     body[22]  `2.1.2 ` + 긴 이름      → 아님
+#     body[24]  `2.1.3 짧은 줄`         → 아님 — 짧아도 꼴이 정한다
+#     body[26]  `2.1.4 책갈피 조항` + `_Toc` 책갈피 → 확정 — A4 문단은 꼴 판정 밖에서
+#               문단마다(뒤의 본문이 D1). 통계에 넣으면 길다가 2/4 로 Q 가 열린다
+#   꼴 K — 점 번호 두 마디 · 굵지 않음 (서식 서명에 서식 증거가 없다)
+#     body[28]  `5.1 붙임 조항` keepNext  → 확정 — keepNext 2/3 이 과반이라 서식 증거
+#     body[30]  `5.2 붙임 조항` keepNext  → 확정
+#     body[32]  `5.3 붙임 없는 조항`      → 확정 — keepNext 가 없어도 꼴이 정한다
+#   꼴 T — 점 번호 세 마디 · 굵지 않음
+#     body[34]  `6.1.1 붙임 조항` keepNext → 아님 — keepNext 1/2 은 과반이 아니다(동률)
+#     body[36]  `6.1.2 붙임 없는 조항`    → 아님
+#   꼴 X — 번호 없음 · sz 30 (구성원 하나짜리 꼴)
+#     body[38]  `단독 큰 제목`          → 확정 — 바로 뒤의 body[39] 가 막힌 꼴의
+#               구성원이라 후보 집합에 없고 글자 있는 문단으로 센다(D1). 막힌 꼴을
+#               후보로 세면 같은 눈금의 후보가 D1 을 끊어 약함이 된다
+#   꼴 R — 점 번호 한 마디 · 굵게
+#     body[39]  `3. …이다.`             → 아님 — 문장 끝 2/3 로 과반 (꼴의 반대 증거)
+#     body[41]  `4. …이다.`             → 아님
+#     body[43]  `5. 문장 아닌 줄`        → 아님 — 문장이 아니어도 꼴이 정한다
+#   꼴 Y — 번호 없음 · sz 26
+#     body[45]  `가 큰 이름`            → 약함 — 둘이 붙어 있어 D1 0/2 · 번호 없음.
+#     body[46]  `나 큰 이름`            → 약함   같은 서식 서명(D2)만으로는 확정이 아니다
+#
+# 선언 제목이 없어 수준은 크기 순위다 — sz 30 (번호 없음) · sz 22 의 두 마디 ·
+# 세 마디 차례로 1 · 2 · 3
+CLASS_HEADINGS = (
+    ("body[10]", 2, "inferred"), ("body[12]", 2, "inferred"),
+    ("body[14]", 2, "inferred"), ("body[26]", 3, "inferred"),
+    ("body[28]", 2, "inferred"), ("body[30]", 2, "inferred"),
+    ("body[32]", 2, "inferred"), ("body[38]", 1, "inferred"),
+)
+CLASS_GRADES = (
+    ("body[10]", "confirmed"), ("body[12]", "confirmed"),
+    ("body[14]", "confirmed"), ("body[16]", ""), ("body[18]", ""),
+    ("body[20]", ""), ("body[22]", ""), ("body[24]", ""),
+    ("body[26]", "confirmed"),
+    ("body[28]", "confirmed"), ("body[30]", "confirmed"),
+    ("body[32]", "confirmed"), ("body[34]", ""), ("body[36]", ""),
+    ("body[38]", "confirmed"),
+    ("body[39]", ""), ("body[41]", ""), ("body[43]", ""),
+    ("body[45]", "weak"), ("body[46]", "weak"),
+)
+CLASS_WEAK_LINES = ("**가 큰 이름**", "**나 큰 이름**")
+# 본문 중위 길이(`LONG` 의 길이)보다 길고 문장으로 끝나지 않는 제목 꼴의 이름
+LONG_NAME = ("아주 길게 늘여 적은 조항의 이름으로 본문 중위 길이를 넘기려고 "
+             "여러 낱말을 이어 붙였지만 문장으로 끝나지 않는 줄")
+
+
+def _picture_para(body: str) -> str:
+    """굵은 글자 런 뒤에 그림(`wp:inline`) 하나를 품은 문단 (E6)."""
+    return ('<w:p><w:r><w:rPr><w:b/><w:sz w:val="22"/></w:rPr>'
+            '<w:t xml:space="preserve">%s</w:t></w:r>' % body
+            + '<w:r><w:drawing><wp:inline xmlns:wp="http://schemas.'
+            'openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
+            '<wp:extent cx="9525" cy="9525"/><wp:docPr id="1" name="그림 1"/>'
+            "</wp:inline></w:drawing></w:r></w:p>")
+
+
+def _class_doc() -> str:
+    """D-159 꼴 증인. 긴 문단 열이 앞에 서고 증인마다 뒤에 긴 문단을 둔다."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(10)]                 # body[0..9]
+        + [
+            _para("1.1 짧은 조항", bold=True, size=22),              # body[10]
+            _para(LONG, size=22),                                  # body[11]
+            _para("1.2 " + LONG, bold=True, size=22),              # body[12]
+            _para(LONG, size=22),                                  # body[13]
+            _para("1.3 짧은 조항", bold=True, size=22),              # body[14]
+            _para(LONG, size=22),                                  # body[15]
+            _picture_para("1.4 그림 든 조항이다."),                   # body[16]
+            _para(LONG, size=22),                                  # body[17]
+            _picture_para("1.5 그림 든 둘째 조항이다."),               # body[18]
+            _para(LONG, size=22),                                  # body[19]
+            _para("2.1.1 " + LONG_NAME, bold=True, size=22),       # body[20]
+            _para(LONG, size=22),                                  # body[21]
+            _para("2.1.2 " + LONG_NAME, bold=True, size=22),       # body[22]
+            _para(LONG, size=22),                                  # body[23]
+            _para("2.1.3 짧은 줄", bold=True, size=22),              # body[24]
+            _para(LONG, size=22),                                  # body[25]
+            '<w:p><w:bookmarkStart w:id="2" w:name="_Toc200"/>'     # body[26]
+            '<w:r><w:rPr><w:b/><w:sz w:val="22"/></w:rPr>'
+            '<w:t xml:space="preserve">2.1.4 책갈피 조항</w:t></w:r>'
+            '<w:bookmarkEnd w:id="2"/></w:p>',
+            _para(LONG, size=22),                                  # body[27]
+            _para("5.1 붙임 조항", keep=True, size=22),              # body[28]
+            _para(LONG, size=22),                                  # body[29]
+            _para("5.2 붙임 조항", keep=True, size=22),              # body[30]
+            _para(LONG, size=22),                                  # body[31]
+            _para("5.3 붙임 없는 조항", size=22),                    # body[32]
+            _para(LONG, size=22),                                  # body[33]
+            _para("6.1.1 붙임 조항", keep=True, size=22),            # body[34]
+            _para(LONG, size=22),                                  # body[35]
+            _para("6.1.2 붙임 없는 조항", size=22),                  # body[36]
+            _para(LONG, size=22),                                  # body[37]
+            _para("단독 큰 제목", size=30),                          # body[38]
+            _para("3. 문장으로 끝나는 짧은 줄이다.", bold=True,       # body[39]
+                  size=22),
+            _para(LONG, size=22),                                  # body[40]
+            _para("4. 문장으로 끝나는 둘째 줄이다.", bold=True,       # body[41]
+                  size=22),
+            _para(LONG, size=22),                                  # body[42]
+            _para("5. 문장 아닌 줄", bold=True, size=22),            # body[43]
+            _para(LONG, size=22),                                  # body[44]
+            _para("가 큰 이름", size=26),                            # body[45]
+            _para("나 큰 이름", size=26),                            # body[46]
+        ])
+    return _write("classes.docx", body, STYLES_PLAIN)
 
 
 def _heads(labels):
@@ -1152,6 +1303,32 @@ def check_head_number(bad: list) -> None:
             bad.append("F-115 증인 — %s 에 D3 가 없다" % path)
 
 
+def check_classes(bad: list) -> None:
+    """D-159 — 꼴 단위 판정 (지시문 2절 · 보충 셋째)."""
+    path = _class_doc()
+    labels = pipeline.run(parse.parse(path))
+    got = _heads(labels)
+    grades = {item.path: item.grade for item in labels.grades}
+    seen = tuple((one, grades.get(one, "-")) for one, _ in CLASS_GRADES)
+    lines = convert(path)[0].split("\n")
+    print()
+    print("## 증인 — D-159 (꼴 단위 판정)")
+    for one, grade in seen:
+        print("   등급  %-12s %s" % (one, grade or "아님"))
+    for line in lines:
+        if line in CLASS_WEAK_LINES:
+            print("   출력  %s" % line)
+    if got != CLASS_HEADINGS:
+        bad.append("D-159 꼴 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(CLASS_HEADINGS)))
+    if seen != CLASS_GRADES:
+        bad.append("D-159 꼴 증인 — 등급이 %s 다 (기대 %s)"
+                   % (list(seen), list(CLASS_GRADES)))
+    for line in CLASS_WEAK_LINES:
+        if line not in lines:
+            bad.append("D-159 꼴 증인 — 약함 줄 %r 가 출력에 없다" % line)
+
+
 
 def main() -> int:
     rows = []
@@ -1206,6 +1383,7 @@ def main() -> int:
     check_numid0(bad)
     check_dup(bad)
     check_head_number(bad)
+    check_classes(bad)
     if bad:
         print()
         for line in bad:

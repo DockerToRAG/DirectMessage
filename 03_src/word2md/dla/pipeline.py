@@ -119,9 +119,9 @@ class Labels:
     # 라벨 열로 둔다 (I2 는 **블록 태그**의 유일성이고 이것은 다른 축이다)
     tocs: Tuple[_tocs.TocLabel, ...] = ()
     headings: Tuple[_headings.Label, ...] = ()
-    # 제목 후보 신호와 등급 (D-155). `D3` 이 제목 라벨과 함께 낸다 —
-    # 판정 범위(`_outside_box`)의 문단마다 하나다. 확정은 `headings` 의
-    # 추론 라벨이고 약함은 `refined` 의 `heading_grade=weak` 이다
+    # 제목 후보 신호와 등급 (D-155 · 꼴 단위 D-159). `D3` 이 제목 라벨과 함께
+    # 낸다 — 판정 범위(`_outside_box`)의 문단마다 하나다. 확정은 `headings`
+    # 의 추론 라벨이고 약함은 `refined` 의 `heading_grade=weak` 이다
     grades: Tuple[_headings.Grade, ...] = ()
     # D7a(선언)와 D7b(패턴)를 한 열로 둔다. `source` 가 둘을 가른다 —
     # `declared` 는 I3 의 보호를 받고 `pattern` 은 받지 않는다.
@@ -354,15 +354,15 @@ def dump(labels: Labels) -> str:
         lines.append("D3 %-24s h%-3d %-9s %-18s %s"
                      % (item.path, item.level, item.source,
                         item.evidence, item.text))
-    # **제목 후보 신호와 등급을 적는다** (D-155). 적지 않으면 `order.py` 가
-    # dump 바이트를 견주는 자리에서 이 등급의 **순서 무관성이 검사되지
-    # 않는다** (D-37)
+    # **제목 후보 신호와 등급 · 꼴 키를 적는다** (D-155 · D-159). 적지 않으면
+    # `order.py` 가 dump 바이트를 견주는 자리에서 이 등급의 **순서 무관성이
+    # 검사되지 않는다** (D-37)
     for item in labels.grades:
-        lines.append("D3c %-23s %-9s %s t%-3s %s"
+        lines.append("D3c %-23s %-9s %s t%-3s %s %s"
                      % (item.path, item.grade or "-",
                         "d" if item.declared else "-",
                         "-" if item.tier is None else item.tier,
-                        ",".join(item.signals) or "-"))
+                        ",".join(item.signals) or "-", item.cls or "-"))
     for item in sorted(labels.captions, key=lambda x: (x.source, x.path)):
         lines.append("D7 %-24s %-24s %-7s %-9s %-24s %s"
                      % (item.path, item.target or "-", item.kind or "-",

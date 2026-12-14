@@ -54,7 +54,7 @@ D-154)이 하던 일을 후보 규칙과 관계 신호(D)가 맡는다. 아래 "
 (`stats.median_len`), 크기는 본문 최빈 크기(`stats.body_size`)다. 상수가
 없으므로 임계값 스윕으로 분리 불가능한 쌍을 만들 수 없다.
 
-## 제목 후보와 세 등급 (D-155 · HC)
+## 제목 후보와 세 등급 — 꼴 단위 (D-155 · D-159)
 
 `grade` 가 문단마다 신호를 세고 등급을 매긴다 — **확정**(제목) · **약함**
 (절을 열지 않는 굵은 문단) · 아님. 신호는 다섯 묶음이다.
@@ -64,20 +64,36 @@ D-154)이 하던 일을 후보 규칙과 관계 신호(D)가 맡는다. 아래 "
     B  서식                   B1 본문보다 큼 · B2~B8 굵게 · 글꼴/색 · 대문자/밑줄 ·
                               앞 간격 최상위 · 가운데 · keepNext · 쪽/구역 나눔
     C  글자                   C1 점 번호 · C3 문장 아님 · C4 머리 낱말
-    D  관계                   D1 뒤에 본문 · D2 같은 서식 서명 · D3 번호 이어짐
-    E · X  반대 증거           하나라도 있으면 후보가 아니다
+    D  관계                   D1 뒤에 본문 · D3 번호 이어짐
+    E · X  반대 증거
 
-    후보 = E · X 없음 ∧ (A4~A6 ∨ B1 ∨ (B2 · B4~B8 ∧ (C1 ∨ C4)))
-    확정 = 후보 ∧ (D1 ∨ D2 ∨ D3)      약함 = 후보 ∧ D 없음
+**등급은 꼴마다 한 번 매긴다** (D-159). 선언 없는 · 글자 있는 문단을 꼴 =
+번호 모양 × 서식 서명 σ 로 모아, 꼴의 판정을 구성원 모두에 같게 준다.
 
-**선언 문단은 지금 판정 그대로다** (보충 ①) — `declared_tier` 가 잡는 문단과
-Title 스타일 문단에는 E · X 도 B · C 도 걸지 않는다. **C3 과 B3 은 후보를
-만들지 않는다** (보충 ② · 보충 둘째) — 계산해 싣기만 한다. 자동 번호는
-**실효 번호**다 (보충 ③ — `numbers.effective`). 각주 · 미주 · 메모는 E1
-이다 (보충 ④). 표 칸은 전부 E1 이다 (D-72 그대로).
+    번호 모양   auto:<수준> 실효 자동 번호 · dot:<마디 수> C1 · head:<낱말> C4 ·
+               num:other 그 밖의 줄 머리 번호 · none
+    σ          (실효 크기, 전체 굵음, 가운데, 대문자 또는 밑줄, 앞 간격 서열)
 
-D 는 **한 번** 센다. 후보 집합은 지금 판정의 선언 제목과 위의 후보를 합친
-것이고, 판정을 고쳐 가며 다시 세지 않는다.
+    문단 단위   선언 문단 — 지금 판정 그대로 (보충 ①)
+               E1~E8 · X2 가 걸린 문단 · 문서 제목 앞 문단 → 아님 · 꼴 통계에서 뺀다
+               A4 · A5 · A6 가 걸린 문단 → D-155 규칙으로 문단마다
+                   X1 · X3 없음 ∧ (D1 ∨ D3) → 확정 · X1 · X3 없음 → 약함
+    서식 증거   σ 의 굵음 · 가운데 · 대문자/밑줄 · 앞 간격 최상위,
+               또는 구성원 과반의 B7 · 구성원 과반의 B8
+    꼴 후보     auto 가 아니고 (σ 의 크기 > 본문 최빈 ∨ (dot · head ∧ 서식 증거))
+    반대 증거   구성원 과반이 본문 중위보다 길다(X1) · 과반이 문장으로 끝난다
+    등급       후보 ∧ 반대 증거 없음 → 구성원 과반 D1 ∨ 이웃 구성원 쌍 과반 D3
+              이면 확정 · 아니면 약함 / 그 밖의 꼴 → 아님
+
+과반은 절반을 넘는 것이다 — 동률은 넘지 않는다. **D 는 한 번 센다** — 후보
+집합은 선언 제목 · 문단 단위의 A 후보 · 반대 증거가 없는 후보 꼴의 구성원이다.
+반대 증거로 막힌 꼴의 구성원은 제목이 아니므로 넣지 않는다 (보충 셋째). 판정을
+고쳐 가며 다시 세지 않는다. **D2(같은 서식 서명)는 쓰지 않는다** (보충 셋째).
+
+**C3 과 B3 은 후보를 만들지 않는다** (보충 ② · 보충 둘째) — C3 은 꼴의 반대
+증거(문장 끝)에만 쓰고 B3 은 계산해 싣기만 한다. 자동 번호는 **실효 번호**이고
+`numId` 빈 값 · 0 은 번호가 아니다 (보충 ③ — 목록 판정의 눈 · F-114). 각주 ·
+미주 · 메모는 E1 이다 (보충 ④). 표 칸은 전부 E1 이다 (D-72 그대로).
 
 **IR₀ 에 없는 값이 있다.** B3(글꼴 · 색) · B4(대문자 · 밑줄) · B6(가운데)은
 스타일 사슬의 값이 IR₀ 에 없으므로 **문단 · 런의 직접 선언만** 본다. 테마
@@ -87,7 +103,6 @@ D 는 **한 번** 센다. 후보 집합은 지금 판정의 선언 제목과 위
 
 from __future__ import annotations
 
-import collections
 import dataclasses
 import re
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -364,7 +379,7 @@ def label(sites: Tuple[Site, ...], stat: _stats.Stats, *,
                  for site, tier, evidence, source in found)
 
 
-# ── 제목 후보와 세 등급 (D-155 · HC) ─────────────────────────────────
+# ── 제목 후보와 세 등급 — 꼴 단위 (D-155 · D-159) ─────────────────────
 
 # 등급. **약함은 제목 라벨이 아니다** — 절을 열지 않는 문단에 붙는 등급이다
 CONFIRMED = "confirmed"
@@ -372,18 +387,19 @@ WEAK = "weak"
 
 # 신호의 이름. 기록(`Grade.signals`)과 덤프가 이 차례로 적는다
 SIGNALS = ("A4a", "A4b", "A5", "A6", "B1", "B2", "B3", "B4", "B5", "B6",
-           "B7", "B8", "C1", "C3", "C4", "D1", "D2", "D3", "E1", "E2",
+           "B7", "B8", "C1", "C3", "C4", "D1", "D3", "E1", "E2",
            "E3", "E4", "E5", "E6", "E7", "E8", "X1", "X2", "X3")
-# 하나라도 있으면 후보가 아니다
-_AGAINST = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "X1", "X2", "X3")
-# 혼자서 후보를 만드는 신호
-_ALONE = ("A4a", "A4b", "A5", "A6", "B1")
-# 약한 서식. 글자 신호와 **함께일 때만** 후보를 만든다. **B3 은 넣지
-# 않는다** (D-155 보충 둘째) — 계산해 싣기만 한다
-_FORMAT = ("B2", "B4", "B5", "B6", "B7", "B8")
-# 글자 신호. **C3 은 넣지 않는다** (D-155 보충 ②)
-_WORDING = ("C1", "C4")
-_RELATION = ("D1", "D2", "D3")
+# 문단 반대 증거 — 하나라도 있으면 꼴과 무관하게 아님이고 꼴의 통계에서
+# 뺀다 (D-159 · 지시문 2-2 의 3). X1 · X3 은 꼴 단위로 옮겼다 — 꼴의 반대
+# 증거 "길다" 와 자동 번호 꼴이다
+_AGAINST = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "X2")
+# 문서가 스스로 적은 근거 — 이 문단은 꼴 판정 밖에서 문단마다 판정한다
+# (2-2 의 2). 반대 증거는 D-155 의 그것(`_OWN_AGAINST`)이다
+_OWN = ("A4a", "A4b", "A5", "A6")
+_OWN_AGAINST = ("X1", "X3")
+_RELATION = ("D1", "D3")
+# 문단의 판정 단위
+_DECLARED, _NOT, _PARAGRAPH, _CLASS = "declared", "not", "paragraph", "class"
 
 # A6 — 번호 수준이 가리키는 스타일이 제목 스타일인가 (`StyleRef.key` 꼴)
 _HEADING_STYLE = re.compile(r"^(heading\d+|title|제목\d+)$")
@@ -405,10 +421,31 @@ _SENTENCE_END = ".?!。"
 _OFF = ("0", "false", "off")
 # B8 — 최상위 본문 문단의 경로
 _TOP_BODY = re.compile(r"^body\[(\d+)\]$")
-# X3 — `numId` 이 빈 값 · `0` 인 실효 `numPr` 은 "번호 제거" 다 (ECMA-376).
-# 목록 판정(`blocks.classify`)과 번호 라벨(`numbers.label`)이 그렇게 읽으므로
-# X3 도 같은 눈으로 본다 (D-155 보충 ③ · F-114)
+# 자동 번호 — `numId` 이 빈 값 · `0` 인 실효 `numPr` 은 "번호 제거" 다
+# (ECMA-376). 목록 판정(`blocks.classify`)과 번호 라벨(`numbers.label`)이
+# 그렇게 읽으므로 X3 과 자동 번호 꼴도 같은 눈으로 본다 (D-155 보충 ③ · F-114)
 _NO_NUMBER = ("", "0")
+# 꼴 키의 `num:other` — 점 번호(C1) · 머리 낱말(C4) 밖의 줄 머리 번호 (D-159 ·
+# Q-127 의 꼴 정의). 토큰은 숫자 열 · 로마 숫자 · 라틴 글자 하나 · 한글 음절
+# 하나 · 키릴 글자 하나이고, 꼴은 `(토큰)` · `토큰)` · 글자 하나 + `.` + 공백
+# (`IV. ` · `a. ` · `가. `) · 점이나 붙임표로 이은 숫자 마디 + 공백 · 둘레 문자
+# (`①` · `ⓐ` · `❶` · `㉠`) 다
+_ROMAN_UPPER = (r"(?=[IVXLCDM])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})"
+                r"(?:IX|IV|V?I{0,3})")
+_ROMAN_LOWER = (r"(?=[ivxlcdm])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})"
+                r"(?:ix|iv|v?i{0,3})")
+_ONE = r"(?:%s|%s|[A-Za-z]|[가-힣]|[А-Яа-яЁё])" % (_ROMAN_UPPER, _ROMAN_LOWER)
+_TOKEN = r"(?:\d+|%s)" % _ONE
+_OTHER_NUMBER = re.compile(
+    r"^\s*(?:"
+    r"[(（]\s*" + _TOKEN + r"\s*[)）]"
+    r"|" + _TOKEN + r"\s*[)）]"
+    r"|" + _ONE + r"\.(?=\s)"
+    r"|\d+(?:[.\-]\d+)*[.)]?(?=\s)"
+    r"|[①-⓿❶-➓㈀-㋿]"
+    r")")
+# 꼴 키의 `head:` 낱말 — `제 N 장` 꼴의 숫자를 `N` 으로
+_HEAD_NUMBER_PART = re.compile(r"\s*\d+\s*")
 # 글상자 · 머리말 · 꼬리말 · 각주 · 미주 · 메모 — E1 의 자리 (D-53 · 보충 ④)
 _OUTSIDE = ("header", "footer", "footnotes", "endnotes", "comments")
 
@@ -419,7 +456,8 @@ class Grade:
 
     `grade` 는 `CONFIRMED` · `WEAK` · 빈 값(아님)이다. `declared` 면 선언
     문단이고 등급은 지금 판정 그대로다 — 제목 라벨이면 확정이다. `tier` 는
-    후보 집합의 눈금이고 후보가 아니면 `None` 이다.
+    후보 집합의 눈금이고 후보가 아니면 `None` 이다. `cls` 는 꼴의 구성원이면
+    그 꼴 키의 글자(D-159)이고, 문단 단위로 판정한 문단이면 빈 값이다.
     """
 
     path: str
@@ -427,6 +465,7 @@ class Grade:
     declared: bool = False
     tier: Optional[int] = None
     signals: Tuple[str, ...] = ()
+    cls: str = ""
 
 
 def _order(path: str) -> Tuple[int, ...]:
@@ -688,8 +727,7 @@ def _signals(site: Site, stat: _stats.Stats, book: _Book, blocked,
         on.add("X1")
     if blocked_by_outline(site):
         on.add("X2")
-    got = _numbers.effective(para)
-    if got is not None and got[0] not in _NO_NUMBER and not a6:
+    if _auto_number(para) is not None and not a6:
         on.add("X3")
     return [name for name in SIGNALS if name in on]
 
@@ -707,11 +745,93 @@ def _caption_shape(text: str) -> bool:
     return bool(_captions._PATTERN.match(text))
 
 
+def _auto_number(para: ir0.Paragraph) -> Optional[Tuple[str, int, str]]:
+    """실효 자동 번호 — `numbers.effective` 에서 "번호 제거"(`_NO_NUMBER`)를 뺀
+    것. X3 과 꼴 키의 `auto` 가 이 한 눈을 쓴다 (F-114)."""
+    got = _numbers.effective(para)
+    if got is None or got[0] in _NO_NUMBER:
+        return None
+    return got
+
+
+def _shape(site: Site, found: Sequence[str]) -> str:
+    """꼴 키의 번호 모양 (D-159 · 지시문 2-1). 위에서부터 첫째 하나다."""
+    text = site.text.strip()
+    got = _auto_number(site.para)
+    if got is not None:
+        return "auto:%d" % got[1]
+    if "C1" in found:
+        return "dot:%d" % len(_DOTTED.match(text).group(1).split("."))
+    head = _HEAD_WORD.match(text)
+    if head is not None:
+        word = head.group(1)
+        return "head:" + (_HEAD_NUMBER_PART.sub("N", word)
+                          if word.startswith("제") else word.lower())
+    if _OTHER_NUMBER.match(text):
+        return "num:other"
+    return "none"
+
+
+def _class_key(site: Site, found: Sequence[str], stat: _stats.Stats):
+    """꼴 키 = (번호 모양, σ). σ 의 크기는 선언이 없으면 본문 크기다."""
+    size = _stats.para_size(site.para)
+    if size is None:
+        size = stat.body_size
+    return (_shape(site, found),
+            (size, _stats.para_bold(site.para), "B6" in found, "B4" in found,
+             stat.space_tier(_stats.space_before(site.para))))
+
+
+def _class_text(key) -> str:
+    """꼴 키의 글자 — `Grade.cls` 와 덤프가 쓴다."""
+    size, bold, center, marked, space = key[1]
+    return "%s · sz=%s b=%d c=%d u=%d sp=%s" % (
+        key[0], "-" if size is None else size, bold, center, marked,
+        "-" if space is None else space)
+
+
+def _major(count: int, whole: int) -> bool:
+    """과반 — 절반을 넘는다. 동률은 넘지 않는다 (지시문 5절 ④)."""
+    return 2 * count > whole
+
+
+def _open(key, part, stat: _stats.Stats) -> bool:
+    """꼴이 후보이고 꼴의 반대 증거가 없는가 (지시문 2-3 의 1~3).
+
+    `part` 는 꼴의 구성원 행이다 — 문단 단위로 판정한 문단은 들지 않는다.
+    """
+    family = key[0].split(":")[0]
+    size, bold, center, marked, space = key[1]
+    whole = len(part)
+    evidence = (bold or center or marked or space == 0
+                or _major(sum(1 for row in part if "B7" in row[2]), whole)
+                or _major(sum(1 for row in part if "B8" in row[2]), whole))
+    big = (size is not None and stat.body_size is not None
+           and size > stat.body_size)
+    if family == "auto" or not (big or (family in ("dot", "head")
+                                        and evidence)):
+        return False
+    long = _major(sum(1 for row in part if "X1" in row[2]), whole)
+    sentence = _major(sum(1 for row in part if "C3" not in row[2]), whole)
+    return not (long or sentence)
+
+
+def _linked(one: Optional[List[int]], two: Optional[List[int]]) -> bool:
+    """이웃 구성원 쌍의 번호 이어짐 — D3 의 관계를 두 문단에 건 것이다. 깊이가
+    같으면 앞 마디가 같고 마지막 마디가 1 차이, 다르면 앞 번호가 뒤 번호의
+    접두다."""
+    if one is None or two is None:
+        return False
+    if len(one) == len(two):
+        return one[:-1] == two[:-1] and abs(one[-1] - two[-1]) == 1
+    return len(one) < len(two) and two[:len(one)] == one
+
+
 def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
           tsites: Sequence[TableSite], stat: _stats.Stats,
           labels: Sequence[Label], *, blocked=frozenset(),
           declared: bool = True) -> Tuple[Grade, ...]:
-    """`scope` 의 문단마다 신호와 등급을 낸다 (D-155). 문서 순서다.
+    """`scope` 의 문단마다 신호와 등급을 낸다 (D-155 · D-159). 문서 순서다.
 
     `scope` 는 제목을 판정하는 문단(`label` 이 받는 것), `sites` 는 문서의
     **모든** 문단이다 — 본문 흐름(D1)에는 글상자 문단도 들고, 목차 항목
@@ -722,56 +842,58 @@ def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
     `declared` 와 같은 뜻이다.
 
     **문서 제목보다 앞의 문단은 후보가 아니다** — 문서 제목 앞의 추론
-    제목은 일반 문단이다 (D-144 ③ 그대로).
+    제목은 일반 문단이다 (D-144 ③ 그대로). 꼴의 통계에도 넣지 않는다.
+
+    차례는 한 번이다 — 문단마다 신호와 판정 단위 → 꼴마다 후보 · 반대 증거 →
+    후보 집합 위에서 D → 등급. 꼴의 등급으로 D 를 다시 세지 않는다.
     """
     title = _title(tuple(scope), blocked) if declared else ""
     book = _Book(doc, scope, sites, blocked, labels)
     held = {item.path for item in labels if item.source == "declared"}
-    rows = []                 # [문단, 선언인가, 신호, 후보 집합에 드는가]
+    rows = []                 # (문단, 판정 단위, 신호, 꼴 키)
     before = bool(title)
     for site in scope:
         if site.path == title:
             before = False
         if declared and (declared_tier(site) is not None
                          or site.para.style.key == "title"):
-            rows.append([site, True, [], site.path in held])
+            rows.append((site, _DECLARED, [], None))
             continue
         found = _signals(site, stat, book, blocked, _caption_shape)
-        member = (not before
-                  and not any(name in found for name in _AGAINST)
-                  and (any(name in found for name in _ALONE)
-                       or (any(name in found for name in _FORMAT)
-                           and any(name in found for name in _WORDING))))
-        rows.append([site, False, found, member])
+        if before or any(name in found for name in _AGAINST):
+            rows.append((site, _NOT, found, None))
+        elif any(name in found for name in _OWN):
+            rows.append((site, _PARAGRAPH, found, None))
+        else:
+            rows.append((site, _CLASS, found,
+                         _class_key(site, found, stat)))
+
+    # ── 꼴 — 구성원끼리의 통계로 꼴마다 한 번 ─────────────────────────────
+    classes: Dict[tuple, list] = {}
+    for row in rows:
+        if row[1] == _CLASS:
+            classes.setdefault(row[3], []).append(row)
+    opened = {key: _open(key, part, stat) for key, part in classes.items()}
 
     # ── D — 후보 집합 위에서 한 번 ──────────────────────────────────────
     tier: Dict[str, int] = {}
-    members = [row for row in rows if row[3]]
-    for site, own, _, _ in members:
-        if own:
-            got = declared_tier(site)
-            tier[site.path] = got[0] if got is not None else _TOP
-        else:
+    for site, unit, found, key in rows:
+        if unit == _DECLARED:
+            if site.path in held:
+                got = declared_tier(site)
+                tier[site.path] = got[0] if got is not None else _TOP
+        elif unit == _PARAGRAPH:
+            if not any(name in found for name in _OWN_AGAINST):
+                tier[site.path] = inferred_tier(site)[0]
+        elif unit == _CLASS and opened[key]:
             tier[site.path] = inferred_tier(site)[0]
-    extra: Dict[str, set] = {row[0].path: set() for row in members}
-
-    # D2 — 같은 서식 서명 σ = (실효 크기, 전체 굵음, 앞 간격 서열)
-    sigma = {}
-    for site, _, _, _ in members:
-        size = _stats.para_size(site.para)
-        if size is None:
-            size = stat.body_size
-        sigma[site.path] = (size, _stats.para_bold(site.para),
-                            stat.space_tier(_stats.space_before(site.para)))
-    count = collections.Counter(sigma.values())
-    for path, key in sigma.items():
-        if count[key] >= 2:
-            extra[path].add("D2")
+    extra: Dict[str, set] = {path: set() for path in tier}
 
     # D3 — 번호가 이어진다. 같은 깊이의 가장 가까운 앞 · 뒤 후보와 마지막
     # 마디가 1 차이(앞 마디 같음), 또는 바로 앞 후보가 자기 번호의 접두다.
-    # 번호는 `_number` — 머리 낱말 꼴은 머리 낱말의 번호다 (F-115)
-    ordered = sorted((row[0] for row in members),
+    # 번호는 `_number` — 머리 낱말 꼴은 머리 낱말의 번호다 (F-115). 문단
+    # 단위로 판정하는 A 문단이 이 D3 를 쓰고, 꼴은 이웃 구성원 쌍으로 센다
+    ordered = sorted((row[0] for row in rows if row[0].path in tier),
                      key=lambda site: _order(site.path))
     numbers = [_number(site.text) for site in ordered]
 
@@ -816,17 +938,34 @@ def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
                 extra[item.path].add("D1")
                 break
 
+    # ── 꼴의 등급 — 구성원 과반 D1 · 이웃 구성원 쌍 과반 D3 ─────────────
+    verdict: Dict[tuple, str] = {}
+    for key, part in classes.items():
+        if not opened[key]:
+            verdict[key] = ""
+            continue
+        first = sum(1 for row in part if "D1" in extra[row[0].path])
+        pairs = sum(1 for one, two in zip(part, part[1:])
+                    if _linked(_number(one[0].text), _number(two[0].text)))
+        verdict[key] = (CONFIRMED if (_major(first, len(part))
+                                      or _major(pairs, len(part) - 1))
+                        else WEAK)
+
     out = []
-    for site, own, found, member in rows:
+    for site, unit, found, key in rows:
         names = set(found) | extra.get(site.path, set())
-        if own:
-            level = CONFIRMED if member else ""
-        elif member:
+        if unit == _DECLARED:
+            level = CONFIRMED if site.path in held else ""
+        elif unit == _PARAGRAPH and site.path in tier:
             level = (CONFIRMED if any(name in names for name in _RELATION)
                      else WEAK)
+        elif unit == _CLASS:
+            level = verdict[key]
         else:
             level = ""
-        out.append(Grade(path=site.path, grade=level, declared=own,
+        out.append(Grade(path=site.path, grade=level,
+                         declared=unit == _DECLARED,
                          tier=tier.get(site.path),
-                         signals=tuple(n for n in SIGNALS if n in names)))
+                         signals=tuple(n for n in SIGNALS if n in names),
+                         cls="" if key is None else _class_text(key)))
     return tuple(out)
