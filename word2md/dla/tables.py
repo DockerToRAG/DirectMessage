@@ -325,7 +325,7 @@ def roles(table: ir0.Table) -> Tuple[str, ...]:
     전에는 `grid.spans` 의 좌표로 "셀이 하나이고 `0` 에서 격자 끝까지" 를
     **직접 비교**했다. 그 비교는 `gridBefore`·`gridAfter` 로 양 끝이 행 밖인
     행을 전폭에서 떨어뜨리므로, **같은 라벨 안의 `full`(`canon`)과 정의가
-    갈려 있었다** (Q-45 · D-97). 두 벌을 한쪽으로 모았다.
+    갈려 있었다** (Q-45 · D-97). 두 벌을 한쪽으로 모았다 (D-98).
 
     **왜 DLA 가 내는가**: 조각 나누기는 "표를 어디서 끊는가" 라는 정책의
     입력이고, 그 판정은 라벨이 할 일이다. Materialize 는 이 라벨로 맥락을
@@ -448,7 +448,7 @@ def classify(sites: Tuple[TableSite, ...],
         else:
             kind, source, why = "data", "inferred", "증거 없음"
         shape = _canon.analyze(table)
-        can, why = unwrap_of(table, shape, sheet)
+        can, unwrap_why = unwrap_of(table, shape, sheet)
         head_src = head_source(table, sheet)
         # **DC** — 띠·구간·띠 제목. 분석용 라벨이고 출력은 바꾸지 않는다
         band, segs, titles = _segments.split(table, shape)
@@ -459,6 +459,6 @@ def classify(sites: Tuple[TableSite, ...],
                                 edge=shape.edge, full=shape.full,
                                 logical=shape.logical,
                                 bands=band, segs=segs, titles=titles,
-                                unwrap=can, unwrap_why=why,
+                                unwrap=can, unwrap_why=unwrap_why,
                                 head_src=head_src))
     return tuple(found)

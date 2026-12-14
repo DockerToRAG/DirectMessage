@@ -36,6 +36,7 @@ import math
 import unicodedata
 from typing import Dict, List, Optional, Tuple
 
+from .. import grid as _grid
 from .. import ir0
 from . import stats as _stats
 
@@ -433,26 +434,25 @@ def table_height(table: ir0.Table, box: Frame, scale: Scale,
     **최소값**이라 내용이 더 크면 내용이다 (D-157 · ㉣-1). 칸 내용은 칸
     여백을 깎은 폭으로 줄을 세고 위아래 여백을 더한다(㉣-2).
 
-    셀 폭은 `w:tblGrid/w:gridCol` 이 **절대값으로** 선언한다. 없으면 단
-    폭을 셀 수로 나눈다.
+    셀 폭은 `w:tblGrid/w:gridCol` 이 **절대값으로** 선언한다 — 칸이 덮는
+    격자 열의 폭을 더한다. 칸의 격자 자리는 `grid.spans` 가 잰다 — 행이
+    `gridBefore` 로 앞쪽 격자 칸을 비우면 첫 칸은 그 뒤 열에서 시작한다
+    (D-51 · F-50). 격자 선언이 없으면 단 폭을 셀 수로 나눈다.
     """
     total = 0
     grid = [length.value for length in table.grid]
-    for row in table.rows:
+    for row, places in zip(table.rows, _grid.spans(table)):
         prop = row.props.get("trPr/trHeight")
         told = max(_int(prop, "val", 0), 0)
         if told and _attr(prop, "hRule") == "exact":
             total += told
             continue
         tallest = 0
-        at = 0
-        for cell in row.cells:
-            span = max(cell.grid_span, 1)
+        for start, end, cell in places:
             if grid:
-                wide = sum(grid[at:at + span]) or box.width
+                wide = sum(grid[start:end]) or box.width
             else:
                 wide = max(box.width // max(len(row.cells), 1), 1)
-            at += span
             mar = cell_margins(table, cell, decl)
             inner = dataclasses.replace(
                 box, width=max(wide - mar["left"] - mar["right"], 1))
