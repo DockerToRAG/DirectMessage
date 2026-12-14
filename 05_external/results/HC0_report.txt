@@ -1,0 +1,664 @@
+# HC-0 — 제목 후보 신호 측정 (Q-122 · D-155) · 묶음 해시 c52a23389d88c71b9dcf628f808857e19ac1b8c7
+
+경로 452 · 변환 450 · 건너뜀 2 — 05_external/data/pandoc/fixtures/alternate_document_path.docx (ValueError: word/document.xml 이 없다: 05_external/data/pandoc/fixtures/alternate_document_path) · 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx (ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_documen)
+문단 112379 — body 51055 · cell 58437 · comments 24 · endnotes 425 · footer 773 · footnotes 798 · header 867
+현행 제목: 선언 5425 · 추론 1350 (문서 제목 Title 27 포함) · `labels.headings` 합 6785 · D-153 으로 캡션이 된 라벨 10
+00_test 20문서 현행: 선언 95 · 추론 11 — 사전 기대 96 · 11. `labels.headings` 합 107 (D-153 으로 캡션이 된 라벨 1 포함 — 사전 기대는 그 라벨을 선언 제목으로 센 값이다)
+
+## 보고 1 — 신호마다 문단 수 · 문서 수 · 단독 / 함께
+
+| 신호 | 문단 | 문서 | 단독 | 함께 | 선언 문단 — 세지 않음 |
+|---|---|---|---|---|---|
+| A1 | 5383 | 152 | 5 | 5378 | − |
+| A2 | 3021 | 132 | 3 | 3018 | − |
+| A3 | 607 | 21 | 1 | 606 | − |
+| A4a | 3662 | 44 | 0 | 3662 | − |
+| A4b | 1587 | 20 | 0 | 1587 | − |
+| A5 | 183 | 2 | 0 | 183 | − |
+| A6 | 29 | 3 | 0 | 29 | − |
+| B1 | 3935 | 143 | 1 | 3934 | 3548 |
+| B2 | 9150 | 219 | 85 | 9065 | 4077 |
+| B3 | 24335 | 256 | 347 | 23988 | 1923 |
+| B4 | 886 | 59 | 0 | 886 | 277 |
+| B5 | 1160 | 105 | 149 | 1011 | 303 |
+| B6 | 8368 | 203 | 7 | 8361 | 449 |
+| B7 | 8646 | 46 | 91 | 8555 | 4775 |
+| B8 | 249 | 35 | 3 | 246 | 431 |
+| C1 | 2212 | 63 | 30 | 2182 | 1075 |
+| C3 | 60169 | 375 | 5452 | 54717 | 5198 |
+| C4 | 205 | 26 | 0 | 205 | 50 |
+| D1 | 5968 | 263 | 0 | 5968 | − |
+| D2 | 7403 | 190 | 0 | 7403 | − |
+| D3 | 1225 | 40 | 0 | 1225 | − |
+| E1 | 59221 | 217 | 331 | 58890 | − |
+| E2 | 1995 | 28 | 0 | 1995 | − |
+| E3 | 291 | 36 | 3 | 288 | − |
+| E4 | 1938 | 44 | 0 | 1938 | − |
+| E5 | 46425 | 399 | 7151 | 39274 | − |
+| E6 | 972 | 150 | 5 | 967 | − |
+| E7 | 3027 | 129 | 144 | 2883 | − |
+| E8 | 1757 | 29 | 0 | 1757 | − |
+| X1 | 25425 | 306 | 9089 | 16336 | − |
+| X2 | 71 | 11 | 0 | 71 | − |
+| X3 | 3955 | 152 | 183 | 3772 | − |
+
+단독 = 그 문단의 신호 열(`s` — A · B · C · D · E · X 전부)에 이것만 있다. '선언 문단 — 세지 않음' 은 A1~A3 문단에서 참이었으나 세지 않은 B · C 다.
+B3 의 갈래(센 것만): 글꼴 짝 + ascii 자리 + 색 10634 · 글꼴 짝 + ascii 자리 6882 · 글꼴 짝만(eastAsia 자리에서만 다름 · `B3e`) 1188 · 글꼴 짝 + 색(ascii 는 같음) 567 · 색만 5064
+
+### A4 · A5 — 사전 기대와 나란히 (항목 = 목차 줄 · 표시 = 그 글자와 같은 본문 문단)
+
+| 값 | 측정 | 사전 기대(지시문) |
+|---|---:|---:|
+| A4 (가) `_Toc` 책갈피 문단 | 3662 (문서 44) | − |
+| A4 (나) 목차 필드 항목(글자 있음) | 1838 (문서 24) | 1,783 |
+| A4 (나) 항목 가운데 현행 선언 제목과 같은 글자 | 1536 | 1,468 |
+| A4 (나) 항목 가운데 현행 제목(선언 · 추론)과 같은 글자 | 1539 | − |
+| A4 (나) 항목 가운데 현행 비제목 본문 문단과 같은 글자 | 60 | 15 |
+| A4 (나) 항목 가운데 비제목과만 같은 글자(제목과는 다름) | 30 | − |
+| A4b 표시 문단 | 1587 (문서 20) | − |
+| A5 손으로 친 목차 묶음(3줄 이상 연속) | 21 (문서 3) | − |
+| A5 항목(묶음 안 줄) | 134 | 151 |
+| A5 항목 가운데 현행 선언 제목과 같은 글자 | 100 | − |
+| A5 항목 가운데 현행 비제목 본문 문단과 같은 글자 | 46 | 40 |
+| A5 항목 가운데 비제목과만 같은 글자 | 0 | − |
+| A5 표시 문단 | 183 (문서 2) | − |
+
+사전 기대의 정의와 다를 수 있는 자리: 항목은 **글자가 남는 줄**만 센다 · 묶음은 **빈 줄 · `toc N` 줄 · 목차 꼴 아닌 줄**에서 끊긴다 · '비제목과 같음' 은 그 글자가 현행 제목과도 같을 수 있다('비제목과만' 이 배타 값).
+
+## 보고 2 — 등급 분포와 현행 판정별 교차표
+
+| 등급 | 문단 | 문서 |
+|---|---|---|
+| 확정 | 7742 | 277 |
+| 약함 | 113 | 80 |
+| 아님 | 104524 | 446 |
+| (후보 = 확정 + 약함) | 7855 | 286 |
+
+후보 7855 가운데 D 의 조합: D1+D2 4566 · D2 1616 · D1+D2+D3 1094 · D1 304 · D 없음 144 · D2+D3 127 · D1+D3 4 — D2(같은 σ 둘 이상)만으로 확정이 되는 후보 1314
+
+| 현행 \ 새 등급 | 확정 | 약함 | 아님 | 합 |
+|---|---|---|---|---|
+| 현행 선언 제목 | 3295 | 0 | 2130 | 5425 |
+| 현행 추론 제목 | 1239 | 56 | 55 | 1350 |
+| 현행 비제목 | 3208 | 57 | 102339 | 105604 |
+| 합 | 7742 | 113 | 104524 | 112379 |
+
+현행 선언 제목에는 문서 제목(Title · D-144) 27 이 든다. 현행 제목은 `labels.headings` 가운데 refined 가 heading · title 로 둔 것이다 — D-153 으로 캡션이 된 라벨 10 은 비제목으로 셌다.
+
+### 두 값 — 정의가 갈리는 자리 (판정은 위 표 그대로 · 여기는 다른 읽기의 수)
+
+선언(A1~A3)인데 **아님**: 2232 문단 · 문서 83 — 지시문 2-2 를 글자 그대로(E · X 가 선언에도 걸린다) 읽은 값이다. "선언이면 E 와 무관하게 확정" 으로 읽으면 확정 +2232 · 아님 −2232.
+  갈래별(한 문단에 여럿일 수 있다): E1 135 · E2 3 · E3 8 · E5 1573 · E6 20 · E7 33 · X1 443 · X2 48 · X3 60
+  갈래 조합 상위: E5 1542 · X1 405 · E1 97 · X2 42 · X3 33 · E7 23 · E1+E5 15 · E1+X1+X3 11
+  그 가운데 현행 제목(㉰ 에 든다): 2130 · 현행 비제목: 102
+
+E1p 1247 문단 (문서 241 · 확정 25 · 약함 2 · 아님 1220) — 각주 · 미주 · 메모 파트의 문단 — E1 을 파트 전부로 넓히면 걸린다
+E2g 5 문단 (문서 5 · 확정 1 · 약함 0 · 아님 4) — 갤러리만 있는 목차 문단 — E2 가 `_d3` 그대로라 걸리지 않는다
+E3c 8 문단 (문서 4 · 확정 0 · 약함 0 · 아님 8) — `labels.captions` 에 없고 refined 에서만 캡션(D-153 의 이김) — E3 에 넣었다
+E3h 0 문단 (문서 0 · 확정 0 · 약함 0 · 아님 0) — `labels.captions` 에 있는데 refined 가 제목으로 둠 — E3 에 넣지 않았다
+numx(스타일 사슬만이 거는 번호 — `para.numbering` 은 None) 2131 문단 (문서 31) · 그 가운데 후보 493 (확정 493 · 약함 0) — 현행 배제 X3 과 A6 은 카드대로 문단 직접 번호만 본다
+E3 의 두 셈: `labels.captions` 합 283 · refined 캡션 합 291
+
+## 보고 3 — 현행 대비 바뀌는 것 (㉮ ㉯ ㉰) · 무작위 30개 (씨앗 20261214)
+
+### ㉮ 현행 비제목 → 확정 — 문단 3208 · 문서 195 · 표본 30
+
+| # | 문서 | 경로 | 자리 | 현행 | 새 등급 | 신호 | 글자 |
+|---|---|---|---|---|---|---|---|
+| 1 | dtf_annual_2024-25 | body[107] | body | − | 확정 | B3,C3,D2 | overseeing the economic policy and economic strategy of the  |
+| 2 | dtf_annual_2024-25 | body[325] | body | − | 확정 | B3,C3,D2,D1 | reliability of financial reporting |
+| 3 | dtf_annual_2024-25 | body[607] | body | − | 확정 | B3,C3,D2,D1 | State tax and revenue policy |
+| 4 | dtf_annual_2024-25 | body[2021] | body | − | 확정 | B3,C3,D2 {B3e} | Back to Work Act 2015 |
+| 5 | dtf_annual_2024-25 | body[2047] | body | − | 확정 | B3,C3,C4,D2 | Section 3.4.33 |
+| 6 | dtf_annual_2024-25 | body[2075] | body | − | 확정 | B3,C3,D2 {B3e} | Port Management Act 1995 – |
+| 7 | dtf_annual_2024-25 | body[2130] | body | − | 확정 | B3,C3,D2,D1 | Divisions 15, 79 of Part VIII, Schedules 7 and 8 |
+| 8 | dtf_annual_2024-25 | body[2201] | body | − | 확정 | B3,C3,D2 {B3e} | Workers Compensation Act 1958 – except: |
+| 9 | dtf_model_report_p1 | body[177] | body | − | 확정 | B3,C3,D2,D1 | Don’t: |
+| 10 | dtf_model_report_p1 | body[583] | body | − | 확정 | B3,C3,D2,D1 | [Recommendation 24, PAEC Review of the 2009-10 and 2010-11 A |
+| 11 | dtf_model_report_p1 | body[772] | body | − | 확정 | B3,C3,D2,D1 | [FRD 22] |
+| 12 | finance_019 | word/footnotes.xml[53] | footnotes | − | 확정 | B1,B3,D2 {E1p} | Chris Mills was appointed to the Board on 23 August 2022. |
+| 13 | legal_019 | body[125] | body | − | 확정 | B2,C3,D2 | WC Docket No. 21-93 |
+| 14 | legal_021 | body[167] | body | − | 확정 | B5,C3,D2 | (c)⇥Establish the firm calendar, including setting dates for |
+| 15 | legal_021 | body[187] | body | − | 확정 | B2,B6,C3,D2,D1 | Salaries, Reimbursements, and Payment of Expenses |
+| 16 | 331965935cf7526ee1e2 | body[1].r1c0[1].r4c0[10] | cell | − | 확정 | B3,C3,D2 | 2) I, II III |
+| 17 | 387919cfe04f114abb09 | body[380] | body | − | 확정 | B2,C3,D2 | *TECCAS Outcomes are available at: http://www.wsc.ma.edu/TEC |
+| 18 | 3d162528b5d96053e4bc | body[6] | body | − | 확정 | B2,B3,C3,D2,D1 | от   16.10.2012 г.                                           |
+| 19 | 5089ba70d8989dbb1f2e | body[615] | body | − | 확정 | B2,C3,D2,D1 | Указанных родственных связей нет |
+| 20 | 6a0269f65756bb016fe4 | body[0] | body | − | 확정 | B3,B6,C3,D2 {B3e} | Муниципальное общеобразовательное учреждение |
+| 21 | 85cb35fdf7932714261a | body[4188] | body | − | 확정 | B7,C3,D2,D1 | (1)⇥In this Subdivision, unless the contrary intention appea |
+| 22 | 85cb35fdf7932714261a | body[7035] | body | − | 확정 | B7,C3,D2,D1 | (ii)⇥to respond, on a temporary basis, to unusual circumstan |
+| 23 | 85cb35fdf7932714261a | body[7645] | body | − | 확정 | B7,C3,D2,D1 | (a)⇥prohibit a person from constructing a crossing; or |
+| 24 | 88db1921ee70ffb9b3e0 | body[0] | body | − | 확정 | B6,C3,D2 | Приложение к письму |
+| 25 | a2545f5af0c0970fa1ce | body[3473] | body | − | 확정 | B3,C3,D2,D1 {B3e} | (1)⇥If, at the time of application: |
+| 26 | a2545f5af0c0970fa1ce | body[4489] | body | − | 확정 | B7,C3,D2,D1 | The applicant: |
+| 27 | ab1e9a3d59a8d7f5c0ef | body[106] | body | − | 확정 | B2,C3,D2,D1 | E3.⇥Outline Programme Structure |
+| 28 | c1fe3806ed248787728e | body[2] | body | − | 확정 | B3,C3,D2 | от 18.01.2024 №69 |
+| 29 | dd2425f70a8e9fa126fa | body[286] | body | − | 확정 | B4,C3,D2,D1 | Увеличение массы тела |
+| 30 | tables_separated_wit | body[2].r0c1[0] | cell | − | 확정 | B3,C3,D2 | d |
+
+㉮ 의 후보 근거: A4~A6 83 · B1 24 · B2~B8 + C 3095 · 선언(A1~A3) 6
+㉮ 의 자리: body 2906 · cell 277 · footnotes 25
+㉮ 가운데 스타일 사슬이 거는 번호 문단(`numx` — X3 를 실효 번호로 넓히면 빠진다): 179 · 각주 · 미주 · 메모 파트(`E1p`): 25 · B3 가 eastAsia 자리에서만 다른 것(`B3e`): 225
+
+### ㉯ 현행 제목 → 약함 — 문단 56 · 문서 41 · 표본 30
+
+| # | 문서 | 경로 | 자리 | 현행 | 새 등급 | 신호 | 글자 |
+|---|---|---|---|---|---|---|---|
+| 1 | finance_019 | body[595] | body | 추론 h1 | 약함 | B1,B2,B3,C3 | Employee Relations Framework |
+| 2 | 08c4879d10a6d7796083 | body[0] | body | 추론 h1 | 약함 | B1,C3 | Приложение № 1 |
+| 3 | 18396e5dd0a7c4ea7d7b | body[59] | body | 추론 h2 | 약함 | B1,B3 | * 기업명 가나다순 정렬. |
+| 4 | 2711f7c963873a0daf96 | body[12] | body | 추론 h1 | 약함 | B1,B3,C3 {B3e} | 이메일: inquiry@dotincorp.com |
+| 5 | 3256166d0e927547d3d5 | body[91] | body | 추론 h1 | 약함 | B1 | Change nothing else on this page unless you understand the o |
+| 6 | 387919cfe04f114abb09 | body[7] | body | 추론 h1 | 약함 | B1,B2,B6,C3 | PRACTICUM HANDBOOK SUPPLEMENT |
+| 7 | 397cf95664697f5b7024 | body[0] | body | 추론 h1 | 약함 | B1,B2 | 2017년 담양 산타축제에 놀러 오세요. |
+| 8 | 3c6cce927bf8bfd2b5e6 | body[1] | body | 추론 h2 | 약함 | B1,B2,C3 | Tirzepatide (Mounjaro) |
+| 9 | 5089ba70d8989dbb1f2e | body[2] | body | 추론 h1 | 약함 | B1,B2,B5,B6,C3 | Е Ж Е К В А Р Т А Л Ь Н Ы Й  О Т Ч Е Т |
+| 10 | 5089ba70d8989dbb1f2e | body[3] | body | 추론 h1 | 약함 | B1,B2,B6,C3 | Открытое акционерного общества "Сибирьгазсервис" |
+| 11 | 5089ba70d8989dbb1f2e | body[4] | body | 추론 h1 | 약함 | B1,B2,B6,C3 | Код эмитента: 10196-F |
+| 12 | 531c49f3475a6d4868dc | body[22] | body | 추론 h1 | 약함 | B1,B2,C3 | «Абхо» — любовь и фрукты переплавляя в мармелад |
+| 13 | 531c49f3475a6d4868dc | body[110] | body | 추론 h3 | 약함 | B1,B3,C3 | Учёный, педагог и большой труженик |
+| 14 | 55a8de2508e3b539a9be | body[1] | body | 추론 h1 | 약함 | B1,B2,C3 | Administrative Decisions (Judicial Review) Act 1977 |
+| 15 | 75edd9084ec9aa981de1 | body[4] | body | 추론 h1 | 약함 | B1,C3 | Policy for Victoria Road Primary School |
+| 16 | 80cf667e8f9fc57a2fc3 | body[3] | body | 추론 h1 | 약함 | B1,B2,B3,C3 | Evonik Tippecanoe Laboratories Donates $9,900 to Local Schoo |
+| 17 | 850810a01fbdc43c5273 | body[0] | body | 추론 h1 | 약함 | B1,B3,B4,B6,C3 | The Haven School Handbook |
+| 18 | 850810a01fbdc43c5273 | body[1] | body | 추론 h1 | 약함 | B1,B3,B6,C3 | Online Education for Grades K-12 |
+| 19 | 923153f545d5df7c91f0 | body[0] | body | 추론 h1 | 약함 | B1,B2,B3,B6,C3 | 제6회 계룡장학재단 아이디어 공모전 |
+| 20 | a2545f5af0c0970fa1ce | body[1] | body | 추론 h1 | 약함 | B1,B2,C3 | Migration Regulations 1994 |
+| 21 | a2545f5af0c0970fa1ce | body[2] | body | 추론 h1 | 약함 | B1,B2,C3 | Statutory Rules No. 268, 1994 |
+| 22 | a2545f5af0c0970fa1ce | body[12] | body | 추론 h1 | 약함 | B1,B2,C3 | Volume 2:⇥Schedule 2 (Subclasses 010–801) |
+| 23 | b0878cb800b5d83c26e1 | body[33] | body | 추론 h1 | 약함 | B1,B3,C3 | NIST Handbook130 |
+| 24 | b5de15e4a6fb00a0092a | body[1] | body | 추론 h1 | 약함 | B1,B2,C3 | Veterans’ Entitlements (Clarke Review) Act 2004 |
+| 25 | d63eda996cbe13f6b300 | body[0] | body | 추론 h3 | 약함 | B1,C3 | 2024년 4월 16일 |
+| 26 | d63eda996cbe13f6b300 | body[2] | body | 추론 h2 | 약함 | B1,B2,B3,C3 | 제주개발공사 - F&F - 효성티앤씨 손잡고 ‘착한 티셔츠’ 출시 |
+| 27 | d63eda996cbe13f6b300 | body[3] | body | 추론 h1 | 약함 | B1,B2,C3 | 제주 해양 폐플라스틱으로 탄생한 ‘제주 리사이클 에디션’ 선보여 |
+| 28 | eb5d873ffed2a68ecd97 | body[1] | body | 추론 h1 | 약함 | B1,B4,C3 | 고등학교 |
+| 29 | f457e50ccbe747b98622 | body[0] | body | 추론 h1 | 약함 | B1,B2,B6,C3 | 파피용 |
+| 30 | f85d001f56a72eab46a8 | body[0] | body | 추론 h1 | 약함 | B1,B3,C3 | Office 365 및 Teams 이용하기[유치원~5학년] |
+
+### ㉰ 현행 제목 → 아님 — 문단 2185 · 문서 88 · 표본 30
+
+| # | 문서 | 경로 | 자리 | 현행 | 새 등급 | 신호 | 글자 |
+|---|---|---|---|---|---|---|---|
+| 1 | dgs_annual_2024-25 | body[945] | body | 선언 h5 | 아님 | A1,A3,A4a,X1 [세지 않음: B1,B3,B7,C1,C3] | 4.2.2.⇥Administered (non-controlled) assets and liabilities  |
+| 2 | technical_006 | body[63] | body | 선언 h4 | 아님 | A1,A2,X1 [세지 않음: B7] | Take the temperature of the water that was just tested using |
+| 3 | 5089ba70d8989dbb1f2e | body[1038] | body | 선언 h2 | 아님 | A1,A2,A4b,X1 [세지 않음: B2,B3,C1,C3] | 8.1.4. Сведения о коммерческих организациях, в которых эмите |
+| 4 | 85cb35fdf7932714261a | body[3269] | body | 선언 h5 | 아님 | A1,A2,A4a,A4b,X1 [세지 않음: B2,B7,C1,C3] | 4.84.⇥Retention and availability of electoral papers, regula |
+| 5 | 85cb35fdf7932714261a | body[7640] | body | 선언 h3 | 아님 | A1,A3,A4a,A4b,X1 [세지 않음: B2,B6,B7,C3] | Division 2 — Provisions contraventions of which may lead to  |
+| 6 | a2545f5af0c0970fa1ce | body[981] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 051.221 |
+| 7 | a2545f5af0c0970fa1ce | body[986] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 051.411 |
+| 8 | a2545f5af0c0970fa1ce | body[1293] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 100.311 |
+| 9 | a2545f5af0c0970fa1ce | body[1788] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 114.326 |
+| 10 | a2545f5af0c0970fa1ce | body[2251] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 143.327 |
+| 11 | a2545f5af0c0970fa1ce | body[2511] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 157.212 |
+| 12 | a2545f5af0c0970fa1ce | body[2820] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 161.322 |
+| 13 | a2545f5af0c0970fa1ce | body[2826] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 161.324 |
+| 14 | a2545f5af0c0970fa1ce | body[2937] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 162.311 |
+| 15 | a2545f5af0c0970fa1ce | body[2964] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 162.611 |
+| 16 | a2545f5af0c0970fa1ce | body[2966] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 162.612 |
+| 17 | a2545f5af0c0970fa1ce | body[2990] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 163.216 |
+| 18 | a2545f5af0c0970fa1ce | body[3863] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 188.223 |
+| 19 | a2545f5af0c0970fa1ce | body[4464] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 200.227 |
+| 20 | a2545f5af0c0970fa1ce | body[4839] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 203.321 |
+| 21 | a2545f5af0c0970fa1ce | body[5041] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 300.323 |
+| 22 | a2545f5af0c0970fa1ce | body[5156] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 309.223 |
+| 23 | a2545f5af0c0970fa1ce | body[5258] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 400.215 |
+| 24 | a2545f5af0c0970fa1ce | body[5308] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 400.314 |
+| 25 | a2545f5af0c0970fa1ce | body[5369] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 403.211 |
+| 26 | a2545f5af0c0970fa1ce | body[6516] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 445.227 |
+| 27 | a2545f5af0c0970fa1ce | body[6596] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 449.411 |
+| 28 | a2545f5af0c0970fa1ce | body[6796] | body | 선언 h5 | 아님 | A1,A4a,E5 [세지 않음: B1,B2,B7,C3] | 462.611 |
+| 29 | c3bc6a14c7c2a8d9d756 | body[0] | body | 추론 h2 | 아님 | B1,B2,B6,C3,E6 | 선정작가 출품원서 |
+| 30 | c5d9fe0df75a5449724b | body[34] | body | 추론 h3 | 아님 | B1,B3,C3,E7 | - 인쇄시 유의 사항 |
+
+㉰ 의 배제 갈래(겹침 있음): E1 104 · E5 1567 · E6 34 · E7 58 · X1 417 · X3 49
+㉰ 가운데 **글자 없는** 문단 150 (문서 34 — 현행도 절을 열지 않는다 · D-132) · 숫자 · 기호만 1417 (문서 8) · 그 밖 618
+
+참고 — 현행 제목 → 확정(그대로) 4534 문단 · 현행 비제목 → 약함(새 굵은 문단) 57 문단 · 문서 45
+
+## 보고 4 — 한글 문서와 `sample` 의 전후 제목 목록
+
+한글 문서(본문 · 칸 글자 가운데 한글 음절 30% 이상): 76
+
+| 문서 | 경로 | 한글 | 현행 선언 | 현행 추론 | 확정 | 약함 |
+|---|---|---|---|---|---|---|
+| 01_상반기_생산실적_보고서 | 00_test/Chart/01_상반기_생산실적_보고서.docx | 0.52 | 6 | 0 | 6 | 0 |
+| 02_품질불량_분석보고서 | 00_test/Chart/02_품질불량_분석보고서.docx | 0.70 | 6 | 0 | 6 | 0 |
+| 03_설비가동_모니터링_리포트 | 00_test/Chart/03_설비가동_모니터링_리포트.docx | 0.55 | 5 | 0 | 5 | 0 |
+| 04_원가_에너지_분석 | 00_test/Chart/04_원가_에너지_분석.docx | 0.78 | 5 | 0 | 4 | 0 |
+| 05_차트_엣지케이스_모음 | 00_test/Chart/05_차트_엣지케이스_모음.docx | 0.69 | 8 | 0 | 6 | 0 |
+| L1_naive_spec | 00_test/L1_naive_spec.docx | 0.61 | 15 | 0 | 15 | 0 |
+| L1_spec02 | 00_test/L1_spec02.docx | 0.72 | 15 | 0 | 15 | 0 |
+| L2_complex_spec | 00_test/L2_complex_spec.docx | 0.76 | 21 | 0 | 21 | 0 |
+| L2_math_spec | 00_test/L2_math_spec.docx | 0.86 | 10 | 0 | 9 | 0 |
+| sample | 00_test/sample/sample.docx | 0.34 | 0 | 3 | 3 | 1 |
+| textbox_sample | 00_test/textbox_sample.docx | 0.86 | 4 | 0 | 4 | 0 |
+| 이력서_작성본 | 00_test/이력서_작성본.docx | 0.71 | 0 | 0 | 0 | 0 |
+| 03cd29dc2f67a29e0fb0 | 05_external/data/docx-corpus/files/03cd29dc2f67a29e0fb011b58e6c07ab377c3b677a38fa29710e735a3bb43575.docx | 0.87 | 0 | 22 | 22 | 0 |
+| 07a07e2b47ec84e07c1d | 05_external/data/docx-corpus/files/07a07e2b47ec84e07c1d4f80f8085a820d99be30cd01ef1a3d7b090227656a5b.docx | 0.77 | 0 | 0 | 8 | 1 |
+| 07eecf7ad737871ca195 | 05_external/data/docx-corpus/files/07eecf7ad737871ca1956758fba71910a6ad9fcf463d521400c010736a533505.docx | 0.91 | 0 | 1 | 4 | 0 |
+| 0b3859a721fac2e8ed83 | 05_external/data/docx-corpus/files/0b3859a721fac2e8ed83558d9bcc8126de81f317739c3fb78e7fbe42e26e6284.docx | 0.65 | 0 | 0 | 0 | 0 |
+| 0b68e761e0f3fd8b1d2d | 05_external/data/docx-corpus/files/0b68e761e0f3fd8b1d2de82219ced54645157b4534aa70f655bba5e0bf6e383c.docx | 0.89 | 0 | 1 | 2 | 1 |
+| 0caff6f78d4ee1f122a6 | 05_external/data/docx-corpus/files/0caff6f78d4ee1f122a6ba4a48739befdecb95d007c761dd6a2fda50aefda0c5.docx | 0.96 | 0 | 0 | 0 | 0 |
+| 16de187abbb5aca87824 | 05_external/data/docx-corpus/files/16de187abbb5aca878248ece205da13d7e850ca8e0b69bb562913141d852851e.docx | 0.89 | 0 | 0 | 0 | 0 |
+| 18396e5dd0a7c4ea7d7b | 05_external/data/docx-corpus/files/18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aaeee3b9c0e331229816bd.docx | 0.73 | 1 | 2 | 10 | 3 |
+| 19e43eef5f3b97f5deca | 05_external/data/docx-corpus/files/19e43eef5f3b97f5deca2049e860bde0159f8681c601e2612fc584a22cfdd565.docx | 0.76 | 0 | 0 | 1 | 0 |
+| 1f1910fc44079d614e8b | 05_external/data/docx-corpus/files/1f1910fc44079d614e8bda137522c7285f267c5e5e057e73e8b25c4cb6db091d.docx | 0.78 | 0 | 1 | 2 | 0 |
+| 20b336afb741a720701a | 05_external/data/docx-corpus/files/20b336afb741a720701a2dc38546c8cae4ef218ac640159cc098bb27b7f27746.docx | 0.89 | 0 | 0 | 0 | 2 |
+| 2711f7c963873a0daf96 | 05_external/data/docx-corpus/files/2711f7c963873a0daf9662c74788935278dd1e571ef8525c83fba0602e215fdc.docx | 0.79 | 24 | 18 | 49 | 1 |
+| 28dd0ac0cbcccd32bebf | 05_external/data/docx-corpus/files/28dd0ac0cbcccd32bebfd6584c67c9363adb84d01006cd61381f307cb18bf986.docx | 0.90 | 6 | 0 | 6 | 0 |
+| 2a14fc80019247b86e33 | 05_external/data/docx-corpus/files/2a14fc80019247b86e3307f3eb2bc88175fa0006e8304d9d9455a1c2f6dc667f.docx | 0.96 | 0 | 0 | 1 | 0 |
+| 2f9a53cc769b978f0077 | 05_external/data/docx-corpus/files/2f9a53cc769b978f00774ebb1d9f2f72d81b2f54c0208a927e479f731d980510.docx | 0.83 | 0 | 0 | 0 | 0 |
+| 311181f8e02dab4f5a71 | 05_external/data/docx-corpus/files/311181f8e02dab4f5a71df35c87f6ae8bf949ca47044f279df4c1c8debaa896a.docx | 0.68 | 0 | 0 | 1 | 0 |
+| 3384737a1126d68d1f18 | 05_external/data/docx-corpus/files/3384737a1126d68d1f18b79a8e2636d4e510a9ba80b3526cff227e729b85aa1c.docx | 0.84 | 0 | 0 | 0 | 0 |
+| 3755da88e5d8965b5fc3 | 05_external/data/docx-corpus/files/3755da88e5d8965b5fc35c159b5cee545e76d75f3d7aafde68b4c752a92b47a9.docx | 0.60 | 0 | 0 | 0 | 0 |
+| 397cf95664697f5b7024 | 05_external/data/docx-corpus/files/397cf95664697f5b7024db9584181df4cfb4c9f4830de23afb246c0503708884.docx | 0.84 | 0 | 3 | 2 | 1 |
+| 39f82de29c3b81f18990 | 05_external/data/docx-corpus/files/39f82de29c3b81f18990a73968d1f8e502a791c7967bce033d2aa9f0a021e268.docx | 0.76 | 0 | 0 | 0 | 0 |
+| 3cce370fbbb7f76c0798 | 05_external/data/docx-corpus/files/3cce370fbbb7f76c0798a44b0dda525cf09af39eb2618c9d503f1637761c80dc.docx | 0.79 | 0 | 1 | 4 | 1 |
+| 3d59ed83b9fec145ab0c | 05_external/data/docx-corpus/files/3d59ed83b9fec145ab0c3a5a7055586116caab58144820f13dcec4589a8b0996.docx | 0.68 | 0 | 1 | 13 | 0 |
+| 3e00b9bcfcb0f8adb0ee | 05_external/data/docx-corpus/files/3e00b9bcfcb0f8adb0eec3461642797af2fe4542ae9158b117f9d13603aa8a38.docx | 0.95 | 0 | 0 | 0 | 0 |
+| 43e0fe2175cfbe176e8a | 05_external/data/docx-corpus/files/43e0fe2175cfbe176e8ab55f8f5848c37d2ae724b2f8fc6959d0f493fb983b83.docx | 0.74 | 4 | 3 | 6 | 0 |
+| 471e57def91fca4c8713 | 05_external/data/docx-corpus/files/471e57def91fca4c871381e3bd2f7f84f76c0d707fed146e5c35ab77316a6572.docx | 0.40 | 0 | 3 | 8 | 2 |
+| 47902925dee0e82504c4 | 05_external/data/docx-corpus/files/47902925dee0e82504c4a0a9f8a9b5d0766db60e3708f00b82dcea55ae60e3af.docx | 0.95 | 0 | 2 | 1 | 1 |
+| 4a2b2bd6f3a4b512e0d6 | 05_external/data/docx-corpus/files/4a2b2bd6f3a4b512e0d6f35d917d0ffe3b758d37b9bade44b45807acdd150b78.docx | 0.76 | 0 | 0 | 0 | 0 |
+| 4e2000aacda60115be9f | 05_external/data/docx-corpus/files/4e2000aacda60115be9f401bef6a53258335c8f2f92b9e4c37efb8cfe2c6e3ad.docx | 0.71 | 1 | 7 | 7 | 0 |
+| 528b6aebd096705347ea | 05_external/data/docx-corpus/files/528b6aebd096705347eaf972160ccc2fbb49e7d85744d21769c0e327a89fe280.docx | 0.75 | 0 | 0 | 0 | 0 |
+| 53b6a2e3e89283b871cb | 05_external/data/docx-corpus/files/53b6a2e3e89283b871cb0d11fe63cb02cd749c99f0e726be49bb9588aed4b888.docx | 0.64 | 0 | 0 | 8 | 0 |
+| 55680978a8a51f054311 | 05_external/data/docx-corpus/files/55680978a8a51f054311d578346b1518e75caf84a0dd0295de8c8d5e272c36ce.docx | 0.83 | 0 | 3 | 10 | 0 |
+| 5862793bc9058bb271da | 05_external/data/docx-corpus/files/5862793bc9058bb271da11a443e3583291475f5494e5e80c05d69718e410e6df.docx | 0.60 | 18 | 0 | 18 | 0 |
+| 5d23778106a93364e995 | 05_external/data/docx-corpus/files/5d23778106a93364e995c54886421673d20e43da3b76a6afc8b7af79d3507761.docx | 0.61 | 0 | 0 | 1 | 1 |
+| 654800ddeb92adea6e43 | 05_external/data/docx-corpus/files/654800ddeb92adea6e43d718af3e880628b15b741e09722a2c25ad46a6db3d15.docx | 0.84 | 0 | 4 | 6 | 1 |
+| 6846163b6465e4d72c30 | 05_external/data/docx-corpus/files/6846163b6465e4d72c3052a54bf987d5b506a0039adc7c1c6f6025490584dd33.docx | 0.79 | 0 | 1 | 1 | 2 |
+| 6860a5fbbfae59403ac1 | 05_external/data/docx-corpus/files/6860a5fbbfae59403ac1c559ea81a16450b69adb2ef597c84fb4971f86fa5c4a.docx | 0.45 | 0 | 0 | 4 | 0 |
+| 6fdbcb0e5df376235093 | 05_external/data/docx-corpus/files/6fdbcb0e5df376235093094c63d511e889976c9fb5fbd92bae79bf142e892a2b.docx | 0.72 | 16 | 0 | 13 | 0 |
+| 7168c3b2b6fedf997961 | 05_external/data/docx-corpus/files/7168c3b2b6fedf997961ba26808cde9db5e9e144655d6ce5206f0c3094ebfdce.docx | 0.77 | 0 | 0 | 0 | 0 |
+| 72f1c735fb1fc888e445 | 05_external/data/docx-corpus/files/72f1c735fb1fc888e4450787dae60660987a3bbb06408cda5a8a72a25d7d8b0e.docx | 0.49 | 0 | 1 | 3 | 1 |
+| 8260988e5047886a56fe | 05_external/data/docx-corpus/files/8260988e5047886a56fe965d33b6ec58fb940d2dd470fd82471cc6fb1fde0bc3.docx | 0.79 | 0 | 2 | 10 | 1 |
+| 8f5289cf0b50f2cf10d8 | 05_external/data/docx-corpus/files/8f5289cf0b50f2cf10d8ee511e6e46a7abb30f8bebe5c325aa2276f480bbcd42.docx | 0.88 | 0 | 0 | 1 | 0 |
+| 923153f545d5df7c91f0 | 05_external/data/docx-corpus/files/923153f545d5df7c91f085cc700dae8787e20a67d5eba91df89e4d4ce07125d9.docx | 0.59 | 0 | 2 | 8 | 1 |
+| a57732c3537d9d458a0f | 05_external/data/docx-corpus/files/a57732c3537d9d458a0f8b7b7c73a47e8c83e23f07b4ed4c90ecac290983d9d8.docx | 0.82 | 0 | 2 | 4 | 0 |
+| ab781247fbae868b0cdd | 05_external/data/docx-corpus/files/ab781247fbae868b0cdd5fe019fbc209ec7ecd098880d0e389ac4c03963b0e96.docx | 0.94 | 0 | 2 | 4 | 0 |
+| b2fdc8ba6c613424a853 | 05_external/data/docx-corpus/files/b2fdc8ba6c613424a853092ba76593dfbc9b9c13c44dc62532b417cf0d67e63b.docx | 0.57 | 3 | 1 | 4 | 0 |
+| b5880dd018a0db0c5059 | 05_external/data/docx-corpus/files/b5880dd018a0db0c505979f5ec6198835fdb9edd0cd847918dee1fe97d191c82.docx | 0.89 | 0 | 0 | 1 | 0 |
+| b6f6c7d44b86d0974df0 | 05_external/data/docx-corpus/files/b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx | 0.79 | 0 | 1 | 13 | 0 |
+| b718caa5122a1b4dbe4f | 05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx | 0.78 | 45 | 5 | 49 | 1 |
+| c2538dfec0d613d2bf90 | 05_external/data/docx-corpus/files/c2538dfec0d613d2bf90f276f23373862f9894bed234870d96d6be534baef75e.docx | 0.85 | 0 | 2 | 4 | 1 |
+| c3bc6a14c7c2a8d9d756 | 05_external/data/docx-corpus/files/c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx | 0.78 | 0 | 3 | 2 | 0 |
+| c5d9fe0df75a5449724b | 05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx | 0.85 | 0 | 15 | 8 | 0 |
+| cb8b7087a9613c51f411 | 05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx | 0.84 | 61 | 2 | 49 | 4 |
+| d16ad0960d4e3666d18b | 05_external/data/docx-corpus/files/d16ad0960d4e3666d18b4635f6b1f43234c2377c241ff8c99b068f18de586a5a.docx | 0.65 | 0 | 0 | 20 | 0 |
+| d252130bf1b226006937 | 05_external/data/docx-corpus/files/d252130bf1b226006937f2806397c0c9f59e8d0aaac396331cc0b31a72e00e2d.docx | 0.69 | 0 | 0 | 1 | 0 |
+| d63eda996cbe13f6b300 | 05_external/data/docx-corpus/files/d63eda996cbe13f6b3004e29b42af2761a6b218b49ebe28380ad6cd2e86cc968.docx | 0.85 | 0 | 3 | 5 | 3 |
+| d7bdf2fa9f11b77b0a05 | 05_external/data/docx-corpus/files/d7bdf2fa9f11b77b0a0592d5b82db1044effc71ae7f2fe74827a7e6ed557e2be.docx | 0.88 | 0 | 3 | 11 | 1 |
+| dbd695fedd60877568e0 | 05_external/data/docx-corpus/files/dbd695fedd60877568e0081a6fac57c415953fff5da6d3c1398975f0a5f65c38.docx | 0.85 | 5 | 1 | 6 | 0 |
+| dc388899988415e73828 | 05_external/data/docx-corpus/files/dc388899988415e73828f8f7d918eb24a0529583b58b40035c2f68174236d81f.docx | 0.87 | 1 | 1 | 1 | 0 |
+| dd6db879208a1bfc31bb | 05_external/data/docx-corpus/files/dd6db879208a1bfc31bbe5fb40bd073360506942c58dde0b3901ba6d859ee3ca.docx | 0.53 | 0 | 0 | 5 | 1 |
+| eb5d873ffed2a68ecd97 | 05_external/data/docx-corpus/files/eb5d873ffed2a68ecd97d0e00a7479834b495c59e1e08138a1d8a3b41469572e.docx | 0.82 | 0 | 2 | 11 | 1 |
+| efcb80a748ba4be3c508 | 05_external/data/docx-corpus/files/efcb80a748ba4be3c5086a199b156e2b4470cd208d60f7158676ca960ba04e51.docx | 0.84 | 0 | 0 | 1 | 0 |
+| f457e50ccbe747b98622 | 05_external/data/docx-corpus/files/f457e50ccbe747b986224b41a0445811f817962a8c664a9dcb56b531dddea0e8.docx | 0.94 | 0 | 1 | 1 | 1 |
+| f630daa01d169c3bec9b | 05_external/data/docx-corpus/files/f630daa01d169c3bec9b955aff286b5972d9477d4783079cfd1ceb48ef2fee79.docx | 0.92 | 0 | 2 | 1 | 0 |
+| f85d001f56a72eab46a8 | 05_external/data/docx-corpus/files/f85d001f56a72eab46a8d6cf5c792f0a76336f7b8142d50e11578386a02ecca7.docx | 0.72 | 0 | 8 | 7 | 1 |
+
+전후 목록은 검토 폴더 `_HC0_한글_전후.md` 에 — 한글 문서 76 + sample(한글 문서에 포함) + A5 사례 dgs_annual_2024-25.
+
+## 보고 5 — Word 자동 번호 + (굵게 또는 본문보다 큼) + 뒤에 글자 있는 블록
+
+사전 기대 **59 · 10문서**. 조건(카드): 본문 흐름 문단 · `para.numbering`(문단 직접) · B1 ∨ B2 의 원값 · 뒤에(빈 문단 건너뛰고) 글자 있는 문단 또는 표. 정의가 갈릴 수 있는 자리를 둘째 · 셋째 값으로 함께 낸다.
+
+| 값 | 문단 | 문서 | 현행 선언 | 현행 추론 | 현행 비제목 | A6 | 새 등급 | 뜻 |
+|---|---|---|---|---|---|---|---|---|
+| r5 | 346 | 42 | 69 | 0 | 277 | 29 | 확정 29 · 약함 0 · 아님 317 | 카드 조건 그대로 (글머리 기호 목록 포함) |
+| r5n | 234 | 37 | 68 | 0 | 166 | 29 | 확정 29 · 약함 0 · 아님 205 | 그 가운데 글머리 기호(`w:numFmt` bullet)가 아닌 번호 |
+| r5c | 122 | 31 | 51 | 0 | 71 | 25 | 확정 25 · 약함 0 · 아님 97 | r5n 이고 뒤 블록이 표 또는 실효 번호 없는 문단 (또 목록 항목이 아님) |
+| r5x | 372 | 16 | 231 | 61 | 80 | 0 | 확정 280 · 약함 0 · 아님 92 | 스타일 사슬만이 거는 번호에 r5 조건 (문단 직접 번호 없음) |
+
+내역 — r5 전부 (글머리 기호 칸 ● = bullet · 뒤 칸 ✓ = r5c):
+
+| # | 문서 | 경로 | 현행 | A6 | ● | 뒤 | 새 등급 | 신호 | 글자 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | tdf123054 | body[48] | − | − | − | − | 아님 | B2,B4,C3,X3 | Eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee: |
+| 2 | dtf_annual_2024-25 | body[947] | 선언 h2 | − | − | − | 아님 | A1,A3,E5,X3 [세지 않음: B1,B7] |  |
+| 3 | dtf_annual_2024-25 | body[948] | 선언 h2 | − | − | − | 아님 | A1,A3,A4a,X3 [세지 않음: B1,B3,B7,B8,C3] | Funding delivery of services |
+| 4 | dtf_annual_2024-25 | body[949] | 선언 h3 | − | − | − | 아님 | A1,A3,E5,X3 [세지 않음: B1,B7] |  |
+| 5 | dtf_annual_2024-25 | body[950] | 선언 h3 | − | − | ✓ | 아님 | A1,A3,A4a,X3 [세지 않음: B1,B3,B7,B8,C3] | Introduction |
+| 6 | dtf_annual_2024-25 | body[1017] | 선언 h2 | − | − | − | 아님 | A1,A3,E5,X3 [세지 않음: B1,B7] |  |
+| 7 | dtf_annual_2024-25 | body[1075] | 선언 h2 | − | − | − | 아님 | A1,A3,E5,X3 [세지 않음: B1,B7] |  |
+| 8 | dtf_annual_2024-25 | body[1173] | 선언 h4 | − | − | − | 아님 | A1,A3,E5,X3 [세지 않음: B1,B7] |  |
+| 9 | dtf_annual_2024-25 | body[1174] | 선언 h4 | − | − | ✓ | 아님 | A1,A3,X3 [세지 않음: B1,B3,B7,B8,C3] | Administered borrowings |
+| 10 | dtf_annual_2024-25 | body[1315] | 선언 h3 | − | − | ✓ | 아님 | A1,A3,E5,X3 [세지 않음: B1,B7,B8] |  |
+| 11 | dtf_annual_2024-25 | body[1331] | 선언 h2 | − | − | − | 아님 | A1,A3,A4a,X3 [세지 않음: B1,B3,B7,B8,C3] | Financing operations |
+| 12 | dtf_annual_2024-25 | body[1338] | 선언 h3 | − | − | ✓ | 아님 | A1,A3,E5,X3 [세지 않음: B1,B7,B8] |  |
+| 13 | dtf_annual_2024-25 | body[1347] | 선언 h4 | − | − | ✓ | 아님 | A1,A3,X1,X3 [세지 않음: B1,B3,B7,C3] | Trust account balances relating to trust accounts controlled |
+| 14 | dtf_model_report_p1 | body[167] | − | − | − | ✓ | 아님 | B1,X1,X3 | To assist public sector entities in discharging their respon |
+| 15 | dtf_model_report_p1 | body[190] | − | − | ● | − | 아님 | B1,B2,C3,C4,X3 | Part one – Introduction and the Model report of operations |
+| 16 | dtf_model_report_p1 | body[191] | − | − | ● | − | 아님 | B1,C3,C4,X1,X3 | Part two – Model financial statements (including supplementa |
+| 17 | dtf_model_report_p1 | body[439] | − | − | ● | − | 아님 | B1,C3,X1,X3 | acquisition of laboratories and other agricultural facilitie |
+| 18 | dtf_model_report_p1 | body[440] | − | − | ● | − | 아님 | B1,C3,X1,X3 | new research laboratories built at Mildura and Wonthaggi to  |
+| 19 | dtf_model_report_p1 | body[441] | − | − | ● | − | 아님 | B1,C3,X1,X3 | increases due to [describe key drivers, e.g. addition, dispo |
+| 20 | dtf_model_report_p1 | body[442] | − | − | ● | − | 아님 | B1,X3 | biological assets received from the new output transferred i |
+| 21 | dtf_model_report_p1 | body[536] | − | − | ● | − | 아님 | B1,C3,X3 | C A Maxwell, Chairman (independent member) |
+| 22 | dtf_model_report_p1 | body[537] | − | − | ● | − | 아님 | B1,C3,X3 | A L Cunningham (independent member) |
+| 23 | dtf_model_report_p1 | body[538] | − | − | ● | − | 아님 | B1,C3,X3 | R J Hunter (independent member) |
+| 24 | dtf_model_report_p1 | body[539] | − | − | ● | − | 아님 | B1,C3,X3 | B A Wilson |
+| 25 | dtf_model_report_p1 | body[540] | − | − | ● | − | 아님 | B1,X3 | J S Curtis. |
+| 26 | dtf_model_report_p1 | body[543] | − | − | ● | − | 아님 | B1,C3,X1,X3 | review and report independently to the Responsible Body on t |
+| 27 | dtf_model_report_p1 | body[544] | − | − | ● | − | 아님 | B1,C3,X1,X3 | assist the Responsible Body in reviewing the effectiveness o |
+| 28 | dtf_model_report_p1 | body[545] | − | − | ● | − | 아님 | B1,C3,X1,X3 | determine the scope of the internal audit function and ensur |
+| 29 | dtf_model_report_p1 | body[546] | − | − | ● | − | 아님 | B1,C3,X3 | maintain effective communication with external auditors |
+| 30 | dtf_model_report_p1 | body[547] | − | − | ● | − | 아님 | B1,C3,X1,X3 | consider recommendations made by internal and external audit |
+| 31 | dtf_model_report_p1 | body[548] | − | − | ● | − | 아님 | B1,X3 | oversee the effective operation of the risk management frame |
+| 32 | dtf_model_report_p1 | body[637] | − | − | ● | − | 아님 | B1,C3,E3,X3 | Table 8 discloses the total numbers of SES for the Departmen |
+| 33 | dtf_model_report_p1 | body[638] | − | − | ● | − | 아님 | B1,C3,E3,X1,X3 | Table 9 provides a reconciliation of executive numbers prese |
+| 34 | dtf_model_report_p1 | body[639] | − | − | ● | − | 아님 | B1,C3,E3,X1,X3 | Table 10 provides the total executive numbers for all of the |
+| 35 | dtf_model_report_p1 | body[640] | − | − | ● | − | 아님 | B1,X1,X3 | Tables 8 to 10 also disclose the variations, denoted by ‘var |
+| 36 | dtf_model_report_p1 | body[660] | − | − | ● | − | 아님 | B1,C3,X3 | an average of 76.6 per cent of local content commitment was  |
+| 37 | dtf_model_report_p1 | body[661] | − | − | ● | − | 아님 | B1,C3,X1,X3 | a total of 349 jobs (AEE) were committed, including the crea |
+| 38 | dtf_model_report_p1 | body[662] | − | − | ● | − | 아님 | B1,C3,X1,X3 | MPSG applicable projects committed to a total of 13 000 hour |
+| 39 | dtf_model_report_p1 | body[663] | − | − | ● | − | 아님 | B1,X1,X3 | Four small to medium enterprises prepared a Local Industry D |
+| 40 | dtf_model_report_p1 | body[667] | − | − | ● | − | 아님 | B1,X1,X3 | An average of 85 per cent of local content commitment was ma |
+| 41 | dtf_model_report_p1 | body[668] | − | − | ● | − | 아님 | B1,X1,X3 | A commitment to support a total of 400 jobs (annualised empl |
+| 42 | dtf_model_report_p1 | body[669] | − | − | ● | − | 아님 | B1,X1,X3 | MPSG applicable projects committed to provide a total of 20  |
+| 43 | dtf_model_report_p1 | body[675] | − | − | ● | − | 아님 | B1,C3,X3 | An average of 90 per cent of local content commitment was re |
+| 44 | dtf_model_report_p1 | body[676] | − | − | ● | − | 아님 | B1,C3,X1,X3 | A total of 77 (AEE) positions were committed, including the  |
+| 45 | dtf_model_report_p1 | body[677] | − | − | ● | − | 아님 | B1,C3,X1,X3 | MPSG applicable projects committed to a total of 6 000 hours |
+| 46 | dtf_model_report_p1 | body[678] | − | − | ● | − | 아님 | B1,X1,X3 | One small to medium enterprise prepared a Local Industry Dev |
+| 47 | dtf_model_report_p1 | body[682] | − | − | ● | − | 아님 | B1,X1,X3 | An average of 88.6 per cent of local content commitment was  |
+| 48 | dtf_model_report_p1 | body[683] | − | − | ● | − | 아님 | B1,X1,X3 | A commitment to support a total of 123 (AEE) positions was m |
+| 49 | dtf_model_report_p1 | body[684] | − | − | ● | − | 아님 | B1,X1,X3 | MPSG applicable projects committed to provide a total of 40  |
+| 50 | dtf_model_report_p1 | body[685] | − | − | ● | − | 아님 | B1,B8,X1,X3 | Two small to medium enterprises prepared a Local Industry De |
+| 51 | dtf_model_report_p1 | body[686] | − | − | ● | − | 아님 | B1,X1,X3 | Strategic Projects that completed in this financial year wer |
+| 52 | dtf_model_report_p1 | body[862] | − | − | − | ✓ | 아님 | B1,E5,X3 |  |
+| 53 | dtf_model_report_p1 | body[930] | − | − | − | − | 아님 | B1,E5,X3 |  |
+| 54 | dtf_model_report_p1 | body[931] | − | − | − | − | 아님 | B1,C3,X1,X3 | The Department is taking strategic action to manage climate  |
+| 55 | ga_technical_148546 | body[37] | 선언 h1 | − | − | − | 아님 | A1,A2,A4a,X3 [세지 않음: B1,B3,C3] | Introduction |
+| 56 | ga_technical_148546 | body[38] | 선언 h2 | − | − | ✓ | 아님 | A1,A2,A4a,X3 [세지 않음: B1,B3,B5,C3] | Purpose |
+| 57 | ga_technical_148546 | body[40] | 선언 h2 | − | − | ✓ | 아님 | A1,A2,A4a,X3 [세지 않음: B1,B3,B5,C3] | Background |
+| 58 | ga_technical_148546 | body[55] | 선언 h1 | − | − | − | 아님 | A1,A2,A4a,X3 [세지 않음: B1,B3,C3] | Method |
+| 59 | ga_technical_148546 | body[56] | 선언 h2 | − | − | ✓ | 아님 | A1,A2,A4a,X3 [세지 않음: B1,B3,B5,C3] | Study Area |
+| 60 | ga_technical_148546 | body[60] | 선언 h2 | − | − | ✓ | 아님 | A1,A2,A4a,X3 [세지 않음: B1,B3,B5,C3] | Characteristics for the identification of circular Hydrogen  |
+| 61 | ga_technical_148546 | body[65] | 선언 h2 | − | − | ✓ | 아님 | A1,A2,A4a,X3 [세지 않음: B1,B3,B5,C3] | Input Data |
+| 62 | ga_technical_148546 | body[80] | 선언 h2 | − | − | ✓ | 아님 | A1,A2,A4a,X3 [세지 않음: B1,B3,B5,C3] | Feature Extraction |
+| 63 | ga_technical_148546 | body[122] | 선언 h1 | − | − | ✓ | 아님 | A1,A2,A4a,X3 [세지 않음: B1,B3,C3] | Results |
+| 64 | ga_technical_148546 | body[175] | 선언 h1 | − | − | ✓ | 아님 | A1,A2,A4a,X3 [세지 않음: B1,B3,C3] | Discussion |
+| 65 | ga_technical_148546 | body[229] | 선언 h1 | − | − | ✓ | 아님 | A1,A2,A4a,X3 [세지 않음: B1,B3,C3] | References |
+| 66 | pc_productivity_vol3 | body[344] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,C3] | The investment challenge |
+| 67 | pc_productivity_vol3 | body[411] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,C3] | Taxation, investment and productivity |
+| 68 | pc_productivity_vol3 | body[433] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,C3] | Improving the business environment for private investment |
+| 69 | pc_productivity_vol3 | body[461] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,C3] | Ensuring efficient public investment |
+| 70 | pc_productivity_vol3 | body[551] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,B8,C3] | Introduction |
+| 71 | pc_productivity_vol3 | body[561] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,C3] | Building trade resilience |
+| 72 | pc_productivity_vol3 | body[611] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,C3] | Addressing barriers to trade in goods |
+| 73 | pc_productivity_vol3 | body[694] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D1 [세지 않음: B1,B3,B7,C3] | Avoiding undue constraints to foreign direct investment |
+| 74 | pc_productivity_vol3 | body[737] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,C3] | Facilitating trade in services |
+| 75 | pc_productivity_vol3 | body[344] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,C3] | The investment challenge |
+| 76 | pc_productivity_vol3 | body[411] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,C3] | Taxation, investment and productivity |
+| 77 | pc_productivity_vol3 | body[433] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,C3] | Improving the business environment for private investment |
+| 78 | pc_productivity_vol3 | body[461] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,C3] | Ensuring efficient public investment |
+| 79 | pc_productivity_vol3 | body[551] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,B8,C3] | Introduction |
+| 80 | pc_productivity_vol3 | body[561] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,C3] | Building trade resilience |
+| 81 | pc_productivity_vol3 | body[611] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,C3] | Addressing barriers to trade in goods |
+| 82 | pc_productivity_vol3 | body[694] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D1 [세지 않음: B1,B3,B7,C3] | Avoiding undue constraints to foreign direct investment |
+| 83 | pc_productivity_vol3 | body[737] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B3,B7,C3] | Facilitating trade in services |
+| 84 | legal_007 | body[34] | − | − | − | ✓ | 아님 | B2,X3 | CONSENT TO COLLECTION AND USE OF INFORMATION. |
+| 85 | legal_019 | body[13] | − | − | − | ✓ | 아님 | B2,B4,C3,X3 | Schools and Libraries (E-Rate) |
+| 86 | policy_001 | body[10] | − | − | − | − | 아님 | B2,B4,C3,X3 | Travel Restrictions |
+| 87 | policy_001 | body[23] | − | − | − | − | 아님 | B2,B4,C3,X3 | Post-Travel Quarantine and Testing Requirements |
+| 88 | 03cd29dc2f67a29e0fb0 | body[8] | − | − | − | − | 아님 | B1,X1,X3 | 대회기간 : 2024년 10월 11일（금）부터 10월 13일（일）까지 2박 3일에 걸쳐 실시한다. |
+| 89 | 03cd29dc2f67a29e0fb0 | body[9] | − | − | − | − | 아님 | B1,X1,X3 | 대회장소 : 본 대회는 충청북도 제천시 제천축구센터 제2구장, 제3구장에서 개최한다. 경우에 따라 일정 및  |
+| 90 | 03cd29dc2f67a29e0fb0 | body[10] | − | − | − | ✓ | 아님 | B1,X1,X3 | 참가팀 : K리그 소속 프로구단 여자 아마추어 축구팀 총 25개팀이 참가한다. |
+| 91 | 03cd29dc2f67a29e0fb0 | body[13] | − | − | − | − | 아님 | B1,X1,X3 | 경기방식 : 본 대회는 골키퍼를 포함한 6인제 미니축구를 실시한다. |
+| 92 | 03cd29dc2f67a29e0fb0 | body[14] | − | − | − | − | 아님 | B1,X1,X3 | 대회방식 : 본 대회는 정규리그（5개 그룹 조별리그） 실시 후 팀리그（순위별 리그）가 진행된다. |
+| 93 | 03cd29dc2f67a29e0fb0 | body[15] | − | − | − | − | 아님 | B1,C3,X1,X3 | 경기시간 : 전/후반 구분없이 15분 경기가 진행된다 |
+| 94 | 03cd29dc2f67a29e0fb0 | body[39] | − | − | − | − | 아님 | B1,X1,X3 | 선수단 등록인원 : 참가팀 구성은 총 14명으로 구단관계자 및 코칭스태프 2명, 선수 12명 이내로 구성 한 |
+| 95 | 03cd29dc2f67a29e0fb0 | body[40] | − | − | − | − | 아님 | B1,C3,X1,X3 | 등록자격 : 본 대회에 참가자격은 I〈리그 구단에 소속된 여자 아마추어 선수로 제한한다. 현재 대한축구 협회 |
+| 96 | 03cd29dc2f67a29e0fb0 | body[42] | − | − | − | ✓ | 아님 | B1,X1,X3 | 신분 증명 : 2024년 10월 11일（금） 입촌 시, 증명사진 및 생년월일이 명시된 신분증 （주민등록증,  |
+| 97 | 03cd29dc2f67a29e0fb0 | body[44] | − | − | − | − | 아님 | B1,X1,X3 | 스터드 40개 미만의 축구화는 착용 금지되며, 풋살화의 형태만 허용된다. |
+| 98 | 03cd29dc2f67a29e0fb0 | body[54] | − | − | − | ✓ | 아님 | B1,X1,X3 | 운영본부에서 허용하는 EPTS （전자 퍼포먼스 트래킹 시스템） 단말기를 제외한 모든 전자기기의 사용 또는 착 |
+| 99 | 03cd29dc2f67a29e0fb0 | body[56] | − | − | − | − | 아님 | B1,X1,X3 | 경기는 6vs6（골키퍼 포함） 미니축구 경기로 진행한다. |
+| 100 | 03cd29dc2f67a29e0fb0 | body[57] | − | − | − | − | 아님 | B1,X1,X3 | 대회는 정규리그（5개 그룹 조별리그） 실시 후 팀리그（순위별 리그）로 진행된다. |
+| 101 | 03cd29dc2f67a29e0fb0 | body[58] | − | − | − | − | 아님 | B1,X1,X3 | 정규리그는 풀리그, 팀리그는 하프풀리그로 진행되며 두 리그 모두 5팀씩 5개 그룹으로 구성된다. |
+| 102 | 03cd29dc2f67a29e0fb0 | body[59] | − | − | − | − | 아님 | B1,X1,X3 | 정규리그 및 팀리그는 경기 결과에 따라 승점을 부여하며, 승점은 승 3점, 무 1점, 패 0점으로 하고 순위 |
+| 103 | 03cd29dc2f67a29e0fb0 | body[62] | − | − | − | − | 아님 | B1,X1,X3 | 정규리그에서 동일한 그룹에 속한 팀들의 팀리그 승점을 합산했을 때 승점 총합이 가장 높은 그룹에게 ‘팀리그  |
+| 104 | 03cd29dc2f67a29e0fb0 | body[64] | − | − | − | − | 아님 | B1,X1,X3 | 경기 심판은 매 경기 주심 1명이 경기를 진행한다. |
+| 105 | 03cd29dc2f67a29e0fb0 | body[66] | − | − | − | ✓ | 아님 | B1,X1,X3 | 세부 경기 규칙은 FIFA 경기규정에 준하되, 원활한 대회운영을 위하여 본 규정에 명기된 미니축구 세 부 특 |
+| 106 | 03cd29dc2f67a29e0fb0 | body[69] | − | − | − | − | 아님 | B1,X1,X3 | 경기장 : 본 대회 경기장 규격은 길이（터치라인） 40m, 너비（골라인） 20m로 사용한다. 선의 너비는 6 |
+| 107 | 03cd29dc2f67a29e0fb0 | body[71] | − | − | − | − | 아님 | B1,X1,X3 | 페널티 마크 : 양 골포스트 사이 중앙에서부터 6미터 떨어진 지점에 페널티 마크를 표시한다. |
+| 108 | 03cd29dc2f67a29e0fb0 | body[72] | − | − | − | − | 아님 | B1,X1,X3 | 골대 규격 : 풋살 골대 규격과 동일하게 가로 3m*세로 2m 골대를 사용한다. |
+| 109 | 03cd29dc2f67a29e0fb0 | body[73] | − | − | − | − | 아님 | B1,X1,X3 | 교체 지역 : 교체 지역은 팀벤치 앞 터치라인 위의 지역이며, 중앙선 라인 양 옆 5미터 지점부터 길이는 5 |
+| 110 | 03cd29dc2f67a29e0fb0 | body[74] | − | − | − | ✓ | 아님 | B1,X1,X3 | 기술 지역 : 양팀 팀 벤치 （가로 6미터, 세로 3미터） 지역을 포함하고, 팀 벤치 앞 터치라인 1미터 떨 |
+| 111 | 03cd29dc2f67a29e0fb0 | body[78] | − | − | − | − | 아님 | B1,X1,X3 | 본 대회는 전•후반 구분없이 총 15분간 진행하며, 경기 중단에 따른 경기시간 정지나 추가시간은 없다. 주심 |
+| 112 | 03cd29dc2f67a29e0fb0 | body[103] | − | − | ● | − | 아님 | B1,C3,X1,X3 | 인플레이 시, 자기진영에서 볼을 손으로 4초 이상 컨트롤 했을 때 |
+| 113 | 03cd29dc2f67a29e0fb0 | body[117] | − | − | − | ✓ | 아님 | B1,X1,X3 | 프리킥의 경우, 상대팀은 최소 프리킥 지점으로부터 반경 5m 이상 떨어져야 한다. |
+| 114 | 03cd29dc2f67a29e0fb0 | body[124] | − | − | − | − | 아님 | B1,X1,X3 | 경기 당 교체 인원 수 제한은 없으며, 경기 전 제출된 엔트리 12명 이내 선수로 제한한다. |
+| 115 | 03cd29dc2f67a29e0fb0 | body[127] | − | − | − | − | 아님 | B1,X1,X3 | 한 팀의 선수들이 퇴장 조치되어 골키퍼 포함 인원 수가 3명 미만이 되는 경우 해당 팀의 몰수패로 처 리된다 |
+| 116 | 03cd29dc2f67a29e0fb0 | body[133] | − | − | − | − | 아님 | B1,X1,X3 | 참가 팀은 경기 시작 10분 전까지 경기장에서 출전선수 확인 및 장비 검사를 받아야 한다. |
+| 117 | 03cd29dc2f67a29e0fb0 | body[136] | − | − | − | − | 아님 | B1,X1,X3 | 경기에서 퇴장 당한 선수는 다음 1경기에 출전하지 못한다. 본 대회 기간 중 누적 2회 경고를 받은 선수 는 |
+| 118 | 03cd29dc2f67a29e0fb0 | body[137] | − | − | − | − | 아님 | B1,X1,X3 | 경기에서 경고 1회를 받은 후 직접 퇴장을 당할 경우, 다음 1경기에 출전하지 못할 분만 아니라 경고 1 회 |
+| 119 | 03cd29dc2f67a29e0fb0 | body[163] | − | − | − | − | 아님 | B1,X1,X3 | 출발지 : 버스 지원의 경우 주최측에서 같은 권역에 있는 2개 구단 별 1대를 지원하며, 주최측에서 사전 고 |
+| 120 | 03cd29dc2f67a29e0fb0 | body[168] | − | − | − | − | 아님 | B1,X1,X3 | 경기 중 발생된 부상 선수에 대해서는 대회 종료 후 10일 이내 팀 대표자 명의의 공문과 관련서류（사고 경위 |
+| 121 | 03cd29dc2f67a29e0fb0 | body[182] | − | − | − | − | 아님 | B1,X1,X3 | 당일 경기에 참가하는 팀은 반드시 경기시간 30분 전에 경기장에 도착해야 하며, 타당한 이유 없이 경기 개시 |
+| 122 | 03cd29dc2f67a29e0fb0 | body[187] | − | − | − | − | 아님 | B1,X1,X3 | 기권, 규정 위반 등 운영본부에서 실격 처리한 팀과의 잔여 경기는 모두 상대팀의 승리로 간주한다. 이 경우  |
+| 123 | 0ed0d60bb04b8b0a96f4 | body[51] | − | − | − | ✓ | 아님 | B1,C3,E7,X1,X3 | ☐ через терминал(1) (тип идентификатора Торговый или Просмот |
+| 124 | 0ed0d60bb04b8b0a96f4 | body[56] | − | − | − | ✓ | 아님 | B1,C3,E7,X1,X3 | ☐  через ВПТС(1) (тип идентификатора Торговый ВПТС или Просм |
+| 125 | 0ed9e151728340d187f6 | body[11] | − | − | − | ✓ | 아님 | B2,B6,X3 | Теоретический материал. |
+| 126 | 0ed9e151728340d187f6 | body[25] | − | − | − | − | 아님 | B2,B6,X3 | Закрепление материала. |
+| 127 | 0ed9e151728340d187f6 | body[27] | − | − | − | ✓ | 아님 | B1,C3,X3 | Посмотрите видеоурок по теме: https://youtu.be/e1n5ukcbSlg |
+| 128 | 0ed9e151728340d187f6 | body[31] | − | − | − | ✓ | 아님 | B2,B6,X3 | Контроль знаний. |
+| 129 | 0ed9e151728340d187f6 | body[38] | − | − | − | − | 아님 | B2,B6,X3 | Домашнее задание. |
+| 130 | 18396e5dd0a7c4ea7d7b | body[6] | − | − | − | − | 아님 | B2,C3,X3 | (주)태양 |
+| 131 | 18396e5dd0a7c4ea7d7b | body[7] | − | − | − | − | 아님 | B2,C3,X3 | (주)한국인삼공사 |
+| 132 | 18396e5dd0a7c4ea7d7b | body[8] | − | − | − | − | 아님 | B2,C3,X3 | 고문당인쇄㈜ |
+| 133 | 18396e5dd0a7c4ea7d7b | body[9] | − | − | − | − | 아님 | B2,C3,X3 | 광동제약㈜ |
+| 134 | 18396e5dd0a7c4ea7d7b | body[10] | − | − | − | − | 아님 | B2,C3,X3 | 덕수산업(주) |
+| 135 | 18396e5dd0a7c4ea7d7b | body[11] | − | − | − | − | 아님 | B2,C3,X3 | 빙그레 |
+| 136 | 18396e5dd0a7c4ea7d7b | body[12] | − | − | − | − | 아님 | B2,C3,X3 | 삼성메디슨 |
+| 137 | 18396e5dd0a7c4ea7d7b | body[13] | − | − | − | − | 아님 | B2,C3,X3 | 삼성전자로지텍 |
+| 138 | 18396e5dd0a7c4ea7d7b | body[14] | − | − | − | − | 아님 | B2,C3,X3 | 씨제이제일제당 |
+| 139 | 18396e5dd0a7c4ea7d7b | body[15] | − | − | − | − | 아님 | B2,C3,X3 | 씨제이제일제당 ㈜ BLOSSOM PARK |
+| 140 | 18396e5dd0a7c4ea7d7b | body[16] | − | − | − | − | 아님 | B2,C3,X3 | 아워홈 |
+| 141 | 18396e5dd0a7c4ea7d7b | body[17] | − | − | − | − | 아님 | B2,C3,X3 | 애경산업 |
+| 142 | 18396e5dd0a7c4ea7d7b | body[18] | − | − | − | − | 아님 | B2,C3,X3 | 에스알테크노팩㈜ |
+| 143 | 18396e5dd0a7c4ea7d7b | body[19] | − | − | − | − | 아님 | B2,C3,X3 | 율촌화학㈜, ㈜농심 |
+| 144 | 18396e5dd0a7c4ea7d7b | body[20] | − | − | − | − | 아님 | B2,C3,X3 | 제주특별자치도개발공사 |
+| 145 | 18396e5dd0a7c4ea7d7b | body[21] | − | − | − | ✓ | 아님 | B2,C3,X3 | 주식회사 레코, 주식회사 위두텍 주식회사 삼화, |
+| 146 | 18396e5dd0a7c4ea7d7b | body[26] | − | − | − | − | 아님 | B2,C3,X3 | 주식회사 씨앤제이글로벌 |
+| 147 | 18396e5dd0a7c4ea7d7b | body[27] | − | − | − | − | 아님 | B2,C3,X3 | 주식회사 연❹ |
+| 148 | 18396e5dd0a7c4ea7d7b | body[28] | − | − | − | − | 아님 | B2,C3,X3 | 주식회사 연❹ |
+| 149 | 18396e5dd0a7c4ea7d7b | body[29] | − | − | − | − | 아님 | B2,C3,X3 | 주식회사 연❹ |
+| 150 | 18396e5dd0a7c4ea7d7b | body[30] | − | − | − | − | 아님 | B2,C3,X3 | 주식회사 이노패키지 |
+| 151 | 18396e5dd0a7c4ea7d7b | body[31] | − | − | − | − | 아님 | B2,C3,X3 | 주식회사 지큐지원 |
+| 152 | 18396e5dd0a7c4ea7d7b | body[32] | − | − | − | − | 아님 | B2,C3,X3 | 주식회사 컬리 |
+| 153 | 18396e5dd0a7c4ea7d7b | body[33] | − | − | − | − | 아님 | B2,C3,X3 | 주식회사 화진산업 |
+| 154 | 18396e5dd0a7c4ea7d7b | body[34] | − | − | − | − | 아님 | B2,C3,X3 | ㈜신세계푸드, ㈜한솔제지 |
+| 155 | 18396e5dd0a7c4ea7d7b | body[35] | − | − | − | − | 아님 | B2,C3,X3 | ㈜아모레퍼시픽,  동원시스템즈㈜ |
+| 156 | 18396e5dd0a7c4ea7d7b | body[36] | − | − | − | − | 아님 | B2,C3,X3 | ㈜엘지생활건강 |
+| 157 | 18396e5dd0a7c4ea7d7b | body[37] | − | − | − | − | 아님 | B2,C3,X3 | ㈜제로하❹스 |
+| 158 | 18396e5dd0a7c4ea7d7b | body[38] | − | − | − | − | 아님 | B2,C3,X3 | 코웨이 |
+| 159 | 18396e5dd0a7c4ea7d7b | body[39] | − | − | − | ✓ | 아님 | B2,C3,X3 | 한국콜마 |
+| 160 | 3256166d0e927547d3d5 | body[20] | − | − | − | − | 아님 | B1,C3,E7,X3 | FileZilla FTP Server Setup: How to install the FileZilla sof |
+| 161 | 3256166d0e927547d3d5 | body[22] | − | − | − | − | 아님 | B1,E7,X1,X3 | STATIC IP Address: When setting up your FTP Server on your P |
+| 162 | 3256166d0e927547d3d5 | body[24] | − | − | − | − | 아님 | B1,E7,X1,X3 | RMEx FTP Module: Instructions for using the RMEx FTP Module  |
+| 163 | 3256166d0e927547d3d5 | body[27] | − | − | − | − | 아님 | B1,X1,X3 | For this demonstration I will be creating a folder off my C: |
+| 164 | 3256166d0e927547d3d5 | body[35] | − | − | − | − | 아님 | B1,C3,X3 | Now you will need to download your FTP Server software and i |
+| 165 | 3256166d0e927547d3d5 | body[36] | − | − | − | − | 아님 | B1,X1,X3 | Note once again we are downloading the Server NOT the client |
+| 166 | 3256166d0e927547d3d5 | body[48] | − | − | − | ✓ | 아님 | B1,E7,X1,X3 | At this point I added a Password so not just anyone can cont |
+| 167 | 3256166d0e927547d3d5 | body[56] | − | − | − | − | 아님 | B1,C3,E6,E7,X3 | Next Adding Users: Click Server > Configure |
+| 168 | 3256166d0e927547d3d5 | body[60] | − | − | − | ✓ | 아님 | B1,E7,X3 | Next, click Users> “Add” button, insert a user name then cli |
+| 169 | 3256166d0e927547d3d5 | body[70] | − | − | − | ✓ | 아님 | B1,X3 | Click “Require a password to log in”, and then fill in the p |
+| 170 | 3256166d0e927547d3d5 | body[77] | − | − | − | ✓ | 아님 | B1,E7,X3 | Next click Add so we can choose the folder to be used and gi |
+| 171 | 3256166d0e927547d3d5 | body[84] | − | − | − | − | 아님 | B1,C3,E7,X3 | When all is filled in click Apply |
+| 172 | 3256166d0e927547d3d5 | body[89] | − | − | − | ✓ | 아님 | B1,X1,X3 | You now have an FTP Server running on this PC. When you logi |
+| 173 | 3256166d0e927547d3d5 | body[127] | − | − | ● | − | 아님 | B1,C3,E1,X3 | IPv4 Address |
+| 174 | 3256166d0e927547d3d5 | body[129] | − | − | ● | − | 아님 | B1,C3,E1,X3 | IPv4 Subnet Mask |
+| 175 | 3256166d0e927547d3d5 | body[131] | − | − | ● | − | 아님 | B1,C3,E1,X3 | IPv4 Default Gateway |
+| 176 | 3256166d0e927547d3d5 | body[133] | − | − | ● | − | 아님 | B1,C3,E1,X3 | IPv4 DNS Servers |
+| 177 | 3256166d0e927547d3d5 | body[149] | − | − | ● | − | 아님 | B1,C3,E1,X3 | IPv4 Address |
+| 178 | 3256166d0e927547d3d5 | body[150] | − | − | ● | − | 아님 | B1,C3,E1,X3 | IPv4 Subnet Mask |
+| 179 | 3256166d0e927547d3d5 | body[151] | − | − | ● | − | 아님 | B1,C3,E1,X3 | IPv4 Default Gateway |
+| 180 | 3256166d0e927547d3d5 | body[152] | − | − | ● | − | 아님 | B1,C3,E1,X3 | IPv4 DNS Servers |
+| 181 | 3256166d0e927547d3d5 | body[174] | − | − | − | − | 아님 | B1,X1,X3 | Before creating your first FTP job, Quantrax will need to ac |
+| 182 | 3256166d0e927547d3d5 | body[176] | − | − | − | − | 아님 | B1,C3,E7,X3 | From System Control menu 4 > 1-FTP Job Processing, you can: |
+| 183 | 3256166d0e927547d3d5 | body[178] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Press F6 - Create a new job |
+| 184 | 3256166d0e927547d3d5 | body[179] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Type 2 - Change an existing job |
+| 185 | 3256166d0e927547d3d5 | body[180] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Type 3 - Copy an existing Job |
+| 186 | 3256166d0e927547d3d5 | body[181] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Type 4 - Delete an existing Job |
+| 187 | 3256166d0e927547d3d5 | body[192] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Description – Name of the job |
+| 188 | 3256166d0e927547d3d5 | body[193] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Job number – Assigned by RMEx |
+| 189 | 3256166d0e927547d3d5 | body[194] | − | − | ● | − | 아님 | B1,E7,X3 | FTP address – The FTP address associated with your FTP site. |
+| 190 | 3256166d0e927547d3d5 | body[195] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Job activating time – Time of day the job should run (milita |
+| 191 | 3256166d0e927547d3d5 | body[196] | − | − | ● | − | 아님 | B1,C3,E7,X3 | -If-  Specific day/days of the week (MTWTFSS) – Enter a “Y”  |
+| 192 | 3256166d0e927547d3d5 | body[197] | − | − | ● | − | 아님 | B1,C3,E7,X3 | -Or-  Every __ number of days – every “x” number of days (ex |
+| 193 | 3256166d0e927547d3d5 | body[198] | − | − | ● | − | 아님 | B1,C3,E7,X3 | -Or-  Every month on __  -  A specific day of the month (ex. |
+| 194 | 3256166d0e927547d3d5 | body[199] | − | − | ● | − | 아님 | B1,C3,E7,X3 | -Or-  Last day of each month Y _  - “Y” if you want it to ru |
+| 195 | 3256166d0e927547d3d5 | body[201] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Port – The port used to connect to the FTP site (default is  |
+| 196 | 3256166d0e927547d3d5 | body[202] | − | − | ● | − | 아님 | B1,C3,E7,X3 | SSL - Secure Socket Layer (currently not available) |
+| 197 | 3256166d0e927547d3d5 | body[203] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Binary – If the file needs to be transmitted as binary (main |
+| 198 | 3256166d0e927547d3d5 | body[204] | − | − | ● | − | 아님 | B1,C3,E7,X1,X3 | Get/Put – If you are moving a file from the FTP site to the  |
+| 199 | 3256166d0e927547d3d5 | body[205] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Date Used – If you are going to be using a date within the n |
+| 200 | 3256166d0e927547d3d5 | body[206] | − | − | ● | − | 아님 | B1,E7,X1,X3 | Format - If you are going to be using a date within the nami |
+| 201 | 3256166d0e927547d3d5 | body[207] | − | − | ● | − | 아님 | B1,C3,E7,X3 | User name – Enter the User name to log into the FTP site |
+| 202 | 3256166d0e927547d3d5 | body[208] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Password – Enter the Password for the User name |
+| 203 | 3256166d0e927547d3d5 | body[211] | − | − | ● | − | 아님 | B1,B2,C3,X3 | Local = AS400 (RMEx) |
+| 204 | 3256166d0e927547d3d5 | body[213] | − | − | ● | − | 아님 | B1,C3,E7,X1,X3 | Local Library\|Directory – Enter the library name on the AS4 |
+| 205 | 3256166d0e927547d3d5 | body[214] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Local File – Enter the valid file name that should exist on  |
+| 206 | 3256166d0e927547d3d5 | body[215] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Clear file – Enter a “Y” if you want to clear the existing A |
+| 207 | 3256166d0e927547d3d5 | body[216] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Include member – Enter a “Y” ONLY if the AS400 member name i |
+| 208 | 3256166d0e927547d3d5 | body[217] | − | − | ● | − | 아님 | B1,C3,E7,X3 | File date use – Enter a “Y” if the FTP module should associa |
+| 209 | 3256166d0e927547d3d5 | body[218] | − | − | ● | − | 아님 | B1,C3,E7,X1,X3 | Member date use – See File date use above. This field is rar |
+| 210 | 3256166d0e927547d3d5 | body[220] | − | − | ● | − | 아님 | B1,B2,C3,X3 | Remote = FTP site |
+| 211 | 3256166d0e927547d3d5 | body[222] | − | − | ● | − | 아님 | B1,C3,E7,X1,X3 | Remote Library\|Directory - Enter the directory (folder) nam |
+| 212 | 3256166d0e927547d3d5 | body[223] | − | − | ● | − | 아님 | B1,C3,E7,X3 | Remote File - Enter the valid file name that should exist on |
+| 213 | 3256166d0e927547d3d5 | body[224] | − | − | ● | − | 아님 | B1,E7,X3 | Include member – Always enter a “Y” as this associates the f |
+| 214 | 3256166d0e927547d3d5 | body[225] | − | − | ● | − | 아님 | B1,C3,E7,X1,X3 | File date use – Enter a “Y” if the FTP module should associa |
+| 215 | 3256166d0e927547d3d5 | body[226] | − | − | ● | − | 아님 | B1,C3,E7,X1,X3 | Member date use – This field is rarely used. Enter a “Y” if  |
+| 216 | 3256166d0e927547d3d5 | body[232] | − | − | ● | − | 아님 | B1,B2,C3,X3 | Backup = AS400 (RMEx) |
+| 217 | 3256166d0e927547d3d5 | body[234] | − | − | ● | − | 아님 | B1,B2,C3,X3 | Backup Library\|Directory – The library name on the AS400 wh |
+| 218 | 3256166d0e927547d3d5 | body[235] | − | − | ● | − | 아님 | B1,B2,C3,X3 | Backup File - Enter the valid backup file name that should b |
+| 219 | 3256166d0e927547d3d5 | body[236] | − | − | ● | − | 아님 | B1,B2,C3,X3 | Include member – Enter a “Y” ONLY if the AS400 member name i |
+| 220 | 3256166d0e927547d3d5 | body[237] | − | − | ● | − | 아님 | B1,B2,C3,X3 | File date use – Enter a “Y” if the FTP module should associa |
+| 221 | 3256166d0e927547d3d5 | body[238] | − | − | ● | − | 아님 | B1,B2,C3,X1,X3 | Member date use – See File date use above. This field is rar |
+| 222 | 3256166d0e927547d3d5 | body[252] | − | − | ● | − | 아님 | B1,X3 | Can be used to process 1 time files or files where the name  |
+| 223 | 3256166d0e927547d3d5 | body[253] | − | − | ● | − | 아님 | B1,C3,X3 | If there is a date extension associated with either file, yo |
+| 224 | 3256166d0e927547d3d5 | body[276] | − | − | − | − | 아님 | B1,C3,E7,X3 | Use 2-change |
+| 225 | 3256166d0e927547d3d5 | body[277] | − | − | − | − | 아님 | B1,C3,X3 | Confirm day and time |
+| 226 | 3256166d0e927547d3d5 | body[278] | − | − | − | − | 아님 | B1,C3,E7,X3 | Press F12 |
+| 227 | 3256166d0e927547d3d5 | body[279] | − | − | − | ✓ | 아님 | B1,C3,X3 | This will reset the schedule for that FTP job |
+| 228 | 38c3e7a94efe9ca14adf | body[52] | − | − | − | − | 아님 | B2,C3,X3 | Общие положения |
+| 229 | 38c3e7a94efe9ca14adf | body[61] | 선언 h2 | − | − | ✓ | 아님 | A1,X3 [세지 않음: B2,C3] | Порядок обращения с Уведомлением |
+| 230 | 38c3e7a94efe9ca14adf | body[82] | 선언 h2 | − | − | − | 아님 | A1,X3 [세지 않음: B2,C3] | Порядок принятия Уведомлений |
+| 231 | 3cce370fbbb7f76c0798 | body[9] | − | − | ● | − | 아님 | B2,C3,X3 | 모션 시스템의 성능 개선 |
+| 232 | 3cce370fbbb7f76c0798 | body[13] | − | − | ● | − | 아님 | B2,C3,X3 | Renishaw 프로빙 솔루션을 사용한 기계 내 측정 |
+| 233 | 3cce370fbbb7f76c0798 | body[16] | − | − | ● | − | 아님 | B2,C3,X3 | 작업장 공정 제어용 Equator™ 제품군 |
+| 234 | 3db55962180e98aa0004 | body[5] | − | − | ● | − | 아님 | B2,C3,X3 | Материальная помощь в связи с состоянием здоровья            |
+| 235 | 3db55962180e98aa0004 | body[6] | − | − | ● | − | 아님 | B2,C3,X3 | Приобретение путевок на санаторно - курортное  лечение       |
+| 236 | 3db55962180e98aa0004 | body[7] | − | − | ● | − | 아님 | B2,C3,X3 | Льготное профсоюзное медицинское страхование – экономия      |
+| 237 | 3db55962180e98aa0004 | body[8] | − | − | ● | − | 아님 | B2,C3,X3 | Победы в творческих и профессиональных конкурсах –           |
+| 238 | 3db55962180e98aa0004 | body[9] | − | − | ● | − | 아님 | B2,C3,X3 | Бесплатная юридическая консультация, подготовка исковых заяв |
+| 239 | 3db55962180e98aa0004 | body[10] | − | − | ● | − | 아님 | B2,C3,X3 | Льготное кредитование. Членство в КПК «Кредитный союз образо |
+| 240 | 3db55962180e98aa0004 | body[11] | − | − | ● | − | 아님 | B2,C3,X3 | Участие в обучающих семинарах, курсовая подготовка – экономи |
+| 241 | 3db55962180e98aa0004 | body[12] | − | − | ● | − | 아님 | B2,C3,X3 | Льготные билеты на культурно - массовые мероприятия,         |
+| 242 | 3db55962180e98aa0004 | body[13] | − | − | ● | − | 아님 | B2,C3,X3 | Поздравления с юбилеями и праздничными датами –              |
+| 243 | 3db55962180e98aa0004 | body[14] | − | − | ● | − | 아님 | B2,C3,X3 | Экскурсионные поездки, путешествия по России – экономия      |
+| 244 | 40a5a26ac918d763be0d | body[6] | − | − | − | ✓ | 아님 | B2,B6,C3,X3 | Общие положения |
+| 245 | 47902925dee0e82504c4 | body[4] | − | − | − | ✓ | 아님 | B1,B2,C3,X3 | 서자소개 |
+| 246 | 47902925dee0e82504c4 | body[9] | − | − | − | ✓ | 아님 | B1,B2,C3,X3 | 작품의 시대적 배경 |
+| 247 | 47902925dee0e82504c4 | body[13] | − | − | − | ✓ | 아님 | B1,B2,C3,X3 | 내용요약 |
+| 248 | 47902925dee0e82504c4 | body[17] | − | − | − | ✓ | 아님 | B1,B2,C3,X3 | 감상평 |
+| 249 | 55680978a8a51f054311 | body[42] | − | − | − | ✓ | 아님 | B1,B2,B3,C3,X3 | 혜택의 설명 |
+| 250 | 55680978a8a51f054311 | body[76] | − | − | − | ✓ | 아님 | B1,B2,B3,C3,X3 | 직원의 권리와 보호 |
+| 251 | 55680978a8a51f054311 | body[97] | − | − | − | ✓ | 아님 | B1,B2,B3,C3,X3 | 고용주에게 통지하기 |
+| 252 | 55680978a8a51f054311 | body[114] | − | − | − | ✓ | 아님 | B1,B2,B3,C3,X3 | 신청서 제출 |
+| 253 | 55680978a8a51f054311 | body[127] | − | − | − | ✓ | 아님 | B1,B2,B3,C3,X3 | 더 자세한 정보 |
+| 254 | 57ba29f01d0c3931e0f5 | body[0] | − | − | − | − | 아님 | B1,B2,B3,C3,X3 | Administration |
+| 255 | 6fdbcb0e5df376235093 | body[83] | 선언 h2 | − | − | ✓ | 아님 | A1,A2,E5,E6,X3 [세지 않음: B1,B7] |  |
+| 256 | 75edd9084ec9aa981de1 | body[151] | − | − | ● | − | 아님 | B2,B5,C3,X3 | Northwich Schoolwear |
+| 257 | 75edd9084ec9aa981de1 | body[152] | − | − | ● | − | 아님 | B2,B5,C3,X3 | The Old Fire Station (Northwich Market), 50 Chester Way, Nor |
+| 258 | 75edd9084ec9aa981de1 | body[153] | − | − | ● | − | 아님 | B2,B5,C3,X3 | Tel: 01606 212817 |
+| 259 | 75edd9084ec9aa981de1 | body[154] | − | − | ● | − | 아님 | B2,B5,C3,X3 | Email address:  sales@bucc.group |
+| 260 | 75edd9084ec9aa981de1 | body[155] | − | − | ● | − | 아님 | B2,B5,C3,X3 | Website:  www.northwichschoolwear.co.uk |
+| 261 | 850810a01fbdc43c5273 | body[305] | − | − | ● | − | 아님 | B2,C3,X1,X3 | Any clothing deemed by the administration to be disruptive t |
+| 262 | 88556f1dbf9bbb826dda | body[123] | 선언 h2 | − | − | ✓ | 아님 | A1,A2,A4a,X3 [세지 않음: B2,B6,B7,C3] | A.⇥Application |
+| 263 | 8a6ee8e99fd4ecd484ee | body[330] | − | − | − | ✓ | 아님 | B2,B8,C3,X3 | Development of Programme Learning Outcomes in Modules |
+| 264 | 8d4f581bb5a39dcccdb0 | body[12] | − | − | − | ✓ | 아님 | B2,C3,X3 | Background |
+| 265 | 8d4f581bb5a39dcccdb0 | body[13] | − | − | − | ✓ | 아님 | B1,E5,X3 |  |
+| 266 | 9a535a9efaab9eb1168f | body[55] | − | − | − | − | 아님 | B2,C3,X3 | Физические лица: |
+| 267 | 9a535a9efaab9eb1168f | body[60] | − | − | ● | − | 아님 | B2,C3,X3 | Индивидуальные предприниматели: |
+| 268 | 9a535a9efaab9eb1168f | body[67] | − | − | − | − | 아님 | B2,C3,X3 | Российские юридические лица: |
+| 269 | 9a535a9efaab9eb1168f | body[77] | − | − | − | − | 아님 | B2,C3,X3 | Иностранные юридические лица: |
+| 270 | a0a38a3d00f0b0b11291 | body[94] | − | − | − | − | 아님 | B1,C3,X3 | Call meeting to order |
+| 271 | a0a38a3d00f0b0b11291 | body[96] | − | − | − | − | 아님 | B1,C3,X3 | Secretary’s Report |
+| 272 | a0a38a3d00f0b0b11291 | body[98] | − | − | − | − | 아님 | B1,C3,X3 | Treasurer’s Report |
+| 273 | a0a38a3d00f0b0b11291 | body[100] | − | − | − | ✓ | 아님 | B1,C3,X3 | Old Business: |
+| 274 | a0a38a3d00f0b0b11291 | body[109] | − | − | − | ✓ | 아님 | B1,C3,X3 | New Business: |
+| 275 | a0a38a3d00f0b0b11291 | body[117] | − | − | − | − | 아님 | B1,C3,X3 | Next Meeting: |
+| 276 | a8d093bbda3ac871ebd3 | body[72] | − | − | − | − | 아님 | B2,B3,B4,C3,X1,X3 | Concrete with %RH <99%, MVER </=10, pH < 11 |
+| 277 | a8d093bbda3ac871ebd3 | body[75] | − | − | − | − | 아님 | B2,B3,B4,C3,X1,X3 | Concrete with %RH >/= 99%, MVER </=12, pH </= 12 |
+| 278 | a8d093bbda3ac871ebd3 | body[79] | − | − | − | − | 아님 | B2,B3,B4,C3,X1,X3 | Concrete with %RH >/= 99%, MVER </= 17, pH> 12 |
+| 279 | a8d093bbda3ac871ebd3 | body[85] | − | − | − | − | 아님 | B2,B3,B4,C3,X1,X3 | Concrete with %RH >/= 99%, MVER >17, pH> 12 |
+| 280 | a93b5d624f59136580c8 | body[33] | − | − | − | ✓ | 아님 | B1,B2,B6,C3,X3 | Календарный план |
+| 281 | a93b5d624f59136580c8 | body[52] | − | − | − | ✓ | 아님 | B1,B2,B6,C3,X3 | Бюджет |
+| 282 | ab1e9a3d59a8d7f5c0ef | body[34] | − | − | − | ✓ | 아님 | B1,B2,B3,C3,X3 {B3e} | Programme Introduction |
+| 283 | ab1e9a3d59a8d7f5c0ef | body[47] | − | − | − | ✓ | 아님 | B1,B2,B3,C3,X3 {B3e} | Aims of the Field/Course |
+| 284 | ab1e9a3d59a8d7f5c0ef | body[62] | − | − | − | ✓ | 아님 | B1,B2,B3,C3,X3 {B3e} | Intended Learning Outcomes |
+| 285 | ab1e9a3d59a8d7f5c0ef | body[82] | − | − | − | ✓ | 아님 | B2,B8,C3,X3 | Entry Requirements |
+| 286 | ab1e9a3d59a8d7f5c0ef | body[94] | − | − | − | ✓ | 아님 | B2,C3,X3 | Course Structure |
+| 287 | ab1e9a3d59a8d7f5c0ef | body[116] | − | − | − | ✓ | 아님 | B2,C3,X3 | Principles of Teaching, Learning and Assessment |
+| 288 | ab1e9a3d59a8d7f5c0ef | body[134] | − | − | − | ✓ | 아님 | B2,C3,X3 | Support for Students and their Learning |
+| 289 | ab1e9a3d59a8d7f5c0ef | body[161] | − | − | − | ✓ | 아님 | B2,C3,X3 | Ensuring and Enhancing the Quality of the Course |
+| 290 | ab1e9a3d59a8d7f5c0ef | body[174] | − | − | − | ✓ | 아님 | B2,C3,X3 | Employability Statement |
+| 291 | ab1e9a3d59a8d7f5c0ef | body[184] | − | − | − | ✓ | 아님 | B2,C3,X3 | Approved Variants from the Undergraduate or Postgraduate Reg |
+| 292 | ab1e9a3d59a8d7f5c0ef | body[189] | − | − | − | ✓ | 아님 | B2,C3,X3 | Other sources of information that you may wish to consult |
+| 293 | b718caa5122a1b4dbe4f | body[104] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B2,B3,B7,C3] | CMS 개설신청 |
+| 294 | b718caa5122a1b4dbe4f | body[148] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B2,B3,B7,C3] | 관리자 기능 영역 |
+| 295 | b718caa5122a1b4dbe4f | body[174] | − | − | − | − | 아님 | B2,C3,X3 | 관리자 메뉴 : |
+| 296 | b718caa5122a1b4dbe4f | body[182] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B2,B3,B7,C3] | 페이지 관리 이동하기 |
+| 297 | b718caa5122a1b4dbe4f | body[224] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B2,B3,B7,C3] | 어플리케이션 추가 |
+| 298 | b718caa5122a1b4dbe4f | body[257] | 선언 h4 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B2,B3,B7,C3] | Html 웹콘텐츠 작성 |
+| 299 | b718caa5122a1b4dbe4f | body[353] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B2,B3,B7,C3] | 테마 유형 설정 |
+| 300 | b718caa5122a1b4dbe4f | body[363] | 선언 h4 | A6 | − | − | 확정 | A1,A2,A6,D2,D1 [세지 않음: B2,B3,B7,C3] | 스플래시 관리 |
+| 301 | b718caa5122a1b4dbe4f | body[383] | 선언 h4 | A6 | − | − | 확정 | A1,A2,A6,D2,D1 [세지 않음: B2,B3,B7,C3] | 배너 관리 |
+| 302 | b718caa5122a1b4dbe4f | body[402] | 선언 h4 | A6 | − | − | 확정 | A1,A2,A6,D2,D1 [세지 않음: B2,B3,B7,C3] | 팝업 관리 |
+| 303 | b718caa5122a1b4dbe4f | body[422] | 선언 h4 | A6 | − | − | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B2,B3,B7,C3] | 미니 게시판 |
+| 304 | b718caa5122a1b4dbe4f | body[463] | 선언 h4 | − | − | ✓ | 아님 | A1,A2,X3 [세지 않음: B2,B3,B7,C3] | Html 웹콘텐츠 작성 |
+| 305 | b718caa5122a1b4dbe4f | body[492] | 선언 h2 | − | − | − | 아님 | A1,A2,A4a,X3 [세지 않음: B1,B2,B3,B7,C1,C3] | 1. 권한 |
+| 306 | b718caa5122a1b4dbe4f | body[493] | 선언 h3 | A6 | − | ✓ | 확정 | A1,A2,A4a,A6,D2,D1 [세지 않음: B1,B2,B3,B7,C3] | 페이지 권한 |
+| 307 | b718caa5122a1b4dbe4f | body[494] | 선언 h3 | − | − | ✓ | 아님 | A1,A2,E5,E6,X3 [세지 않음: B1,B7] |  |
+| 308 | c63f32d2f36e34fe920f | body[45] | − | − | − | − | 아님 | B2,B7,C3,X3 | Сбор отзывов: |
+| 309 | c63f32d2f36e34fe920f | body[49] | − | − | − | − | 아님 | B2,B7,C3,X1,X3 | Сегментация и группировка отзывов: |
+| 310 | c63f32d2f36e34fe920f | body[54] | − | − | − | − | 아님 | B2,B7,C3,X3 | Управление проблемами: |
+| 311 | c63f32d2f36e34fe920f | body[59] | − | − | − | − | 아님 | B2,B7,C3,X3 | Аналитика: |
+| 312 | cb8b7087a9613c51f411 | body[110] | 선언 h3 | − | − | ✓ | 아님 | A1,A2,X3 [세지 않음: B1,B2,B3,B7] | 시간 절차(timeline)는 어떻게 됩니까? |
+| 313 | cb8b7087a9613c51f411 | body[117] | 선언 h6 | − | − | ✓ | 아님 | A1,A2,X3 [세지 않음: B1,B2,B3,B7] | 어떤 근거 자료가 필요합니까? |
+| 314 | cb8b7087a9613c51f411 | body[125] | 선언 h6 | − | − | − | 아님 | A1,A2,X3 [세지 않음: B1,B2,B3,B7] | 누구에게 연락합니까? |
+| 315 | d16ad0960d4e3666d18b | body[87] | − | − | − | ✓ | 아님 | B2,B4,C3,X3 | 재정 지원의 자격 |
+| 316 | d16ad0960d4e3666d18b | body[109] | − | − | − | ✓ | 아님 | B2,B4,C3,X3 | Northwell Health의 재정 지원 정책에 따른 서비스 자격 |
+| 317 | e374310fdb53db51d541 | body[1] | 선언 h2 | − | − | ✓ | 아님 | A1,A2,A4a,A4b,X3 [세지 않음: B1,B2,B3,C3] | Contents |
+| 318 | e374310fdb53db51d541 | body[45] | 선언 h2 | − | − | ✓ | 아님 | A1,A2,A4a,A4b,X3 [세지 않음: B1,B2,B3,C3] | Foreword |
+| 319 | e374310fdb53db51d541 | body[56] | 선언 h2 | − | − | − | 아님 | A1,A2,E5,X3 [세지 않음: B1] |  |
+| 320 | e374310fdb53db51d541 | body[106] | − | − | ● | − | 아님 | B2,B3,C3,X3 | We value people |
+| 321 | e374310fdb53db51d541 | body[108] | − | − | ● | − | 아님 | B2,C3,X3 | We aim higher |
+| 322 | e374310fdb53db51d541 | body[110] | − | − | ● | − | 아님 | B2,B3,C3,X3 | We grow together |
+| 323 | e374310fdb53db51d541 | body[112] | − | − | ● | − | 아님 | B2,B3,C3,X3 | We take care |
+| 324 | e374310fdb53db51d541 | body[412] | 선언 h2 | − | − | ✓ | 아님 | A1,A2,A4a,A4b,X3 [세지 않음: B1,B2,B3,C3,C4] | Appendix 1: Insurance principles |
+| 325 | e374310fdb53db51d541 | body[420] | 선언 h2 | − | − | ✓ | 아님 | A1,A2,A4a,A4b,X3 [세지 않음: B1,B2,B3,C3,C4] | Appendix 2: Scheme and NDIA expenditure and revenue |
+| 326 | e374310fdb53db51d541 | body[428] | 선언 h2 | − | − | ✓ | 아님 | A1,A2,A4a,A4b,X3 [세지 않음: B1,B2,B3,C3,C4] | Appendix 3: Glossary |
+| 327 | eda830930f8f833d881f | body[83] | − | − | − | − | 아님 | B2,B5,B6,C3,X3 | Общие положения |
+| 328 | eda830930f8f833d881f | body[101] | − | − | − | ✓ | 아님 | B2,B5,B6,C3,X3 | Структура годового отчета о деятельности |
+| 329 | eda830930f8f833d881f | body[122] | − | − | − | ✓ | 아님 | B2,B5,B6,C3,X3 | Порядок подготовки и утверждения годового отчета о деятельно |
+| 330 | f457e50ccbe747b98622 | body[4] | − | − | − | ✓ | 아님 | B2,C3,X3 | 저자소개 |
+| 331 | f457e50ccbe747b98622 | body[9] | − | − | − | ✓ | 아님 | B2,C3,X3 | 작품의 시대적 배경 |
+| 332 | f457e50ccbe747b98622 | body[12] | − | − | − | ✓ | 아님 | B2,C3,X3 | 내용요약 |
+| 333 | f457e50ccbe747b98622 | body[15] | − | − | − | ✓ | 아님 | B2,C3,X3 | 감상평 |
+| 334 | lists_level_override | body[2] | − | − | − | ✓ | 아님 | B1,B3,C3,X3 | State of Documentation |
+| 335 | lists_level_override | body[5] | − | − | − | ✓ | 아님 | B1,B3,C3,X3 | Content Migration |
+| 336 | lists_level_override | body[8] | − | − | − | ✓ | 아님 | B1,B3,C3,X3 | Wiki (xl) |
+| 337 | lists_level_override | body[11] | − | − | − | ✓ | 아님 | B1,B3,X3 | XL Code Autoreview Bot (XLCRBot). |
+| 338 | lists_level_override | body[14] | − | − | − | ✓ | 아님 | B1,B3,C3,X3 | Code documentation |
+| 339 | lists_level_override | body[17] | − | − | − | ✓ | 아님 | B1,B3,C3,X3 | Education efforts |
+| 340 | lists_div_bullets | body[2] | 선언 h1 | − | ● | − | 아님 | A1,A2,X1,X3 [세지 않음: B1,B3,B5,B7,C3] | three |
+| 341 | lists_level_override | body[2] | − | − | − | ✓ | 아님 | B1,B3,C3,X3 | State of Documentation |
+| 342 | lists_level_override | body[5] | − | − | − | ✓ | 아님 | B1,B3,C3,X3 | Content Migration |
+| 343 | lists_level_override | body[8] | − | − | − | ✓ | 아님 | B1,B3,C3,X3 | Wiki (xl) |
+| 344 | lists_level_override | body[11] | − | − | − | ✓ | 아님 | B1,B3,X3 | XL Code Autoreview Bot (XLCRBot). |
+| 345 | lists_level_override | body[14] | − | − | − | ✓ | 아님 | B1,B3,C3,X3 | Code documentation |
+| 346 | lists_level_override | body[17] | − | − | − | ✓ | 아님 | B1,B3,C3,X3 | Education efforts |
+
