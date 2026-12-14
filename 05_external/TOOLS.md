@@ -3406,6 +3406,15 @@ import 를 금지한 것이다.
 **결과**: `05_external/results/HC2_0_report.txt` — 갈리는 꼴 · HC-1 대비 바뀌는 것(㉮㉯㉰ · 약함 이동 · 무작위 30) · 전후 제목 목록 · 규칙마다의 몫 · 감독 예상과 견줌 · 정의 갈래 다섯.
 **재현**: `python3 -I -B 05_external/tools/q129_hc2.py --src <사본>/03_src --tree <묶음 해시> <452 경로 목록> <결과> --review 08_output/external`. `q127_classes.py` 를 파일 자리에서 불러 꼴 정의와 멈춤 장치 ㉠~㉣ 을 쓰고, ㉤(적재된 `word2md.*` 가 모두 사본 안에서 왔는가)를 더했다. 도구의 D1 · D3 셈을 HC-1 후보 집합에 걸면 사본과 문단마다 같다(후보 6,825 · 어긋남 0).
 
+## `q134_pairs.py` — 확정 제목 바로 뒤의 같은 서식 비후보 줄 (2026-12-15 · Q-134 · D-161 · 측정 전용 · 사본 `5dbdbd9` · 옛 사본 `8e8698f`)
+
+| 파일 | 줄 | sha256 |
+|---|---:|---|
+| `q134_pairs.py` | 1293 | `ed338a9fa2110669631943940db235d289aa07e531bcd095315ee936ac3ca594` |
+
+**결과**: `05_external/results/Q134_report.txt`(sha256 `ff71af70…`) — 쌍 · 단계별 맞대기(Q-130 → +Q-131 → +Q-132 → 제품 전 → 제품) · 세 갈래 · 신호 분포 · 문서별 쌍 · 가설 칸(채택 안 함). `--review` 를 주면 `_Q134_쌍.md` 를 쓴다.
+**재현**: `git archive 5dbdbd9 03_src` 와 `git archive 8e8698f 03_src` 사본 → `python3 -I -B 05_external/tools/q134_pairs.py --src <A>/03_src --tree 96e625be --old-src <B>/03_src --old-tree b5d599e7 <452 경로 목록> <결과> --review 08_output/external`. 옛 사본에서는 `q130_hj.py` 를 자식 프로세스로 메모리 패치(없음 · +Q-131 · +Q-132)와 함께 돌려 Q-130 결과의 수 여섯과 예 32행을 재현하고, 다르면 멈춘다.
+
 ## `q135_cases.py` — 쌓인 ④ · ⑤ 항목 다섯의 (가) 판정 (2026-12-15 · Q-135 · 측정 전용 · 사본 `e9c6729`)
 
 | 파일 | 줄 | sha256 |
