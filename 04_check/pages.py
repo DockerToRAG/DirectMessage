@@ -15,7 +15,7 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 열 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 열한 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
@@ -26,7 +26,8 @@
 읽는가**를 (F-107), `witness_decl()` 이 **높이 추정기가 문단 서식 선언의
 층(직접 · 번호 · 스타일 · 표 스타일 · 문서 기본값)과 표 행 · 칸 여백을
 읽는가**를 (D-157 · F-97), `witness_glyph()` 가 **하이퍼링크 · 인라인 `Sdt`
-안 글자도 줄 폭에 드는가**를 (F-96) 고정한다. 열 다 기댓값을 글자로 적는다.
+안 글자도 줄 폭에 드는가**를 (F-96), `witness_columns()` 가 **다단 절이 한
+쪽에 단 수만큼 드는가**를 (F-108) 고정한다. 열한 다 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
 
@@ -990,6 +991,40 @@ def witness_glyph(bad: list) -> None:
                        "인라인 Sdt 안 글자도 줄 폭에 든다**" % (tag, got, want))
 
 
+def witness_columns(bad: list) -> None:
+    """합성 증인 — **다단 절은 한 쪽에 단 수만큼 들어간다** (F-108 · D-157).
+
+    다단 절의 블록은 **단 폭**으로 줄을 센다(D-34). 그 높이를 한 단짜리 쪽에
+    쌓으면 단이 둘일 때 쪽을 두 배로 쓴다 — 쪽에서 차지하는 높이는 단 수로
+    나눈 값(올림)이다.
+
+    쪽 높이 1000 · 쪽 폭 12000 twip. 문단 넷이 각각 500(`lineRule="exact"`)
+    이라 합이 두 쪽 분량이다. 기댓값을 **글자로 적는다** (§6.5).
+
+        ① 두 단 절 — 한 쪽에 두 쪽 분량이 든다          없음
+        ② 대조 — 한 단 절 — 두 개씩 한 쪽               body[2]
+    """
+    line = {"pPr/spacing": ir0.Prop(attrs=(("line", "500"),
+                                           ("lineRule", "exact")))}
+    body = tuple(ir0.Paragraph(inlines=(ir0.Run(text="가"),), props=line)
+                 for _ in range(4))
+
+    def made(columns):
+        page = (ir0.Section(page=(ir0.Length(12000, "twip"),
+                                  ir0.Length(1000, "twip")),
+                            columns=columns),)
+        labels = pipeline.run(ir0.Document(body=body, sections=page))
+        key0 = {(b.block, b.inside) for b in labels.bounds0}
+        key1 = {(b.block, b.inside) for b in labels.bounds1}
+        return [block for block, _ in sorted(key1 - key0)]
+
+    for tag, columns, want in (("①", 2, []), ("②", 1, ["body[2]"])):
+        got = made(columns)
+        if got != want:
+            bad.append("증인 다단%s — 추정 경계가 %r 다 (기대 %r). **다단 절은 "
+                       "한 쪽에 단 수만큼 들어간다**" % (tag, got, want))
+
+
 def marks(case: str, path: str, bad: list) -> None:
     """**쪽 표지 완전성** (F-28 · D-54).
 
@@ -1070,6 +1105,7 @@ def main(argv=()) -> int:
     witness_renumber(bad)
     witness_decl(bad)
     witness_glyph(bad)
+    witness_columns(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     for path in found:

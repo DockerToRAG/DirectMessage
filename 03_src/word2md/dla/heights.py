@@ -472,13 +472,19 @@ def block_height(blocks, box: Frame, scale: Scale, decl: Decl,
 
 
 def heights(doc: ir0.Document, scale: Scale) -> List[int]:
-    """최상위 block 마다의 높이 (twip). 문서 순서다."""
+    """최상위 block 마다 **쪽에서 차지하는** 높이 (twip). 문서 순서다.
+
+    다단 절의 블록은 단 폭으로 줄을 센 높이를 **단 수로 나눈다**(올림) — 한
+    쪽에 단 수만큼 들어간다 (F-108 · D-157). 전에는 그 높이를 한 단짜리 쪽에
+    쌓아 단이 둘이면 쪽을 두 배로 썼다.
+    """
     box = frames(doc)
     decl = declarations(doc)
     out = []
     for index, block in enumerate(doc.body):
         here = box.get(index, Frame(height=1, width=1))
-        out.append(block_height([block], here, scale, decl))
+        tall = block_height([block], here, scale, decl)
+        out.append(-(-tall // here.columns))
     return out
 
 
