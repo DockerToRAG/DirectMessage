@@ -1,0 +1,747 @@
+# Q-130 — HJ-0: 빈 절 없애기 측정 — 묶기 · 내리기 (D-158 · HJ 지시문 2절 · HC-2 위 · 측정 전용) · 묶음 해시 b5d599e70bdc4fc35da38bdf7edda8703dbf31f0
+
+만든 명령: `python3 -I -B 05_external/tools/q130_hj.py --src <git archive 사본의 03_src> --tree b5d599e7 <경로 목록> 05_external/results/HJ0_report.txt --review 08_output/external` — 경로 목록은 `find 05_external/data 00_test -name '*.docx' ! -name '~$*' | LC_ALL=C sort`
+
+경로 452 · 변환 450 · 건너뜀 2 — 05_external/data/pandoc/fixtures/alternate_document_path.docx (ValueError: word/document.xml 이 없다: 05_external/data/pandoc/fixtures/alternate_document_path) · 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx (ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_documen)
+같은 집합 (Q-129) — `q129.measure` 의 구성원 38100 · Q-127 변형 A 꼴 1914 · HC-2 꼴 키 1914. HC-2 등급: 본 값 — 확정 1151 · 약함 176 · 아님 36773 / 참고 ㈑ 막힌 꼴도 든다 — 확정 1117 · 약함 210 · 아님 36773
+확인 ㉥ — 이 도구의 꼴 판정을 묶음 없이 돌리면 `q129.judge` 와 문단마다 같다: 계산 10 × 구성원 38100 · 어긋남 0. 확인 ㉦ — 본문 흐름 52130블록이 `q129.measure` 의 흐름과 같다 · 어긋남 0 (둘 다 어긋나면 멈춘다)
+읽는 법 — **본 값** = ㈑ 막힌 꼴을 D 후보에서 뺀 읽기(사용자 2026-12-14 · D-159 보충 셋째) · **참고** = ㈑ 막힌 꼴도 든 읽기(2-3 의 6 의 처음 글자 · Q-129 의 본 값). ⓐ~ⓗ 는 본 값 위에서 하나씩 바꾼 계산이다(맨 끝 절). 문서 이름은 `05_external/data/` · `.docx` 를 떼고 docx-corpus 해시를 12자로 줄인 것이다. 상태 글자 — `제목 hN`(내리기 전 트리의 제목 · 수준은 그 등급으로 사본 `headings.label` 을 부른 값) · `내림 (꼴)` · `묶음 …`(묶음의 앞 문단) · `묶음의 뒤` · 등급(약함 · 아님)
+
+## ① 같은 수준으로 붙은 후보 쌍 · 연속 길이
+
+후보 = 각 읽기의 D 후보 집합 가운데 본문 흐름의 문단(문서 제목 뺌 · 글자 없는 선언 제목 포함 — ⓑ). 붙은 쌍 = 흐름 차례로 이웃한 두 후보 사이가 모두 빈 문단
+
+| 값 | 본 값 | 참고 |
+|---|---|---|
+| 후보 | 6614 | 7015 |
+| 붙은 쌍 | 1317 | 1625 |
+|   수준이 내려감 | 777 | 810 |
+|   같은 수준 | 407 | 647 |
+|   위 수준이 바로 옴 | 133 | 168 |
+| 같은 수준 쌍 — 정확히 둘인 연속 (쌍 = 연속) | 149 | 174 |
+| 같은 수준 쌍 — 셋 이상 연속 (쌍) | 258 | 473 |
+| 같은 수준 쌍이 있는 문서 | 68 | 77 |
+
+연속 길이 분포 — 같은 수준으로 붙어 이어진 최대 묶음 (길이 1 은 이웃과 같은 수준으로 붙지 않은 후보)
+
+| 길이 | 연속 (본) | 후보 (본) | 쌍 (본) | 연속 (참고) | 후보 (참고) | 쌍 (참고) |
+|---|---|---|---|---|---|---|
+| 1 | 5992 | 5992 | 0 | 6073 | 6073 | 0 |
+| 2 | 149 | 298 | 149 | 174 | 348 | 174 |
+| 3 | 34 | 102 | 68 | 62 | 186 | 124 |
+| 4 | 14 | 56 | 42 | 21 | 84 | 63 |
+| 5 | 5 | 25 | 20 | 13 | 65 | 52 |
+| 6 | 4 | 24 | 20 | 8 | 48 | 40 |
+| 7 | 1 | 7 | 6 | 4 | 28 | 24 |
+| 9 | 2 | 18 | 16 | 2 | 18 | 16 |
+| 10 | 0 | 0 | 0 | 1 | 10 | 9 |
+| 11 | 2 | 22 | 20 | 3 | 33 | 30 |
+| 13 | 1 | 13 | 12 | 3 | 39 | 36 |
+| 16 | 2 | 32 | 30 | 2 | 32 | 30 |
+| 25 | 1 | 25 | 24 | 1 | 25 | 24 |
+| 26 | 0 | 0 | 0 | 1 | 26 | 25 |
+
+## ①′ 지시문의 사전 기대값과 견줌
+
+사전 기대값은 지시문 3절의 글자(HC 적용 전 제목 판정 · 참고용)다. 같은 셈을 이 사본(HC-1)의 제목 · HC-2 의 제목 · HJ 후보에 건다. 제목 열 = 본문 흐름의 라벨(선언 — 글자 없는 것 포함 · 확정 · 문서 제목 뺌). 빈 절 줄은 1절의 문법으로 바로 뒤 제목만 본다 — 후보 열은 등급 전이라 빈 절을 세지 않는다. 둘째 열은 첫째 열을 제목 문단 안의 그림 등을 내용으로 세지 않고(ⓗ) 다시 센 것
+
+| 값 | 사전 기대 (HC 전) | HC-1 제목 (사본) | HC-1 제목 (사본 · ⓗ 제목 안 그림 안 셈) | HC-2 제목 (본 값) | HC-2 제목 (참고 ㈑ 막힌 꼴도 든다) | HJ 후보 (본 값) | HJ 후보 (참고 ㈑ 막힌 꼴도 든다) |
+|---|---|---|---|---|---|---|---|
+| 붙은 쌍 | 1327 | 1300 | 1319 | 1175 | 1171 | 1317 | 1625 |
+|   수준이 내려감 | 791 | 774 | 784 | 765 | 765 | 777 | 810 |
+|   같은 수준 | 401 | 391 | 400 | 283 | 279 | 407 | 647 |
+|   위 수준이 바로 옴 | 135 | 135 | 135 | 127 | 127 | 133 | 168 |
+| 같은 수준 — 정확히 둘 (쌍) | 151 | 153 | 152 | 128 | 124 | 149 | 174 |
+| 같은 수준 — 셋 이상 연속 (쌍) | 250 | 238 | 248 | 155 | 155 | 258 | 473 |
+| 정확히 둘 가운데 둘 다 글자 | 90 | 88 | 89 | 62 | 58 | 84 | 109 |
+|   그 가운데 뒤가 자기 번호로 시작하지 않음 | 51 | 47 | 48 | 34 | 30 | 54 | 60 |
+|     그 쌍의 문서 | 27 | 25 | 26 | 20 | 16 | 35 | 36 |
+| 앞 제목이 빈 절 (같은 수준 + 위 수준 · 문서 끝 뺌) | 536 | 526 | 535 | 410 | 406 | - | - |
+| 문서 끝 빈 절 | - | 21 | 22 | 19 | 18 | - | - |
+
+HJ 후보 열의 같은 수준 붙은 쌍 — 앞 + 뒤 의 HC-2 등급 (선언 · 빈 선언 · 확정 · 약함 · 아님)
+
+| 읽기 | 같은 수준 붙은 쌍 | 앞 + 뒤 |
+|---|---|---|
+| 본 값 | 407 | 선언 + 선언 135 · 약함 + 약함 91 · 빈 선언 + 선언 63 · 확정 + 확정 31 · 빈 선언 + 빈 선언 29 · 약함 + 확정 23 · 선언 + 빈 선언 18 · 선언 + 확정 6 · 약함 + 선언 4 · 선언 + 약함 3 · 확정 + 약함 2 · 약함 + 빈 선언 1 · 확정 + 선언 1 |
+| 참고 ㈑ 막힌 꼴도 든다 | 647 | 아님 + 아님 201 · 선언 + 선언 135 · 약함 + 약함 98 · 빈 선언 + 선언 63 · 빈 선언 + 빈 선언 29 · 확정 + 확정 27 · 약함 + 아님 21 · 약함 + 확정 20 · 선언 + 빈 선언 18 · 아님 + 약함 9 · 선언 + 확정 6 · 약함 + 선언 4 · 확정 + 아님 4 · 선언 + 약함 3 · 아님 + 확정 3 · 확정 + 약함 2 · 선언 + 아님 1 · 아님 + 선언 1 · 약함 + 빈 선언 1 · 확정 + 선언 1 |
+
+쌍 단위 — HC-1 제목에서 묶음 조건(정확히 둘 · 둘 다 글자 · 뒤 번호 없음)을 넘는 쌍 47 · HJ 본 값의 묶음 54 · 같은 쌍 39 · HC-1 에만 8 · HJ 에만 15. 까닭 칸은 HJ 본 값에서 그 쌍이 묶이지 않은 까닭(후보 아님 · 연속 길이)과 HC-1 에서 쌍이 아니던 까닭
+
+### HC-1 에만 — 8
+
+| # | 문서 | 앞 경로 | 앞 글자 | 뒤 글자 | HC-1 | HJ 본 값 | 까닭 |
+|---|---|---|---|---|---|---|---|
+| 1 | au_gov/dtf_annual_2024-25 | body[9] | ‘lim-ba nindee thana warn-ga-ilee’ (Pres… | Bitja (Dixon Patten Jnr) Yorta Yorta, Gu… | 확정 / 확정 | 약함 / 약함 | 연속 길이 7 / 7 |
+| 2 | docx-corpus/01d2072372de | body[29] | Number of people: ______ | Total amount of check: $________ | 확정 / 확정 | 약함 / 약함 | 연속 길이 3 / 3 |
+| 3 | docx-corpus/0ed0d60bb04b | body[30] | Приложение №1 | к Заявлению №___ об | 확정 / 확정 | 약함 / 약함 | 연속 길이 4 / 4 |
+| 4 | docx-corpus/0ed0d60bb04b | body[46] | Приложение №2 | к Заявлению №___ об | 확정 / 확정 | 약함 / 약함 | 연속 길이 4 / 4 |
+| 5 | docx-corpus/342a9a307ebf | body[0] | Приложение 3 | СОДЕРЖАНИЕ | 확정 / 확정 | 약함 / 약함 | 연속 길이 11 / 11 |
+| 6 | docx-corpus/531c49f3475a | body[103] | Интервью вела | Эсма АРДЖЕНИЯ | 확정 / 확정 | 제목 h1 / 아님 | 후보 아님 (뒤) |
+| 7 | docx-corpus/531c49f3475a | body[136] | Л.Я. ХАРЧЛАА, | кандидат исторических наук, доцент АГУ | 확정 / 확정 | 제목 h1 / 아님 | 후보 아님 (뒤) |
+| 8 | docx-corpus/a0a38a3d00f0 | body[105] | ×Noah Insurance | ×Youth ATV safety training | 확정 / 확정 | 약함 / 약함 | 연속 길이 6 / 6 |
+
+### HJ 에만 — 15
+
+| # | 문서 | 앞 경로 | 앞 글자 | 뒤 글자 | HC-1 | HJ 본 값 | 까닭 |
+|---|---|---|---|---|---|---|---|
+| 1 | 00_test/witness/tdf123054 | body[2] | EeeeeeeeeeeEee | eeeeeeeeeeeeeeeeeeeeeeeeeeeee | 확정 / 확정 | 묶음 제목 h1 / 묶음의 뒤 | HC-1 연속 길이 4 / 4 |
+| 2 | bizdocbench/files/finance_019 | body[847] | Please refer to the PDF version of the T… | Glossary of terms | 아님 / 선언 | 묶음 제목 h1 / 묶음의 뒤 | HC-1 제목 아님 (앞) |
+| 3 | bizdocbench/files/legal_019 | body[191] | Northern Arapaho Tribal Industries, Inc.… | For additional information concerning th… | 아님 / 선언 | 묶음 제목 h1 / 묶음의 뒤 | HC-1 제목 아님 (앞) |
+| 4 | docx-corpus/342a9a307ebf | body[146] | РАЗДЕЛ 2. ОЦЕНКА ОСВОЕНИЯ ОБУЧАЮЩИМИСЯ О… | ОБРАЗОВАТЕЛЬНОЙ ПРОГРАММЫ В ЧАСТИ ДОСТИЖ… | 아님 / 선언 | 묶음 제목 h1 / 묶음의 뒤 | HC-1 제목 아님 (앞) |
+| 5 | docx-corpus/387919cfe04f | body[7] | PRACTICUM HANDBOOK SUPPLEMENT | BIOLOGY, 8-12 | 약함 / 확정 | 묶음 제목 h1 / 묶음의 뒤 | HC-1 제목 아님 (앞) |
+| 6 | docx-corpus/75edd9084ec9 | body[4] | Policy for Victoria Road Primary School | School Uniform | 약함 / 확정 | 묶음 제목 h1 / 묶음의 뒤 | HC-1 제목 아님 (앞) |
+| 7 | docx-corpus/80cf667e8f9f | body[3] | Evonik Tippecanoe Laboratories Donates $… | Partners in Education grants have been s… | 약함 / 확정 | 묶음 제목 h1 / 묶음의 뒤 | HC-1 제목 아님 (앞) |
+| 8 | docx-corpus/8406f1c0cc7f | body[74] | Наличие⇥квалификационной⇥категории⇥(дата… | Стаж работы: | 아님 / 확정 | 묶음 제목 h1 / 묶음의 뒤 | HC-1 제목 아님 (앞) |
+| 9 | docx-corpus/8406f1c0cc7f | body[118] | Приложение 13 | к Правилам назначения на должности, осво… | 약함 / 확정 | 묶음 제목 h1 / 묶음의 뒤 | HC-1 제목 아님 (앞) |
+| 10 | docx-corpus/850810a01fbd | body[0] | The Haven School Handbook | Online Education for Grades K-12 | 약함 / 약함 | 묶음 약함 / 묶음의 뒤 | HC-1 제목 아님 (앞 · 뒤) |
+| 11 | docx-corpus/85cb35fdf793 | body[4] | Local Government Act 1995 | Contents | 약함 / 확정 | 묶음 제목 h1 / 묶음의 뒤 | HC-1 제목 아님 (앞) |
+| 12 | docx-corpus/923153f545d5 | body[0] | 제6회 계룡장학재단 아이디어 공모전 | The Future We Need | 약함 / 확정 | 묶음 제목 h1 / 묶음의 뒤 | HC-1 제목 아님 (앞) |
+| 13 | docx-corpus/b20242ef890e | body[3] | Community Controlled Affordable Housing … | Photo Release Form | 아님 / 확정 | 묶음 아님 / 묶음의 뒤 | HC-1 제목 아님 (앞) |
+| 14 | docx-corpus/b718caa5122a | body[4] | 한양대학교 | 마이크로사이트 운영자 매뉴얼 | 약함 / 확정 | 묶음 제목 h1 / 묶음의 뒤 | HC-1 제목 아님 (앞) |
+| 15 | docx-corpus/f75e766484ce | body[17] | или отправить заявку | на e-mail: info-center@propaganda-obzh.r… | 확정 / 아님 | 묶음 제목 h1 / 묶음의 뒤 | HC-1 제목 아님 (뒤) |
+
+## ② 묶기
+
+| 값 | 본 값 | 참고 |
+|---|---|---|
+| 길이 2 연속 | 149 | 174 |
+| **묶음** | 54 | 60 |
+|   문서 | 35 | 36 |
+|   출처 선언+선언 | 22 | 22 |
+|   출처 추론+추론 | 26 | 30 |
+|   출처 섞임 | 6 | 8 |
+|   앞 문단의 갈래 선언 | 25 | 26 |
+|   앞 문단의 갈래 A 문단 | 3 | 3 |
+|   앞 문단의 갈래 꼴 | 26 | 31 |
+|   묶음의 HJ 등급 확정 | 48 | 50 |
+|   묶음의 HJ 등급 약함 | 5 | 5 |
+|   묶음의 HJ 등급 아님 | 1 | 5 |
+|   묶음 D1 (뒤 문단 다음부터) | 49 | 53 |
+|   사이 나눔 — 쪽 br | 1 | 1 |
+|   사이 나눔 — 쪽 앞나눔 | 0 | 1 |
+|   사이 나눔 — 구역 | 1 | 1 |
+|   사이 나눔 — 캐시 | 2 | 3 |
+|   사이 나눔 — 없음 | 51 | 56 |
+| 빠짐 ② 빈 글자 | 65 | 65 |
+| 빠짐 ③ 자동 번호 | 2 | 2 |
+| 빠짐 ③ 숫자 | 28 | 46 |
+| 빠짐 ③ 번호 꼴 | 0 | 1 |
+| 빠짐 ③ C4 | 0 | 0 |
+
+### 묶음 전체 목록 — 본 값 54 (흐름 차례)
+
+HC-2 = 묶기 전 등급(앞 / 뒤 — 선언은 `선언`) · 앞 갈래 = 앞 문단이 선언 · A 문단 · 꼴 구성원 · HJ = 묶음의 등급 · D1 = 뒤 문단 다음부터 · 수준 = 묶음의 수준 · 사이 = 두 문단 사이의 쪽 · 구역 나눔(기록만)
+
+| # | 문서 | 앞 경로 | 앞 글자 | 뒤 글자 | 출처 | 앞 갈래 | 사이 | HC-2 | HJ · D1 | 수준 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 00_test/witness/tdf123054 | body[2] | EeeeeeeeeeeEee | eeeeeeeeeeeeeeeeeeeeeeeeeeeee | 추론+추론 | 꼴 | - | 확정 / 확정 | 확정 · D1 있음 | h1 |
+| 2 | au_gov/dtf_annual_2024-25 | body[225] | Commercial Division | Commercial Transactions | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h5 |
+| 3 | au_gov/dtf_annual_2024-25 | body[1624] | Delivering diversity and inclusion strategy and action plans | Diversity and inclusion framework and action plan | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h3 |
+| 4 | au_gov/dtf_annual_2024-25 | body[2005] | Appendix 4⇥Statutory compliance and other information | Legislation administered by DTF portfolios | 선언+선언 | 선언 | 구역 continuous | 선언 / 선언 | 확정 · D1 있음 | h2 |
+| 5 | au_gov/dtf_model_report_p1 | body[2] | Part one | Introduction and the Model report of operations | 추론+추론 | 꼴 | - | 약함 / 확정 | 확정 · D1 있음 | h2 |
+| 6 | au_gov/dtf_model_report_p1 | body[287] | PORTFOLIO PERFORMANCE REPORTING – NON-FINANCIAL SECTION | Departmental objectives, indicators and outputs | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h3 |
+| 7 | au_gov/dtf_model_report_p1 | body[393] | PORTFOLIO PERFORMANCE REPORTING – FINANCIAL SECTION | Budget portfolio outcomes | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h3 |
+| 8 | au_gov/pc_annual_2017-18 | body[548] | Note 1D:⇥Related Party Disclosures | Related party relationships: | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h4 |
+| 9 | au_gov/pc_annual_2017-18 | body[579] | Note 3A:⇥Appropriations | Note 3A-1: Appropriations – Annual Appropriations (‘Recovera… | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h4 |
+| 10 | au_gov/pc_annual_2017-18 | body[673] | Note 6B:⇥Financial Instruments | Note 6B-1:⇥Financial Instruments - Categories of financial i… | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h4 |
+| 11 | bizdocbench/files/finance_019 | body[772] | Financial summary | The Reporting Entity | 섞임 (선언+추론) | 선언 | - | 선언 / 확정 | 확정 · D1 있음 | h1 |
+| 12 | bizdocbench/files/finance_019 | body[847] | Please refer to the PDF version of the Tourism and Events Qu… | Glossary of terms | 섞임 (추론+선언) | 꼴 | 쪽 br · 캐시 | 확정 / 선언 | 확정 · D1 있음 | h1 |
+| 13 | bizdocbench/files/legal_019 | body[191] | Northern Arapaho Tribal Industries, Inc. d/b/a Wind River In… | For additional information concerning this Public Notice, pl… | 섞임 (추론+선언) | 꼴 | - | 약함 / 선언 | 확정 · D1 있음 | h1 |
+| 14 | bizdocbench/files/legal_021 | body[3] | OPERATING AGREEMENT FOR | LAW FIRM L.L.C. | 추론+추론 | 꼴 | - | 약함 / 약함 | 확정 · D1 있음 | h1 |
+| 15 | docx-corpus/01d2072372de | body[9] | April 27, 2024 | Melrose American Legion Post 101 | 추론+추론 | 꼴 | - | 약함 / 약함 | 약함 · D1 있음 | - |
+| 16 | docx-corpus/01d2072372de | body[14] | Social Hour: 5pm | Dinner: 6pm | 추론+추론 | 꼴 | - | 약함 / 약함 | 약함 · D1 있음 | - |
+| 17 | docx-corpus/0322da5b7508 | body[4] | Выписка из | П Р О Т О К О Л А | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h2 |
+| 18 | docx-corpus/0322da5b7508 | body[61] | «За» - 1 чел., «Против» 0 чел., «Воздержавшиеся» - 10. | За кандидата Буцко Жанну Юрьевну проголосовало большинство о… | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h2 |
+| 19 | docx-corpus/18ba82c96de0 | body[40] | Как воспитывать | маленького патриота? | 추론+추론 | 꼴 | - | 약함 / 약함 | 약함 · D1 없음 | - |
+| 20 | docx-corpus/18ba82c96de0 | body[55] | Советы родителям | «Как воспитывать в ребенке патриота?» | 추론+추론 | 꼴 | - | 확정 / 확정 | 확정 · D1 있음 | h1 |
+| 21 | docx-corpus/33f8f96c177e | body[0] | Электронный отпугиватель птиц и животных | Руководство пользователя | 추론+추론 | 꼴 | - | 약함 / 약함 | 확정 · D1 있음 | h1 |
+| 22 | docx-corpus/342a9a307ebf | body[146] | РАЗДЕЛ 2. ОЦЕНКА ОСВОЕНИЯ ОБУЧАЮЩИМИСЯ ОСНОВНОЙ | ОБРАЗОВАТЕЛЬНОЙ ПРОГРАММЫ В ЧАСТИ ДОСТИЖЕНИЯ ЛИЧНОСТНЫХ РЕЗУ… | 섞임 (추론+선언) | 꼴 | - | 약함 / 선언 | 확정 · D1 있음 | h1 |
+| 23 | docx-corpus/387919cfe04f | body[7] | PRACTICUM HANDBOOK SUPPLEMENT | BIOLOGY, 8-12 | 추론+추론 | 꼴 | - | 약함 / 확정 | 확정 · D1 있음 | h1 |
+| 24 | docx-corpus/38c3e7a94efe | body[33] | муниципального образования | Пригородного района                                         … | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h3 |
+| 25 | docx-corpus/3f0585fac165 | body[6] | Запрос на получение комплекта | Документации | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h1 |
+| 26 | docx-corpus/531c49f3475a | body[0] | Медиашкола в «Доме Москвы»: еще один шаг | развития абхазской журналистики | 추론+추론 | 꼴 | - | 약함 / 약함 | 약함 · D1 없음 | - |
+| 27 | docx-corpus/531c49f3475a | body[23] | Фаина КОНДРАТЬЕВА,                                          … | Откровенное признание про бизнес в тайной шкатулке. Что обще… | 추론+추론 | 꼴 | - | 확정 / 확정 | 확정 · D1 있음 | h1 |
+| 28 | docx-corpus/75edd9084ec9 | body[4] | Policy for Victoria Road Primary School | School Uniform | 추론+추론 | 꼴 | - | 약함 / 확정 | 확정 · D1 있음 | h1 |
+| 29 | docx-corpus/79d8711a86e3 | body[718] | Приложение А1 | Состав Рабочей группы | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h1 |
+| 30 | docx-corpus/79d8711a86e3 | body[778] | Приложение Б | Алгоритмы действий врача | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h1 |
+| 31 | docx-corpus/79d8711a86e3 | body[902] | Приложение Г | Шкалы оценки, опросники и так далее, приведенные в тексте кл… | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h1 |
+| 32 | docx-corpus/79d8711a86e3 | body[916] | Основные клинические проявления абстинентного синдрома вслед… | употребления каннабиноидов | 추론+추론 | A 문단 | - | 확정 / 확정 | 확정 · D1 있음 | h1 |
+| 33 | docx-corpus/79d8711a86e3 | body[1030] | Взаимодействие нейротрансмиттера с рецептором и вызываемые | клинические эффекты | 추론+추론 | A 문단 | - | 확정 / 확정 | 확정 · D1 있음 | h1 |
+| 34 | docx-corpus/80cf667e8f9f | body[3] | Evonik Tippecanoe Laboratories Donates $9,900 to Local Schoo… | Partners in Education grants have been supporting STEM for o… | 추론+추론 | 꼴 | - | 약함 / 확정 | 확정 · D1 있음 | h1 |
+| 35 | docx-corpus/8406f1c0cc7f | body[74] | Наличие⇥квалификационной⇥категории⇥(дата⇥присвоения/подтверж… | Стаж работы: | 추론+추론 | 꼴 | - | 약함 / 확정 | 확정 · D1 있음 | h1 |
+| 36 | docx-corpus/8406f1c0cc7f | body[118] | Приложение 13 | к Правилам назначения на должности, освобождения от должност… | 추론+추론 | 꼴 | - | 약함 / 확정 | 확정 · D1 있음 | h1 |
+| 37 | docx-corpus/850810a01fbd | body[0] | The Haven School Handbook | Online Education for Grades K-12 | 추론+추론 | 꼴 | - | 약함 / 약함 | 약함 · D1 없음 | - |
+| 38 | docx-corpus/85cb35fdf793 | body[4] | Local Government Act 1995 | Contents | 추론+추론 | 꼴 | - | 약함 / 확정 | 확정 · D1 있음 | h1 |
+| 39 | docx-corpus/88556f1dbf9b | body[0] | Section 3 | Table of Contents | 추론+추론 | A 문단 | - | 확정 / 확정 | 확정 · D1 있음 | h1 |
+| 40 | docx-corpus/923153f545d5 | body[0] | 제6회 계룡장학재단 아이디어 공모전 | The Future We Need | 추론+추론 | 꼴 | - | 약함 / 확정 | 확정 · D1 있음 | h1 |
+| 41 | docx-corpus/9a535a9efaab | body[48] | Для участия в аукционе, проводимом в электронной форме, Прет… | Заявка подписывается электронной подписью Претендента. К зая… | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h2 |
+| 42 | docx-corpus/9a535a9efaab | body[101] | Для участия в аукционе (на каждый лот) претендент может пода… | Претендент вправе отозвать заявку на участие в электронном а… | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h2 |
+| 43 | docx-corpus/b0878cb800b5 | body[27] | U.S. Department of Commerce | Gary Locke, Secretary | 섞임 (선언+추론) | 선언 | - | 선언 / 확정 | 확정 · D1 있음 | h1 |
+| 44 | docx-corpus/b0878cb800b5 | body[30] | National Institute of | Standards and Technology | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h3 |
+| 45 | docx-corpus/b20242ef890e | body[3] | Community Controlled Affordable Housing Program | Photo Release Form | 추론+추론 | 꼴 | - | 약함 / 약함 | 아님 · D1 있음 | - |
+| 46 | docx-corpus/b2fdc8ba6c61 | body[2] | ASIATICA 프로젝트 | (아시아계 미국인, 하와이 원주민 및 기타 태평양 섬 주민) | 섞임 (선언+추론) | 선언 | - | 선언 / 확정 | 확정 · D1 있음 | h2 |
+| 47 | docx-corpus/b718caa5122a | body[4] | 한양대학교 | 마이크로사이트 운영자 매뉴얼 | 추론+추론 | 꼴 | - | 약함 / 확정 | 확정 · D1 있음 | h1 |
+| 48 | docx-corpus/d7bdf2fa9f11 | body[25] | 가천대 길병원 임상시험센터장 | 센터시설 이용 서약서 | 추론+추론 | 꼴 | 캐시 | 약함 / 확정 | 확정 · D1 있음 | h2 |
+| 49 | docx-corpus/dd2425f70a8e | body[17] | Кармеллоза натрия 40 мПа.с, полисорбат 20, натрия гидрофосфа… | Описание | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h4 |
+| 50 | docx-corpus/dd2425f70a8e | body[23] | Фармакотерапевтическая группа: прочие антипсихотические преп… | Код АТХ: N05AX08 | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 있음 | h4 |
+| 51 | docx-corpus/f75e766484ce | body[17] | или отправить заявку | на e-mail: info-center@propaganda-obzh.ru | 추론+추론 | 꼴 | - | 확정 / 확정 | 확정 · D1 있음 | h1 |
+| 52 | docx-corpus/fd70c4d542b3 | body[1] | Балльно-рейтинговая структура | КУРСОВОГО ПроЕКТА/РАБОТЫ по дисциплине | 추론+추론 | 꼴 | - | 약함 / 약함 | 확정 · D1 있음 | h1 |
+| 53 | pandoc/fixtures/pageref | body[3] | Title | Title2 | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 없음 | h1 |
+| 54 | pandoc/repo/test/docx/pageref | body[3] | Title | Title2 | 선언+선언 | 선언 | - | 선언 / 선언 | 확정 · D1 없음 | h1 |
+
+### 참고에만 있는 묶음 — 12
+
+| # | 문서 | 앞 경로 | 앞 글자 | 뒤 글자 | 출처 | 앞 갈래 | 사이 | HC-2 | HJ · D1 | 수준 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | au_gov/dgs_annual_2024-25 | body[11] | Accessibility | For an accessible version of this publication, visit vic.gov… | 추론+추론 | 꼴 | - | 약함 / 아님 | 확정 · D1 있음 | h1 |
+| 2 | au_gov/dtf_model_report_p1 | body[158] | The Model should not be used as a substitute for referring t… | Setting the scene | 섞임 (추론+선언) | 꼴 | 쪽 앞나눔 · 캐시 | 아님 / 선언 | 확정 · D1 있음 | h2 |
+| 3 | au_gov/dtf_model_report_p1 | body[260] | [Departments to provide useful guidance regarding appropriat… | [Signature is optional] | 추론+추론 | 꼴 | - | 아님 / 아님 | 아님 · D1 있음 | - |
+| 4 | au_gov/dtf_model_report_p1 | body[337] | [Departments should include the output performance informati… | The following sections outline details of the outputs provid… | 추론+추론 | 꼴 | - | 아님 / 아님 | 아님 · D1 있음 | - |
+| 5 | docx-corpus/03cd29dc2f67 | body[6] | 제3조 （대회운영본부 구성） | 본 대회의 원활한 운영을 위해 주최 측은 운영대행사와 대회운영본부（이하 "운영본부”）를 별도 구성한다. 제4… | 추론+추론 | 꼴 | - | 확정 / 아님 | 확정 · D1 있음 | h1 |
+| 6 | docx-corpus/03cd29dc2f67 | body[67] | 제8조 （경기규칙） | 본 대회의 규칙은 FIFA（국제축구연맹, 이하 "FIFA"）의 축구 경기 규정을 기준으로 하되, 6인제 미니… | 추론+추론 | 꼴 | - | 확정 / 아님 | 확정 · D1 있음 | h1 |
+| 7 | docx-corpus/18396e5dd0a7 | body[1] | 기업부문 2차 심사 결과 (3차 발표대상 기업) | ※ 발표대상 : 1차 서류심사 와 2차 온라인심사를 통과한 기업으로 3차 발표심사 해당기업 | 추론+추론 | 꼴 | - | 약함 / 아님 | 확정 · D1 있음 | h2 |
+| 8 | docx-corpus/531c49f3475a | body[103] | Интервью вела | Эсма АРДЖЕНИЯ | 추론+추론 | 꼴 | - | 약함 / 아님 | 약함 · D1 없음 | - |
+| 9 | docx-corpus/8406f1c0cc7f | body[61] | Заявление | Прошу допустить меня к конкурсу на занятие вакантной/временн… | 섞임 (선언+추론) | 선언 | - | 선언 / 아님 | 확정 · D1 있음 | h1 |
+| 10 | docx-corpus/c5d9fe0df75a | body[31] | - 소득공제자료 조회 화면의 우측 상단에 있는 ‘조회한 항목 한번에 인쇄하기’를 | 클릭하여 조회한 항목 한번에 인쇄 | 추론+추론 | 꼴 | - | 아님 / 약함 | 아님 · D1 있음 | - |
+| 11 | docx-corpus/c5d9fe0df75a | body[35] | ① 공제요건을 충족하지 못하는 항목은 제출자료에서 제외 | 본인이 소득공제요건을 충족하지 못하는 항목은 체크하지 마시고, | 추론+추론 | 꼴 | - | 약함 / 아님 | 확정 · D1 있음 | h2 |
+| 12 | docx-corpus/f75e766484ce | body[9] | http://propaganda-obz.ruДОСТАВКА по всей России БЕСПЛАТНАЯ (… | ИЦ по пропаганде ОБЖ предлагает следующий ассортимент светос… | 추론+추론 | 꼴 | - | 아님 / 아님 | 아님 · D1 있음 | - |
+
+### 본 값에만 있는 묶음 — 6
+
+| # | 문서 | 앞 경로 | 앞 글자 | 뒤 글자 | 출처 | 앞 갈래 | 사이 | HC-2 | HJ · D1 | 수준 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 00_test/witness/tdf123054 | body[2] | EeeeeeeeeeeEee | eeeeeeeeeeeeeeeeeeeeeeeeeeeee | 추론+추론 | 꼴 | - | 확정 / 확정 | 확정 · D1 있음 | h1 |
+| 2 | docx-corpus/01d2072372de | body[9] | April 27, 2024 | Melrose American Legion Post 101 | 추론+추론 | 꼴 | - | 약함 / 약함 | 약함 · D1 있음 | - |
+| 3 | docx-corpus/01d2072372de | body[14] | Social Hour: 5pm | Dinner: 6pm | 추론+추론 | 꼴 | - | 약함 / 약함 | 약함 · D1 있음 | - |
+| 4 | docx-corpus/8406f1c0cc7f | body[118] | Приложение 13 | к Правилам назначения на должности, освобождения от должност… | 추론+추론 | 꼴 | - | 약함 / 확정 | 확정 · D1 있음 | h1 |
+| 5 | docx-corpus/b718caa5122a | body[4] | 한양대학교 | 마이크로사이트 운영자 매뉴얼 | 추론+추론 | 꼴 | - | 약함 / 확정 | 확정 · D1 있음 | h1 |
+| 6 | docx-corpus/f75e766484ce | body[17] | или отправить заявку | на e-mail: info-center@propaganda-obzh.ru | 추론+추론 | 꼴 | - | 확정 / 확정 | 확정 · D1 있음 | h1 |
+
+두 읽기에 다 있는 묶음 48 — 그 가운데 HJ 등급이 다른 것 1 · docx-corpus/531c49f3475a body[23] (본 값 확정 · 참고 약함)
+
+## ③ 내리기
+
+| 값 | 본 값 | 참고 |
+|---|---|---|
+| 내리기 전 제목 | 6264 | 6240 |
+|   출처 선언 | 5094 | 5092 |
+|   출처 추론 | 1122 | 1098 |
+|   출처 묶음 | 48 | 50 |
+| **내림** | 265 | 264 |
+|   문서 | 37 | 36 |
+|   출처 선언 | 238 | 238 |
+|   출처 추론 | 25 | 24 |
+|   출처 묶음 | 2 | 2 |
+|   선언을 든 것 (선언 + 선언을 든 묶음) | 240 | 240 |
+|   꼴 묶음 자체 | 2 | 2 |
+|   꼴 같은 수준 셋 이상 연속 | 108 | 108 |
+|   꼴 같은 수준 둘 | 32 | 32 |
+|   꼴 위 수준이 바로 옴 | 110 | 110 |
+|   꼴 문서 끝 | 13 | 12 |
+|   꼴 하위 제목만 | 0 | 0 |
+| 내린 뒤 제목 | 5999 | 5976 |
+| 내린 뒤 남은 빈 절 (규칙상 0) | 0 | 0 |
+
+꼴 × 출처 — 본 값
+
+| 꼴 | 선언 | 추론 | 묶음 | 합 |
+|---|---|---|---|---|
+| 묶음 자체 | 0 | 0 | 2 | 2 |
+| 같은 수준 셋 이상 연속 | 94 | 14 | 0 | 108 |
+| 같은 수준 둘 | 23 | 9 | 0 | 32 |
+| 위 수준이 바로 옴 | 110 | 0 | 0 | 110 |
+| 문서 끝 | 11 | 2 | 0 | 13 |
+| 하위 제목만 | 0 | 0 | 0 | 0 |
+
+상위 문서 10 — 본 값 (내림 수 · 같으면 이름 차례)
+
+| # | 문서 | 내림 | 선언 | 추론 | 묶음 | 내리기 전 제목 | 꼴 |
+|---|---|---|---|---|---|---|---|
+| 1 | docx-corpus/a2545f5af0c0 | 86 | 73 | 13 | 0 | 2227 | 같은 수준 셋 이상 연속 4 · 같은 수준 둘 8 · 위 수준이 바로 옴 73 · 문서 끝 1 |
+| 2 | bizdocbench/files/technical_006 | 58 | 58 | 0 | 0 | 75 | 같은 수준 셋 이상 연속 50 · 같은 수준 둘 2 · 위 수준이 바로 옴 6 |
+| 3 | docx-corpus/b5de15e4a6fb | 16 | 13 | 3 | 0 | 155 | 같은 수준 셋 이상 연속 3 · 위 수준이 바로 옴 13 |
+| 4 | docx-corpus/85cb35fdf793 | 14 | 14 | 0 | 0 | 1085 | 같은 수준 둘 9 · 위 수준이 바로 옴 5 |
+| 5 | docx-corpus/342a9a307ebf | 13 | 13 | 0 | 0 | 25 | 같은 수준 셋 이상 연속 11 · 같은 수준 둘 2 |
+| 6 | docx-corpus/5089ba70d898 | 9 | 9 | 0 | 0 | 104 | 같은 수준 둘 9 |
+| 7 | docx-corpus/df3968f8a628 | 7 | 7 | 0 | 0 | 50 | 위 수준이 바로 옴 7 |
+| 8 | docx-corpus/dd2425f70a8e | 6 | 6 | 0 | 0 | 18 | 같은 수준 셋 이상 연속 4 · 위 수준이 바로 옴 1 · 문서 끝 1 |
+| 9 | docx-corpus/9a535a9efaab | 5 | 5 | 0 | 0 | 13 | 같은 수준 셋 이상 연속 5 |
+| 10 | docx-corpus/0322da5b7508 | 4 | 4 | 0 | 0 | 9 | 같은 수준 셋 이상 연속 2 · 같은 수준 둘 1 · 문서 끝 1 |
+
+## ④ 선언 제목이 내려가는 것
+
+본 값 240 (33문서) · 참고 240 (33문서) — 전체 목록은 `_HJ0_선언내림.md`. 선언 = 선언 라벨 하나 또는 선언을 든 묶음. 다음 제목 = 내리기 전 트리에서 그 제목을 빈 절로 만든 제목(수준 · 출처 · 글자)
+
+꼴 × 다음 제목의 출처 — 본 값
+
+| 꼴 | 선언 | 추론 | 묶음 | 문서 끝 | 합 |
+|---|---|---|---|---|---|
+| 묶음 자체 | 0 | 0 | 0 | 2 | 2 |
+| 같은 수준 셋 이상 연속 | 92 | 2 | 0 | 0 | 94 |
+| 같은 수준 둘 | 23 | 0 | 0 | 0 | 23 |
+| 위 수준이 바로 옴 | 14 | 96 | 0 | 0 | 110 |
+| 문서 끝 | 0 | 0 | 0 | 11 | 11 |
+| 하위 제목만 | 0 | 0 | 0 | 0 | 0 |
+
+### 본 값 — 무작위 30 (씨앗 20261214 · 문서 차례)
+
+| # | 문서 | 경로 | 글자 | 수준 | 출처 | 꼴 | 다음 제목 |
+|---|---|---|---|---|---|---|---|
+| 1 | bizdocbench/files/technical_006 | body[7] | Good Laboratory Practice (GLP) 10, Purity of Water. | h4 | 선언 | 같은 수준 둘 | h4 선언 Operation manual and instructi… |
+| 2 | bizdocbench/files/technical_006 | body[10] | Ensure staff have suitable on-the-job training and have demo… | h4 | 선언 | 같은 수준 셋 이상 연속 | h4 선언 Standard Reference Material (S… |
+| 3 | bizdocbench/files/technical_006 | body[11] | Standard Reference Material (SRM) or Certified Reference Mat… | h4 | 선언 | 같은 수준 셋 이상 연속 | h4 선언 Adequate supply of distilled, … |
+| 4 | bizdocbench/files/technical_006 | body[26] | Retrieve the conductivity meter, a 100 mL glass flask, and a… | h4 | 선언 | 같은 수준 셋 이상 연속 | h4 선언 Connect the conductivity meter… |
+| 5 | bizdocbench/files/technical_006 | body[27] | Connect the conductivity meter probe to the meter. | h4 | 선언 | 같은 수준 셋 이상 연속 | h4 선언 Rinse the 100 mL flask with pu… |
+| 6 | bizdocbench/files/technical_006 | body[29] | Pour approximately 30 mL of SRM/CRM into the 100 mL flask. D… | h4 | 선언 | 같은 수준 셋 이상 연속 | h4 선언 Rinse the 100 mL flask with th… |
+| 7 | bizdocbench/files/technical_006 | body[31] | Pour the SRM/CRM in the flask into the sink. | h4 | 선언 | 같은 수준 셋 이상 연속 | h4 선언 Take note of the Conductivity … |
+| 8 | bizdocbench/files/technical_006 | body[34] | Push the conductivity meter switch to the 0.1 μΩ to 199.9 μΩ… | h4 | 선언 | 같은 수준 셋 이상 연속 | h4 선언 Adjust the conductivity meter … |
+| 9 | bizdocbench/files/technical_006 | body[40] | Make a note in the Control Chart in the “Notes” column that … | h4 | 선언 | 위 수준이 바로 옴 | h3 선언 Procedure for Verification of … |
+| 10 | bizdocbench/files/technical_006 | body[42] | Turn on the water system in the volume laboratory. | h4 | 선언 | 같은 수준 셋 이상 연속 | h4 선언 Retrieve the conductivity mete… |
+| 11 | bizdocbench/files/technical_006 | body[55] | Obtain the conductivity meter, the 1 000 mL flask, and the t… | h4 | 선언 | 같은 수준 셋 이상 연속 | h4 선언 Connect the conductivity meter… |
+| 12 | bizdocbench/files/technical_006 | body[56] | Connect the conductivity meter probe to the meter (unless in… | h4 | 선언 | 같은 수준 셋 이상 연속 | h4 선언 Push the conductivity meter sw… |
+| 13 | bizdocbench/files/technical_006 | body[60] | Place the probe from the conductivity meter into the 1 000 m… | h4 | 선언 | 같은 수준 셋 이상 연속 | h4 선언 Push the conductivity meter sw… |
+| 14 | bizdocbench/files/technical_006 | body[75] | Empty and dry the flask and thermometer probe. | h4 | 선언 | 같은 수준 셋 이상 연속 | h4 선언 Turn off the water system (if … |
+| 15 | docx-corpus/342a9a307ebf | body[212] | - дистанционное взаимодействие всех участников (обучающихся,… | h1 | 선언 | 같은 수준 셋 이상 연속 | h1 선언 - дистанционное взаимодействие… |
+| 16 | docx-corpus/342a9a307ebf | body[214] | Информационное обеспечение воспитательной работы включает: к… | h1 | 선언 | 같은 수준 셋 이상 연속 | h1 선언 Система воспитательной деятель… |
+| 17 | docx-corpus/5089ba70d898 | body[406] | 3.6. Состав, структура и стоимость основных средств эмитента… | h2 | 선언 | 같은 수준 둘 | h2 선언 3.6.1. Основные средства |
+| 18 | docx-corpus/85cb35fdf793 | body[1666] | [2.33.⇥Deleted: No. 2 of 2012 s. 8.] | h5 | 선언 | 같은 수준 둘 | h5 선언 2.34.⇥How extraordinary vacanc… |
+| 19 | docx-corpus/a2545f5af0c0 | body[1126] | Subclass 070—Bridging (Removal Pending) | h2 | 선언 | 위 수준이 바로 옴 | h1 추론 070.1—Interpretation |
+| 20 | docx-corpus/a2545f5af0c0 | body[1963] | Subclass 117—Orphan Relative | h2 | 선언 | 위 수준이 바로 옴 | h1 추론 117.1—Interpretation |
+| 21 | docx-corpus/a2545f5af0c0 | body[2041] | Subclass 143—Contributory Parent | h2 | 선언 | 위 수준이 바로 옴 | h1 추론 143.1—Interpretation |
+| 22 | docx-corpus/a2545f5af0c0 | body[2739] | Subclass 161—Senior Executive (Provisional) | h2 | 선언 | 위 수준이 바로 옴 | h1 추론 161.1—Interpretation |
+| 23 | docx-corpus/a2545f5af0c0 | body[4310] | Subclass 191—Permanent Residence (Skilled Regional) | h2 | 선언 | 위 수준이 바로 옴 | h1 추론 191.1—Interpretation |
+| 24 | docx-corpus/a2545f5af0c0 | body[5342] | Subclass 403—Temporary Work (International Relations) | h2 | 선언 | 위 수준이 바로 옴 | h1 추론 403.1—Interpretation |
+| 25 | docx-corpus/a2545f5af0c0 | body[6613] | Subclass 461—New Zealand Citizen Family Relationship (Tempor… | h2 | 선언 | 위 수준이 바로 옴 | h1 추론 461.1—Interpretation |
+| 26 | docx-corpus/a2545f5af0c0 | body[7967] | Subclass 600—Visitor | h2 | 선언 | 위 수준이 바로 옴 | h1 추론 600.1—Interpretation |
+| 27 | docx-corpus/b5de15e4a6fb | body[143] | Veterans’ Entitlements Act 1986 | h9 | 선언 | 위 수준이 바로 옴 | h1 추론 1  Subsection 22(4) |
+| 28 | docx-corpus/b5de15e4a6fb | body[641] | Veterans’ Entitlements Act 1986 | h9 | 선언 | 위 수준이 바로 옴 | h1 추론 1  Section 6 (after table item… |
+| 29 | docx-corpus/df3968f8a628 | body[63] | 6  Countryspecific designation of persons or entities or dec… | h5 | 선언 | 위 수준이 바로 옴 | h1 추론 6  Subregulation 6(1) |
+| 30 | docx-corpus/df3968f8a628 | body[197] | Migration Regulations 1994 | h9 | 선언 | 위 수준이 바로 옴 | h1 추론 33  Subparagraph 2.43(1)(aa)(i… |
+
+참고에만 있는 것 0 · 본 값에만 있는 것 0
+
+## ⑤ sample · 한글 문서의 전후 제목
+
+한글 문서 = 공백 아닌 본문 글자의 30% 이상이 한글 음절 — 76문서(sample 은 그 가운데 하나다). 전후 목록은 전이나 후가 제목(선언 · 확정) · 묶음 · 내림인 문단이고, 참고 칸의 `=` 는 본 값과 같음이다. 문서 전부의 목록은 `_HJ0_한글_전후.md` 에 있고 여기에는 sample 과 묶음이나 내림이 있는 문서의 목록을 싣는다
+
+제목이 전후 모두 없는 문서 29: 00_test/이력서_작성본 · docx-corpus/07a07e2b47ec · docx-corpus/0b3859a721fa · docx-corpus/0caff6f78d4e · docx-corpus/16de187abbb5 · docx-corpus/19e43eef5f3b · docx-corpus/20b336afb741 · docx-corpus/2a14fc800192 · docx-corpus/2f9a53cc769b · docx-corpus/311181f8e02d · docx-corpus/3384737a1126 · docx-corpus/3755da88e5d8 · docx-corpus/39f82de29c3b · docx-corpus/3d59ed83b9fe · docx-corpus/3e00b9bcfcb0 · docx-corpus/4a2b2bd6f3a4 · docx-corpus/528b6aebd096 · docx-corpus/53b6a2e3e892 · docx-corpus/5d23778106a9 · docx-corpus/6860a5fbbfae · docx-corpus/7168c3b2b6fe · docx-corpus/8f5289cf0b50 · docx-corpus/ab781247fbae · docx-corpus/b5880dd018a0 · docx-corpus/d16ad0960d4e · docx-corpus/d252130bf1b2 · docx-corpus/dc3888999884 · docx-corpus/dd6db879208a · docx-corpus/efcb80a748ba
+
+| 문서 | 한글 | 제목 전 → 후 (본) | 묶음 (본) | 내림 (본) | 제목 전 → 후 (참고) | 묶음 (참고) | 내림 (참고) |
+|---|---|---|---|---|---|---|---|
+| 00_test/sample/sample | 0.34 | 4 → 4 | 0 | 0 | 4 → 4 | 0 | 0 |
+| 00_test/Chart/01_상반기_생산실적_보고서 | 0.52 | 5 → 5 | 0 | 0 | 5 → 5 | 0 | 0 |
+| 00_test/Chart/02_품질불량_분석보고서 | 0.70 | 5 → 5 | 0 | 0 | 5 → 5 | 0 | 0 |
+| 00_test/Chart/03_설비가동_모니터링_리포트 | 0.55 | 4 → 4 | 0 | 0 | 4 → 4 | 0 | 0 |
+| 00_test/Chart/04_원가_에너지_분석 | 0.78 | 4 → 4 | 0 | 0 | 4 → 4 | 0 | 0 |
+| 00_test/Chart/05_차트_엣지케이스_모음 | 0.69 | 7 → 7 | 0 | 0 | 7 → 7 | 0 | 0 |
+| 00_test/L1_naive_spec | 0.61 | 14 → 14 | 0 | 0 | 14 → 14 | 0 | 0 |
+| 00_test/L1_spec02 | 0.72 | 15 → 15 | 0 | 0 | 15 → 15 | 0 | 0 |
+| 00_test/L2_complex_spec | 0.76 | 21 → 21 | 0 | 0 | 21 → 21 | 0 | 0 |
+| 00_test/L2_math_spec | 0.86 | 10 → 10 | 0 | 0 | 10 → 10 | 0 | 0 |
+| 00_test/textbox_sample | 0.86 | 4 → 4 | 0 | 0 | 4 → 4 | 0 | 0 |
+| docx-corpus/03cd29dc2f67 | 0.87 | 22 → 22 | 0 | 0 | 22 → 22 | 2 | 0 |
+| docx-corpus/07eecf7ad737 | 0.91 | 1 → 1 | 0 | 0 | 1 → 1 | 0 | 0 |
+| docx-corpus/0b68e761e0f3 | 0.89 | 1 → 1 | 0 | 0 | 1 → 1 | 0 | 0 |
+| docx-corpus/18396e5dd0a7 | 0.73 | 1 → 1 | 0 | 0 | 0 → 1 | 1 | 0 |
+| docx-corpus/1f1910fc4407 | 0.78 | 1 → 1 | 0 | 0 | 1 → 1 | 0 | 0 |
+| docx-corpus/2711f7c96387 | 0.79 | 31 → 31 | 0 | 0 | 30 → 30 | 0 | 0 |
+| docx-corpus/28dd0ac0cbcc | 0.90 | 6 → 6 | 0 | 0 | 6 → 6 | 0 | 0 |
+| docx-corpus/397cf9566469 | 0.84 | 3 → 3 | 0 | 0 | 3 → 3 | 0 | 0 |
+| docx-corpus/3cce370fbbb7 | 0.79 | 1 → 1 | 0 | 0 | 1 → 1 | 0 | 0 |
+| docx-corpus/43e0fe2175cf | 0.74 | 6 → 6 | 0 | 0 | 6 → 6 | 0 | 0 |
+| docx-corpus/471e57def91f | 0.40 | 2 → 2 | 0 | 0 | 2 → 2 | 0 | 0 |
+| docx-corpus/47902925dee0 | 0.95 | 1 → 1 | 0 | 0 | 1 → 1 | 0 | 0 |
+| docx-corpus/4e2000aacda6 | 0.71 | 7 → 7 | 0 | 0 | 7 → 7 | 0 | 0 |
+| docx-corpus/55680978a8a5 | 0.83 | 3 → 3 | 0 | 0 | 3 → 3 | 0 | 0 |
+| docx-corpus/5862793bc905 | 0.60 | 18 → 18 | 0 | 0 | 18 → 18 | 0 | 0 |
+| docx-corpus/654800ddeb92 | 0.84 | 4 → 4 | 0 | 0 | 4 → 4 | 0 | 0 |
+| docx-corpus/6846163b6465 | 0.79 | 1 → 1 | 0 | 0 | 1 → 1 | 0 | 0 |
+| docx-corpus/6fdbcb0e5df3 | 0.72 | 13 → 13 | 0 | 0 | 13 → 13 | 0 | 0 |
+| docx-corpus/72f1c735fb1f | 0.49 | 1 → 1 | 0 | 0 | 1 → 1 | 0 | 0 |
+| docx-corpus/8260988e5047 | 0.79 | 1 → 1 | 0 | 0 | 1 → 1 | 0 | 0 |
+| docx-corpus/923153f545d5 | 0.59 | 1 → 1 | 1 | 0 | 1 → 1 | 1 | 0 |
+| docx-corpus/a57732c3537d | 0.82 | 2 → 2 | 0 | 0 | 2 → 2 | 0 | 0 |
+| docx-corpus/b2fdc8ba6c61 | 0.57 | 3 → 2 | 1 | 0 | 3 → 2 | 1 | 0 |
+| docx-corpus/b6f6c7d44b86 | 0.79 | 1 → 1 | 0 | 0 | 1 → 1 | 0 | 0 |
+| docx-corpus/b718caa5122a | 0.78 | 46 → 46 | 1 | 0 | 45 → 45 | 0 | 0 |
+| docx-corpus/c2538dfec0d6 | 0.85 | 2 → 2 | 0 | 0 | 2 → 2 | 0 | 0 |
+| docx-corpus/c3bc6a14c7c2 | 0.78 | 2 → 2 | 0 | 0 | 2 → 2 | 0 | 0 |
+| docx-corpus/c5d9fe0df75a | 0.85 | 6 → 6 | 0 | 0 | 3 → 4 | 2 | 0 |
+| docx-corpus/cb8b7087a961 | 0.84 | 41 → 41 | 0 | 0 | 41 → 41 | 0 | 0 |
+| docx-corpus/d63eda996cbe | 0.85 | 1 → 1 | 0 | 0 | 1 → 1 | 0 | 0 |
+| docx-corpus/d7bdf2fa9f11 | 0.88 | 2 → 2 | 1 | 0 | 2 → 2 | 1 | 0 |
+| docx-corpus/dbd695fedd60 | 0.85 | 6 → 6 | 0 | 0 | 6 → 6 | 0 | 0 |
+| docx-corpus/eb5d873ffed2 | 0.82 | 1 → 1 | 0 | 0 | 1 → 1 | 0 | 0 |
+| docx-corpus/f457e50ccbe7 | 0.94 | 1 → 1 | 0 | 0 | 1 → 1 | 0 | 0 |
+| docx-corpus/f630daa01d16 | 0.92 | 1 → 1 | 0 | 0 | 1 → 1 | 0 | 0 |
+| docx-corpus/f85d001f56a7 | 0.72 | 7 → 7 | 0 | 0 | 7 → 7 | 0 | 0 |
+
+### 00_test/sample/sample.docx (한글 0.34)
+
+| 경로 | 글자 | 전 (HC-2 본 값) | 후 (HJ 본 값) | 전 (참고) | 후 (참고) |
+|---|---|---|---|---|---|
+| body[6] | 1. 연구 배경 | 확정 h1 | 제목 h1 | = | = |
+| body[10] | Figure 1. 잔여 열량과 시행 계획 | 선언 h3 | 제목 h3 | = | = |
+| body[21] | 2. 연구 목적 | 확정 h1 | 제목 h1 | = | = |
+| body[28] | 3. 크루아상 구조 설계 Process 및 개발 전략 | 확정 h1 | 제목 h1 | = | = |
+
+### 05_external/data/docx-corpus/files/03cd29dc2f67a29e0fb011b58e6c07ab377c3b677a38fa29710e735a3bb43575.docx (한글 0.87)
+
+| 경로 | 글자 | 전 (HC-2 본 값) | 후 (HJ 본 값) | 전 (참고) | 후 (참고) |
+|---|---|---|---|---|---|
+| body[2] | 제1 조 （대회명） | 확정 h1 | 제목 h1 | = | = |
+| body[4] | 제2조 （주최, 주관） | 확정 h1 | 제목 h1 | = | = |
+| body[6] | 제3조 （대회운영본부 구성） | 확정 h1 | 제목 h1 | 확정 h1 | 묶음 제목 h1 |
+| body[7] | 본 대회의 원활한 운영을 위해 주최 측은 운영대행사와 대회운영본부（이하 "운영본부”）를 별도 구성한다. 제4… | 아님 | 아님 | 아님 | 묶음의 뒤 |
+| body[38] | 제5조 （선수단 구성 및 참가자격） | 확정 h1 | 제목 h1 | = | = |
+| body[43] | 제6조 （유니폼 및 장비） | 확정 h1 | 제목 h1 | = | = |
+| body[55] | 제7조 （경기방식） | 확정 h1 | 제목 h1 | = | = |
+| body[67] | 제8조 （경기규칙） | 확정 h1 | 제목 h1 | 확정 h1 | 묶음 제목 h1 |
+| body[68] | 본 대회의 규칙은 FIFA（국제축구연맹, 이하 "FIFA"）의 축구 경기 규정을 기준으로 하되, 6인제 미니… | 아님 | 아님 | 아님 | 묶음의 뒤 |
+| body[77] | 제9조 （경기시간, 시작과 재개, 득점） | 확정 h1 | 제목 h1 | = | = |
+| body[87] | 제10조 （반칙과 처벌） | 확정 h1 | 제목 h1 | = | = |
+| body[113] | 제11조 （프리킥） | 확정 h1 | 제목 h1 | = | = |
+| body[118] | 제12조 （골킥） | 확정 h1 | 제목 h1 | = | = |
+| body[123] | 제13조 （선수의 출전 및 교체） | 확정 h1 | 제목 h1 | = | = |
+| body[130] | 제14조 （공식 사용구） | 확정 h1 | 제목 h1 | = | = |
+| body[132] | 제15조 （선수 검인 및 장비 검사） | 확정 h1 | 제목 h1 | = | = |
+| body[135] | 제16조 （경고 및 퇴장） | 확정 h1 | 제목 h1 | = | = |
+| body[145] | 제17조 （시상） | 확정 h1 | 제목 h1 | = | = |
+| body[153] | 제18조 （대회 프로그램） | 확정 h1 | 제목 h1 | = | = |
+| body[161] | 제19조 （수송） | 확정 h1 | 제목 h1 | = | = |
+| body[165] | 제20조 （안전） | 확정 h1 | 제목 h1 | = | = |
+| body[174] | 제21조 （항의） | 확정 h1 | 제목 h1 | = | = |
+| body[179] | 제22조 （경기결과 보고） | 확정 h1 | 제목 h1 | = | = |
+| body[181] | 제23조 （기타사항） | 확정 h1 | 제목 h1 | = | = |
+
+### 05_external/data/docx-corpus/files/18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aaeee3b9c0e331229816bd.docx (한글 0.73)
+
+| 경로 | 글자 | 전 (HC-2 본 값) | 후 (HJ 본 값) | 전 (참고) | 후 (참고) |
+|---|---|---|---|---|---|
+| body[1] | 기업부문 2차 심사 결과 (3차 발표대상 기업) | 확정 h2 | 제목 h2 | 약함 | 묶음 제목 h2 |
+| body[2] | ※ 발표대상 : 1차 서류심사 와 2차 온라인심사를 통과한 기업으로 3차 발표심사 해당기업 | 아님 | 아님 | 아님 | 묶음의 뒤 |
+
+### 05_external/data/docx-corpus/files/923153f545d5df7c91f085cc700dae8787e20a67d5eba91df89e4d4ce07125d9.docx (한글 0.59)
+
+| 경로 | 글자 | 전 (HC-2 본 값) | 후 (HJ 본 값) | 전 (참고) | 후 (참고) |
+|---|---|---|---|---|---|
+| body[0] | 제6회 계룡장학재단 아이디어 공모전 | 약함 | 묶음 제목 h1 | = | = |
+| body[1] | The Future We Need | 확정 h1 | 묶음의 뒤 | = | = |
+
+### 05_external/data/docx-corpus/files/b2fdc8ba6c613424a853092ba76593dfbc9b9c13c44dc62532b417cf0d67e63b.docx (한글 0.57)
+
+| 경로 | 글자 | 전 (HC-2 본 값) | 후 (HJ 본 값) | 전 (참고) | 후 (참고) |
+|---|---|---|---|---|---|
+| body[2] | ASIATICA 프로젝트 | 선언 h2 | 묶음 제목 h2 | = | = |
+| body[3] | (아시아계 미국인, 하와이 원주민 및 기타 태평양 섬 주민) | 확정 h2 | 묶음의 뒤 | = | = |
+| body[21] | 추가 사항: | 선언 h2 | 제목 h2 | = | = |
+
+### 05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx (한글 0.78)
+
+| 경로 | 글자 | 전 (HC-2 본 값) | 후 (HJ 본 값) | 전 (참고) | 후 (참고) |
+|---|---|---|---|---|---|
+| body[4] | 한양대학교 | 약함 | 묶음 제목 h1 | 약함 | 약함 |
+| body[5] | 마이크로사이트 운영자 매뉴얼 | 확정 h1 | 묶음의 뒤 | 약함 | 약함 |
+| body[26] | 미디어전략센터 | 확정 h1 | 제목 h1 | = | = |
+| body[72] | 시작하기에 앞서 | 확정 h1 | 제목 h1 | = | = |
+| body[79] | 기본활용편 | 선언 h1 | 제목 h1 | = | = |
+| body[80] | CMS 이해 | 선언 h2 | 제목 h2 | = | = |
+| body[81] | CMS 개요 | 선언 h3 | 제목 h3 | = | = |
+| body[91] | Liferay Portal 소개 | 선언 h3 | 제목 h3 | = | = |
+| body[103] | 홈페이지 운영정책 | 선언 h2 | 제목 h2 | = | = |
+| body[104] | CMS 개설신청 | 선언 h3 | 제목 h3 | = | = |
+| body[112] | CMS 개설 신청 | 선언 h4 | 제목 h4 | = | = |
+| body[116] | CMS 개설 정보 입력 | 선언 h4 | 제목 h4 | = | = |
+| body[121] | 관리자 승인 처리 | 선언 h4 | 제목 h4 | = | = |
+| body[125] | 홈페이지 접속하기 | 선언 h4 | 제목 h4 | = | = |
+| body[129] | 홈페이지 운영 관리 | 선언 h4 | 제목 h4 | = | = |
+| body[132] | 자주 쓰는 용어 설명 | 선언 h4 | 제목 h4 | = | = |
+| body[136] | 개인정보보호법령 준수를 위한 가이드 | 선언 h3 | 제목 h3 | = | = |
+| body[146] | 관리자 로그인 | 선언 h2 | 제목 h2 | = | = |
+| body[148] | 관리자 기능 영역 | 선언 h3 | 제목 h3 | = | = |
+| body[154] | 관리자 메뉴 설명 | 선언 h3 | 제목 h3 | = | = |
+| body[180] | 페이지 관리 | 선언 h2 | 제목 h2 | = | = |
+| body[182] | 페이지 관리 이동하기 | 선언 h3 | 제목 h3 | = | = |
+| body[194] | 퍼블릭페이지 관리 | 선언 h3 | 제목 h3 | = | = |
+| body[204] | 메인 페이지 및 서브 페이지 추가 | 선언 h3 | 제목 h3 | = | = |
+| body[207] | 하위페이지 추가 | 선언 h3 | 제목 h3 | = | = |
+| body[222] | 웹 콘텐츠 디스플레이 | 선언 h2 | 제목 h2 | = | = |
+| body[224] | 어플리케이션 추가 | 선언 h3 | 제목 h3 | = | = |
+| body[241] | 웹 콘텐츠 디스플레이 추가 및 관리 | 선언 h3 | 제목 h3 | = | = |
+| body[257] | Html 웹콘텐츠 작성 | 선언 h4 | 제목 h4 | = | = |
+| body[285] | CKEditor 이미지 삽입 | 선언 h4 | 제목 h4 | = | = |
+| body[296] | CKEditor 하이퍼링크 걸기 | 선언 h4 | 제목 h4 | = | = |
+| body[306] | 문서 및 미디어 | 선언 h2 | 제목 h2 | = | = |
+| body[319] | 게시판 관리 | 선언 h2 | 제목 h2 | = | = |
+| body[350] | 메인 페이지 구성 | 선언 h2 | 제목 h2 | = | = |
+| body[353] | 테마 유형 설정 | 선언 h3 | 제목 h3 | = | = |
+| body[360] | 메인 구성 주요 포틀릿 | 선언 h3 | 제목 h3 | = | = |
+| body[363] | 스플래시 관리 | 선언 h4 | 제목 h4 | = | = |
+| body[383] | 배너 관리 | 선언 h4 | 제목 h4 | = | = |
+| body[402] | 팝업 관리 | 선언 h4 | 제목 h4 | = | = |
+| body[422] | 미니 게시판 | 선언 h4 | 제목 h4 | = | = |
+| body[442] | 미니 캘린더 | 선언 h4 | 제목 h4 | = | = |
+| body[457] | 웹 콘텐츠 디스플레이 | 선언 h4 | 제목 h4 | = | = |
+| body[463] | Html 웹콘텐츠 작성 | 선언 h4 | 제목 h4 | = | = |
+| body[491] | 응용활용편 | 선언 h1 | 제목 h1 | = | = |
+| body[492] | 1. 권한 | 선언 h2 | 제목 h2 | = | = |
+| body[493] | 페이지 권한 | 선언 h3 | 제목 h3 | = | = |
+| body[508] | 게시판 권한 | 선언 h3 | 제목 h3 | = | = |
+
+### 05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx (한글 0.85)
+
+| 경로 | 글자 | 전 (HC-2 본 값) | 후 (HJ 본 값) | 전 (참고) | 후 (참고) |
+|---|---|---|---|---|---|
+| body[3] | 1. 연말정산간소화 홈페이지(http://www.hometax.go.kr) 로그인 | 확정 h1 | 제목 h1 | = | = |
+| body[11] | 2. 근로소득자 소득공제자료 조회 | 확정 h1 | 제목 h1 | = | = |
+| body[28] | 3. 근로소득자 소득공제자료 전자문서 다운로드 | 확정 h1 | 제목 h1 | = | = |
+| body[31] | - 소득공제자료 조회 화면의 우측 상단에 있는 ‘조회한 항목 한번에 인쇄하기’를 | 아님 | 아님 | 아님 | 묶음 아님 |
+| body[32] | 클릭하여 조회한 항목 한번에 인쇄 | 약함 | 약함 | 약함 | 묶음의 뒤 |
+| body[35] | ① 공제요건을 충족하지 못하는 항목은 제출자료에서 제외 | 확정 h2 | 제목 h2 | 약함 | 묶음 제목 h2 |
+| body[36] | 본인이 소득공제요건을 충족하지 못하는 항목은 체크하지 마시고, | 아님 | 아님 | 아님 | 묶음의 뒤 |
+| body[49] | * 연말정산 대상 임직원이 위의 내용까지 정상적으로 진행하셨으면, | 확정 h1 | 제목 h1 | 약함 | 약함 |
+| body[52] | 기입)인쇄, 제출해주십시오 | 확정 h1 | 제목 h1 | 약함 | 약함 |
+
+### 05_external/data/docx-corpus/files/d7bdf2fa9f11b77b0a0592d5b82db1044effc71ae7f2fe74827a7e6ed557e2be.docx (한글 0.88)
+
+| 경로 | 글자 | 전 (HC-2 본 값) | 후 (HJ 본 값) | 전 (참고) | 후 (참고) |
+|---|---|---|---|---|---|
+| body[1] | 센터 시설 이용신청서 | 확정 h1 | 제목 h1 | = | = |
+| body[25] | 가천대 길병원 임상시험센터장 | 약함 | 묶음 제목 h2 | = | = |
+| body[26] | 센터시설 이용 서약서 | 확정 h2 | 묶음의 뒤 | = | = |
+
+## 곁 셈 — 제목 바로 뒤의 같은 서식 비후보 문단 (규칙이 아니다)
+
+| 값 | 본 값 | 참고 |
+|---|---|---|
+| 제목 바로 뒤 첫 블록이 비후보 글자 문단 | 4977 | 4943 |
+|   (굵음, 가운데) 같음 · 하나 이상 켜짐 | 163 (55문서) | 153 (48문서) |
+|     제목 출처 선언 | 104 | 104 |
+|     제목 출처 추론 | 52 | 46 |
+|     제목 출처 묶음 | 7 | 3 |
+|   (굵음, 가운데) 그대로 같음 (켜짐 묻지 않음) | 984 (113문서) | 963 (105문서) |
+
+### 예 — 본 값의 처음 20 (흐름 차례) · legal_021 은 모두
+
+| # | 문서 | 제목 경로 | 제목 글자 | 출처 | 다음 글자 | 다음 경로 |
+|---|---|---|---|---|---|---|
+| 1 | 00_test/L1_naive_spec | body[60] | 4.1 주의 사항 | 선언 | 공급 전압이 3.13 V 미만으로 하강한 상태에서 추론을 개시할 경우, … | body[61] |
+| 2 | 00_test/sample/sample | body[10] | Figure 1. 잔여 열량과 시행 계획 | 선언 | Table 1. CO2 배출량과 자동차 연비 그리고 타이어 LRR | body[11] |
+| 3 | 00_test/witness/tdf123054 | body[2] | EeeeeeeeeeeEee eeeeeeeeeeeeeeeeeeeeeeeee… | 묶음 추론+추론 | 2017. eeeeee22. | body[4] |
+| 4 | au_gov/dgs_annual_2024-25 | body[25] | Responsible body’s declaration | 선언 | The Hon Natalie Hutchins MP | body[26] |
+| 5 | au_gov/dgs_annual_2024-25 | body[70] | Section 1: Year in review | 선언 | Secretary’s foreword⇥4 | body[71] |
+| 6 | au_gov/dgs_annual_2024-25 | body[172] | Our ministers | 선언 | as at 30 June 2025 | body[173] |
+| 7 | au_gov/dgs_annual_2024-25 | body[204] | Organisational chart | 선언 | DGS as at June 2025 | body[206] |
+| 8 | au_gov/dgs_annual_2024-25 | body[1526] | Section 4: Other disclosures | 선언 | Other financial information⇥123 | body[1527] |
+| 9 | au_gov/dgs_annual_2024-25 | body[1978] | Comprehensive operating statement | 선언 | for the year ended 30 June 2025 | body[1979] |
+| 10 | au_gov/dgs_annual_2024-25 | body[2000] | Balance sheet | 선언 | as at 30 June 2025 | body[2001] |
+| 11 | au_gov/dgs_annual_2024-25 | body[2013] | Cash flow statement | 선언 | for the year ended 30 June 2025 | body[2014] |
+| 12 | au_gov/dgs_annual_2024-25 | body[2032] | Statement of changes in equity | 선언 | for the year ended 30 June 2025 | body[2033] |
+| 13 | au_gov/dgs_annual_2024-25 | body[2037] | Administered items statement | 선언 | for the year ended 30 June 2025 | body[2038] |
+| 14 | au_gov/pc_annual_2017-18 | body[495] | Notes to and forming part of the Financi… | 추론 | 1⇥Employee Related | body[496] |
+| 15 | bizdocbench/files/finance_019 | body[267] | Key challenges | 추론 | Economy | body[268] |
+| 16 | bizdocbench/files/finance_019 | body[360] | Service areas and service standards | 선언 | Service area objective | body[362] |
+| 17 | bizdocbench/files/finance_019 | body[387] | Stakeholder and industry engagement | 선언 | Engage, influence and collaborate with k… | body[389] |
+| 18 | bizdocbench/files/finance_019 | body[405] | Consumer demand | 선언 | Build Queensland’s global competitive po… | body[406] |
+| 19 | bizdocbench/files/finance_019 | body[439] | Events and experiences | 선언 | Empower and support tourism and events b… | body[440] |
+| 20 | bizdocbench/files/finance_019 | body[472] | Strategy and research | 선언 | Conduct research and analysis into globa… | body[473] |
+| 21 | bizdocbench/files/legal_021 | body[3] | OPERATING AGREEMENT FOR LAW FIRM L.L.C. | 묶음 추론+추론 | A ManagerManaged Limited Liability Compa… | body[5] |
+| 22 | bizdocbench/files/legal_021 | body[11] | ARTICLE 1 | 추론 | The Limited Liability Company | body[12] |
+| 23 | bizdocbench/files/legal_021 | body[31] | ARTICLE 2 | 추론 | Members | body[32] |
+| 24 | bizdocbench/files/legal_021 | body[116] | ARTICLE 3 | 추론 | Capital Contributions | body[117] |
+| 25 | bizdocbench/files/legal_021 | body[123] | ARTICLE 4 | 추론 | Allocation of Profits and Losses; Distri… | body[124] |
+| 26 | bizdocbench/files/legal_021 | body[129] | ARTICLE 5 | 추론 | Indemnification | body[130] |
+| 27 | bizdocbench/files/legal_021 | body[138] | ARTICLE 6 | 추론 | Powers and Duties of Management | body[139] |
+| 28 | bizdocbench/files/legal_021 | body[186] | ARTICLE 7 | 추론 | Salaries, Reimbursements, and Payment of… | body[187] |
+| 29 | bizdocbench/files/legal_021 | body[192] | ARTICLE 8 | 추론 | Books of Account, Accounting Reports, Ta… | body[193] |
+| 30 | bizdocbench/files/legal_021 | body[200] | ARTICLE 9 | 추론 | Member Withdrawal or Transfer | body[201] |
+| 31 | bizdocbench/files/legal_021 | body[251] | ARTICLE 10 | 추론 | Dissolution and Winding Up of LAW FIRM | body[252] |
+| 32 | bizdocbench/files/legal_021 | body[264] | ARTICLE 11 | 추론 | General Provisions | body[265] |
+
+## legal_021 — `OPERATING AGREEMENT FOR` / `LAW FIRM L.L.C.`
+
+| 경로 | 글자 | 읽기 | HC-2 | 묶음 | 묶음 등급 · D1 · 사이 | HJ 뒤 |
+|---|---|---|---|---|---|---|
+| body[3] | OPERATING AGREEMENT FOR | 본 값 | 약함 | 앞 | 확정 · D1 있음 · - | 묶음 제목 h1 |
+| body[3] | OPERATING AGREEMENT FOR | 참고 ㈑ 막힌 꼴도 든다 | 약함 | 앞 | 확정 · D1 있음 · - | 묶음 제목 h1 |
+| body[4] | LAW FIRM L.L.C. | 본 값 | 약함 | 뒤 | 확정 · D1 있음 · - | 묶음의 뒤 |
+| body[4] | LAW FIRM L.L.C. | 참고 ㈑ 막힌 꼴도 든다 | 약함 | 뒤 | 확정 · D1 있음 · - | 묶음의 뒤 |
+
+## 묶기 전 · 뒤 꼴 판정이 다른 꼴
+
+후보 집합은 묶기 전 값이고 꼴 판정은 묶음을 넣은 통계로 한 번 한다(2-4). 그 통계에서 (꼴 후보, 반대 증거) 가 묶기 전과 다른 꼴 — 계산마다
+
+| 계산 | 문서 | 꼴 키 | 묶기 전 | 묶기 뒤 |
+|---|---|---|---|---|
+| 본 값 | docx-corpus/b20242ef890e | none · sz=28 b=1 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| 참고 ㈑ 막힌 꼴도 든다 | docx-corpus/b20242ef890e | none · sz=28 b=1 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| 참고 ㈑ 막힌 꼴도 든다 | docx-corpus/c5d9fe0df75a | none · sz=26 b=0 c=0 u=0 sp=1 | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓐ 빈 절을 2-1 의 글자로 (하위 제목만 와도 빈 절) | docx-corpus/b20242ef890e | none · sz=28 b=1 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓑ 글자 없는 선언 제목을 빈 문단으로 | docx-corpus/b20242ef890e | none · sz=28 b=1 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓒ 묶음 D1 이 2-1 의 내용을 센다 | docx-corpus/b20242ef890e | none · sz=28 b=1 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓓ 묶음 구성원의 X1 · C3 를 이은 글자로 | bizdocbench/files/legal_021 | none · sz=28 b=1 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓓ 묶음 구성원의 X1 · C3 를 이은 글자로 | docx-corpus/18ba82c96de0 | none · sz=40 b=1 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓓ 묶음 구성원의 X1 · C3 를 이은 글자로 | docx-corpus/33f8f96c177e | none · sz=40 b=1 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓓ 묶음 구성원의 X1 · C3 를 이은 글자로 | docx-corpus/80cf667e8f9f | none · sz=24 b=1 c=0 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓓ 묶음 구성원의 X1 · C3 를 이은 글자로 | docx-corpus/8406f1c0cc7f | none · sz=20 b=0 c=1 u=0 sp=8 | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓓ 묶음 구성원의 X1 · C3 를 이은 글자로 | docx-corpus/850810a01fbd | none · sz=82 b=0 c=1 u=1 sp=2 | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓓ 묶음 구성원의 X1 · C3 를 이은 글자로 | docx-corpus/923153f545d5 | none · sz=26 b=1 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓓ 묶음 구성원의 X1 · C3 를 이은 글자로 | docx-corpus/b20242ef890e | none · sz=28 b=1 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓓ 묶음 구성원의 X1 · C3 를 이은 글자로 | docx-corpus/b718caa5122a | none · sz=72 b=0 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓓ 묶음 구성원의 X1 · C3 를 이은 글자로 | docx-corpus/d7bdf2fa9f11 | none · sz=36 b=1 c=0 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓓ 묶음 구성원의 X1 · C3 를 이은 글자로 | docx-corpus/f75e766484ce | none · sz=40 b=1 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓓ 묶음 구성원의 X1 · C3 를 이은 글자로 | docx-corpus/fd70c4d542b3 | none · sz=28 b=1 c=1 u=1 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓕ A 문단이 앞인 묶음은 사본 등급 그대로 | docx-corpus/b20242ef890e | none · sz=28 b=1 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓖ 선언을 든 묶음의 앞 구성원을 꼴 통계에서 뺀다 | docx-corpus/b20242ef890e | none · sz=28 b=1 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+| ⓗ 후보 · 제목 문단 안의 그림 등을 세지 않는다 | docx-corpus/b20242ef890e | none · sz=28 b=1 c=1 u=0 sp=- | 후보 True · 반대 False | 후보 True · 반대 True |
+
+## 정의가 갈리는 자리 — 계산마다의 수와 본 값과의 차이
+
+| 계산 | 묶음 | 확정 묶음 | 내림 | 선언 내림 | 내린 뒤 제목 | 남은 빈 절 | 묶기 전 · 뒤 판정이 다른 꼴 | 본 값과 상태가 다른 문단 |
+|---|---|---|---|---|---|---|---|---|
+| 본 값 | 54 | 48 | 265 | 240 | 5999 | 0 | 1 | 0 |
+| 참고 ㈑ 막힌 꼴도 든다 | 60 | 50 | 264 | 240 | 5976 | 0 | 2 | 59 |
+| ⓐ 빈 절을 2-1 의 글자로 (하위 제목만 와도 빈 절) | 54 | 48 | 284 | 254 | 5980 | 0 | 1 | 19 |
+| ⓑ 글자 없는 선언 제목을 빈 문단으로 | 56 | 50 | 263 | 238 | 5999 | 0 | 1 | 4 |
+| ⓒ 묶음 D1 이 2-1 의 내용을 센다 | 54 | 50 | 265 | 240 | 6001 | 0 | 1 | 2 |
+| ⓓ 묶음 구성원의 X1 · C3 를 이은 글자로 | 54 | 39 | 265 | 240 | 5988 | 0 | 12 | 24 |
+| ⓔ 뒤 문단을 꼴 통계에 남긴다 | 54 | 49 | 267 | 241 | 6000 | 0 | 0 | 4 |
+| ⓕ A 문단이 앞인 묶음은 사본 등급 그대로 | 54 | 48 | 265 | 240 | 5999 | 0 | 1 | 0 |
+| ⓖ 선언을 든 묶음의 앞 구성원을 꼴 통계에서 뺀다 | 54 | 48 | 265 | 240 | 5999 | 0 | 1 | 0 |
+| ⓗ 후보 · 제목 문단 안의 그림 등을 세지 않는다 | 54 | 48 | 271 | 246 | 5992 | 0 | 1 | 10 |
+
+상태 = 제목 hN · 내림 (꼴) · 묶음 … · 묶음의 뒤 · 등급. 아래는 계산마다 본 값과 상태가 다른 문단 — 처음 30 (흐름 차례)
+
+### 참고 ㈑ 막힌 꼴도 든다 — 59문단 · 16문서
+
+| # | 문서 | 경로 | 글자 | 본 값 | 그 값 |
+|---|---|---|---|---|---|
+| 1 | 00_test/witness/tdf123054 | body[2] | EeeeeeeeeeeEee | 묶음 제목 h1 | 약함 |
+| 2 | 00_test/witness/tdf123054 | body[3] | eeeeeeeeeeeeeeeeeeeeeeeeeeeee | 묶음의 뒤 | 약함 |
+| 3 | 00_test/witness/tdf123054 | body[8] | Eeeeeeeeee/Eeeeeeeeeeeeee | 제목 h1 | 약함 |
+| 4 | au_gov/dgs_annual_2024-25 | body[11] | Accessibility | 제목 h1 | 묶음 제목 h1 |
+| 5 | au_gov/dgs_annual_2024-25 | body[12] | For an accessible version of this publication, visit vic.gov… | 아님 | 묶음의 뒤 |
+| 6 | au_gov/dtf_model_report_p1 | body[158] | The Model should not be used as a substitute for referring t… | 아님 | 묶음 제목 h2 |
+| 7 | au_gov/dtf_model_report_p1 | body[159] | Setting the scene | 제목 h2 | 묶음의 뒤 |
+| 8 | au_gov/dtf_model_report_p1 | body[260] | [Departments to provide useful guidance regarding appropriat… | 아님 | 묶음 아님 |
+| 9 | au_gov/dtf_model_report_p1 | body[261] | [Signature is optional] | 아님 | 묶음의 뒤 |
+| 10 | au_gov/dtf_model_report_p1 | body[337] | [Departments should include the output performance informati… | 아님 | 묶음 아님 |
+| 11 | au_gov/dtf_model_report_p1 | body[338] | The following sections outline details of the outputs provid… | 아님 | 묶음의 뒤 |
+| 12 | docx-corpus/01d2072372de | body[9] | April 27, 2024 | 묶음 약함 | 약함 |
+| 13 | docx-corpus/01d2072372de | body[10] | Melrose American Legion Post 101 | 묶음의 뒤 | 약함 |
+| 14 | docx-corpus/01d2072372de | body[14] | Social Hour: 5pm | 묶음 약함 | 약함 |
+| 15 | docx-corpus/01d2072372de | body[15] | Dinner: 6pm | 묶음의 뒤 | 약함 |
+| 16 | docx-corpus/03cd29dc2f67 | body[6] | 제3조 （대회운영본부 구성） | 제목 h1 | 묶음 제목 h1 |
+| 17 | docx-corpus/03cd29dc2f67 | body[7] | 본 대회의 원활한 운영을 위해 주최 측은 운영대행사와 대회운영본부（이하 "운영본부”）를 별도 구성한다. 제4… | 아님 | 묶음의 뒤 |
+| 18 | docx-corpus/03cd29dc2f67 | body[67] | 제8조 （경기규칙） | 제목 h1 | 묶음 제목 h1 |
+| 19 | docx-corpus/03cd29dc2f67 | body[68] | 본 대회의 규칙은 FIFA（국제축구연맹, 이하 "FIFA"）의 축구 경기 규정을 기준으로 하되, 6인제 미니… | 아님 | 묶음의 뒤 |
+| 20 | docx-corpus/18396e5dd0a7 | body[1] | 기업부문 2차 심사 결과 (3차 발표대상 기업) | 제목 h2 | 묶음 제목 h2 |
+| 21 | docx-corpus/18396e5dd0a7 | body[2] | ※ 발표대상 : 1차 서류심사 와 2차 온라인심사를 통과한 기업으로 3차 발표심사 해당기업 | 아님 | 묶음의 뒤 |
+| 22 | docx-corpus/2711f7c96387 | body[111] | 다음 상황에서 안전에 유의하여 사용하십시오: | 제목 h1 | 약함 |
+| 23 | docx-corpus/5089ba70d898 | body[4] | Код эмитента: 10196-F | 제목 h1 | 약함 |
+| 24 | docx-corpus/531c49f3475a | body[3] | Милана ЖИБА | 제목 h1 | 약함 |
+| 25 | docx-corpus/531c49f3475a | body[23] | Фаина КОНДРАТЬЕВА,                                          … | 묶음 제목 h1 | 묶음 약함 |
+| 26 | docx-corpus/531c49f3475a | body[60] | В этом году Абхазский государственный молодежный театр отмеч… | 제목 h1 | 약함 |
+| 27 | docx-corpus/531c49f3475a | body[103] | Интервью вела | 제목 h1 | 묶음 약함 |
+| 28 | docx-corpus/531c49f3475a | body[104] | Эсма АРДЖЕНИЯ | 아님 | 묶음의 뒤 |
+| 29 | docx-corpus/531c49f3475a | body[136] | Л.Я. ХАРЧЛАА, | 제목 h1 | 약함 |
+| 30 | docx-corpus/531c49f3475a | body[147] | Союз журналистов Республики Абхазия | 내림 (문서 끝) | 약함 |
+
+### ⓐ 빈 절을 2-1 의 글자로 (하위 제목만 와도 빈 절) — 19문단 · 4문서
+
+| # | 문서 | 경로 | 글자 | 본 값 | 그 값 |
+|---|---|---|---|---|---|
+| 1 | bizdocbench/files/technical_006 | body[6] | Applicable References: | 제목 h3 | 내림 (하위 제목만) |
+| 2 | bizdocbench/files/technical_006 | body[24] | Procedure for Conductivity Meter with Probe, Verification an… | 제목 h3 | 내림 (하위 제목만) |
+| 3 | bizdocbench/files/technical_006 | body[41] | Procedure for Verification of Conductivity Meter with Integr… | 제목 h3 | 내림 (하위 제목만) |
+| 4 | bizdocbench/files/technical_006 | body[53] | Procedure for Water Quality Evaluation, Using a Meter with a… | 제목 h3 | 내림 (하위 제목만) |
+| 5 | bizdocbench/files/technical_006 | body[67] | Procedure for Water Quality Evaluation, Using a Meter with I… | 제목 h3 | 내림 (하위 제목만) |
+| 6 | docx-corpus/a2545f5af0c0 | body[111] | Schedule 2—Provisions with respect to the grant of Subclasse… | 제목 h1 | 내림 (하위 제목만) |
+| 7 | docx-corpus/a2545f5af0c0 | body[2499] | 155.6—Conditions:   Nil. | 제목 h1 | 내림 (하위 제목만) |
+| 8 | docx-corpus/a2545f5af0c0 | body[2542] | 157.6—Conditions:   Nil. | 제목 h1 | 내림 (하위 제목만) |
+| 9 | docx-corpus/a2545f5af0c0 | body[6468] | 444.6—Conditions: Nil. | 제목 h1 | 내림 (하위 제목만) |
+| 10 | docx-corpus/a2545f5af0c0 | body[6555] | 445.6—Conditions: Nil. | 제목 h1 | 내림 (하위 제목만) |
+| 11 | docx-corpus/a2545f5af0c0 | body[8997] | 800.6—Conditions: Nil. | 제목 h1 | 내림 (하위 제목만) |
+| 12 | docx-corpus/b5de15e4a6fb | body[141] | Schedule 1—Indexation of above general rate disability pensi… | 제목 h6 | 내림 (하위 제목만) |
+| 13 | docx-corpus/b5de15e4a6fb | body[177] | Schedule 2—Defence Force Income Support Allowance | 제목 h6 | 내림 (하위 제목만) |
+| 14 | docx-corpus/b5de15e4a6fb | body[514] | Part 2—Amendment of other Acts | 제목 h7 | 내림 (하위 제목만) |
+| 15 | docx-corpus/b5de15e4a6fb | body[578] | Schedule 3—Rent assistance for war widows and war widowers | 제목 h6 | 내림 (하위 제목만) |
+| 16 | docx-corpus/b5de15e4a6fb | body[627] | Schedule 4—Funeral benefits | 제목 h6 | 내림 (하위 제목만) |
+| 17 | docx-corpus/b5de15e4a6fb | body[639] | Schedule 5—Minesweeping and bomb/mine clearance service | 제목 h6 | 내림 (하위 제목만) |
+| 18 | docx-corpus/b5de15e4a6fb | body[650] | Schedule 6—MRCArelated amendments | 제목 h6 | 내림 (하위 제목만) |
+| 19 | docx-corpus/df3968f8a628 | body[42] | Schedule 1—Amendments | 제목 h6 | 내림 (하위 제목만) |
+
+### ⓑ 글자 없는 선언 제목을 빈 문단으로 — 4문단 · 2문서
+
+| # | 문서 | 경로 | 글자 | 본 값 | 그 값 |
+|---|---|---|---|---|---|
+| 1 | docx-corpus/0322da5b7508 | body[78] | Председатель⇥Т.А. Первухина | 내림 (같은 수준 둘) | 묶음 내림 (묶음 자체) |
+| 2 | docx-corpus/0322da5b7508 | body[80] | Секретарь⇥М.А. Лачихин | 내림 (문서 끝) | 묶음의 뒤 |
+| 3 | docx-corpus/342a9a307ebf | body[192] | 3.2. Кадровое обеспечение воспитательной работы | 내림 (같은 수준 둘) | 묶음 제목 h1 |
+| 4 | docx-corpus/342a9a307ebf | body[194] | Для реализации рабочей программы воспитания техникум укомпле… | 제목 h1 | 묶음의 뒤 |
+
+### ⓒ 묶음 D1 이 2-1 의 내용을 센다 — 2문단 · 2문서
+
+| # | 문서 | 경로 | 글자 | 본 값 | 그 값 |
+|---|---|---|---|---|---|
+| 1 | docx-corpus/18ba82c96de0 | body[40] | Как воспитывать | 묶음 약함 | 묶음 제목 h1 |
+| 2 | docx-corpus/850810a01fbd | body[0] | The Haven School Handbook | 묶음 약함 | 묶음 제목 h1 |
+
+### ⓓ 묶음 구성원의 X1 · C3 를 이은 글자로 — 24문단 · 11문서
+
+| # | 문서 | 경로 | 글자 | 본 값 | 그 값 |
+|---|---|---|---|---|---|
+| 1 | bizdocbench/files/legal_021 | body[3] | OPERATING AGREEMENT FOR | 묶음 제목 h1 | 묶음 아님 |
+| 2 | bizdocbench/files/legal_021 | body[11] | ARTICLE 1 | 제목 h2 | 제목 h1 |
+| 3 | bizdocbench/files/legal_021 | body[31] | ARTICLE 2 | 제목 h2 | 제목 h1 |
+| 4 | bizdocbench/files/legal_021 | body[116] | ARTICLE 3 | 제목 h2 | 제목 h1 |
+| 5 | bizdocbench/files/legal_021 | body[123] | ARTICLE 4 | 제목 h2 | 제목 h1 |
+| 6 | bizdocbench/files/legal_021 | body[129] | ARTICLE 5 | 제목 h2 | 제목 h1 |
+| 7 | bizdocbench/files/legal_021 | body[138] | ARTICLE 6 | 제목 h2 | 제목 h1 |
+| 8 | bizdocbench/files/legal_021 | body[186] | ARTICLE 7 | 제목 h2 | 제목 h1 |
+| 9 | bizdocbench/files/legal_021 | body[192] | ARTICLE 8 | 제목 h2 | 제목 h1 |
+| 10 | bizdocbench/files/legal_021 | body[200] | ARTICLE 9 | 제목 h2 | 제목 h1 |
+| 11 | bizdocbench/files/legal_021 | body[251] | ARTICLE 10 | 제목 h2 | 제목 h1 |
+| 12 | bizdocbench/files/legal_021 | body[264] | ARTICLE 11 | 제목 h2 | 제목 h1 |
+| 13 | docx-corpus/18ba82c96de0 | body[40] | Как воспитывать | 묶음 약함 | 묶음 아님 |
+| 14 | docx-corpus/33f8f96c177e | body[0] | Электронный отпугиватель птиц и животных | 묶음 제목 h1 | 묶음 아님 |
+| 15 | docx-corpus/80cf667e8f9f | body[3] | Evonik Tippecanoe Laboratories Donates $9,900 to Local Schoo… | 묶음 제목 h1 | 묶음 아님 |
+| 16 | docx-corpus/8406f1c0cc7f | body[118] | Приложение 13 | 묶음 제목 h1 | 묶음 아님 |
+| 17 | docx-corpus/850810a01fbd | body[0] | The Haven School Handbook | 묶음 약함 | 묶음 아님 |
+| 18 | docx-corpus/923153f545d5 | body[0] | 제6회 계룡장학재단 아이디어 공모전 | 묶음 제목 h1 | 묶음 아님 |
+| 19 | docx-corpus/b718caa5122a | body[4] | 한양대학교 | 묶음 제목 h1 | 묶음 아님 |
+| 20 | docx-corpus/d7bdf2fa9f11 | body[25] | 가천대 길병원 임상시험센터장 | 묶음 제목 h2 | 묶음 아님 |
+| 21 | docx-corpus/f75e766484ce | body[15] | Заказ можно сделать, позвонив по номерам: | 제목 h1 | 아님 |
+| 22 | docx-corpus/f75e766484ce | body[17] | или отправить заявку | 묶음 제목 h1 | 묶음 아님 |
+| 23 | docx-corpus/f75e766484ce | body[20] | Макарова Елена Владимировна | 제목 h1 | 아님 |
+| 24 | docx-corpus/fd70c4d542b3 | body[1] | Балльно-рейтинговая структура | 묶음 제목 h1 | 묶음 아님 |
+
+### ⓔ 뒤 문단을 꼴 통계에 남긴다 — 4문단 · 2문서
+
+| # | 문서 | 경로 | 글자 | 본 값 | 그 값 |
+|---|---|---|---|---|---|
+| 1 | bizdocbench/files/finance_019 | body[783] | Financial Performance Overview | 약함 | 제목 h1 |
+| 2 | bizdocbench/files/finance_019 | body[818] | Financial statements 2022-23 | 제목 h1 | 내림 (같은 수준 셋 이상 연속) |
+| 3 | bizdocbench/files/finance_019 | body[821] | Consolidated Financial Report | 약함 | 내림 (같은 수준 셋 이상 연속) |
+| 4 | docx-corpus/b20242ef890e | body[3] | Community Controlled Affordable Housing Program | 묶음 아님 | 묶음 제목 h1 |
+
+### ⓕ A 문단이 앞인 묶음은 사본 등급 그대로 — 0문단 · 0문서
+
+### ⓖ 선언을 든 묶음의 앞 구성원을 꼴 통계에서 뺀다 — 0문단 · 0문서
+
+### ⓗ 후보 · 제목 문단 안의 그림 등을 세지 않는다 — 10문단 · 6문서
+
+| # | 문서 | 경로 | 글자 | 본 값 | 그 값 |
+|---|---|---|---|---|---|
+| 1 | au_gov/pc_annual_2017-18 | body[21] | photo | 제목 h1 | 내림 (같은 수준 둘) |
+| 2 | bizdocbench/files/legal_019 | body[191] | Northern Arapaho Tribal Industries, Inc. d/b/a Wind River In… | 묶음 제목 h1 | 약함 |
+| 3 | bizdocbench/files/legal_019 | body[194] | For additional information concerning this Public Notice, pl… | 묶음의 뒤 | 제목 h1 |
+| 4 | bizdocbench/files/technical_006 | body[20] | Conductivity/Resistivity meter. Conductivity units are sieme… | 제목 h4 | 내림 (같은 수준 셋 이상 연속) |
+| 5 | docx-corpus/18ba82c96de0 | body[103] | 1.Приобщение детей к культурному наследию, праздникам, тради… | 제목 h3 | 내림 (같은 수준 셋 이상 연속) |
+| 6 | docx-corpus/18ba82c96de0 | body[106] | 2.Знакомство с семьей, ее историей, родственниками, семейным… | 제목 h3 | 내림 (같은 수준 셋 이상 연속) |
+| 7 | docx-corpus/18ba82c96de0 | body[108] | 3.Организация творческой, продуктивной, игровой, деятельност… | 제목 h3 | 내림 (문서 끝) |
+| 8 | docx-corpus/6fdbcb0e5df3 | body[80] | 외형도 | 제목 h2 | 내림 (같은 수준 둘) |
+| 9 | docx-corpus/850810a01fbd | body[346] | Additional Student Support | 제목 h1 | 묶음 제목 h1 |
+| 10 | docx-corpus/850810a01fbd | body[347] | Special Education Services | 제목 h1 | 묶음의 뒤 |
+
