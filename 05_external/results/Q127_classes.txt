@@ -1,0 +1,1086 @@
+# Q-127 — 꼴(class) 단위 제목 판정의 초안 전 측정 (D-159 · 측정 전용) · 묶음 해시 ae9b118d170f2c3d24b4b7963821c2bce0940a4a
+
+만든 명령: `python3 -I -B 05_external/tools/q127_classes.py --src <git archive 사본의 03_src> --tree ae9b118d <경로 목록> 05_external/results/Q127_classes.txt` — 경로 목록은 `find 05_external/data 00_test -name '*.docx' ! -name '~$*' | LC_ALL=C sort`
+
+경로 452 · 변환 450 · 건너뜀 2 — 05_external/data/pandoc/fixtures/alternate_document_path.docx (ValueError: word/document.xml 이 없다: 05_external/data/pandoc/fixtures/alternate_document_path) · 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx (ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_documen)
+판정 범위 문단(본문 흐름 · 표 칸 밖 · 글상자 밖 · 파트 밖) 50756 — 선언 5332 (꼴에 넣지 않음) · 글자 없음 7324 (꼴에 넣지 않음 · 갈래 ㈀) · **구성원 38100**
+구성원의 등급 — 확정 1352 · 약함 40 · 아님 36708
+σ 의 글자: sz 실효 크기(반 포인트) · b 전체 굵음(B2) · c 가운데(B6) · u 대문자 또는 밑줄(B4) · sp 앞 간격 서열(0 이 최상위 · `-` 는 앞 간격 없음 또는 0). 변형 A 는 sp 를 넣고 B 는 뺀다. 등급: 확정 · 약함 · 아님(사본 `labels.grades`). 꼴은 문서 안에서만 모은다
+
+## ① 꼴 수
+
+| 값 | A (sp 넣음) | B (sp 뺌) | B − A |
+|---|---|---|---|
+| 꼴 | 1914 | 1477 | -437 |
+| 문서당 중위 — 변환 450문서 (㈃) | 2 | 2 |  |
+| 문서당 중위 — 꼴이 있는 문서 (㈃) | 2 (403문서) | 2 (403문서) |  |
+| 문서당 최대 | 77 — 05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx | 25 — 05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx |  |
+| 구성원 문단 | 38100 | 38100 | +0 |
+
+번호 모양별 (구성원 문단 · 꼴)
+
+| 번호 모양 | 구성원 문단 | A 꼴 | B 꼴 |
+|---|---|---|---|
+| auto:* | 4161 | 336 | 258 |
+| dot:* | 1834 | 92 | 81 |
+| head:* | 129 | 40 | 35 |
+| num:other | 11630 | 166 | 120 |
+| none | 20346 | 1280 | 983 |
+
+## ② 구성원 하나짜리 꼴
+
+| 값 | A | B | B − A |
+|---|---|---|---|
+| 꼴 기준 (하나짜리 꼴 / 꼴) | 690 / 1914 (0.3605) | 475 / 1477 (0.3216) | -215 |
+| 문단 기준 (하나짜리 꼴의 문단 / 구성원) | 690 / 38100 (0.0181) | 475 / 38100 (0.0125) | -215 |
+
+## ③ 지금 판정이 꼴 안에서 갈리는 꼴 (확정 · 약함 · 아님 가운데 둘 이상)
+
+| 번호 모양 | A 꼴 | A 문단 | A 문서 | B 꼴 | B 문단 | B 문서 |
+|---|---|---|---|---|---|---|
+| auto:* | 0 | 0 | 0 | 0 | 0 | 0 |
+| dot:* | 14 | 314 | 10 | 14 | 573 | 10 |
+| head:* | 1 | 22 | 1 | 2 | 29 | 2 |
+| num:other | 5 | 128 | 5 | 5 | 128 | 5 |
+| none | 53 | 1144 | 36 | 58 | 1878 | 40 |
+| 합 | 73 | 1608 | 47 | 79 | 2608 | 50 |
+
+갈리는 꼴에서 다수 등급과 다른 구성원(규모를 재는 값 · 판정 규칙이 아니다): A 200 · B 235
+갈리는 꼴의 구성원 등급: A 확정 628 · 약함 1 · 아님 979 · B 확정 665 · 약함 6 · 아님 1937
+
+번호 모양 전체 글자별 (갈리는 꼴 · 문단)
+
+| 번호 모양 | A 꼴 | A 문단 | B 꼴 | B 문단 |
+|---|---|---|---|---|
+| dot:1 | 9 | 121 | 9 | 351 |
+| dot:2 | 4 | 120 | 4 | 134 |
+| dot:3 | 1 | 73 | 1 | 88 |
+| head:section | 0 | 0 | 1 | 7 |
+| head:제N조 | 1 | 22 | 1 | 22 |
+| none | 53 | 1144 | 58 | 1878 |
+| num:other | 5 | 128 | 5 | 128 |
+
+짧음 = 길이가 본문 중위 이하(X1 없음)인 구성원 / 본문 중위가 있는 구성원 (`-` 는 그 문서의 본문 중위가 0). 문장 끝 = C3 이 없는 구성원 / 구성원. 예시는 등급마다 첫 구성원 · 모자라면 문서 차례로 채운 셋이고 앞 40자다
+
+### ③-A 상위 30 (구성원 수 차례) — 갈리는 꼴 73 가운데
+
+| # | 문서 | 꼴 키 | 구성원 | 등급 분포 | 짧음 | 문장 끝 | 예시 |
+|---|---|---|---|---|---|---|---|
+| 1 | 05_external/data/docx-corpus/files/a2545f5af0c0970fa1ce2204e0b01d70c6c70ee4fc4dc1192dae7e5451892172.docx | none · sz=26 b=1 c=0 u=0 sp=4 | 233 | 확정 231 · 약함 0 · 아님 2 | 231/233 | 1/233 | [확정] 010.21—Criteria to be satisfied at the t… / [확정] 010.22—Criteria to be satisfied at the t… / [아님] 403.24—Criteria for Domestic Worker (Dip… |
+| 2 | 05_external/data/docx-corpus/files/e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx | none · sz=22 b=0 c=0 u=0 sp=- | 186 | 확정 1 · 약함 0 · 아님 185 | 39/186 | 160/186 | [아님] Contents⇥2 / [아님] Foreword⇥5 / [확정] We own what we do and we do the right th… |
+| 3 | 05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx | none · sz=24 b=0 c=0 u=0 sp=1 | 96 | 확정 2 · 약함 0 · 아님 94 | 84/96 | 0/96 | [아님] A.1.⇥General.⇥3-5 / [아님] A.2.⇥Exceptions.⇥3-5 / [확정] (Amended 1991, 1993, 1995, 2006, and 201… |
+| 4 | 05_external/data/au_gov/dgs_annual_2024-25.docx | none · sz=14 b=0 c=0 u=0 sp=10 | 83 | 확정 3 · 약함 0 · 아님 80 | 50/83 | 36/83 | [아님] Notes: / [아님] ⇥Performance target achieved or exceede… / [확정] Note: |
+| 5 | 05_external/data/docx-corpus/files/b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx | num:other · sz=24 b=1 c=0 u=0 sp=4 | 80 | 확정 65 · 약함 0 · 아님 15 | 65/80 | 0/80 | [확정] 1  Subsection 22(4) / [확정] 2  Paragraph 98B(1)(a) / [아님] 6  Subsection 198(1) (paragraphs (b) and… |
+| 6 | 05_external/data/docx-corpus/files/b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx | none · sz=22 b=0 c=0 u=0 sp=3 | 77 | 확정 1 · 약함 0 · 아님 76 | 33/77 | 37/77 | [아님] Veteran / [아님] Partner of deceased veteran / [확정] Veterans’ Entitlements Act 1986 |
+| 7 | 05_external/data/docx-corpus/files/a2545f5af0c0970fa1ce2204e0b01d70c6c70ee4fc4dc1192dae7e5451892172.docx | none · sz=24 b=0 c=0 u=0 sp=7 | 75 | 확정 2 · 약함 0 · 아님 73 | 69/75 | 0/75 | [확정] This compilation is in 4 volumes / [확정] Each volume has its own contents / [아님] Subclass 010—Bridging A⇥1 |
+| 8 | 05_external/data/bizdocbench/files/legal_021.docx | dot:3 · sz=24 b=0 c=0 u=0 sp=0 | 73 | 확정 16 · 약함 0 · 아님 57 | 16/73 | 51/73 | [아님] 1.2.1⇥The business of LAW FIRM will be c… / [아님] 1.2.2⇥So long as LAW FIRM is engaged in … / [확정] 1.7.2⇥Each Member’s interest in LAW FIRM… |
+| 9 | 05_external/data/au_gov/dtf_model_report_p1.docx | none · sz=19 b=0 c=0 u=0 sp=- | 63 | 확정 1 · 약함 0 · 아님 62 | 28/63 | 26/63 | [아님] Introduction⇥1 / [아님] Setting the scene⇥6 / [확정] [Signature is optional] |
+| 10 | 05_external/data/bizdocbench/files/legal_021.docx | dot:2 · sz=24 b=0 c=0 u=0 sp=0 | 56 | 확정 18 · 약함 0 · 아님 38 | 18/56 | 50/56 | [아님] 1.1⇥Formation. On the Effective Date, th… / [확정] 1.2⇥Name. / [아님] 1.3 ⇥Purpose. The purpose of LAW FIRM is… |
+| 11 | 05_external/data/docx-corpus/files/5e6f5744c54d9f34d80e8ddc8e81405e3ca2cea0beb87be490cdaf18857be214.docx | dot:1 · sz=24 b=0 c=0 u=0 sp=0 | 52 | 확정 10 · 약함 0 · 아님 42 | 10/52 | 43/52 | [아님] 1. Утвердить прилагаемые Правила установ… / [아님] 2. Департаменту электроэнергетики и угол… / [확정] 3. Контроль за исполнением настоящего пр… |
+| 12 | 05_external/data/au_gov/dgs_annual_2024-25.docx | dot:2 · sz=18 b=0 c=0 u=0 sp=- | 39 | 확정 30 · 약함 0 · 아님 9 | 35/39 | 0/39 | [아님] 2.1.⇥Summary of revenue and income that … / [확정] 2.2.⇥Appropriations / [아님] 2.3.⇥Summary of compliance with annual P… |
+| 13 | 05_external/data/docx-corpus/files/6d3479dd57da1e7cf32ba558df59721fcc4b6d941b6f10f24700c4992c3e2b95.docx | none · sz=28 b=1 c=0 u=0 sp=- | 38 | 확정 14 · 약함 0 · 아님 24 | 37/38 | 0/38 | [아님] ПОЯСНИТЕЛЬНАЯ ЗАПИСКА / [아님] СОДЕРЖАНИЕ ОБУЧЕНИЯ / [확정] Алгебраические выражения |
+| 14 | 05_external/data/docx-corpus/files/df3968f8a62828dc566b2ada0a9f0167a2fa1a871004af71fbe566ffd030e84d.docx | num:other · sz=24 b=1 c=0 u=0 sp=6 | 34 | 확정 33 · 약함 0 · 아님 1 | 33/34 | 0/34 | [확정] 1  Regulation 3 / [확정] 2  Regulation 3 (definition of designate… / [아님] 3  Regulation 3 (note to the definition … |
+| 15 | 05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx | dot:1 · sz=22 b=0 c=0 u=0 sp=9 | 28 | 확정 3 · 약함 0 · 아님 25 | 3/28 | 24/28 | [아님] 1.⇥Prevent water from dripping or runnin… / [아님] 2.⇥Place in a prominent position on the … / [확정] 1.⇥Carry out works for the drainage of l… |
+| 16 | 05_external/data/docx-corpus/files/531c49f3475a6d4868dc22fe2c2c686f9009517d48bf81ca4b8219742e6b10f3.docx | none · sz=18 b=0 c=0 u=0 sp=- | 26 | 확정 7 · 약함 0 · 아님 19 | 7/26 | 23/26 | [확정] Эсма АРДЖЕНИЯ / [확정] Есть на земле категория людей, которые н… / [아님] Талантливый учёный, педагог и благожелат… |
+| 17 | 05_external/data/docx-corpus/files/79d8711a86e34c821ccafcea7a24117f60108bda7246055964b5b6f3e8805a82.docx | none · sz=24 b=1 c=1 u=0 sp=- | 26 | 확정 2 · 약함 0 · 아님 24 | 24/26 | 2/26 | [아님] Формализация диагноза по МКБ–10 / [아님] Составляющие клинической картины абстине… / [확정] F11.3 Синдром отмены опиоидов. |
+| 18 | 05_external/data/docx-corpus/files/03cd29dc2f67a29e0fb011b58e6c07ab377c3b677a38fa29710e735a3bb43575.docx | head:제N조 · sz=20 b=0 c=0 u=0 sp=- | 22 | 확정 21 · 약함 0 · 아님 1 | 21/22 | 0/22 | [확정] 제1 조 （대회명） / [확정] 제2조 （주최, 주관） / [아님] 제9조 （경기시간, 시작과 재개, 득점） |
+| 19 | 05_external/data/docx-corpus/files/55a8de2508e3b539a9be7edce34ce053aaad42d08c8222b0dcf65b5ef17bc85f.docx | none · sz=22 b=0 c=0 u=0 sp=- | 19 | 확정 4 · 약함 0 · 아님 15 | 9/19 | 14/19 | [아님] The notes at the end of this compilation… / [아님] The effect of uncommenced amendments is … / [확정] Endnote 1—About the endnotes |
+| 20 | 05_external/data/docx-corpus/files/b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx | none · sz=22 b=0 c=0 u=0 sp=- | 19 | 확정 4 · 약함 0 · 아님 15 | 4/19 | 14/19 | [아님] The notes at the end of this compilation… / [아님] The effect of uncommenced amendments is … / [확정] Endnote 1—About the endnotes |
+| 21 | 05_external/data/docx-corpus/files/2711f7c963873a0daf9662c74788935278dd1e571ef8525c83fba0602e215fdc.docx | dot:1 · sz=22 b=1 c=0 u=0 sp=- | 14 | 확정 13 · 약함 0 · 아님 1 | 13/14 | 10/14 | [확정] 1. 심한 뇌우 중에는 닷패드 320을 사용하지 마십시오 / [아님] 2. 사용이 금지된 장소에서 닷패드 320을 사용하지 마십시오 / [확정] 3. 절대 임의로 제품을 분해하거나 개조하지 마십시오 |
+| 22 | 05_external/data/docx-corpus/files/eda830930f8f833d881fbc2aafb7eb0fcd73953ce54002b9f65a9c9238c36050.docx | dot:2 · sz=28 b=0 c=0 u=0 sp=0 | 14 | 확정 3 · 약함 0 · 아님 11 | 3/14 | 12/14 | [아님] 1.2. Целью Стандарта является установлен… / [확정] 1.3. Задачами Стандарта являются: / [아님] 1.4. Подготовка Отчета должна осуществля… |
+| 23 | 05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx | none · sz=24 b=1 c=0 u=1 sp=- | 13 | 확정 8 · 약함 0 · 아님 5 | 11/13 | 0/13 | [아님] Administrative Team / [아님] Counseling Office / [확정] Student Orientation |
+| 24 | 05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx | none · sz=32 b=1 c=1 u=0 sp=- | 11 | 확정 6 · 약함 0 · 아님 5 | 11/11 | 0/11 | [확정] Семья / [아님] - / [확정] Детский сад |
+| 25 | 05_external/data/docx-corpus/files/3d162528b5d96053e4bc67db77b43097d10c9e14eb1720bcf959043c4a0fa09d.docx | dot:2 · sz=24 b=1 c=1 u=0 sp=- | 11 | 확정 10 · 약함 0 · 아님 1 | 10/11 | 4/11 | [확정] 1.1. Наименование муниципальной услуги / [확정] 1.3. Наименование органа, предоставляюще… / [아님] 2.5. Исчерпывающий перечень документов, … |
+| 26 | 05_external/data/docx-corpus/files/a0a38a3d00f0b0b112917ad93f2557253c1e04878356087dd27d0bbad0af81a3.docx | none · sz=28 b=0 c=0 u=0 sp=- | 11 | 확정 8 · 약함 0 · 아님 3 | 10/11 | 0/11 | [확정] ×MN Northwest Foundation / [확정] ×By-Laws / [아님] ×removal of Naome and Vern Bishop from c… |
+| 27 | 05_external/data/docx-corpus/files/03cd29dc2f67a29e0fb011b58e6c07ab377c3b677a38fa29710e735a3bb43575.docx | none · sz=20 b=0 c=0 u=0 sp=- | 10 | 확정 1 · 약함 0 · 아님 9 | 1/10 | 6/10 | [아님] 본 대회는 “2024 〈K리그 여자 축구대회 퀸컵（K-WIN CUP）”이… / [아님] 본 대회의 원활한 운영을 위해 주최 측은 운영대행사와 대회운영본부（이하 … / [확정] [2024  퀸컵 정규리그 조편성] |
+| 28 | 05_external/data/au_gov/dtf_annual_2024-25.docx | none · sz=18 b=0 c=0 u=0 sp=9 | 9 | 확정 7 · 약함 0 · 아님 2 | 7/9 | 1/9 | [아님] The SecretaryDepartment of Treasury and … / [확정] Telephone: (03) 9651 5111Website: dtf.vi… / [확정] Authorised by the Victorian Government1 … |
+| 29 | 05_external/data/docx-corpus/files/79d8711a86e34c821ccafcea7a24117f60108bda7246055964b5b6f3e8805a82.docx | none · sz=26 b=1 c=1 u=0 sp=- | 9 | 확정 5 · 약함 0 · 아님 4 | 5/9 | 0/9 | [아님] Основные клинические проявления абстинен… / [확정] Основные клинические проявления абстинен… / [확정] употребления каннабиноидов |
+| 30 | 05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx | dot:1 · sz=22 b=0 c=0 u=0 sp=10 | 9 | 확정 2 · 약함 0 · 아님 7 | 2/9 | 7/9 | [아님] 6.⇥Take specified measures for preventin… / [아님] 7.⇥Ensure that land that adjoins a publi… / [확정] 10.⇥Take specified measures for preventi… |
+
+### ③-A 나머지 갈리는 꼴 43
+
+| # | 문서 | 꼴 키 | 구성원 | 등급 분포 | 짧음 | 문장 끝 |
+|---|---|---|---|---|---|---|
+| 31 | 05_external/data/au_gov/dgs_annual_2024-25.docx | none · sz=20 b=1 c=0 u=0 sp=- | 8 | 확정 1 · 약함 0 · 아님 7 | 8/8 | 0/8 |
+| 32 | 05_external/data/docx-corpus/files/01d2072372ded73500eef1c7f7e92fbc444e3922c741c0b32696b5e3c71c1524.docx | none · sz=36 b=1 c=1 u=0 sp=- | 8 | 확정 7 · 약함 0 · 아님 1 | 7/8 | 0/8 |
+| 33 | 05_external/data/au_gov/dtf_annual_2024-25.docx | none · sz=18 b=0 c=0 u=0 sp=- | 7 | 확정 4 · 약함 0 · 아님 3 | 4/7 | 3/7 |
+| 34 | 05_external/data/docx-corpus/files/531c49f3475a6d4868dc22fe2c2c686f9009517d48bf81ca4b8219742e6b10f3.docx | none · sz=18 b=1 c=0 u=0 sp=- | 7 | 확정 6 · 약함 0 · 아님 1 | 6/7 | 2/7 |
+| 35 | 05_external/data/docx-corpus/files/0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx | none · sz=24 b=1 c=0 u=0 sp=- | 6 | 확정 4 · 약함 0 · 아님 2 | 4/6 | 0/6 |
+| 36 | 05_external/data/docx-corpus/files/342a9a307ebf61d86ca754bb97f18adae66531027b8929171537b726ce52c745.docx | none · sz=28 b=0 c=0 u=0 sp=- | 6 | 확정 4 · 약함 0 · 아님 2 | 4/6 | 2/6 |
+| 37 | 05_external/data/docx-corpus/files/4e2000aacda60115be9f401bef6a53258335c8f2f92b9e4c37efb8cfe2c6e3ad.docx | none · sz=24 b=1 c=0 u=0 sp=- | 6 | 확정 5 · 약함 0 · 아님 1 | 5/6 | 1/6 |
+| 38 | 05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx | none · sz=26 b=0 c=0 u=0 sp=1 | 6 | 확정 2 · 약함 0 · 아님 4 | 4/6 | 0/6 |
+| 39 | 05_external/data/au_gov/dgs_annual_2024-25.docx | none · sz=14 b=1 c=0 u=0 sp=8 | 5 | 확정 3 · 약함 0 · 아님 2 | 5/5 | 0/5 |
+| 40 | 05_external/data/bizdocbench/files/academic_008.docx | num:other · sz=24 b=0 c=0 u=0 sp=- | 5 | 확정 4 · 약함 0 · 아님 1 | 4/5 | 5/5 |
+| 41 | 05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx | none · sz=28 b=0 c=1 u=0 sp=- | 5 | 확정 3 · 약함 0 · 아님 2 | 3/5 | 3/5 |
+| 42 | 05_external/data/docx-corpus/files/471e57def91fca4c871381e3bd2f7f84f76c0d707fed146e5c35ab77316a6572.docx | num:other · sz=24 b=1 c=0 u=0 sp=- | 5 | 확정 2 · 약함 0 · 아님 3 | 2/5 | 0/5 |
+| 43 | 05_external/data/docx-corpus/files/963cce32a7108f33923bf5930f1b8dfc8c0263fafdcda1a0c280db3aed334273.docx | none · sz=28 b=0 c=0 u=0 sp=- | 5 | 확정 2 · 약함 0 · 아님 3 | 2/5 | 2/5 |
+| 44 | 05_external/data/docx-corpus/files/a2545f5af0c0970fa1ce2204e0b01d70c6c70ee4fc4dc1192dae7e5451892172.docx | none · sz=24 b=0 c=0 u=0 sp=3 | 5 | 확정 3 · 약함 0 · 아님 2 | 5/5 | 0/5 |
+| 45 | 05_external/data/docx-corpus/files/f75e766484ce5d8f9fbb118860eefa84cfe9ee8150a1f3cfe9a7929bcb0e53a5.docx | none · sz=40 b=1 c=1 u=0 sp=- | 5 | 확정 2 · 약함 0 · 아님 3 | 3/5 | 0/5 |
+| 46 | 05_external/data/docx-corpus/files/01d2072372ded73500eef1c7f7e92fbc444e3922c741c0b32696b5e3c71c1524.docx | none · sz=36 b=1 c=0 u=0 sp=- | 4 | 확정 2 · 약함 0 · 아님 2 | 2/4 | 0/4 |
+| 47 | 05_external/data/docx-corpus/files/0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx | none · sz=24 b=1 c=1 u=0 sp=- | 4 | 확정 2 · 약함 0 · 아님 2 | 2/4 | 0/4 |
+| 48 | 05_external/data/docx-corpus/files/2711f7c963873a0daf9662c74788935278dd1e571ef8525c83fba0602e215fdc.docx | dot:1 · sz=28 b=1 c=0 u=0 sp=- | 4 | 확정 2 · 약함 0 · 아님 2 | 2/4 | 0/4 |
+| 49 | 05_external/data/docx-corpus/files/3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx | none · sz=24 b=0 c=0 u=0 sp=- | 4 | 확정 0 · 약함 1 · 아님 3 | 4/4 | 3/4 |
+| 50 | 05_external/data/docx-corpus/files/3d162528b5d96053e4bc67db77b43097d10c9e14eb1720bcf959043c4a0fa09d.docx | dot:1 · sz=24 b=1 c=1 u=0 sp=- | 4 | 확정 3 · 약함 0 · 아님 1 | 3/4 | 0/4 |
+| 51 | 05_external/data/docx-corpus/files/963cce32a7108f33923bf5930f1b8dfc8c0263fafdcda1a0c280db3aed334273.docx | num:other · sz=28 b=0 c=0 u=0 sp=- | 4 | 확정 3 · 약함 0 · 아님 1 | 3/4 | 0/4 |
+| 52 | 05_external/data/docx-corpus/files/b0878cb800b5d83c26e1293a7a250439c32260745ccd7411b9f3ed0b324ac98d.docx | none · sz=52 b=0 c=0 u=0 sp=- | 4 | 확정 3 · 약함 0 · 아님 1 | 3/4 | 0/4 |
+| 53 | 05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx | none · sz=30 b=0 c=0 u=0 sp=- | 4 | 확정 1 · 약함 0 · 아님 3 | 3/4 | 0/4 |
+| 54 | 05_external/data/docx-corpus/files/dd2425f70a8e9fa126faf1f5e97d52fc4d59d91340054fee4f3bc8a652d80db0.docx | dot:1 · sz=24 b=1 c=0 u=0 sp=- | 4 | 확정 3 · 약함 0 · 아님 1 | 4/4 | 0/4 |
+| 55 | 05_external/data/bizdocbench/files/finance_019.docx | none · sz=20 b=1 c=0 u=0 sp=- | 3 | 확정 2 · 약함 0 · 아님 1 | 2/3 | 1/3 |
+| 56 | 05_external/data/bizdocbench/files/legal_019.docx | none · sz=24 b=0 c=0 u=0 sp=- | 3 | 확정 2 · 약함 0 · 아님 1 | 2/3 | 1/3 |
+| 57 | 05_external/data/docx-corpus/files/397cf95664697f5b7024db9584181df4cfb4c9f4830de23afb246c0503708884.docx | none · sz=28 b=1 c=0 u=0 sp=- | 3 | 확정 2 · 약함 0 · 아님 1 | 2/3 | 1/3 |
+| 58 | 05_external/data/docx-corpus/files/3d59ed83b9fec145ab0c3a5a7055586116caab58144820f13dcec4589a8b0996.docx | none · sz=28 b=0 c=0 u=0 sp=- | 3 | 확정 1 · 약함 0 · 아님 2 | 1/3 | 0/3 |
+| 59 | 05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx | none · sz=28 b=1 c=0 u=0 sp=- | 3 | 확정 2 · 약함 0 · 아님 1 | 3/3 | 0/3 |
+| 60 | 05_external/data/docx-corpus/files/c5d2df19b791aea8189aec79676d04c7716c74e7f225cd5a5d9d3255dbec9d41.docx | none · sz=32 b=1 c=1 u=0 sp=- | 3 | 확정 2 · 약함 0 · 아님 1 | 2/3 | 0/3 |
+| 61 | 05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx | dot:1 · sz=30 b=1 c=0 u=0 sp=- | 3 | 확정 2 · 약함 0 · 아님 1 | 2/3 | 0/3 |
+| 62 | 05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx | none · sz=24 b=0 c=0 u=0 sp=- | 3 | 확정 1 · 약함 0 · 아님 2 | 1/3 | 1/3 |
+| 63 | 05_external/data/docx-corpus/files/d70ca03f952bfc5c32f6306502f9b1853d1e9ad1a37f8f716af158166e4df5fc.docx | dot:1 · sz=24 b=1 c=0 u=0 sp=- | 3 | 확정 2 · 약함 0 · 아님 1 | 2/3 | 0/3 |
+| 64 | 05_external/data/bizdocbench/files/finance_019.docx | none · sz=16 b=0 c=0 u=0 sp=4 | 2 | 확정 1 · 약함 0 · 아님 1 | 2/2 | 1/2 |
+| 65 | 05_external/data/docx-corpus/files/01d2072372ded73500eef1c7f7e92fbc444e3922c741c0b32696b5e3c71c1524.docx | none · sz=48 b=1 c=1 u=0 sp=- | 2 | 확정 1 · 약함 0 · 아님 1 | 2/2 | 0/2 |
+| 66 | 05_external/data/docx-corpus/files/342a9a307ebf61d86ca754bb97f18adae66531027b8929171537b726ce52c745.docx | none · sz=28 b=1 c=0 u=0 sp=- | 2 | 확정 1 · 약함 0 · 아님 1 | 1/2 | 0/2 |
+| 67 | 05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx | none · sz=36 b=1 c=0 u=0 sp=- | 2 | 확정 1 · 약함 0 · 아님 1 | 2/2 | 0/2 |
+| 68 | 05_external/data/docx-corpus/files/5447e54e900acb2b3b151748ad70d0bc2bac33a62987b6d4aa78d530dd1409a4.docx | none · sz=24 b=0 c=0 u=0 sp=- | 2 | 확정 1 · 약함 0 · 아님 1 | 1/2 | 1/2 |
+| 69 | 05_external/data/docx-corpus/files/8406f1c0cc7f5a9fa82aa067bc1dc2c258fdf214d9093a66d7be4c505b5642e2.docx | none · sz=24 b=0 c=0 u=0 sp=5 | 2 | 확정 1 · 약함 0 · 아님 1 | 1/2 | 0/2 |
+| 70 | 05_external/data/docx-corpus/files/b20242ef890ea86bb0c68b89f9f83385593c1bd360e3026c34ee09e8f1353958.docx | none · sz=28 b=1 c=1 u=0 sp=- | 2 | 확정 1 · 약함 0 · 아님 1 | 1/2 | 0/2 |
+| 71 | 05_external/data/docx-corpus/files/b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx | none · sz=32 b=1 c=0 u=0 sp=- | 2 | 확정 1 · 약함 0 · 아님 1 | 1/2 | 0/2 |
+| 72 | 05_external/data/pandoc/fixtures/table_captions_with_field.docx | none · sz=22 b=0 c=0 u=0 sp=- | 2 | 확정 1 · 약함 0 · 아님 1 | 2/2 | 2/2 |
+| 73 | 05_external/data/pandoc/repo/test/docx/table_captions_with_field.docx | none · sz=22 b=0 c=0 u=0 sp=- | 2 | 확정 1 · 약함 0 · 아님 1 | 2/2 | 2/2 |
+
+### ③-B 상위 30 (구성원 수 차례) — 갈리는 꼴 79 가운데
+
+| # | 문서 | 꼴 키 | 구성원 | 등급 분포 | 짧음 | 문장 끝 | 예시 |
+|---|---|---|---|---|---|---|---|
+| 1 | 05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx | none · sz=24 b=0 c=0 u=0 | 379 | 확정 2 · 약함 0 · 아님 377 | 223/379 | 85/379 | [아님] Note:  In this section of Handbook 44, t… / [아님] A.1.⇥General.⇥3-5 / [확정] (Amended 1991, 1993, 1995, 2006, and 201… |
+| 2 | 05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx | dot:1 · sz=22 b=0 c=0 u=0 | 256 | 확정 5 · 약함 0 · 아님 251 | 205/256 | 31/256 | [아님] 1.⇥Terms used⇥1 / [아님] 2.⇥Making a proposal⇥1 / [확정] 10.⇥Take specified measures for preventi… |
+| 3 | 05_external/data/docx-corpus/files/b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx | none · sz=22 b=0 c=0 u=0 | 252 | 확정 5 · 약함 0 · 아님 247 | 125/252 | 129/252 | [아님] This is a compilation of the Veterans’ E… / [아님] The notes at the end of this compilation… / [확정] Veterans’ Entitlements Act 1986 |
+| 4 | 05_external/data/docx-corpus/files/a2545f5af0c0970fa1ce2204e0b01d70c6c70ee4fc4dc1192dae7e5451892172.docx | none · sz=26 b=1 c=0 u=0 | 233 | 확정 231 · 약함 0 · 아님 2 | 231/233 | 1/233 | [확정] 010.21—Criteria to be satisfied at the t… / [확정] 010.22—Criteria to be satisfied at the t… / [아님] 403.24—Criteria for Domestic Worker (Dip… |
+| 5 | 05_external/data/docx-corpus/files/e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx | none · sz=22 b=0 c=0 u=0 | 201 | 확정 1 · 약함 0 · 아님 200 | 40/201 | 174/201 | [아님] Contents⇥2 / [아님] Foreword⇥5 / [확정] We own what we do and we do the right th… |
+| 6 | 05_external/data/docx-corpus/files/55a8de2508e3b539a9be7edce34ce053aaad42d08c8222b0dcf65b5ef17bc85f.docx | none · sz=22 b=0 c=0 u=0 | 168 | 확정 4 · 약함 0 · 아님 164 | 88/168 | 53/168 | [아님] This is a compilation of the Administrat… / [아님] The notes at the end of this compilation… / [확정] Endnote 1—About the endnotes |
+| 7 | 05_external/data/au_gov/dgs_annual_2024-25.docx | none · sz=14 b=0 c=0 u=0 | 90 | 확정 3 · 약함 0 · 아님 87 | 54/90 | 41/90 | [아님] Notes: / [아님] ⇥Performance target achieved or exceede… / [확정] Note: |
+| 8 | 05_external/data/bizdocbench/files/legal_021.docx | dot:3 · sz=24 b=0 c=0 u=0 | 88 | 확정 16 · 약함 0 · 아님 72 | 17/88 | 63/88 | [아님] 1.2.1⇥The business of LAW FIRM will be c… / [아님] 1.2.2⇥So long as LAW FIRM is engaged in … / [확정] 1.7.2⇥Each Member’s interest in LAW FIRM… |
+| 9 | 05_external/data/au_gov/dtf_model_report_p1.docx | none · sz=19 b=0 c=0 u=0 | 85 | 확정 4 · 약함 0 · 아님 81 | 49/85 | 27/85 | [아님] Introduction⇥1 / [아님] Legislative background⇥1 / [확정] [Signature is optional] |
+| 10 | 05_external/data/docx-corpus/files/a2545f5af0c0970fa1ce2204e0b01d70c6c70ee4fc4dc1192dae7e5451892172.docx | none · sz=24 b=0 c=0 u=0 | 85 | 확정 9 · 약함 0 · 아님 76 | 79/85 | 0/85 | [확정] made under the / [확정] Migration Act 1958 / [아님] Compilation date:⇥20 December 2023 |
+| 11 | 05_external/data/docx-corpus/files/b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx | num:other · sz=24 b=1 c=0 u=0 | 80 | 확정 65 · 약함 0 · 아님 15 | 65/80 | 0/80 | [확정] 1  Subsection 22(4) / [확정] 2  Paragraph 98B(1)(a) / [아님] 6  Subsection 198(1) (paragraphs (b) and… |
+| 12 | 05_external/data/bizdocbench/files/legal_021.docx | dot:2 · sz=24 b=0 c=0 u=0 | 66 | 확정 18 · 약함 0 · 아님 48 | 22/66 | 59/66 | [아님] 1.1⇥Formation. On the Effective Date, th… / [확정] 1.2⇥Name. / [아님] 1.3 ⇥Purpose. The purpose of LAW FIRM is… |
+| 13 | 05_external/data/docx-corpus/files/5e6f5744c54d9f34d80e8ddc8e81405e3ca2cea0beb87be490cdaf18857be214.docx | dot:1 · sz=24 b=0 c=0 u=0 | 52 | 확정 10 · 약함 0 · 아님 42 | 10/52 | 43/52 | [아님] 1. Утвердить прилагаемые Правила установ… / [아님] 2. Департаменту электроэнергетики и угол… / [확정] 3. Контроль за исполнением настоящего пр… |
+| 14 | 05_external/data/au_gov/dgs_annual_2024-25.docx | dot:2 · sz=18 b=0 c=0 u=0 | 39 | 확정 30 · 약함 0 · 아님 9 | 35/39 | 0/39 | [아님] 2.1.⇥Summary of revenue and income that … / [확정] 2.2.⇥Appropriations / [아님] 2.3.⇥Summary of compliance with annual P… |
+| 15 | 05_external/data/docx-corpus/files/6d3479dd57da1e7cf32ba558df59721fcc4b6d941b6f10f24700c4992c3e2b95.docx | none · sz=28 b=1 c=0 u=0 | 38 | 확정 14 · 약함 0 · 아님 24 | 37/38 | 0/38 | [아님] ПОЯСНИТЕЛЬНАЯ ЗАПИСКА / [아님] СОДЕРЖАНИЕ ОБУЧЕНИЯ / [확정] Алгебраические выражения |
+| 16 | 05_external/data/docx-corpus/files/df3968f8a62828dc566b2ada0a9f0167a2fa1a871004af71fbe566ffd030e84d.docx | num:other · sz=24 b=1 c=0 u=0 | 34 | 확정 33 · 약함 0 · 아님 1 | 33/34 | 0/34 | [확정] 1  Regulation 3 / [확정] 2  Regulation 3 (definition of designate… / [아님] 3  Regulation 3 (note to the definition … |
+| 17 | 05_external/data/docx-corpus/files/531c49f3475a6d4868dc22fe2c2c686f9009517d48bf81ca4b8219742e6b10f3.docx | none · sz=18 b=0 c=0 u=0 | 26 | 확정 7 · 약함 0 · 아님 19 | 7/26 | 23/26 | [확정] Эсма АРДЖЕНИЯ / [확정] Есть на земле категория людей, которые н… / [아님] Талантливый учёный, педагог и благожелат… |
+| 18 | 05_external/data/docx-corpus/files/79d8711a86e34c821ccafcea7a24117f60108bda7246055964b5b6f3e8805a82.docx | none · sz=24 b=1 c=1 u=0 | 26 | 확정 2 · 약함 0 · 아님 24 | 24/26 | 2/26 | [아님] Формализация диагноза по МКБ–10 / [아님] Составляющие клинической картины абстине… / [확정] F11.3 Синдром отмены опиоидов. |
+| 19 | 05_external/data/au_gov/dtf_annual_2024-25.docx | none · sz=18 b=0 c=0 u=0 | 24 | 확정 11 · 약함 0 · 아님 13 | 19/24 | 4/24 | [아님] The Victorian Department of Treasury and… / [아님] As we work to ensure Victorian Aborigina… / [확정] ‘lim-ba nindee thana warn-ga-ilee’ (Pres… |
+| 20 | 05_external/data/bizdocbench/files/finance_019.docx | none · sz=16 b=0 c=0 u=0 | 22 | 확정 1 · 약함 0 · 아님 21 | 15/22 | 8/22 | [아님] TEQ is committed to providing accessible… / [아님] Copies of the Tourism and Events Queensl… / [확정] * The four advisors’ terms were extended… |
+| 21 | 05_external/data/docx-corpus/files/03cd29dc2f67a29e0fb011b58e6c07ab377c3b677a38fa29710e735a3bb43575.docx | head:제N조 · sz=20 b=0 c=0 u=0 | 22 | 확정 21 · 약함 0 · 아님 1 | 21/22 | 0/22 | [확정] 제1 조 （대회명） / [확정] 제2조 （주최, 주관） / [아님] 제9조 （경기시간, 시작과 재개, 득점） |
+| 22 | 05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx | none · sz=28 b=1 c=0 u=0 | 21 | 확정 1 · 약함 0 · 아님 20 | 12/21 | 0/21 | [확정] Contents / [아님] Schedule 2.1 — Provisions about creating… / [아님] Schedule 2.2 — Provisions about names, w… |
+| 23 | 05_external/data/docx-corpus/files/eda830930f8f833d881fbc2aafb7eb0fcd73953ce54002b9f65a9c9238c36050.docx | dot:2 · sz=28 b=0 c=0 u=0 | 18 | 확정 3 · 약함 0 · 아님 15 | 3/18 | 15/18 | [아님] 1.2. Целью Стандарта является установлен… / [확정] 1.3. Задачами Стандарта являются: / [아님] 1.4. Подготовка Отчета должна осуществля… |
+| 24 | 05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx | none · sz=24 b=1 c=0 u=1 | 16 | 확정 10 · 약함 0 · 아님 6 | 14/16 | 0/16 | [아님] Administrative Team / [아님] Counseling Office / [확정] Student Orientation |
+| 25 | 05_external/data/docx-corpus/files/2711f7c963873a0daf9662c74788935278dd1e571ef8525c83fba0602e215fdc.docx | dot:1 · sz=22 b=1 c=0 u=0 | 14 | 확정 13 · 약함 0 · 아님 1 | 13/14 | 10/14 | [확정] 1. 심한 뇌우 중에는 닷패드 320을 사용하지 마십시오 / [아님] 2. 사용이 금지된 장소에서 닷패드 320을 사용하지 마십시오 / [확정] 3. 절대 임의로 제품을 분해하거나 개조하지 마십시오 |
+| 26 | 05_external/data/au_gov/dgs_annual_2024-25.docx | none · sz=14 b=1 c=0 u=0 | 12 | 확정 3 · 약함 0 · 아님 9 | 12/12 | 0/12 | [아님] Results legend / [아님] Results legend / [확정] Summary |
+| 27 | 05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx | none · sz=32 b=1 c=1 u=0 | 11 | 확정 6 · 약함 0 · 아님 5 | 11/11 | 0/11 | [확정] Семья / [아님] - / [확정] Детский сад |
+| 28 | 05_external/data/docx-corpus/files/3d162528b5d96053e4bc67db77b43097d10c9e14eb1720bcf959043c4a0fa09d.docx | dot:2 · sz=24 b=1 c=1 u=0 | 11 | 확정 10 · 약함 0 · 아님 1 | 10/11 | 4/11 | [확정] 1.1. Наименование муниципальной услуги / [확정] 1.3. Наименование органа, предоставляюще… / [아님] 2.5. Исчерпывающий перечень документов, … |
+| 29 | 05_external/data/docx-corpus/files/a0a38a3d00f0b0b112917ad93f2557253c1e04878356087dd27d0bbad0af81a3.docx | none · sz=28 b=0 c=0 u=0 | 11 | 확정 8 · 약함 0 · 아님 3 | 10/11 | 0/11 | [확정] ×MN Northwest Foundation / [확정] ×By-Laws / [아님] ×removal of Naome and Vern Bishop from c… |
+| 30 | 05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx | none · sz=26 b=0 c=0 u=0 | 11 | 확정 2 · 약함 0 · 아님 9 | 5/11 | 0/11 | [아님] - 연말정산간소화서비스 사이트(http://www.hometax.go.k… / [아님] 본인의 공인인증서를 이용하여 로그인 / [확정] 종전근무지가 있는 경력입사자의 경우 제외 |
+
+### ③-B 나머지 갈리는 꼴 49
+
+| # | 문서 | 꼴 키 | 구성원 | 등급 분포 | 짧음 | 문장 끝 |
+|---|---|---|---|---|---|---|
+| 31 | 05_external/data/docx-corpus/files/eda830930f8f833d881fbc2aafb7eb0fcd73953ce54002b9f65a9c9238c36050.docx | dot:1 · sz=28 b=0 c=0 u=0 | 11 | 확정 5 · 약함 0 · 아님 6 | 8/11 | 10/11 |
+| 32 | 05_external/data/docx-corpus/files/03cd29dc2f67a29e0fb011b58e6c07ab377c3b677a38fa29710e735a3bb43575.docx | none · sz=20 b=0 c=0 u=0 | 10 | 확정 1 · 약함 0 · 아님 9 | 1/10 | 6/10 |
+| 33 | 05_external/data/docx-corpus/files/79d8711a86e34c821ccafcea7a24117f60108bda7246055964b5b6f3e8805a82.docx | none · sz=26 b=1 c=1 u=0 | 9 | 확정 5 · 약함 0 · 아님 4 | 5/9 | 0/9 |
+| 34 | 05_external/data/au_gov/dgs_annual_2024-25.docx | none · sz=20 b=1 c=0 u=0 | 8 | 확정 1 · 약함 0 · 아님 7 | 8/8 | 0/8 |
+| 35 | 05_external/data/docx-corpus/files/01d2072372ded73500eef1c7f7e92fbc444e3922c741c0b32696b5e3c71c1524.docx | none · sz=36 b=1 c=1 u=0 | 8 | 확정 7 · 약함 0 · 아님 1 | 7/8 | 0/8 |
+| 36 | 05_external/data/docx-corpus/files/3915d88815b1c70ec6483ce85d0ca2c3b5dd1348f7b5142e0384be83a8360cb3.docx | none · sz=24 b=0 c=0 u=0 | 8 | 확정 5 · 약함 0 · 아님 3 | 5/8 | 2/8 |
+| 37 | 05_external/data/docx-corpus/files/531c49f3475a6d4868dc22fe2c2c686f9009517d48bf81ca4b8219742e6b10f3.docx | none · sz=18 b=1 c=0 u=0 | 7 | 확정 6 · 약함 0 · 아님 1 | 6/7 | 2/7 |
+| 38 | 05_external/data/docx-corpus/files/8406f1c0cc7f5a9fa82aa067bc1dc2c258fdf214d9093a66d7be4c505b5642e2.docx | none · sz=24 b=0 c=0 u=0 | 7 | 확정 4 · 약함 0 · 아님 3 | 4/7 | 0/7 |
+| 39 | 05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx | head:section · sz=22 b=0 c=0 u=0 | 7 | 확정 6 · 약함 0 · 아님 1 | 6/7 | 7/7 |
+| 40 | 05_external/data/docx-corpus/files/0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx | none · sz=24 b=1 c=0 u=0 | 6 | 확정 4 · 약함 0 · 아님 2 | 4/6 | 0/6 |
+| 41 | 05_external/data/docx-corpus/files/342a9a307ebf61d86ca754bb97f18adae66531027b8929171537b726ce52c745.docx | none · sz=28 b=0 c=0 u=0 | 6 | 확정 4 · 약함 0 · 아님 2 | 4/6 | 2/6 |
+| 42 | 05_external/data/docx-corpus/files/4e2000aacda60115be9f401bef6a53258335c8f2f92b9e4c37efb8cfe2c6e3ad.docx | none · sz=24 b=1 c=0 u=0 | 6 | 확정 5 · 약함 0 · 아님 1 | 5/6 | 1/6 |
+| 43 | 05_external/data/bizdocbench/files/academic_008.docx | num:other · sz=24 b=0 c=0 u=0 | 5 | 확정 4 · 약함 0 · 아님 1 | 4/5 | 5/5 |
+| 44 | 05_external/data/bizdocbench/files/finance_019.docx | none · sz=20 b=1 c=0 u=0 | 5 | 확정 4 · 약함 0 · 아님 1 | 4/5 | 1/5 |
+| 45 | 05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx | none · sz=28 b=0 c=1 u=0 | 5 | 확정 3 · 약함 0 · 아님 2 | 3/5 | 3/5 |
+| 46 | 05_external/data/docx-corpus/files/471e57def91fca4c871381e3bd2f7f84f76c0d707fed146e5c35ab77316a6572.docx | num:other · sz=24 b=1 c=0 u=0 | 5 | 확정 2 · 약함 0 · 아님 3 | 2/5 | 0/5 |
+| 47 | 05_external/data/docx-corpus/files/55a8de2508e3b539a9be7edce34ce053aaad42d08c8222b0dcf65b5ef17bc85f.docx | none · sz=24 b=1 c=0 u=0 | 5 | 확정 0 · 약함 1 · 아님 4 | 5/5 | 0/5 |
+| 48 | 05_external/data/docx-corpus/files/963cce32a7108f33923bf5930f1b8dfc8c0263fafdcda1a0c280db3aed334273.docx | none · sz=28 b=0 c=0 u=0 | 5 | 확정 2 · 약함 0 · 아님 3 | 2/5 | 2/5 |
+| 49 | 05_external/data/docx-corpus/files/f75e766484ce5d8f9fbb118860eefa84cfe9ee8150a1f3cfe9a7929bcb0e53a5.docx | none · sz=40 b=1 c=1 u=0 | 5 | 확정 2 · 약함 0 · 아님 3 | 3/5 | 0/5 |
+| 50 | 05_external/data/docx-corpus/files/01d2072372ded73500eef1c7f7e92fbc444e3922c741c0b32696b5e3c71c1524.docx | none · sz=36 b=1 c=0 u=0 | 4 | 확정 2 · 약함 0 · 아님 2 | 2/4 | 0/4 |
+| 51 | 05_external/data/docx-corpus/files/0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx | none · sz=24 b=1 c=1 u=0 | 4 | 확정 2 · 약함 0 · 아님 2 | 2/4 | 0/4 |
+| 52 | 05_external/data/docx-corpus/files/2711f7c963873a0daf9662c74788935278dd1e571ef8525c83fba0602e215fdc.docx | dot:1 · sz=28 b=1 c=0 u=0 | 4 | 확정 2 · 약함 0 · 아님 2 | 2/4 | 0/4 |
+| 53 | 05_external/data/docx-corpus/files/3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx | none · sz=24 b=0 c=0 u=0 | 4 | 확정 0 · 약함 1 · 아님 3 | 4/4 | 3/4 |
+| 54 | 05_external/data/docx-corpus/files/3d162528b5d96053e4bc67db77b43097d10c9e14eb1720bcf959043c4a0fa09d.docx | dot:1 · sz=24 b=1 c=1 u=0 | 4 | 확정 3 · 약함 0 · 아님 1 | 3/4 | 0/4 |
+| 55 | 05_external/data/docx-corpus/files/963cce32a7108f33923bf5930f1b8dfc8c0263fafdcda1a0c280db3aed334273.docx | num:other · sz=28 b=0 c=0 u=0 | 4 | 확정 3 · 약함 0 · 아님 1 | 3/4 | 0/4 |
+| 56 | 05_external/data/docx-corpus/files/b0878cb800b5d83c26e1293a7a250439c32260745ccd7411b9f3ed0b324ac98d.docx | none · sz=52 b=0 c=0 u=0 | 4 | 확정 3 · 약함 0 · 아님 1 | 3/4 | 0/4 |
+| 57 | 05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx | none · sz=30 b=0 c=0 u=0 | 4 | 확정 1 · 약함 0 · 아님 3 | 3/4 | 0/4 |
+| 58 | 05_external/data/docx-corpus/files/dd2425f70a8e9fa126faf1f5e97d52fc4d59d91340054fee4f3bc8a652d80db0.docx | dot:1 · sz=24 b=1 c=0 u=0 | 4 | 확정 3 · 약함 0 · 아님 1 | 4/4 | 0/4 |
+| 59 | 05_external/data/bizdocbench/files/legal_019.docx | none · sz=24 b=0 c=0 u=0 | 3 | 확정 2 · 약함 0 · 아님 1 | 2/3 | 1/3 |
+| 60 | 05_external/data/docx-corpus/files/397cf95664697f5b7024db9584181df4cfb4c9f4830de23afb246c0503708884.docx | none · sz=28 b=1 c=0 u=0 | 3 | 확정 2 · 약함 0 · 아님 1 | 2/3 | 1/3 |
+| 61 | 05_external/data/docx-corpus/files/3d59ed83b9fec145ab0c3a5a7055586116caab58144820f13dcec4589a8b0996.docx | none · sz=28 b=0 c=0 u=0 | 3 | 확정 1 · 약함 0 · 아님 2 | 1/3 | 0/3 |
+| 62 | 05_external/data/docx-corpus/files/5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx | none · sz=32 b=1 c=1 u=0 | 3 | 확정 1 · 약함 2 · 아님 0 | 3/3 | 1/3 |
+| 63 | 05_external/data/docx-corpus/files/8406f1c0cc7f5a9fa82aa067bc1dc2c258fdf214d9093a66d7be4c505b5642e2.docx | none · sz=20 b=0 c=1 u=0 | 3 | 확정 1 · 약함 1 · 아님 1 | 2/3 | 0/3 |
+| 64 | 05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx | none · sz=28 b=1 c=0 u=0 | 3 | 확정 2 · 약함 0 · 아님 1 | 3/3 | 0/3 |
+| 65 | 05_external/data/docx-corpus/files/b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx | none · sz=32 b=1 c=0 u=0 | 3 | 확정 2 · 약함 0 · 아님 1 | 2/3 | 0/3 |
+| 66 | 05_external/data/docx-corpus/files/c5d2df19b791aea8189aec79676d04c7716c74e7f225cd5a5d9d3255dbec9d41.docx | none · sz=32 b=1 c=1 u=0 | 3 | 확정 2 · 약함 0 · 아님 1 | 2/3 | 0/3 |
+| 67 | 05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx | dot:1 · sz=30 b=1 c=0 u=0 | 3 | 확정 2 · 약함 0 · 아님 1 | 2/3 | 0/3 |
+| 68 | 05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx | none · sz=24 b=0 c=0 u=0 | 3 | 확정 1 · 약함 0 · 아님 2 | 1/3 | 1/3 |
+| 69 | 05_external/data/docx-corpus/files/d70ca03f952bfc5c32f6306502f9b1853d1e9ad1a37f8f716af158166e4df5fc.docx | dot:1 · sz=24 b=1 c=0 u=0 | 3 | 확정 2 · 약함 0 · 아님 1 | 2/3 | 0/3 |
+| 70 | 05_external/data/docx-corpus/files/01d2072372ded73500eef1c7f7e92fbc444e3922c741c0b32696b5e3c71c1524.docx | none · sz=48 b=1 c=1 u=0 | 2 | 확정 1 · 약함 0 · 아님 1 | 2/2 | 0/2 |
+| 71 | 05_external/data/docx-corpus/files/342a9a307ebf61d86ca754bb97f18adae66531027b8929171537b726ce52c745.docx | none · sz=28 b=1 c=0 u=0 | 2 | 확정 1 · 약함 0 · 아님 1 | 1/2 | 0/2 |
+| 72 | 05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx | none · sz=36 b=1 c=0 u=0 | 2 | 확정 1 · 약함 0 · 아님 1 | 2/2 | 0/2 |
+| 73 | 05_external/data/docx-corpus/files/5447e54e900acb2b3b151748ad70d0bc2bac33a62987b6d4aa78d530dd1409a4.docx | none · sz=24 b=0 c=0 u=0 | 2 | 확정 1 · 약함 0 · 아님 1 | 1/2 | 1/2 |
+| 74 | 05_external/data/docx-corpus/files/8406f1c0cc7f5a9fa82aa067bc1dc2c258fdf214d9093a66d7be4c505b5642e2.docx | none · sz=20 b=0 c=0 u=0 | 2 | 확정 1 · 약함 0 · 아님 1 | 1/2 | 1/2 |
+| 75 | 05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx | none · sz=34 b=1 c=0 u=0 | 2 | 확정 1 · 약함 1 · 아님 0 | 2/2 | 0/2 |
+| 76 | 05_external/data/docx-corpus/files/b20242ef890ea86bb0c68b89f9f83385593c1bd360e3026c34ee09e8f1353958.docx | none · sz=28 b=1 c=1 u=0 | 2 | 확정 1 · 약함 0 · 아님 1 | 1/2 | 0/2 |
+| 77 | 05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx | none · sz=40 b=1 c=0 u=0 | 2 | 확정 1 · 약함 0 · 아님 1 | 1/2 | 0/2 |
+| 78 | 05_external/data/pandoc/fixtures/table_captions_with_field.docx | none · sz=22 b=0 c=0 u=0 | 2 | 확정 1 · 약함 0 · 아님 1 | 2/2 | 2/2 |
+| 79 | 05_external/data/pandoc/repo/test/docx/table_captions_with_field.docx | none · sz=22 b=0 c=0 u=0 | 2 | 확정 1 · 약함 0 · 아님 1 | 2/2 | 2/2 |
+
+## ④ 앞 간격 서열을 넣을 때(A)와 뺄 때(B)
+
+| 값 | A | B | B − A |
+|---|---|---|---|
+| ① 꼴 | 1914 | 1477 | -437 |
+| ② 하나짜리 꼴 | 690 | 475 | -215 |
+| ③ 갈리는 꼴 | 73 | 79 | +6 |
+| ③ 갈리는 꼴의 문단 | 1608 | 2608 | +1000 |
+| ③ 갈리는 꼴의 문서 | 47 | 50 | +3 |
+| ③ 다수 등급과 다른 구성원 | 200 | 235 | +35 |
+
+| B 에서 합쳐지는 A 의 꼴 | 값 |
+|---|---|
+| A 꼴 둘 이상이 합쳐진 B 꼴 | 218 (그 안의 A 꼴 655 · 문단 25701) |
+| 합쳐지는 A 꼴 쌍 | 1040 |
+| 그 가운데 지금 판정이 다른 쌍 — 등급 집합이 다르다 (㈂) | 77 |
+| 그 가운데 지금 판정이 다른 쌍 — 둘 다 한 등급이고 다르다 (㈂) | 30 |
+| B 에서 새로 갈리는 꼴 — A 의 구성 꼴이 모두 한 등급 | 10 (문단 64 · 문서 7) |
+
+### ④ B 에서 새로 갈리는 꼴 10 — 구성 A 꼴(sp · 등급 분포)
+
+| 문서 | B 꼴 키 | 구성원 | 구성 A 꼴 |
+|---|---|---|---|
+| 05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx | none · sz=28 b=1 c=0 u=0 | 21 | sp=- 1(확정 1 · 약함 0 · 아님 0) / sp=9 20(확정 0 · 약함 0 · 아님 20) |
+| 05_external/data/docx-corpus/files/eda830930f8f833d881fbc2aafb7eb0fcd73953ce54002b9f65a9c9238c36050.docx | dot:1 · sz=28 b=0 c=0 u=0 | 11 | sp=- 6(확정 0 · 약함 0 · 아님 6) / sp=0 5(확정 5 · 약함 0 · 아님 0) |
+| 05_external/data/docx-corpus/files/3915d88815b1c70ec6483ce85d0ca2c3b5dd1348f7b5142e0384be83a8360cb3.docx | none · sz=24 b=0 c=0 u=0 | 8 | sp=0 2(확정 2 · 약함 0 · 아님 0) / sp=7 2(확정 2 · 약함 0 · 아님 0) / sp=- 1(확정 0 · 약함 0 · 아님 1) / sp=3 1(확정 0 · 약함 0 · 아님 1) / sp=11 1(확정 0 · 약함 0 · 아님 1) / sp=6 1(확정 1 · 약함 0 · 아님 0) |
+| 05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx | head:section · sz=22 b=0 c=0 u=0 | 7 | sp=9 3(확정 3 · 약함 0 · 아님 0) / sp=- 3(확정 3 · 약함 0 · 아님 0) / sp=7 1(확정 0 · 약함 0 · 아님 1) |
+| 05_external/data/docx-corpus/files/55a8de2508e3b539a9be7edce34ce053aaad42d08c8222b0dcf65b5ef17bc85f.docx | none · sz=24 b=1 c=0 u=0 | 5 | sp=3 1(확정 0 · 약함 1 · 아님 0) / sp=6 4(확정 0 · 약함 0 · 아님 4) |
+| 05_external/data/docx-corpus/files/5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx | none · sz=32 b=1 c=1 u=0 | 3 | sp=0 1(확정 0 · 약함 1 · 아님 0) / sp=2 1(확정 0 · 약함 1 · 아님 0) / sp=3 1(확정 1 · 약함 0 · 아님 0) |
+| 05_external/data/docx-corpus/files/8406f1c0cc7f5a9fa82aa067bc1dc2c258fdf214d9093a66d7be4c505b5642e2.docx | none · sz=20 b=0 c=1 u=0 | 3 | sp=8 1(확정 0 · 약함 1 · 아님 0) / sp=20 1(확정 1 · 약함 0 · 아님 0) / sp=19 1(확정 0 · 약함 0 · 아님 1) |
+| 05_external/data/docx-corpus/files/8406f1c0cc7f5a9fa82aa067bc1dc2c258fdf214d9093a66d7be4c505b5642e2.docx | none · sz=20 b=0 c=0 u=0 | 2 | sp=20 1(확정 0 · 약함 0 · 아님 1) / sp=22 1(확정 1 · 약함 0 · 아님 0) |
+| 05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx | none · sz=34 b=1 c=0 u=0 | 2 | sp=- 1(확정 0 · 약함 1 · 아님 0) / sp=1 1(확정 1 · 약함 0 · 아님 0) |
+| 05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx | none · sz=40 b=1 c=0 u=0 | 2 | sp=3 1(확정 0 · 약함 0 · 아님 1) / sp=- 1(확정 1 · 약함 0 · 아님 0) |
+
+## 정의가 갈리는 자리 — ① ② ③ 의 머리 수
+
+| 갈래 | A 구성원 | A 꼴 | A 하나짜리 | A 갈리는 꼴 (문단 · 문서) | B 구성원 | B 꼴 | B 하나짜리 | B 갈리는 꼴 (문단 · 문서) |
+|---|---|---|---|---|---|---|---|---|
+| 본 값 | 38100 | 1914 | 690 | 73 (1608 · 47) | 38100 | 1477 | 475 | 79 (2608 · 50) |
+| ㈀ 글자 없는 문단을 꼴에 넣는다 | 45424 | 2194 | 771 | 77 (1712 · 49) | 45424 | 1662 | 506 | 82 (2929 · 52) |
+| ㈁ numId 빈 값 · 0 은 번호가 아니다 (목록 판정의 눈) | 38100 | 1914 | 691 | 73 (1608 · 47) | 38100 | 1476 | 476 | 79 (2624 · 50) |
+
+## 곁 셈
+
+| 값 | 문단 | 문서 |
+|---|---|---|
+| 구성원 가운데 늘린 낱말로 시작 (모양과 무관) | 19 | 5 |
+| 그 가운데 새로 head: 가 된 것 | 19 | 5 |
+|   head:article | 11 | 1 |
+|   head:статья | 0 | 0 |
+|   head:глава | 4 | 3 |
+|   head:раздел | 4 | 1 |
+| 늘린 낱말로 시작하나 auto · dot 이 앞선 것 | 0 | 0 |
+| 선언 문단 가운데 늘린 낱말로 시작 (꼴 밖) | 8 | 2 |
+| 선언 문단 (꼴 밖) | 5332 | 159 |
+| num:other 구성원 | 11630 | 81 |
+| auto 구성원 가운데 numId 빈 값 (갈래 ㈁) | 0 | 0 |
+| auto 구성원 가운데 numId 0 (갈래 ㈁) | 87 | 21 |
+
+## ⑤ 05_external/data/bizdocbench/files/legal_021.docx
+
+본문 중위 153 · 구성원 277 · 선언 0 (꼴 밖) · 글자 없음 96 (꼴 밖)
+
+### ⑤ A — 꼴 16
+
+#### A-1 · none · sz=28 b=1 c=1 u=0 sp=- · 구성원 2 · 확정 2 · 약함 0 · 아님 0
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[3] | OPERATING AGREEMENT FOR | 확정 | heading | 0.15 |
+| body[4] | LAW FIRM L.L.C. | 확정 | heading | 0.10 |
+
+#### A-2 · none · sz=24 b=1 c=1 u=0 sp=- · 구성원 14 · 확정 0 · 약함 0 · 아님 14
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[5] | A ManagerManaged Limited Liability Company | 아님 | text | 0.27 |
+| body[12] | The Limited Liability Company | 아님 | text | 0.19 |
+| body[32] | Members | 아님 | text | 0.05 |
+| body[117] | Capital Contributions | 아님 | text | 0.14 |
+| body[124] | Allocation of Profits and Losses; Distributions | 아님 | text | 0.31 |
+| body[130] | Indemnification | 아님 | text | 0.10 |
+| body[139] | Powers and Duties of Management | 아님 | text | 0.20 |
+| body[187] | Salaries, Reimbursements, and Payment of Expenses | 아님 | text | 0.32 |
+| body[193] | Books of Account, Accounting Reports, Tax Returns, | 아님 | text | 0.33 |
+| body[194] | Fiscal Year, Banking | 아님 | text | 0.13 |
+| body[201] | Member Withdrawal or Transfer | 아님 | text | 0.19 |
+| body[202] | of Membership Interests | 아님 | text | 0.15 |
+| body[252] | Dissolution and Winding Up of LAW FIRM | 아님 | text | 0.25 |
+| body[265] | General Provisions | 아님 | text | 0.12 |
+
+#### A-3 · none · sz=24 b=0 c=0 u=0 sp=- · 구성원 15 · 확정 0 · 약함 0 · 아님 15
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[7] | THIS OPERATING AGREEMENT (“Operating Agreement”) i… | 아님 | text | 2.31 |
+| body[9] | This Operating Agreement is intended to and does s… | 아님 | text | 1.76 |
+| body[21] | [REGISTERED AGENT] | 아님 | text | 0.12 |
+| body[293] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[296] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[300] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[327] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[335] | Pursuant to Article 3 of the Articles of Organizat… | 아님 | text | 1.67 |
+| body[337] | NAME: ⇥⇥ ⇥⇥⇥CONTRIBUTION ⇥⇥OWNERSHIP | 아님 | text | 0.24 |
+| body[338] | INTEREST | 아님 | quote | 0.05 |
+| body[344] | SIGNED AND AGREED this_____ day of ⇥⇥⇥⇥. | 아님 | text | 0.26 |
+| body[346] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[349] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[352] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[355] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+
+#### A-4 · head:article · sz=24 b=1 c=1 u=0 sp=- · 구성원 11 · 확정 0 · 약함 0 · 아님 11
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[11] | ARTICLE 1 | 아님 | text | 0.06 |
+| body[31] | ARTICLE 2 | 아님 | text | 0.06 |
+| body[116] | ARTICLE 3 | 아님 | text | 0.06 |
+| body[123] | ARTICLE 4 | 아님 | text | 0.06 |
+| body[129] | ARTICLE 5 | 아님 | text | 0.06 |
+| body[138] | ARTICLE 6 | 아님 | text | 0.06 |
+| body[186] | ARTICLE 7 | 아님 | text | 0.06 |
+| body[192] | ARTICLE 8 | 아님 | text | 0.06 |
+| body[200] | ARTICLE 9 | 아님 | text | 0.06 |
+| body[251] | ARTICLE 10 | 아님 | text | 0.07 |
+| body[264] | ARTICLE 11 | 아님 | text | 0.07 |
+
+#### A-5 · dot:2 · sz=24 b=0 c=0 u=0 sp=0 · 구성원 56 · 확정 18 · 약함 0 · 아님 38 · **갈림**
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[13] | 1.1⇥Formation. On the Effective Date, the Manager … | 아님 | text | 5.27 |
+| body[14] | 1.2⇥Name. | 확정 | heading | 0.06 |
+| body[18] | 1.3 ⇥Purpose. The purpose of LAW FIRM is to engage… | 아님 | text | 1.36 |
+| body[19] | 1.4 ⇥Office. LAW FIRM shall maintain a principal b… | 아님 | text | 2.24 |
+| body[20] | 1.5 ⇥Registered Agent. LAW FIRM shall maintain a r… | 확정 | heading | 0.83 |
+| body[23] | 1.6 ⇥Term. LAW FIRM shall continue operation now a… | 확정 | heading | 0.85 |
+| body[24] | 1.7⇥Title to Property. | 확정 | heading | 0.14 |
+| body[28] | 1.8⇥Names and Addresses of Members. The present Me… | 확정 | heading | 0.80 |
+| body[29] | 1.9 ⇥Admission of Additional Members. Additional M… | 아님 | text | 5.59 |
+| body[47] | 2.4⇥Restrictions on Member’s Authority. A Member o… | 아님 | text | 1.52 |
+| body[113] | 2.11 ⇥Income and Gifts Received. Each Member shall… | 아님 | text | 3.67 |
+| body[118] | 3.1 ⇥Initial Contributions. The initial capitaliza… | 아님 | text | 1.18 |
+| body[119] | 3.2 ⇥Additional Contributions. No existing Member … | 아님 | text | 1.56 |
+| body[120] | 3.3 ⇥No Interest on Capital Contributions. Members… | 아님 | text | 1.56 |
+| body[121] | 3.4⇥Extraordinary Losses. Uninsured losses of LAW … | 아님 | text | 4.03 |
+| body[125] | 4.1 ⇥Profits/Losses. For financial accounting and … | 아님 | text | 2.48 |
+| body[126] | 4.2 ⇥Distributions. The Members shall determine an… | 아님 | text | 2.80 |
+| body[127] | 4.3 ⇥No Right to Demand Return of Capital. No Memb… | 아님 | text | 1.42 |
+| body[131] | 5.1⇥Indemnification of Persons Acting for Firm. | 확정 | heading | 0.31 |
+| body[135] | 5.2⇥Additional Indemnification for Members. In add… | 아님 | text | 3.99 |
+| body[136] | 5.3⇥Limitation on Indemnification. Unless all Memb… | 아님 | text | 1.84 |
+| body[140] | 6.1 ⇥Managers of LAW FIRM. There is established th… | 아님 | text | 2.46 |
+| body[161] | 6.2⇥Initial Managers. The initial Manager of LAW F… | 아님 | text | 1.54 |
+| body[162] | 6.3⇥Disagreement among Managers. If there are mult… | 아님 | text | 2.46 |
+| body[163] | 6.4⇥Executive Committee. The Members holding a maj… | 아님 | text | 5.61 |
+| body[183] | 6.5⇥Firm Administrator. The Managers shall have th… | 아님 | text | 3.01 |
+| body[184] | 6.6⇥Vacancies. Should there be no Manager, or a va… | 아님 | text | 2.75 |
+| body[188] | 7.1 ⇥Organization Expenses. All expenses incurred … | 아님 | text | 1.07 |
+| body[189] | 7.2 ⇥Salary. No salary will be paid to a Member fo… | 아님 | text | 1.63 |
+| body[190] | 7.3 ⇥Legal and Accounting Services. LAW FIRM may o… | 아님 | text | 2.93 |
+| body[195] | 8.1 ⇥Method of Accounting. LAW FIRM will use the c… | 아님 | text | 1.28 |
+| body[196] | 8.2 ⇥Fiscal Year; Taxable Year. The fiscal year an… | 확정 | heading | 0.67 |
+| body[197] | 8.3 ⇥Capital Accounts. As necessary, LAW FIRM will… | 아님 | text | 1.15 |
+| body[198] | 8.4 ⇥Banking. All funds of LAW FIRM will be deposi… | 아님 | text | 1.29 |
+| body[203] | 9.0⇥Definitions. | 확정 | heading | 0.10 |
+| body[206] | 9.1 ⇥Sale or Encumbrance Prohibited. | 확정 | heading | 0.24 |
+| body[209] | 9.2⇥Expulsion for Cause. Members of LAW FIRM may v… | 아님 | text | 2.48 |
+| body[220] | 9.3 ⇥Death, Incompetency, or Bankruptcy of Member. | 확정 | heading | 0.33 |
+| body[224] | 9.4 ⇥Withdrawal of Members. | 확정 | heading | 0.18 |
+| body[228] | 9.5⇥Procedures for Member Departure. Except to the… | 아님 | text | 1.32 |
+| body[235] | 9.6⇥Return of Capital and Payment of Profits to De… | 확정 | heading | 0.43 |
+| body[239] | 9.7⇥Division of Fees Received After Departure. | 확정 | heading | 0.30 |
+| body[245] | 9.8⇥Limitation on Obligations to Departing Members… | 아님 | text | 3.63 |
+| body[246] | 9.9⇥Demotion of Members. | 확정 | heading | 0.16 |
+| body[253] | 10.1 ⇥Dissolution. LAW FIRM will be dissolved when… | 확정 | heading | 0.51 |
+| body[257] | 10.2 ⇥Winding Up. On the dissolution of LAW FIRM t… | 아님 | text | 4.30 |
+| body[266] | 11.1 ⇥Amendments. Amendments to this Operating Agr… | 아님 | text | 1.73 |
+| body[267] | 11.2 ⇥Governing Law. This Operating Agreement and … | 아님 | text | 1.61 |
+| body[268] | 11.3 ⇥Entire Agreement; Modification. | 확정 | heading | 0.24 |
+| body[272] | 11.4⇥Arbitration and Pre-Arbitration Dispute Resol… | 확정 | heading | 0.37 |
+| body[278] | 11.5⇥Dispute: Venue and Confidentiality. | 확정 | heading | 0.26 |
+| body[281] | 11.6 ⇥Attorney Fees. In the event of any arbitrati… | 아님 | text | 4.52 |
+| body[282] | 11.7 ⇥Further Effect. The parties agree to execute… | 아님 | text | 1.84 |
+| body[283] | 11.8 ⇥Severability. If any term or provision of th… | 아님 | text | 2.61 |
+| body[284] | 11.9 ⇥Captions. The captions used in this Operatin… | 아님 | text | 1.42 |
+| body[285] | 11.10 ⇥Notices. All notices required to be given b… | 아님 | text | 5.11 |
+
+#### A-6 · dot:3 · sz=24 b=0 c=0 u=0 sp=0 · 구성원 73 · 확정 16 · 약함 0 · 아님 57 · **갈림**
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[15] | 1.2.1⇥The business of LAW FIRM will be conducted u… | 아님 | text | 1.59 |
+| body[16] | 1.2.2⇥So long as LAW FIRM is engaged in the practi… | 아님 | text | 1.52 |
+| body[17] | 1.2.3⇥Unless it is a violation of the [ORGANIZING … | 아님 | text | 2.58 |
+| body[25] | 1.7.1⇥Title to all real and personal property, tan… | 아님 | text | 2.74 |
+| body[26] | 1.7.2⇥Each Member’s interest in LAW FIRM shall be … | 확정 | heading | 0.56 |
+| body[27] | 1.7.3⇥Nothing in this Operating Agreement shall co… | 아님 | text | 2.67 |
+| body[48] | 2.4.1⇥Open or close a bank account or savings and … | 확정 | heading | 0.76 |
+| body[49] | 2.4.2⇥Sell, transfer, or pledge any asset of LAW F… | 확정 | heading | 0.35 |
+| body[50] | 2.4.3⇥Issue a guaranty or agree in the name of LAW… | 확정 | heading | 0.59 |
+| body[51] | 2.4.4⇥Agree to share a fee with any lawyer not a M… | 확정 | heading | 0.61 |
+| body[52] | 2.4.5⇥Agree to pay or provide compensation of any … | 아님 | text | 1.04 |
+| body[53] | 2.4.6⇥Lease or sell any real or personal property … | 아님 | text | 1.45 |
+| body[54] | 2.4.7⇥Contract for the purchase or lease of, or pu… | 아님 | text | 1.13 |
+| body[132] | 5.1.1⇥Except as provided in Article 5.1.2 and Arti… | 아님 | text | 3.99 |
+| body[133] | 5.1.2 ⇥LAW FIRM and its Members shall have no duty… | 아님 | text | 3.27 |
+| body[134] | 5.1.3⇥ For purposes of this Article 5.1, including… | 아님 | text | 2.35 |
+| body[141] | 6.1.1.⇥The Manager(s) shall be responsible for the… | 확정 | heading | 0.80 |
+| body[160] | 6.1.2⇥If the firm employs a Firm Administrator as … | 아님 | text | 3.65 |
+| body[164] | 6.4.1⇥Except where Members holding a majority of t… | 확정 | heading | 0.92 |
+| body[179] | 6.4.2⇥In addition to the powers and responsibiliti… | 확정 | heading | 0.93 |
+| body[204] | 9.0.1⇥In Article 9, the term “Departing Member” re… | 아님 | text | 1.17 |
+| body[205] | 9.0.2⇥In Article 9, the term “Departing Member’s n… | 아님 | text | 2.00 |
+| body[207] | 9.1.1⇥Except as otherwise permitted in this Operat… | 아님 | text | 3.28 |
+| body[208] | 9.1.2⇥Where a Member is permitted to transfer memb… | 아님 | text | 1.34 |
+| body[210] | 9.2.1⇥Violation of [ORGANIZING STATE’S] Rule of Pr… | 확정 | heading | 0.91 |
+| body[211] | 9.2.2⇥Engaging in conduct that, in the opinion of … | 아님 | quote | 1.99 |
+| body[212] | 9.2.3⇥Failing to maintain a license to practice in… | 아님 | quote | 1.81 |
+| body[213] | 9.2.4⇥Engaging in conduct that causes the highest … | 확정 | heading | 0.90 |
+| body[214] | 9.2.5⇥Engaging in conduct that injures the profess… | 확정 | heading | 0.59 |
+| body[215] | 9.2.6⇥Becoming insolvent or a debtor in bankruptcy… | 아님 | quote | 1.91 |
+| body[216] | 9.2.7⇥Committing a material breach of this Operati… | 확정 | heading | 0.41 |
+| body[217] | 9.2.8⇥Habitually failing to attend to the business… | 아님 | quote | 1.61 |
+| body[218] | 9.2.9⇥Failing to file federal, state, or local tax… | 아님 | quote | 1.47 |
+| body[219] | 9.2.10⇥Misconduct or negligence resulting in a mat… | 아님 | quote | 1.14 |
+| body[221] | 9.3.1⇥Upon the death, adjudicated incompetence, or… | 아님 | text | 3.36 |
+| body[222] | 9.3.2⇥Any transfer of Economic Rights pursuant to … | 아님 | text | 1.77 |
+| body[223] | 9.3.3⇥Following any transfer of only the Economic … | 아님 | text | 3.12 |
+| body[225] | 9.4.1⇥If a Member seeks to withdraw from LAW FIRM … | 아님 | text | 1.80 |
+| body[226] | 9.4.2⇥Specifically, unless the withdrawing Member’… | 아님 | text | 1.63 |
+| body[227] | 9.4.3⇥A withdrawing Member shall remain associated… | 아님 | text | 3.05 |
+| body[229] | 9.5.1⇥Within fifteen business days of notice of th… | 아님 | text | 6.12 |
+| body[230] | 9.5.2⇥Unless the Departing Member and LAW FIRM agr… | 아님 | text | 3.06 |
+| body[231] | 9.5.3⇥After the notice provided in Article 9.5.2, … | 아님 | text | 3.80 |
+| body[232] | 9.5.4⇥A Departing Member shall have an obligation … | 아님 | text | 5.01 |
+| body[233] | 9.5.5⇥The Departing Member shall be responsible fo… | 아님 | text | 5.62 |
+| body[234] | 9.5.6⇥Where a Member’s interests terminate under A… | 아님 | text | 3.41 |
+| body[236] | 9.6.1⇥A Departing Member who complies with his or … | 아님 | text | 5.23 |
+| body[237] | 9.6.2⇥A Departing Member’s failure to satisfy all … | 아님 | text | 2.96 |
+| body[238] | 9.6.3⇥Any right of repayment under Article 9.6.1 s… | 아님 | text | 1.63 |
+| body[240] | 9.7.1⇥This Article 9.7 is intended to govern divis… | 아님 | text | 5.31 |
+| body[241] | 9.7.2⇥Unless LAW FIRM and Departing Member agree o… | 아님 | text | 4.13 |
+| body[242] | 9.7.3⇥If either LAW FIRM or the Departing Member (… | 아님 | text | 4.44 |
+| body[243] | 9.7.4⇥For purposes of resolving a dispute regardin… | 아님 | text | 2.09 |
+| body[244] | 9.7.5⇥Until such resolution of the dispute as prov… | 아님 | text | 4.77 |
+| body[247] | 9.9.1⇥A Member may be demoted and removed from the… | 아님 | text | 2.30 |
+| body[248] | 9.9.2⇥A former Member demoted and removed from Mem… | 아님 | text | 2.01 |
+| body[249] | 9.9.3⇥Unless Members holding a majority of the own… | 아님 | text | 5.75 |
+| body[254] | 10.1.1 Sale, transfer, or other disposition of all… | 확정 | heading | 0.65 |
+| body[255] | 10.1.2 The unanimous agreement of all of the Membe… | 확정 | heading | 0.37 |
+| body[256] | 10.1.3 Operation of law effecting dissolution. | 확정 | heading | 0.30 |
+| body[258] | 10.2.1 To the payment and discharge of the expense… | 아님 | text | 1.03 |
+| body[259] | 10.2.2 To the payment and discharge of any LAW FIR… | 아님 | text | 1.02 |
+| body[260] | 10.2.3 To Members in the amount of their respectiv… | 아님 | text | 1.88 |
+| body[269] | 11.3.1⇥This Operating Agreement constitutes the en… | 아님 | text | 2.50 |
+| body[270] | 11.3.2 On its effective date, this Operating Agree… | 확정 | heading | 0.86 |
+| body[271] | 11.3.3⇥No modification or amendment of any provisi… | 아님 | text | 1.04 |
+| body[273] | 11.4.1⇥Before any arbitration, claim, lawsuit, or … | 아님 | text | 2.80 |
+| body[274] | 11.4.2⇥Any Member receiving notice under Article 1… | 아님 | text | 1.25 |
+| body[275] | 11.4.3⇥ Any in-person meeting requested under Arti… | 아님 | text | 1.36 |
+| body[276] | 11.4.4⇥If the parties cannot resolve a dispute rel… | 아님 | text | 9.20 |
+| body[277] | 11.4.5⇥By agreeing to be a Member in LAW FIRM a pe… | 아님 | text | 3.63 |
+| body[279] | 11.5.1⇥Any claim, lawsuit, or other action arising… | 아님 | text | 4.10 |
+| body[280] | 11.5.2⇥Any Member who files any arbitration, claim… | 아님 | text | 3.11 |
+
+#### A-7 · none · sz=24 b=0 c=0 u=0 sp=0 · 구성원 20 · 확정 0 · 약함 0 · 아님 20
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[22] | The registered agent may be changed by Members hol… | 아님 | text | 0.69 |
+| body[159] | In addition, the Manager(s) shall have the powers … | 아님 | text | 0.89 |
+| body[178] | In addition, if established, the Executive Committ… | 아님 | text | 1.05 |
+| body[286] | IN WITNESS WHEREOF, the parties to this Operating … | 아님 | text | 0.90 |
+| body[290] | MEMBERS: | 아님 | text | 0.05 |
+| body[305] | As of the day of ⇥⇥⇥, the following is a list of M… | 아님 | text | 0.48 |
+| body[307] | NAME: ⇥⇥⇥⇥⇥ADDRESS: | 아님 | quote | 0.12 |
+| body[324] | Authorized by Member(s) to provide this Member Lis… | 아님 | text | 0.50 |
+| body[359] | Re: [client/matter name] | 아님 | text | 0.16 |
+| body[360] | Effective [date], [departing lawyer] will leave LA… | 아님 | text | 0.90 |
+| body[361] | [Departing lawyer] was providing services to you o… | 아님 | text | 2.82 |
+| body[362] | If you wish to have [departing lawyer] or a new la… | 아님 | text | 1.25 |
+| body[363] | [If applicable: Any retained/unspent fees or costs… | 아님 | text | 1.18 |
+| body[364] | Please advise [departing lawyer] and us in writing… | 아님 | text | 2.24 |
+| body[365] | Yours truly, | 아님 | text | 0.08 |
+| body[367] | [for the firm] | 아님 | text | 0.09 |
+| body[369] | [ ] I wish my file to stay with LAW FIRM, LLC. | 아님 | text | 0.30 |
+| body[370] | [ ] I wish my file and trust account balance to be… | 아님 | text | 0.61 |
+| body[371] | [ ] I will retain new counsel and have them contac… | 아님 | text | 0.65 |
+| body[374] | For the Client | 아님 | text | 0.09 |
+
+#### A-8 · dot:2 · sz=24 b=0 c=0 u=0 sp=- · 구성원 10 · 확정 0 · 약함 0 · 아님 10
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[34] | 2.1⇥License; Rules of Professional Conduct. | 아님 | text | 0.28 |
+| body[40] | 2.2⇥Devotion of Time. | 아님 | text | 0.14 |
+| body[46] | 2.3⇥Outside Affiliations. Members may serve as off… | 아님 | text | 5.34 |
+| body[56] | 2.5⇥Limited Authorization to Purchase or Lease. No… | 아님 | text | 1.63 |
+| body[62] | 2.6⇥Confidentiality. | 아님 | text | 0.13 |
+| body[68] | 2.7⇥Member Meetings. | 아님 | text | 0.13 |
+| body[84] | 2.8⇥Decisions by Members. Whenever in this Operati… | 아님 | text | 2.63 |
+| body[110] | 2.9⇥Limitation of Liability. The personal liabilit… | 아님 | text | 1.36 |
+| body[112] | 2.10⇥Right to Review Books and Records. Any Member… | 아님 | text | 1.89 |
+| body[114] | 2.12⇥Reporting of Misconduct. Unless prohibited by… | 아님 | text | 2.62 |
+
+#### A-9 · dot:3 · sz=24 b=0 c=0 u=0 sp=- · 구성원 15 · 확정 0 · 약함 0 · 아님 15
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[36] | 2.1.1⇥Each Member shall maintain proper, active li… | 아님 | text | 2.05 |
+| body[38] | 2.1.2⇥If a Member becomes aware that he or she doe… | 아님 | text | 2.69 |
+| body[42] | 2.2.1⇥Unless expressly authorized in writing by Me… | 아님 | text | 1.57 |
+| body[44] | 2.2.2⇥If Member receives wages or compensation fro… | 아님 | text | 1.99 |
+| body[58] | 2.5.1⇥Contract for the purchase or lease of, or pu… | 아님 | text | 2.05 |
+| body[60] | 2.5.2⇥Contract for the purchase or lease of, or pu… | 아님 | text | 2.46 |
+| body[64] | 2.6.1⇥All Members shall maintain in confidence all… | 아님 | text | 8.46 |
+| body[66] | 2.6.2⇥For purposes of this Operating Agreement, Co… | 아님 | text | 7.17 |
+| body[70] | 2.7.1⇥The Members shall meet at minimum on an annu… | 아님 | text | 1.08 |
+| body[72] | 2.7.2⇥Members shall receive reasonable notice of a… | 아님 | text | 2.06 |
+| body[74] | 2.7.3.⇥Unless Members holding a majority of owners… | 아님 | text | 1.78 |
+| body[76] | 2.7.4⇥Unless all Members agree otherwise, a Member… | 아님 | text | 1.13 |
+| body[82] | 2.7.7⇥Failure of the Members to have quorum at a M… | 아님 | text | 2.70 |
+| body[86] | 2.8.1⇥Except as expressly stated in this Operating… | 아님 | text | 1.22 |
+| body[94] | 2.8.2⇥The Members shall have exclusive power, upon… | 아님 | quote | 0.90 |
+
+#### A-10 · auto:2 · sz=24 b=0 c=0 u=0 sp=- · 구성원 2 · 확정 0 · 약함 0 · 아님 2
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[78] | Members holding a majority of the ownership intere… | 아님 | list_item | 2.41 |
+| body[80] | Members holding a majority of the ownership intere… | 아님 | list_item | 2.52 |
+
+#### A-11 · num:other · sz=24 b=0 c=0 u=0 sp=- · 구성원 6 · 확정 0 · 약함 0 · 아님 6
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[88] | (a)⇥Elect the Manager(s) of LAW FIRM; | 아님 | quote | 0.24 |
+| body[89] | (b)⇥Require capital contributions from the Members… | 아님 | quote | 0.33 |
+| body[90] | (c)⇥Require personal guarantees of the Members to … | 아님 | quote | 0.62 |
+| body[91] | (d)⇥Sell, transfer, or pledge any asset of LAW FIR… | 아님 | quote | 0.72 |
+| body[92] | (e)⇥Lease, transfer or sell any real or personal p… | 아님 | quote | 0.93 |
+| body[93] | (f)⇥Be acquired by or merge with another law firm. | 아님 | quote | 0.33 |
+
+#### A-12 · auto:0 · sz=24 b=0 c=0 u=0 sp=- · 구성원 7 · 확정 0 · 약함 0 · 아님 7
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[96] | Admit new Members to LAW FIRM as provided in Artic… | 아님 | list_item | 0.37 |
+| body[98] | Issue new ownership interests to an existing Membe… | 아님 | list_item | 1.58 |
+| body[100] | Except as otherwise provided in Article 9, demote … | 아님 | list_item | 0.54 |
+| body[102] | Remove a Manager or person from the Executive Comm… | 아님 | list_item | 0.58 |
+| body[104] | Change the name of the law firm; | 아님 | list_item | 0.21 |
+| body[106] | Voluntarily dissolve the law firm; or | 아님 | list_item | 0.24 |
+| body[108] | Amend or replace this Operating Agreement. | 아님 | list_item | 0.27 |
+
+#### A-13 · num:other · sz=24 b=0 c=0 u=0 sp=0 · 구성원 33 · 확정 0 · 약함 0 · 아님 33
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[142] | (a)⇥Preside over all Member meetings; | 아님 | quote | 0.24 |
+| body[143] | (b)⇥Appoint, remove, and supervise officers to fac… | 아님 | quote | 1.12 |
+| body[144] | (c)⇥Supervise the practice of LAW FIRM among its p… | 아님 | quote | 0.63 |
+| body[145] | (d)⇥Supervise all firm committees; | 아님 | quote | 0.22 |
+| body[146] | (e)⇥Monitor the financial performance of the firm,… | 아님 | quote | 0.84 |
+| body[147] | (f)⇥Supervise and assure compliance with all firm … | 아님 | quote | 0.48 |
+| body[148] | (g)⇥Assure that the firm operates in compliance wi… | 아님 | quote | 0.67 |
+| body[149] | (h)⇥Supervise the use and monitoring of law firm p… | 아님 | quote | 0.84 |
+| body[150] | (i)⇥Appoint, remove, and supervise a Firm Administ… | 아님 | quote | 0.99 |
+| body[151] | (j)⇥Appoint, remove, and supervise the recruiting,… | 아님 | quote | 1.36 |
+| body[152] | (k)⇥Schedule and coordinate all intrafirm meetings… | 아님 | quote | 0.86 |
+| body[153] | (l)⇥Approve agreements to share a contingency fee … | 아님 | quote | 0.69 |
+| body[154] | (m)⇥Agree to pay or provide compensation of any so… | 아님 | quote | 2.18 |
+| body[155] | (n)⇥Open and close bank accounts, brokerage accoun… | 아님 | quote | 0.87 |
+| body[156] | (o)⇥Sell, transfer, or pledge any asset of LAW FIR… | 아님 | quote | 1.43 |
+| body[157] | (p)⇥Lease, transfer or sell any real or personal p… | 아님 | quote | 1.65 |
+| body[158] | (q)⇥Supervise the evaluation and professional deve… | 아님 | quote | 0.50 |
+| body[165] | (a)⇥Approve the Managers’ selection of persons to … | 아님 | quote | 1.14 |
+| body[166] | (b)⇥Establish the firm’s overall strategy, and ove… | 아님 | quote | 0.88 |
+| body[167] | (c)⇥Establish the firm calendar, including setting… | 아님 | quote | 0.75 |
+| body[168] | (d)⇥Establish firm committees other than the Execu… | 아님 | quote | 0.42 |
+| body[169] | (e)⇥Have oversight over the Managers and through t… | 아님 | quote | 0.84 |
+| body[170] | (f)⇥Promulgate all firm policies and procedures; | 아님 | quote | 0.31 |
+| body[171] | (g)⇥Receive, handle, and as appropriate distribute… | 아님 | quote | 1.14 |
+| body[172] | (h)⇥Set compensation including salary and bonuses … | 아님 | quote | 0.78 |
+| body[173] | (i)⇥Determine how to respond to any extraordinary … | 아님 | quote | 1.41 |
+| body[174] | (j)⇥Oversee, either directly or through a designee… | 아님 | quote | 1.18 |
+| body[175] | (k)⇥Sell, transfer, or pledge any asset of LAW FIR… | 아님 | quote | 0.80 |
+| body[176] | (l)⇥Lease, transfer or sell any real or personal p… | 아님 | quote | 1.00 |
+| body[177] | (m)⇥Oversee the monitoring of the financial perfor… | 아님 | quote | 0.44 |
+| body[180] | (a)⇥Admit a lawyer as a non-Member into an existin… | 아님 | quote | 0.44 |
+| body[181] | (b)⇥Expel any non-Member lawyer; and | 아님 | quote | 0.24 |
+| body[182] | (c)⇥Retain professional advisors and others to ass… | 아님 | quote | 0.75 |
+
+#### A-14 · auto:1 · sz=24 b=0 c=0 u=0 sp=0 · 구성원 2 · 확정 0 · 약함 0 · 아님 2
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[261] | Continuation Upon Loss of Final Member. If a termi… | 아님 | list_item | 3.97 |
+| body[262] | Claims for Unfinished Business. LAW FIRM on behalf… | 아님 | list_item | 3.39 |
+
+#### A-15 · none · sz=24 b=1 c=1 u=0 sp=0 · 구성원 10 · 확정 0 · 약함 0 · 아님 10
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[287] | THIS CONTRACT CONTAINS A BINDING ARBITRATION PROVI… | 아님 | text | 0.35 |
+| body[288] | WHICH MAY BE ENFORCED BY THE PARTIES. | 아님 | text | 0.24 |
+| body[302] | OPERATING AGREEMENT FOR LAW FIRM, LLC | 아님 | text | 0.24 |
+| body[303] | Schedule 1: Listing of Members | 아님 | text | 0.20 |
+| body[328] | OPERATING AGREEMENT FOR LAW FIRM, LLC | 아님 | text | 0.24 |
+| body[329] | Schedule 2: Permitted Outside Activities | 아님 | text | 0.26 |
+| body[332] | OPERATING AGREEMENT FOR LAW FIRM, LLC | 아님 | text | 0.24 |
+| body[333] | Schedule 3: List of Capital Contributions and Owne… | 아님 | text | 0.42 |
+| body[357] | OPERATING AGREEMENT FOR LAW FIRM, LLC | 아님 | text | 0.24 |
+| body[358] | Schedule 4: Notice of Departing Member | 아님 | text | 0.25 |
+
+#### A-16 · none · sz=24 b=1 c=0 u=0 sp=0 · 구성원 1 · 확정 0 · 약함 0 · 아님 1
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[368] | Instructions | 아님 | text | 0.08 |
+
+### ⑤ B — 꼴 11
+
+#### B-1 · none · sz=28 b=1 c=1 u=0 · 구성원 2 · 확정 2 · 약함 0 · 아님 0
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[3] | OPERATING AGREEMENT FOR | 확정 | heading | 0.15 |
+| body[4] | LAW FIRM L.L.C. | 확정 | heading | 0.10 |
+
+#### B-2 · none · sz=24 b=1 c=1 u=0 · 구성원 24 · 확정 0 · 약함 0 · 아님 24
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[5] | A ManagerManaged Limited Liability Company | 아님 | text | 0.27 |
+| body[12] | The Limited Liability Company | 아님 | text | 0.19 |
+| body[32] | Members | 아님 | text | 0.05 |
+| body[117] | Capital Contributions | 아님 | text | 0.14 |
+| body[124] | Allocation of Profits and Losses; Distributions | 아님 | text | 0.31 |
+| body[130] | Indemnification | 아님 | text | 0.10 |
+| body[139] | Powers and Duties of Management | 아님 | text | 0.20 |
+| body[187] | Salaries, Reimbursements, and Payment of Expenses | 아님 | text | 0.32 |
+| body[193] | Books of Account, Accounting Reports, Tax Returns, | 아님 | text | 0.33 |
+| body[194] | Fiscal Year, Banking | 아님 | text | 0.13 |
+| body[201] | Member Withdrawal or Transfer | 아님 | text | 0.19 |
+| body[202] | of Membership Interests | 아님 | text | 0.15 |
+| body[252] | Dissolution and Winding Up of LAW FIRM | 아님 | text | 0.25 |
+| body[265] | General Provisions | 아님 | text | 0.12 |
+| body[287] | THIS CONTRACT CONTAINS A BINDING ARBITRATION PROVI… | 아님 | text | 0.35 |
+| body[288] | WHICH MAY BE ENFORCED BY THE PARTIES. | 아님 | text | 0.24 |
+| body[302] | OPERATING AGREEMENT FOR LAW FIRM, LLC | 아님 | text | 0.24 |
+| body[303] | Schedule 1: Listing of Members | 아님 | text | 0.20 |
+| body[328] | OPERATING AGREEMENT FOR LAW FIRM, LLC | 아님 | text | 0.24 |
+| body[329] | Schedule 2: Permitted Outside Activities | 아님 | text | 0.26 |
+| body[332] | OPERATING AGREEMENT FOR LAW FIRM, LLC | 아님 | text | 0.24 |
+| body[333] | Schedule 3: List of Capital Contributions and Owne… | 아님 | text | 0.42 |
+| body[357] | OPERATING AGREEMENT FOR LAW FIRM, LLC | 아님 | text | 0.24 |
+| body[358] | Schedule 4: Notice of Departing Member | 아님 | text | 0.25 |
+
+#### B-3 · none · sz=24 b=0 c=0 u=0 · 구성원 35 · 확정 0 · 약함 0 · 아님 35
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[7] | THIS OPERATING AGREEMENT (“Operating Agreement”) i… | 아님 | text | 2.31 |
+| body[9] | This Operating Agreement is intended to and does s… | 아님 | text | 1.76 |
+| body[21] | [REGISTERED AGENT] | 아님 | text | 0.12 |
+| body[22] | The registered agent may be changed by Members hol… | 아님 | text | 0.69 |
+| body[159] | In addition, the Manager(s) shall have the powers … | 아님 | text | 0.89 |
+| body[178] | In addition, if established, the Executive Committ… | 아님 | text | 1.05 |
+| body[286] | IN WITNESS WHEREOF, the parties to this Operating … | 아님 | text | 0.90 |
+| body[290] | MEMBERS: | 아님 | text | 0.05 |
+| body[293] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[296] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[300] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[305] | As of the day of ⇥⇥⇥, the following is a list of M… | 아님 | text | 0.48 |
+| body[307] | NAME: ⇥⇥⇥⇥⇥ADDRESS: | 아님 | quote | 0.12 |
+| body[324] | Authorized by Member(s) to provide this Member Lis… | 아님 | text | 0.50 |
+| body[327] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[335] | Pursuant to Article 3 of the Articles of Organizat… | 아님 | text | 1.67 |
+| body[337] | NAME: ⇥⇥ ⇥⇥⇥CONTRIBUTION ⇥⇥OWNERSHIP | 아님 | text | 0.24 |
+| body[338] | INTEREST | 아님 | quote | 0.05 |
+| body[344] | SIGNED AND AGREED this_____ day of ⇥⇥⇥⇥. | 아님 | text | 0.26 |
+| body[346] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[349] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[352] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[355] | Signature⇥⇥⇥⇥⇥⇥Printed/Typed Name | 아님 | text | 0.22 |
+| body[359] | Re: [client/matter name] | 아님 | text | 0.16 |
+| body[360] | Effective [date], [departing lawyer] will leave LA… | 아님 | text | 0.90 |
+| body[361] | [Departing lawyer] was providing services to you o… | 아님 | text | 2.82 |
+| body[362] | If you wish to have [departing lawyer] or a new la… | 아님 | text | 1.25 |
+| body[363] | [If applicable: Any retained/unspent fees or costs… | 아님 | text | 1.18 |
+| body[364] | Please advise [departing lawyer] and us in writing… | 아님 | text | 2.24 |
+| body[365] | Yours truly, | 아님 | text | 0.08 |
+| body[367] | [for the firm] | 아님 | text | 0.09 |
+| body[369] | [ ] I wish my file to stay with LAW FIRM, LLC. | 아님 | text | 0.30 |
+| body[370] | [ ] I wish my file and trust account balance to be… | 아님 | text | 0.61 |
+| body[371] | [ ] I will retain new counsel and have them contac… | 아님 | text | 0.65 |
+| body[374] | For the Client | 아님 | text | 0.09 |
+
+#### B-4 · head:article · sz=24 b=1 c=1 u=0 · 구성원 11 · 확정 0 · 약함 0 · 아님 11
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[11] | ARTICLE 1 | 아님 | text | 0.06 |
+| body[31] | ARTICLE 2 | 아님 | text | 0.06 |
+| body[116] | ARTICLE 3 | 아님 | text | 0.06 |
+| body[123] | ARTICLE 4 | 아님 | text | 0.06 |
+| body[129] | ARTICLE 5 | 아님 | text | 0.06 |
+| body[138] | ARTICLE 6 | 아님 | text | 0.06 |
+| body[186] | ARTICLE 7 | 아님 | text | 0.06 |
+| body[192] | ARTICLE 8 | 아님 | text | 0.06 |
+| body[200] | ARTICLE 9 | 아님 | text | 0.06 |
+| body[251] | ARTICLE 10 | 아님 | text | 0.07 |
+| body[264] | ARTICLE 11 | 아님 | text | 0.07 |
+
+#### B-5 · dot:2 · sz=24 b=0 c=0 u=0 · 구성원 66 · 확정 18 · 약함 0 · 아님 48 · **갈림**
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[13] | 1.1⇥Formation. On the Effective Date, the Manager … | 아님 | text | 5.27 |
+| body[14] | 1.2⇥Name. | 확정 | heading | 0.06 |
+| body[18] | 1.3 ⇥Purpose. The purpose of LAW FIRM is to engage… | 아님 | text | 1.36 |
+| body[19] | 1.4 ⇥Office. LAW FIRM shall maintain a principal b… | 아님 | text | 2.24 |
+| body[20] | 1.5 ⇥Registered Agent. LAW FIRM shall maintain a r… | 확정 | heading | 0.83 |
+| body[23] | 1.6 ⇥Term. LAW FIRM shall continue operation now a… | 확정 | heading | 0.85 |
+| body[24] | 1.7⇥Title to Property. | 확정 | heading | 0.14 |
+| body[28] | 1.8⇥Names and Addresses of Members. The present Me… | 확정 | heading | 0.80 |
+| body[29] | 1.9 ⇥Admission of Additional Members. Additional M… | 아님 | text | 5.59 |
+| body[34] | 2.1⇥License; Rules of Professional Conduct. | 아님 | text | 0.28 |
+| body[40] | 2.2⇥Devotion of Time. | 아님 | text | 0.14 |
+| body[46] | 2.3⇥Outside Affiliations. Members may serve as off… | 아님 | text | 5.34 |
+| body[47] | 2.4⇥Restrictions on Member’s Authority. A Member o… | 아님 | text | 1.52 |
+| body[56] | 2.5⇥Limited Authorization to Purchase or Lease. No… | 아님 | text | 1.63 |
+| body[62] | 2.6⇥Confidentiality. | 아님 | text | 0.13 |
+| body[68] | 2.7⇥Member Meetings. | 아님 | text | 0.13 |
+| body[84] | 2.8⇥Decisions by Members. Whenever in this Operati… | 아님 | text | 2.63 |
+| body[110] | 2.9⇥Limitation of Liability. The personal liabilit… | 아님 | text | 1.36 |
+| body[112] | 2.10⇥Right to Review Books and Records. Any Member… | 아님 | text | 1.89 |
+| body[113] | 2.11 ⇥Income and Gifts Received. Each Member shall… | 아님 | text | 3.67 |
+| body[114] | 2.12⇥Reporting of Misconduct. Unless prohibited by… | 아님 | text | 2.62 |
+| body[118] | 3.1 ⇥Initial Contributions. The initial capitaliza… | 아님 | text | 1.18 |
+| body[119] | 3.2 ⇥Additional Contributions. No existing Member … | 아님 | text | 1.56 |
+| body[120] | 3.3 ⇥No Interest on Capital Contributions. Members… | 아님 | text | 1.56 |
+| body[121] | 3.4⇥Extraordinary Losses. Uninsured losses of LAW … | 아님 | text | 4.03 |
+| body[125] | 4.1 ⇥Profits/Losses. For financial accounting and … | 아님 | text | 2.48 |
+| body[126] | 4.2 ⇥Distributions. The Members shall determine an… | 아님 | text | 2.80 |
+| body[127] | 4.3 ⇥No Right to Demand Return of Capital. No Memb… | 아님 | text | 1.42 |
+| body[131] | 5.1⇥Indemnification of Persons Acting for Firm. | 확정 | heading | 0.31 |
+| body[135] | 5.2⇥Additional Indemnification for Members. In add… | 아님 | text | 3.99 |
+| body[136] | 5.3⇥Limitation on Indemnification. Unless all Memb… | 아님 | text | 1.84 |
+| body[140] | 6.1 ⇥Managers of LAW FIRM. There is established th… | 아님 | text | 2.46 |
+| body[161] | 6.2⇥Initial Managers. The initial Manager of LAW F… | 아님 | text | 1.54 |
+| body[162] | 6.3⇥Disagreement among Managers. If there are mult… | 아님 | text | 2.46 |
+| body[163] | 6.4⇥Executive Committee. The Members holding a maj… | 아님 | text | 5.61 |
+| body[183] | 6.5⇥Firm Administrator. The Managers shall have th… | 아님 | text | 3.01 |
+| body[184] | 6.6⇥Vacancies. Should there be no Manager, or a va… | 아님 | text | 2.75 |
+| body[188] | 7.1 ⇥Organization Expenses. All expenses incurred … | 아님 | text | 1.07 |
+| body[189] | 7.2 ⇥Salary. No salary will be paid to a Member fo… | 아님 | text | 1.63 |
+| body[190] | 7.3 ⇥Legal and Accounting Services. LAW FIRM may o… | 아님 | text | 2.93 |
+| body[195] | 8.1 ⇥Method of Accounting. LAW FIRM will use the c… | 아님 | text | 1.28 |
+| body[196] | 8.2 ⇥Fiscal Year; Taxable Year. The fiscal year an… | 확정 | heading | 0.67 |
+| body[197] | 8.3 ⇥Capital Accounts. As necessary, LAW FIRM will… | 아님 | text | 1.15 |
+| body[198] | 8.4 ⇥Banking. All funds of LAW FIRM will be deposi… | 아님 | text | 1.29 |
+| body[203] | 9.0⇥Definitions. | 확정 | heading | 0.10 |
+| body[206] | 9.1 ⇥Sale or Encumbrance Prohibited. | 확정 | heading | 0.24 |
+| body[209] | 9.2⇥Expulsion for Cause. Members of LAW FIRM may v… | 아님 | text | 2.48 |
+| body[220] | 9.3 ⇥Death, Incompetency, or Bankruptcy of Member. | 확정 | heading | 0.33 |
+| body[224] | 9.4 ⇥Withdrawal of Members. | 확정 | heading | 0.18 |
+| body[228] | 9.5⇥Procedures for Member Departure. Except to the… | 아님 | text | 1.32 |
+| body[235] | 9.6⇥Return of Capital and Payment of Profits to De… | 확정 | heading | 0.43 |
+| body[239] | 9.7⇥Division of Fees Received After Departure. | 확정 | heading | 0.30 |
+| body[245] | 9.8⇥Limitation on Obligations to Departing Members… | 아님 | text | 3.63 |
+| body[246] | 9.9⇥Demotion of Members. | 확정 | heading | 0.16 |
+| body[253] | 10.1 ⇥Dissolution. LAW FIRM will be dissolved when… | 확정 | heading | 0.51 |
+| body[257] | 10.2 ⇥Winding Up. On the dissolution of LAW FIRM t… | 아님 | text | 4.30 |
+| body[266] | 11.1 ⇥Amendments. Amendments to this Operating Agr… | 아님 | text | 1.73 |
+| body[267] | 11.2 ⇥Governing Law. This Operating Agreement and … | 아님 | text | 1.61 |
+| body[268] | 11.3 ⇥Entire Agreement; Modification. | 확정 | heading | 0.24 |
+| body[272] | 11.4⇥Arbitration and Pre-Arbitration Dispute Resol… | 확정 | heading | 0.37 |
+| body[278] | 11.5⇥Dispute: Venue and Confidentiality. | 확정 | heading | 0.26 |
+| body[281] | 11.6 ⇥Attorney Fees. In the event of any arbitrati… | 아님 | text | 4.52 |
+| body[282] | 11.7 ⇥Further Effect. The parties agree to execute… | 아님 | text | 1.84 |
+| body[283] | 11.8 ⇥Severability. If any term or provision of th… | 아님 | text | 2.61 |
+| body[284] | 11.9 ⇥Captions. The captions used in this Operatin… | 아님 | text | 1.42 |
+| body[285] | 11.10 ⇥Notices. All notices required to be given b… | 아님 | text | 5.11 |
+
+#### B-6 · dot:3 · sz=24 b=0 c=0 u=0 · 구성원 88 · 확정 16 · 약함 0 · 아님 72 · **갈림**
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[15] | 1.2.1⇥The business of LAW FIRM will be conducted u… | 아님 | text | 1.59 |
+| body[16] | 1.2.2⇥So long as LAW FIRM is engaged in the practi… | 아님 | text | 1.52 |
+| body[17] | 1.2.3⇥Unless it is a violation of the [ORGANIZING … | 아님 | text | 2.58 |
+| body[25] | 1.7.1⇥Title to all real and personal property, tan… | 아님 | text | 2.74 |
+| body[26] | 1.7.2⇥Each Member’s interest in LAW FIRM shall be … | 확정 | heading | 0.56 |
+| body[27] | 1.7.3⇥Nothing in this Operating Agreement shall co… | 아님 | text | 2.67 |
+| body[36] | 2.1.1⇥Each Member shall maintain proper, active li… | 아님 | text | 2.05 |
+| body[38] | 2.1.2⇥If a Member becomes aware that he or she doe… | 아님 | text | 2.69 |
+| body[42] | 2.2.1⇥Unless expressly authorized in writing by Me… | 아님 | text | 1.57 |
+| body[44] | 2.2.2⇥If Member receives wages or compensation fro… | 아님 | text | 1.99 |
+| body[48] | 2.4.1⇥Open or close a bank account or savings and … | 확정 | heading | 0.76 |
+| body[49] | 2.4.2⇥Sell, transfer, or pledge any asset of LAW F… | 확정 | heading | 0.35 |
+| body[50] | 2.4.3⇥Issue a guaranty or agree in the name of LAW… | 확정 | heading | 0.59 |
+| body[51] | 2.4.4⇥Agree to share a fee with any lawyer not a M… | 확정 | heading | 0.61 |
+| body[52] | 2.4.5⇥Agree to pay or provide compensation of any … | 아님 | text | 1.04 |
+| body[53] | 2.4.6⇥Lease or sell any real or personal property … | 아님 | text | 1.45 |
+| body[54] | 2.4.7⇥Contract for the purchase or lease of, or pu… | 아님 | text | 1.13 |
+| body[58] | 2.5.1⇥Contract for the purchase or lease of, or pu… | 아님 | text | 2.05 |
+| body[60] | 2.5.2⇥Contract for the purchase or lease of, or pu… | 아님 | text | 2.46 |
+| body[64] | 2.6.1⇥All Members shall maintain in confidence all… | 아님 | text | 8.46 |
+| body[66] | 2.6.2⇥For purposes of this Operating Agreement, Co… | 아님 | text | 7.17 |
+| body[70] | 2.7.1⇥The Members shall meet at minimum on an annu… | 아님 | text | 1.08 |
+| body[72] | 2.7.2⇥Members shall receive reasonable notice of a… | 아님 | text | 2.06 |
+| body[74] | 2.7.3.⇥Unless Members holding a majority of owners… | 아님 | text | 1.78 |
+| body[76] | 2.7.4⇥Unless all Members agree otherwise, a Member… | 아님 | text | 1.13 |
+| body[82] | 2.7.7⇥Failure of the Members to have quorum at a M… | 아님 | text | 2.70 |
+| body[86] | 2.8.1⇥Except as expressly stated in this Operating… | 아님 | text | 1.22 |
+| body[94] | 2.8.2⇥The Members shall have exclusive power, upon… | 아님 | quote | 0.90 |
+| body[132] | 5.1.1⇥Except as provided in Article 5.1.2 and Arti… | 아님 | text | 3.99 |
+| body[133] | 5.1.2 ⇥LAW FIRM and its Members shall have no duty… | 아님 | text | 3.27 |
+| body[134] | 5.1.3⇥ For purposes of this Article 5.1, including… | 아님 | text | 2.35 |
+| body[141] | 6.1.1.⇥The Manager(s) shall be responsible for the… | 확정 | heading | 0.80 |
+| body[160] | 6.1.2⇥If the firm employs a Firm Administrator as … | 아님 | text | 3.65 |
+| body[164] | 6.4.1⇥Except where Members holding a majority of t… | 확정 | heading | 0.92 |
+| body[179] | 6.4.2⇥In addition to the powers and responsibiliti… | 확정 | heading | 0.93 |
+| body[204] | 9.0.1⇥In Article 9, the term “Departing Member” re… | 아님 | text | 1.17 |
+| body[205] | 9.0.2⇥In Article 9, the term “Departing Member’s n… | 아님 | text | 2.00 |
+| body[207] | 9.1.1⇥Except as otherwise permitted in this Operat… | 아님 | text | 3.28 |
+| body[208] | 9.1.2⇥Where a Member is permitted to transfer memb… | 아님 | text | 1.34 |
+| body[210] | 9.2.1⇥Violation of [ORGANIZING STATE’S] Rule of Pr… | 확정 | heading | 0.91 |
+| body[211] | 9.2.2⇥Engaging in conduct that, in the opinion of … | 아님 | quote | 1.99 |
+| body[212] | 9.2.3⇥Failing to maintain a license to practice in… | 아님 | quote | 1.81 |
+| body[213] | 9.2.4⇥Engaging in conduct that causes the highest … | 확정 | heading | 0.90 |
+| body[214] | 9.2.5⇥Engaging in conduct that injures the profess… | 확정 | heading | 0.59 |
+| body[215] | 9.2.6⇥Becoming insolvent or a debtor in bankruptcy… | 아님 | quote | 1.91 |
+| body[216] | 9.2.7⇥Committing a material breach of this Operati… | 확정 | heading | 0.41 |
+| body[217] | 9.2.8⇥Habitually failing to attend to the business… | 아님 | quote | 1.61 |
+| body[218] | 9.2.9⇥Failing to file federal, state, or local tax… | 아님 | quote | 1.47 |
+| body[219] | 9.2.10⇥Misconduct or negligence resulting in a mat… | 아님 | quote | 1.14 |
+| body[221] | 9.3.1⇥Upon the death, adjudicated incompetence, or… | 아님 | text | 3.36 |
+| body[222] | 9.3.2⇥Any transfer of Economic Rights pursuant to … | 아님 | text | 1.77 |
+| body[223] | 9.3.3⇥Following any transfer of only the Economic … | 아님 | text | 3.12 |
+| body[225] | 9.4.1⇥If a Member seeks to withdraw from LAW FIRM … | 아님 | text | 1.80 |
+| body[226] | 9.4.2⇥Specifically, unless the withdrawing Member’… | 아님 | text | 1.63 |
+| body[227] | 9.4.3⇥A withdrawing Member shall remain associated… | 아님 | text | 3.05 |
+| body[229] | 9.5.1⇥Within fifteen business days of notice of th… | 아님 | text | 6.12 |
+| body[230] | 9.5.2⇥Unless the Departing Member and LAW FIRM agr… | 아님 | text | 3.06 |
+| body[231] | 9.5.3⇥After the notice provided in Article 9.5.2, … | 아님 | text | 3.80 |
+| body[232] | 9.5.4⇥A Departing Member shall have an obligation … | 아님 | text | 5.01 |
+| body[233] | 9.5.5⇥The Departing Member shall be responsible fo… | 아님 | text | 5.62 |
+| body[234] | 9.5.6⇥Where a Member’s interests terminate under A… | 아님 | text | 3.41 |
+| body[236] | 9.6.1⇥A Departing Member who complies with his or … | 아님 | text | 5.23 |
+| body[237] | 9.6.2⇥A Departing Member’s failure to satisfy all … | 아님 | text | 2.96 |
+| body[238] | 9.6.3⇥Any right of repayment under Article 9.6.1 s… | 아님 | text | 1.63 |
+| body[240] | 9.7.1⇥This Article 9.7 is intended to govern divis… | 아님 | text | 5.31 |
+| body[241] | 9.7.2⇥Unless LAW FIRM and Departing Member agree o… | 아님 | text | 4.13 |
+| body[242] | 9.7.3⇥If either LAW FIRM or the Departing Member (… | 아님 | text | 4.44 |
+| body[243] | 9.7.4⇥For purposes of resolving a dispute regardin… | 아님 | text | 2.09 |
+| body[244] | 9.7.5⇥Until such resolution of the dispute as prov… | 아님 | text | 4.77 |
+| body[247] | 9.9.1⇥A Member may be demoted and removed from the… | 아님 | text | 2.30 |
+| body[248] | 9.9.2⇥A former Member demoted and removed from Mem… | 아님 | text | 2.01 |
+| body[249] | 9.9.3⇥Unless Members holding a majority of the own… | 아님 | text | 5.75 |
+| body[254] | 10.1.1 Sale, transfer, or other disposition of all… | 확정 | heading | 0.65 |
+| body[255] | 10.1.2 The unanimous agreement of all of the Membe… | 확정 | heading | 0.37 |
+| body[256] | 10.1.3 Operation of law effecting dissolution. | 확정 | heading | 0.30 |
+| body[258] | 10.2.1 To the payment and discharge of the expense… | 아님 | text | 1.03 |
+| body[259] | 10.2.2 To the payment and discharge of any LAW FIR… | 아님 | text | 1.02 |
+| body[260] | 10.2.3 To Members in the amount of their respectiv… | 아님 | text | 1.88 |
+| body[269] | 11.3.1⇥This Operating Agreement constitutes the en… | 아님 | text | 2.50 |
+| body[270] | 11.3.2 On its effective date, this Operating Agree… | 확정 | heading | 0.86 |
+| body[271] | 11.3.3⇥No modification or amendment of any provisi… | 아님 | text | 1.04 |
+| body[273] | 11.4.1⇥Before any arbitration, claim, lawsuit, or … | 아님 | text | 2.80 |
+| body[274] | 11.4.2⇥Any Member receiving notice under Article 1… | 아님 | text | 1.25 |
+| body[275] | 11.4.3⇥ Any in-person meeting requested under Arti… | 아님 | text | 1.36 |
+| body[276] | 11.4.4⇥If the parties cannot resolve a dispute rel… | 아님 | text | 9.20 |
+| body[277] | 11.4.5⇥By agreeing to be a Member in LAW FIRM a pe… | 아님 | text | 3.63 |
+| body[279] | 11.5.1⇥Any claim, lawsuit, or other action arising… | 아님 | text | 4.10 |
+| body[280] | 11.5.2⇥Any Member who files any arbitration, claim… | 아님 | text | 3.11 |
+
+#### B-7 · auto:2 · sz=24 b=0 c=0 u=0 · 구성원 2 · 확정 0 · 약함 0 · 아님 2
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[78] | Members holding a majority of the ownership intere… | 아님 | list_item | 2.41 |
+| body[80] | Members holding a majority of the ownership intere… | 아님 | list_item | 2.52 |
+
+#### B-8 · num:other · sz=24 b=0 c=0 u=0 · 구성원 39 · 확정 0 · 약함 0 · 아님 39
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[88] | (a)⇥Elect the Manager(s) of LAW FIRM; | 아님 | quote | 0.24 |
+| body[89] | (b)⇥Require capital contributions from the Members… | 아님 | quote | 0.33 |
+| body[90] | (c)⇥Require personal guarantees of the Members to … | 아님 | quote | 0.62 |
+| body[91] | (d)⇥Sell, transfer, or pledge any asset of LAW FIR… | 아님 | quote | 0.72 |
+| body[92] | (e)⇥Lease, transfer or sell any real or personal p… | 아님 | quote | 0.93 |
+| body[93] | (f)⇥Be acquired by or merge with another law firm. | 아님 | quote | 0.33 |
+| body[142] | (a)⇥Preside over all Member meetings; | 아님 | quote | 0.24 |
+| body[143] | (b)⇥Appoint, remove, and supervise officers to fac… | 아님 | quote | 1.12 |
+| body[144] | (c)⇥Supervise the practice of LAW FIRM among its p… | 아님 | quote | 0.63 |
+| body[145] | (d)⇥Supervise all firm committees; | 아님 | quote | 0.22 |
+| body[146] | (e)⇥Monitor the financial performance of the firm,… | 아님 | quote | 0.84 |
+| body[147] | (f)⇥Supervise and assure compliance with all firm … | 아님 | quote | 0.48 |
+| body[148] | (g)⇥Assure that the firm operates in compliance wi… | 아님 | quote | 0.67 |
+| body[149] | (h)⇥Supervise the use and monitoring of law firm p… | 아님 | quote | 0.84 |
+| body[150] | (i)⇥Appoint, remove, and supervise a Firm Administ… | 아님 | quote | 0.99 |
+| body[151] | (j)⇥Appoint, remove, and supervise the recruiting,… | 아님 | quote | 1.36 |
+| body[152] | (k)⇥Schedule and coordinate all intrafirm meetings… | 아님 | quote | 0.86 |
+| body[153] | (l)⇥Approve agreements to share a contingency fee … | 아님 | quote | 0.69 |
+| body[154] | (m)⇥Agree to pay or provide compensation of any so… | 아님 | quote | 2.18 |
+| body[155] | (n)⇥Open and close bank accounts, brokerage accoun… | 아님 | quote | 0.87 |
+| body[156] | (o)⇥Sell, transfer, or pledge any asset of LAW FIR… | 아님 | quote | 1.43 |
+| body[157] | (p)⇥Lease, transfer or sell any real or personal p… | 아님 | quote | 1.65 |
+| body[158] | (q)⇥Supervise the evaluation and professional deve… | 아님 | quote | 0.50 |
+| body[165] | (a)⇥Approve the Managers’ selection of persons to … | 아님 | quote | 1.14 |
+| body[166] | (b)⇥Establish the firm’s overall strategy, and ove… | 아님 | quote | 0.88 |
+| body[167] | (c)⇥Establish the firm calendar, including setting… | 아님 | quote | 0.75 |
+| body[168] | (d)⇥Establish firm committees other than the Execu… | 아님 | quote | 0.42 |
+| body[169] | (e)⇥Have oversight over the Managers and through t… | 아님 | quote | 0.84 |
+| body[170] | (f)⇥Promulgate all firm policies and procedures; | 아님 | quote | 0.31 |
+| body[171] | (g)⇥Receive, handle, and as appropriate distribute… | 아님 | quote | 1.14 |
+| body[172] | (h)⇥Set compensation including salary and bonuses … | 아님 | quote | 0.78 |
+| body[173] | (i)⇥Determine how to respond to any extraordinary … | 아님 | quote | 1.41 |
+| body[174] | (j)⇥Oversee, either directly or through a designee… | 아님 | quote | 1.18 |
+| body[175] | (k)⇥Sell, transfer, or pledge any asset of LAW FIR… | 아님 | quote | 0.80 |
+| body[176] | (l)⇥Lease, transfer or sell any real or personal p… | 아님 | quote | 1.00 |
+| body[177] | (m)⇥Oversee the monitoring of the financial perfor… | 아님 | quote | 0.44 |
+| body[180] | (a)⇥Admit a lawyer as a non-Member into an existin… | 아님 | quote | 0.44 |
+| body[181] | (b)⇥Expel any non-Member lawyer; and | 아님 | quote | 0.24 |
+| body[182] | (c)⇥Retain professional advisors and others to ass… | 아님 | quote | 0.75 |
+
+#### B-9 · auto:0 · sz=24 b=0 c=0 u=0 · 구성원 7 · 확정 0 · 약함 0 · 아님 7
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[96] | Admit new Members to LAW FIRM as provided in Artic… | 아님 | list_item | 0.37 |
+| body[98] | Issue new ownership interests to an existing Membe… | 아님 | list_item | 1.58 |
+| body[100] | Except as otherwise provided in Article 9, demote … | 아님 | list_item | 0.54 |
+| body[102] | Remove a Manager or person from the Executive Comm… | 아님 | list_item | 0.58 |
+| body[104] | Change the name of the law firm; | 아님 | list_item | 0.21 |
+| body[106] | Voluntarily dissolve the law firm; or | 아님 | list_item | 0.24 |
+| body[108] | Amend or replace this Operating Agreement. | 아님 | list_item | 0.27 |
+
+#### B-10 · auto:1 · sz=24 b=0 c=0 u=0 · 구성원 2 · 확정 0 · 약함 0 · 아님 2
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[261] | Continuation Upon Loss of Final Member. If a termi… | 아님 | list_item | 3.97 |
+| body[262] | Claims for Unfinished Business. LAW FIRM on behalf… | 아님 | list_item | 3.39 |
+
+#### B-11 · none · sz=24 b=1 c=0 u=0 · 구성원 1 · 확정 0 · 약함 0 · 아님 1
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[368] | Instructions | 아님 | text | 0.08 |
+
+## ⑤ 00_test/sample/sample.docx
+
+본문 중위 36 · 구성원 18 · 선언 1 (꼴 밖) · 글자 없음 14 (꼴 밖)
+
+### ⑤ A — 꼴 5
+
+#### A-1 · dot:1 · sz=22 b=1 c=0 u=0 sp=- · 구성원 3 · 확정 3 · 약함 0 · 아님 0
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[6] | 1. 연구 배경 | 확정 | heading | 0.22 |
+| body[21] | 2. 연구 목적 | 확정 | heading | 0.22 |
+| body[28] | 3. 크루아상 구조 설계 Process 및 개발 전략 | 확정 | heading | 0.81 |
+
+#### A-2 · none · sz=22 b=0 c=0 u=0 sp=- · 구성원 7 · 확정 0 · 약함 0 · 아님 7
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[7] | 국제 미식제과연합에서 새로운 베이킹 평가 규격이 도입됨에 따라 크루아상의 바삭함(CrC) … | 아님 | text | 5.61 |
+| body[8] | OBP 기준에 따르면 2020년부터 페이스트리당 잔여 열량을 102 kcal(14°C 기준… | 아님 | text | 9.22 |
+| body[13] | *식감 환산은 베이킹 표준연구소 공인 환산식 준용 | 아님 | text | 0.75 |
+| body[14] | *식감과 바삭함 관련 환산식은 문헌 조사를 통해 확인하였으며, 반죽 CrC 10% 저감 시… | 아님 | text | 2.56 |
+| body[16] | 이러한 규제 변화에 발맞춰 당사에서는 2년 선행 연구로서 항공 기내식 공급사 요구 규격 중… | 아님 | text | 9.03 |
+| body[29] | 정상 대기압 포장 상태와 무중력 진공(Zero-Gravity, Flat) 노출 상태에서의 … | 아님 | text | 4.92 |
+| body[33] | 다음과 같이 계산할 수 있다. | 아님 | text | 0.44 |
+
+#### A-3 · none · sz=22 b=0 c=1 u=0 sp=- · 구성원 3 · 확정 0 · 약함 0 · 아님 3
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[11] | Table 1. CO2 배출량과 자동차 연비 그리고 타이어 LRR | 아님 | caption | 1.00 |
+| body[18] | Table 2. 차세대 저열량 초경량 크루아상 중장기 개발 목표 (225g/45-Layer… | 아님 | caption | 1.50 |
+| body[30] | Table 3. 다층 배합 Layout 설계 전략 | 아님 | caption | 0.75 |
+
+#### A-4 · auto:0 · sz=22 b=0 c=0 u=0 sp=- · 구성원 4 · 확정 0 · 약함 0 · 아님 4
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[23] | 초경량화 및 CrC A 등급 달성 우주 정거장용 크루아상 개발 | 아님 | list_item | 0.94 |
+| body[24] | 경량화에 따른 트레이드오프(Trade-off)인 무중력 환경 내 섭취 내구성(ZG 부스러기… | 아님 | list_item | 1.58 |
+| body[25] | 크러스트 곡률(Profile) 및 다층 적층 구조, 버터 점탄성 물성 설계 기술 개발 | 아님 | list_item | 1.31 |
+| body[26] | 신규 고분자 버터-도우 래미네이션 공정 설계 표준 프로세스 제안 | 아님 | list_item | 0.97 |
+
+#### A-5 · num:other · sz=22 b=0 c=0 u=0 sp=- · 구성원 1 · 확정 0 · 약함 0 · 아님 1
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[34] | 산) | 아님 | formula | 0.06 |
+
+### ⑤ B — 꼴 5
+
+#### B-1 · dot:1 · sz=22 b=1 c=0 u=0 · 구성원 3 · 확정 3 · 약함 0 · 아님 0
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[6] | 1. 연구 배경 | 확정 | heading | 0.22 |
+| body[21] | 2. 연구 목적 | 확정 | heading | 0.22 |
+| body[28] | 3. 크루아상 구조 설계 Process 및 개발 전략 | 확정 | heading | 0.81 |
+
+#### B-2 · none · sz=22 b=0 c=0 u=0 · 구성원 7 · 확정 0 · 약함 0 · 아님 7
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[7] | 국제 미식제과연합에서 새로운 베이킹 평가 규격이 도입됨에 따라 크루아상의 바삭함(CrC) … | 아님 | text | 5.61 |
+| body[8] | OBP 기준에 따르면 2020년부터 페이스트리당 잔여 열량을 102 kcal(14°C 기준… | 아님 | text | 9.22 |
+| body[13] | *식감 환산은 베이킹 표준연구소 공인 환산식 준용 | 아님 | text | 0.75 |
+| body[14] | *식감과 바삭함 관련 환산식은 문헌 조사를 통해 확인하였으며, 반죽 CrC 10% 저감 시… | 아님 | text | 2.56 |
+| body[16] | 이러한 규제 변화에 발맞춰 당사에서는 2년 선행 연구로서 항공 기내식 공급사 요구 규격 중… | 아님 | text | 9.03 |
+| body[29] | 정상 대기압 포장 상태와 무중력 진공(Zero-Gravity, Flat) 노출 상태에서의 … | 아님 | text | 4.92 |
+| body[33] | 다음과 같이 계산할 수 있다. | 아님 | text | 0.44 |
+
+#### B-3 · none · sz=22 b=0 c=1 u=0 · 구성원 3 · 확정 0 · 약함 0 · 아님 3
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[11] | Table 1. CO2 배출량과 자동차 연비 그리고 타이어 LRR | 아님 | caption | 1.00 |
+| body[18] | Table 2. 차세대 저열량 초경량 크루아상 중장기 개발 목표 (225g/45-Layer… | 아님 | caption | 1.50 |
+| body[30] | Table 3. 다층 배합 Layout 설계 전략 | 아님 | caption | 0.75 |
+
+#### B-4 · auto:0 · sz=22 b=0 c=0 u=0 · 구성원 4 · 확정 0 · 약함 0 · 아님 4
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[23] | 초경량화 및 CrC A 등급 달성 우주 정거장용 크루아상 개발 | 아님 | list_item | 0.94 |
+| body[24] | 경량화에 따른 트레이드오프(Trade-off)인 무중력 환경 내 섭취 내구성(ZG 부스러기… | 아님 | list_item | 1.58 |
+| body[25] | 크러스트 곡률(Profile) 및 다층 적층 구조, 버터 점탄성 물성 설계 기술 개발 | 아님 | list_item | 1.31 |
+| body[26] | 신규 고분자 버터-도우 래미네이션 공정 설계 표준 프로세스 제안 | 아님 | list_item | 0.97 |
+
+#### B-5 · num:other · sz=22 b=0 c=0 u=0 · 구성원 1 · 확정 0 · 약함 0 · 아님 1
+
+| 경로 | 글자 앞 50자 | 등급 | 태그 | 길이 ÷ 본문 중위 |
+|---|---|---|---|---|
+| body[34] | 산) | 아님 | formula | 0.06 |
+
