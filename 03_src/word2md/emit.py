@@ -22,6 +22,7 @@ IR₁ ──ℓ (lower.py)──▶ IR₂ ──E (이 모듈)──▶ Markdown
 블록의 줄 머리   문단의 첫 글자 노드 — 줄 머리 표지(`_LEAD`)를 피한다
 표 칸 안        글자 · 코드 — `|` 를 피한다
 강조 런 안      맨 앞 · 맨 뒤 글자 노드의 `*` 열 — 표지와 이어지지 않게 (F-120)
+링크 주소 안    `(` · `)` — 주소가 일찍 닫히거나 닫히지 않게 (F-122)
 ```
 
 글자가 어디서 왔는지는 보지 않는다 — 같은 자리면 같게 피한다. 줄 머리는
@@ -176,6 +177,17 @@ def _starred(text: str, head: bool, tail: bool) -> str:
     return "\\*" * lead + text[lead:len(text) - trail] + "\\*" * trail
 
 
+def _url(url: str) -> str:
+    """링크 주소 — `(` · `)` 를 `\\(` · `\\)` 로 막는다 (F-122).
+
+    CommonMark 는 주소의 짝 없는 `)` 에서 링크를 닫아 나머지를 본문 글자로
+    읽고, 짝 없는 `(` 가 있으면 링크를 닫지 못한다. 짝을 세지 않고 괄호마다
+    막는다 — 짝을 이룬 괄호도 막아도 같게 읽힌다. `\\` 는 문장부호 앞이다
+    (D-143). IR₂ 의 주소는 원문 그대로다 — 막음은 E 의 표기다 (D-122).
+    """
+    return url.replace("(", "\\(").replace(")", "\\)")
+
+
 def _lead(items) -> str:
     """**블록의 줄 머리**에서 시작하는 인라인 열 — 줄 머리 표지를 피한다.
 
@@ -327,15 +339,15 @@ _BLOCK = {
 }
 
 # 인라인 노드를 찍는 규칙 — 블록과 같은 원칙이다. `cell` 은 표 칸 안이라는
-# 위치이고 글자 · 코드만 그것을 본다. 링크 주소 · 수식 · 그림 이름은 피하지
-# 않는다
+# 위치이고 글자 · 코드만 그것을 본다. 링크 주소는 괄호만 막는다 (`_url`).
+# 수식 · 그림 이름은 피하지 않는다
 _INLINE = {
     ir2.Text: lambda node, cell: _text(node.text, cell),
     ir2.Code: lambda node, cell: "`%s`" % _text(node.text, cell),
     ir2.Strong: lambda node, cell: _emphasis(node, cell, "**"),
     ir2.Emph: lambda node, cell: _emphasis(node, cell, "*"),
     ir2.Link: lambda node, cell: "[%s](%s)" % (_inlines(node.inlines, cell),
-                                               node.url),
+                                               _url(node.url)),
     ir2.Image: lambda node, cell: "![%s](%s)" % (node.alt, node.url),
     ir2.FootnoteRef: lambda node, cell: "[^%s]" % node.label,
     ir2.MathInline: lambda node, cell: (("$$%s$$" if node.display else "$%s$")

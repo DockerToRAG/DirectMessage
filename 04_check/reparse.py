@@ -65,7 +65,7 @@ F-80(지금 출력의 비정준 꼴 장부) · F-83.
 | 줄 머리 `##` | 줄 머리 글자가 `##`…`######` + 공백·끝 | 단위 | F-83 |
 | 줄 머리 그 밖 표지 | 줄 머리 글자가 E 가 피하지 않는 블록 표지 (공백 없는 `>` · 가로줄 · 울타리 · HTML) · 각주 정의 글자 머리의 표지. 표지만 있는 줄(`#`·`-`·`N)`)도 이 갈래로 세지만 E 가 막는다 (F-101) | 단위 | 카드 밖 |
 | 줄바꿈 뒤 블록 표지 | 줄바꿈 뒤 줄이 블록을 여는 꼴 | 단위 | F-80 |
-| 링크 주소 꼴 | 링크·그림 주소에 공백 · `<` `>` · 짝 없는 괄호 · 이스케이프 · 엔티티 | 단위 | 카드 밖 |
+| 링크 주소 꼴 | 링크·그림 주소에 공백 · `<` `>` · 이스케이프 · 엔티티. 링크 주소의 괄호는 E 가 막는다 (F-122) | 단위 | 카드 밖 |
 | 줄바꿈 둘레 공백 | 글자의 줄바꿈 앞뒤 · 양 끝에 공백 | 단위 | 카드 밖 |
 | 항목 둘째 블록 | 항목의 둘째 블록이 목록이 아니다 — D-149 뒤로 정준 꼴은 왕복한다 | 단위 | F-80 · Q-94 |
 | 강조 표지의 짝 | 블록 뼈대가 같고, 강조를 풀고 `*` `_` `~` 를 지우면 같다 | 단위 | F-80 (짝 없는 강조) |
@@ -96,6 +96,7 @@ F-80(지금 출력의 비정준 꼴 장부) · F-83.
 E 의 정준형을 정한 결정(D-148 · D-149 · D-158 ③)은 **찍은 글자와 왕복을 함께**
 본다 — IR₂ 하나와 E 가 찍을 글자를 글자로 적는다. D-158 ③ 은 강조 런 안 글자의
 머리 · 꼬리 `*` 를 E 가 막는 꼴이다 (F-110 · F-120 — `**\* x**` · `**x\***`).
+F-122 는 링크 주소의 `(` · `)` 를 E 가 막는 꼴이다 (`[링크](#a\)b)`).
 "항목 둘째 블록" · "항목 안 이음 줄" 갈래의 증인은 D-149 와 그 보강이 그
 꼴(둘째 블록 · 첫 블록의 표)을 정준형으로 만들었으므로 이 쪽으로 옮겼다. 두
 갈래는 E 가 옛 꼴로 돌아갈 때의 어긋남을 세는 자리로 남는다.
@@ -1107,16 +1108,14 @@ def _links(seq, acc=None):
 
 
 def _bad_url(url: str) -> bool:
-    """인라인 링크 `(…)` 안에 그대로 두면 GFM 이 다르게 읽는 주소."""
-    if (re.search(r"[\s<>]", url) or re.search(r"\\[!-/:-@\[-`{-~]", url)
-            or re.search(r"&(?:#[0-9xX]|[A-Za-z][A-Za-z0-9]*;)", url)):
-        return True
-    depth = 0
-    for ch in url:
-        depth += {"(": 1, ")": -1}.get(ch, 0)
-        if depth < 0:
-            return True
-    return depth != 0
+    """인라인 링크 `(…)` 안에 그대로 두면 GFM 이 다르게 읽는 주소.
+
+    괄호는 넣지 않는다 — 링크 주소의 `(` · `)` 는 E 가 막는다 (F-122). 괄호
+    때문에 어긋난 단위는 E 가 막음을 잃은 것이므로 갈래 밖(빨간불)이어야 한다.
+    """
+    return bool(re.search(r"[\s<>]", url)
+                or re.search(r"\\[!-/:-@\[-`{-~]", url)
+                or re.search(r"&(?:#[0-9xX]|[A-Za-z][A-Za-z0-9]*;)", url))
 
 
 def _skeleton(node):
@@ -1582,7 +1581,7 @@ WITNESSES = (
     ("줄바꿈 뒤 블록 표지", _doc(_P(inlines=(_T(text="위\n- 아래"),))),
      {"줄바꿈 뒤 블록 표지": 1}),
     ("링크 주소 꼴",
-     _doc(_P(inlines=(ir2.Link(url="#a)b", inlines=(_T(text="링크"),)),))),
+     _doc(_P(inlines=(ir2.Link(url="#a b", inlines=(_T(text="링크"),)),))),
      {"링크 주소 꼴": 1}),
     ("줄바꿈 둘레 공백", _doc(_P(inlines=(_T(text="위 \n아래"),))),
      {"줄바꿈 둘레 공백": 1}),
@@ -1692,6 +1691,33 @@ STARS = (
      _doc(ir2.BlockQuote(blocks=(_P(inlines=(_S(inlines=(_T(text="* x"),)),
                                             _T(text=" y"))),))),
      "> **\\* x** y"),
+)
+
+# F-122 — 링크 주소의 `(` · `)` 는 **E 가** `\(` · `\)` 로 막는다. 주소의 짝 없는
+# `)` 는 CommonMark 가 링크를 그 자리에서 닫아 나머지가 본문 글자로 읽히고, 짝
+# 없는 `(` 는 링크가 닫히지 않는다. 짝을 이룬 괄호도 막는다 — 짝을 세지 않는다.
+# IR₂ 의 주소는 원문 그대로이고(D-122) 막음은 E 의 표기다. 찍은 글자와 G 의
+# 되읽기를 함께 본다
+_L = ir2.Link
+PARENS = (
+    # 책갈피 이름의 짝 없는 `)` 뒤에 글자가 이어지는 꼴 — 주소가 일찍 닫히면
+    # `_절차)(p. 7)` 이 본문 글자가 된다
+    ("F-122 짝 없는 `)`",
+     _doc(_P(inlines=(_L(url="#_1단계)_절차",
+                         inlines=(_T(text="1단계) 절차"),)),
+                      _T(text="(p. 7)")))),
+     "[1단계) 절차](#_1단계\\)_절차)(p. 7)"),
+    ("F-122 짝 없는 `(`",
+     _doc(_P(inlines=(_L(url="#a(b", inlines=(_T(text="링크"),)),))),
+     "[링크](#a\\(b)"),
+    ("F-122 짝 있는 괄호",
+     _doc(_P(inlines=(_L(url="https://example.com/a_(b)",
+                         inlines=(_T(text="링크"),)),))),
+     "[링크](https://example.com/a_\\(b\\))"),
+    ("F-122 괄호 없는 주소",
+     _doc(_P(inlines=(_L(url="https://example.com/a",
+                         inlines=(_T(text="링크"),)),))),
+     "[링크](https://example.com/a)"),
 )
 
 # 인용 가드 (F-79 순서). 넣는 글자와 기댓값을 **따로 글자로 적는다**
@@ -1909,7 +1935,7 @@ def witness():
         seen = {k: v for k, v in got.count.items() if v}
         if got.broken or seen != want:
             bad.append("%s — %s (기대 %s)" % (name, seen or got.broken, want))
-    for name, document, want in LATE + SECOND + STARS:
+    for name, document, want in LATE + SECOND + STARS + PARENS:
         shown = printed(document.blocks[0])
         if shown != want:
             bad.append("%s — E 가 %r 를 찍는다 (기대 %r)" % (name, shown, want))
@@ -2025,9 +2051,9 @@ def main(argv=()) -> int:
     rc |= bool(+shape) and not argv
     print()
     print("── 합성 증인 (코퍼스 수에 넣지 않는다) — %d개 + D-148 %d개 + D-149 %d개 "
-          "+ F-120 %d개 + 절 트리 %d개 + 절 트리 제품 증인 + 인용 가드 + 머리글 "
-          "없음 제품 증인 ──"
-          % (len(WITNESSES), len(LATE), len(SECOND), len(STARS),
+          "+ F-120 %d개 + F-122 %d개 + 절 트리 %d개 + 절 트리 제품 증인 + 인용 "
+          "가드 + 머리글 없음 제품 증인 ──"
+          % (len(WITNESSES), len(LATE), len(SECOND), len(STARS), len(PARENS),
              len(_outline_witnesses())))
     bad = witness()
     for line in bad:
@@ -2036,7 +2062,8 @@ def main(argv=()) -> int:
         print("합성 증인 통과 — 정준 꼴 0 · 갈래 꼴은 그 갈래 하나 · 갈래 밖 꼴은 "
               "갈래 밖 · D-148 하위 목록 앞 빈 줄과 왕복 · D-149 둘째 블록 앞 "
               "빈 줄 · 들여쓰기 · 첫 블록의 표 들여쓰기와 왕복 · F-120 강조 안 머리 · "
-              "꼬리 `*` 의 막음과 왕복 · 절 트리 갈래는 그 갈래 "
+              "꼬리 `*` 의 막음과 왕복 · F-122 링크 주소 `(` · `)` 의 막음과 "
+              "왕복 · 절 트리 갈래는 그 갈래 "
               "하나 · 제품 증인의 제목 줄 · 인용 줄 `> \\* * * *` · "
               "머리글 없음 — 출력이 첫 본문 블록부터")
     return 1 if rc or bad else 0

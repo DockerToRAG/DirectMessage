@@ -49,7 +49,8 @@ E 는 글자 속 `$` 와 블록 안 줄바꿈 뒤의 `>` 를 피하지 않으므
 검사기 `invariants.py` 의 증인 ⑥⑦⑧ 로 옮겼다 (Q-109). 거름을 파트 머리로
 바꾼 뒤(Q-97) 이 검사가 초록이 됐고, 그 거름을 지키는 증인 하나를 여기 둔다
 (`witness`). 수식 · 인용 표지를 E 가 낸 자리로만 걷어내는 것은 증인
-`witness_marks` 가 지킨다 (Q-50).
+`witness_marks` 가 지킨다 (Q-50). 링크 주소 안의 막은 괄호(`\)`)까지 주소로
+걷어내는 것은 증인 `witness_links` 가 지킨다 (F-122 · Q-138).
 
 ## 머리말·꼬리말·메모는 대상이 아니다 — **의도한 손실이다** (D-140)
 
@@ -159,8 +160,10 @@ _MARK = re.compile(r"\*{1,3}|`|~~")
 # 표지의 **문장부호 앞**에 둔다 (F-81 · D-143). 숫자 뒤의 것만 되돌린다 —
 # 그 자리 밖의 `\.` · `\)` 는 Emitter 가 더하지 않으므로 글자로 둔다 (F-86)
 _ESCAPED = re.compile(r"\\([|#>*+\-\[\]])|(?<=\d)\\([.)])")
-# Emitter 가 **더한** 문법. 글자가 아니라 표기이므로 비교 전에 걷어낸다
-_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+# Emitter 가 **더한** 문법. 글자가 아니라 표기이므로 비교 전에 걷어낸다.
+# 주소 안의 `\(` · `\)` 는 Emitter 의 막음이고 주소의 일부다 (F-122) — 그
+# `)` 에서 끊으면 주소의 꼬리가 본문 글자로 남는다
+_LINK = re.compile(r"\[([^\]]*)\]\((?:\\[()]|[^)])*\)")
 _NOTE = re.compile(r"\[\^[^\]]+\]")
 # `\tag{1}` 은 LaTeX 가 `(1)` 로 렌더한다. **글자가 바뀐 것이 아니라 표기가
 # 바뀐 것**이므로 되돌려 비교한다 — 안 되돌리면 식 번호가 사라진 것으로 보인다
@@ -511,6 +514,72 @@ def witness_marks():
     page = _page(markdown, _marked(lambda: convert(path))[0])
     if page != MARK_PAGE:
         bad.append("비교용 글이 %r 다 (기대 %r)" % (page, MARK_PAGE))
+    lost = _lost(leaves, page)
+    if lost:
+        bad.append("잃은 잎이 %s 다 (기대 없음)" % list(lost))
+    return bad
+
+
+# ── 합성 증인 — **링크 주소 안의 막은 괄호도 주소다** (F-122 · Q-138) ──────
+#
+# 문단 하나 — 책갈피 이름(`w:anchor`)에 짝 없는 `)` 가 든 링크와 그 앞뒤 글자.
+# E 는 링크 주소의 `(` · `)` 를 `\(` · `\)` 로 막는다. 비교용 글에서 링크는
+# 글자만 남아야 한다 — 주소를 `\)` 에서 끊으면 주소의 꼬리가 본문 글자로 남아
+# 잎을 잃는다. 견줄 값은 **손으로 적는다** — 제품 출력에 기대지 않는다
+# (AGENTS.md §6-5).
+#
+#     출력 줄      주소의 `)` 앞에 `\` 가 있다 — 이 증인의 전제다
+#     비교용 글    링크 글자와 앞뒤 글자만 남고 주소는 통째로 빠진다
+#     잃은 잎      없음
+LINK_LEAVES = ("앞1단계)절차(p.7)뒤",)
+LINK_LINES = ("앞 [1단계) 절차](#_1단계\\)_절차)(p. 7) 뒤",)
+LINK_PAGE = "[Page_1]앞1단계)절차(p.7)뒤"
+
+
+def _links_docx() -> str:
+    """링크 주소 증인 문서. 저장소 밖 임시 자리에 쓴다."""
+    head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    body = ('<w:p>%s<w:hyperlink w:anchor="_1단계)_절차">%s</w:hyperlink>%s'
+            '</w:p>' % (_w_run("앞 "), _w_run("1단계) 절차"),
+                        _w_run("(p. 7) 뒤")))
+    files = (
+        ("[Content_Types].xml",
+         head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+         'content-types"><Default Extension="xml" ContentType="application/'
+         'xml"/></Types>'),
+        ("_rels/.rels",
+         head + '<Relationships xmlns="http://schemas.openxmlformats.org/'
+         'package/2006/relationships"><Relationship Id="rId1" Type="%s'
+         'officeDocument" Target="word/document.xml"/></Relationships>'
+         % _REL),
+        ("word/document.xml",
+         head + '<w:document xmlns:w="%s"><w:body>%s</w:body></w:document>'
+         % (_W, body)),
+    )
+    path = os.path.join(_scratch(), "links.docx")
+    with zipfile.ZipFile(path, "w") as handle:
+        for name, data in files:
+            handle.writestr(name, data)
+    return path
+
+
+def witness_links():
+    """링크 주소 증인 — 어긋남을 글로 돌려준다 (없으면 빈 목록)."""
+    path = _links_docx()
+    leaves = _leaves(parse.parse(path))[3]
+    got = tuple(body for _, _, body in leaves)
+    if got != LINK_LEAVES:
+        return ["잎이 %s 다 (기대 %s)" % (list(got), list(LINK_LEAVES))]
+    markdown, _ = convert(path)
+    bad = []
+    lines = tuple(line for line in markdown.split("\n")
+                  if line.strip() and not line.startswith("[Page_"))
+    if lines != LINK_LINES:
+        bad.append("출력 줄이 %s 다 (기대 %s)" % (list(lines),
+                                              list(LINK_LINES)))
+    page = _page(markdown, _marked(lambda: convert(path))[0])
+    if page != LINK_PAGE:
+        bad.append("비교용 글이 %r 다 (기대 %r)" % (page, LINK_PAGE))
     lost = _lost(leaves, page)
     if lost:
         bad.append("잃은 잎이 %s 다 (기대 없음)" % list(lost))
@@ -888,6 +957,14 @@ def main(argv=()) -> int:
     if not mark_missed:
         print("   증인 통과 — 잎 4 · 달러 금액 둘과 그 사이 글자 · 줄 머리의 글자"
               " `>` 가 남고 수식과 인용 표지만 빠짐 · 잃은 잎 없음")
+    print()
+    print("── 합성 증인 (위 수에 넣지 않는다) — 링크 주소의 막은 괄호 (F-122) ──")
+    link_missed = witness_links()
+    for line in link_missed:
+        print("   **증인** %s" % line)
+    if not link_missed:
+        print("   증인 통과 — 잎 1 · 출력 줄의 주소 `\\)` · 비교용 글에서 주소가"
+              " 통째로 빠짐 · 잃은 잎 없음")
 
     # ── 표 칸 — 원점 칸의 출력 횟수 · 세 갈래 (`Cell.src`) ──
     print()
@@ -913,7 +990,7 @@ def main(argv=()) -> int:
               "칸 아래 빈 칸 · 원점 칸 19 = 0번 0 · 1번 17 · 2번 이상 2")
     cell_bad = cells["src 어긋남"] + cells["0번"] + cells["표 짝 어긋남"]
     return (1 if bad or broken or unmarked or missed or mark_missed
-            or cell_bad or cell_missed else 0)
+            or link_missed or cell_bad or cell_missed else 0)
 
 
 if __name__ == "__main__":
