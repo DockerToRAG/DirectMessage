@@ -23,6 +23,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import glob
 import hashlib
 import os
@@ -58,7 +59,17 @@ def _case(path: str) -> str:
 
 
 def _render(path: str) -> str:
-    return serialize.to_json(parse.parse(path))
+    """IR₀ JSON. **`source`(파일 이름)는 NFC 로 고쳐 찍는다** (Q-32).
+
+    `source` 는 디스크의 이름 바이트 그대로다(`parse`). 같은 문서도 macOS
+    작업 트리에서는 NFD 로, `git archive` · 워크트리 사본에서는 NFC 로 풀려
+    바이트가 다르다 — 전사가 바뀐 것이 아닌데 스냅샷이 빨간불이 된다. 케이스
+    이름(`_case`)을 NFC 로 고치는 것과 같은 까닭이다.
+    """
+    doc = parse.parse(path)
+    doc = dataclasses.replace(
+        doc, source=unicodedata.normalize("NFC", doc.source))
+    return serialize.to_json(doc)
 
 
 def _update() -> int:
