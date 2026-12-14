@@ -68,6 +68,8 @@ $$f^{\prime}(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$$
 
 $$\sin^{2} \theta + \cos^{2} \theta = 1$$
 
+[Page_2]
+
 음압 레벨은 다음과 같다.
 
 $$L_{p} = 20 \log_{10} \left( \frac{p}{p_{0}} \right)$$
@@ -130,8 +132,6 @@ $$\overline{AB} = \sqrt{\left( x_{B} - x_{A} \right)^{2} + \left( y_{B} - y_{A} 
 
 테일러 급수는 다음과 같다.
 
-[Page_2]
-
 $$f(x) = \sum_{n=0}^{\infty} \frac{f^{(n)}(a)}{n!} \left( x - a \right)^{n}$$
 
 1차원 열전도 방정식은 다음과 같다.
@@ -141,6 +141,8 @@ $$\frac{\partial u}{\partial t} = \alpha \frac{\partial^{2} u}{\partial x^{2}}$$
 연속 푸리에 변환은 다음과 같다.
 
 $$X(f) = \int_{-\infty}^{\infty} x(t) e^{-j 2 \pi f t} d t$$
+
+[Page_3]
 
 ### 9. 문장 속 수식과 번호 붙은 수식
 

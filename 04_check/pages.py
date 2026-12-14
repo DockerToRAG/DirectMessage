@@ -15,7 +15,7 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 여덟 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 아홉 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
@@ -23,7 +23,9 @@
 (F-93), `witness_kind()` 가 **절 나눔 종류를 다음 절에서 읽는가**를 (F-104),
 `witness_blank()` 가 **빈 문단을 사이에 둔 선언 경계와 캐시를 하나로 접는가**를
 (F-105), `witness_renumber()` 가 **P₁ 의 다시 매기기가 절 종류를 원천에서
-읽는가**를 (F-107) 고정한다. 여덟 다 기댓값을 글자로 적는다.
+읽는가**를 (F-107), `witness_decl()` 이 **높이 추정기가 문단 서식 선언의
+층(직접 · 번호 · 스타일 · 표 스타일 · 문서 기본값)과 표 행 · 칸 여백을
+읽는가**를 (D-157 · F-97) 고정한다. 아홉 다 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
 
@@ -837,6 +839,112 @@ def witness_renumber(bad: list) -> None:
                        "절 종류를 원천 조각에서 읽는다**" % (tag, got))
 
 
+def witness_decl(bad: list) -> None:
+    """합성 증인 — **높이 추정기가 문단 서식 선언의 층을 읽는다** (D-157 · F-97).
+
+    문단 높이의 재료(줄 간격 · 앞뒤 간격 · 들여쓰기)는 여러 층에서 오고 속성마다
+    가까운 층이 이긴다 — 문단 직접 > (들여쓰기만) 번호 수준 > 문단 스타일 사슬
+    > 표 스타일 사슬 > 문서 기본값. 표 안 문단의 스타일이 기본 문단 스타일이면
+    표 스타일이 문단 스타일보다 앞이다. 표 행의 `trHeight` 는 `hRule="exact"`
+    일 때만 그 값이고 그 밖은 최소값이다. 칸 여백은 칸 높이에 더한다.
+
+    쪽 높이 1000 twip · 쪽 폭 12000(Ⓘ 만 2000). 문단 높이는 `lineRule="exact"`
+    줄(괄호 안 수) 하나에 앞뒤 간격을 더한 것이다. 추정 경계는 `B₁ ∖ B₀` 의
+    블록 열이다. 기댓값을 **글자로 적는다** (§6.5).
+
+        Ⓐ 스타일만 before 100 · after 100 — 문단(300) 넷 → 500 씩   body[2]
+        Ⓑ Ⓐ 에 문단 직접 before 0 · after 0 — 직접이 이긴다 → 300 씩  body[3]
+        Ⓒ 문서 기본값만 after 200 — 문단(300) 넷 → 500 씩            body[2]
+        Ⓓ Ⓒ 에 스타일 after 0 — 스타일이 기본값을 이긴다 → 300 씩    body[3]
+        Ⓔ 직접 선언 없음 · 스타일 줄 600 exact — 문단 넷 → 600 씩
+                                                    body[1] · body[2] · body[3]
+        Ⓕ 표 한 행 `trHeight` 300(hRule 없음) · 칸 문단(600) · 문단(500)
+             행은 600 — 최소값이다                                   body[1]
+        Ⓕ′ Ⓕ 의 `hRule="exact"` — 행은 300                           없음
+        Ⓖ 기본 표 스타일의 칸 여백 위 100 · 아래 100 · 스타일 없는 표 한 행 ·
+           칸 문단(400) · 문단(500) — 행은 600                       body[1]
+        Ⓗ 기본 표 스타일 after 200 · 칸 문단(400)의 스타일은 기본 문단 스타일
+           (after 0) — 표 스타일이 앞이다 → 행 600 · 문단(500)        body[1]
+        Ⓗ′ Ⓗ 의 칸 문단 스타일이 기본이 아니다 — 문단 스타일이 앞 → 400  없음
+        Ⓘ 쪽 폭 2000 · "가" 열 자(10pt — 2000 twip)·줄 400 · 번호 수준 들여쓰기
+           left 1000 → 두 줄 800 · 문단(400)                         body[1]
+    """
+    def page(width=12000, columns=1):
+        return (ir0.Section(page=(ir0.Length(width, "twip"),
+                                  ir0.Length(1000, "twip")),
+                            columns=columns),)
+
+    def spacing(**attrs):
+        return {"pPr/spacing": ir0.Prop(attrs=tuple(sorted(
+            (name, str(value)) for name, value in attrs.items())))}
+
+    def para(height=None, style=ir0.ParaFormat(), default=False, text="가",
+             numbering=None, **direct):
+        props = {}
+        if height is not None:
+            props = spacing(line=height, lineRule="exact", **direct)
+        run = ir0.Run(text=text, props={"rPr/sz": ir0.Prop(attrs=(("val",
+                                                                   "20"),))})
+        return ir0.Paragraph(inlines=(run,), props=props,
+                             numbering=numbering,
+                             style=ir0.StyleRef(format=style, default=default))
+
+    def table(cell, row=None, style=""):
+        props = {"trPr/trHeight": ir0.Prop(attrs=row)} if row else {}
+        return ir0.Table(rows=(ir0.Row(cells=(ir0.Cell(blocks=(cell,)),),
+                                       props=props),),
+                         style=ir0.StyleRef(ident=style))
+
+    def made(body, sections, **doc):
+        labels = pipeline.run(ir0.Document(body=body, sections=sections,
+                                           **doc))
+        key0 = {(b.block, b.inside) for b in labels.bounds0}
+        key1 = {(b.block, b.inside) for b in labels.bounds1}
+        return [block for block, _ in sorted(key1 - key0)]
+
+    gap = ir0.ParaFormat(before=100, after=100)
+    zero = ir0.ParaFormat(after=0)
+    margin = ir0.TableStyle(ident="TN", default=True, props={
+        "tblPr/tblCellMar": ir0.Prop(children=tuple(
+            (side, ir0.Prop(attrs=(("type", "dxa"), ("w", "100"))))
+            for side in ("top", "bottom")))})
+    after = ir0.TableStyle(ident="TN", default=True,
+                           props=spacing(after=200))
+    levels = (ir0.NumDef(num_id="1", levels=(
+        ir0.NumLevel(ilvl=0, ind=ir0.ParaFormat(left=1000)),)),)
+    for tag, body, sections, doc, want in (
+            ("Ⓐ", tuple(para(300, gap) for _ in range(4)), page(), {},
+             ["body[2]"]),
+            ("Ⓑ", tuple(para(300, gap, before=0, after=0) for _ in range(4)),
+             page(), {}, ["body[3]"]),
+            ("Ⓒ", tuple(para(300) for _ in range(4)), page(),
+             {"para_defaults": ir0.ParaFormat(after=200)}, ["body[2]"]),
+            ("Ⓓ", tuple(para(300, zero) for _ in range(4)), page(),
+             {"para_defaults": ir0.ParaFormat(after=200)}, ["body[3]"]),
+            ("Ⓔ", tuple(para(None, ir0.ParaFormat(line=600, line_rule="exact"))
+                        for _ in range(4)), page(), {},
+             ["body[1]", "body[2]", "body[3]"]),
+            ("Ⓕ", (table(para(600), (("val", "300"),)), para(500)), page(),
+             {}, ["body[1]"]),
+            ("Ⓕ′", (table(para(600), (("hRule", "exact"), ("val", "300"))),
+                    para(500)), page(), {}, []),
+            ("Ⓖ", (table(para(400)), para(500)), page(),
+             {"table_styles": (margin,)}, ["body[1]"]),
+            ("Ⓗ", (table(para(400, zero, default=True)), para(500)), page(),
+             {"table_styles": (after,)}, ["body[1]"]),
+            ("Ⓗ′", (table(para(400, zero)), para(500)), page(),
+             {"table_styles": (after,)}, []),
+            ("Ⓘ", (para(400, text="가" * 10,
+                         numbering=ir0.NumRef(num_id="1", level=0)),
+                    para(400)), page(width=2000), {"numbering_defs": levels},
+             ["body[1]"])):
+        got = made(body, sections, **doc)
+        if got != want:
+            bad.append("증인%s — 추정 경계가 %r 다 (기대 %r). **높이 추정기는 "
+                       "문단 서식 선언의 층을 가까운 것부터 읽는다**"
+                       % (tag, got, want))
+
+
 def marks(case: str, path: str, bad: list) -> None:
     """**쪽 표지 완전성** (F-28 · D-54).
 
@@ -915,6 +1023,7 @@ def main(argv=()) -> int:
     witness_kind(bad)
     witness_blank(bad)
     witness_renumber(bad)
+    witness_decl(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     for path in found:

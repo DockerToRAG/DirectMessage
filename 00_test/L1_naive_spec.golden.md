@@ -119,6 +119,8 @@
 | --- | :---: | :---: |
 | 기동 지연 | 412 | ms |
 | 클럭 편차 | -38 | ppm |
+[Page_4]
+
 
 | 항목 | +85 °C | 단위 |
 | --- | :---: | :---: |
@@ -126,8 +128,6 @@
 | 클럭 편차 | +51 | ppm |
 
 클럭 편차가 ±50 ppm을 초과하는 경우 통신 링크의 비트 오류율이 급격히 상승하므로, 고온 구간에서는 온도 보상 발진기의 사용을 권장한다.
-
-[Page_4]
 
 ## 4. 전력 소비
 
@@ -156,8 +156,6 @@ PWM 듀티는 기본값 50 %로 설정되며, DVFS 활성화 시 부하에 따�
 - [1] ECSS-Q-ST-60C, Space product assurance — Electrical, electronic and electromechanical components.
 - [2] ARM Ltd., *Cortex-M7 Technical Reference Manual*, 2018.
 - [3] CommonMark 규격, [https://spec.commonmark.org/0.31.2/](https://spec.commonmark.org/0.31.2/) (2024).
-
-[Page_5]
 
 본 규격의 측정 불확도는 ±2 %이며, 온도 계수는 -0.03 %/°C, 누설 전류는 0.8 μA 이하이다(상온 기준).
 
