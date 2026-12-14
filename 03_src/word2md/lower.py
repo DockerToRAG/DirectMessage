@@ -939,10 +939,13 @@ def paragraph(node, pen: _Pen) -> List[ir2.Block]:
             return after
         # **겹치지 않는다.** 캡션 문단은 Word 에서 이미 굵은 경우가 많고
         # 그대로 감싸면 `****…****` 가 된다. 정답지는 표 캡션을 굵게 한
-        # 번, 그림 캡션을 기울임 한 번만 쓴다 (`L1_naive:32 · 57`)
-        wrap = ir2.Strong if node.detail == "table" else ir2.Emph
-        return [ir2.Paragraph(inlines=(wrap(inlines=tuple(_unmark(body))),),
-                              src=node.path)] + after
+        # 번, 그림 캡션을 기울임 한 번만 쓴다 (`L1_naive:32 · 57`). 표 캡션은
+        # `_strong` 이 감싼다 — 일부만 굵은 런도 풀어 `****Table 2**: …**`
+        # 가 되지 않는다 (F-119)
+        line = _unmark(body)
+        made = (_strong(line) if node.detail == "table"
+                else ir2.Emph(inlines=tuple(line)))
+        return [ir2.Paragraph(inlines=(made,), src=node.path)] + after
 
     if node.tag == "title" or node.path in pen.depth:
         # **구조적 굵게를 벗긴다.** `#` 가 이미 제목을 말한다. 정답지도
@@ -1706,7 +1709,7 @@ def _strong(middle: List[ir2.Inline]) -> ir2.Strong:
 
     **안의 굵게는 푼다** — 줄 전체가 굵으므로 일부만 굵은 런을 그대로 두면
     `****…**…**` 가 된다. 줄 전체를 감싼 강조가 아니라 벗겨지지 않은 일부
-    굵게다 (내린 제목 — D-158).
+    굵게다 (내린 제목 — D-158 · 표 캡션 — F-119).
 
     글자 머리 · 꼬리의 `*` 는 여기서 막지 않는다 — E 가 강조 런을 감쌀 때
     막는다 (F-110 · D-158 ③). IR₂ 글자 노드는 원문 글자 그대로다 (D-122).

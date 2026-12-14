@@ -2222,6 +2222,50 @@ def probe_star() -> List[str]:
     return []
 
 
+# ── 합성 증인 ㉒ — **일부만 굵은 표 캡션은 굵게 한 번으로 감싼다** (F-119) ──────
+#
+# 표 캡션은 줄 전체를 `**…**` 로 감싼다. 글자 안에 일부만 굵은 런이 있으면 그
+# 굵게를 먼저 푼다 — 그대로 두면 `****Table 2**: …**` 처럼 굵게가 겹친다. 푸는
+# 자리는 내린 제목과 같은 `lower._strong` 이다 (D-158). 넣는 글자와 기댓값을
+# **따로 글자로 적는다** (AGENTS.md §6-5).
+#
+#     body[1]  캡션 — 굵게 `Table 2` + `: 앞만 굵은 캡션`   → `**Table 2: 앞만 굵은 캡션**`
+#     body[4]  캡션 — `Table 3. ` + 굵게 `뒤만 굵은 캡션`   → `**Table 3. 뒤만 굵은 캡션**`
+CAP_BOLD_HEAD = "머리 문단이다. 이 문서는 일부만 굵은 표 캡션 둘을 담는다."
+CAP_BOLD_RUNS = ((("Table 2", True, False), (": 앞만 굵은 캡션", False, False)),
+                 (("Table 3. ", False, False), ("뒤만 굵은 캡션", True, False)))
+CAP_BOLD_OUT = (
+    "머리 문단이다. 이 문서는 일부만 굵은 표 캡션 둘을 담는다.",
+    "**Table 2: 앞만 굵은 캡션**",
+    "| A | B |",
+    "| --- | --- |",
+    "| C | D |",
+    "사이 문단이다.",
+    "**Table 3. 뒤만 굵은 캡션**",
+    "| A | B |",
+    "| --- | --- |",
+    "| C | D |",
+)
+
+
+def probe_caption_bold() -> List[str]:
+    """합성 증인 ㉒. **일부만 굵은 표 캡션이 굵게 한 번으로 나가는가.**"""
+    table = ("<w:tbl><w:tblPr/><w:tblGrid>" + '<w:gridCol w:w="2000"/>' * 2
+             + "</w:tblGrid><w:tr>" + _w_cell(_w_para("A"))
+             + _w_cell(_w_para("B")) + "</w:tr><w:tr>"
+             + _w_cell(_w_para("C")) + _w_cell(_w_para("D"))
+             + "</w:tr></w:tbl>")
+    caption = '<w:p><w:pPr><w:pStyle w:val="Caption"/></w:pPr>%s</w:p>'
+    first, second = CAP_BOLD_RUNS
+    body = (_w_para(CAP_BOLD_HEAD) + caption % _w_runs(first) + table
+            + _w_para("사이 문단이다.") + caption % _w_runs(second) + table)
+    got = _body_lines(_witness_zip("capbold.docx", body, CAPTION_STYLES))
+    if got != CAP_BOLD_OUT:
+        return ["합성㉒ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(got), list(CAP_BOLD_OUT))]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -2778,6 +2822,15 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ㉑ 통과 — 강조 런 안 글자의 머리 · 꼬리 `*` 열을 E 가 `\\*` "
           "로 막는다 (굵게 · 기울임 · 굵은 기울임 · 표 칸 · 인용)")
+    note = probe_caption_bold()
+    if note:
+        print()
+        print("── 합성 증인 ㉒ (일부만 굵은 표 캡션 · F-119) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ㉒ 통과 — 일부만 굵은 표 캡션은 안의 굵게를 풀고 `**…**` 한 "
+          "번으로 감싼다")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")
