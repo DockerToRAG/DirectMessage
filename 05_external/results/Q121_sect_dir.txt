@@ -1,0 +1,5 @@
+# Q-121 — 절 종류(w:type)가 어느 쪽 경계를 정하는가 (F-104 · 원문만 읽는다 · 452경로)
+# python3 -I 05_external/tools/q121_sect_dir.py <경로…>   (경로: find 05_external/data 00_test -name '*.docx' ! -name '~$*' | sort)
+캐시 있는 문서 153 · 그중 own≠next 자리가 있는 문서 17
+own=break,next=cont    자리   97  캐시 있음    9  없음   88
+own=cont,next=break    자리   88  캐시 있음   58  없음   30

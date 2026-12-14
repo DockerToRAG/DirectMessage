@@ -1,0 +1,14 @@
+# Q-123 사전 측정 — 캐시가 문서 중간에서 끊긴 문서 (F-106 · 원문만 읽는다 · 452경로)
+# python3 -I 05_external/tools/q123_cache_tail.py <경로…>
+캐시 있는 문서 153 · 마지막 캐시 뒤 글자가 20% 이상이면서 1만 자(약 5쪽) 이상인 문서 10
+뒤비율         뒤글자       전체     캐시  <Pages>  문서
+  100%   250660   250773      1      115  pc_productivity_vol3.docx
+  100%   250660   250773      1      115  pc_productivity_vol3 copy.docx
+   99%    80871    82032      1        3  57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d6
+   98%    39359    40155      1       26  8a6ee8e99fd4ecd484ee97c30ff3af081fb44e840552783145
+   96%    79238    82622      4        6  e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f
+   96%   288357   301504     11       15  dgs_annual_2024-25.docx
+   90%    39948    44310      2       24  db822096314e52bdad631dad5d2105564740bcb7509f70e017
+   88%    14833    16935      1        9  ee29578b85ef26c7c80dc5e5a22c16c40e7fac60acbcb7c5ca
+   85%    80328    94881     13       81  55a8de2508e3b539a9be7edce34ce053aaad42d08c8222b0dc
+   37%    17241    46990     30       52  b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9
