@@ -151,6 +151,7 @@ def main(argv=()) -> int:
     print("%-28s %s" % ("문서", "DC 라벨"))
     print("-" * 56)
     witness(bad)
+    synthetic = len(bad)
     found = _docs()
     for path in found:
         case = unicodedata.normalize("NFC",
@@ -164,7 +165,9 @@ def main(argv=()) -> int:
     for line in bad:
         print("   %s" % line)
     print()
-    print("어긋남 %d건" % len(bad))
+    # 증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다 (Q-56)
+    print("어긋남 %d건 — 증인 %d건 · 문서 %d건"
+          % (len(bad), synthetic, len(bad) - synthetic))
     return 1
 
 
