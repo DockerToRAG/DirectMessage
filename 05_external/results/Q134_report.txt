@@ -1,0 +1,423 @@
+# Q-134 — 확정 제목 바로 뒤의 같은 서식 비후보 줄 (D-161 의 사용자 행 · D-158 · 측정 전용) · 묶음 해시 96e625befe84e7d637b965dbe7c8ffa4baa5601d · Q-130 사본 b5d599e70bdc4fc35da38bdf7edda8703dbf31f0
+
+만든 명령: `python3 -I -B 05_external/tools/q134_pairs.py --src <git archive 사본의 03_src> --tree 96e625be --old-src <Q-130 사본(git archive)의 03_src> --old-tree b5d599e7 <경로 목록> 05_external/results/Q134_report.txt --review 08_output/external` — 경로 목록은 `find 05_external/data 00_test -name '*.docx' ! -name '~$*' | LC_ALL=C sort`
+
+경로 452 · 변환 450 · 건너뜀 2 — 05_external/data/pandoc/fixtures/alternate_document_path.docx (ValueError: word/document.xml 이 없다: 05_external/data/pandoc/fixtures/alternate_document_path) · 05_external/data/pandoc/repo/test/docx/alternate_document_path.docx (ValueError: word/document.xml 이 없다: 05_external/data/pandoc/repo/test/docx/alternate_documen)
+확인 ㉣ — Q-130 상태의 곁 셈이 `HJ0_report.txt` 본 값과 같다: 곁 4977 · 쌍 163 (55문서) · 출처 선언 104 · 추론 52 · 묶음 7 · 같음 984 (113문서) · 예 행 32 모두 재현에 있다
+확인 ㉤ — 제품의 제목 6089 이 `labels.headings` 와 같다 · ㉥ 꼴 구성원인 제목 1059 의 꼴 키가 `Grade.cls` 와 같다
+확인 — +Q-132 와 제품 전의 제목(첫 경로 · 끝 경로 · 출처 · 차례) · 본문 흐름 후보 · 곁이 문서마다 같다: 다른 문서 0
+메모리 패치 (Q-133 오라클과 같은 글자) — +Q-131: F-115 번호를 얻은 구성원 137 · A 문단 65 (등급이 바뀐 것 13) · +Q-132: `_SEGMENT` = `^\s*(\d+(?:\.\d+)*)\.?(?:\s+\S|[\u2014\u2013\u2010\u2011-][^\s\d])`
+
+## 가설 — 작업자가 목록을 읽고 세운 것 · **채택하지 않는다**
+
+사람 답((가)~(라))이 아직 없다. 아래 칸은 판정이 아니라 사람 답이 오면 맞대 볼 칸이다 — 맞지 않는 칸이 나오면 가설이 틀린 것이다. 고정 수치 · 낱말 목록을 쓰지 않는다(본문 중위는 문서마다의 값)
+
+- ㉠ (라) 쪽 — P 가 목차 꼴이거나 P · H 의 태그가 캡션이다
+- ㉡ (다) 쪽 — ㉠ 밖에서 P 가 문장으로 끝나거나 문서 본문 중위보다 길다
+- ㉢ (가) 쪽 — ㉠ ㉡ 밖에서 P 가 H 와 크기가 같다 — P 첫 글자가 소문자(앞 줄을 잇는 꼴)거나 같은 꼴 H 마다 되풀이되면 더 그렇다
+- ㉣ 섞임 — 그 밖 — P 가 H 보다 작거나 크다. (나) 기준일 줄은 다음 블록이 표인 쪽에 있을 것이다
+
+| 칸 | 쌍 | 문서 | 되풀이 | P 첫 글자 소문자 | 다음이 표 | P 글자 (흐름 차례 처음 셋) |
+|---|---|---|---|---|---|---|
+| ㉠ (라) 쪽 | 4 | 3 | 2 | 0 | 2 | Table 1. CO2 배출량과 자동차 연비… / Secretary’s foreword⇥4 / Other financial informat… … |
+| ㉡ (다) 쪽 | 67 | 23 | 46 | 4 | 1 | 공급 전압이 3.13 V 미만으로 하강한 상… / 2017. eeeeee22. / Engage, influence and co… … |
+| ㉢ (가) 쪽 | 35 | 12 | 27 | 2 | 0 | The Limited Liability Co… / Members / Capital Contributions … |
+| ㉣ 섞임 | 57 | 29 | 32 | 7 | 6 | The Hon Natalie Hutchins… / as at 30 June 2025 / DGS as at June 2025 … |
+
+## ① 쌍 — 상태마다
+
+Q-130 열은 `HJ0_report.txt` 곁 셈 절의 본 값을 다시 낸 것이다(㉣). **제품 열이 이 과업의 본 값이다.**
+
+| 값 | Q-130 | +Q-131 | +Q-132 | 제품 전 | 제품 |
+|---|---|---|---|---|---|
+| 제목 (본문 흐름 · 문서 제목 뺌) | 6264 | 6257 | 6257 | 6257 | 6089 |
+| 곁 — 제목 바로 뒤 첫 블록이 비후보 글자 문단 | 4977 | 4977 | 4977 | 4977 | 4977 |
+| 쌍 — (굵음, 가운데) 같음 · 하나 이상 켜짐 | 163 (55문서) | 163 (55문서) | 163 (55문서) | 163 (55문서) | 163 (55문서) |
+|   제목 출처 선언 | 104 | 104 | 104 | 104 | 104 |
+|   제목 출처 추론 | 52 | 52 | 52 | 52 | 52 |
+|   제목 출처 묶음 | 7 | 7 | 7 | 7 | 7 |
+| 같음 — 켜짐 묻지 않음 | 984 (113문서) | 984 (113문서) | 984 (113문서) | 984 (113문서) | 984 (113문서) |
+
+## ② Q-130 의 쌍과의 차이 — 단계 · 까닭
+
+이웃한 두 상태의 쌍을 P 로 맞댄다. 앞 − 빠짐 + 더함 = 뒤. **묶기는 Q-130 의 곁 셈에 이미 들어 있다**(내리기 전 트리 · 출처 묶음) — 묶음이 달라진 것은 그것을 바꾼 단계(Q-131 · Q-132)의 까닭으로 센다
+
+| 단계 | 앞 쌍 | 빠짐 | 더함 | 같은 P · 다른 H | 뒤 쌍 | 제목 빠짐 | 제목 더함 | 후보 바뀜 | 곁 바뀜 | 움직인 문서 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Q-131 | 163 | 0 | 0 | 0 | 163 | 10 | 3 | 0 | 0 | 6 |
+| Q-132 | 163 | 0 | 0 | 0 | 163 | 0 | 0 | 0 | 0 | 0 |
+| 오라클 → 제품 | 163 | 0 | 0 | 0 | 163 | 0 | 0 | 0 | 0 | 0 |
+| 내리기 | 163 | 0 | 0 | 0 | 163 | 168 | 0 | 0 | 0 | 32 |
+
+제목 빠짐 · 더함 = 그 단계에서 제목 첫 경로가 없어지거나 생긴 것(끝 경로 · 출처가 바뀐 것은 양쪽에 하나씩) · 후보 바뀜 = 본문 흐름에서 후보 집합에 들고 나간 문단 · 곁 바뀜 = (제목, P, 같음, 켜짐) 이 한쪽에만 있는 곁 · 움직인 문서 = 넷 가운데 하나라도 움직인 문서
+
+바뀐 쌍 없음 — 네 단계 모두 빠짐 · 더함 · 같은 P · 다른 H 가 0 이다
+
+## ③ §6.6 세 갈래 — 쌍에 든 횟수
+
+다섯 상태의 쌍에 한 번이라도 든 P(문서, 경로) · H(제목 첫 경로)의 합집합 위에서 상태마다 센다. 2번 이상은 ㉦ 이 막는다(곁 하나에 P 하나 · 제목 하나에 곁 하나)
+
+| 무엇 | 상태 | 합집합 | 0번 | 1번 | 2번 이상 |
+|---|---|---|---|---|---|
+| P | Q-130 | 163 | 0 | 163 | 0 |
+| P | +Q-131 | 163 | 0 | 163 | 0 |
+| P | +Q-132 | 163 | 0 | 163 | 0 |
+| P | 제품 전 | 163 | 0 | 163 | 0 |
+| P | 제품 | 163 | 0 | 163 | 0 |
+| H | Q-130 | 163 | 0 | 163 | 0 |
+| H | +Q-131 | 163 | 0 | 163 | 0 |
+| H | +Q-132 | 163 | 0 | 163 | 0 |
+| H | 제품 전 | 163 | 0 | 163 | 0 |
+| H | 제품 | 163 | 0 | 163 | 0 |
+
+## ④ 신호별 분포 — 제품의 쌍 163
+
+되풀이 = 같은 문서에서 꼴 키가 같은 제목 가운데 쌍을 가진 것이 둘 이상. 수는 쌍의 수
+
+| 신호 | 값 | 전체 (163) | 되풀이 (107) | 되풀이 아님 (56) |
+|---|---|---|---|---|
+| 길이 | 최소 · 1사분위 · 중위 · 3사분위 · 최대 | 1 · 20 · 34 · 114 · 18751 | 1 · 22 · 38 · 172 · 18751 | 7 · 16 · 33 · 53 · 340 |
+| 낱말 | 최소 · 1사분위 · 중위 · 3사분위 · 최대 | 1 · 3 · 5 · 15 · 2176 | 1 · 4 · 6 · 20 · 2176 | 1 · 2 · 5 · 8 · 58 |
+| 출처 | 선언 | 104 | 82 | 22 |
+| 출처 | 추론 | 52 | 24 | 28 |
+| 출처 | 묶음 | 7 | 1 | 6 |
+| 켜짐 | 굵음 | 126 | 89 | 37 |
+| 켜짐 | 굵음 · 가운데 | 29 | 18 | 11 |
+| 켜짐 | 가운데 | 8 | 0 | 8 |
+| H 태그 | heading | 162 | 107 | 55 |
+| H 태그 | caption | 1 | 0 | 1 |
+| P 태그 | text | 151 | 107 | 44 |
+| P 태그 | quote | 7 | 0 | 7 |
+| P 태그 | caption | 2 | 0 | 2 |
+| P 태그 | list_item | 2 | 0 | 2 |
+| P 태그 | figure | 1 | 0 | 1 |
+| 본문 중위 | 짧음 | 101 | 62 | 39 |
+| 본문 중위 | 김 | 62 | 45 | 17 |
+| 문장 끝 | 아니오 | 133 | 87 | 46 |
+| 문장 끝 | 예 | 30 | 20 | 10 |
+| P 첫 글자 | 대문자 | 126 | 90 | 36 |
+| P 첫 글자 | 소문자 | 13 | 6 | 7 |
+| P 첫 글자 | 기호 | 11 | 6 | 5 |
+| P 첫 글자 | 숫자 | 7 | 3 | 4 |
+| P 첫 글자 | 대소문자 없음 | 6 | 2 | 4 |
+| 대문자 | 일부 | 132 | 95 | 37 |
+| 대문자 | - | 16 | 9 | 7 |
+| 대문자 | 전부 | 11 | 3 | 8 |
+| 대문자 | 없음 | 4 | 0 | 4 |
+| 크기 | 같음 | 82 | 65 | 17 |
+| 크기 | 작음 | 77 | 42 | 35 |
+| 크기 | 큼 | 3 | 0 | 3 |
+| 크기 | - | 1 | 0 | 1 |
+| 밑줄 | 없음 | 162 | 107 | 55 |
+| 밑줄 | 일부 | 1 | 0 | 1 |
+| keepNext H | 아니오 | 122 | 77 | 45 |
+| keepNext H | 예 | 41 | 30 | 11 |
+| keepNext P | 아니오 | 145 | 91 | 54 |
+| keepNext P | 예 | 18 | 16 | 2 |
+| H 뒤 간격 | - | 51 | 30 | 21 |
+| H 뒤 간격 | 2 | 44 | 43 | 1 |
+| H 뒤 간격 | 0 | 36 | 22 | 14 |
+| H 뒤 간격 | 10 | 9 | 6 | 3 |
+| H 뒤 간격 | 36 | 4 | 4 | 0 |
+| H 뒤 간격 | 6 | 4 | 0 | 4 |
+| H 뒤 간격 | 8 | 4 | 0 | 4 |
+| H 뒤 간격 | 12 | 2 | 0 | 2 |
+| H 뒤 간격 | 3 | 2 | 0 | 2 |
+| H 뒤 간격 | 4 | 2 | 0 | 2 |
+| H 뒤 간격 | 24 | 1 | 0 | 1 |
+| H 뒤 간격 | 25 | 1 | 1 | 0 |
+| H 뒤 간격 | 50 | 1 | 1 | 0 |
+| H 뒤 간격 | 7 | 1 | 0 | 1 |
+| H 뒤 간격 | 72 | 1 | 0 | 1 |
+| P 앞 간격 | - | 66 | 27 | 39 |
+| P 앞 간격 | 1 | 34 | 34 | 0 |
+| P 앞 간격 | 0 | 18 | 17 | 1 |
+| P 앞 간격 | 6 | 17 | 12 | 5 |
+| P 앞 간격 | 8 | 9 | 9 | 0 |
+| P 앞 간격 | 12 | 6 | 1 | 5 |
+| P 앞 간격 | 11.9 | 4 | 3 | 1 |
+| P 앞 간격 | 9 | 4 | 4 | 0 |
+| P 앞 간격 | 0.25 | 1 | 0 | 1 |
+| P 앞 간격 | 10 | 1 | 0 | 1 |
+| P 앞 간격 | 18 | 1 | 0 | 1 |
+| P 앞 간격 | 20.45 | 1 | 0 | 1 |
+| P 앞 간격 | 3.95 | 1 | 0 | 1 |
+| P 뒤 간격 | - | 54 | 30 | 24 |
+| P 뒤 간격 | 0 | 35 | 20 | 15 |
+| P 뒤 간격 | 2 | 35 | 34 | 1 |
+| P 뒤 간격 | 6 | 9 | 4 | 5 |
+| P 뒤 간격 | 9 | 7 | 7 | 0 |
+| P 뒤 간격 | 12 | 6 | 5 | 1 |
+| P 뒤 간격 | 8 | 6 | 1 | 5 |
+| P 뒤 간격 | 3 | 5 | 4 | 1 |
+| P 뒤 간격 | 10 | 4 | 2 | 2 |
+| P 뒤 간격 | 1.5 | 1 | 0 | 1 |
+| P 뒤 간격 | 42 | 1 | 0 | 1 |
+| 다음 | 글자 문단 | 103 | 55 | 48 |
+| 다음 | 제목 | 44 | 41 | 3 |
+| 다음 | 표 | 9 | 5 | 4 |
+| 다음 | 후보 문단 | 4 | 4 | 0 |
+| 다음 | 그림 문단 | 2 | 1 | 1 |
+| 다음 | 끝 | 1 | 1 | 0 |
+| 다음 서식 | 같음 | 79 | 61 | 18 |
+| 다음 서식 | 다름 | 74 | 40 | 34 |
+| 다음 서식 | - | 10 | 6 | 4 |
+| 목차 꼴 | 아니오 | 161 | 105 | 56 |
+| 목차 꼴 | 예 | 2 | 2 | 0 |
+| H 번호 모양 | none | 82 | 38 | 44 |
+| H 번호 모양 | dot | 47 | 43 | 4 |
+| H 번호 모양 | head | 27 | 22 | 5 |
+| H 번호 모양 | auto | 7 | 4 | 3 |
+
+## ⑤ 같은 꼴 되풀이 — 쌍을 가진 꼴
+
+꼴 키 = H 첫 문단의 (번호 모양, σ). 그 꼴의 제목 = 같은 문서에서 꼴 키가 같은 제목(본 값)
+
+| 문서 | H 꼴 키 | 그 꼴의 제목 | 그 가운데 쌍 | 되풀이 | H 글자 (처음 셋) |
+|---|---|---|---|---|---|
+| 00_test/L1_naive_spec | dot:2 · sz=25 b=1 c=0 u=0 sp=0 | 7 | 1 | 아니오 | 4.1 주의 사항 |
+| 00_test/sample/sample | none · sz=20 b=0 c=1 u=0 sp=0 | 1 | 1 | 아니오 | Figure 1. 잔여 열량과 시행 계획 |
+| 00_test/witness/tdf123054 | none · sz=32 b=1 c=1 u=0 sp=- | 2 | 1 | 아니오 | EeeeeeeeeeeEee |
+| au_gov/dgs_annual_2024-25 | none · sz=30 b=1 c=0 u=0 sp=- | 1 | 1 | 아니오 | Responsible body’s decla… |
+| au_gov/dgs_annual_2024-25 | head:section · sz=44 b=1 c=0 u=0 sp=- | 5 | 2 | 예 | Section 1: Year in revie… / Section 4: Other disclos… |
+| au_gov/dgs_annual_2024-25 | none · sz=28 b=1 c=0 u=0 sp=- | 23 | 2 | 예 | Our ministers / Organisational chart |
+| au_gov/dgs_annual_2024-25 | none · sz=28 b=1 c=0 u=0 sp=2 | 58 | 5 | 예 | Comprehensive operating … / Balance sheet / Cash flow statement … |
+| au_gov/pc_annual_2017-18 | none · sz=28 b=1 c=0 u=0 sp=- | 2 | 1 | 아니오 | Notes to and forming par… |
+| bizdocbench/files/finance_019 | none · sz=20 b=1 c=0 u=0 sp=1 | 1 | 1 | 아니오 | Key challenges |
+| bizdocbench/files/finance_019 | none · sz=24 b=1 c=0 u=0 sp=5 | 27 | 6 | 예 | Service areas and servic… / Consumer demand / Events and experiences … |
+| bizdocbench/files/finance_019 | none · sz=24 b=1 c=0 u=0 sp=2 | 3 | 2 | 예 | Stakeholder and industry… / Our people |
+| bizdocbench/files/legal_021 | none · sz=28 b=1 c=1 u=0 sp=- | 1 | 1 | 아니오 | OPERATING AGREEMENT FOR |
+| bizdocbench/files/legal_021 | head:article · sz=24 b=1 c=1 u=0 sp=- | 11 | 11 | 예 | ARTICLE 1 / ARTICLE 2 / ARTICLE 3 … |
+| docx-corpus/01d2072372de | none · sz=32 b=1 c=1 u=0 sp=- | 1 | 1 | 아니오 | Local Lodgings: |
+| docx-corpus/0b68e761e0f3 | none · sz=32 b=1 c=1 u=0 sp=- | 1 | 1 | 아니오 | 유아 간병인 프로젝트 |
+| docx-corpus/18396e5dd0a7 | none · sz=52 b=0 c=1 u=0 sp=- | 1 | 1 | 아니오 | 기업부문 2차 심사 결과 (3차 발표대상 기… |
+| docx-corpus/18ba82c96de0 | none · sz=32 b=1 c=1 u=0 sp=- | 6 | 5 | 예 | Семья / Детский сад / Родная улица … |
+| docx-corpus/1ae79e4ea127 | none · sz=24 b=0 c=1 u=0 sp=0 | 1 | 1 | 아니오 | ПРОТОКОЛ №108 |
+| docx-corpus/2711f7c96387 | none · sz=28 b=1 c=0 u=0 sp=- | 1 | 1 | 아니오 | 다음 상황에서 안전에 유의하여 사용하십시오: |
+| docx-corpus/2711f7c96387 | dot:1 · sz=40 b=1 c=0 u=0 sp=1 | 5 | 1 | 아니오 | 5. 고객 지원 |
+| docx-corpus/3256166d0e92 | none · sz=32 b=1 c=0 u=0 sp=0 | 3 | 1 | 아니오 | Turn Your PC in an FTP S… |
+| docx-corpus/387919cfe04f | none · sz=28 b=1 c=1 u=0 sp=- | 2 | 1 | 아니오 | Pre-service Performance … |
+| docx-corpus/387919cfe04f | none · sz=20 b=1 c=0 u=0 sp=- | 4 | 1 | 아니오 | Candidate’s Name: ______… |
+| docx-corpus/387919cfe04f | none · sz=20 b=1 c=0 u=0 sp=0 | 1 | 1 | 아니오 | Candidate (sign): ______… |
+| docx-corpus/397cf9566469 | none · sz=28 b=1 c=0 u=0 sp=- | 3 | 2 | 예 | 다사다난했던 2017년을 보내며, / 전국 유일한 대나무숯가마에서 뜨거운 찜질, |
+| docx-corpus/3c6cce927bf8 | none · sz=32 b=1 c=0 u=0 sp=- | 1 | 1 | 아니오 | Tirzepatide (Mounjaro) |
+| docx-corpus/3d162528b5d9 | none · sz=28 b=1 c=0 u=0 sp=- | 1 | 1 | 아니오 | Постановление |
+| docx-corpus/4d35634eefe9 | none · sz=22 b=1 c=1 u=0 sp=- | 1 | 1 | 아니오 | ПРАВИТЕЛЬСТВО РОССИЙСКОЙ… |
+| docx-corpus/5089ba70d898 | none · sz=28 b=1 c=1 u=0 sp=5 | 1 | 1 | 아니오 | Код эмитента: 10196-F |
+| docx-corpus/5089ba70d898 | dot:2 · sz=22 b=1 c=0 u=0 sp=4 | 45 | 23 | 예 | 1.4. Сведения об оценщик… / 1.5. Сведения о консульт… / 2.1. Показатели финансов… … |
+| docx-corpus/5089ba70d898 | dot:3 · sz=22 b=1 c=0 u=0 sp=4 | 40 | 20 | 예 | 2.3.1. Заемные средства … / 2.3.4. Прочие обязательс… / 2.4.1. Отраслевые риски … |
+| docx-corpus/531c49f3475a | none · sz=18 b=1 c=0 u=0 sp=- | 5 | 1 | 아니오 | Милана ЖИБА |
+| docx-corpus/55680978a8a5 | none · sz=24 b=1 c=0 u=0 sp=- | 2 | 1 | 아니오 | 직원용 유급 가족의료휴가/병가 통지서 (25… |
+| docx-corpus/55a8de2508e3 | none · sz=32 b=1 c=0 u=0 sp=- | 2 | 1 | 아니오 | About this compilation |
+| docx-corpus/57ba29f01d0c | none · sz=24 b=1 c=0 u=0 sp=53 | 6 | 1 | 아니오 | Evaluation Instrument |
+| docx-corpus/57ba29f01d0c | none · sz=24 b=1 c=0 u=0 sp=15 | 4 | 1 | 아니오 | Comments & Evidence to s… |
+| docx-corpus/57ba29f01d0c | none · sz=24 b=1 c=0 u=0 sp=14 | 86 | 3 | 예 | Comments & Evidence to s… / Comments & Evidence to s… / Comments & Evidence to s… |
+| docx-corpus/57ba29f01d0c | none · sz=24 b=1 c=0 u=0 sp=3 | 2 | 2 | 예 | STANDARD 6: COLLABORATIV… / STANDARD 7: INFLUENTIAL … |
+| docx-corpus/57ba29f01d0c | none · sz=24 b=1 c=0 u=0 sp=39 | 3 | 1 | 아니오 | Proposal: |
+| docx-corpus/5e6f5744c54d | head:глава · sz=24 b=1 c=1 u=0 sp=0 | 2 | 1 | 아니오 | Глава 2. Порядок установ… |
+| docx-corpus/6c803247ca09 | none · sz=26 b=1 c=0 u=0 sp=- | 9 | 3 | 예 | Pipeline for Long Term P… / Pipeline for 2020-21: / Rebuilding Relationships… |
+| docx-corpus/75edd9084ec9 | auto:0 · sz=28 b=1 c=0 u=0 sp=0 | 10 | 1 | 아니오 | School uniform |
+| docx-corpus/79d8711a86e3 | none · sz=28 b=1 c=0 u=0 sp=- | 4 | 1 | 아니오 | Приложение А1 |
+| docx-corpus/7eddd8e4884f | none · sz=22 b=1 c=0 u=0 sp=- | 6 | 1 | 아니오 | Materials and Methods |
+| docx-corpus/8152a6be0e26 | head:chapter · sz=- b=0 c=1 u=0 sp=- | 1 | 1 | 아니오 | CHAPTER 53A.  HIGHER EDU… |
+| docx-corpus/8406f1c0cc7f | none · sz=20 b=0 c=1 u=0 sp=8 | 1 | 1 | 아니오 | Приложение 13 |
+| docx-corpus/850810a01fbd | none · sz=24 b=1 c=0 u=1 sp=6 | 9 | 1 | 아니오 | Drugs, Alcohol, and Toba… |
+| docx-corpus/85cb35fdf793 | none · sz=34 b=1 c=0 u=0 sp=- | 1 | 1 | 아니오 | Local Government Act 199… |
+| docx-corpus/85cb35fdf793 | none · sz=34 b=1 c=0 u=0 sp=1 | 1 | 1 | 아니오 | Local Government Act 199… |
+| docx-corpus/85cb35fdf793 | head:part · sz=30 b=1 c=0 u=0 sp=- | 9 | 9 | 예 | Part 1 — Introductory ma… / Part 2 — Constitution of… / Part 3 — Functions of lo… … |
+| docx-corpus/88556f1dbf9b | auto:3 · sz=24 b=1 c=0 u=0 sp=- | 13 | 1 | 아니오 | UR.3.6.⇥Temperature Comp… |
+| docx-corpus/89de609ec177 | none · sz=32 b=1 c=0 u=0 sp=- | 1 | 1 | 아니오 | СОВЕТ ДЕПУТАТОВ |
+| docx-corpus/8a6ee8e99fd4 | head:section · sz=22 b=1 c=0 u=0 sp=- | 2 | 1 | 아니오 | SECTION 2: THE COURSE |
+| docx-corpus/8d4f581bb5a3 | none · sz=28 b=1 c=0 u=0 sp=- | 1 | 1 | 아니오 | Current Specification |
+| docx-corpus/9a535a9efaab | none · sz=24 b=1 c=1 u=0 sp=- | 1 | 1 | 아니오 | Акционерное общество «Ро… |
+| docx-corpus/a2545f5af0c0 | none · sz=32 b=1 c=0 u=0 sp=- | 2 | 1 | 아니오 | About this compilation |
+| docx-corpus/a57732c3537d | none · sz=32 b=1 c=0 u=0 sp=- | 1 | 1 | 아니오 | 한동대학교 총장 귀하 |
+| docx-corpus/ab1e9a3d59a8 | head:section · sz=22 b=1 c=0 u=0 sp=- | 2 | 1 | 아니오 | SECTION 2:⇥THE PROGRAMME |
+| docx-corpus/b5de15e4a6fb | none · sz=32 b=1 c=0 u=0 sp=- | 8 | 1 | 아니오 | About this compilation |
+| docx-corpus/b718caa5122a | none · sz=72 b=0 c=1 u=0 sp=- | 1 | 1 | 아니오 | 한양대학교 |
+| docx-corpus/b8f3950d0b66 | none · sz=28 b=0 c=1 u=0 sp=- | 1 | 1 | 아니오 | ПРОТОКОЛ №390 |
+| docx-corpus/c63f32d2f36e | dot:1 · sz=32 b=1 c=0 u=0 sp=0 | 4 | 1 | 아니오 | 3. Стандартные процессы |
+| docx-corpus/d63eda996cbe | none · sz=44 b=1 c=0 u=0 sp=- | 1 | 1 | 아니오 | 제주 해양 폐플라스틱으로 탄생한 ‘제주 리사… |
+| docx-corpus/d70ca03f952b | dot:1 · sz=24 b=1 c=0 u=0 sp=- | 1 | 1 | 아니오 | 3.   Non-Accelerated Nur… |
+| docx-corpus/d7bdf2fa9f11 | none · sz=40 b=0 c=1 u=0 sp=0 | 1 | 1 | 아니오 | 센터 시설 이용신청서 |
+| docx-corpus/db822096314e | none · sz=28 b=1 c=1 u=0 sp=- | 1 | 1 | 아니오 | ИНФОРМАЦИЯ |
+| docx-corpus/e374310fdb53 | auto:2 · sz=24 b=1 c=0 u=0 sp=- | 14 | 1 | 아니오 | Purpose and aspirations |
+| docx-corpus/e374310fdb53 | none · sz=24 b=1 c=0 u=0 sp=- | 2 | 2 | 예 | Case study / Case Study |
+| docx-corpus/e374310fdb53 | auto:1 · sz=30 b=1 c=0 u=0 sp=- | 17 | 4 | 예 | Aspiration 1: A quality … / Aspiration 2: A growing … / Aspiration 3: A financia… … |
+| docx-corpus/e374310fdb53 | head:appendix · sz=44 b=1 c=0 u=0 sp=2 | 3 | 1 | 아니오 | Appendix 2: Scheme and N… |
+| docx-corpus/f457e50ccbe7 | none · sz=40 b=1 c=1 u=0 sp=- | 1 | 1 | 아니오 | 파피용 |
+| docx-corpus/f6e3d1e4a6f8 | none · sz=32 b=1 c=0 u=0 sp=- | 1 | 1 | 아니오 | About this compilation |
+| docx-corpus/f75e766484ce | none · sz=40 b=1 c=1 u=0 sp=- | 3 | 2 | 예 | Заказ можно сделать, поз… / или отправить заявку |
+| pandoc/fixtures/0_level_headers | none · sz=28 b=1 c=0 u=0 sp=1 | 2 | 2 | 예 | FIGURES / TABLES |
+| pandoc/repo/test/docx/0_level_headers | none · sz=28 b=1 c=0 u=0 sp=1 | 2 | 2 | 예 | FIGURES / TABLES |
+
+## ⑥ 쌍 전부 — 제품 (문서 차례 · 흐름 차례)
+
+칸 — 길이/낱말 · 문장 끝 · 크기(P 가 H 와) · 다음(종류 · 서식). 신호 전부와 긴 글자는 사람 확인 목록 `_Q134_쌍.md`
+
+| # | 문서 | H 경로 | P 경로 | 출처 | H 글자 | P 글자 | 길이/낱말 | 문장 끝 | 크기 | 다음 | 되풀이 (쌍/그 꼴 제목) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 00_test/L1_naive_spec | body[60] | body[61] | 선언 | 4.1 주의 사항 | 공급 전압이 3.13 V 미만으로 하강한 상태에서 추론을 개시할 경우, … | 68/17 | 예 | 작음 | 글자 문단 · 다름 | 아니오 1/7 |
+| 2 | 00_test/sample/sample | body[10] | body[11] | 선언 | Figure 1. 잔여 열량과 시행 계획 | Table 1. CO2 배출량과 자동차 연비 그리고 타이어 LRR | 36/9 | 아니오 | 큼 | 표 · - | 아니오 1/1 |
+| 3 | 00_test/witness/tdf123054 | body[2] | body[4] | 묶음 | EeeeeeeeeeeEee eeeeeeeeeeeeeeeeeeeeeeeee… | 2017. eeeeee22. | 15/2 | 예 | 같음 | 제목 · 같음 | 아니오 1/2 |
+| 4 | au_gov/dgs_annual_2024-25 | body[25] | body[26] | 선언 | Responsible body’s declaration | The Hon Natalie Hutchins MP | 27/5 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/1 |
+| 5 | au_gov/dgs_annual_2024-25 | body[70] | body[71] | 선언 | Section 1: Year in review | Secretary’s foreword⇥4 | 22/3 | 아니오 | 작음 | 글자 문단 · 다름 | 예 2/5 |
+| 6 | au_gov/dgs_annual_2024-25 | body[172] | body[173] | 선언 | Our ministers | as at 30 June 2025 | 18/5 | 아니오 | 작음 | 제목 · 다름 | 예 2/23 |
+| 7 | au_gov/dgs_annual_2024-25 | body[204] | body[206] | 선언 | Organisational chart | DGS as at June 2025 | 19/5 | 아니오 | 작음 | 그림 문단 · 다름 | 예 2/23 |
+| 8 | au_gov/dgs_annual_2024-25 | body[1526] | body[1527] | 선언 | Section 4: Other disclosures | Other financial information⇥123 | 31/4 | 아니오 | 작음 | 글자 문단 · 다름 | 예 2/5 |
+| 9 | au_gov/dgs_annual_2024-25 | body[1978] | body[1979] | 선언 | Comprehensive operating statement | for the year ended 30 June 2025 | 31/7 | 아니오 | 작음 | 표 · - | 예 5/58 |
+| 10 | au_gov/dgs_annual_2024-25 | body[2000] | body[2001] | 선언 | Balance sheet | as at 30 June 2025 | 18/5 | 아니오 | 작음 | 표 · - | 예 5/58 |
+| 11 | au_gov/dgs_annual_2024-25 | body[2013] | body[2014] | 선언 | Cash flow statement | for the year ended 30 June 2025 | 31/7 | 아니오 | 작음 | 표 · - | 예 5/58 |
+| 12 | au_gov/dgs_annual_2024-25 | body[2032] | body[2033] | 선언 | Statement of changes in equity | for the year ended 30 June 2025 | 31/7 | 아니오 | 작음 | 표 · - | 예 5/58 |
+| 13 | au_gov/dgs_annual_2024-25 | body[2037] | body[2038] | 선언 | Administered items statement | for the year ended 30 June 2025 | 31/7 | 아니오 | 작음 | 표 · - | 예 5/58 |
+| 14 | au_gov/pc_annual_2017-18 | body[495] | body[496] | 추론 | Notes to and forming part of the Financi… | 1⇥Employee Related | 18/3 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/2 |
+| 15 | bizdocbench/files/finance_019 | body[267] | body[268] | 추론 | Key challenges | Economy | 7/1 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/1 |
+| 16 | bizdocbench/files/finance_019 | body[360] | body[362] | 선언 | Service areas and service standards | Service area objective | 22/3 | 아니오 | 작음 | 글자 문단 · 다름 | 예 6/27 |
+| 17 | bizdocbench/files/finance_019 | body[387] | body[389] | 선언 | Stakeholder and industry engagement | Engage, influence and collaborate with k… | 124/16 | 예 | 작음 | 글자 문단 · 다름 | 예 2/3 |
+| 18 | bizdocbench/files/finance_019 | body[405] | body[406] | 선언 | Consumer demand | Build Queensland’s global competitive po… | 193/23 | 예 | 작음 | 글자 문단 · 다름 | 예 6/27 |
+| 19 | bizdocbench/files/finance_019 | body[439] | body[440] | 선언 | Events and experiences | Empower and support tourism and events b… | 249/32 | 예 | 작음 | 글자 문단 · 다름 | 예 6/27 |
+| 20 | bizdocbench/files/finance_019 | body[472] | body[473] | 선언 | Strategy and research | Conduct research and analysis into globa… | 227/31 | 예 | 작음 | 글자 문단 · 다름 | 예 6/27 |
+| 21 | bizdocbench/files/finance_019 | body[488] | body[489] | 선언 | High performing organisation | Continuous improvement of organisational… | 128/15 | 예 | 작음 | 글자 문단 · 다름 | 예 6/27 |
+| 22 | bizdocbench/files/finance_019 | body[528] | body[530] | 선언 | Our people | Executive management | 20/2 | 아니오 | 작음 | 글자 문단 · 다름 | 예 2/3 |
+| 23 | bizdocbench/files/finance_019 | body[676] | body[678] | 선언 | Statutory obligations | Public Sector Ethics Act 1994 | 29/5 | 아니오 | 작음 | 글자 문단 · 다름 | 예 6/27 |
+| 24 | bizdocbench/files/legal_021 | body[3] | body[5] | 묶음 | OPERATING AGREEMENT FOR LAW FIRM L.L.C. | A ManagerManaged Limited Liability Compa… | 42/5 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/1 |
+| 25 | bizdocbench/files/legal_021 | body[11] | body[12] | 추론 | ARTICLE 1 | The Limited Liability Company | 29/4 | 아니오 | 같음 | 글자 문단 · 다름 | 예 11/11 |
+| 26 | bizdocbench/files/legal_021 | body[31] | body[32] | 추론 | ARTICLE 2 | Members | 7/1 | 아니오 | 같음 | 글자 문단 · 다름 | 예 11/11 |
+| 27 | bizdocbench/files/legal_021 | body[116] | body[117] | 추론 | ARTICLE 3 | Capital Contributions | 21/2 | 아니오 | 같음 | 글자 문단 · 다름 | 예 11/11 |
+| 28 | bizdocbench/files/legal_021 | body[123] | body[124] | 추론 | ARTICLE 4 | Allocation of Profits and Losses; Distri… | 47/6 | 아니오 | 같음 | 글자 문단 · 다름 | 예 11/11 |
+| 29 | bizdocbench/files/legal_021 | body[129] | body[130] | 추론 | ARTICLE 5 | Indemnification | 15/1 | 아니오 | 같음 | 글자 문단 · 다름 | 예 11/11 |
+| 30 | bizdocbench/files/legal_021 | body[138] | body[139] | 추론 | ARTICLE 6 | Powers and Duties of Management | 31/5 | 아니오 | 같음 | 글자 문단 · 다름 | 예 11/11 |
+| 31 | bizdocbench/files/legal_021 | body[186] | body[187] | 추론 | ARTICLE 7 | Salaries, Reimbursements, and Payment of… | 49/6 | 아니오 | 같음 | 글자 문단 · 다름 | 예 11/11 |
+| 32 | bizdocbench/files/legal_021 | body[192] | body[193] | 추론 | ARTICLE 8 | Books of Account, Accounting Reports, Ta… | 50/7 | 아니오 | 같음 | 글자 문단 · 같음 | 예 11/11 |
+| 33 | bizdocbench/files/legal_021 | body[200] | body[201] | 추론 | ARTICLE 9 | Member Withdrawal or Transfer | 29/4 | 아니오 | 같음 | 글자 문단 · 같음 | 예 11/11 |
+| 34 | bizdocbench/files/legal_021 | body[251] | body[252] | 추론 | ARTICLE 10 | Dissolution and Winding Up of LAW FIRM | 38/7 | 아니오 | 같음 | 글자 문단 · 다름 | 예 11/11 |
+| 35 | bizdocbench/files/legal_021 | body[264] | body[265] | 추론 | ARTICLE 11 | General Provisions | 18/2 | 아니오 | 같음 | 글자 문단 · 다름 | 예 11/11 |
+| 36 | docx-corpus/01d2072372de | body[22] | body[23] | 추론 | Local Lodgings: | American Lodge and Suites: 1230 Timberli… | 78/11 | 아니오 | 작음 | 글자 문단 · 같음 | 아니오 1/1 |
+| 37 | docx-corpus/0b68e761e0f3 | body[1] | body[2] | 추론 | 유아 간병인 프로젝트 | ABC 개입 보급 프로젝트 | 14/4 | 아니오 | 작음 | 글자 문단 · 같음 | 아니오 1/1 |
+| 38 | docx-corpus/18396e5dd0a7 | body[1] | body[2] | 추론 | 기업부문 2차 심사 결과 (3차 발표대상 기업) | ※ 발표대상 : 1차 서류심사 와 2차 온라인심사를 통과한 기업으로 3차… | 50/13 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/1 |
+| 39 | docx-corpus/18ba82c96de0 | body[80] | body[81] | 추론 | Семья | - | 1/1 | 아니오 | 같음 | 제목 · 같음 | 예 5/6 |
+| 40 | docx-corpus/18ba82c96de0 | body[82] | body[83] | 추론 | Детский сад | - | 1/1 | 아니오 | 같음 | 제목 · 같음 | 예 5/6 |
+| 41 | docx-corpus/18ba82c96de0 | body[84] | body[85] | 추론 | Родная улица | - | 1/1 | 아니오 | 같음 | 제목 · 같음 | 예 5/6 |
+| 42 | docx-corpus/18ba82c96de0 | body[86] | body[87] | 추론 | Родной город | - | 1/1 | 아니오 | 같음 | 제목 · 같음 | 예 5/6 |
+| 43 | docx-corpus/18ba82c96de0 | body[88] | body[89] | 추론 | Страна, ее символика, символика | - | 1/1 | 아니오 | 같음 | 제목 · 같음 | 예 5/6 |
+| 44 | docx-corpus/1ae79e4ea127 | body[5] | body[6] | 선언 | ПРОТОКОЛ №108 | заседания Комитета по аудиту Совета дире… | 46/6 | 아니오 | 같음 | 글자 문단 · 같음 | 아니오 1/1 |
+| 45 | docx-corpus/2711f7c96387 | body[111] | body[112] | 추론 | 다음 상황에서 안전에 유의하여 사용하십시오: | 1. 심한 뇌우 중에는 닷패드 320을 사용하지 마십시오 | 31/8 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/1 |
+| 46 | docx-corpus/2711f7c96387 | body[147] | body[148] | 선언 | 5. 고객 지원 | 문의, 지원 또는 추가 정보가 필요하시면 아래로 연락해 주십시오: | 36/9 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/5 |
+| 47 | docx-corpus/3256166d0e92 | body[11] | body[12] | 선언 | Turn Your PC in an FTP Server: For Trans… | This document is detailed enough for a p… | 340/58 | 예 | 작음 | 글자 문단 · 다름 | 아니오 1/3 |
+| 48 | docx-corpus/387919cfe04f | body[308] | body[309] | 추론 | Pre-service Performance Assessment Form … | 603 CMR 7.08 Professional Standards for … | 48/7 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/2 |
+| 49 | docx-corpus/387919cfe04f | body[356] | body[357] | 선언 | Candidate’s Name: ______________________… | Program Supervisor (initial): __________… | 91/5 | 아니오 | 같음 | 제목 · 같음 | 아니오 1/4 |
+| 50 | docx-corpus/387919cfe04f | body[386] | body[388] | 선언 | Candidate (sign): ______________________… | Program Supervisor (sign): _____________… | 89/5 | 아니오 | 같음 | 글자 문단 · 같음 | 아니오 1/1 |
+| 51 | docx-corpus/397cf9566469 | body[2] | body[3] | 추론 | 다사다난했던 2017년을 보내며, | 새로 태어날 2018년 그 희망과 미래가 있는 내일을 기대하며 | 34/9 | 아니오 | 작음 | 글자 문단 · 같음 | 예 2/3 |
+| 52 | docx-corpus/397cf9566469 | body[8] | body[9] | 추론 | 전국 유일한 대나무숯가마에서 뜨거운 찜질, | 대나무숯으로 구워드리는 최고 맛있는 삼겹살을 드시며 | 28/6 | 아니오 | 작음 | 글자 문단 · 같음 | 예 2/3 |
+| 53 | docx-corpus/3c6cce927bf8 | body[1] | body[2] | 추론 | Tirzepatide (Mounjaro) | Cohort 1 - 23/06/2025 – 31/03/2026 | 34/6 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/1 |
+| 54 | docx-corpus/3d162528b5d9 | body[5] | body[6] | 추론 | Постановление | от   16.10.2012 г.                      … | 113/5 | 아니오 | 작음 | 글자 문단 · 같음 | 아니오 1/1 |
+| 55 | docx-corpus/4d35634eefe9 | body[0] | body[2] | 선언 | ПРАВИТЕЛЬСТВО РОССИЙСКОЙ ФЕДЕРАЦИИ | ПОСТАНОВЛЕНИЕ | 13/1 | 아니오 | 같음 | 글자 문단 · 같음 | 아니오 1/1 |
+| 56 | docx-corpus/5089ba70d898 | body[4] | body[5] | 추론 | Код эмитента: 10196-F | за 1 квартал 2014 г. | 20/5 | 예 | 큼 | 글자 문단 · 다름 | 아니오 1/1 |
+| 57 | docx-corpus/5089ba70d898 | body[198] | body[199] | 선언 | 1.4. Сведения об оценщике эмитента | Оценщики по основаниям, перечисленным в … | 131/18 | 아니오 | 같음 | 제목 · 같음 | 예 23/45 |
+| 58 | docx-corpus/5089ba70d898 | body[200] | body[201] | 선언 | 1.5. Сведения о консультантах эмитента | Финансовые консультанты по основаниям, п… | 146/19 | 아니오 | 같음 | 제목 · 같음 | 예 23/45 |
+| 59 | docx-corpus/5089ba70d898 | body[210] | body[211] | 선언 | 2.1. Показатели финансово-экономической … | В связи с тем, что ценные бумаги эмитент… | 468/67 | 아니오 | 같음 | 제목 · 같음 | 예 23/45 |
+| 60 | docx-corpus/5089ba70d898 | body[217] | body[218] | 선언 | 2.3.1. Заемные средства и кредиторская з… | В связи с тем, что ценные бумаги эмитент… | 468/67 | 아니오 | 같음 | 제목 · 같음 | 예 20/40 |
+| 61 | docx-corpus/5089ba70d898 | body[232] | body[233] | 선언 | 2.3.4. Прочие обязательства эмитента | Прочих обязательств, не отраженных в бух… | 266/30 | 아니오 | 같음 | 제목 · 같음 | 예 20/40 |
+| 62 | docx-corpus/5089ba70d898 | body[236] | body[237] | 선언 | 2.4.1. Отраслевые риски | Предполагается, что в ближайшее время ка… | 356/50 | 예 | 같음 | 글자 문단 · 같음 | 예 20/40 |
+| 63 | docx-corpus/5089ba70d898 | body[241] | body[242] | 선언 | 2.4.2. Страновые и региональные риски | Сложившиеся политические и экономические… | 232/29 | 예 | 같음 | 글자 문단 · 같음 | 예 20/40 |
+| 64 | docx-corpus/5089ba70d898 | body[247] | body[248] | 선언 | 2.4.3. Финансовые риски | Собственный капитал Общества постоянно п… | 172/17 | 예 | 같음 | 글자 문단 · 같음 | 예 20/40 |
+| 65 | docx-corpus/5089ba70d898 | body[256] | body[257] | 선언 | 2.4.4. Правовые риски | Правовые риски умеренные. | 25/3 | 예 | 같음 | 글자 문단 · 같음 | 예 20/40 |
+| 66 | docx-corpus/5089ba70d898 | body[262] | body[263] | 선언 | 2.4.5. Риски, связанные с деятельностью … | Риски, обусловленные исключительно деяте… | 345/38 | 예 | 같음 | 글자 문단 · 같음 | 예 20/40 |
+| 67 | docx-corpus/5089ba70d898 | body[316] | body[317] | 선언 | 3.1.5. Идентификационный номер налогопла… | 5407121939 | 10/1 | 아니오 | 같음 | 제목 · 같음 | 예 20/40 |
+| 68 | docx-corpus/5089ba70d898 | body[318] | body[319] | 선언 | 3.1.6. Филиалы и представительства эмите… | Эмитент не имеет филиалов и представител… | 44/6 | 아니오 | 같음 | 후보 문단 · 같음 | 예 20/40 |
+| 69 | docx-corpus/5089ba70d898 | body[326] | body[327] | 선언 | 3.2.2. Основная хозяйственная деятельнос… | В связи с тем, что ценные бумаги эмитент… | 468/67 | 아니오 | 같음 | 제목 · 같음 | 예 20/40 |
+| 70 | docx-corpus/5089ba70d898 | body[328] | body[329] | 선언 | 3.2.3. Материалы, товары (сырье) и поста… | В связи с тем, что ценные бумаги эмитент… | 468/67 | 아니오 | 같음 | 제목 · 같음 | 예 20/40 |
+| 71 | docx-corpus/5089ba70d898 | body[395] | body[396] | 선언 | 3.3. Планы будущей деятельности эмитента | Основой планов Общества  на 2014 год явл… | 261/32 | 예 | 같음 | 글자 문단 · 같음 | 예 23/45 |
+| 72 | docx-corpus/5089ba70d898 | body[402] | body[403] | 선언 | 3.4. Участие эмитента в банковских групп… | Эмитент не участвует в банковских группа… | 88/11 | 아니오 | 같음 | 제목 · 같음 | 예 23/45 |
+| 73 | docx-corpus/5089ba70d898 | body[404] | body[405] | 선언 | 3.5. Подконтрольные эмитенту организации… | Эмитент не имеет подконтрольных организа… | 83/10 | 아니오 | 같음 | 후보 문단 · 같음 | 예 23/45 |
+| 74 | docx-corpus/5089ba70d898 | body[428] | body[429] | 선언 | 4.1. Результаты финансово-хозяйственной … | В связи с тем, что ценные бумаги эмитент… | 468/67 | 아니오 | 같음 | 제목 · 같음 | 예 23/45 |
+| 75 | docx-corpus/5089ba70d898 | body[431] | body[432] | 선언 | 4.2. Ликвидность эмитента, достаточность… | В связи с тем, что ценные бумаги эмитент… | 468/67 | 아니오 | 같음 | 제목 · 같음 | 예 23/45 |
+| 76 | docx-corpus/5089ba70d898 | body[435] | body[436] | 선언 | 4.3. Финансовые вложения эмитента | В связи с тем, что ценные бумаги эмитент… | 468/67 | 아니오 | 같음 | 제목 · 같음 | 예 23/45 |
+| 77 | docx-corpus/5089ba70d898 | body[442] | body[443] | 선언 | 4.5. Сведения о политике и расходах эмит… | Факторы риска, связанные с возможностью … | 276/35 | 예 | 같음 | 제목 · 같음 | 예 23/45 |
+| 78 | docx-corpus/5089ba70d898 | body[444] | body[445] | 선언 | 4.6. Анализ тенденций развития в сфере о… | В связи с реализацией программы газифика… | 586/66 | 예 | 같음 | 제목 · 같음 | 예 23/45 |
+| 79 | docx-corpus/5089ba70d898 | body[446] | body[447] | 선언 | 4.6.1. Анализ факторов и условий, влияющ… | Предполагается, что  в ближайшее время к… | 871/109 | 예 | 같음 | 제목 · 같음 | 예 20/40 |
+| 80 | docx-corpus/5089ba70d898 | body[448] | body[449] | 선언 | 4.6.2. Конкуренты эмитента | Данная отрасль относится к категории ест… | 220/27 | 예 | 같음 | 제목 · 같음 | 예 20/40 |
+| 81 | docx-corpus/5089ba70d898 | body[620] | body[621] | 선언 | 5.2.3. Состав коллегиального исполнитель… | Коллегиальный исполнительный орган не пр… | 50/5 | 아니오 | 같음 | 제목 · 같음 | 예 20/40 |
+| 82 | docx-corpus/5089ba70d898 | body[753] | body[754] | 선언 | 5.8. Сведения о любых обязательствах эми… | Эмитент не имеет обязательств перед сотр… | 139/16 | 아니오 | 같음 | 제목 · 같음 | 예 23/45 |
+| 83 | docx-corpus/5089ba70d898 | body[820] | body[821] | 선언 | 6.4. Сведения об ограничениях на участие… | Ограничений на участие в уставном (склад… | 68/9 | 아니오 | 같음 | 제목 · 같음 | 예 23/45 |
+| 84 | docx-corpus/5089ba70d898 | body[927] | body[928] | 선언 | 6.6. Сведения о совершенных эмитентом сд… | Указанных сделок не совершалось | 31/4 | 아니오 | 같음 | 제목 · 같음 | 예 23/45 |
+| 85 | docx-corpus/5089ba70d898 | body[929] | body[930] | 선언 | 6.7. Сведения о размере дебиторской задо… | В связи с тем, что ценные бумаги эмитент… | 468/67 | 아니오 | 같음 | 제목 · 같음 | 예 23/45 |
+| 86 | docx-corpus/5089ba70d898 | body[973] | body[974] | 선언 | 7.2. Квартальная бухгалтерская (финансов… | Бухгалтерский баланс | 20/2 | 아니오 | 작음 | 글자 문단 · 다름 | 예 23/45 |
+| 87 | docx-corpus/5089ba70d898 | body[993] | body[994] | 선언 | 7.4. Сведения об учетной политике эмитен… | Учетная политика для целей бухгалтерског… | 18751/2176 | 예 | 같음 | 제목 · 같음 | 예 23/45 |
+| 88 | docx-corpus/5089ba70d898 | body[995] | body[996] | 선언 | 7.5. Сведения об общей сумме экспорта, а… | В связи с тем, что ценные бумаги эмитент… | 468/67 | 아니오 | 같음 | 제목 · 같음 | 예 23/45 |
+| 89 | docx-corpus/5089ba70d898 | body[1000] | body[1001] | 선언 | 7.7. Сведения об участии эмитента в суде… | Эмитент не участвовал/не участвует в суд… | 245/29 | 아니오 | 같음 | 제목 · 같음 | 예 23/45 |
+| 90 | docx-corpus/5089ba70d898 | body[1014] | body[1015] | 선언 | 8.1.2. Сведения об изменении размера уст… | Изменений размера УК за данный период не… | 45/8 | 아니오 | 같음 | 제목 · 같음 | 예 20/40 |
+| 91 | docx-corpus/5089ba70d898 | body[1056] | body[1057] | 선언 | 8.1.6. Сведения о кредитных рейтингах эм… | Известных эмитенту кредитных рейтингов н… | 42/5 | 아니오 | 같음 | 제목 · 같음 | 예 20/40 |
+| 92 | docx-corpus/5089ba70d898 | body[1075] | body[1076] | 선언 | 8.3.1. Сведения о выпусках, все ценные б… | Указанных выпусков нет | 22/3 | 아니오 | 같음 | 제목 · 같음 | 예 20/40 |
+| 93 | docx-corpus/5089ba70d898 | body[1077] | body[1078] | 선언 | 8.3.2. Сведения о выпусках, ценные бумаг… | Указанных выпусков нет | 22/3 | 아니오 | 같음 | 제목 · 같음 | 예 20/40 |
+| 94 | docx-corpus/5089ba70d898 | body[1079] | body[1080] | 선언 | 8.4. Сведения о лице (лицах), предостави… | Эмитент не регистрировал проспект облига… | 145/19 | 아니오 | 같음 | 제목 · 같음 | 예 23/45 |
+| 95 | docx-corpus/5089ba70d898 | body[1081] | body[1082] | 선언 | 8.4.1. Условия обеспечения исполнения об… | Эмитент не размещал облигации с ипотечны… | 94/13 | 아니오 | 같음 | 제목 · 같음 | 예 20/40 |
+| 96 | docx-corpus/5089ba70d898 | body[1099] | body[1100] | 선언 | 8.6. Сведения о законодательных актах, р… | - Закон РФ "О валютном регулировании и в… | 905/132 | 예 | 같음 | 제목 · 같음 | 예 23/45 |
+| 97 | docx-corpus/5089ba70d898 | body[1101] | body[1102] | 선언 | 8.7. Описание порядка налогообложения до… | Налогообложение доходов юридических лиц … | 17394/2151 | 예 | 같음 | 후보 문단 · 같음 | 예 23/45 |
+| 98 | docx-corpus/5089ba70d898 | body[1222] | body[1223] | 선언 | 8.8.2. Сведения о начисленных и выплачен… | Эмитент не осуществлял эмиссию облигаций | 40/5 | 아니오 | 같음 | 후보 문단 · 같음 | 예 20/40 |
+| 99 | docx-corpus/5089ba70d898 | body[1226] | body[1227] | 선언 | 8.10. Сведения о представляемых ценных б… | Эмитент не является эмитентом представля… | 141/15 | 아니오 | 같음 | 끝 · - | 예 23/45 |
+| 100 | docx-corpus/531c49f3475a | body[3] | body[4] | 추론 | Милана ЖИБА | В «Доме Москвы» состоялась медиашкола дл… | 75/10 | 예 | 작음 | 글자 문단 · 같음 | 아니오 1/5 |
+| 101 | docx-corpus/55680978a8a5 | body[25] | body[27] | 추론 | 직원용 유급 가족의료휴가/병가 통지서 (25명 미만 직원) | 이 통지서를 주의 깊게 읽으십시오. 이 문서에는 매사추세츠 가족의료휴가/… | 114/25 | 예 | 작음 | 글자 문단 · 다름 | 아니오 1/2 |
+| 102 | docx-corpus/55a8de2508e3 | body[8] | body[9] | 추론 | About this compilation | This compilation | 16/2 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/2 |
+| 103 | docx-corpus/57ba29f01d0c | body[212] | body[213] | 선언 | Evaluation Instrument | STANDARD 1: STRATEGIC LEADERSHIP | 32/4 | 아니오 | 같음 | 글자 문단 · 같음 | 아니오 1/6 |
+| 104 | docx-corpus/57ba29f01d0c | body[228] | body[230] | 선언 | Comments & Evidence to support the Super… | STANDARD 2: INSTRUCTIONAL LEADERSHIP | 36/4 | 아니오 | 같음 | 글자 문단 · 같음 | 아니오 1/4 |
+| 105 | docx-corpus/57ba29f01d0c | body[247] | body[249] | 선언 | Comments & Evidence to support the Super… | STANDARD 3: CULTURAL LEADERSHIP | 31/4 | 아니오 | 같음 | 글자 문단 · 같음 | 예 3/86 |
+| 106 | docx-corpus/57ba29f01d0c | body[264] | body[266] | 선언 | Comments & Evidence to support the Super… | STANDARD 4: HUMAN RESOURCE LEADERSHIP | 37/5 | 아니오 | 같음 | 글자 문단 · 같음 | 예 3/86 |
+| 107 | docx-corpus/57ba29f01d0c | body[284] | body[286] | 선언 | Comments & Evidence to support the Super… | STANDARD 5: MANAGERIAL LEADERSHIP | 33/4 | 아니오 | 같음 | 글자 문단 · 같음 | 예 3/86 |
+| 108 | docx-corpus/57ba29f01d0c | body[307] | body[308] | 선언 | STANDARD 6: COLLABORATIVE LEADERSHIP | The Superintendent maintains a positive … | 301/38 | 예 | 같음 | 제목 · 같음 | 예 2/2 |
+| 109 | docx-corpus/57ba29f01d0c | body[326] | body[327] | 선언 | STANDARD 7: INFLUENTIAL LEADERSHIP | The Superintendent uses his/her position… | 244/34 | 예 | 같음 | 제목 · 같음 | 예 2/2 |
+| 110 | docx-corpus/57ba29f01d0c | body[903] | body[908] | 선언 | Proposal: | Rationale: | 10/1 | 아니오 | 같음 | 글자 문단 · 같음 | 아니오 1/3 |
+| 111 | docx-corpus/5e6f5744c54d | body[30] | body[31] | 추론 | Глава 2. Порядок установления охранных з… | Параграф 1. Порядок установления охранны… | 74/9 | 아니오 | 같음 | 글자 문단 · 다름 | 아니오 1/2 |
+| 112 | docx-corpus/6c803247ca09 | body[36] | body[37] | 추론 | Pipeline for Long Term Partnerships: | Ola Cabs – 15K | 14/4 | 아니오 | 작음 | 글자 문단 · 다름 | 예 3/9 |
+| 113 | docx-corpus/6c803247ca09 | body[43] | body[45] | 추론 | Pipeline for 2020-21: | Red Bus Review | 14/3 | 아니오 | 작음 | 글자 문단 · 다름 | 예 3/9 |
+| 114 | docx-corpus/6c803247ca09 | body[51] | body[53] | 추론 | Rebuilding Relationships: | Welcome Back Fair | 17/3 | 아니오 | 작음 | 글자 문단 · 다름 | 예 3/9 |
+| 115 | docx-corpus/75edd9084ec9 | body[169] | body[170] | 선언 | School uniform | Clothing | 8/1 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/10 |
+| 116 | docx-corpus/79d8711a86e3 | body[718] | body[720] | 묶음 | Приложение А1 Состав Рабочей группы | Председатель: | 13/1 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/4 |
+| 117 | docx-corpus/7eddd8e4884f | body[8] | body[10] | 추론 | Materials and Methods | Collection of Rheumatic Herb Samples | 36/5 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/6 |
+| 118 | docx-corpus/8152a6be0e26 | body[3] | body[5] | 추론 | CHAPTER 53A.  HIGHER EDUCATION FACILITY … | SUBCHAPTER A.  GENERAL PROVISIONS | 33/4 | 아니오 | - | 글자 문단 · 다름 | 아니오 1/1 |
+| 119 | docx-corpus/8406f1c0cc7f | body[118] | body[120] | 묶음 | Приложение 13 к Правилам назначения на д… | первых руководителей и педагогов государ… | 78/8 | 아니오 | 같음 | 글자 문단 · 다름 | 아니오 1/1 |
+| 120 | docx-corpus/850810a01fbd | body[243] | body[244] | 선언 | Drugs, Alcohol, and Tobacco | Alcohol Related | 15/2 | 아니오 | 같음 | 글자 문단 · 다름 | 아니오 1/9 |
+| 121 | docx-corpus/85cb35fdf793 | body[4] | body[6] | 묶음 | Local Government Act 1995 Contents | Part 1 — Introductory matters | 29/5 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/1 |
+| 122 | docx-corpus/85cb35fdf793 | body[1075] | body[1076] | 추론 | Local Government Act 1995 | An Act to provide for a system of local … | 139/25 | 예 | 작음 | 제목 · 같음 | 아니오 1/1 |
+| 123 | docx-corpus/85cb35fdf793 | body[1077] | body[1078] | 선언 | Part 1 — Introductory matters | What this Part is about | 23/5 | 아니오 | 작음 | 글자 문단 · 다름 | 예 9/9 |
+| 124 | docx-corpus/85cb35fdf793 | body[1213] | body[1214] | 선언 | Part 2 — Constitution of local governmen… | What this Part is about | 23/5 | 아니오 | 작음 | 글자 문단 · 다름 | 예 9/9 |
+| 125 | docx-corpus/85cb35fdf793 | body[1741] | body[1742] | 선언 | Part 3 — Functions of local governments | What this Part is about | 23/5 | 아니오 | 작음 | 글자 문단 · 다름 | 예 9/9 |
+| 126 | docx-corpus/85cb35fdf793 | body[2448] | body[2449] | 선언 | Part 4 — Elections and other polls | What this Part is about | 23/5 | 아니오 | 작음 | 글자 문단 · 다름 | 예 9/9 |
+| 127 | docx-corpus/85cb35fdf793 | body[3412] | body[3413] | 선언 | Part 5 — Administration | What this Part is about | 23/5 | 아니오 | 작음 | 글자 문단 · 다름 | 예 9/9 |
+| 128 | docx-corpus/85cb35fdf793 | body[5027] | body[5028] | 선언 | Part 6 — Financial management | What this Part is about | 23/5 | 아니오 | 작음 | 글자 문단 · 다름 | 예 9/9 |
+| 129 | docx-corpus/85cb35fdf793 | body[5806] | body[5807] | 선언 | Part 7 — Audit | What this Part is about | 23/5 | 아니오 | 작음 | 글자 문단 · 다름 | 예 9/9 |
+| 130 | docx-corpus/85cb35fdf793 | body[6064] | body[6065] | 선언 | Part 8 — Scrutiny of the affairs of loca… | What this Part is about | 23/5 | 아니오 | 작음 | 글자 문단 · 다름 | 예 9/9 |
+| 131 | docx-corpus/85cb35fdf793 | body[6546] | body[6547] | 선언 | Part 9 — Miscellaneous provisions | What this Part is about | 23/5 | 아니오 | 작음 | 글자 문단 · 다름 | 예 9/9 |
+| 132 | docx-corpus/88556f1dbf9b | body[663] | body[664] | 선언 | UR.3.6.⇥Temperature Compensation, Wholes… | UR.3.6.1.⇥Automatic. | 20/2 | 예 | 같음 | 글자 문단 · 다름 | 아니오 1/13 |
+| 133 | docx-corpus/89de609ec177 | body[2] | body[3] | 선언 | СОВЕТ ДЕПУТАТОВ | ЗАТО ГОРОД ЗЕЛЕНОГОРСК | 22/3 | 아니오 | 작음 | 글자 문단 · 같음 | 아니오 1/1 |
+| 134 | docx-corpus/8a6ee8e99fd4 | body[20] | body[22] | 추론 | SECTION 2: THE COURSE | A.⇥Aims of the Course | 21/5 | 아니오 | 같음 | 글자 문단 · 다름 | 아니오 1/2 |
+| 135 | docx-corpus/8d4f581bb5a3 | body[4] | body[6] | 추론 | Current Specification | Revision History | 16/2 | 아니오 | 작음 | 표 · - | 아니오 1/1 |
+| 136 | docx-corpus/9a535a9efaab | body[0] | body[1] | 선언 | Акционерное общество «Российский аукцион… | сообщает о проведении электронного аукци… | 132/17 | 아니오 | 같음 | 글자 문단 · 같음 | 아니오 1/1 |
+| 137 | docx-corpus/a2545f5af0c0 | body[17] | body[18] | 추론 | About this compilation | This compilation | 16/2 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/2 |
+| 138 | docx-corpus/a57732c3537d | body[20] | body[22] | 추론 | 한동대학교 총장 귀하 | <주의> 본인이 동의하지 않은 개인정보는 기재하지 마시기 바랍니다. | 37/8 | 예 | 작음 | 표 · - | 아니오 1/1 |
+| 139 | docx-corpus/ab1e9a3d59a8 | body[32] | body[34] | 추론 | SECTION 2:⇥THE PROGRAMME | Programme Introduction | 22/2 | 아니오 | 큼 | 글자 문단 · 다름 | 아니오 1/2 |
+| 140 | docx-corpus/b5de15e4a6fb | body[6] | body[7] | 추론 | About this compilation | This compilation | 16/2 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/8 |
+| 141 | docx-corpus/b718caa5122a | body[4] | body[6] | 묶음 | 한양대학교 마이크로사이트 운영자 매뉴얼 | (Content Management System Manual) | 34/4 | 아니오 | 작음 | 그림 문단 · 같음 | 아니오 1/1 |
+| 142 | docx-corpus/b8f3950d0b66 | body[4] | body[5] | 선언 | ПРОТОКОЛ №390 | заседания Совета директоров ПАО «МРСК Се… | 56/7 | 아니오 | 같음 | 글자 문단 · 다름 | 아니오 1/1 |
+| 143 | docx-corpus/c63f32d2f36e | body[44] | body[45] | 선언 | 3. Стандартные процессы | Сбор отзывов: | 13/2 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/4 |
+| 144 | docx-corpus/d63eda996cbe | body[3] | body[5] | 추론 | 제주 해양 폐플라스틱으로 탄생한 ‘제주 리사이클 에디션’ 선보여 | - 제주 바다 지키는 착한 콜라보… 제주개발공사, 폐플라스틱 수거 및 새… | 53/14 | 아니오 | 작음 | 글자 문단 · 같음 | 아니오 1/1 |
+| 145 | docx-corpus/d70ca03f952b | body[94] | body[96] | 추론 | 3.   Non-Accelerated Nursing Program | Resolution on Senate Input on the Retent… | 61/9 | 아니오 | 같음 | 글자 문단 · 다름 | 아니오 1/1 |
+| 146 | docx-corpus/d7bdf2fa9f11 | body[1] | body[2] | 추론 | 센터 시설 이용신청서 | 위와 같이 임상시험센터를 이용하고자 신청합니다. | 26/5 | 예 | 작음 | 글자 문단 · 다름 | 아니오 1/1 |
+| 147 | docx-corpus/db822096314e | body[0] | body[1] | 선언 | ИНФОРМАЦИЯ | о социально-экономическом развитии г. о.… | 47/6 | 아니오 | 같음 | 글자 문단 · 같음 | 아니오 1/1 |
+| 148 | docx-corpus/e374310fdb53 | body[84] | body[85] | 선언 | Purpose and aspirations | Purpose: | 8/1 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/14 |
+| 149 | docx-corpus/e374310fdb53 | body[189] | body[190] | 추론 | Case study | Jonathon’s got full-time work in sight | 38/6 | 아니오 | 작음 | 글자 문단 · 다름 | 예 2/2 |
+| 150 | docx-corpus/e374310fdb53 | body[234] | body[235] | 선언 | Aspiration 1: A quality experience and o… | Facilitate outcomes of economic and soci… | 148/20 | 아니오 | 작음 | 글자 문단 · 다름 | 예 4/17 |
+| 151 | docx-corpus/e374310fdb53 | body[260] | body[261] | 선언 | Aspiration 2: A growing and competitive … | Work with participants and other stakeho… | 123/19 | 아니오 | 작음 | 글자 문단 · 다름 | 예 4/17 |
+| 152 | docx-corpus/e374310fdb53 | body[300] | body[301] | 선언 | Aspiration 3: A financially sustainable … | Deliver a financially sustainable Scheme… | 112/14 | 아니오 | 작음 | 글자 문단 · 다름 | 예 4/17 |
+| 153 | docx-corpus/e374310fdb53 | body[327] | body[328] | 선언 | Aspiration 4: A high-performing NDIA | Develop a high-performing, operationally… | 123/14 | 아니오 | 작음 | 글자 문단 · 다름 | 예 4/17 |
+| 154 | docx-corpus/e374310fdb53 | body[353] | body[354] | 추론 | Case Study | The pressure has eased for John | 31/6 | 아니오 | 작음 | 글자 문단 · 다름 | 예 2/2 |
+| 155 | docx-corpus/e374310fdb53 | body[420] | body[421] | 선언 | Appendix 2: Scheme and NDIA expenditure … | Table 9: Scheme and NDIA expenditure by … | 47/8 | 아니오 | 작음 | 표 · - | 아니오 1/3 |
+| 156 | docx-corpus/f457e50ccbe7 | body[0] | body[1] | 추론 | 파피용 | [수요일팀]독수리 – 조0연 | 15/3 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/1 |
+| 157 | docx-corpus/f6e3d1e4a6f8 | body[10] | body[12] | 추론 | About this compilation | This compilation | 16/2 | 아니오 | 작음 | 글자 문단 · 다름 | 아니오 1/1 |
+| 158 | docx-corpus/f75e766484ce | body[15] | body[16] | 추론 | Заказ можно сделать, позвонив по номерам… | 8-952-424-24-49 | 15/1 | 아니오 | 같음 | 제목 · 같음 | 예 2/3 |
+| 159 | docx-corpus/f75e766484ce | body[17] | body[19] | 묶음 | или отправить заявку на e-mail: info-cen… | 7-960-636-60-40 - Специалист по оплате | 38/5 | 아니오 | 같음 | 제목 · 같음 | 예 2/3 |
+| 160 | pandoc/fixtures/0_level_headers | body[8] | body[9] | 선언 | FIGURES | Figure⇥Page | 11/2 | 아니오 | 작음 | 글자 문단 · 같음 | 예 2/2 |
+| 161 | pandoc/fixtures/0_level_headers | body[11] | body[12] | 선언 | TABLES | Table⇥Page | 10/2 | 아니오 | 작음 | 글자 문단 · 같음 | 예 2/2 |
+| 162 | pandoc/repo/test/docx/0_level_headers | body[8] | body[9] | 선언 | FIGURES | Figure⇥Page | 11/2 | 아니오 | 작음 | 글자 문단 · 같음 | 예 2/2 |
+| 163 | pandoc/repo/test/docx/0_level_headers | body[11] | body[12] | 선언 | TABLES | Table⇥Page | 10/2 | 아니오 | 작음 | 글자 문단 · 같음 | 예 2/2 |
+
