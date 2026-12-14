@@ -114,6 +114,31 @@ class Length:
 
 
 @dataclasses.dataclass(frozen=True)
+class ParaFormat:
+    """문단 서식 선언 한 층 — 앞뒤 간격 · 줄 간격 · 들여쓰기 (D-157).
+
+    높이 추정기의 재료다 (F-97). **선언을 옮긴 것이고 계산이 아니다** — 문단
+    직접 · 스타일 · 표 스타일 · 번호 · 문서 기본값 가운데 어느 층이 이기는지는
+    추정기가 정한다 (AGENTS §4). 값은 twip 이고 선언이 없거나 정수로 읽히지
+    않으면 `None` 이다.
+
+    줄 간격은 `line` 과 `line_rule` 이 **한 짝**이다 — `line_rule` 은 그
+    `line` 을 선언한 층의 `@w:lineRule` 이고 빈 글자는 선언이 없다는 뜻이다.
+    들여쓰기의 `left` · `right` 는 판마다 이름이 다른 `@w:start` · `@w:end` 를
+    같은 값으로 읽는다 — 같은 원소에 둘 다 있으면 `left` · `right` 가 앞이다.
+    """
+
+    before: Optional[int] = None       # w:spacing/@w:before
+    after: Optional[int] = None        # w:spacing/@w:after
+    line: Optional[int] = None         # w:spacing/@w:line
+    line_rule: str = ""                # w:spacing/@w:lineRule — `line` 과 한 짝
+    left: Optional[int] = None         # w:ind/@w:left  (없으면 @w:start)
+    right: Optional[int] = None        # w:ind/@w:right (없으면 @w:end)
+    first_line: Optional[int] = None   # w:ind/@w:firstLine
+    hanging: Optional[int] = None      # w:ind/@w:hanging
+
+
+@dataclasses.dataclass(frozen=True)
 class StyleRef:
     """문단·런·표가 가리키는 스타일.
 
@@ -152,6 +177,20 @@ class StyleRef:
     # `False`("끔")와 `None`("선언 없음")을 갈라야 한다. 실측 켬 35 · 끔 3
     page_break_before: Optional[bool] = None
     broken: bool = False          # basedOn 체인이 끊겼다
+    # **문단 서식 사슬 값** (D-157). `space_before` 와 같은 꼴로 `basedOn`
+    # 사슬에서 합성한다. **문단의 스타일에만 채운다** — 런 · 표의 스타일에서는
+    # 비어 있다(표 스타일은 `TableStyle` 이 선언을 담는다).
+    #
+    # pStyle 이 없거나 styles.xml 에 없는 스타일을 가리키면 **기본 문단
+    # 스타일**(`w:type="paragraph" w:default="1"`)의 사슬 값이다 — Word 가 그
+    # 문단에 거는 스타일이다. `space_before` 는 그 자리에서 **지금처럼 비어
+    # 있다** — 판정(D0 · 제목)이 읽는 값이고 이 결정의 범위가 아니다. 그래서
+    # `format.before` 와 다를 수 있다
+    format: ParaFormat = ParaFormat()
+    # 이 문단에 걸린 스타일이 **기본 문단 스타일**인가 — pStyle 이 없거나, 없는
+    # 스타일을 가리키거나, 기본 스타일 자신이면 참이다 (D-157). 표 안 문단에서
+    # 표 스타일과 문단 스타일의 순서를 가르는 재료다 — 순서는 추정기가 정한다
+    default: bool = False
 
     @property
     def key(self) -> str:
@@ -709,6 +748,10 @@ class NumLevel:
     legal: bool = False           # w:isLgl
     suffix: str = "tab"           # w:suff
     style: str = ""               # w:pStyle
+    # `w:lvl/w:pPr/w:ind` (D-157). 들여쓰기 넷만 채운다 — 간격은 비어 있다.
+    # `w:lvlOverride/w:lvl` 이 있으면 그 정의가 수준을 **통째로** 대신하므로
+    # 들여쓰기도 그쪽 것이다 (ECMA-376 Part 1 `w:lvlOverride`)
+    ind: ParaFormat = ParaFormat()
 
 
 @dataclasses.dataclass(frozen=True)
@@ -743,6 +786,11 @@ class TableStyle:
     props: Props = dataclasses.field(default_factory=dict)
     # `(w:tblStylePr/@w:type, 그 안의 props)`. 문서 순서다
     cond: Tuple[Tuple[str, Props], ...] = ()
+    # **기본 표 스타일**인가 — `w:type="table"` 이고 `w:default` 가 켜진 첫
+    # 스타일이다 (D-157). 표 스타일이 없는 표의 칸 문단 · 칸 여백이 이 사슬을
+    # 쓴다. `props` 는 테두리 밖의 선언(`pPr/spacing` · `tblPr/tblCellMar`)도
+    # 담고 있다 — `_props` 가 묶음 전부를 거둔다
+    default: bool = False
 
 
 @dataclasses.dataclass(frozen=True)
@@ -766,3 +814,7 @@ class Document:
     numbering_defs: Tuple[NumDef, ...] = ()
     # 표 스타일의 테두리 선언 (D-90). `styleId` 순이 아니라 **선언 순서**다
     table_styles: Tuple[TableStyle, ...] = ()
+    # `w:docDefaults/w:pPrDefault/w:pPr` 의 간격 · 들여쓰기 (D-157). 모든 사슬의
+    # 뿌리다 — 문단 · 표 스타일이 침묵할 때 쓴다. `default_size` 와 같이
+    # `StyleRef` 마다 주입하지 않는다
+    para_defaults: ParaFormat = ParaFormat()

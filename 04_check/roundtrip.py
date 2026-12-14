@@ -69,7 +69,8 @@ CHECK = ("문단", "표", "셀", "글자", "Drawing", "Chart", "계열", "차트
          "PageMark",
          "Embed", "표스타일", "표스타일조건부",
          "Field", "BookStart", "BookEnd", "NoteId", "NoteIdSum",
-         "절", "절-붙은곳", "절-단", "절-단간격", "상자글자")
+         "절", "절-붙은곳", "절-단", "절-단간격", "상자글자",
+         "기본표스타일", "문서기본간격")
 
 # **알려진 실패** (D-61 과 같은 꼴). `(문서, key, 손실 폭, F 번호)` 이고
 # **그 폭까지만** 봐준다 — 폭을 넘으면 빨간불이다. 수치를 빼면 손실이
@@ -111,6 +112,12 @@ ALLOW = {
            " — 원문 `w:r` 수와 분모가 다르다. 글자는 `글자` 가 센다",
     "속성": "`_props` 의 `pPr/rPr` 평탄화 규칙을 원문 쪽에서 복제해야"
             " 한다. 선언 수는 `속성` 으로 출력만 한다",
+    "스타일서식": "문단 스타일의 `basedOn` 사슬과 기본 문단 스타일 대체를 원문"
+               " 쪽에서 복제해야 한다 (D-157 — `space_before` 처럼 합성한"
+               " 값이다). 합성 규칙은 `probe_format` 증인이 글자로 지킨다",
+    "번호들여쓰기": "`numId` 마다 `lvlOverride` · `numStyleLink` 를 풀어 수준을"
+                 " 합성한다 — 원문 쪽에서 그 합성을 복제해야 한다 (D-157)."
+                 " `probe_format` 증인이 글자로 지킨다",
 }
 
 def _docs():
@@ -261,6 +268,7 @@ def tally(doc):
                                 for level in cache.levels:
                                     out["차트점"] += len(level)
                 out["속성"] += len(block.props)
+                out["스타일서식"] += _format_count(block.style.format)
             elif isinstance(block, ir0.Table):
                 out["표"] += 1
                 if getattr(block, "origin", "") == "textbox":
@@ -294,7 +302,57 @@ def tally(doc):
     for one in doc.table_styles:
         out["표스타일"] += 1
         out["표스타일조건부"] += len(one.cond)
+        # **기본 표 스타일 표시** (D-157) — 표 스타일이 없는 표가 쓴다
+        out["기본표스타일"] += 1 if one.default else 0
+    # **문단 서식 선언** (D-157). 문서 기본값은 원문에서 독립으로 센다 ·
+    # 번호 수준은 합성이라 출력만 한다
+    out["문서기본간격"] += _format_count(doc.para_defaults)
+    for one in doc.numbering_defs:
+        for level in one.levels:
+            out["번호들여쓰기"] += _format_count(level.ind)
     return out
+
+
+def _format_count(form) -> int:
+    """`ParaFormat` 이 담은 선언 수 (D-157). `line_rule` 은 빈 글자가 없음이다."""
+    return (sum(1 for value in (form.before, form.after, form.line, form.left,
+                                form.right, form.first_line, form.hanging)
+                if value is not None)
+            + (1 if form.line_rule else 0))
+
+
+def _is_int(text) -> bool:
+    """정수로 읽히는가. 읽히지 않는 선언은 IR₀ 가 담지 않는다 (D-157)."""
+    try:
+        int(text)
+    except (TypeError, ValueError):
+        return False
+    return True
+
+
+def _declared(ppr) -> int:
+    """`w:pPr` 하나가 선언한 간격 · 들여쓰기 수 — **원문에서 센다** (D-157).
+
+    `lineRule` 은 `line` 과 한 짝이라 `line` 이 읽힐 때만 센다. `left` 와
+    `start`(판마다 다른 이름)는 하나로, `right` 와 `end` 도 하나로 센다.
+    """
+    if ppr is None:
+        return 0
+    count = 0
+    spacing = ppr.find(W + "spacing")
+    if spacing is not None:
+        count += sum(1 for name in ("before", "after", "line")
+                     if _is_int(spacing.get(W + name)))
+        if (_is_int(spacing.get(W + "line"))
+                and spacing.get(W + "lineRule")):
+            count += 1
+    ind = ppr.find(W + "ind")
+    if ind is not None:
+        for names in (("left", "start"), ("right", "end"), ("firstLine",),
+                      ("hanging",)):
+            count += 1 if any(_is_int(ind.get(W + name))
+                              for name in names) else 0
+    return count
 
 
 def offsets(doc):
@@ -456,6 +514,14 @@ def source(path):
         with zipfile.ZipFile(path) as box:
             if "word/styles.xml" in box.namelist():
                 root = ET.fromstring(box.read("word/styles.xml"))
+                # 기본 표 스타일 — `w:type="table"` 이고 `w:default` 가 켜진
+                # **첫** 스타일 (D-157). 켬/끔은 글자로 적는다 (§6.5)
+                default = next(
+                    (node.get(W + "styleId") or "" for node in
+                     root.findall(W + "style")
+                     if node.get(W + "type") == "table"
+                     and node.get(W + "default") not in (None, "0", "false",
+                                                         "off")), "")
                 for node in root.findall(W + "style"):
                     if (node.find(W + "tblPr") is None
                             and node.find(W + "tblStylePr") is None):
@@ -464,6 +530,10 @@ def source(path):
                     out["표스타일조건부"] += sum(
                         1 for part in node.findall(W + "tblStylePr")
                         if part.get(W + "type"))
+                    if default and node.get(W + "styleId") == default:
+                        out["기본표스타일"] += 1
+                out["문서기본간격"] += _declared(root.find(
+                    W + "docDefaults/" + W + "pPrDefault/" + W + "pPr"))
     except (zipfile.BadZipFile, KeyError, OSError, ET.ParseError):
         pass
     return out
@@ -745,12 +815,152 @@ def probe_notes() -> list:
     return bad
 
 
+# ── 문단 서식 증인의 기댓값. **글자로 적는다** (§6.5) ───────────────
+#
+# 스타일 넷과 문서 기본값 · 번호 정의 하나를 둔 문서다 (D-157).
+#
+#     docDefaults   after 160 · line 259 auto · ind start 11
+#     Normal        기본 문단 스타일 · after 120
+#     Base          before 240 · line 360 exact · ind left 720 hanging 360
+#     Child         basedOn Base · line 300(lineRule 없음) · ind end 100
+#     TableNormal   기본 표 스타일 · Grid 는 basedOn TableNormal
+#
+# 문단 넷 — pStyle 없음 · Child · 없는 스타일 · Normal. `Child` 의 줄 간격은
+# **`line` 을 선언한 층의 `lineRule`** 을 쓴다 — 부모의 `exact` 를 물려받으면
+# `"exact"` 가 된다. `after` 는 Child 사슬에 없다 — 기본 문단 스타일의 120 을
+# 가져오면 안 된다(사슬의 뿌리는 docDefaults 이고 Normal 이 아니다).
+# pStyle 없는 문단의 `space_before` 는 **비어 있다**(D0 · 제목 판정이 읽는다).
+#
+#     (ident, default, space_before,
+#      (before, after, line, line_rule, left, right, first_line, hanging))
+FORMAT_PARAS = (
+    ("", True, None, (None, 120, None, "", None, None, None, None)),
+    ("Child", False, 240, (240, None, 300, "", 720, 100, None, 360)),
+    ("Missing", True, None, (None, 120, None, "", None, None, None, None)),
+    ("Normal", True, None, (None, 120, None, "", None, None, None, None)))
+FORMAT_DEFAULTS = (None, 160, 259, "auto", 11, None, None, None)
+FORMAT_TABLES = (("TableNormal", True), ("Grid", False))
+# 번호 — numId 1 은 abstractNum 그대로 · numId 2 는 0 수준을 `lvlOverride/w:lvl`
+# 로 덮는다(그 정의가 수준을 **통째로** 대신한다 — `hanging` 도 없다).
+# 1 수준은 `w:start` 로 적었다
+FORMAT_LEVELS = (("1", 0, (720, None, None, 360)), ("1", 1, (1440, None, None,
+                                                              None)),
+                 ("2", 0, (999, None, None, None)), ("2", 1, (1440, None,
+                                                              None, None)))
+
+
+def _format_docx() -> str:
+    """문단 서식 선언을 담은 최소 문서 (D-157)."""
+    head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    ns = 'xmlns:w="%s"' % W[1:-1]
+
+    def para(style, text):
+        pr = ('<w:pPr><w:pStyle w:val="%s"/></w:pPr>' % style) if style else ""
+        return "<w:p>%s<w:r><w:t>%s</w:t></w:r></w:p>" % (pr, text)
+
+    styles = (
+        '<w:docDefaults><w:pPrDefault><w:pPr>'
+        '<w:spacing w:after="160" w:line="259" w:lineRule="auto"/>'
+        '<w:ind w:start="11"/></w:pPr></w:pPrDefault></w:docDefaults>'
+        '<w:style w:type="paragraph" w:default="1" w:styleId="Normal">'
+        '<w:name w:val="Normal"/><w:pPr><w:spacing w:after="120"/></w:pPr>'
+        '</w:style>'
+        '<w:style w:type="paragraph" w:styleId="Base"><w:name w:val="Base"/>'
+        '<w:pPr><w:spacing w:before="240" w:line="360" w:lineRule="exact"/>'
+        '<w:ind w:left="720" w:hanging="360"/></w:pPr></w:style>'
+        '<w:style w:type="paragraph" w:styleId="Child"><w:name w:val="Child"/>'
+        '<w:basedOn w:val="Base"/><w:pPr><w:spacing w:line="300"/>'
+        '<w:ind w:end="100"/></w:pPr></w:style>'
+        '<w:style w:type="table" w:default="1" w:styleId="TableNormal">'
+        '<w:name w:val="Normal Table"/><w:tblPr><w:tblCellMar>'
+        '<w:left w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>'
+        '<w:style w:type="table" w:styleId="Grid"><w:name w:val="Grid"/>'
+        '<w:basedOn w:val="TableNormal"/><w:tblPr/></w:style>')
+
+    def lvl(index, text, ind):
+        return ('<w:lvl w:ilvl="%d"><w:numFmt w:val="decimal"/>'
+                '<w:lvlText w:val="%s"/><w:pPr><w:ind %s/></w:pPr></w:lvl>'
+                % (index, text, ind))
+
+    numbering = (
+        '<w:abstractNum w:abstractNumId="1">'
+        + lvl(0, "%1.", 'w:left="720" w:hanging="360"')
+        + lvl(1, "%2.", 'w:start="1440"') + '</w:abstractNum>'
+        '<w:num w:numId="1"><w:abstractNumId w:val="1"/></w:num>'
+        '<w:num w:numId="2"><w:abstractNumId w:val="1"/>'
+        '<w:lvlOverride w:ilvl="0">' + lvl(0, "%1)", 'w:left="999"')
+        + '</w:lvlOverride></w:num>')
+    files = (
+        ("[Content_Types].xml",
+         head + '<Types xmlns="http://schemas.openxmlformats.org/package/'
+         '2006/content-types"><Default Extension="xml" ContentType='
+         '"application/xml"/></Types>'),
+        ("_rels/.rels",
+         head + '<Relationships xmlns="http://schemas.openxmlformats.org/'
+         'package/2006/relationships"><Relationship Id="rId1" Type="http://'
+         'schemas.openxmlformats.org/officeDocument/2006/relationships/'
+         'officeDocument" Target="word/document.xml"/></Relationships>'),
+        ("word/document.xml",
+         head + '<w:document %s><w:body>%s</w:body></w:document>'
+         % (ns, para("", "가") + para("Child", "나") + para("Missing", "다")
+            + para("Normal", "라"))),
+        ("word/styles.xml", head + "<w:styles %s>%s</w:styles>" % (ns, styles)),
+        ("word/numbering.xml",
+         head + "<w:numbering %s>%s</w:numbering>" % (ns, numbering)),
+    )
+    where = _scratch()
+    path = os.path.join(where, "format.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        for name, data in files:
+            zf.writestr(name, data)
+    return path
+
+
+def probe_format() -> list:
+    """합성 증인 — **문단 서식 선언을 사슬째 옮기는가** (D-157 · Q-126).
+
+    `스타일서식` · `번호들여쓰기` 는 합성이라 원문과 대조하지 않는다(`ALLOW`).
+    그 합성 규칙 — 사슬 · 줄 간격 짝 · 기본 문단 스타일 대체 · 판의 다른 이름
+    (`start` · `end`) · `lvlOverride` — 을 여기서 글자로 지킨다.
+    """
+    def row(form):
+        return (form.before, form.after, form.line, form.line_rule, form.left,
+                form.right, form.first_line, form.hanging)
+
+    doc = parse.parse(_format_docx())
+    bad = []
+    got = tuple((p.style.ident, p.style.default, p.style.space_before,
+                 row(p.style.format)) for p in doc.body)
+    for index, (one, want) in enumerate(zip(got, FORMAT_PARAS)):
+        if one != want:
+            bad.append("증인 — 문단 %d 의 서식이 %s 다 (기대 %s)"
+                       % (index, one, want))
+    if len(got) != len(FORMAT_PARAS):
+        bad.append("증인 — 문단이 %d개다 (기대 %d)" % (len(got),
+                                                  len(FORMAT_PARAS)))
+    if row(doc.para_defaults) != FORMAT_DEFAULTS:
+        bad.append("증인 — 문서 기본값이 %s 다 (기대 %s)"
+                   % (row(doc.para_defaults), FORMAT_DEFAULTS))
+    tables = tuple((one.ident, one.default) for one in doc.table_styles)
+    if tables != FORMAT_TABLES:
+        bad.append("증인 — 표 스타일의 기본 표시가 %s 다 (기대 %s)"
+                   % (tables, FORMAT_TABLES))
+    levels = tuple((one.num_id, level.ilvl,
+                    (level.ind.left, level.ind.right, level.ind.first_line,
+                     level.ind.hanging))
+                   for one in doc.numbering_defs for level in one.levels)
+    if levels != FORMAT_LEVELS:
+        bad.append("증인 — 번호 수준의 들여쓰기가 %s 다 (기대 %s)"
+                   % (levels, FORMAT_LEVELS))
+    return bad
+
+
 def main():
     bad = 0
     loose = {}
     fired = set()
     broken = (list(probe()) + list(probe_box()) + list(probe_source())
-              + list(probe_notes()))
+              + list(probe_notes()) + list(probe_format()))
     print("%-22s %-12s %8s %8s  %s" % ("문서", "항목", "원문", "IR0", ""))
     print("-" * 66)
     found = _docs()

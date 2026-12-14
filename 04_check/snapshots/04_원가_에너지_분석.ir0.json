@@ -15,6 +15,18 @@
       "_": "StyleRef",
       "bold": null,
       "broken": false,
+      "default": false,
+      "format": {
+       "_": "ParaFormat",
+       "after": null,
+       "before": null,
+       "first_line": null,
+       "hanging": null,
+       "left": null,
+       "line": null,
+       "line_rule": "",
+       "right": null
+      },
       "ident": "",
       "keep_next": false,
       "name": "",
@@ -49,6 +61,18 @@
     "_": "StyleRef",
     "bold": null,
     "broken": false,
+    "default": false,
+    "format": {
+     "_": "ParaFormat",
+     "after": 300,
+     "before": null,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": 240,
+     "line_rule": "auto",
+     "right": null
+    },
     "ident": "Title",
     "keep_next": false,
     "name": "Title",
@@ -75,6 +99,18 @@
       "_": "StyleRef",
       "bold": null,
       "broken": false,
+      "default": false,
+      "format": {
+       "_": "ParaFormat",
+       "after": null,
+       "before": null,
+       "first_line": null,
+       "hanging": null,
+       "left": null,
+       "line": null,
+       "line_rule": "",
+       "right": null
+      },
       "ident": "",
       "keep_next": false,
       "name": "",
@@ -109,6 +145,18 @@
     "_": "StyleRef",
     "bold": true,
     "broken": false,
+    "default": false,
+    "format": {
+     "_": "ParaFormat",
+     "after": 0,
+     "before": 480,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": null,
+     "line_rule": "",
+     "right": null
+    },
     "ident": "Heading1",
     "keep_next": true,
     "name": "heading 1",
@@ -135,6 +183,18 @@
       "_": "StyleRef",
       "bold": null,
       "broken": false,
+      "default": false,
+      "format": {
+       "_": "ParaFormat",
+       "after": null,
+       "before": null,
+       "first_line": null,
+       "hanging": null,
+       "left": null,
+       "line": null,
+       "line_rule": "",
+       "right": null
+      },
       "ident": "",
       "keep_next": false,
       "name": "",
@@ -158,6 +218,18 @@
     "_": "StyleRef",
     "bold": null,
     "broken": false,
+    "default": true,
+    "format": {
+     "_": "ParaFormat",
+     "after": null,
+     "before": null,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": null,
+     "line_rule": "",
+     "right": null
+    },
     "ident": "",
     "keep_next": false,
     "name": "",
@@ -270,6 +342,18 @@
             "_": "StyleRef",
             "bold": null,
             "broken": false,
+            "default": false,
+            "format": {
+             "_": "ParaFormat",
+             "after": null,
+             "before": null,
+             "first_line": null,
+             "hanging": null,
+             "left": null,
+             "line": null,
+             "line_rule": "",
+             "right": null
+            },
             "ident": "",
             "keep_next": false,
             "name": "",
@@ -293,6 +377,18 @@
           "_": "StyleRef",
           "bold": null,
           "broken": false,
+          "default": true,
+          "format": {
+           "_": "ParaFormat",
+           "after": null,
+           "before": null,
+           "first_line": null,
+           "hanging": null,
+           "left": null,
+           "line": null,
+           "line_rule": "",
+           "right": null
+          },
           "ident": "",
           "keep_next": false,
           "name": "",
@@ -343,6 +439,18 @@
             "_": "StyleRef",
             "bold": null,
             "broken": false,
+            "default": false,
+            "format": {
+             "_": "ParaFormat",
+             "after": null,
+             "before": null,
+             "first_line": null,
+             "hanging": null,
+             "left": null,
+             "line": null,
+             "line_rule": "",
+             "right": null
+            },
             "ident": "",
             "keep_next": false,
             "name": "",
@@ -366,6 +474,18 @@
           "_": "StyleRef",
           "bold": null,
           "broken": false,
+          "default": true,
+          "format": {
+           "_": "ParaFormat",
+           "after": null,
+           "before": null,
+           "first_line": null,
+           "hanging": null,
+           "left": null,
+           "line": null,
+           "line_rule": "",
+           "right": null
+          },
           "ident": "",
           "keep_next": false,
           "name": "",
@@ -546,6 +666,18 @@
           "_": "StyleRef",
           "bold": null,
           "broken": false,
+          "default": true,
+          "format": {
+           "_": "ParaFormat",
+           "after": null,
+           "before": null,
+           "first_line": null,
+           "hanging": null,
+           "left": null,
+           "line": null,
+           "line_rule": "",
+           "right": null
+          },
           "ident": "",
           "keep_next": false,
           "name": "",
@@ -862,6 +994,18 @@
           "_": "StyleRef",
           "bold": null,
           "broken": false,
+          "default": true,
+          "format": {
+           "_": "ParaFormat",
+           "after": null,
+           "before": null,
+           "first_line": null,
+           "hanging": null,
+           "left": null,
+           "line": null,
+           "line_rule": "",
+           "right": null
+          },
           "ident": "",
           "keep_next": false,
           "name": "",
@@ -902,6 +1046,18 @@
     "_": "StyleRef",
     "bold": null,
     "broken": false,
+    "default": false,
+    "format": {
+     "_": "ParaFormat",
+     "after": null,
+     "before": null,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": null,
+     "line_rule": "",
+     "right": null
+    },
     "ident": "TableGrid",
     "keep_next": false,
     "name": "Table Grid",
@@ -930,6 +1086,18 @@
     "_": "StyleRef",
     "bold": null,
     "broken": false,
+    "default": true,
+    "format": {
+     "_": "ParaFormat",
+     "after": null,
+     "before": null,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": null,
+     "line_rule": "",
+     "right": null
+    },
     "ident": "",
     "keep_next": false,
     "name": "",
@@ -956,6 +1124,18 @@
       "_": "StyleRef",
       "bold": null,
       "broken": false,
+      "default": false,
+      "format": {
+       "_": "ParaFormat",
+       "after": null,
+       "before": null,
+       "first_line": null,
+       "hanging": null,
+       "left": null,
+       "line": null,
+       "line_rule": "",
+       "right": null
+      },
       "ident": "",
       "keep_next": false,
       "name": "",
@@ -990,6 +1170,18 @@
     "_": "StyleRef",
     "bold": true,
     "broken": false,
+    "default": false,
+    "format": {
+     "_": "ParaFormat",
+     "after": 0,
+     "before": 480,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": null,
+     "line_rule": "",
+     "right": null
+    },
     "ident": "Heading1",
     "keep_next": true,
     "name": "heading 1",
@@ -1016,6 +1208,18 @@
       "_": "StyleRef",
       "bold": null,
       "broken": false,
+      "default": false,
+      "format": {
+       "_": "ParaFormat",
+       "after": null,
+       "before": null,
+       "first_line": null,
+       "hanging": null,
+       "left": null,
+       "line": null,
+       "line_rule": "",
+       "right": null
+      },
       "ident": "",
       "keep_next": false,
       "name": "",
@@ -1039,6 +1243,18 @@
     "_": "StyleRef",
     "bold": null,
     "broken": false,
+    "default": true,
+    "format": {
+     "_": "ParaFormat",
+     "after": null,
+     "before": null,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": null,
+     "line_rule": "",
+     "right": null
+    },
     "ident": "",
     "keep_next": false,
     "name": "",
@@ -1370,6 +1586,18 @@
     "_": "StyleRef",
     "bold": null,
     "broken": false,
+    "default": true,
+    "format": {
+     "_": "ParaFormat",
+     "after": null,
+     "before": null,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": null,
+     "line_rule": "",
+     "right": null
+    },
     "ident": "",
     "keep_next": false,
     "name": "",
@@ -1396,6 +1624,18 @@
       "_": "StyleRef",
       "bold": null,
       "broken": false,
+      "default": false,
+      "format": {
+       "_": "ParaFormat",
+       "after": null,
+       "before": null,
+       "first_line": null,
+       "hanging": null,
+       "left": null,
+       "line": null,
+       "line_rule": "",
+       "right": null
+      },
       "ident": "",
       "keep_next": false,
       "name": "",
@@ -1440,6 +1680,18 @@
     "_": "StyleRef",
     "bold": true,
     "broken": false,
+    "default": false,
+    "format": {
+     "_": "ParaFormat",
+     "after": null,
+     "before": null,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": 240,
+     "line_rule": "auto",
+     "right": null
+    },
     "ident": "Caption",
     "keep_next": false,
     "name": "caption",
@@ -1466,6 +1718,18 @@
       "_": "StyleRef",
       "bold": null,
       "broken": false,
+      "default": false,
+      "format": {
+       "_": "ParaFormat",
+       "after": null,
+       "before": null,
+       "first_line": null,
+       "hanging": null,
+       "left": null,
+       "line": null,
+       "line_rule": "",
+       "right": null
+      },
       "ident": "",
       "keep_next": false,
       "name": "",
@@ -1500,6 +1764,18 @@
     "_": "StyleRef",
     "bold": true,
     "broken": false,
+    "default": false,
+    "format": {
+     "_": "ParaFormat",
+     "after": 0,
+     "before": 480,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": null,
+     "line_rule": "",
+     "right": null
+    },
     "ident": "Heading1",
     "keep_next": true,
     "name": "heading 1",
@@ -1526,6 +1802,18 @@
       "_": "StyleRef",
       "bold": null,
       "broken": false,
+      "default": false,
+      "format": {
+       "_": "ParaFormat",
+       "after": null,
+       "before": null,
+       "first_line": null,
+       "hanging": null,
+       "left": null,
+       "line": null,
+       "line_rule": "",
+       "right": null
+      },
       "ident": "",
       "keep_next": false,
       "name": "",
@@ -1549,6 +1837,18 @@
     "_": "StyleRef",
     "bold": null,
     "broken": false,
+    "default": true,
+    "format": {
+     "_": "ParaFormat",
+     "after": null,
+     "before": null,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": null,
+     "line_rule": "",
+     "right": null
+    },
     "ident": "",
     "keep_next": false,
     "name": "",
@@ -2042,6 +2342,18 @@
     "_": "StyleRef",
     "bold": null,
     "broken": false,
+    "default": true,
+    "format": {
+     "_": "ParaFormat",
+     "after": null,
+     "before": null,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": null,
+     "line_rule": "",
+     "right": null
+    },
     "ident": "",
     "keep_next": false,
     "name": "",
@@ -2068,6 +2380,18 @@
       "_": "StyleRef",
       "bold": null,
       "broken": false,
+      "default": false,
+      "format": {
+       "_": "ParaFormat",
+       "after": null,
+       "before": null,
+       "first_line": null,
+       "hanging": null,
+       "left": null,
+       "line": null,
+       "line_rule": "",
+       "right": null
+      },
       "ident": "",
       "keep_next": false,
       "name": "",
@@ -2112,6 +2436,18 @@
     "_": "StyleRef",
     "bold": true,
     "broken": false,
+    "default": false,
+    "format": {
+     "_": "ParaFormat",
+     "after": null,
+     "before": null,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": 240,
+     "line_rule": "auto",
+     "right": null
+    },
     "ident": "Caption",
     "keep_next": false,
     "name": "caption",
@@ -2138,6 +2474,18 @@
       "_": "StyleRef",
       "bold": null,
       "broken": false,
+      "default": false,
+      "format": {
+       "_": "ParaFormat",
+       "after": null,
+       "before": null,
+       "first_line": null,
+       "hanging": null,
+       "left": null,
+       "line": null,
+       "line_rule": "",
+       "right": null
+      },
       "ident": "",
       "keep_next": false,
       "name": "",
@@ -2172,6 +2520,18 @@
     "_": "StyleRef",
     "bold": true,
     "broken": false,
+    "default": false,
+    "format": {
+     "_": "ParaFormat",
+     "after": 0,
+     "before": 480,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": null,
+     "line_rule": "",
+     "right": null
+    },
     "ident": "Heading1",
     "keep_next": true,
     "name": "heading 1",
@@ -2384,6 +2744,18 @@
     "_": "StyleRef",
     "bold": null,
     "broken": false,
+    "default": true,
+    "format": {
+     "_": "ParaFormat",
+     "after": null,
+     "before": null,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": null,
+     "line_rule": "",
+     "right": null
+    },
     "ident": "",
     "keep_next": false,
     "name": "",
@@ -2410,6 +2782,18 @@
       "_": "StyleRef",
       "bold": null,
       "broken": false,
+      "default": false,
+      "format": {
+       "_": "ParaFormat",
+       "after": null,
+       "before": null,
+       "first_line": null,
+       "hanging": null,
+       "left": null,
+       "line": null,
+       "line_rule": "",
+       "right": null
+      },
       "ident": "",
       "keep_next": false,
       "name": "",
@@ -2454,6 +2838,18 @@
     "_": "StyleRef",
     "bold": true,
     "broken": false,
+    "default": false,
+    "format": {
+     "_": "ParaFormat",
+     "after": null,
+     "before": null,
+     "first_line": null,
+     "hanging": null,
+     "left": null,
+     "line": 240,
+     "line_rule": "auto",
+     "right": null
+    },
     "ident": "Caption",
     "keep_next": false,
     "name": "caption",
@@ -2478,6 +2874,17 @@
      "_": "NumLevel",
      "fmt": "bullet",
      "ilvl": 0,
+     "ind": {
+      "_": "ParaFormat",
+      "after": null,
+      "before": null,
+      "first_line": null,
+      "hanging": 360,
+      "left": 360,
+      "line": null,
+      "line_rule": "",
+      "right": null
+     },
      "legal": false,
      "restart": null,
      "start": 1,
@@ -2497,6 +2904,17 @@
      "_": "NumLevel",
      "fmt": "bullet",
      "ilvl": 0,
+     "ind": {
+      "_": "ParaFormat",
+      "after": null,
+      "before": null,
+      "first_line": null,
+      "hanging": 360,
+      "left": 720,
+      "line": null,
+      "line_rule": "",
+      "right": null
+     },
      "legal": false,
      "restart": null,
      "start": 1,
@@ -2516,6 +2934,17 @@
      "_": "NumLevel",
      "fmt": "bullet",
      "ilvl": 0,
+     "ind": {
+      "_": "ParaFormat",
+      "after": null,
+      "before": null,
+      "first_line": null,
+      "hanging": 360,
+      "left": 1080,
+      "line": null,
+      "line_rule": "",
+      "right": null
+     },
      "legal": false,
      "restart": null,
      "start": 1,
@@ -2535,6 +2964,17 @@
      "_": "NumLevel",
      "fmt": "bullet",
      "ilvl": 0,
+     "ind": {
+      "_": "ParaFormat",
+      "after": null,
+      "before": null,
+      "first_line": null,
+      "hanging": 360,
+      "left": 1440,
+      "line": null,
+      "line_rule": "",
+      "right": null
+     },
      "legal": false,
      "restart": null,
      "start": 1,
@@ -2554,6 +2994,17 @@
      "_": "NumLevel",
      "fmt": "decimal",
      "ilvl": 0,
+     "ind": {
+      "_": "ParaFormat",
+      "after": null,
+      "before": null,
+      "first_line": null,
+      "hanging": 360,
+      "left": 360,
+      "line": null,
+      "line_rule": "",
+      "right": null
+     },
      "legal": false,
      "restart": null,
      "start": 1,
@@ -2573,6 +3024,17 @@
      "_": "NumLevel",
      "fmt": "decimal",
      "ilvl": 0,
+     "ind": {
+      "_": "ParaFormat",
+      "after": null,
+      "before": null,
+      "first_line": null,
+      "hanging": 360,
+      "left": 720,
+      "line": null,
+      "line_rule": "",
+      "right": null
+     },
      "legal": false,
      "restart": null,
      "start": 1,
@@ -2592,6 +3054,17 @@
      "_": "NumLevel",
      "fmt": "decimal",
      "ilvl": 0,
+     "ind": {
+      "_": "ParaFormat",
+      "after": null,
+      "before": null,
+      "first_line": null,
+      "hanging": 360,
+      "left": 1080,
+      "line": null,
+      "line_rule": "",
+      "right": null
+     },
      "legal": false,
      "restart": null,
      "start": 1,
@@ -2611,6 +3084,17 @@
      "_": "NumLevel",
      "fmt": "decimal",
      "ilvl": 0,
+     "ind": {
+      "_": "ParaFormat",
+      "after": null,
+      "before": null,
+      "first_line": null,
+      "hanging": 360,
+      "left": 1440,
+      "line": null,
+      "line_rule": "",
+      "right": null
+     },
      "legal": false,
      "restart": null,
      "start": 1,
@@ -2630,6 +3114,17 @@
      "_": "NumLevel",
      "fmt": "decimal",
      "ilvl": 0,
+     "ind": {
+      "_": "ParaFormat",
+      "after": null,
+      "before": null,
+      "first_line": null,
+      "hanging": 360,
+      "left": 1800,
+      "line": null,
+      "line_rule": "",
+      "right": null
+     },
      "legal": false,
      "restart": null,
      "start": 1,
@@ -2642,6 +3137,17 @@
    "num_id": "9"
   }
  ],
+ "para_defaults": {
+  "_": "ParaFormat",
+  "after": 200,
+  "before": null,
+  "first_line": null,
+  "hanging": null,
+  "left": null,
+  "line": 276,
+  "line_rule": "auto",
+  "right": null
+ },
  "parts": [],
  "props": {
   "app/AppVersion": {
@@ -2966,6 +3472,7 @@
    "_": "TableStyle",
    "based": "",
    "cond": [],
+   "default": true,
    "ident": "TableNormal",
    "props": {
     "tblPr/tblCellMar": {
@@ -3062,6 +3569,7 @@
    "_": "TableStyle",
    "based": "TableNormal",
    "cond": [],
+   "default": false,
    "ident": "TableGrid",
    "props": {
     "pPr/spacing": {
@@ -3847,6 +4355,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightShading",
    "props": {
     "pPr/spacing": {
@@ -4578,6 +5087,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightShading-Accent1",
    "props": {
     "pPr/spacing": {
@@ -5309,6 +5819,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightShading-Accent2",
    "props": {
     "pPr/spacing": {
@@ -6040,6 +6551,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightShading-Accent3",
    "props": {
     "pPr/spacing": {
@@ -6771,6 +7283,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightShading-Accent4",
    "props": {
     "pPr/spacing": {
@@ -7502,6 +8015,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightShading-Accent5",
    "props": {
     "pPr/spacing": {
@@ -8233,6 +8747,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightShading-Accent6",
    "props": {
     "pPr/spacing": {
@@ -8966,6 +9481,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightList",
    "props": {
     "pPr/spacing": {
@@ -9739,6 +10255,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightList-Accent1",
    "props": {
     "pPr/spacing": {
@@ -10512,6 +11029,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightList-Accent2",
    "props": {
     "pPr/spacing": {
@@ -11285,6 +11803,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightList-Accent3",
    "props": {
     "pPr/spacing": {
@@ -12058,6 +12577,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightList-Accent4",
    "props": {
     "pPr/spacing": {
@@ -12831,6 +13351,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightList-Accent5",
    "props": {
     "pPr/spacing": {
@@ -13604,6 +14125,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightList-Accent6",
    "props": {
     "pPr/spacing": {
@@ -14994,6 +15516,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightGrid",
    "props": {
     "pPr/spacing": {
@@ -16442,6 +16965,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightGrid-Accent1",
    "props": {
     "pPr/spacing": {
@@ -17890,6 +18414,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightGrid-Accent2",
    "props": {
     "pPr/spacing": {
@@ -19338,6 +19863,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightGrid-Accent3",
    "props": {
     "pPr/spacing": {
@@ -20786,6 +21312,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightGrid-Accent4",
    "props": {
     "pPr/spacing": {
@@ -22234,6 +22761,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightGrid-Accent5",
    "props": {
     "pPr/spacing": {
@@ -23682,6 +24210,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "LightGrid-Accent6",
    "props": {
     "pPr/spacing": {
@@ -24596,6 +25125,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumShading1",
    "props": {
     "pPr/spacing": {
@@ -25501,6 +26031,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumShading1-Accent1",
    "props": {
     "pPr/spacing": {
@@ -26406,6 +26937,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumShading1-Accent2",
    "props": {
     "pPr/spacing": {
@@ -27311,6 +27843,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumShading1-Accent3",
    "props": {
     "pPr/spacing": {
@@ -28216,6 +28749,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumShading1-Accent4",
    "props": {
     "pPr/spacing": {
@@ -29121,6 +29655,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumShading1-Accent5",
    "props": {
     "pPr/spacing": {
@@ -30026,6 +30561,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumShading1-Accent6",
    "props": {
     "pPr/spacing": {
@@ -31296,6 +31832,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumShading2",
    "props": {
     "pPr/spacing": {
@@ -32451,6 +32988,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumShading2-Accent1",
    "props": {
     "pPr/spacing": {
@@ -33606,6 +34144,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumShading2-Accent2",
    "props": {
     "pPr/spacing": {
@@ -34761,6 +35300,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumShading2-Accent3",
    "props": {
     "pPr/spacing": {
@@ -35916,6 +36456,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumShading2-Accent4",
    "props": {
     "pPr/spacing": {
@@ -37071,6 +37612,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumShading2-Accent5",
    "props": {
     "pPr/spacing": {
@@ -38226,6 +38768,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumShading2-Accent6",
    "props": {
     "pPr/spacing": {
@@ -38741,6 +39284,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumList1",
    "props": {
     "pPr/spacing": {
@@ -39278,6 +39822,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumList1-Accent1",
    "props": {
     "pPr/spacing": {
@@ -39815,6 +40360,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumList1-Accent2",
    "props": {
     "pPr/spacing": {
@@ -40352,6 +40898,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumList1-Accent3",
    "props": {
     "pPr/spacing": {
@@ -40889,6 +41436,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumList1-Accent4",
    "props": {
     "pPr/spacing": {
@@ -41426,6 +41974,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumList1-Accent5",
    "props": {
     "pPr/spacing": {
@@ -41963,6 +42512,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumList1-Accent6",
    "props": {
     "pPr/spacing": {
@@ -42933,6 +43483,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumList2",
    "props": {
     "pPr/spacing": {
@@ -43983,6 +44534,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumList2-Accent1",
    "props": {
     "pPr/spacing": {
@@ -45033,6 +45585,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumList2-Accent2",
    "props": {
     "pPr/spacing": {
@@ -46083,6 +46636,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumList2-Accent3",
    "props": {
     "pPr/spacing": {
@@ -47133,6 +47687,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumList2-Accent4",
    "props": {
     "pPr/spacing": {
@@ -48183,6 +48738,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumList2-Accent5",
    "props": {
     "pPr/spacing": {
@@ -49233,6 +49789,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumList2-Accent6",
    "props": {
     "pPr/spacing": {
@@ -49687,6 +50244,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid1",
    "props": {
     "pPr/spacing": {
@@ -50213,6 +50771,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid1-Accent1",
    "props": {
     "pPr/spacing": {
@@ -50739,6 +51298,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid1-Accent2",
    "props": {
     "pPr/spacing": {
@@ -51265,6 +51825,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid1-Accent3",
    "props": {
     "pPr/spacing": {
@@ -51791,6 +52352,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid1-Accent4",
    "props": {
     "pPr/spacing": {
@@ -52317,6 +52879,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid1-Accent5",
    "props": {
     "pPr/spacing": {
@@ -52843,6 +53406,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid1-Accent6",
    "props": {
     "pPr/spacing": {
@@ -53851,6 +54415,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid2",
    "props": {
     "pPr/spacing": {
@@ -54871,6 +55436,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid2-Accent1",
    "props": {
     "pPr/spacing": {
@@ -55891,6 +56457,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid2-Accent2",
    "props": {
     "pPr/spacing": {
@@ -56911,6 +57478,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid2-Accent3",
    "props": {
     "pPr/spacing": {
@@ -57931,6 +58499,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid2-Accent4",
    "props": {
     "pPr/spacing": {
@@ -58951,6 +59520,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid2-Accent5",
    "props": {
     "pPr/spacing": {
@@ -59971,6 +60541,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid2-Accent6",
    "props": {
     "pPr/spacing": {
@@ -61540,6 +62111,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid3",
    "props": {
     "pPr/spacing": {
@@ -63073,6 +63645,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid3-Accent1",
    "props": {
     "pPr/spacing": {
@@ -64606,6 +65179,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid3-Accent2",
    "props": {
     "pPr/spacing": {
@@ -66139,6 +66713,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid3-Accent3",
    "props": {
     "pPr/spacing": {
@@ -67672,6 +68247,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid3-Accent4",
    "props": {
     "pPr/spacing": {
@@ -69205,6 +69781,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid3-Accent5",
    "props": {
     "pPr/spacing": {
@@ -70738,6 +71315,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "MediumGrid3-Accent6",
    "props": {
     "pPr/spacing": {
@@ -71839,6 +72417,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "DarkList",
    "props": {
     "pPr/spacing": {
@@ -72770,6 +73349,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "DarkList-Accent1",
    "props": {
     "pPr/spacing": {
@@ -73701,6 +74281,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "DarkList-Accent2",
    "props": {
     "pPr/spacing": {
@@ -74632,6 +75213,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "DarkList-Accent3",
    "props": {
     "pPr/spacing": {
@@ -75563,6 +76145,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "DarkList-Accent4",
    "props": {
     "pPr/spacing": {
@@ -76494,6 +77077,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "DarkList-Accent5",
    "props": {
     "pPr/spacing": {
@@ -77425,6 +78009,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "DarkList-Accent6",
    "props": {
     "pPr/spacing": {
@@ -78201,6 +78786,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulShading",
    "props": {
     "pPr/spacing": {
@@ -79161,6 +79747,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulShading-Accent1",
    "props": {
     "pPr/spacing": {
@@ -80121,6 +80708,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulShading-Accent2",
    "props": {
     "pPr/spacing": {
@@ -81043,6 +81631,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulShading-Accent3",
    "props": {
     "pPr/spacing": {
@@ -82003,6 +82592,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulShading-Accent4",
    "props": {
     "pPr/spacing": {
@@ -82963,6 +83553,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulShading-Accent5",
    "props": {
     "pPr/spacing": {
@@ -83923,6 +84514,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulShading-Accent6",
    "props": {
     "pPr/spacing": {
@@ -84634,6 +85226,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulList",
    "props": {
     "pPr/spacing": {
@@ -85165,6 +85758,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulList-Accent1",
    "props": {
     "pPr/spacing": {
@@ -85696,6 +86290,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulList-Accent2",
    "props": {
     "pPr/spacing": {
@@ -86227,6 +86822,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulList-Accent3",
    "props": {
     "pPr/spacing": {
@@ -86758,6 +87354,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulList-Accent4",
    "props": {
     "pPr/spacing": {
@@ -87289,6 +87886,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulList-Accent5",
    "props": {
     "pPr/spacing": {
@@ -87820,6 +88418,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulList-Accent6",
    "props": {
     "pPr/spacing": {
@@ -88243,6 +88842,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulGrid",
    "props": {
     "pPr/spacing": {
@@ -88701,6 +89301,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulGrid-Accent1",
    "props": {
     "pPr/spacing": {
@@ -89159,6 +89760,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulGrid-Accent2",
    "props": {
     "pPr/spacing": {
@@ -89617,6 +90219,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulGrid-Accent3",
    "props": {
     "pPr/spacing": {
@@ -90075,6 +90678,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulGrid-Accent4",
    "props": {
     "pPr/spacing": {
@@ -90533,6 +91137,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulGrid-Accent5",
    "props": {
     "pPr/spacing": {
@@ -90991,6 +91596,7 @@
      }
     ]
    ],
+   "default": false,
    "ident": "ColorfulGrid-Accent6",
    "props": {
     "pPr/spacing": {

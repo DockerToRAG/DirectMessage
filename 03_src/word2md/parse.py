@@ -26,7 +26,7 @@ from . import ir0
 from .charts import Charts
 from .numbering import Numbering
 from .rels import Rels
-from .styles import Styles
+from .styles import Styles, indent
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
@@ -551,6 +551,32 @@ def _ref(ident: str) -> ir0.StyleRef:
                         broken=found.broken)
 
 
+def _format(found) -> ir0.ParaFormat:
+    """`styles.Style` 의 서식 필드를 IR₀ 의 `ParaFormat` 으로 (D-157)."""
+    return ir0.ParaFormat(before=found.space_before, after=found.space_after,
+                          line=found.line, line_rule=found.line_rule,
+                          left=found.ind_left, right=found.ind_right,
+                          first_line=found.ind_first_line,
+                          hanging=found.ind_hanging)
+
+
+def _para_ref(ident: str) -> ir0.StyleRef:
+    """문단의 스타일 — `_ref` 에 **문단 서식 사슬 값**을 더한다 (D-157).
+
+    pStyle 이 없거나 styles.xml 에 없는 스타일을 가리키면 그 값은 **기본 문단
+    스타일**(`w:default` 가 켜진 첫 문단 스타일)의 사슬에서 온다 — Word 가 그
+    문단에 거는 스타일이다. **`_ref` 의 다른 필드는 그대로 둔다** — `name` ·
+    `size` · `space_before` 는 판정(D0 · 제목)이 읽고, 그 값을 바꾸는 것은 이
+    결정의 범위가 아니다.
+    """
+    ref = _ref(ident)
+    own = ident if _STYLES.known(ident) else _STYLES.default_para
+    if not own:
+        return ref
+    return dataclasses.replace(ref, format=_format(_STYLES.resolve(own)),
+                               default=own == _STYLES.default_para)
+
+
 def _table_styles():
     """표 스타일의 테두리 선언을 IR₀ 로 **전사한다** (D-90).
 
@@ -572,11 +598,60 @@ def _table_styles():
             cond.append((kind, _props(part)))
         out.append(ir0.TableStyle(ident=ident, based=based,
                                   props=_props(node),
-                                  cond=tuple(cond)))
+                                  cond=tuple(cond),
+                                  default=bool(ident) and
+                                  ident == _STYLES.default_table))
     return tuple(out)
 
 
-def _num_defs():
+def _lvl_indents(data: Optional[bytes]) -> Dict[Tuple[str, int],
+                                                 ir0.ParaFormat]:
+    """수준마다 `w:lvl/w:pPr/w:ind` — `{(numId, ilvl): ParaFormat}` (D-157).
+
+    **가까운 선언이 이긴다.** `w:num/w:lvlOverride/w:lvl` 이 있으면 그 정의가
+    `abstractNum` 의 수준을 **통째로** 대신한다(ECMA-376 Part 1
+    `w:lvlOverride`) — 들여쓰기가 없는 정의면 그 수준의 들여쓰기도 없다.
+    `numbering.Numbering` 은 들여쓰기를 읽지 않으므로 여기서 읽는다.
+    같은 번호가 둘이면 뒤의 것이다 — `Numbering` 과 같다.
+    """
+    root = None
+    if data:
+        try:
+            root = ET.fromstring(data)
+        except ET.ParseError:
+            root = None
+    if root is None:
+        return {}
+
+    def form(lvl):
+        left, right, first, hanging = indent(lvl.find(W + "pPr/" + W + "ind"))
+        return ir0.ParaFormat(left=left, right=right, first_line=first,
+                              hanging=hanging)
+
+    abstract: Dict[str, Dict[int, ir0.ParaFormat]] = {}
+    for node in root.findall(W + "abstractNum"):
+        levels = {}
+        for lvl in node.findall(W + "lvl"):
+            index = _int(lvl.get(W + "ilvl"))
+            if index is not None:
+                levels[index] = form(lvl)
+        abstract[node.get(W + "abstractNumId", "")] = levels
+    nums: Dict[str, Dict[int, ir0.ParaFormat]] = {}
+    for node in root.findall(W + "num"):
+        base = node.find(W + "abstractNumId")
+        levels = dict(abstract.get(base.get(W + "val", "")
+                                   if base is not None else "", {}))
+        for item in node.findall(W + "lvlOverride"):
+            index = _int(item.get(W + "ilvl"))
+            lvl = item.find(W + "lvl")
+            if index is not None and lvl is not None:
+                levels[index] = form(lvl)
+        nums[node.get(W + "numId", "")] = levels
+    return {(ident, index): one for ident, levels in nums.items()
+            for index, one in levels.items()}
+
+
+def _num_defs(data: Optional[bytes]):
     """`numbering.xml` 을 IR₀ 로 **전사한다** (S-1).
 
     패스는 IR₀ 만 받으므로(`pipeline.run`) 재료가 여기 있어야 한다.
@@ -584,9 +659,12 @@ def _num_defs():
 
     `numId` 순서로 낸다 — `set` 순회를 출력에 쓰지 않는다 (AGENTS §2-3).
     """
+    indents = _lvl_indents(data)
     out = []
     for num_id in sorted(_NUMBERING.ids(), key=lambda s: (len(s), s)):
         levels = _NUMBERING.levels(num_id)
+        # 수준을 가져온 `numId` — `numStyleLink` 를 따라가면 그쪽이다
+        source = num_id
         # **`w:numStyleLink` 를 따라간다.** 수준이 비어 있고 링크가 있으면
         # 그 스타일이 가리키는 `numId` 의 수준을 쓴다 — 선언을 따라가는
         # 것이고 추론이 아니다. 실측: `pc_productivity_vol3` 의 164문단이
@@ -600,6 +678,7 @@ def _num_defs():
                 break
             levels = _NUMBERING.levels(other)
             if levels:
+                source = other
                 break
             ident = _NUMBERING.link_of(other)
         out.append(ir0.NumDef(
@@ -610,7 +689,9 @@ def _num_defs():
                              start_override=one.start_override,
                              fmt=one.fmt, text=one.text,
                              restart=one.restart, legal=one.legal,
-                             suffix=one.suffix, style=one.style)
+                             suffix=one.suffix, style=one.style,
+                             ind=indents.get((source, index),
+                                             ir0.ParaFormat()))
                 for index, one in sorted(levels.items()))))
     return tuple(out)
 
@@ -634,7 +715,8 @@ def _paragraph(node: ET.Element) -> ir0.Paragraph:
                                           for one in inlines))
     return ir0.Paragraph(
         inlines=inlines, page_marks=marks, fields=fields, bookmarks=books,
-        style=_ref(style.get(W + "val", "") if style is not None else ""),
+        style=_para_ref(style.get(W + "val", "") if style is not None
+                        else ""),
         outline=_int(outline.get(W + "val") if outline is not None else None),
         numbering=numbering, props=props)
 
@@ -1002,7 +1084,8 @@ def parse(src: str) -> ir0.Document:
     global _STYLES
     _STYLES = Styles(_read(src, "word/styles.xml"))
     global _NUMBERING
-    _NUMBERING = Numbering(_read(src, "word/numbering.xml"))
+    numbering = _read(src, "word/numbering.xml")
+    _NUMBERING = Numbering(numbering)
     global _RELS
     # 파트마다 따로 있다. 실측상 파트 안의 Drawing·Hyperlink 는 0 건이라 지금
     # 쓰이는 것은 `document.xml.rels` 뿐이지만, 같은 코드를 파트마다 적용하는
@@ -1069,5 +1152,6 @@ def parse(src: str) -> ir0.Document:
                         bookmarks=tuple(hangs),
                         source=name + ".docx" if os.path.isdir(src) else name,
                         default_size=_STYLES.default_size,
-                        numbering_defs=_num_defs(),
-                        table_styles=_table_styles())
+                        numbering_defs=_num_defs(numbering),
+                        table_styles=_table_styles(),
+                        para_defaults=_format(_STYLES.defaults))

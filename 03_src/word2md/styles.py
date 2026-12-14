@@ -101,6 +101,17 @@ class Style:
     size: Optional[int] = None  # w:rPr/w:sz (half-point). 없으면 docDefaults
     bold: Optional[bool] = None   # w:rPr/w:b
     space_before: Optional[int] = None   # w:pPr/w:spacing/@w:before (twip)
+    # **문단 서식 선언** (D-157 · 높이 추정기). `space_before` 와 같은 꼴로
+    # 사슬에서 합성한다. 줄 간격은 `line` 과 그 층의 `lineRule` 을 **한 짝**으로
+    # 물려받는다 — 자식이 `line` 만 적었으면 그 줄은 자식의 것(규약상 `auto`)
+    # 이고 부모의 `lineRule` 을 가져오지 않는다
+    space_after: Optional[int] = None    # w:pPr/w:spacing/@w:after
+    line: Optional[int] = None           # w:pPr/w:spacing/@w:line
+    line_rule: str = ""                  # 그 `line` 을 선언한 층의 @w:lineRule
+    ind_left: Optional[int] = None       # w:pPr/w:ind/@w:left (없으면 @w:start)
+    ind_right: Optional[int] = None      # w:pPr/w:ind/@w:right (없으면 @w:end)
+    ind_first_line: Optional[int] = None  # w:pPr/w:ind/@w:firstLine
+    ind_hanging: Optional[int] = None    # w:pPr/w:ind/@w:hanging
     # **스타일이 거는 자동 번호** (S-1 · 사용자 승인 2026-12-01).
     # `w:pPr/w:numPr` 이다. 문단이 직접 선언하지 않아도 스타일 사슬에서
     # 올 수 있고, 실측으로 그 꼴이 우리 코퍼스 389문단 · 받은 공개 문서
@@ -108,6 +119,16 @@ class Style:
     num_id: Optional[str] = None         # w:numPr/w:numId
     num_ilvl: Optional[int] = None       # w:numPr/w:ilvl
     broken: bool = False       # basedOn 이 가리키는 스타일이 없다
+
+
+# `Style` 의 문단 서식 필드 (D-157) — `resolve` 가 사슬에서 물려받는다
+_FORMAT = ("space_after", "line", "line_rule", "ind_left", "ind_right",
+           "ind_first_line", "ind_hanging")
+
+
+def _toggle_attr(value: Optional[str]) -> bool:
+    """on/off **속성**(`w:default`)의 값. 속성이 없으면 끔이다."""
+    return value is not None and value not in _OFF
 
 
 def _num(node: ET.Element):
@@ -140,6 +161,49 @@ def _before(node: ET.Element) -> Optional[str]:
     return found.get(W + "before") if found is not None else None
 
 
+def spacing(ppr: Optional[ET.Element]):
+    """`w:pPr` 하나가 **직접** 선언한 `(before, after, line, lineRule)` (D-157).
+
+    정수로 읽히지 않는 값은 선언이 없는 것으로 본다 — 사슬에서 다음 층이
+    말한다. `lineRule` 은 `line` 이 읽힐 때만 낸다(한 짝이다).
+    """
+    found = ppr.find(W + "spacing") if ppr is not None else None
+    if found is None:
+        return None, None, None, ""
+    line = _int(found.get(W + "line"))
+    rule = (found.get(W + "lineRule") or "") if line is not None else ""
+    return (_int(found.get(W + "before")), _int(found.get(W + "after")), line,
+            rule)
+
+
+def indent(ind: Optional[ET.Element]):
+    """`w:ind` 하나의 `(left, right, firstLine, hanging)` (D-157).
+
+    `left` 가 없거나 읽히지 않으면 같은 원소의 `start`, `right` 는 `end` 다 —
+    ECMA-376 판마다 이름이 다르고 뜻은 같다.
+    """
+    if ind is None:
+        return None, None, None, None
+    left = _int(ind.get(W + "left"))
+    if left is None:
+        left = _int(ind.get(W + "start"))
+    right = _int(ind.get(W + "right"))
+    if right is None:
+        right = _int(ind.get(W + "end"))
+    return (left, right, _int(ind.get(W + "firstLine")),
+            _int(ind.get(W + "hanging")))
+
+
+def _format(ppr: Optional[ET.Element]) -> dict:
+    """`w:pPr` 하나의 서식 선언을 `Style` 의 필드 이름으로 (D-157)."""
+    _, after, line, rule = spacing(ppr)
+    left, right, first, hanging = indent(
+        ppr.find(W + "ind") if ppr is not None else None)
+    return {"space_after": after, "line": line, "line_rule": rule,
+            "ind_left": left, "ind_right": right, "ind_first_line": first,
+            "ind_hanging": hanging}
+
+
 def _sz(node: ET.Element) -> Optional[str]:
     """스타일이 **직접** 선언한 글자 크기.
 
@@ -169,6 +233,13 @@ class Styles:
         # 여기서 걷지 않는 이유는 그 순서가 정책이기 때문이다
         self.table_nodes: list = []
         self.default_size: Optional[int] = None   # docDefaults 의 w:sz
+        # `docDefaults/pPrDefault/pPr` 의 간격 · 들여쓰기 (D-157). 이름 없는
+        # 스타일 하나로 담는다 — 서식 필드만 채운다
+        self.defaults = Style()
+        # **기본 문단 · 표 스타일**(`w:default` 가 켜진 **첫** 스타일)의
+        # `styleId` (D-157). 없으면 빈 값이다
+        self.default_para = ""
+        self.default_table = ""
         if not data:
             return
         try:
@@ -180,6 +251,9 @@ class Styles:
             found = defaults.find(".//" + W + "sz")
             if found is not None:
                 self.default_size = _int(found.get(W + "val"))
+            ppr = defaults.find(W + "pPrDefault/" + W + "pPr")
+            self.defaults = Style(space_before=spacing(ppr)[0],
+                                  **_format(ppr))
 
         for node in root.findall(W + "style"):
             ident = node.get(W + "styleId") or ""
@@ -192,6 +266,12 @@ class Styles:
                      based.get(W + "val", "") if based is not None else "",
                      node))
             outline = node.find(W + "pPr/" + W + "outlineLvl")
+            kind = node.get(W + "type") or "paragraph"
+            if _toggle_attr(node.get(W + "default")):
+                if kind == "paragraph" and not self.default_para:
+                    self.default_para = ident
+                if kind == "table" and not self.default_table:
+                    self.default_table = ident
             self._raw[ident] = Style(
                 ident=ident,
                 name=(name.get(W + "val", "") if name is not None else ""),
@@ -203,7 +283,12 @@ class Styles:
                     node.find(W + "pPr/" + W + "pageBreakBefore")),
                 size=_int(_sz(node)), bold=_bold(node),
                 space_before=_int(_before(node)),
-                num_id=_num(node)[0], num_ilvl=_num(node)[1])
+                num_id=_num(node)[0], num_ilvl=_num(node)[1],
+                **_format(node.find(W + "pPr")))
+
+    def known(self, ident: str) -> bool:
+        """styles.xml 에 그 `styleId` 가 있는가."""
+        return bool(ident) and ident in self._raw
 
     def resolve(self, ident: str) -> Style:
         """체인을 걷어 `name`·`outline`·`keepNext` 를 채운다.
@@ -225,6 +310,7 @@ class Styles:
         brk = node.page_break_before
         size, bold, before = node.size, node.bold, node.space_before
         num_id, num_ilvl = node.num_id, node.num_ilvl
+        form = {key: getattr(node, key) for key in _FORMAT}
         broken = False
         cur, seen = node.based, {ident}
         for _ in range(_MAX_CHAIN):
@@ -253,6 +339,12 @@ class Styles:
             # 때 `ilvl` 만 자기 것을 쓰면 다른 목록의 수준을 가리킨다
             if num_id is None:
                 num_id, num_ilvl = parent.num_id, parent.num_ilvl
+            # **`line` 과 `lineRule` 도 함께 움직인다** (D-157) — 위와 같은 까닭
+            if form["line"] is None:
+                form["line"], form["line_rule"] = parent.line, parent.line_rule
+            for key in _FORMAT:
+                if key not in ("line", "line_rule") and form[key] is None:
+                    form[key] = getattr(parent, key)
             cur = parent.based
         out = Style(ident=ident, name=name, own=node.name,
                     based=node.based, outline=outline,
@@ -260,6 +352,6 @@ class Styles:
                     page_break_before=brk,
                     size=size, bold=bold, space_before=before,
                     num_id=num_id, num_ilvl=num_ilvl,
-                    broken=broken)
+                    broken=broken, **form)
         self._cache[ident] = out
         return out
