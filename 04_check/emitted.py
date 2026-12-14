@@ -15,6 +15,11 @@ Emitter 는 글자를 **더한다** — `(중첩 표 6-1 참조)` · 그림의 a
 번호. 그래서 "같다" 로 비교할 수 없고, IR₁ 의 글자가 MD 의 **부분열**인지를
 본다. 순서를 지키므로 자리가 뒤바뀌면 걸린다.
 
+**걸린 잎은 두 갈래로 찍는다** (Q-31 · F-39) — 출력 어디에도 없는 잎
+(**없음** · 손실)과 출력에 있는데 차례가 다른 잎(**차례**)이다. 둘 다 I8
+위반이지만 손실은 앞의 것뿐이다. 한 칸에 세면 차례가 바뀐 잎이 손실로
+읽힌다 (`_split`).
+
 ## 비교 전에 정규화한다
 
 ```text
@@ -226,16 +231,41 @@ def _lost(leaves, markdown: str):
     return lost
 
 
+def _split(lost, markdown: str):
+    """`_lost` 가 낸 잎을 **없음**과 **차례**로 가른다 — `(없음, 차례)` (Q-31).
+
+    `_lost` 의 커서는 앞 잎이 맞은 자리 **뒤**에서만 찾는다. I8 은 "같은
+    순서로 모두" 이므로 그것이 맞다 — 그런데 그 실패에는 두 가지가 섞인다.
+    글자가 출력 **어디에도 없는** 잎(0번 · 손실)과, 있는데 **차례가 다른**
+    잎이다. 한 칸에 세면 차례가 바뀐 잎이 손실로 읽힌다 — F-39 의 둘째 결함이
+    그 꼴이었다(머리말 표 칸 잎이 열의 맨 뒤에 와서 본문에 있는 글자도 잃은
+    것으로 셌다). 둘 다 I8 위반이다 — 끝값은 가르기 전과 같다.
+    """
+    page = _flat(markdown)
+    absent = [(path, body) for path, body in lost if page.find(body) < 0]
+    moved = [(path, body) for path, body in lost if page.find(body) >= 0]
+    return absent, moved
+
+
 def _check(case: str, src: str, markdown: str):
+    """문서 하나의 I8 — `(잎 수, 어긋난 잎 수)`. `invariants` 의 증인도 부른다."""
+    seen, lost, _ = _check_split(case, src, markdown)
+    return seen, lost
+
+
+def _check_split(case: str, src: str, markdown: str):
+    """`_check` 에 **없음**의 수를 더한 것 — `(잎 수, 어긋난 잎 수, 없음)`."""
     doc, labels, result, leaves = _leaves(parse.parse(src))
     del labels, result
     lost = _lost(leaves, markdown)
+    absent, moved = _split(lost, markdown)
     print("%-28s 잎 %4d개   %s"
           % (case[:28], len(leaves),
-             "보존" if not lost else "**%d개 어긋남**" % len(lost)))
+             "보존" if not lost else "**%d개 어긋남** (없음 %d · 차례 %d)"
+             % (len(lost), len(absent), len(moved))))
     for path, body in lost[:4]:
         print("     %-24s %r" % (path, body[:46]))
-    return len(leaves), len(lost)
+    return len(leaves), len(lost), len(absent)
 
 
 # ── 합성 증인 — **머리말 표 칸은 빼고 본문 표 칸은 센다** (D-140 · F-75) ──
@@ -252,6 +282,11 @@ WITNESS_LEAVES = (("body", "body[0]", "본문문단이다."),
 WITNESS_KEEP = "본문 문단이다.\n\n| 본문칸 |\n| --- |\n"
 WITNESS_DROP = "본문 문단이다.\n"
 WITNESS_DROP_LOST = (("body[1].r0c0[0]", "본문칸"),)
+# 차례 증인 (Q-31) — 표를 문단 **앞**에 둔 글. 본문칸은 출력에 있지만 문단
+# 뒤에서 찾는 커서가 못 찾는다 — **없음이 아니라 차례**다. 위 `WITNESS_DROP`
+# 의 잃은 잎은 **없음**이다
+WITNESS_SWAP = "| 본문칸 |\n| --- |\n\n본문 문단이다.\n"
+WITNESS_SWAP_MOVED = (("body[1].r0c0[0]", "본문칸"),)
 
 _W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 _REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
@@ -312,6 +347,17 @@ def witness():
     if lost != WITNESS_DROP_LOST:
         bad.append("본문 표 칸을 뺀 글에서 잃은 잎이 %s 다 (기대 %s)"
                    % (list(lost), list(WITNESS_DROP_LOST)))
+    absent, moved = (tuple(one) for one in _split(lost, WITNESS_DROP))
+    if (absent, moved) != (WITNESS_DROP_LOST, ()):
+        bad.append("본문 표 칸을 뺀 글에서 없음 %s · 차례 %s 다 (기대 없음 %s"
+                   " · 차례 없음)" % (list(absent), list(moved),
+                                     list(WITNESS_DROP_LOST)))
+    lost = tuple(_lost(leaves, WITNESS_SWAP))
+    absent, moved = (tuple(one) for one in _split(lost, WITNESS_SWAP))
+    if (absent, moved) != ((), WITNESS_SWAP_MOVED):
+        bad.append("표를 문단 앞에 둔 글에서 없음 %s · 차례 %s 다 (기대 없음"
+                   " 없음 · 차례 %s)" % (list(absent), list(moved),
+                                         list(WITNESS_SWAP_MOVED)))
     return bad
 
 
@@ -627,7 +673,7 @@ def _docs(argv=()):
 
 
 def main(argv=()) -> int:
-    total = bad = broken = 0
+    total = bad = absent = broken = 0
     docs = _docs(argv)
     cells = collections.Counter()
     cell_notes = []
@@ -648,15 +694,17 @@ def main(argv=()) -> int:
             print("%-28s **변환 실패** %s: %s"
                   % (case[:28], type(exc).__name__, exc))
             continue
-        seen, lost = _check(case, src, markdown)
+        seen, lost, gone = _check_split(case, src, markdown)
         total += seen
         bad += lost
+        absent += gone
         _cell_tally(made, root, tables, cells, cell_notes, case[:24])
     print()
     # **분모를 가려 찍는다** — 어느 집합을 겨눴는지와 문서 수를 함께 찍는다
     print("I8 — %s · 문서 %d개 · 잎 %d개 중 %s%s"
           % ("겨눈 집합" if argv else "상시 집합", len(docs), total,
-             "전부 보존" if not bad else "**%d개 어긋남**" % bad,
+             "전부 보존" if not bad else "**%d개 어긋남** (없음 %d · 차례 %d)"
+             % (bad, absent, bad - absent),
              "" if not broken else "  (변환 실패 %d개)" % broken))
     # 증인의 수는 위 분모에 넣지 않는다 — 따로 찍는다
     print()
@@ -667,7 +715,7 @@ def main(argv=()) -> int:
         print("   **증인** %s" % line)
     if not missed:
         print("   증인 통과 — 잎은 본문 둘 · 머리말칸 · 메모글이 없어도 잃지 않음 ·"
-              " 본문칸이 없으면 잃음 1")
+              " 본문칸이 없으면 잃음 1(없음) · 표가 문단 앞이면 어긋남 1(차례)")
 
     # ── 표 칸 — 원점 칸의 출력 횟수 · 세 갈래 (`Cell.src`) ──
     print()
