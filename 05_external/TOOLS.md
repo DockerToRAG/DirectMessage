@@ -3387,3 +3387,12 @@ import 를 금지한 것이다.
 추론 제목 판정이 D-155 의 후보 · 등급(`headings.grade`)으로 바뀌며 두 함수를 지웠다. 그것을 부르는 옛 측정 도구 **15개**는 `10d1e5d` 이후 사본으로 돌리면 깨진다 —
 `d12_gates.py` · `decide.py` · `dc_title.py` · `f18_split.py` · `first_signal.py` · `h2_recur.py` · `h2_spacing.py` · `i6_source.py` · `n0_path.py` · `n3_levels.py` · `q83_gates.py` · `q84_level.py` · `toc_promote.py` · `u2.py` · `u2_worker.py`.
 그 도구들의 결과는 측정 당시 커밋에 묶인 기록이다 — 다시 낼 때는 그 커밋의 사본으로 돌린다. 도구를 고치지 않았다.
+
+## `q127_classes.py` — 꼴(번호 모양 × 서식 서명) 측정 (2026-12-14 · Q-127 · D-159 · 측정 전용 · 사본 `19d0e38`)
+
+| 파일 | 줄 | sha256 |
+|---|---:|---|
+| `q127_classes.py` | 770 | `ebd7d9b03ac3b0cf6625cd31197123d72621c7b043f8c6420b9c0a3d804a5325` |
+
+**결과**: `05_external/results/Q127_classes.txt` — 꼴 수 · 하나짜리 비율 · 지금 판정이 꼴 안에서 갈리는 꼴(번호 모양별 · 상위 30 · "구성원이 대체로 짧은가" 의 재료) · 앞 간격 서열 넣고 빼기(A/B) · `legal_021` · `sample` 꼴 목록 · 정의가 갈리는 자리 셋.
+**재현**: `python3 -I -B 05_external/tools/q127_classes.py --src <사본>/03_src --tree <묶음 해시> <452 경로 목록> <결과>` — 도구가 사본의 묶음 해시를 git tree 규칙으로 다시 세어 `--tree` 와 견주고, 저장소 안을 겨누면 스스로 멈춘다. `HEAD` 사본(`e0d627b`)으로 돌려도 해시 두 줄 밖은 같다(Q-126 은 제목 판정을 바꾸지 않았다).
