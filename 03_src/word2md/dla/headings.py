@@ -393,6 +393,9 @@ _HEADING_STYLE = re.compile(r"^(heading\d+|title|제목\d+)$")
 _HEAD_WORD = re.compile(
     r"^\s*(제\s*\d+\s*[장절조항편부]|부록|Chapter|Section|Part|Appendix|Annex"
     r"|Article|Статья|Глава|Раздел)\b", re.IGNORECASE)
+# 머리 낱말 꼴의 번호 (F-115) — 낱말 안의 숫자 · 낱말 바로 뒤의 숫자 마디
+_DIGITS = re.compile(r"\d+")
+_HEAD_DIGITS = re.compile(r"\s*(\d+(?:\.\d+)*)")
 # E5 — 글자가 숫자 · 기호뿐이다
 _ONLY_MARKS = re.compile(r"[\W\d_]+")
 # C3 — 끝에서 떼는 닫는 괄호 · 따옴표와 문장을 끝내는 부호
@@ -501,6 +504,29 @@ def _sentence(text: str) -> bool:
 def _toc_key(text: str) -> str:
     """목차 줄의 항목 글자 — 끝의 탭 + 쪽 번호를 뗀다."""
     return _TOC_TAIL.sub("", text.strip()).strip()
+
+
+def _number(text: str) -> Optional[List[int]]:
+    """D3 가 견주는 번호의 마디. 없으면 `None`.
+
+    줄 머리 번호(`_SEGMENT`)가 먼저다. 없고 머리 낱말(C4)로 시작하면 **머리
+    낱말 꼴의 번호**다 (F-115) — `제 N 장` 꼴은 낱말 안의 숫자, 그 밖은 낱말
+    바로 뒤의 숫자 마디(`ARTICLE 1` · `Section 2.1`)다. 머리 낱말 뒤에 숫자가
+    없으면(`Appendix A`) 번호가 없다.
+    """
+    found = _SEGMENT.match(text)
+    if found:
+        return [int(x) for x in found.group(1).split(".")]
+    head = _HEAD_WORD.match(text)
+    if head is None:
+        return None
+    inner = _DIGITS.search(head.group(1))
+    if inner is not None:
+        return [int(inner.group(0))]
+    after = _HEAD_DIGITS.match(text, head.end())
+    if after is None:
+        return None
+    return [int(x) for x in after.group(1).split(".")]
 
 
 class _Book:
@@ -743,14 +769,11 @@ def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
             extra[path].add("D2")
 
     # D3 — 번호가 이어진다. 같은 깊이의 가장 가까운 앞 · 뒤 후보와 마지막
-    # 마디가 1 차이(앞 마디 같음), 또는 바로 앞 후보가 자기 번호의 접두다
+    # 마디가 1 차이(앞 마디 같음), 또는 바로 앞 후보가 자기 번호의 접두다.
+    # 번호는 `_number` — 머리 낱말 꼴은 머리 낱말의 번호다 (F-115)
     ordered = sorted((row[0] for row in members),
                      key=lambda site: _order(site.path))
-    numbers = []
-    for site in ordered:
-        found = _SEGMENT.match(site.text)
-        numbers.append([int(x) for x in found.group(1).split(".")]
-                       if found else None)
+    numbers = [_number(site.text) for site in ordered]
 
     def near(parts, others) -> bool:
         for other in others:

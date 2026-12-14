@@ -95,6 +95,12 @@ D2 로 엮인다.
 없는 것은 A5 로 확정, 있는 것은 A5 를 걸지 않아 아님이다(그 목차 항목이
 가리키는 것은 선언 제목이다).
 
+## 증인 — **F-115** (머리 낱말 꼴의 번호 이어짐)
+
+머리 낱말 꼴의 번호는 머리 낱말 뒤의 숫자(`РАЗДЕЛ 1`)이고 `제 N 장` 꼴은 낱말
+안의 숫자다. 붙어 있는 머리 낱말 후보 넷에 D1 · D2 를 주지 않고 번호 이어짐
+(D3)만 남긴다 → 넷 다 확정.
+
 사용법:
 
     PYTHONPATH=03_src python3 04_check/headings.py
@@ -964,6 +970,34 @@ def _dup_doc() -> str:
     return _write("dup.docx", body, STYLES_D144)
 
 
+# 머리 낱말 번호 문서 (`_head_number_doc` · F-115). 머리 낱말 꼴의 번호는 머리
+# 낱말 뒤의 숫자(`РАЗДЕЛ 1` → 1)이고 `제 N 장` 꼴은 낱말 안의 숫자다. 넷 다
+# 굵게(B2) + 머리 낱말(C4) 후보이고 서로 붙어 있어 D1 이 없다 — 바로 뒤가 같은
+# 눈금 후보이거나 문서 끝이다. 크기를 넷 다 달리 두어 서식 서명이 혼자라 D2 도
+# 없다. 남는 관계는 번호 이어짐(D3)뿐이다.
+#     body[8]   `РАЗДЕЛ 1` sz 22     → 확정 — 뒤의 `РАЗДЕЛ 2` 와 1 · 2
+#     body[9]   `РАЗДЕЛ 2` sz 20     → 확정
+#     body[10]  `제 7 장 총칙` sz 18  → 확정 — 앞의 2 와는 이어지지 않고 뒤의 8 과 이어진다
+#     body[11]  `제 8 장 보칙` sz 16  → 확정
+# 선언 제목이 없어 수준은 크기 순위다 (22 · 20 · 18 · 16 → 1 · 2 · 3 · 4)
+HEAD_NUMBER_HEADINGS = (("body[8]", 1, "inferred"), ("body[9]", 2, "inferred"),
+                        ("body[10]", 3, "inferred"),
+                        ("body[11]", 4, "inferred"))
+
+
+def _head_number_doc() -> str:
+    """F-115 증인 — 머리 낱말 꼴의 번호 이어짐. 긴 문단 여덟이 본문을 정한다."""
+    body = "".join(
+        [_para(LONG, size=22) for _ in range(8)]                  # body[0..7]
+        + [
+            _para("РАЗДЕЛ 1", bold=True, size=22),                # body[8]
+            _para("РАЗДЕЛ 2", bold=True, size=20),                # body[9]
+            _para("제 7 장 총칙", bold=True, size=18),              # body[10]
+            _para("제 8 장 보칙", bold=True, size=16),              # body[11]
+        ])
+    return _write("head_number.docx", body, STYLES_PLAIN)
+
+
 def _heads(labels):
     return tuple((item.path, item.level, item.source)
                  for item in labels.headings)
@@ -1099,6 +1133,25 @@ def check_dup(bad: list) -> None:
                    " 걸렸다")
 
 
+def check_head_number(bad: list) -> None:
+    """F-115 — 머리 낱말 꼴의 번호는 머리 낱말 뒤의 숫자로 읽는다 (D3)."""
+    labels = pipeline.run(parse.parse(_head_number_doc()))
+    got = _heads(labels)
+    signals = {item.path: item.signals for item in labels.grades}
+    print()
+    print("## 증인 — F-115 (머리 낱말 꼴의 번호 이어짐)")
+    for row in got:
+        print("   %-20s h%d  %s" % row)
+    if not got:
+        print("   (제목 없음)")
+    if got != HEAD_NUMBER_HEADINGS:
+        bad.append("F-115 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(HEAD_NUMBER_HEADINGS)))
+    for path, _, _ in HEAD_NUMBER_HEADINGS:
+        if "D3" not in signals.get(path, ()):
+            bad.append("F-115 증인 — %s 에 D3 가 없다" % path)
+
+
 
 def main() -> int:
     rows = []
@@ -1152,6 +1205,7 @@ def main() -> int:
     check_words(bad)
     check_numid0(bad)
     check_dup(bad)
+    check_head_number(bad)
     if bad:
         print()
         for line in bad:
