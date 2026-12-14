@@ -15,7 +15,7 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 아홉 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 열 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
@@ -25,7 +25,8 @@
 (F-105), `witness_renumber()` 가 **P₁ 의 다시 매기기가 절 종류를 원천에서
 읽는가**를 (F-107), `witness_decl()` 이 **높이 추정기가 문단 서식 선언의
 층(직접 · 번호 · 스타일 · 표 스타일 · 문서 기본값)과 표 행 · 칸 여백을
-읽는가**를 (D-157 · F-97) 고정한다. 아홉 다 기댓값을 글자로 적는다.
+읽는가**를 (D-157 · F-97), `witness_glyph()` 가 **하이퍼링크 · 인라인 `Sdt`
+안 글자도 줄 폭에 드는가**를 (F-96) 고정한다. 열 다 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
 
@@ -940,9 +941,53 @@ def witness_decl(bad: list) -> None:
              ["body[1]"])):
         got = made(body, sections, **doc)
         if got != want:
-            bad.append("증인%s — 추정 경계가 %r 다 (기대 %r). **높이 추정기는 "
-                       "문단 서식 선언의 층을 가까운 것부터 읽는다**"
+            bad.append("증인 서식%s — 추정 경계가 %r 다 (기대 %r). **높이 "
+                       "추정기는 문단 서식 선언의 층을 가까운 것부터 읽는다**"
                        % (tag, got, want))
+
+
+def witness_glyph(bad: list) -> None:
+    """합성 증인 — **하이퍼링크 · 인라인 `Sdt` 안 글자도 줄 폭에 든다** (F-96 · D-157).
+
+    글자 폭은 문단 글자(`Paragraph.text`)와 같은 길로 센다 — 하이퍼링크의 런과
+    인라인 `Sdt` 가 감싼 문단의 런도 줄을 채운다. 전에는 문단 직속 런만 셌다.
+
+    쪽 높이 1000 · 쪽 폭 2000 twip. 글자는 "가"(전각 — 1 em) · 10pt 라 한 자가
+    200 twip 이고 줄은 400(`lineRule="exact"`)이다. 첫 문단 뒤에 문단(400)
+    하나를 둔다. 기댓값을 **글자로 적는다** (§6.5).
+
+        ㉮ 런 "가"×5 + 하이퍼링크 안 "가"×10 — 3000 twip → 두 줄 800   body[1]
+        ㉯ 런 "가"×5 + 인라인 Sdt 안 "가"×10 — 두 줄 800                body[1]
+        ㉰ 대조 — 런 "가"×5 만 — 한 줄 400                             없음
+    """
+    size = {"rPr/sz": ir0.Prop(attrs=(("val", "20"),))}
+    line = {"pPr/spacing": ir0.Prop(attrs=(("line", "400"),
+                                           ("lineRule", "exact")))}
+    page = (ir0.Section(page=(ir0.Length(2000, "twip"),
+                              ir0.Length(1000, "twip"))),)
+
+    def run(count):
+        return ir0.Run(text="가" * count, props=size)
+
+    def para(*inlines):
+        return ir0.Paragraph(inlines=inlines, props=line)
+
+    def made(body):
+        labels = pipeline.run(ir0.Document(body=body, sections=page))
+        key0 = {(b.block, b.inside) for b in labels.bounds0}
+        key1 = {(b.block, b.inside) for b in labels.bounds1}
+        return [block for block, _ in sorted(key1 - key0)]
+
+    for tag, first, want in (
+            ("㉮", para(run(5), ir0.Hyperlink(children=(run(10),))),
+             ["body[1]"]),
+            ("㉯", para(run(5), ir0.Sdt(blocks=(ir0.Paragraph(
+                inlines=(run(10),)),))), ["body[1]"]),
+            ("㉰", para(run(5)), [])):
+        got = made((first, para(run(1))))
+        if got != want:
+            bad.append("증인 글자%s — 추정 경계가 %r 다 (기대 %r). **하이퍼링크 · "
+                       "인라인 Sdt 안 글자도 줄 폭에 든다**" % (tag, got, want))
 
 
 def marks(case: str, path: str, bad: list) -> None:
@@ -1024,6 +1069,7 @@ def main(argv=()) -> int:
     witness_blank(bad)
     witness_renumber(bad)
     witness_decl(bad)
+    witness_glyph(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     for path in found:

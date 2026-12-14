@@ -316,12 +316,29 @@ def line_height(form: ir0.ParaFormat, sz_half: int) -> int:
     return max(int(single * form.line / LINE_UNIT), 1)
 
 
+def _runs(inlines):
+    """글자를 가진 런 — `ir0.text_of` 와 **같은 길**이다 (F-96 · D-157).
+
+    하이퍼링크는 직속 런을, 인라인 `Sdt` 는 감싼 문단의 인라인을 다시 본다.
+    전에는 문단 직속 런만 보아 그 안의 글자가 줄 폭에서 빠졌다.
+    """
+    for item in inlines:
+        if isinstance(item, ir0.Run):
+            yield item
+        elif isinstance(item, ir0.Hyperlink):
+            for inner in item.children:
+                if isinstance(inner, ir0.Run):
+                    yield inner
+        elif isinstance(item, ir0.Sdt):
+            for block in item.blocks:
+                if isinstance(block, ir0.Paragraph):
+                    yield from _runs(block.inlines)
+
+
 def text_width(para: ir0.Paragraph, scale: Scale) -> float:
     """문단 글자의 폭 합 (twip). **런마다 자기 크기를 쓴다.**"""
     total = 0.0
-    for item in para.inlines:
-        if not isinstance(item, ir0.Run):
-            continue
+    for item in _runs(para.inlines):
         single = _size(para, scale, item) / 2 * PT
         for ch in item.text:
             if ch == "\t":
