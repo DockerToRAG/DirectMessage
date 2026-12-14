@@ -644,7 +644,9 @@ def main(argv=()) -> int:
                 lambda: convert(src))
         except Exception as exc:                            # noqa: BLE001
             broken += 1
-            print("%-28s **변환 실패** %s" % (case[:28], type(exc).__name__))
+            # 예외 메시지도 찍는다 — 다시 돌리지 않고 원인을 읽는다 (Q-53)
+            print("%-28s **변환 실패** %s: %s"
+                  % (case[:28], type(exc).__name__, exc))
             continue
         seen, lost = _check(case, src, markdown)
         total += seen

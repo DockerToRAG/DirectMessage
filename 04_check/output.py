@@ -14,7 +14,8 @@ emitted.py  I8 을 본다            — 그 자리에서 다시 만들어 쓴�
 
 `golden.py` 가 `08_output/md/` 를 **입력으로** 쓰는 것이 함정이었다. 산출물이
 낡으면 채점이 **낡은 출력을 채점**하고, 그래도 통과한다. 검토용 산출물과
-검사 입력이 같은 자리에 있으면 이 사각지대가 생긴다.
+검사 입력이 같은 자리에 있으면 이 사각지대가 생긴다. 그 뒤 `golden.py` 도
+그 자리에서 변환한다 — 어떤 검사도 이 산출물을 입력으로 쓰지 않는다 (D-23).
 
 ## 저장소에는 없다 (D-26)
 
@@ -183,9 +184,9 @@ def main(argv=()) -> int:
     for line in stale:
         print("   %s" % line)
     print()
-    print("**낡은 산출물은 검사의 사각지대다** — `golden.py` 가 `08_output/md/`")
-    print("를 입력으로 쓰므로, 낡으면 낡은 출력을 채점하고 그래도 통과한다.")
-    print("`sh 08_output/regen.sh && sh 08_output/regen_md.sh` 로 다시 만든다.")
+    print("**낡은 산출물은 사람이 낡은 출력을 검토하게 한다** — 어떤 검사도")
+    print("`08_output/` 을 입력으로 쓰지 않는다 (D-23 · `golden.py` 도 그 자리에서")
+    print("변환한다). `sh 08_output/regen.sh && sh 08_output/regen_md.sh` 로 다시 만든다.")
     print("낡은 자리 %d" % len(stale))
     return 1
 

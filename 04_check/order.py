@@ -204,6 +204,20 @@ def linear(names):
     return out
 
 
+def runs(good, full: bool = False):
+    """돌릴 확장과 그 설명 — **`main` 과 `same` 이 이것 하나를 부른다** (Q-33).
+
+    `full` 이면 전수, 아니면 쪼갠 집합이다 (D-37 · `split`). 두 자리가 각자
+    `split` 을 부르면 쪼개기를 두 곳에 적은 것이 된다 — 한쪽만 고치면 상시
+    검사와 `robust` 가 다른 확장을 돈다 (Q-18 이 그 꼴이었다).
+    """
+    if full:
+        return good, "전수"
+    run_on, one, two = split(good, pipeline.ORDER)
+    return run_on, ("쪼갠 집합 — 기존 패스 전수 %d + 쪽 패스 자리 %d (겹침 제거 %d)"
+                    % (one, two, len(run_on)))
+
+
 def same(doc, full: bool = False) -> bool:
     """문서 하나가 **상시 확장에서 같은 출력**을 내는가.
 
@@ -216,8 +230,7 @@ def same(doc, full: bool = False) -> bool:
     빠져 있었고, 그래서 `robust.py` 가 문서마다 몇 분씩 걸렸다.
     `full=True` 면 전수다 (`--full` 과 같은 뜻).
     """
-    good = linear(pipeline.ORDER)
-    run_on = good if full else split(good, pipeline.ORDER)[0]
+    run_on, _ = runs(linear(pipeline.ORDER), full)
     if not run_on:
         return True
     base = pipeline.dump(pipeline.run(doc, order=run_on[0]))
@@ -307,12 +320,7 @@ def main(argv=()) -> int:
         print("  `linear` 가 확장을 빠뜨렸거나 `count` 가 틀렸다")
     print()
 
-    if full:
-        run_on, why = good, "전수"
-    else:
-        run_on, one, two = split(good, canonical)
-        why = ("쪼갠 집합 — 기존 패스 전수 %d + 쪽 패스 자리 %d (겹침 제거 %d)"
-               % (one, two, len(run_on)))
+    run_on, why = runs(good, full)
     print("── 돌리는 확장: %d개 (%s) ──" % (len(run_on), why))
     print()
 

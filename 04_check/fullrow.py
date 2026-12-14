@@ -46,17 +46,34 @@ word2md.canon.is_full                    제품
 from __future__ import annotations
 
 import glob
+import importlib.util
 import os
 import sys
 import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "03_src"))
-sys.path.insert(0, os.path.join(ROOT, "05_external", "tools"))
 
 from word2md import canon, ir0, parse                       # noqa: E402
 from word2md.dla import walk                                # noqa: E402
-import fullrow                                              # noqa: E402
+
+
+def _measure():
+    """측정 쪽(`05_external/tools/fullrow.py`)을 **그 파일에서** 읽는다.
+
+    이름(`import fullrow`)으로 찾으면 그 파일이 없을 때 이 검사기 자신이
+    잡힌다 — 스크립트의 자리가 `sys.path` 에 있다. 그 자리에 `full_rows` 라는
+    이름이 생기면 **제품을 제품과 견주고 초록**이 된다 (Q-53). 파일에서 읽으면
+    없을 때 그 자리에서 멈춘다. 모듈 이름도 이 검사기와 다르게 준다.
+    """
+    path = os.path.join(ROOT, "05_external", "tools", "fullrow.py")
+    spec = importlib.util.spec_from_file_location("fullrow_measure", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+fullrow = _measure()
 
 
 def _docs():
