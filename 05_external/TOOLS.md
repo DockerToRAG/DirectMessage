@@ -3406,6 +3406,16 @@ import 를 금지한 것이다.
 **결과**: `05_external/results/HC2_0_report.txt` — 갈리는 꼴 · HC-1 대비 바뀌는 것(㉮㉯㉰ · 약함 이동 · 무작위 30) · 전후 제목 목록 · 규칙마다의 몫 · 감독 예상과 견줌 · 정의 갈래 다섯.
 **재현**: `python3 -I -B 05_external/tools/q129_hc2.py --src <사본>/03_src --tree <묶음 해시> <452 경로 목록> <결과> --review 08_output/external`. `q127_classes.py` 를 파일 자리에서 불러 꼴 정의와 멈춤 장치 ㉠~㉣ 을 쓰고, ㉤(적재된 `word2md.*` 가 모두 사본 안에서 왔는가)를 더했다. 도구의 D1 · D3 셈을 HC-1 후보 집합에 걸면 사본과 문단마다 같다(후보 6,825 · 어긋남 0).
 
+## `q51_i8split.py` — Q-50 뒤 남는 I8 어긋남의 갈래 (2026-12-15 · Q-51 · F-46 · 측정 전용)
+
+| 파일 | 줄 | sha256 |
+|---|---:|---|
+| `q51_i8split.py` | 485 | `a030f59784cf570110be1390293c952abe69099f788dd0d8294acd76e659841d` |
+
+**결과**: `05_external/results/Q51_report.txt` — 432문서 · 325경로의 세 갈래와 갈래(제품 링크 주소 · 계측기 예약 각주 · 중첩 링크). **재현**: `python3 -I -B 05_external/tools/q51_i8split.py --root <사본> --src-tree 61c74fd7 --check-tree 6392835d <목록> <결과>`.
+
+**Q-50(`f676583`) 뒤 멈추거나 뜻이 바뀐 옛 도구** — `i8.py` 는 검사기에서 `_MATH` 가 사라져 `AttributeError` 로 멈춘다(옛 값은 옛 커밋 사본으로 재현한다) · `probe_one.py --leaves` 는 쪽 표식 없이 렌더한 글을 넘겨 `Unmarked` 가 난다 · `q47_delta.py` 가 쓰는 `_flat` 은 이제 `$` 를 지우지 않는다.
+
 ## `q134_pairs.py` — 확정 제목 바로 뒤의 같은 서식 비후보 줄 (2026-12-15 · Q-134 · D-161 · 측정 전용 · 사본 `5dbdbd9` · 옛 사본 `8e8698f`)
 
 | 파일 | 줄 | sha256 |
