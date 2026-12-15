@@ -129,6 +129,32 @@ override 를 그 자리에서 함께 적용한다". 이 읽기는 실례가 **�
   **같은 때 채워지고 같은 때 지워졌으므로** ① 이 비어 있으면 그것도 비어
   있었다
 
+## 카운터의 자리는 **이야기**마다다 (D-165)
+
+카운터의 자리에 **이야기**를 더한다 — 본문 흐름(표 칸 · `w:sdt` 포함)
+하나, 글상자 전체 하나. 글상자 안의 번호 문단은 본문의 카운터를 올리지
+않고 본문의 문단도 글상자의 카운터를 올리지 않는다. **글상자끼리는 문서
+순서로 이어 센다** — 상자마다 따로 세지 않는다. 근거는 **Word 가 찍은
+번호**다 (`05_external/results/Q148_word_probe.txt` §2 · F-138 ·
+`04_check/numcount.py` 증인 ⑱). 전에는 한 줄로 셌다 — 상자의 블록이 닻
+문단 바로 뒤에 펼쳐지므로 (D-53) 그 뒤 본문의 번호가 상자의 번호 문단만큼
+밀렸다.
+
+이야기 안에서는 위의 규칙이 그대로다 — 형제 `numId` 의 공유(D-105) ·
+선언의 한 번 쓰임(F-58) · 건너뛴 수준(D-162) · 글자 없는 문단(D-163).
+이야기는 따로 센 문서와 같으므로 선언도 **이야기마다** 그 실례를 처음 쓰는
+문단에서 쓰인다 — 이 갈래는 Word 로 읽지 않았다.
+
+글상자 안인지는 IR₀ 가 적은 **출처**로 가른다 (`origin` — D-53 · D-138).
+상자에서 펼친 표는 표 블록에만 출처가 적히므로 그 칸 안의 문단은 그 표의
+경로 아래에 있는지로 가른다. 블록 `w:sdt` 에는 출처가 적히지 않으므로 상자
+안 블록 `w:sdt` 의 문단은 가르지 못하고 본문 흐름으로 센다 — 출처를 적으려면
+IR₀ 스키마를 바꿔야 한다 (`AGENTS.md` §4).
+
+**파트(머리말 · 꼬리말 · 각주 · 미주 · 메모)는 가르지 않는다** — 그 안의
+번호는 Word 로 재지 않았다 (D-165 "모르는 것"). 파트의 문단은 상자 안이든
+밖이든 본문 흐름의 카운터를 잇는다.
+
 ## `lvlText` 의 `%n`
 
 `%n` 은 **n 번째 수준**(1 부터)의 현재 카운터를 그 수준의 `numFmt` 로
@@ -152,6 +178,7 @@ import re
 from typing import Dict, List, Optional, Tuple
 
 from .. import ir0
+from . import walk
 from .walk import Site
 
 _PLACE = re.compile(r"%(\d)")
@@ -161,6 +188,11 @@ _PLACE = re.compile(r"%(\d)")
 # 가른다 (D-105)
 _SHARED = "abstract"
 _ALONE = "num"
+
+# 카운터의 **이야기** (D-165). 본문 흐름과 글상자 전체가 저마다 카운터를
+# 둔다 — 글상자끼리는 한 이야기다
+_FLOW = "flow"
+_BOX = "box"
 
 # 글자가 없는 번호. `w:numFmt` 가 `none` 이면 자리만 있고 글자가 없다
 NO_TEXT = "none"
@@ -200,6 +232,11 @@ TUNED_ON = {
     "none_level": ("자동번호_시험문서 body[259]",
                    "자동번호_시험문서 body[261]",
                    "자동번호_시험문서 body[263]"),
+    # 글상자의 번호는 본문과 따로 센다 — 글상자끼리는 잇는다 (D-165 · F-138)
+    "box_story": ("자동번호_시험문서 body[165]",
+                  "자동번호_시험문서 body[166]",
+                  "자동번호_시험문서 body[167]",
+                  "자동번호_시험문서 body[168]"),
 }
 
 
@@ -319,16 +356,33 @@ def _seat(one: ir0.NumDef, num_id: str) -> Tuple[str, str]:
     return (_ALONE, num_id)
 
 
+def _boxed(doc: ir0.Document) -> frozenset:
+    """본문에서 **글상자 안**인 문단의 경로 (D-165).
+
+    상자에서 펼친 블록은 `origin` 이 `"textbox"` 다 (D-53 · D-138). 표는 표
+    블록에만 적히므로 그 칸 안의 문단은 그 표의 경로 아래에 있는지로 가른다.
+    파트는 보지 않는다 — 파트의 번호는 Word 로 재지 않았다.
+    """
+    tables = tuple(one.path + ".r" for one in walk.tables(doc)
+                   if one.table.origin == "textbox")
+    return frozenset(site.path for site in walk.paragraphs(doc)
+                     if site.para.origin == "textbox"
+                     or site.path.startswith(tables))
+
+
 def label(doc: ir0.Document,
           sites: Tuple[Site, ...]) -> Tuple[NumberLabel, ...]:
     """번호 라벨을 문서 순서로 낸다. **출력을 바꾸지 않는다.**"""
     defs = _defs(doc)
-    # 카운터를 두는 자리(`_seat`) → ilvl → 카운터. 형제 `numId` 는 **한
-    # 자리를 공유한다** (D-105)
-    counter: Dict[Tuple[str, str], Dict[int, int]] = {}
-    # 이미 쓴 실례(`numId`) — 선언이 있든 없든 그 실례를 쓴 문단이 하나라도
-    # 지나갔으면 든다. 선언은 그 **실례를 처음 쓰는 문단에서** 한 번 쓰이고
-    # 거기서 끝난다 (F-58) — 수준마다 따로 쓰이지 않는다. **순회하지
+    # 글상자 안 문단 — 카운터의 이야기를 가른다 (D-165)
+    boxed = _boxed(doc)
+    # 카운터를 두는 자리(이야기 + `_seat`) → ilvl → 카운터. 형제 `numId` 는
+    # **한 이야기 안에서 한 자리를 공유한다** (D-105 · D-165)
+    counter: Dict[Tuple[str, str, str], Dict[int, int]] = {}
+    # 이미 쓴 실례(이야기, `numId`) — 선언이 있든 없든 그 이야기에서 그
+    # 실례를 쓴 문단이 하나라도 지나갔으면 든다. 선언은 그 **실례를 처음 쓰는
+    # 문단에서** 한 번 쓰이고 거기서 끝난다 (F-58) — 수준마다 따로 쓰이지
+    # 않는다. 이야기마다 따로 센다 (D-165). **순회하지
     # 않는다** — 들었는지만 묻는다 (`AGENTS.md` §2-3: `set` 순회를 출력
     # 순서에 쓰지 않는다)
     used = set()
@@ -369,15 +423,18 @@ def label(doc: ir0.Document,
                 continue
             blank = True
 
-        seats = counter.setdefault(_seat(one, num_id), {})
+        # **이야기마다 따로 센다** (D-165) — 글상자 안의 문단은 본문의
+        # 카운터를 올리지 않고 글상자끼리는 한 자리를 잇는다
+        story = _BOX if site.path in boxed else _FLOW
+        seats = counter.setdefault((story,) + _seat(one, num_id), {})
         # **자기 선언이 공유 카운터를 다시 시작시킨다** (D-105). 선언은
         # "이 실례의 그 수준은 이 값에서 시작한다" 는 사실이고, **그 실례를
         # 처음 쓰는 문단에서** 쓰이고 거기서 끝난다 (F-58). 그 문단이 쓰는
         # 수준에 선언이 있으면 형제가 올려 둔 값을 버리고 그 값에서 다시
         # 센다. 뒤 문단에서는 **어느 수준의 선언도 다시 쓰이지 않는다**
-        if here.start_override is not None and num_id not in used:
+        if here.start_override is not None and (story, num_id) not in used:
             seats.pop(ilvl, None)
-        used.add(num_id)
+        used.add((story, num_id))
         start = here.start if here.start is not None else 1
         seats[ilvl] = seats.get(ilvl, start - 1) + 1
         # **깊은 수준을 다시 시작한다.** `lvlRestart = 0` 이면 두고,
