@@ -1373,6 +1373,8 @@ def study(path: str):
                       sum(1 for _, _, inside in gap["adds"] if not inside))
                      for gap in gaps],
                stray=stray, tables=[item[1:] for item in tables],
+               split=len({unit.block for unit in units_c
+                          if unit.row is not None}),
                skipped=sum(1 for unit in units_c
                            if unit.cache and unit.height > unit.limit),
                sdt=sum(1 for index, block in enumerate(doc.body)
@@ -1683,7 +1685,8 @@ def section_b(rows, refs, write) -> None:
     gone = total["뺀 머리"] + total["뺀 안"]
     write("고칠 안 B — 단 넘김으로 뺀 캐시 경계 %d (머리 %d · 블록 안 %d) · 쪽 "
           "넘김으로 남긴 것 %d · 뺀 것이 있는 문서 %d · 캐시가 모두 빠져 캐시 "
-          "없는 문서가 된 것 %d · 쪽 수가 바뀌는 문서 %d · 쪽 수 합 %d → %d"
+          "없는 문서가 된 것 %d · 쪽 수가 바뀌는 문서 %d · 캐시만 실린 경계가 "
+          "있는 문서들의 쪽 수 합 %d → %d"
           % (gone, total["뺀 머리"], total["뺀 안"],
              total["캐시 머리"] + total["캐시 안"] - gone,
              sum(1 for row in multi if row["b"]["count"]["뺀 머리"]
@@ -1942,7 +1945,8 @@ def main() -> int:
         try:
             rows.append(study(path))
         except Mismatch as exc:
-            raise SystemExit("자체 점검이 어긋났다: %s" % exc)
+            raise SystemExit("자체 점검이 어긋났다: %s (문서 %s)"
+                             % (exc, Q.short(path)))
         except Exception:
             sys.stderr.write("멈춤 — %s 에서 예외\n" % Q.short(path))
             raise
@@ -2003,11 +2007,12 @@ def main() -> int:
                        if name not in ("A", "B", "C", "A+B+C")))
     write("자체 점검 (어긋나면 멈춘다 — 여기까지 왔으면 모두 맞았다) — ① ② ③ ⑤ "
           "문서 %d / %d (블록 %d · 문단 %d) · ② A 를 넣은 사본 %d 문서 · ④ 행으로 "
-          "가른 표가 있는 문서 %d · ⑦ 캐시 없는 문서 %d"
+          "가른 표 %d (문서 %d) · ⑦ 캐시 없는 문서 %d"
           % (len(rows), len(order), sum(row["blocks"] for row in rows),
              sum(row["paras"] for row in rows),
              sum(1 for row in rows if any(row["a"]["p0"].values())),
-             sum(1 for row in rows if row["cached"]),
+             sum(row["c"]["split"] for row in rows),
+             sum(1 for row in rows if row["c"]["split"]),
              sum(1 for row in rows if not row["cached"])))
     write("고칠 안을 넣은 출력의 가장 큰 쪽이 그 쪽 라벨의 끝과 다른 (문서, 안) %d"
           % sum(1 for row in rows for variant in VARIANTS
