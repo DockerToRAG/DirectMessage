@@ -1,0 +1,684 @@
+# Q-139 — Materialize 이동 기록 · 제품 03_src 묶음 4e5c6630daf7240b4718ecabacaa3410fe2b0298 · 문서 453 · 변환 실패 0 · 칸의 뜻은 05_external/tools/q139_moves.py 머리말
+#move	문서	블록	사유	before	after	바뀜	태그	깊이	최상위	최상위종류	모든노드	모든노드종류	짝건넘	짝건넘종류	원천	근거	대상	대상종류	캡션스타일	스타일이름	사용자꼴	영문꼴	머리꼴
+#reshape	문서	경로	종류	까닭	행
+move	00_test/L1_naive_spec.docx	body[28]	caption_of	56	37	바뀜	caption	0	0	-	0	-	0	-	pattern	패턴 + 앞 블록이 table	body[27]	table	아님	-	예	아니오	표 N. 가 가 가
+move	00_test/L1_naive_spec.docx	body[44].r1c0[0]	caption_of	105	104	바뀜	caption	1	0	-	1	figure×1	0	-	pattern	패턴 + 격자 같은 열 위 블록이 figure	body[44].r0c0[0]	figure	아님	-	예	아니오	그림 N. 가 가 (a
+move	00_test/L1_naive_spec.docx	body[44].r1c1[0]	caption_of	106	106	제자리	caption	1	0	-	0	-	0	-	pattern	패턴 + 격자 같은 열 위 블록이 figure	body[44].r0c1[0]	figure	아님	-	예	아니오	그림 N. 가 가 (a
+move	00_test/L1_naive_spec.docx	body[51]	caption_of	131	121	바뀜	caption	0	0	-	0	-	0	-	pattern	패턴 + 앞 블록이 table	body[50]	table	아님	-	아니오	아니오	표 N 가 표 N. 가 가 
+move	00_test/L1_spec02.docx	body[24]	caption_of	52	33	바뀜	caption	0	0	-	0	-	0	-	declared	앞 블록이 표	body[23]	table	직접	caption	아니오	아니오	<표 N> 가 가 가
+move	00_test/L1_spec02.docx	body[36]	caption_of	106	93	바뀜	caption	0	0	-	0	-	0	-	declared	앞 블록이 표	body[35]	table	직접	caption	아니오	아니오	<표 N> 가 가 가 가
+move	00_test/L1_spec02.docx	body[54]	caption_of	137	127	바뀜	caption	0	0	-	0	-	0	-	declared	앞 블록이 표	body[53]	table	직접	caption	아니오	아니오	<표 N> 가 가 가
+move	00_test/L2_complex_spec.docx	body[18]	caption_of	47	27	바뀜	caption	0	0	-	0	-	0	-	declared	앞 블록이 표	body[17]	table	직접	caption	예	아니오	표 N. 가 가 가
+move	00_test/L2_complex_spec.docx	body[22]	caption_of	67	50	바뀜	caption	0	0	-	0	-	0	-	declared	앞 블록이 표	body[21]	table	직접	caption	예	아니오	표 N. 가 가 가 가
+move	00_test/L2_complex_spec.docx	body[26]	caption_of	99	70	바뀜	caption	0	0	-	0	-	0	-	declared	앞 블록이 표	body[25]	table	직접	caption	예	아니오	표 N. 가 가 가 가
+move	00_test/L2_complex_spec.docx	body[50]	caption_of	145	126	바뀜	caption	0	0	-	0	-	0	-	declared	앞 블록이 표	body[49]	table	직접	caption	예	아니오	표 N. 가 가 가 가 
+move	00_test/L2_complex_spec.docx	body[61]	caption_of	168	155	바뀜	caption	0	0	-	0	-	0	-	declared	앞 블록이 표	body[60]	table	직접	caption	예	아니오	표 N. 가 가 가
+move	00_test/L2_complex_spec.docx	body[64]	anchor	171	171	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	-	아니오	아니오	가 가 가 가
+move	00_test/L2_complex_spec.docx	body[76]	caption_of	199	182	바뀜	caption	0	0	-	0	-	0	-	declared	앞 블록이 표	body[75]	table	직접	caption	예	아니오	표 N. 가 가 가 가
+move	00_test/L2_complex_spec.docx	body[75].r2c1[1]	nested_table	189	191	바뀜	table	1	1	caption/table×1	2	artifact/empty×1 · caption/table×1	-	-	-	-	-	-	-	-	-	-	-
+move	00_test/L2_math_spec.docx	body[80]	caption_of	88	79	바뀜	caption	0	0	-	0	-	0	-	declared	앞 블록이 표	body[79]	table	직접	caption	예	아니오	표 N. 가 가 가
+move	00_test/textbox_sample.docx	body[2]	anchor	2	2	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	가 가 가 가 가
+move	00_test/textbox_sample.docx	body[8]	anchor	8	8	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	가 가 가 가
+move	00_test/textbox_sample.docx	body[12]	anchor	12	12	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	가 가 가 가 가 
+move	00_test/witness/60329.docx	body[0].r0c0[0]	nested_table	1	11	바뀜	table	1	0	-	10	artifact/empty×10	-	-	-	-	-	-	-	-	-	-	-
+move	00_test/witness/60329.docx	body[0].r2c0[0]	nested_table	12	18	바뀜	table	1	0	-	6	artifact/empty×6	-	-	-	-	-	-	-	-	-	-	-
+move	00_test/witness/60329.docx	body[0].r3c0[0]	nested_table	18	22	바뀜	table	1	0	-	4	artifact/empty×4	-	-	-	-	-	-	-	-	-	-	-
+move	00_test/witness/60329.docx	body[0].r4c0[0]	nested_table	27	29	바뀜	table	1	0	-	2	artifact/empty×2	-	-	-	-	-	-	-	-	-	-	-
+move	00_test/witness/textbox-table.docx	body[0].r0c0[0]	anchor	1	1	제자리	figure	1	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a aN
+move	00_test/witness/textbox-table.docx	body[0].r0c0[1]	nested_table	2	4	바뀜	table	1	0	-	2	artifact/empty×1 · text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/dgs_annual_2024-25.docx	body[7]	anchor	9	9	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	AR Body	아니오	아니오	a a a
+move	05_external/data/au_gov/dgs_annual_2024-25.docx	body[128]	anchor	134	134	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	AR Body	아니오	아니오	a a a 
+move	05_external/data/au_gov/dgs_annual_2024-25.docx	body[675]	anchor	1247	1247	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Heading 2 not in TOC smaller font	아니오	아니오	a a a a
+move	05_external/data/au_gov/dgs_annual_2024-25.docx	word/footer3.xml[0]	anchor	11720	11720	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	AR Footer	아니오	아니오	Na a
+move	05_external/data/au_gov/dgs_annual_2024-25.docx	word/footer4.xml[0]	anchor	11726	11726	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	AR Footer	아니오	아니오	N
+move	05_external/data/au_gov/dtf_annual_2024-25.docx	body[0]	anchor	0	0	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	ReportDate	아니오	아니오	a a
+move	05_external/data/au_gov/dtf_annual_2024-25.docx	word/footer16.xml[0].r0c0[0]	anchor	11099	11099	제자리	figure	1	0	-	0	-	-	-	-	-	-	-	아님	footer	아니오	아니오	a a a
+move	05_external/data/au_gov/dtf_annual_2024-25.docx	word/footer3.xml[0].r0c0[0]	anchor	11128	11128	제자리	figure	1	0	-	0	-	-	-	-	-	-	-	아님	Page Number Left	아니오	아니오	N
+move	05_external/data/au_gov/dtf_annual_2024-25.docx	word/footer6.xml[0].r0c0[3]	anchor	11209	11209	제자리	figure	1	0	-	0	-	-	-	-	-	-	-	아님	Page Number Left	아니오	아니오	N
+move	05_external/data/au_gov/dtf_model_report_p1.docx	body[103]	caption_of	103	104	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[104]	figure	직접	caption	아니오	아니오	a N: a
+move	05_external/data/au_gov/dtf_model_report_p1.docx	body[113]	caption_of	113	114	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[114]	figure	직접	caption	아니오	아니오	a N: a
+move	05_external/data/au_gov/dtf_model_report_p1.docx	body[211]	anchor	235	235	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a ‘a 
+move	05_external/data/au_gov/dtf_model_report_p1.docx	body[330]	caption_of	557	558	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 차트	body[331]	chart	직접	caption	아니오	예	Figure N: a
+move	05_external/data/au_gov/dtf_model_report_p1.docx	body[333]	caption_of	560	561	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 차트	body[334]	chart	직접	caption	아니오	예	Figure N: a
+move	05_external/data/au_gov/dtf_model_report_p1.docx	body[491].r2c1[4]	nested_table	1194	1198	바뀜	table	1	0	-	4	list_item/bullet×3 · text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/dtf_model_report_p1.docx	body[493].r1c1[4]	nested_table	1224	1235	바뀜	table	1	0	-	11	artifact/empty×1 · list_item/bullet×2 · text×8	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/dtf_model_report_p1.docx	body[558]	caption_of	1332	1333	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 차트	body[559]	chart	직접	caption	아니오	예	Figure N: a
+move	05_external/data/au_gov/dtf_model_report_p1.docx	body[562]	caption_of	1336	1337	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 차트	body[563]	chart	직접	caption	아니오	예	Figure N: a
+move	05_external/data/au_gov/dtf_model_report_p1.docx	body[565]	caption_of	1339	1340	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 차트	body[566]	chart	직접	caption	아니오	예	Figure N: a 
+move	05_external/data/au_gov/dtf_model_report_p1.docx	body[568]	caption_of	1342	1343	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 차트	body[569]	chart	직접	caption	아니오	예	Figure N: a
+move	05_external/data/au_gov/dtf_model_report_p1.docx	body[572]	caption_of	1346	1347	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 차트	body[573]	chart	직접	caption	아니오	예	Figure N: a
+move	05_external/data/au_gov/dtf_model_report_p1.docx	word/footer12.xml[0]	anchor	4179	4179	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	footer	아니오	아니오	N a a 
+move	05_external/data/au_gov/dtf_model_report_p1.docx	word/footer13.xml[0]	anchor	4183	4183	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	footer	아니오	아니오	a a a
+move	05_external/data/au_gov/dtf_model_report_p1.docx	word/footer5.xml[0]	anchor	4208	4208	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a! a a a
+move	05_external/data/au_gov/dtf_model_report_p1.docx	word/footer6.xml[0]	anchor	4214	4214	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a a a
+move	05_external/data/au_gov/dtf_model_report_p1.docx	word/footer8.xml[0]	anchor	4220	4220	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	footer	아니오	아니오	a a a
+move	05_external/data/au_gov/ga_technical_148546.docx	body[57]	anchor	115	115	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a a a a
+move	05_external/data/au_gov/pc_annual_2017-18.docx	body[124].r1c0[0]	nested_table	191	193	바뀜	table	1	0	-	2	artifact/empty×2	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_annual_2017-18.docx	body[139].r1c0[0]	nested_table	211	215	바뀜	table	1	0	-	4	artifact/empty×3 · text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_annual_2017-18.docx	body[141].r1c0[0]	nested_table	723	727	바뀜	table	1	0	-	4	artifact/empty×3 · text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_annual_2017-18.docx	body[148].r1c0[0]	nested_table	743	747	바뀜	table	1	0	-	4	artifact/empty×3 · text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_annual_2017-18.docx	body[211].r1c0[0]	nested_table	937	941	바뀜	table	1	0	-	4	artifact/empty×3 · text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_annual_2017-18.docx	body[238].r1c0[0]	nested_table	994	997	바뀜	table	1	0	-	3	artifact/empty×2 · text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_annual_2017-18.docx	body[353].r1c0[0]	nested_table	1159	1162	바뀜	table	1	0	-	3	artifact/empty×3	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_annual_2017-18.docx	body[394].r1c0[0]	nested_table	1223	1226	바뀜	table	1	0	-	3	artifact/empty×2 · text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_annual_2017-18.docx	body[397].r1c0[0]	nested_table	1269	1272	바뀜	table	1	0	-	3	artifact/empty×3	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_annual_2017-18.docx	body[399].r1c0[0]	nested_table	1287	1291	바뀜	table	1	0	-	4	artifact/empty×3 · text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_annual_2017-18.docx	body[401].r1c0[0]	nested_table	1421	1425	바뀜	table	1	0	-	4	artifact/empty×3 · text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_annual_2017-18.docx	body[403].r1c0[0]	nested_table	1555	1559	바뀜	table	1	0	-	4	artifact/empty×3 · text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_annual_2017-18.docx	body[405].r1c0[0]	nested_table	1584	1588	바뀜	table	1	0	-	4	artifact/empty×3 · text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_annual_2017-18.docx	body[409].r1c0[0]	nested_table	1658	1664	바뀜	table	1	0	-	6	artifact/empty×4 · text×2	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[132]	caption_of	170	171	바뀜	caption	0	0	-	0	-	0	-	pattern	패턴 + 뒤 블록이 figure	body[133]	figure	물려받음	Figure/Table Heading	아니오	예	Figure N.N – a a
+move	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[560].r1c0[7]	nested_table	812	814	바뀜	table	1	0	-	2	artifact/empty×1 · text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[560].r1c0[9]	nested_table	816	817	바뀜	table	1	0	-	1	text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[643]	caption_of	960	961	바뀜	caption	0	0	-	0	-	0	-	pattern	패턴 + 뒤 블록이 figure	body[644]	figure	물려받음	Figure/Table Heading	아니오	예	Figure N.N – a
+move	05_external/data/au_gov/pc_productivity_vol3.docx	body[132]	caption_of	170	171	바뀜	caption	0	0	-	0	-	0	-	pattern	패턴 + 뒤 블록이 figure	body[133]	figure	물려받음	Figure/Table Heading	아니오	예	Figure N.N – a a
+move	05_external/data/au_gov/pc_productivity_vol3.docx	body[560].r1c0[7]	nested_table	812	814	바뀜	table	1	0	-	2	artifact/empty×1 · text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_productivity_vol3.docx	body[560].r1c0[9]	nested_table	816	817	바뀜	table	1	0	-	1	text×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/au_gov/pc_productivity_vol3.docx	body[643]	caption_of	960	961	바뀜	caption	0	0	-	0	-	0	-	pattern	패턴 + 뒤 블록이 figure	body[644]	figure	물려받음	Figure/Table Heading	아니오	예	Figure N.N – a
+move	05_external/data/bizdocbench/files/academic_008.docx	body[0]	anchor	0	0	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	No Spacing	아니오	아니오	a a
+move	05_external/data/bizdocbench/files/legal_019.docx	word/header2.xml[0]	anchor	200	200	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a a
+move	05_external/data/docx-corpus/files/01d2072372ded73500eef1c7f7e92fbc444e3922c741c0b32696b5e3c71c1524.docx	body[0]	anchor	0	0	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	paragraph	아니오	아니오	a a
+move	05_external/data/docx-corpus/files/06e81d54488de26e85451215c16a5f56045c9953be15ded97e7d552a89f6e700.docx	body[0]	anchor	0	0	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a a a
+move	05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx	body[3]	anchor	3	3	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	No Spacing	아니오	아니오	N.x x
+move	05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx	body[6]	anchor	6	6	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	No Spacing	아니오	아니오	N. x x
+move	05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx	body[9]	anchor	9	9	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	No Spacing	아니오	아니오	N. x x x
+move	05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx	body[12]	anchor	12	12	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	No Spacing	아니오	아니오	N. x
+move	05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx	body[15]	anchor	15	15	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	No Spacing	아니오	아니오	N. x x x
+move	05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx	body[57]	anchor	57	57	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	msoorganizationname	아니오	아니오	* x x x
+move	05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx	body[59]	anchor	59	59	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	msoorganizationname	아니오	아니오	*x x
+move	05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx	body[63]	anchor	63	63	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	msoorganizationname	아니오	아니오	*x x
+move	05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx	body[65]	anchor	65	65	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	msoorganizationname	아니오	아니오	*x x x
+move	05_external/data/docx-corpus/files/20b336afb741a720701a2dc38546c8cae4ef218ac640159cc098bb27b7f27746.docx	body[0]sdt[0]	anchor	0	0	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	N/N/N
+move	05_external/data/docx-corpus/files/311181f8e02dab4f5a71df35c87f6ae8bf949ca47044f279df4c1c8debaa896a.docx	body[0]	anchor	0	0	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	FFFFB9FFFFD9FFFFC5FFFFC1FFFFB1FFFFDB	아니오	아니오	가 - N
+move	05_external/data/docx-corpus/files/3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx	body[56]	anchor	66	66	제자리	list_item	0	0	-	0	-	-	-	-	-	-	-	아님	List Paragraph	아니오	아니오	a a a
+move	05_external/data/docx-corpus/files/3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx	body[95]	anchor	105	105	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a a a
+move	05_external/data/docx-corpus/files/3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx	body[119]	anchor	129	129	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a a “a 
+move	05_external/data/docx-corpus/files/3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx	body[124]	anchor	134	134	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a a a “a
+move	05_external/data/docx-corpus/files/3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx	word/header2.xml[0]	anchor	298	298	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	header	아니오	아니오	a a a a
+move	05_external/data/docx-corpus/files/37fe3a2b2278f1ecdb74ad0500a38d62c997031ada34231db72069c063670235.docx	body[0]	anchor	0	0	제자리	chart	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	Fig. aN a a
+move	05_external/data/docx-corpus/files/385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx	body[31]	caption_of	31	32	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[32]	figure	직접	caption	아니오	예	Figure N: a
+move	05_external/data/docx-corpus/files/385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx	body[51]	caption_of	51	52	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[52]	figure	직접	caption	아니오	예	Figure N: a
+move	05_external/data/docx-corpus/files/385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx	body[58]	caption_of	58	59	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[59]	figure	직접	caption	아니오	예	Figure N: a
+move	05_external/data/docx-corpus/files/385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx	body[82]	caption_of	102	103	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[83]	figure	직접	caption	아니오	예	Figure N: a
+move	05_external/data/docx-corpus/files/385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx	body[102]	caption_of	142	143	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[103]	figure	직접	caption	아니오	예	Figure N: a
+move	05_external/data/docx-corpus/files/385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx	body[108]	caption_of	148	149	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[109]	figure	직접	caption	아니오	예	Figure N: a
+move	05_external/data/docx-corpus/files/385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx	body[116]	caption_of	156	157	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[117]	figure	직접	caption	아니오	예	Figure N: a
+move	05_external/data/docx-corpus/files/385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx	body[154]	caption_of	194	195	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[155]	figure	직접	caption	아니오	예	Figure N: a
+move	05_external/data/docx-corpus/files/385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx	body[165]	caption_of	205	206	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[166]	figure	직접	caption	아니오	예	Figure N: a
+move	05_external/data/docx-corpus/files/385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx	body[174]	caption_of	214	215	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[175]	figure	직접	caption	아니오	예	Figure N: a
+move	05_external/data/docx-corpus/files/385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx	body[181]	caption_of	221	222	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[182]	figure	직접	caption	아니오	예	Figure N: a
+move	05_external/data/docx-corpus/files/385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx	body[186]	caption_of	226	227	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[187]	figure	직접	caption	아니오	예	Figure N: a
+move	05_external/data/docx-corpus/files/385891e38537e960441e499f465a27131a867cb7cbad5c00c7fc79714bb621dd.docx	word/footer2.xml[0]	anchor	241	241	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	footer	아니오	아니오	a a, a
+move	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[304]	anchor	790	790	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a a
+move	05_external/data/docx-corpus/files/3b21e5156c5e8ee02a724ac20350fef4bb0982ec0dd0537d3d7d35e7257fb958.docx	body[1]	anchor	1	1	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	x x
+move	05_external/data/docx-corpus/files/3b21e5156c5e8ee02a724ac20350fef4bb0982ec0dd0537d3d7d35e7257fb958.docx	body[9]	anchor	9	9	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a.a – x 
+move	05_external/data/docx-corpus/files/3db55962180e98aa0004b1a1b9e671b606b0a1cdc560a3461d3afa4031d6bd4a.docx	body[0].r0c0[0]	anchor	1	1	제자리	figure	1	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	x x
+move	05_external/data/docx-corpus/files/433f3bc3aa8ee1a43ab2c6ec96fb5d1d3c2c6dad64adbcf72a448f60b116e368.docx	word/header1.xml[4]	anchor	52	52	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a a (a
+move	05_external/data/docx-corpus/files/4e2000aacda60115be9f401bef6a53258335c8f2f92b9e4c37efb8cfe2c6e3ad.docx	body[3]	anchor	3	3	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	가 가 가a
+move	05_external/data/docx-corpus/files/4e2000aacda60115be9f401bef6a53258335c8f2f92b9e4c37efb8cfe2c6e3ad.docx	body[44]	anchor	44	44	제자리	list_item	0	0	-	0	-	-	-	-	-	-	-	아님	List Paragraph	아니오	아니오	가 가 가 가,
+move	05_external/data/docx-corpus/files/55680978a8a51f054311d578346b1518e75caf84a0dd0295de8c8d5e272c36ce.docx	body[37].r1c1[3]	anchor	53	53	제자리	figure	1	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	(가 가 가)
+move	05_external/data/docx-corpus/files/55680978a8a51f054311d578346b1518e75caf84a0dd0295de8c8d5e272c36ce.docx	body[37].r1c1[6]	anchor	56	56	제자리	figure	1	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	(가 가 가)
+move	05_external/data/docx-corpus/files/55680978a8a51f054311d578346b1518e75caf84a0dd0295de8c8d5e272c36ce.docx	body[37].r1c1[9]	anchor	59	59	제자리	figure	1	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	(가 가 가)
+move	05_external/data/docx-corpus/files/55680978a8a51f054311d578346b1518e75caf84a0dd0295de8c8d5e272c36ce.docx	body[37].r1c1[12]	anchor	62	62	제자리	figure	1	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	(가 가 가)
+move	05_external/data/docx-corpus/files/57ba29f01d0c3931e0f5ff9e1c79850e5e45ce9dfe6b4001d628c7b48bfc8d95.docx	body[804].r0c1[0]	anchor	807	807	제자리	figure	1	0	-	0	-	-	-	-	-	-	-	아님	Table Paragraph	아니오	아니오	a
+move	05_external/data/docx-corpus/files/621e0b4ec2e53425c15927e485e84f3f1e42db648bfb3e54dc72e6e94babe676.docx	body[9]	caption_of	19	11	바뀜	caption	0	1	artifact/empty×1	1	artifact/empty×1	0	-	pattern	패턴 + 앞 블록이 table	body[7]	table	아님	Normal (기본)	아니오	아니오	Table N – a
+move	05_external/data/docx-corpus/files/621e0b4ec2e53425c15927e485e84f3f1e42db648bfb3e54dc72e6e94babe676.docx	body[23]	caption_of	53	34	바뀜	caption	0	8	artifact/empty×8	8	artifact/empty×8	0	-	pattern	패턴 + 앞 블록이 table	body[14]	table	아님	Normal (기본)	아니오	아니오	Table N – a
+move	05_external/data/docx-corpus/files/621e0b4ec2e53425c15927e485e84f3f1e42db648bfb3e54dc72e6e94babe676.docx	body[30]	caption_of	72	64	바뀜	caption	0	1	artifact/empty×1	1	artifact/empty×1	0	-	pattern	패턴 + 양쪽 후보, 관례 after(근거 2건) → 앞	body[28]	table	아님	Normal (기본)	아니오	아니오	Table N – a a
+move	05_external/data/docx-corpus/files/6846163b6465e4d72c3052a54bf987d5b506a0039adc7c1c6f6025490584dd33.docx	body[9].r4c3[0]	anchor	62	62	제자리	figure	1	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	가 가
+move	05_external/data/docx-corpus/files/6846163b6465e4d72c3052a54bf987d5b506a0039adc7c1c6f6025490584dd33.docx	word/footer1.xml[0]sdt[0]	anchor	118	118	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	footer	아니오	아니오	N
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r0c0[0]	nested_table	3	28	바뀜	table	3	0	-	25	artifact/empty×25	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r1c0[0]	nested_table	8	32	바뀜	table	3	0	-	24	artifact/empty×24	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[0]	nested_table	18	41	바뀜	table	3	0	-	23	artifact/empty×23	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[2]	nested_table	23	45	바뀜	table	3	0	-	22	artifact/empty×22	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[4]	nested_table	30	51	바뀜	table	3	0	-	21	artifact/empty×21	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[6]	nested_table	35	55	바뀜	table	3	0	-	20	artifact/empty×20	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[8]	nested_table	42	61	바뀜	table	3	0	-	19	artifact/empty×19	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[10]	nested_table	47	65	바뀜	table	3	0	-	18	artifact/empty×18	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[12]	nested_table	52	69	바뀜	table	3	0	-	17	artifact/empty×17	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[14]	nested_table	59	75	바뀜	table	3	0	-	16	artifact/empty×16	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[16]	nested_table	64	79	바뀜	table	3	0	-	15	artifact/empty×15	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[18]	nested_table	69	83	바뀜	table	3	0	-	14	artifact/empty×14	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[20]	nested_table	74	87	바뀜	table	3	0	-	13	artifact/empty×13	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[22]	nested_table	79	91	바뀜	table	3	0	-	12	artifact/empty×12	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[24]	nested_table	86	97	바뀜	table	3	0	-	11	artifact/empty×11	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[26]	nested_table	91	101	바뀜	table	3	0	-	10	artifact/empty×10	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[28]	nested_table	96	105	바뀜	table	3	0	-	9	artifact/empty×9	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[30]	nested_table	106	114	바뀜	table	3	0	-	8	artifact/empty×8	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[32]	nested_table	111	118	바뀜	table	3	0	-	7	artifact/empty×7	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[34]	nested_table	116	122	바뀜	table	3	0	-	6	artifact/empty×6	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[36]	nested_table	123	128	바뀜	table	3	0	-	5	artifact/empty×5	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[38]	nested_table	128	132	바뀜	table	3	0	-	4	artifact/empty×4	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[40]	nested_table	133	136	바뀜	table	3	0	-	3	artifact/empty×3	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0]	nested_table	138	140	바뀜	table	3	0	-	2	artifact/empty×2	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[2]	nested_table	176	177	바뀜	table	3	0	-	1	artifact/empty×1	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/72f1c735fb1fc888e4450787dae60660987a3bbb06408cda5a8a72a25d7d8b0e.docx	word/footer1.xml[0]	anchor	24	24	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	footer	아니오	아니오	N
+move	05_external/data/docx-corpus/files/7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx	body[93]	caption_of	146	139	바뀜	caption	0	7	artifact/empty×7	7	artifact/empty×7	0	-	pattern	패턴 + 앞 블록이 figure	body[85]	figure	아님	Normal (기본)	아니오	예	Figure N. a
+move	05_external/data/docx-corpus/files/7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx	body[109]	caption_of	188	189	바뀜	caption	0	0	-	0	-	1	artifact/empty×1	pattern	패턴 + 뒤 블록이 figure	body[111]	figure	아님	Normal (기본)	아니오	예	Figure N. a-a
+move	05_external/data/docx-corpus/files/7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx	word/footer2.xml[3]	anchor	229	229	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	footer	아니오	아니오	a © N
+move	05_external/data/docx-corpus/files/7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx	word/footer2.xml[7]	anchor	233	233	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	footer	아니오	아니오	a a a 
+move	05_external/data/docx-corpus/files/8260988e5047886a56fe965d33b6ec58fb940d2dd470fd82471cc6fb1fde0bc3.docx	body[0]	anchor	0	0	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	가 가 가
+move	05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx	body[0]	anchor	0	0	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	WA	아니오	아니오	a a
+move	05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx	word/header1.xml[0]	anchor	896	896	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	header	아니오	아니오	N.N. a N
+move	05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx	word/header2.xml[0]	anchor	899	899	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	header	아니오	아니오	a N – N
+move	05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx	word/header3.xml[0]	anchor	902	902	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	header	아니오	아니오	N.N. a-a
+move	05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx	word/header4.xml[0]	anchor	905	905	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	header	아니오	아니오	a N – N
+move	05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx	body[22]	caption_of	32	32	제자리	caption	0	0	-	0	-	1	artifact/empty×1	pattern	패턴 + 뒤 블록이 table	body[24]	table	아님	Normal (기본)	아니오	아니오	Table N - a
+move	05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx	body[29]	caption_of	47	47	제자리	caption	0	0	-	0	-	1	artifact/empty×1	pattern	패턴 + 뒤 블록이 table	body[31]	table	아님	Normal (기본)	아니오	아니오	Table N - a
+move	05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx	body[51]	caption_of	77	77	제자리	caption	0	0	-	0	-	1	artifact/empty×1	pattern	패턴 + 뒤 블록이 table	body[53]	table	아님	Normal (기본)	아니오	아니오	Table N - a
+move	05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx	body[57]	caption_of	92	92	제자리	caption	0	0	-	0	-	1	artifact/empty×1	over	캡션 꼴 + 뒤 블록이 table	body[59]	table	아님	heading 1	아니오	아니오	Table N - a a
+move	05_external/data/docx-corpus/files/963cce32a7108f33923bf5930f1b8dfc8c0263fafdcda1a0c280db3aed334273.docx	body[0]	anchor	0	0	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a N a 
+move	05_external/data/docx-corpus/files/97fa04b54f35c0865a9d0947a880167b7f8e74c4d8141503bc4f5e676f4d5002.docx	word/header2.xml[3]	anchor	48	48	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	header	아니오	아니오	a.: aN
+move	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[29].r0c0[0]	anchor	255	255	제자리	figure	1	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a a a
+move	05_external/data/docx-corpus/files/a8d093bbda3ac871ebd313d6e7bae1ff62dfdc19d8fa96a3b52b7751e4a2bbf0.docx	body[113]	anchor	113	113	제자리	list_item	0	0	-	0	-	-	-	-	-	-	-	아님	List Paragraph	아니오	아니오	a a
+move	05_external/data/docx-corpus/files/a8d093bbda3ac871ebd313d6e7bae1ff62dfdc19d8fa96a3b52b7751e4a2bbf0.docx	body[134]	anchor	134	134	제자리	list_item	0	0	-	0	-	-	-	-	-	-	-	아님	List Paragraph	아니오	아니오	a a a a
+move	05_external/data/docx-corpus/files/a8d093bbda3ac871ebd313d6e7bae1ff62dfdc19d8fa96a3b52b7751e4a2bbf0.docx	body[139]	anchor	139	139	제자리	list_item	0	0	-	0	-	-	-	-	-	-	-	아님	List Paragraph	아니오	아니오	a a
+move	05_external/data/docx-corpus/files/a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx	body[32].r13c1[1]	nested_table	861	892	바뀜	table	1	0	-	31	artifact/empty×18 · text×13	-	-	-	-	-	-	-	-	-	-	-
+move	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	word/footer2.xml[0]	anchor	588	588	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	footer	아니오	아니오	N / N
+move	05_external/data/docx-corpus/files/c2538dfec0d613d2bf90f276f23373862f9894bed234870d96d6be534baef75e.docx	word/footer1.xml[0]	anchor	16	16	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	footer	아니오	아니오	N
+move	05_external/data/docx-corpus/files/c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx	body[0]	anchor	0	0	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	바탕글	아니오	아니오	가 가
+move	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[7]	anchor	9	9	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	가 가 가 가 가
+move	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	word/header5.xml[0]	anchor	992	992	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Header 3	아니오	아니오	a 가: 가 가
+move	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	word/header7.xml[0]	anchor	997	997	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Header 3	아니오	아니오	a 가: 가 가
+move	05_external/data/docx-corpus/files/d341b469b034a583f0bd55acf10c9dfe9b6f590fda70c1125f5a4fe0a6279b24.docx	body[0]	anchor	0	0	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	a a a
+move	05_external/data/docx-corpus/files/d63eda996cbe13f6b3004e29b42af2761a6b218b49ebe28380ad6cd2e86cc968.docx	word/header2.xml[0]	anchor	35	35	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	header	아니오	아니오	가
+move	05_external/data/docx-corpus/files/dc388899988415e73828f8f7d918eb24a0529583b58b40035c2f68174236d81f.docx	body[0]	anchor	0	0	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	No Spacing	아니오	아니오	가a가,
+move	05_external/data/docx-corpus/files/dc388899988415e73828f8f7d918eb24a0529583b58b40035c2f68174236d81f.docx	word/header1.xml[0]	anchor	25	25	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	header	아니오	아니오	가
+move	05_external/data/docx-corpus/files/dd2425f70a8e9fa126faf1f5e97d52fc4d59d91340054fee4f3bc8a652d80db0.docx	body[393]	anchor	393	393	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	BodyText12	아니오	아니오	N. x x
+move	05_external/data/docx-corpus/files/e230134d9e6783bcf87cc8445b15fd6d1b6d26d270216810c4f1460504fd62c3.docx	body[6]	anchor	6	6	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Title	아니오	아니오	a N, N
+move	05_external/data/docx-corpus/files/e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx	body[65]	caption_of	65	66	바뀜	caption	0	0	-	0	-	0	-	declared	뒤 문단이 이미지	body[66]	figure	직접	caption	아니오	예	Figure N: a
+move	05_external/data/docx-corpus/files/eb5d873ffed2a68ecd97d0e00a7479834b495c59e1e08138a1d8a3b41469572e.docx	body[0]	anchor	0	0	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	가 가 가
+move	05_external/data/docx-corpus/files/f630daa01d169c3bec9b955aff286b5972d9477d4783079cfd1ceb48ef2fee79.docx	body[0]	anchor	0	0	제자리	figure	0	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	가 가 가
+move	05_external/data/docx-corpus/files/f75e766484ce5d8f9fbb118860eefa84cfe9ee8150a1f3cfe9a7929bcb0e53a5.docx	body[13].r6c0[2]	anchor	93	93	제자리	figure	1	0	-	0	-	-	-	-	-	-	-	아님	Normal (기본)	아니오	아니오	x x x 
+move	05_external/data/pandoc/fixtures/table_captions_with_field.docx	body[5]	caption_of	17	13	바뀜	caption	0	0	-	0	-	0	-	declared	앞 블록이 표	body[4]	table	직접	caption	아니오	아니오	Table N
+move	05_external/data/pandoc/repo/test/docx/table_captions_with_field.docx	body[5]	caption_of	17	13	바뀜	caption	0	0	-	0	-	0	-	declared	앞 블록이 표	body[4]	table	직접	caption	아니오	아니오	Table N
+reshape	00_test/Chart/04_원가_에너지_분석.docx	body[3]	unwrap	grid	-
+reshape	00_test/L1_naive_spec.docx	body[44]	unwrap	grid	-
+reshape	00_test/L1_spec02.docx	body[38]	unwrap	(나) 정렬용	-
+reshape	00_test/L1_spec02.docx	body[62]	unwrap	(나) 정렬용	-
+reshape	00_test/L2_complex_spec.docx	body[45]	unwrap	(나) 정렬용	-
+reshape	00_test/L2_complex_spec.docx	body[77]	unwrap	(가) 1×1	-
+reshape	00_test/sample/sample.docx	body[3]	unwrap	key_value	-
+reshape	00_test/sample/sample.docx	body[5]	edge_row	D-48 규칙 1	0
+reshape	00_test/sample/sample.docx	body[5]	edge_row	D-48 규칙 1	1
+reshape	00_test/textbox_sample.docx	body[2]	box_group	D-138	-
+reshape	00_test/textbox_sample.docx	body[8]	box_group	D-138	-
+reshape	00_test/textbox_sample.docx	body[12]	box_group	D-138	-
+reshape	00_test/witness/tdf123054.docx	body[34]	edge_row	D-48 규칙 1	0
+reshape	00_test/witness/tdf164065.docx	body[0]	box_group	D-138	-
+reshape	00_test/witness/tdf81345.docx	body[4]	box_group	D-138	-
+reshape	00_test/witness/tdf81345.docx	body[5]	unwrap	(가) 1×1	-
+reshape	00_test/witness/tdf81345.docx	body[33]	box_group	D-138	-
+reshape	00_test/witness/tdf81345.docx	body[34]	unwrap	(가) 1×1	-
+reshape	00_test/witness/tdf81345.docx	body[74]	box_group	D-138	-
+reshape	00_test/witness/textbox-table.docx	body[0].r0c0[0]	box_group	D-138	-
+reshape	00_test/이력서_작성본.docx	body[0]	edge_row	D-48 규칙 1	0
+reshape	00_test/이력서_작성본.docx	body[0]	edge_row	D-48 규칙 1	24
+reshape	00_test/이력서_작성본.docx	body[0]	split	D-130	5
+reshape	00_test/이력서_작성본.docx	body[0]	split	D-130	10
+reshape	00_test/이력서_작성본.docx	body[0]	split	D-130	15
+reshape	05_external/data/au_gov/dgs_annual_2024-25.docx	body[2]	unwrap	(나) 정렬용	-
+reshape	05_external/data/au_gov/dgs_annual_2024-25.docx	body[22]	unwrap	(가) 1×1	-
+reshape	05_external/data/au_gov/dgs_annual_2024-25.docx	body[513]	edge_row	D-48 규칙 1	17
+reshape	05_external/data/au_gov/dgs_annual_2024-25.docx	body[522]	edge_row	D-48 규칙 1	9
+reshape	05_external/data/au_gov/dgs_annual_2024-25.docx	body[531]	edge_row	D-48 규칙 1	21
+reshape	05_external/data/au_gov/dgs_annual_2024-25.docx	body[540]	edge_row	D-48 규칙 1	10
+reshape	05_external/data/au_gov/dgs_annual_2024-25.docx	body[548]	edge_row	D-48 규칙 1	24
+reshape	05_external/data/au_gov/dgs_annual_2024-25.docx	body[557]	edge_row	D-48 규칙 1	27
+reshape	05_external/data/au_gov/dgs_annual_2024-25.docx	body[573]	edge_row	D-48 규칙 1	12
+reshape	05_external/data/au_gov/dtf_model_report_p1.docx	body[114]	box_group	D-138	-
+reshape	05_external/data/au_gov/dtf_model_report_p1.docx	body[350]	edge_row	D-48 규칙 1	13
+reshape	05_external/data/au_gov/dtf_model_report_p1.docx	body[363]	edge_row	D-48 규칙 1	12
+reshape	05_external/data/au_gov/dtf_model_report_p1.docx	body[378]	edge_row	D-48 규칙 1	13
+reshape	05_external/data/au_gov/ga_technical_148546.docx	body[0]	box_group	D-138	-
+reshape	05_external/data/au_gov/ga_technical_148546.docx	body[57]	box_group	D-138	-
+reshape	05_external/data/au_gov/pc_annual_2017-18.docx	body[124].r1c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/au_gov/pc_annual_2017-18.docx	body[141].r1c0[0]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_annual_2017-18.docx	body[646]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[7]	unwrap	(가) 1×1	-
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[42]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[79]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[168]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[168]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[193]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[193]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[266]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[266]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[290]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[290]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[304]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[304]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[339]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[339]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[343]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[365]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[432]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[432]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[511]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[528]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[528]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[538]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[547]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[550]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[560].r1c0[9]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[589]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[608]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[608]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[610]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[610]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[693]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[693]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[715]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[729]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[729]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[760]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3 copy.docx	body[760]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[7]	unwrap	(가) 1×1	-
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[42]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[79]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[168]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[168]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[193]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[193]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[266]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[266]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[290]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[290]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[304]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[304]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[339]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[339]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[343]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[365]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[432]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[432]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[511]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[528]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[528]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[538]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[547]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[550]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[560].r1c0[9]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[589]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[608]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[608]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[610]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[610]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[693]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[693]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[715]	unwrap	grid	-
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[729]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[729]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[760]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/au_gov/pc_productivity_vol3.docx	body[760]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/bizdocbench/files/finance_019.docx	body[543]	box_group	D-138	-
+reshape	05_external/data/bizdocbench/files/finance_019.docx	body[546]	box_group	D-138	-
+reshape	05_external/data/bizdocbench/files/finance_019.docx	body[550]	box_group	D-138	-
+reshape	05_external/data/bizdocbench/files/finance_019.docx	body[555]	box_group	D-138	-
+reshape	05_external/data/bizdocbench/files/finance_019.docx	body[561]	box_group	D-138	-
+reshape	05_external/data/bizdocbench/files/finance_019.docx	body[564]	box_group	D-138	-
+reshape	05_external/data/bizdocbench/files/finance_019.docx	body[566]	box_group	D-138	-
+reshape	05_external/data/bizdocbench/files/finance_019.docx	body[571]	box_group	D-138	-
+reshape	05_external/data/bizdocbench/files/finance_019.docx	body[576]	box_group	D-138	-
+reshape	05_external/data/bizdocbench/files/finance_019.docx	body[579]	box_group	D-138	-
+reshape	05_external/data/bizdocbench/files/finance_019.docx	body[583]	box_group	D-138	-
+reshape	05_external/data/bizdocbench/files/finance_019.docx	body[661]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/bizdocbench/files/finance_019.docx	body[666]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/bizdocbench/files/finance_019.docx	body[674]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/bizdocbench/files/legal_021.docx	body[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/bizdocbench/files/policy_001.docx	body[0]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/03cd29dc2f67a29e0fb011b58e6c07ab377c3b677a38fa29710e735a3bb43575.docx	body[75]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/07eecf7ad737871ca1956758fba71910a6ad9fcf463d521400c010736a533505.docx	body[6]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/07eecf7ad737871ca1956758fba71910a6ad9fcf463d521400c010736a533505.docx	body[13]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/07eecf7ad737871ca1956758fba71910a6ad9fcf463d521400c010736a533505.docx	body[17]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/07eecf7ad737871ca1956758fba71910a6ad9fcf463d521400c010736a533505.docx	body[33]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/0b68e761e0f3fd8b1d2de82219ced54645157b4534aa70f655bba5e0bf6e383c.docx	body[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/0b68e761e0f3fd8b1d2de82219ced54645157b4534aa70f655bba5e0bf6e383c.docx	body[13]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx	body[13]	edge_row	D-48 규칙 1	3
+reshape	05_external/data/docx-corpus/files/0ed0d60bb04b8b0a96f492152d3d1a5d8b4ec338851aa3a33aaee30bd8668db6.docx	body[13]	edge_row	D-48 규칙 1	4
+reshape	05_external/data/docx-corpus/files/14908a53de2c26e28f122cc89c19ce57150e02050adf4c5ff4dc9edde6441e03.docx	body[2]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/14908a53de2c26e28f122cc89c19ce57150e02050adf4c5ff4dc9edde6441e03.docx	body[3]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/14908a53de2c26e28f122cc89c19ce57150e02050adf4c5ff4dc9edde6441e03.docx	body[12]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/16de187abbb5aca878248ece205da13d7e850ca8e0b69bb562913141d852851e.docx	body[0]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/16de187abbb5aca878248ece205da13d7e850ca8e0b69bb562913141d852851e.docx	body[0]	edge_row	D-48 규칙 1	5
+reshape	05_external/data/docx-corpus/files/16de187abbb5aca878248ece205da13d7e850ca8e0b69bb562913141d852851e.docx	body[0]	edge_row	D-48 규칙 1	6
+reshape	05_external/data/docx-corpus/files/16de187abbb5aca878248ece205da13d7e850ca8e0b69bb562913141d852851e.docx	body[0]	edge_row	D-48 규칙 1	7
+reshape	05_external/data/docx-corpus/files/16de187abbb5aca878248ece205da13d7e850ca8e0b69bb562913141d852851e.docx	body[0]	edge_row	D-48 규칙 1	8
+reshape	05_external/data/docx-corpus/files/16de187abbb5aca878248ece205da13d7e850ca8e0b69bb562913141d852851e.docx	body[0]	edge_row	D-48 규칙 1	9
+reshape	05_external/data/docx-corpus/files/18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aaeee3b9c0e331229816bd.docx	body[21]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/18396e5dd0a7c4ea7d7badfec8fa22a559430cbc80aaeee3b9c0e331229816bd.docx	body[24]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/18ba82c96de0e05bc386259d830810b39f1954c32e27d233de8e94a365a33bfc.docx	body[27]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/1ae79e4ea12741ef3537c40f0a3e3bdabc0ccf333e7dcae51c4d5bf95eb13a8c.docx	body[98]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/1f1910fc44079d614e8bda137522c7285f267c5e5e057e73e8b25c4cb6db091d.docx	body[1]	split	D-130	5
+reshape	05_external/data/docx-corpus/files/1f1910fc44079d614e8bda137522c7285f267c5e5e057e73e8b25c4cb6db091d.docx	body[1]	split	D-130	22,23,24,25
+reshape	05_external/data/docx-corpus/files/1f1910fc44079d614e8bda137522c7285f267c5e5e057e73e8b25c4cb6db091d.docx	body[11]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/1f1910fc44079d614e8bda137522c7285f267c5e5e057e73e8b25c4cb6db091d.docx	body[11]	edge_row	D-48 규칙 1	14
+reshape	05_external/data/docx-corpus/files/1f1910fc44079d614e8bda137522c7285f267c5e5e057e73e8b25c4cb6db091d.docx	body[11]	edge_row	D-48 규칙 1	15
+reshape	05_external/data/docx-corpus/files/1f1910fc44079d614e8bda137522c7285f267c5e5e057e73e8b25c4cb6db091d.docx	body[11]	edge_row	D-48 규칙 1	16
+reshape	05_external/data/docx-corpus/files/1f2668ba99b6b34a62f7c79ce4b09319e4400b1ee42cce3b2041515c1ef11c8e.docx	body[0]	edge_row	D-48 규칙 1	3
+reshape	05_external/data/docx-corpus/files/1f2668ba99b6b34a62f7c79ce4b09319e4400b1ee42cce3b2041515c1ef11c8e.docx	body[0]	edge_row	D-48 규칙 1	4
+reshape	05_external/data/docx-corpus/files/20b336afb741a720701a2dc38546c8cae4ef218ac640159cc098bb27b7f27746.docx	body[0]sdt[1]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/20b336afb741a720701a2dc38546c8cae4ef218ac640159cc098bb27b7f27746.docx	body[0]sdt[2]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/28dd0ac0cbcccd32bebfd6584c67c9363adb84d01006cd61381f307cb18bf986.docx	body[0]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/28dd0ac0cbcccd32bebfd6584c67c9363adb84d01006cd61381f307cb18bf986.docx	body[0]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx	body[27]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx	body[38]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx	body[42]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx	body[48]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx	body[52]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx	body[56]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/308229d2e64f342cc010c9f5b88b19b8b2bd8489e4d774c911abc0398e32385d.docx	body[60]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/31c2390f922eedf78cd9b059e4a46522100b74a09751dbe89ce17090cfd9b1a2.docx	body[1]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx	body[125]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/3256166d0e927547d3d5281dff0a099d11931aaaea024d3791255c402c0f3718.docx	body[147]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/331965935cf7526ee1e24ac5ef22474f626038cf7b9fb5bf1e00b377a1024a38.docx	body[1]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/331965935cf7526ee1e24ac5ef22474f626038cf7b9fb5bf1e00b377a1024a38.docx	body[1].r1c0[1]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/331965935cf7526ee1e24ac5ef22474f626038cf7b9fb5bf1e00b377a1024a38.docx	body[1].r28c0[2]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/37fe3a2b2278f1ecdb74ad0500a38d62c997031ada34231db72069c063670235.docx	body[1]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/37fe3a2b2278f1ecdb74ad0500a38d62c997031ada34231db72069c063670235.docx	body[12]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[112]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[145]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[179]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[199]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[244]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[265]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[311]	split	D-130	1
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[311]	split	D-130	7
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[311]	split	D-130	10,11,12,13,14,15,16,17,18
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[317]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[329]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[346]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[351]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[363]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/387919cfe04f114abb0972f0018607b21d7b1e1f9fc2c59b5810fe4fb57c3867.docx	body[397]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/39f82de29c3b81f18990a73968d1f8e502a791c7967bce033d2aa9f0a021e268.docx	body[0]	edge_row	D-48 규칙 1	16
+reshape	05_external/data/docx-corpus/files/39f82de29c3b81f18990a73968d1f8e502a791c7967bce033d2aa9f0a021e268.docx	body[0]	edge_row	D-48 규칙 1	17
+reshape	05_external/data/docx-corpus/files/39f82de29c3b81f18990a73968d1f8e502a791c7967bce033d2aa9f0a021e268.docx	body[0]	edge_row	D-48 규칙 1	18
+reshape	05_external/data/docx-corpus/files/39f82de29c3b81f18990a73968d1f8e502a791c7967bce033d2aa9f0a021e268.docx	body[0]	split	D-130	3
+reshape	05_external/data/docx-corpus/files/3d59ed83b9fec145ab0c3a5a7055586116caab58144820f13dcec4589a8b0996.docx	body[6]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/3d59ed83b9fec145ab0c3a5a7055586116caab58144820f13dcec4589a8b0996.docx	body[14]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/3d59ed83b9fec145ab0c3a5a7055586116caab58144820f13dcec4589a8b0996.docx	body[20]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/3d59ed83b9fec145ab0c3a5a7055586116caab58144820f13dcec4589a8b0996.docx	body[43]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/3db55962180e98aa0004b1a1b9e671b606b0a1cdc560a3461d3afa4031d6bd4a.docx	body[0]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/3db55962180e98aa0004b1a1b9e671b606b0a1cdc560a3461d3afa4031d6bd4a.docx	body[0].r0c1[0]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/3db55962180e98aa0004b1a1b9e671b606b0a1cdc560a3461d3afa4031d6bd4a.docx	body[1]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/3f0585fac165eafb63e6a91412693091e6ad1146ee529e9e82444a49d30edee5.docx	body[20]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/40a5a26ac918d763be0dd958f62a41903a1a08b010828318c6cef3281b78f80e.docx	body[0]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/4a2b2bd6f3a4b512e0d6f35d917d0ffe3b758d37b9bade44b45807acdd150b78.docx	body[0]	edge_row	D-48 규칙 1	9
+reshape	05_external/data/docx-corpus/files/4a2b2bd6f3a4b512e0d6f35d917d0ffe3b758d37b9bade44b45807acdd150b78.docx	body[0]	split	D-130	3
+reshape	05_external/data/docx-corpus/files/5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx	body[222]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx	body[222]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/docx-corpus/files/5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx	body[222]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/docx-corpus/files/5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx	body[956]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx	body[959]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx	body[962]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/528b6aebd096705347eaf972160ccc2fbb49e7d85744d21769c0e327a89fe280.docx	body[0]	split	D-130	3
+reshape	05_external/data/docx-corpus/files/528b6aebd096705347eaf972160ccc2fbb49e7d85744d21769c0e327a89fe280.docx	body[0]	split	D-130	6,7,8,9,10
+reshape	05_external/data/docx-corpus/files/528b6aebd096705347eaf972160ccc2fbb49e7d85744d21769c0e327a89fe280.docx	body[0].r11c3[0]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/621e0b4ec2e53425c15927e485e84f3f1e42db648bfb3e54dc72e6e94babe676.docx	body[7]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/64e08c93dab2400f5381d6bb26f2a3d4e6553942633efe83bdc4eef3a2756dfc.docx	body[0]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/654800ddeb92adea6e43d718af3e880628b15b741e09722a2c25ad46a6db3d15.docx	body[0]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/6846163b6465e4d72c3052a54bf987d5b506a0039adc7c1c6f6025490584dd33.docx	body[0]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/6846163b6465e4d72c3052a54bf987d5b506a0039adc7c1c6f6025490584dd33.docx	body[5]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/6846163b6465e4d72c3052a54bf987d5b506a0039adc7c1c6f6025490584dd33.docx	body[9].r4c3[0]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/6860a5fbbfae59403ac1c559ea81a16450b69adb2ef597c84fb4971f86fa5c4a.docx	body[23]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/6d3479dd57da1e7cf32ba558df59721fcc4b6d941b6f10f24700c4992c3e2b95.docx	body[8]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r1c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r1c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r1c0[0].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r1c0[0].r0c0[0].r0c0[1]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[2]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[2].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[2].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[4]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[4].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[6]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[6].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[6].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[8]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[8].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[10]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[10].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[12]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[12].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[12].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[14]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[14].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[16]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[16].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[18]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[18].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[20]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[20].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[22]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[22].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[22].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[24]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[24].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[26]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[26].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[28]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[28].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[28].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[30]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[30].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[32]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[32].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[34]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[34].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[34].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[36]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[36].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[38]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[38].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[40]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r2c0[40].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c1[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c1[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c1[0].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c2[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c2[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c2[0].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c3[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c3[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[0].r0c0[0].r0c0[0].r0c0[0].r0c0[0].r0c3[0].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[2]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[2].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx	body[0].r0c0[0].r0c0[0].r3c0[2].r0c0[0].r0c0[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/6fdbcb0e5df376235093094c63d511e889976c9fb5fbd92bae79bf142e892a2b.docx	body[45]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/70539a6c24b2f7c04ad117f5ae4d45ffde79d11a09b407195859fa2882b237af.docx	body[0]	edge_row	D-48 규칙 1	3
+reshape	05_external/data/docx-corpus/files/70539a6c24b2f7c04ad117f5ae4d45ffde79d11a09b407195859fa2882b237af.docx	body[0]	edge_row	D-48 규칙 1	4
+reshape	05_external/data/docx-corpus/files/7168c3b2b6fedf997961ba26808cde9db5e9e144655d6ce5206f0c3094ebfdce.docx	body[0]	edge_row	D-48 규칙 1	10
+reshape	05_external/data/docx-corpus/files/7168c3b2b6fedf997961ba26808cde9db5e9e144655d6ce5206f0c3094ebfdce.docx	body[0]	split	D-130	3
+reshape	05_external/data/docx-corpus/files/75edd9084ec9aa981de1d4372655ecaa52c7251f7ae9061dd61083a1dd29dfe9.docx	body[9]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx	body[0]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx	body[0]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/docx-corpus/files/80b2f61a7e712db0bf6008e48f5a8339b019e1fd4517210d57a45e54958f5e03.docx	body[1]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/80b2f61a7e712db0bf6008e48f5a8339b019e1fd4517210d57a45e54958f5e03.docx	body[4]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/8260988e5047886a56fe965d33b6ec58fb940d2dd470fd82471cc6fb1fde0bc3.docx	body[28]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx	body[11]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx	body[184]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx	body[187]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx	body[190]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx	body[223]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx	body[234]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx	body[459]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx	body[9716]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx	body[259]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx	body[363]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx	body[363]	edge_row	D-48 규칙 1	5
+reshape	05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx	body[567]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx	body[567]	edge_row	D-48 규칙 1	6
+reshape	05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx	body[567]	edge_row	D-48 규칙 1	7
+reshape	05_external/data/docx-corpus/files/8a6ee8e99fd4ecd484ee97c30ff3af081fb44e8405527831459bcb0651d85b5d.docx	body[59]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/8a6ee8e99fd4ecd484ee97c30ff3af081fb44e8405527831459bcb0651d85b5d.docx	body[63]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/8a6ee8e99fd4ecd484ee97c30ff3af081fb44e8405527831459bcb0651d85b5d.docx	body[128]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/8de00ce0b1edea00e7a98138b95fe13906cd17c3b706c683b4c2b4c5c23a2be5.docx	body[3]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/docx-corpus/files/8de00ce0b1edea00e7a98138b95fe13906cd17c3b706c683b4c2b4c5c23a2be5.docx	body[3]	edge_row	D-48 규칙 1	3
+reshape	05_external/data/docx-corpus/files/8de00ce0b1edea00e7a98138b95fe13906cd17c3b706c683b4c2b4c5c23a2be5.docx	body[33]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/963cce32a7108f33923bf5930f1b8dfc8c0263fafdcda1a0c280db3aed334273.docx	body[0]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/963cce32a7108f33923bf5930f1b8dfc8c0263fafdcda1a0c280db3aed334273.docx	body[19]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[4]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[6]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[8]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[15]	edge_row	D-48 규칙 1	4
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[15]	split	D-130	1
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[27]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[29]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[29].r0c0[0]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[31]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[33]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[35]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[37]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[39]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[71]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[71]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[71]	edge_row	D-48 규칙 1	2
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[71]	edge_row	D-48 규칙 1	5
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[89]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[89]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/docx-corpus/files/9b699ede8725000b25cc7af550ee26dc013bf6933fc69c621ae2c4599bfaca71.docx	body[89]	edge_row	D-48 규칙 1	3
+reshape	05_external/data/docx-corpus/files/a2545f5af0c0970fa1ce2204e0b01d70c6c70ee4fc4dc1192dae7e5451892172.docx	body[7029]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/a57732c3537d9d458a0f8b7b7c73a47e8c83e23f07b4ed4c90ecac290983d9d8.docx	body[66]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx	body[1]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx	body[1]	edge_row	D-48 규칙 1	1
+reshape	05_external/data/docx-corpus/files/a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx	body[11]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx	body[15]	split	D-130	1
+reshape	05_external/data/docx-corpus/files/a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx	body[21]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/ab1e9a3d59a8d7f5c0ef28594babf11ff8f17bf51974ab2f4e1325caa33b83c6.docx	body[66]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/ab1e9a3d59a8d7f5c0ef28594babf11ff8f17bf51974ab2f4e1325caa33b83c6.docx	body[80]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/ab1e9a3d59a8d7f5c0ef28594babf11ff8f17bf51974ab2f4e1325caa33b83c6.docx	body[110]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx	body[74]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx	body[533]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx	body[537]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/b5de15e4a6fb00a0092a85e3ba9d40113f707a5f00725372f9307c5362825357.docx	body[645]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx	body[6]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx	body[14]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx	body[26]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx	body[124]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/b6f6c7d44b86d0974df06500a8816c9a08b211057493f6f6cac150093822aa51.docx	body[136]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[151]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[161]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[170]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[184]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[190]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[195]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[198]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[209]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[211]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[227]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[231]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[244]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[260]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[288]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[300]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[322]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[327]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[336]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[369]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[389]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[408]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[425]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[446]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[466]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[494]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[501]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[511]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b718caa5122a1b4dbe4fa4f43f098c71e4255bb90a9f701be9d52c2662170bf1.docx	body[514]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/b79f219ecd73ea30d507d83d68cc49ea1d226917c6af188eb6411e18631800ab.docx	body[0]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/b79f219ecd73ea30d507d83d68cc49ea1d226917c6af188eb6411e18631800ab.docx	body[0]	edge_row	D-48 규칙 1	10
+reshape	05_external/data/docx-corpus/files/b8f3950d0b66624c95df3a42d7400bb088d04fc3f3660d689e6369314ce12a6f.docx	body[0]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/bb62067c9f5cf121cad86b85ad09141d7d98e062b0e6495471527b6e7a8b2505.docx	body[1]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx	body[1]	edge_row	D-48 규칙 1	10
+reshape	05_external/data/docx-corpus/files/c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx	body[3]	edge_row	D-48 규칙 1	3
+reshape	05_external/data/docx-corpus/files/c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx	body[3]	edge_row	D-48 규칙 1	4
+reshape	05_external/data/docx-corpus/files/c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx	body[3]	edge_row	D-48 규칙 1	5
+reshape	05_external/data/docx-corpus/files/c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx	body[37]	edge_row	D-48 규칙 1	4
+reshape	05_external/data/docx-corpus/files/c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx	body[37]	split	D-130	1,2
+reshape	05_external/data/docx-corpus/files/c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx	body[39]	edge_row	D-48 규칙 1	10
+reshape	05_external/data/docx-corpus/files/c3bc6a14c7c2a8d9d7562b8f56ac54137d3f2a0146cd538f6a808e43d9b00abc.docx	body[39]	edge_row	D-48 규칙 1	11
+reshape	05_external/data/docx-corpus/files/c5d2df19b791aea8189aec79676d04c7716c74e7f225cd5a5d9d3255dbec9d41.docx	body[44]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/c5d2df19b791aea8189aec79676d04c7716c74e7f225cd5a5d9d3255dbec9d41.docx	body[46]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/c5d9fe0df75a5449724b4581bfead2e4d5e4f609bbc5684532a6f5ae53fa5cd5.docx	body[12]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[0]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[13]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[68]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[71]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[94]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[103]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[105]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[116]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[122]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[128]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[147]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[162]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[195]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[212]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[218]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[231]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[236]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[244]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[247]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[250]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[254]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[259]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[283]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[288]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[293]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[297]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[310]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[358]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[369]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/cb8b7087a9613c51f411a43d05ca9ae13586d3562b2f3751809971ac547e6ce6.docx	body[391]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/d16ad0960d4e3666d18b4635f6b1f43234c2377c241ff8c99b068f18de586a5a.docx	body[107]	edge_row	D-48 규칙 1	8
+reshape	05_external/data/docx-corpus/files/d7bdf2fa9f11b77b0a0592d5b82db1044effc71ae7f2fe74827a7e6ed557e2be.docx	body[8]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/d7bdf2fa9f11b77b0a0592d5b82db1044effc71ae7f2fe74827a7e6ed557e2be.docx	body[10]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx	body[198]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx	body[208]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx	body[212]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx	body[219]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx	body[226]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx	body[243]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx	body[248]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/db822096314e52bdad631dad5d2105564740bcb7509f70e017a0a60ea15e10b6.docx	body[253]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/dc388899988415e73828f8f7d918eb24a0529583b58b40035c2f68174236d81f.docx	body[13]	unwrap	(가) 1×1	-
+reshape	05_external/data/docx-corpus/files/dc73b28993fa8893faadc55255144f31617436eed2ff73907db25c387acb2357.docx	body[0]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/dd6db879208a1bfc31bbe5fb40bd073360506942c58dde0b3901ba6d859ee3ca.docx	body[0]	unwrap	(나) 정렬용	-
+reshape	05_external/data/docx-corpus/files/df3968f8a62828dc566b2ada0a9f0167a2fa1a871004af71fbe566ffd030e84d.docx	body[32]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/eb1eea3a774fdeaf29f907c07703fb4976ae90c1373267559c6602bd129f9220.docx	body[0]	edge_row	D-48 규칙 1	15
+reshape	05_external/data/docx-corpus/files/eb1eea3a774fdeaf29f907c07703fb4976ae90c1373267559c6602bd129f9220.docx	body[0]	split	D-130	4,5,6,7,8,9,10,11
+reshape	05_external/data/docx-corpus/files/eb5d873ffed2a68ecd97d0e00a7479834b495c59e1e08138a1d8a3b41469572e.docx	body[27]	edge_row	D-48 규칙 1	0
+reshape	05_external/data/docx-corpus/files/f75e766484ce5d8f9fbb118860eefa84cfe9ee8150a1f3cfe9a7929bcb0e53a5.docx	body[13]	unwrap	grid	-
+reshape	05_external/data/docx-corpus/files/f75e766484ce5d8f9fbb118860eefa84cfe9ee8150a1f3cfe9a7929bcb0e53a5.docx	body[13].r1c1[0]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/f75e766484ce5d8f9fbb118860eefa84cfe9ee8150a1f3cfe9a7929bcb0e53a5.docx	body[13].r1c2[0]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/f75e766484ce5d8f9fbb118860eefa84cfe9ee8150a1f3cfe9a7929bcb0e53a5.docx	body[13].r6c0[2]	box_group	D-138	-
+reshape	05_external/data/docx-corpus/files/f75e766484ce5d8f9fbb118860eefa84cfe9ee8150a1f3cfe9a7929bcb0e53a5.docx	body[13].r6c1[0]	box_group	D-138	-
+reshape	05_external/data/pandoc/fixtures/0_level_headers.docx	body[0]	unwrap	(나) 정렬용	-
+reshape	05_external/data/pandoc/fixtures/table_gridbefore.docx	body[0]	edge_row	D-48 규칙 1	14
+reshape	05_external/data/pandoc/fixtures/table_gridbefore.docx	body[0]	edge_row	D-48 규칙 1	15
+reshape	05_external/data/pandoc/fixtures/text_in_shape_format.docx	body[0]	box_group	D-138	-
+reshape	05_external/data/pandoc/fixtures/textbox_image.docx	body[2]	box_group	D-138	-
+reshape	05_external/data/pandoc/fixtures/textbox_image_duplicate_encoding.docx	body[2]	box_group	D-138	-
+reshape	05_external/data/pandoc/repo/test/docx/0_level_headers.docx	body[0]	unwrap	(나) 정렬용	-
+reshape	05_external/data/pandoc/repo/test/docx/golden/table_one_row.docx	body[0]	unwrap	(나) 정렬용	-
+reshape	05_external/data/pandoc/repo/test/docx/golden/tables_separated_with_rawblock.docx	body[0]	unwrap	(나) 정렬용	-
+reshape	05_external/data/pandoc/repo/test/docx/golden/tables_separated_with_rawblock.docx	body[2]	unwrap	(나) 정렬용	-
+reshape	05_external/data/pandoc/repo/test/docx/image_with_textbox_caption.docx	body[0]	box_group	D-138	-
+reshape	05_external/data/pandoc/repo/test/docx/table_gridbefore.docx	body[0]	edge_row	D-48 규칙 1	14
+reshape	05_external/data/pandoc/repo/test/docx/table_gridbefore.docx	body[0]	edge_row	D-48 규칙 1	15
+reshape	05_external/data/pandoc/repo/test/docx/text_in_shape_format.docx	body[0]	box_group	D-138	-
+reshape	05_external/data/pandoc/repo/test/docx/textbox_image.docx	body[2]	box_group	D-138	-
+reshape	05_external/data/pandoc/repo/test/docx/textbox_image_duplicate_encoding.docx	body[2]	box_group	D-138	-

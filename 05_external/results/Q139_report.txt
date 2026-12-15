@@ -1,0 +1,158 @@
+Q-139 — Materialize 이동 기록과 캡션이 아닌 문단의 이동 (측정 전용)
+제품 03_src 묶음 4e5c6630daf7240b4718ecabacaa3410fe2b0298 · python 3.9.6
+문서 453 (00_test 21 · 05_external 432) · 변환 실패 0 · 이동 기록 190 · 구조 변형 기록 491
+칸의 뜻 · 머리 꼴 규칙 · 두 꼴 · 건너뜀 셈의 정의는 05_external/tools/q139_moves.py 머리말. 기록 전부는 같은 묶음의 TSV
+칸의 수는 `기록 · 문서` 다. 표 칸의 `|` 는 `\|` 로 적었다
+
+## 1. 사유 × 자리 — 기록 · 문서
+
+| 사유 | 바뀜 | 제자리 | 합 |
+|---|---|---|---|
+| caption_of | 46 · 13문서 | 5 · 2문서 | 51 · 14문서 |
+| anchor | 0 · 0문서 | 87 · 46문서 | 87 · 46문서 |
+| nested_table | 52 · 9문서 | 0 · 0문서 | 52 · 9문서 |
+| grid | 0 · 0문서 | 0 · 0문서 | 0 · 0문서 |
+| 합 | 98 · 18문서 | 92 · 48문서 | 190 · 60문서 |
+
+## 2. caption_of — 라벨 원천 × 판별
+
+판별 갈래는 겹치지 않는다 — 왼쪽 갈래가 먼저 가져간다(캡션 스타일 → 사용자 꼴 → 영문 꼴). `영문 꼴만` 은 캡션 스타일도 사용자 꼴도 아니고 영문 꼴에 드는 것이다
+
+| 원천 | 기록 | 캡션 스타일 직접 | 캡션 스타일 물려받음 | 사용자 꼴 | 영문 꼴만 | 어느 것도 아님 |
+|---|---|---|---|---|---|---|
+| declared (D7a 선언) | 34 · 8문서 | 34 · 8문서 | 0 · 0문서 | 0 · 0문서 | 0 · 0문서 | 0 · 0문서 |
+| pattern (D7b 글자 패턴) | 16 · 6문서 | 0 · 0문서 | 4 · 2문서 | 3 · 1문서 | 2 · 1문서 | 7 · 3문서 |
+| over (D-153 캡션 꼴) | 1 · 1문서 | 0 · 0문서 | 0 · 0문서 | 0 · 0문서 | 0 · 0문서 | 1 · 1문서 |
+| ? (정해지지 않음) | 0 · 0문서 | 0 · 0문서 | 0 · 0문서 | 0 · 0문서 | 0 · 0문서 | 0 · 0문서 |
+| 합 | 51 · 14문서 | 34 · 8문서 | 4 · 2문서 | 3 · 1문서 | 2 · 1문서 | 8 · 3문서 |
+
+겹침을 가리지 않은 수 — 사용자 꼴 10 · 3문서 · 영문 꼴 26 · 6문서 · 캡션 스타일 38 · 10문서 · 캡션 스타일이면서 두 꼴 가운데 하나에 드는 것 31 · 7문서
+
+## 3. 어느 것도 아님 — 기록 전부 (8 · 3문서)
+
+| 문서 | 블록 | 자리 | 원천 | 근거 | 머리 꼴 | 스타일 이름 | 최상위 | 짝 대상 건넘 | 모든 노드 |
+|---|---|---|---|---|---|---|---|---|---|
+| 00_test/L1_naive_spec.docx | body[51] | 바뀜 | pattern | 패턴 + 앞 블록이 table | `표 N 가 표 N. 가 가 ` | - | 0 | 0 | 0 |
+| 05_external/data/docx-corpus/files/621e0b4ec2e53425c15927e485e84f3f1e42db648bfb3e54dc72e6e94babe676.docx | body[9] | 바뀜 | pattern | 패턴 + 앞 블록이 table | `Table N – a` | Normal (기본) | 1 (artifact/empty×1) | 0 | 1 (artifact/empty×1) |
+| 05_external/data/docx-corpus/files/621e0b4ec2e53425c15927e485e84f3f1e42db648bfb3e54dc72e6e94babe676.docx | body[23] | 바뀜 | pattern | 패턴 + 앞 블록이 table | `Table N – a` | Normal (기본) | 8 (artifact/empty×8) | 0 | 8 (artifact/empty×8) |
+| 05_external/data/docx-corpus/files/621e0b4ec2e53425c15927e485e84f3f1e42db648bfb3e54dc72e6e94babe676.docx | body[30] | 바뀜 | pattern | 패턴 + 양쪽 후보, 관례 after(근거 2건) → 앞 | `Table N – a a` | Normal (기본) | 1 (artifact/empty×1) | 0 | 1 (artifact/empty×1) |
+| 05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx | body[22] | 제자리 | pattern | 패턴 + 뒤 블록이 table | `Table N - a` | Normal (기본) | 0 | 1 (artifact/empty×1) | 0 |
+| 05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx | body[29] | 제자리 | pattern | 패턴 + 뒤 블록이 table | `Table N - a` | Normal (기본) | 0 | 1 (artifact/empty×1) | 0 |
+| 05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx | body[51] | 제자리 | pattern | 패턴 + 뒤 블록이 table | `Table N - a` | Normal (기본) | 0 | 1 (artifact/empty×1) | 0 |
+| 05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx | body[57] | 제자리 | over | 캡션 꼴 + 뒤 블록이 table | `Table N - a a` | heading 1 | 0 | 1 (artifact/empty×1) | 0 |
+
+### 머리 꼴별
+
+| 머리 꼴 | 기록 | 문서 |
+|---|---|---|
+| `Table N - a` | 3 | 1 |
+| `Table N – a` | 2 | 1 |
+| `Table N - a a` | 1 | 1 |
+| `Table N – a a` | 1 | 1 |
+| `표 N 가 표 N. 가 가 ` | 1 | 1 |
+
+## 4. 건너뛴 최상위 블록 수 > 0 — 기록 전부 · 사유를 가리지 않는다 (5 · 3문서)
+
+칸은 `수 (건넌 노드의 라벨 종류 태그/갈래×수)` 다. 건넌 최상위 블록의 종류를 더하면 — artifact/empty×17 · caption/table×1
+
+| 문서 | 블록 | 사유 | before→after | 최상위 | 짝 대상 건넘 | 모든 노드 | 태그 | 원천 | 머리 꼴 |
+|---|---|---|---|---|---|---|---|---|---|
+| 00_test/L2_complex_spec.docx | body[75].r2c1[1] | nested_table | 189→191 | 1 (caption/table×1) | - | 2 (artifact/empty×1 · caption/table×1) | table | - | `-` |
+| 05_external/data/docx-corpus/files/621e0b4ec2e53425c15927e485e84f3f1e42db648bfb3e54dc72e6e94babe676.docx | body[9] | caption_of | 19→11 | 1 (artifact/empty×1) | 0 | 1 (artifact/empty×1) | caption | pattern | `Table N – a` |
+| 05_external/data/docx-corpus/files/621e0b4ec2e53425c15927e485e84f3f1e42db648bfb3e54dc72e6e94babe676.docx | body[23] | caption_of | 53→34 | 8 (artifact/empty×8) | 0 | 8 (artifact/empty×8) | caption | pattern | `Table N – a` |
+| 05_external/data/docx-corpus/files/621e0b4ec2e53425c15927e485e84f3f1e42db648bfb3e54dc72e6e94babe676.docx | body[30] | caption_of | 72→64 | 1 (artifact/empty×1) | 0 | 1 (artifact/empty×1) | caption | pattern | `Table N – a a` |
+| 05_external/data/docx-corpus/files/7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx | body[93] | caption_of | 146→139 | 7 (artifact/empty×7) | 0 | 7 (artifact/empty×7) | caption | pattern | `Figure N. a` |
+
+### 곁 셈(카드 밖) ㉠ — 이 노드는 최상위 0 · 짝 대상이 최상위 블록을 건넜다 (5 · 2문서)
+
+짝 대상 쪽 셈은 이 노드와 짝을 맞바꿔 같은 셈을 한 것이다 — 캡션이 제자리이고 짝 대상이 캡션 쪽으로 옮겨 온 자리다. 종류를 더하면 — artifact/empty×5
+
+| 문서 | 블록 | 사유 | before→after | 최상위 | 짝 대상 건넘 | 모든 노드 | 태그 | 원천 | 머리 꼴 |
+|---|---|---|---|---|---|---|---|---|---|
+| 05_external/data/docx-corpus/files/7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx | body[109] | caption_of | 188→189 | 0 | 1 (artifact/empty×1) | 0 | caption | pattern | `Figure N. a-a` |
+| 05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx | body[22] | caption_of | 32→32 | 0 | 1 (artifact/empty×1) | 0 | caption | pattern | `Table N - a` |
+| 05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx | body[29] | caption_of | 47→47 | 0 | 1 (artifact/empty×1) | 0 | caption | pattern | `Table N - a` |
+| 05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx | body[51] | caption_of | 77→77 | 0 | 1 (artifact/empty×1) | 0 | caption | pattern | `Table N - a` |
+| 05_external/data/docx-corpus/files/8d4f581bb5a39dcccdb0975595948bff09bafd02d0836cae60234f49e9abb7d4.docx | body[57] | caption_of | 92→92 | 0 | 1 (artifact/empty×1) | 0 | caption | over | `Table N - a a` |
+
+### 곁 셈(카드 밖) ㉡ — 최상위 0 · 짝 대상 0 · 모든 노드 > 0 (52 · 9문서)
+
+표 칸 안에서 일어난 이동이다. 종류를 더하면 — artifact/empty×409 · figure×1 · list_item/bullet×5 · text×39
+
+| 문서 | 블록 | 사유 | before→after | 최상위 | 짝 대상 건넘 | 모든 노드 | 태그 | 원천 | 머리 꼴 |
+|---|---|---|---|---|---|---|---|---|---|
+| 00_test/L1_naive_spec.docx | body[44].r1c0[0] | caption_of | 105→104 | 0 | 0 | 1 (figure×1) | caption | pattern | `그림 N. 가 가 (a` |
+| 00_test/witness/60329.docx | body[0].r0c0[0] | nested_table | 1→11 | 0 | - | 10 (artifact/empty×10) | table | - | `-` |
+| 00_test/witness/60329.docx | body[0].r2c0[0] | nested_table | 12→18 | 0 | - | 6 (artifact/empty×6) | table | - | `-` |
+| 00_test/witness/60329.docx | body[0].r3c0[0] | nested_table | 18→22 | 0 | - | 4 (artifact/empty×4) | table | - | `-` |
+| 00_test/witness/60329.docx | body[0].r4c0[0] | nested_table | 27→29 | 0 | - | 2 (artifact/empty×2) | table | - | `-` |
+| 00_test/witness/textbox-table.docx | body[0].r0c0[1] | nested_table | 2→4 | 0 | - | 2 (artifact/empty×1 · text×1) | table | - | `-` |
+| 05_external/data/au_gov/dtf_model_report_p1.docx | body[491].r2c1[4] | nested_table | 1194→1198 | 0 | - | 4 (list_item/bullet×3 · text×1) | table | - | `-` |
+| 05_external/data/au_gov/dtf_model_report_p1.docx | body[493].r1c1[4] | nested_table | 1224→1235 | 0 | - | 11 (artifact/empty×1 · list_item/bullet×2 · text×8) | table | - | `-` |
+| 05_external/data/au_gov/pc_annual_2017-18.docx | body[124].r1c0[0] | nested_table | 191→193 | 0 | - | 2 (artifact/empty×2) | table | - | `-` |
+| 05_external/data/au_gov/pc_annual_2017-18.docx | body[139].r1c0[0] | nested_table | 211→215 | 0 | - | 4 (artifact/empty×3 · text×1) | table | - | `-` |
+| 05_external/data/au_gov/pc_annual_2017-18.docx | body[141].r1c0[0] | nested_table | 723→727 | 0 | - | 4 (artifact/empty×3 · text×1) | table | - | `-` |
+| 05_external/data/au_gov/pc_annual_2017-18.docx | body[148].r1c0[0] | nested_table | 743→747 | 0 | - | 4 (artifact/empty×3 · text×1) | table | - | `-` |
+| 05_external/data/au_gov/pc_annual_2017-18.docx | body[211].r1c0[0] | nested_table | 937→941 | 0 | - | 4 (artifact/empty×3 · text×1) | table | - | `-` |
+| 05_external/data/au_gov/pc_annual_2017-18.docx | body[238].r1c0[0] | nested_table | 994→997 | 0 | - | 3 (artifact/empty×2 · text×1) | table | - | `-` |
+| 05_external/data/au_gov/pc_annual_2017-18.docx | body[353].r1c0[0] | nested_table | 1159→1162 | 0 | - | 3 (artifact/empty×3) | table | - | `-` |
+| 05_external/data/au_gov/pc_annual_2017-18.docx | body[394].r1c0[0] | nested_table | 1223→1226 | 0 | - | 3 (artifact/empty×2 · text×1) | table | - | `-` |
+| 05_external/data/au_gov/pc_annual_2017-18.docx | body[397].r1c0[0] | nested_table | 1269→1272 | 0 | - | 3 (artifact/empty×3) | table | - | `-` |
+| 05_external/data/au_gov/pc_annual_2017-18.docx | body[399].r1c0[0] | nested_table | 1287→1291 | 0 | - | 4 (artifact/empty×3 · text×1) | table | - | `-` |
+| 05_external/data/au_gov/pc_annual_2017-18.docx | body[401].r1c0[0] | nested_table | 1421→1425 | 0 | - | 4 (artifact/empty×3 · text×1) | table | - | `-` |
+| 05_external/data/au_gov/pc_annual_2017-18.docx | body[403].r1c0[0] | nested_table | 1555→1559 | 0 | - | 4 (artifact/empty×3 · text×1) | table | - | `-` |
+| 05_external/data/au_gov/pc_annual_2017-18.docx | body[405].r1c0[0] | nested_table | 1584→1588 | 0 | - | 4 (artifact/empty×3 · text×1) | table | - | `-` |
+| 05_external/data/au_gov/pc_annual_2017-18.docx | body[409].r1c0[0] | nested_table | 1658→1664 | 0 | - | 6 (artifact/empty×4 · text×2) | table | - | `-` |
+| 05_external/data/au_gov/pc_productivity_vol3 copy.docx | body[560].r1c0[7] | nested_table | 812→814 | 0 | - | 2 (artifact/empty×1 · text×1) | table | - | `-` |
+| 05_external/data/au_gov/pc_productivity_vol3 copy.docx | body[560].r1c0[9] | nested_table | 816→817 | 0 | - | 1 (text×1) | table | - | `-` |
+| 05_external/data/au_gov/pc_productivity_vol3.docx | body[560].r1c0[7] | nested_table | 812→814 | 0 | - | 2 (artifact/empty×1 · text×1) | table | - | `-` |
+| 05_external/data/au_gov/pc_productivity_vol3.docx | body[560].r1c0[9] | nested_table | 816→817 | 0 | - | 1 (text×1) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r0c0[0] | nested_table | 3→28 | 0 | - | 25 (artifact/empty×25) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r1c0[0] | nested_table | 8→32 | 0 | - | 24 (artifact/empty×24) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[0] | nested_table | 18→41 | 0 | - | 23 (artifact/empty×23) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[2] | nested_table | 23→45 | 0 | - | 22 (artifact/empty×22) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[4] | nested_table | 30→51 | 0 | - | 21 (artifact/empty×21) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[6] | nested_table | 35→55 | 0 | - | 20 (artifact/empty×20) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[8] | nested_table | 42→61 | 0 | - | 19 (artifact/empty×19) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[10] | nested_table | 47→65 | 0 | - | 18 (artifact/empty×18) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[12] | nested_table | 52→69 | 0 | - | 17 (artifact/empty×17) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[14] | nested_table | 59→75 | 0 | - | 16 (artifact/empty×16) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[16] | nested_table | 64→79 | 0 | - | 15 (artifact/empty×15) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[18] | nested_table | 69→83 | 0 | - | 14 (artifact/empty×14) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[20] | nested_table | 74→87 | 0 | - | 13 (artifact/empty×13) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[22] | nested_table | 79→91 | 0 | - | 12 (artifact/empty×12) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[24] | nested_table | 86→97 | 0 | - | 11 (artifact/empty×11) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[26] | nested_table | 91→101 | 0 | - | 10 (artifact/empty×10) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[28] | nested_table | 96→105 | 0 | - | 9 (artifact/empty×9) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[30] | nested_table | 106→114 | 0 | - | 8 (artifact/empty×8) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[32] | nested_table | 111→118 | 0 | - | 7 (artifact/empty×7) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[34] | nested_table | 116→122 | 0 | - | 6 (artifact/empty×6) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[36] | nested_table | 123→128 | 0 | - | 5 (artifact/empty×5) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[38] | nested_table | 128→132 | 0 | - | 4 (artifact/empty×4) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r2c0[40] | nested_table | 133→136 | 0 | - | 3 (artifact/empty×3) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r3c0[0] | nested_table | 138→140 | 0 | - | 2 (artifact/empty×2) | table | - | `-` |
+| 05_external/data/docx-corpus/files/6f9e084da0c073c0eba5343bd5559e6593b36965e6296024edd9a488c6f706af.docx | body[0].r0c0[0].r0c0[0].r3c0[2] | nested_table | 176→177 | 0 | - | 1 (artifact/empty×1) | table | - | `-` |
+| 05_external/data/docx-corpus/files/a93b5d624f59136580c85ebab662297e7f9b04c4aba3954de6365e9a93716c74.docx | body[32].r13c1[1] | nested_table | 861→892 | 0 | - | 31 (artifact/empty×18 · text×13) | table | - | `-` |
+
+## 5. caption_of 가 아닌 사유에서 자리가 바뀐 문단 (0 · 0문서)
+
+문단이 아닌 노드(꺼낸 중첩 표 등)는 넣지 않았다 — 그 수 52 · 9문서
+
+| 문서 | 블록 | 사유 | before→after | 최상위 | 짝 대상 건넘 | 모든 노드 | 태그 | 원천 | 머리 꼴 |
+|---|---|---|---|---|---|---|---|---|---|
+
+## 6. 구조 변형 기록(순서를 바꾸지 않는다) — 종류 × 까닭
+
+| 종류 | 까닭 | 기록 · 문서 |
+|---|---|---|
+| unwrap | (가) 1×1 | 148 · 26문서 |
+| unwrap | (나) 정렬용 | 30 · 24문서 |
+| unwrap | grid | 18 · 6문서 |
+| unwrap | key_value | 1 · 1문서 |
+| edge_row | D-48 규칙 1 | 183 · 47문서 |
+| split | D-130 | 17 · 11문서 |
+| box_group | D-138 | 94 · 35문서 |
+
+## 변환 실패 (0)
+
+없음
