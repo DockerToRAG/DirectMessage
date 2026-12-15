@@ -1,0 +1,317 @@
+# Q-142 — 인용: 들여쓰기 추론을 없애고 선언만 인용으로 낼 때 바뀌는 것 (측정 전용)
+
+A 03_src 묶음 해시 4e5c6630daf7240b4718ecabacaa3410fe2b0298 (기준 그대로) · B 03_src 묶음 해시 a78aba92f90b2b7eaee73868872122e14c5f70ca (A + 아래 diff)
+목록 — 경로 453 · 지문 d7fc44ce529a7660 · 실패 A 0 / B 0
+도구 05_external/tools/q142_quotes.py · 문서 차례는 NFC 경로 차례
+
+## B 의 수정 — `03_src/word2md/dla/quotes.py`
+
+지운 줄 6 · 더한 줄 0
+
+    --- a/03_src/word2md/dla/quotes.py
+    +++ b/03_src/word2md/dla/quotes.py
+    @@ -125,10 +125,4 @@
+                                         evidence="style=quote",
+                                         indent=indent(site.para)))
+                 continue
+    -        here = indent(site.para)
+    -        if here > best:
+    -            found.append(QuoteLabel(
+    -                path=site.path, source="indent",
+    -                evidence="들여쓰기 %d > 최빈값 %d" % (here, best),
+    -                indent=here))
+         return tuple(found)
+
+## 1. 바뀌는 문서
+
+출력 .md 바이트가 바뀐 문서 95 / 453 (고유 바이트 90) · 미디어가 바뀐 문서 0
+A 에 indent 라벨이 있는 문서 96 · 그 가운데 출력이 바뀐 문서 95 · indent 라벨이 없는데 출력이 바뀐 문서 0
+    indent 라벨이 있는데 출력이 같다 8d4f581bb5a39dcc
+견준 목록 — 경로 452 · 지문 7bc0e59d2d35199c · 이 측정 목록에만 있는 경로 1 (그 가운데 출력이 바뀐 문서 0) · 견준 목록에만 있는 경로 0
+    이 측정 목록에만 00_test/수식혼합_시험문서.docx
+견준 목록을 분모로 하면 바뀐 문서 95 / 452
+DLA 덤프만 바뀌고 출력은 같은 문서 0
+convert_hashes.py (사본 A · 따로 돈 변환) 와 이 도구의 출력 해시 · 미디어 해시: 같다 (문서 453)
+convert_hashes.py (사본 B · 따로 돈 변환) 와 이 도구의 출력 해시 · 미디어 해시: 같다 (문서 453)
+convert_hashes.py 로 센 바뀐 문서 (A 에만 있는 (이름, 해시) 짝) 95
+작업 트리(같은 03_src 묶음 해시)로 돈 convert_hashes.py 와 사본 A: 같다
+
+## 2. 인용 수
+
+| 셈 | A | A 문서 | B | B 문서 |
+|---|---:|---:|---:|---:|
+| 라벨 declared | 52 | 8 | 52 | 8 |
+| 라벨 indent | 1553 | 96 | 0 | 0 |
+| 라벨 합 | 1605 | 98 | 52 | 8 |
+| DR 태그 quote | 1602 | 97 | 52 | 8 |
+| IR₂ BlockQuote 깊이 0 | 1609 | 97 | 52 | 8 |
+| IR₂ BlockQuote 깊이 1 이상 | 3 | 1 | 0 | 0 |
+| 출력 `>` 블록 | 1612 | 97 | 52 | 8 |
+
+라벨 하나가 IR₂ 에 놓인 횟수 (같은 src 의 BlockQuote 수 · AGENTS §6.6):
+
+| 사본 | 원천 | 라벨 | 0번 | 1번 | 2번 이상 |
+|---|---|---:|---:|---:|---:|
+| A | declared | 52 | 0 | 52 | 0 |
+| A | indent | 1553 | 5 | 1546 | 2 |
+| B | declared | 52 | 0 | 52 | 0 |
+| B | indent | 0 | 0 | 0 | 0 |
+
+A — 0번 라벨의 DR 태그 · 같은 src 의 IR₂ 블록 종류:
+    indent   태그 caption    IR₂ Paragraph                    3
+    indent   태그 quote      IR₂ Paragraph                    2
+B — 0번 라벨의 DR 태그 · 같은 src 의 IR₂ 블록 종류:
+    없음
+
+    A 0번 05_external/data/au_gov/dtf_model_report_p1.docx body[609] indent · 태그 caption · IR₂ Paragraph
+    A 0번 8d4f581bb5a39dcc body[22] indent · 태그 caption · IR₂ Paragraph
+    A 0번 8d4f581bb5a39dcc body[51] indent · 태그 caption · IR₂ Paragraph
+    A 0번 c5d9fe0df75a5449 body[10] indent · 태그 quote · IR₂ Paragraph
+    A 0번 c5d9fe0df75a5449 body[9] indent · 태그 quote · IR₂ Paragraph
+    A 7번 b718caa5122a1b4d body[260] indent
+    A 7번 b718caa5122a1b4d body[466] indent
+
+A 의 indent 라벨 문단이 놓인 IR₂ 블록 종류 (같은 src · A → B):
+    BlockQuote,Paragraph → Paragraph 1478
+    BlockQuote,PageMark,Paragraph → PageMark,Paragraph 65
+    Paragraph → Paragraph 5
+    BlockQuote,ListItem,Paragraph → ListItem,Paragraph 3
+    BlockQuote,List,PageMark,Paragraph → List,PageMark,Paragraph 1
+    BlockQuote,List,Paragraph → List,Paragraph 1
+
+라벨 경로가 아닌 src 의 BlockQuote — A 0 · B 0
+출력 `>` 블록 수 ≠ IR₂ BlockQuote 수 인 문서 (A) 0
+출력 `>` 블록 수 ≠ IR₂ BlockQuote 수 인 문서 (B) 0
+
+## 3. 바뀐 모양
+
+바뀐 문서 95 가운데 줄 수가 A · B 같은 문서 95 · 짝짓지 못한 줄 0 (문서 0)
+
+| 줄 갈래 | 줄 | 문서 |
+|---|---:|---:|
+| 표지 | 1350 | 90 |
+| 표지 + 강조 · 막음 | 245 | 29 |
+| 그 밖 | 9 | 1 |
+
+'표지 + 강조 · 막음' 의 속갈래 — 강조만 236 · 막음만 0 · 둘 다 9
+
+글자 보존 (바뀐 문서 95): 낱말 다중집합이 같다 66 · 낱말은 다르고 글자 다중집합이 같다 29 · 글자도 다르다 0
+
+DLA 덤프 (변환된 453 문서 전부): DQ 줄 가운데 indent 말고 A · B 가 다른 줄 0 · DQ 밖에서 바뀐 줄 — A 의 indent 라벨 경로의 DR 줄 1550 · 그 밖 0
+    DR 태그 quote → figure 7
+    DR 태그 quote → formula 1
+    DR 태그 quote → text 1542
+DR 태그가 text 밖으로 바뀐 경로 (전부 · B 의 속성 · 그 문서의 출력이 바뀌었나):
+    05_external/data/au_gov/dtf_annual_2024-25.docx body[2426] quote → figure 속성 anchored=1 · 출력 바뀜
+    18396e5dd0a7c4ea body[24] quote → formula 속성 - · 출력 바뀜
+    57ba29f01d0c3931 body[805] quote → figure 속성 anchored=1 · 출력 바뀜
+    b718caa5122a1b4d body[195] quote → figure 속성 anchored=1 · 출력 바뀜
+    b718caa5122a1b4d body[260] quote → figure 속성 anchored=1 · 출력 바뀜
+    b718caa5122a1b4d body[466] quote → figure 속성 anchored=1 · 출력 바뀜
+    c5d9fe0df75a5449 body[10] quote → figure 속성 - · 출력 바뀜
+    c5d9fe0df75a5449 body[9] quote → figure 속성 - · 출력 바뀜
+
+'그 밖' 줄의 예 (앞 9):
+    b718caa5122a1b4d 줄 438
+        A '> ![](media/img012.emf)'
+        B '*[그림10. 콘텐츠 관리화면]*'
+    b718caa5122a1b4d 줄 440
+        A '> ![](media/img013.emf)'
+        B '![](media/img012.emf)'
+    b718caa5122a1b4d 줄 446
+        A '> ![](media/img014.png)'
+        B '![](media/img013.emf)'
+    b718caa5122a1b4d 줄 448
+        A '> ![](media/img013.emf)'
+        B '![](media/img014.png)'
+    b718caa5122a1b4d 줄 450
+        A '> [그림10. 콘텐츠 관리화면]'
+        B '![](media/img013.emf)'
+    b718caa5122a1b4d 줄 746
+        A '> ![](media/img013.emf)'
+        B '*[그림28 콘텐츠 관리 화면]*'
+    b718caa5122a1b4d 줄 754
+        A '> ![](media/img014.png)'
+        B '![](media/img013.emf)'
+    b718caa5122a1b4d 줄 756
+        A '> ![](media/img013.emf)'
+        B '![](media/img014.png)'
+    b718caa5122a1b4d 줄 758
+        A '> [그림28 콘텐츠 관리 화면]'
+        B '![](media/img013.emf)'
+
+## 4. 참고 — 선언 갈래가 보지 않는 인용 스타일
+
+| 갈래 | 컨테이너 | 문단 | 문서 | A 라벨 declared · indent · 없음 | B 라벨 declared · 없음 | A 태그 → B 태그 | BlockQuote A → B |
+|---|---|---:|---:|---|---|---|---|
+| intensequote | body | 2 | 2 | 0 · 0 · 2 | 0 · 2 | text→text 2 | 0→0 2 |
+
+styles.xml 의 정의 (쓰였는지와 무관) — 이름이 Intense Quote 인 스타일이 있는 문서 20 · 조상에 Quote 가 있는 스타일 1 (문서 1)
+
+    사슬 Intense Quote > Normal — 문단 2
+
+A 의 indent 라벨 문단의 스타일 이름 (`w:name` · 많은 차례 · 앞 15):
+    (이름 없음 · pStyle 없음)                  945
+    Body Text                            143
+    바탕글                                  83
+    yMiscellaneous Body                  67
+    Footnote(section)                    66
+    Miscellaneous Body                   45
+    Tabletext                            31
+    No Spacing                           17
+    AR Table Footnote                    15
+    Default                              14
+    List Paragraph                       12
+    BodyText12                           11
+    Note                                 11
+    Notes                                11
+    Body Text Indent                     10
+
+## 5. 하네스 네 문서 (A → B · 케이스마다 출력 디렉터리를 새로 두고 단독 실행)
+
+| 케이스 | 종합 | 3층 | 구조 | 블록 | 텍스트 | 이미지 | 기능 항목 | 인용 수 (정답지 · 출력) |
+|---|---|---|---|---|---|---|---|---|
+| L1_naive_spec | 0.989 → 0.929 | 0.986 → 0.916 | 1.000 → 1.000 | 0.971 → 0.771 | 0.986 → 0.986 | 6/6 → 6/6 | 30/35 (+3 부분) → 29/35 (+3 부분) | 1 · 1 → 1 · 0 |
+| L1_spec02 | 0.993 → 0.932 | 0.991 → 0.921 | 1.000 → 1.000 | 0.975 → 0.775 | 1.000 → 1.000 | 7/7 → 7/7 | 없음 → 없음 | 2 · 2 → 2 · 1 |
+| L2_complex_spec | 1.000 → 1.000 | 1.000 → 1.000 | 1.000 → 1.000 | 1.000 → 1.000 | 0.998 → 0.998 | 4/4 → 4/4 | 없음 → 없음 | 0 · 0 → 0 · 0 |
+| L2_math_spec | 1.000 → 1.000 | 1.000 → 1.000 | 1.000 → 1.000 | 1.000 → 1.000 | 1.000 → 1.000 | 0/0 → 0/0 | 없음 → 없음 | 0 · 0 → 0 · 0 |
+
+블록 점수는 표 · 그림 · 목록 · 인용 수 · 코드 수 다섯 갈래의 평균이고 인용 수 갈래는 정답지와 수가 같을 때만 1 이다 (`harness/compare.py` `compare_blocks`).
+
+L1_naive_spec 기능 항목이 바뀐 것: F26 PASS → FAIL
+L1_spec02 기능 항목이 바뀐 것: 없음
+L2_complex_spec 기능 항목이 바뀐 것: 없음
+L2_math_spec 기능 항목이 바뀐 것: 없음
+
+`04_check/golden.py` (사본 안에서) — 유사도 · 절 경로 정확도 (분모):
+
+| 케이스 | 유사도 A → B | 절 경로 A | 절 경로 B |
+|---|---|---|---|
+| L1_naive_spec | 0.9905 → 0.9900 | 55/55 = 1.0000 | 54/54 = 1.0000 |
+| L1_spec02 | 0.9939 → 0.9936 | 60/60 = 1.0000 | 59/59 = 1.0000 |
+| L2_complex_spec | 0.9994 → 0.9994 | 73/73 = 1.0000 | 73/73 = 1.0000 |
+| L2_math_spec | 0.9997 → 0.9997 | 73/73 = 1.0000 | 73/73 = 1.0000 |
+
+A: 결함 0줄 · 확인 목록 어긋남 0건
+B: 결함 4줄 · 확인 목록 어긋남 0건
+L1_naive_spec 차이 분류 A: 
+L1_naive_spec 차이 분류 B: 결함 1줄 *"모듈은 전원 인가 후 최소 200 ms 동안 초기화 상태를 유지하여 · 결함 1줄 > "모듈은 전원 인가 후 최소 200 ms 동안 초기화 상태를 유지하
+L1_spec02 차이 분류 A: 
+L1_spec02 차이 분류 B: 결함 1줄 > ※ 본 규격서와 승인 도면이 상충하는 경우 승인 도면을 우선한다. · 결함 1줄 ※ 본 규격서와 승인 도면이 상충하는 경우 승인 도면을 우선한다.
+
+## 6. 골든 네 문서에서 A → B 로 달라지는 줄
+
+L1_naive_spec — 바뀐 줄 1 · 짝짓지 못한 줄 0
+    줄 150  A '> "모듈은 전원 인가 후 최소 200 ms 동안 초기화 상태를 유지하여야 하며, 이 구간에서 외부 인터페이스는 응답하지 않는다." (제조사 기술 회보 TB-2026-03 인용)'
+           B '*"모듈은 전원 인가 후 최소 200 ms 동안 초기화 상태를 유지하여야 하며, 이 구간에서 외부 인터페이스는 응답하지 않는다." (제조사 기술 회보 TB-2026-03 인용)*'
+           정답지에 같은 줄 — A 있다 · B 없다 (`*` · 막음을 지우고 견주면 A 있다 · B 없다)
+L1_spec02 — 바뀐 줄 1 · 짝짓지 못한 줄 0
+    줄 22  A '> ※ 본 규격서와 승인 도면이 상충하는 경우 승인 도면을 우선한다.'
+           B '※ 본 규격서와 승인 도면이 상충하는 경우 승인 도면을 우선한다.'
+           정답지에 같은 줄 — A 있다 · B 없다 (`*` · 막음을 지우고 견주면 A 있다 · B 없다)
+L2_complex_spec — 바뀐 줄 0 · 짝짓지 못한 줄 0
+L2_math_spec — 바뀐 줄 0 · 짝짓지 못한 줄 0
+
+## 7. 결정성
+
+A 를 다시 돈 10 문서 (03_src 4e5c6630daf7240b4718ecabacaa3410fe2b0298) — 출력 · 미디어 해시가 같다 10 / 10
+
+## 8. 바뀐 문서 목록 (95)
+
+문서 · 라벨 A declared+indent → B declared · IR₂ BlockQuote A → B · 출력 `>` 블록 A → B · 바뀐 줄 (표지 / 표지 + 강조 · 막음 / 그 밖) · 짝짓지 못한 줄
+
+    00_test/L1_naive_spec.docx  0+1 → 0  1 → 0  1 → 0  0 / 1 / 0  0
+    00_test/L1_spec02.docx  1+1 → 1  2 → 1  2 → 1  1 / 0 / 0  0
+    05_external/data/au_gov/dgs_annual_2024-25.docx  0+31 → 0  31 → 0  31 → 0  31 / 0 / 0  0
+    05_external/data/au_gov/dtf_annual_2024-25.docx  0+23 → 0  23 → 0  23 → 0  25 / 0 / 0  0
+    05_external/data/au_gov/dtf_model_report_p1.docx  0+15 → 0  14 → 0  14 → 0  16 / 0 / 0  0
+    05_external/data/au_gov/ga_technical_148546.docx  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    05_external/data/au_gov/pc_annual_2017-18.docx  3+47 → 3  50 → 3  50 → 3  47 / 0 / 0  0
+    05_external/data/au_gov/pc_productivity_vol3 copy.docx  22+1 → 22  23 → 22  23 → 22  1 / 0 / 0  0
+    05_external/data/au_gov/pc_productivity_vol3.docx  22+1 → 22  23 → 22  23 → 22  1 / 0 / 0  0
+    05_external/data/bizdocbench/files/finance_019.docx  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    05_external/data/bizdocbench/files/legal_021.docx  0+52 → 0  52 → 0  52 → 0  52 / 0 / 0  0
+    05_external/data/bizdocbench/files/policy_001.docx  0+3 → 0  3 → 0  3 → 0  3 / 0 / 0  0
+    05_external/data/bizdocbench/files/technical_006.docx  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    07eecf7ad737871c  0+4 → 0  4 → 0  4 → 0  3 / 1 / 0  0
+    0b3859a721fac2e8  0+5 → 0  5 → 0  5 → 0  5 / 0 / 0  0
+    0cbd600489793bc2  0+31 → 0  31 → 0  31 → 0  31 / 0 / 0  0
+    0ed9e151728340d1  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    18396e5dd0a7c4ea  0+17 → 0  17 → 0  17 → 0  17 / 0 / 0  0
+    20b336afb741a720  0+1 → 0  1 → 0  1 → 0  2 / 0 / 0  0
+    308229d2e64f342c  0+10 → 0  10 → 0  10 → 0  10 / 0 / 0  0
+    3256166d0e927547  0+8 → 0  8 → 0  8 → 0  7 / 1 / 0  0
+    342a9a307ebf61d8  0+10 → 0  10 → 0  10 → 0  10 / 0 / 0  0
+    385891e38537e960  0+2 → 0  2 → 0  2 → 0  2 / 0 / 0  0
+    387919cfe04f114a  0+11 → 0  11 → 0  11 → 0  10 / 1 / 0  0
+    38c3e7a94efe9ca1  0+15 → 0  15 → 0  15 → 0  14 / 1 / 0  0
+    3915d88815b1c70e  0+6 → 0  6 → 0  6 → 0  6 / 0 / 0  0
+    3c6cce927bf8bfd2  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    3cce370fbbb7f76c  0+7 → 0  7 → 0  7 → 0  7 / 0 / 0  0
+    3d162528b5d96053  0+12 → 0  12 → 0  12 → 0  9 / 4 / 0  0
+    3d59ed83b9fec145  0+21 → 0  21 → 0  21 → 0  18 / 3 / 0  0
+    43e0fe2175cfbe17  0+3 → 0  3 → 0  3 → 0  3 / 0 / 0  0
+    4545ca326cd8c94c  0+3 → 0  3 → 0  3 → 0  3 / 0 / 0  0
+    471e57def91fca4c  0+3 → 0  3 → 0  3 → 0  2 / 1 / 0  0
+    4e2000aacda60115  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    5089ba70d8989dbb  0+3 → 0  3 → 0  3 → 0  3 / 0 / 0  0
+    53b6a2e3e89283b8  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    55680978a8a51f05  0+4 → 0  4 → 0  4 → 0  3 / 1 / 0  0
+    55a8de2508e3b539  0+31 → 0  31 → 0  31 → 0  11 / 20 / 0  0
+    57ba29f01d0c3931  0+130 → 0  130 → 0  130 → 0  124 / 6 / 0  0
+    6846163b6465e4d7  0+4 → 0  4 → 0  4 → 0  4 / 0 / 0  0
+    6d3479dd57da1e7c  0+41 → 0  41 → 0  41 → 0  9 / 34 / 0  0
+    6e6d444be20d085e  0+1 → 0  1 → 0  1 → 0  0 / 1 / 0  0
+    6fdbcb0e5df37623  0+2 → 0  2 → 0  2 → 0  3 / 0 / 0  0
+    72f1c735fb1fc888  0+3 → 0  3 → 0  3 → 0  1 / 2 / 0  0
+    7eddd8e4884fe195  0+15 → 0  15 → 0  15 → 0  15 / 0 / 0  0
+    8406f1c0cc7f5a9f  0+18 → 0  18 → 0  18 → 0  14 / 4 / 0  0
+    850810a01fbdc43c  0+70 → 0  70 → 0  70 → 0  70 / 0 / 0  0
+    85cb35fdf7932714  0+191 → 0  191 → 0  191 → 0  144 / 47 / 0  0
+    88556f1dbf9bbb82  0+328 → 0  328 → 0  328 → 0  267 / 61 / 0  0
+    88db1921ee70ffb9  0+3 → 0  3 → 0  3 → 0  3 / 0 / 0  0
+    8a6ee8e99fd4ecd4  0+10 → 0  10 → 0  10 → 0  10 / 0 / 0  0
+    8de00ce0b1edea00  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    923153f545d5df7c  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    963cce32a7108f33  0+5 → 0  5 → 0  5 → 0  5 / 0 / 0  0
+    9a535a9efaab9eb1  0+1 → 0  1 → 0  1 → 0  0 / 1 / 0  0
+    9b699ede8725000b  0+4 → 0  4 → 0  4 → 0  3 / 1 / 0  0
+    a0a38a3d00f0b0b1  0+2 → 0  2 → 0  2 → 0  2 / 0 / 0  0
+    a2545f5af0c0970f  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    a57732c3537d9d45  0+8 → 0  8 → 0  8 → 0  8 / 0 / 0  0
+    a8d093bbda3ac871  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    a93b5d624f591365  0+1 → 0  1 → 0  1 → 0  0 / 1 / 0  0
+    ab1e9a3d59a8d7f5  0+4 → 0  4 → 0  4 → 0  4 / 0 / 0  0
+    b0878cb800b5d83c  0+9 → 0  9 → 0  9 → 0  8 / 1 / 0  0
+    b20242ef890ea86b  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    b5de15e4a6fb00a0  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    b6f6c7d44b86d097  0+46 → 0  46 → 0  46 → 0  37 / 9 / 0  0
+    b718caa5122a1b4d  0+94 → 0  106 → 0  106 → 0  75 / 30 / 9  0
+    b82ad3216a6ebc04  0+2 → 0  2 → 0  2 → 0  2 / 0 / 0  0
+    bb62067c9f5cf121  0+3 → 0  3 → 0  3 → 0  3 / 0 / 0  0
+    c1fe3806ed248787  0+4 → 0  4 → 0  4 → 0  4 / 0 / 0  0
+    c5d2df19b791aea8  0+5 → 0  5 → 0  5 → 0  4 / 1 / 0  0
+    c5d9fe0df75a5449  0+8 → 0  6 → 0  6 → 0  4 / 2 / 0  0
+    cb8b7087a9613c51  0+1 → 0  1 → 0  1 → 0  2 / 0 / 0  0
+    d16ad0960d4e3666  0+14 → 0  14 → 0  14 → 0  14 / 0 / 0  0
+    d63eda996cbe13f6  0+2 → 0  2 → 0  2 → 0  0 / 2 / 0  0
+    d70ca03f952bfc5c  0+57 → 0  57 → 0  57 → 0  81 / 2 / 0  0
+    d7bdf2fa9f11b77b  0+2 → 0  2 → 0  2 → 0  2 / 0 / 0  0
+    db822096314e52bd  0+4 → 0  4 → 0  4 → 0  4 / 0 / 0  0
+    dbd695fedd608775  0+4 → 0  4 → 0  4 → 0  4 / 0 / 0  0
+    dd2425f70a8e9fa1  0+13 → 0  13 → 0  13 → 0  8 / 5 / 0  0
+    df3968f8a62828dc  0+2 → 0  2 → 0  2 → 0  2 / 0 / 0  0
+    dfc8d05f4aa3ba5e  0+3 → 0  3 → 0  3 → 0  3 / 0 / 0  0
+    e374310fdb53db51  0+4 → 0  4 → 0  4 → 0  4 / 0 / 0  0
+    eb5d873ffed2a68e  0+2 → 0  2 → 0  2 → 0  2 / 0 / 0  0
+    eda830930f8f833d  0+2 → 0  2 → 0  2 → 0  2 / 0 / 0  0
+    f6e3d1e4a6f8c67b  0+22 → 0  22 → 0  22 → 0  22 / 0 / 0  0
+    f75e766484ce5d8f  0+2 → 0  2 → 0  2 → 0  1 / 1 / 0  0
+    05_external/data/pandoc/fixtures/block_quotes.docx  1+1 → 1  2 → 1  2 → 1  1 / 0 / 0  0
+    05_external/data/pandoc/fixtures/hanging_indent.docx  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    05_external/data/pandoc/fixtures/lists_level_override.docx  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    05_external/data/pandoc/fixtures/relative_indentation_blockquotes.docx  0+2 → 0  2 → 0  2 → 0  2 / 0 / 0  0
+    05_external/data/pandoc/repo/test/docx/block_quotes.docx  1+1 → 1  2 → 1  2 → 1  1 / 0 / 0  0
+    05_external/data/pandoc/repo/test/docx/hanging_indent.docx  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    05_external/data/pandoc/repo/test/docx/lists_level_override.docx  0+1 → 0  1 → 0  1 → 0  1 / 0 / 0  0
+    05_external/data/pandoc/repo/test/docx/relative_indentation_blockquotes.docx  0+2 → 0  2 → 0  2 → 0  2 / 0 / 0  0
