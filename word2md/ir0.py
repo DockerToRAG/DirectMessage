@@ -126,6 +126,13 @@ class ParaFormat:
     `line` 을 선언한 층의 `@w:lineRule` 이고 빈 글자는 선언이 없다는 뜻이다.
     들여쓰기의 `left` · `right` 는 판마다 이름이 다른 `@w:start` · `@w:end` 를
     같은 값으로 읽는다 — 같은 원소에 둘 다 있으면 `left` · `right` 가 앞이다.
+
+    `size` 만 단위가 다르다 — 문단 스타일 사슬이 선언한 **글자 크기**
+    `w:rPr/w:sz` 이고 단위는 **반 포인트**다(`sz 24` = 12pt · twip 이 아니다).
+    `StyleRef.size` 와 같은 꼴로 합성하고 `StyleRef.format` 에만 채운다(문서
+    기본값의 크기는 `Document.default_size` 다). pStyle 이 없는 문단에서
+    `StyleRef.size` 는 비어 있고 이 값은 기본 문단 스타일의 것이다. 높이
+    추정기만 읽는다 — 판정은 `StyleRef.size` 를 읽는다 (F-151 · D-168).
     """
 
     before: Optional[int] = None       # w:spacing/@w:before
@@ -136,6 +143,7 @@ class ParaFormat:
     right: Optional[int] = None        # w:ind/@w:right (없으면 @w:end)
     first_line: Optional[int] = None   # w:ind/@w:firstLine
     hanging: Optional[int] = None      # w:ind/@w:hanging
+    size: Optional[int] = None         # w:rPr/w:sz — 반 포인트(sz 24 = 12pt)
 
 
 @dataclasses.dataclass(frozen=True)

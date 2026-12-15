@@ -144,19 +144,32 @@ def _words(text: str) -> str:
 
     **대소가 없는 글자**(`Lo` — 한글·한자·가나·타이…)만 고른다. 그리스 문자는
     `Ll`·`Lu` 이므로 걸리지 않는다 — `\\theta` 는 수식 변수다.
+
+    **덩어리 사이에 공백만 있으면 그 공백까지 한 덩어리다** (F-143). 수식
+    모드에서는 `\\text{}` 밖의 공백이 찍히지 않아 `\\text{불량} \\text{수}` 가
+    '불량수' 로 보인다. 앞 · 뒤 끝의 공백은 밖에 둔다 — 낱말 사이가 아니다.
+    공백 말고 다른 글자가 끼면 끊는다 (`\\text{검사 수}\\times \\text{단가}`).
     """
     out = []
     hold = []
+    gap = []
     for char in text:
         if unicodedata.category(char) == "Lo":
+            hold.extend(gap)
             hold.append(char)
+            gap = []
+            continue
+        if hold and char == " ":
+            gap.append(char)
             continue
         if hold:
             out.append(r"\text{%s}" % "".join(hold))
-            hold = []
+            out.extend(gap)
+            hold, gap = [], []
         out.append(char)
     if hold:
         out.append(r"\text{%s}" % "".join(hold))
+        out.extend(gap)
     return "".join(out)
 
 
@@ -235,7 +248,11 @@ def _run(node: ET.Element) -> str:
         # `\mathrm{kN}`(`:90`)을 가른다. 공백이나 비 ASCII 가 있으면 글이다 —
         # `\mathrm` 은 글 사이의 공백을 보존하지 않는다
         if " " in bare or any(ord(c) > 127 for c in bare):
-            return r"\text{%s}" % bare
+            # **글 모드 안에는 원문 글자를 넣는다** — 특수 글자만 막고 기호
+            # 표를 쓰지 않는다. `\times` 같은 기호 명령은 수식 모드에만 있어
+            # `\text{}` 안에서 오류다 (F-142)
+            words = "".join(ESCAPE.get(c, c) for c in raw).strip()
+            return r"\text{%s}" % words
         return r"\mathrm{%s}" % bare
     if style == "b" and body.strip():
         # 굵은 수식 글자. 근거: `L2_math:50` 의 `\mathbf{F} \cdot d \mathbf{r}`

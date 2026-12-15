@@ -1016,10 +1016,20 @@ def paragraph(node, pen: _Pen) -> List[ir2.Block]:
         line = ir2.Paragraph(
             inlines=tuple(_unmark(body) if quote else body),
             src=node.path)
-        # `anchor = after_text` 면 글자가 먼저다. 그 밖은 IR₀ 순서를 따른다
-        blocks = ([line] + pieces
-                  if _attr(node, "anchor") == "after_text"
-                  else pieces + [line])
+        # `anchor = after_text`(떠 있는 그림이 든 문단)면 **화면 차례**다
+        # (D-166) — 첫 글자(공백 아닌 글자)보다 앞에 놓인 그림은 글자 줄
+        # 앞, 그 밖은 글자 줄 뒤. 그림마다 가르고 글자 줄은 끊지 않는다.
+        # 차례는 IR₀ 인라인에서 읽는다 — M3 는 문단 안의 차례를 받지 않는다.
+        # 그 밖은 IR₀ 순서를 따른다
+        lead = len(pieces)
+        if _attr(node, "anchor") == "after_text":
+            lead = 0
+            for item in para.inlines:
+                if ir0.text_of(item).strip():
+                    break
+                if item in shots:
+                    lead += 1
+        blocks = pieces[:lead] + [line] + pieces[lead:]
     if quote:
         return [ir2.BlockQuote(blocks=tuple(_flat([one])), src=node.path)
                 for one in blocks]
@@ -1154,6 +1164,32 @@ def _numbered(number: str, blocks, src: str) -> List[ir2.Block]:
             + list(blocks))
 
 
+def _steady(items: List[object]) -> List[object]:
+    """번호가 첫 값에서 1씩 늘지 않는 순서 목록은 **모든 항목**을 D-137 꼴로
+    바꾼다 (D-167).
+
+    CommonMark 는 순서 목록의 **첫 번호만** 시작값으로 읽고 뒤 항목을 1씩
+    다시 매긴다. 틈(`6.` 다음 `8.`) · 되풀이 · 줄어듦이 있는 번호를 순서
+    표지로 두면 렌더러 · 파서를 거치며 바뀐다 — 그 목록은 번호를 표지가
+    아니라 항목 내용 맨 앞의 글자로 둔다. 틈 뒤 항목만 바꾸면 한 목록 안에서
+    표지 종류가 바뀌어 목록이 갈린다. 1씩 느는 목록은 시작값이 1 이
+    아니어도 그대로다 — CommonMark 가 시작값을 지킨다.
+    """
+    values = [int(entry.marker[:-1]) for entry in items
+              if isinstance(entry, ir2.ListItem)
+              and _ORDERED.fullmatch(entry.marker)]
+    if all(value == values[0] + k for k, value in enumerate(values)):
+        return items
+    out = []
+    for entry in items:
+        if (isinstance(entry, ir2.ListItem)
+                and _ORDERED.fullmatch(entry.marker)):
+            entry = dataclasses.replace(entry, marker="-", blocks=tuple(
+                _numbered(entry.marker, entry.blocks, entry.src)))
+        out.append(entry)
+    return out
+
+
 def list_node(group: tree.Group, pen: _Pen,
               notes: Dict[NoteKey, str]) -> ir2.List:
     """목록 묶음 → `List`. **표지를 고르는 자리는 여기다** — 들여쓰기는 E 다.
@@ -1172,7 +1208,6 @@ def list_node(group: tree.Group, pen: _Pen,
     `notes` 는 목록 안의 목록 아닌 묶음을 내릴 때 넘긴다 (`_member`).
     """
     items: List[object] = []
-    count = 0
     mark = "-"
     for member in group.members:
         if isinstance(member, tree.Group):
@@ -1196,30 +1231,31 @@ def list_node(group: tree.Group, pen: _Pen,
         blocks = paragraph(member, pen)
         if not blocks:
             continue
-        count += 1
         # **계산한 번호 글자를 그대로 쓴다** (S-2). Markdown 이 다시
         # 번호를 매기는 `1.` 표지를 쓰지 않는다 — `3)` 은 CommonMark 에서
-        # 시작 번호가 3 인 목록이라 값이 보존된다.
+        # 시작 번호가 3 인 목록이라 값이 보존된다. 번호가 1씩 늘지 않는
+        # 목록은 끝에서 `_steady` 가 모든 항목을 D-137 꼴로 바꾼다 (D-167).
         #
-        # 글머리표는 지금처럼 `-` 다. 번호가 없으면(라벨이 없거나 보이지
-        # 않는 번호) 세던 값으로 돌아간다
+        # 글머리표는 지금처럼 `-` 다. **번호 글자가 없으면**(라벨이 없거나
+        # 보이지 않는 번호 — `none` 수준 · 빈 `lvlText`) 순서 표지를 세어
+        # 지어내지 않는다 — 원문에 없는 번호다. 표지는 글머리표 `-` 이고
+        # 내용은 그대로다 (D-164)
         got = pen.numbers.get(member.path)
-        if member.detail != "ordered":
+        number = got.text if got is not None else ""
+        if member.detail != "ordered" or not number:
             mark = "-"
-        elif got is not None and got.text:
-            mark = got.text
+        elif _ORDERED.fullmatch(number):
+            mark = number
         else:
-            mark = "%d." % count
-        if member.detail == "ordered" and not _ORDERED.fullmatch(mark):
             # **GFM 순서 표지가 아닌 번호 글자는 내용 맨 앞에 둔다** (D-137).
             # 표지로 두면 GFM 이 목록으로 읽지 못해 평문이 된다. 표지는
             # 글머리표 `-` 이고, 이웃한 글머리 목록이면 `_alternate` 가
             # 바꾼다 (D-147)
-            blocks = _numbered(mark, blocks, member.path)
+            blocks = _numbered(number, blocks, member.path)
             mark = "-"
         items.append(ir2.ListItem(marker=mark, blocks=tuple(blocks),
                                   src=member.path))
-    return ir2.List(items=tuple(items), src=group.head)
+    return ir2.List(items=tuple(_steady(items)), src=group.head)
 
 
 # 글머리 목록의 표지. `list_node` 는 앞의 것을 쓰고, 이웃한 글머리 목록은

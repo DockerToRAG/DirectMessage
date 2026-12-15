@@ -150,14 +150,19 @@ def _size(para: ir0.Paragraph, scale: Scale,
     """실효 글자 크기 (half-point).
 
     선언 사슬은 `stats` 가 이미 통일해 뒀다 (D-31) — 런 직접 → `rStyle`
-    → `pStyle`. 전부 침묵하면 `D0` 의 `body_size` 로 내려가고, 그것도
-    없으면 `docDefaults` 다. 같은 패키지의 `_run_size` 를 그대로 쓴다 —
-    사슬을 복제하면 어긋날 자리가 생긴다.
+    → `pStyle`. 전부 침묵하면 문단 서식 층의 크기(`StyleRef.format.size` —
+    pStyle 이 없는 문단에서는 **기본 문단 스타일**의 것 · F-151 · D-168)로,
+    그것도 없으면 `D0` 의 `body_size` 로 내려가고, 그것도 없으면
+    `docDefaults` 다. 문단 스타일 사슬이 문서 기본값보다 앞이다 (D-157).
+    같은 패키지의 `_run_size` 를 그대로 쓴다 — 사슬을 복제하면 어긋날 자리가
+    생긴다.
     """
     found = (_stats._run_size(run, para) if run is not None
              else _stats.para_size(para))
     if found:
         return found
+    if para.style.format.size:
+        return para.style.format.size
     body = getattr(scale.stat, "body_size", None)
     if body:
         return body
