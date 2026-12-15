@@ -2266,6 +2266,47 @@ def probe_caption_bold() -> List[str]:
     return []
 
 
+# ── 합성 증인 ㉓ — **울타리 수식의 칸 사이는 구분 글자다** (F-127) ──────────────
+#
+# 울타리 수식(`m:d`)의 칸(`m:e`)이 둘 이상이면 그 사이에 `m:dPr/m:sepChr` 의
+# 글자를 두고, 선언이 없으면 `|` 를 둔다 (ECMA-376). `\\` 로 이으면 괄호 안에서
+# 줄이 바뀌고 인자를 가르는 글자를 잃는다. 넣는 글자와 기댓값을 **따로 글자로
+# 적는다** (AGENTS.md §6-5).
+#
+#     body[1]  `m:d` + `sepChr ","` + 칸 `a` · `b`    → `$\left( a , b \right)$`
+#     body[2]  `m:d` + `dPr` 없음 + 칸 `a` · `b`      → `$\left( a | b \right)$`
+SEP_HEAD = "머리 문단이다. 이 문서는 칸이 둘인 울타리 수식 둘을 담는다."
+SEP_OUT = (
+    "머리 문단이다. 이 문서는 칸이 둘인 울타리 수식 둘을 담는다.",
+    "쉼표 선언 $\\left( a , b \\right)$ 뒤 글자.",
+    "선언 없음 $\\left( a | b \\right)$ 뒤 글자.",
+)
+_MATH_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
+
+
+def _w_fence(sep: str) -> str:
+    """칸 `a` · `b` 의 울타리 수식. `sep` 가 있을 때만 `sepChr` 를 선언한다."""
+    prop = '<m:dPr><m:sepChr m:val="%s"/></m:dPr>' % sep if sep else ""
+    cells = "".join("<m:e><m:r><m:t>%s</m:t></m:r></m:e>" % x
+                    for x in ("a", "b"))
+    return ('<m:oMath xmlns:m="%s"><m:d>%s%s</m:d></m:oMath>'
+            % (_MATH_NS, prop, cells))
+
+
+def probe_fence_sep() -> List[str]:
+    """합성 증인 ㉓. **울타리 수식의 칸 사이를 구분 글자로 잇는가.**"""
+    body = (_w_para(SEP_HEAD)
+            + "<w:p>%s%s%s</w:p>" % (_w_run("쉼표 선언 "), _w_fence(","),
+                                     _w_run("뒤 글자."))
+            + "<w:p>%s%s%s</w:p>" % (_w_run("선언 없음 "), _w_fence(""),
+                                     _w_run("뒤 글자.")))
+    got = _body_lines(_witness_zip("fence_sep.docx", body))
+    if got != SEP_OUT:
+        return ["합성㉓ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(got), list(SEP_OUT))]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -2831,6 +2872,15 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ㉒ 통과 — 일부만 굵은 표 캡션은 안의 굵게를 풀고 `**…**` 한 "
           "번으로 감싼다")
+    note = probe_fence_sep()
+    if note:
+        print()
+        print("── 합성 증인 ㉓ (울타리 수식의 칸 사이 · F-127) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ㉓ 통과 — 울타리 수식의 칸 사이는 `sepChr` 글자 · 선언이 "
+          "없으면 `|` 다")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")
