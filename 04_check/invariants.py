@@ -2307,6 +2307,73 @@ def probe_fence_sep() -> List[str]:
     return []
 
 
+# ── 합성 증인 ㉔ — **표 칸 안 수식의 `|` 는 `\vert` · `\Vert` 다** (F-131) ─────────
+#
+# GFM 은 수식을 모르므로 칸 안 수식의 막지 않은 `|` 를 칸 경계로 읽는다 — 수식이
+# 쪼개지고 뒤 칸이 밀린다. 표 칸 안에서만 `\|` 를 `\Vert` 로, 그 밖의 `|` 를
+# `\vert` 로 찍는다 — LaTeX 에서 같은 기호다. 명령 뒤에 글자가 바로 오면 공백
+# 하나를 둔다(`A\vert B`). `\text{…}` 안은 글 모드라 `\vert` 가 오류다 — 그대로
+# 둔다(그 `|` 가 칸을 가르는 것은 이번 범위 밖 · F-131 처분). 표 밖 수식은
+# 그대로다. 넣는 글자와 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+#
+#     칸  `m:d` 울타리 `|` `|` + 칸 `x`        → `$\left\vert x \right\vert$`
+#     칸  `m:t` `A|B`                          → `$A\vert B$`
+#     칸  `m:d` `dPr` 없음 + 칸 `a` · `b`      → `$\left( a \vert b \right)$`
+#     칸  `m:d` 울타리 `‖` `‖` + 칸 `x`        → `$\left\Vert x \right\Vert$`
+#     칸  `m:r` 정체(`m:nor`) `가|나`          → `$\text{가|나}$` (그대로)
+#     밖  `m:d` 울타리 `|` `|` + 칸 `x`        → `$\left| x \right|$` (그대로)
+#
+# 앞 두 본문 행의 칸 수는 원문 열 수 2 와 같다. 셋째 본문 행은 글 모드의 `|`
+# 하나만큼 칸이 하나 많다 — 위의 범위 밖이다.
+MBAR_HEAD = "머리 문단이다. 이 문서는 표 칸 안 수식과 표 밖 수식을 담는다."
+MBAR_OUT = (
+    "머리 문단이다. 이 문서는 표 칸 안 수식과 표 밖 수식을 담는다.",
+    "| 칸 가 | 칸 나 |",
+    "| --- | --- |",
+    "| $\\left\\vert x \\right\\vert$ | $A\\vert B$ |",
+    "| $\\left( a \\vert b \\right)$ | $\\left\\Vert x \\right\\Vert$ |",
+    "| $\\text{가|나}$ | 글 모드 |",
+    "표 밖 $\\left| x \\right|$ 뒤 글자.",
+)
+
+
+def _w_math(inner: str) -> str:
+    return '<m:oMath xmlns:m="%s">%s</m:oMath>' % (_MATH_NS, inner)
+
+
+def _w_bars(mark: str) -> str:
+    """울타리 `mark` · `mark` 안에 칸 `x` 하나인 수식."""
+    return _w_math('<m:d><m:dPr><m:begChr m:val="%s"/><m:endChr m:val="%s"/>'
+                   "</m:dPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:d>"
+                   % (mark, mark))
+
+
+def probe_cell_bars() -> List[str]:
+    """합성 증인 ㉔. **표 칸 안 수식의 `|` 를 `\\vert` · `\\Vert` 로 찍는가.**"""
+    rows = (
+        (_w_para("칸 가"), _w_para("칸 나")),
+        ("<w:p>%s</w:p>" % _w_bars("|"),
+         "<w:p>%s</w:p>" % _w_math("<m:r><m:t>A|B</m:t></m:r>")),
+        ("<w:p>%s</w:p>" % _w_fence(""), "<w:p>%s</w:p>" % _w_bars("‖")),
+        ("<w:p>%s</w:p>" % _w_math("<m:r><m:rPr><m:nor/></m:rPr>"
+                                   "<m:t>가|나</m:t></m:r>"),
+         _w_para("글 모드")),
+    )
+    table = ("<w:tbl><w:tblPr/><w:tblGrid>" + '<w:gridCol w:w="2000"/>' * 2
+             + "</w:tblGrid>"
+             + "".join("<w:tr>%s%s</w:tr>" % (_w_cell(left), _w_cell(right))
+                       for left, right in rows)
+             + "</w:tbl>")
+    body = (_w_para(MBAR_HEAD) + table
+            + "<w:p>%s%s%s</w:p>" % (_w_run("표 밖 "), _w_bars("|"),
+                                     _w_run("뒤 글자.")))
+    got = _body_lines(_witness_zip("cell_bars.docx", body))
+    if got != MBAR_OUT:
+        return ["합성㉔ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(got), list(MBAR_OUT))]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -2881,6 +2948,15 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ㉓ 통과 — 울타리 수식의 칸 사이는 `sepChr` 글자 · 선언이 "
           "없으면 `|` 다")
+    note = probe_cell_bars()
+    if note:
+        print()
+        print("── 합성 증인 ㉔ (표 칸 안 수식의 `|` · F-131) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ㉔ 통과 — 표 칸 안 수식의 `|` 는 `\\vert` · `\\|` 는 "
+          "`\\Vert`(뒤에 글자면 공백 하나) · `\\text{…}` 안과 표 밖은 그대로")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")
