@@ -9,6 +9,11 @@
     *그림 1-1. 하우징 외형도*          ← 기울임 한 줄, **바로 위가 이미지**
     **표 1. 보어별 기본 사양**         ← 굵게 한 줄, **바로 아래가 GFM 표**
 
+그림 캡션은 바로 위가 **글자 문단 한 줄이고 그 위가 이미지**일 때도 읽는다
+(D-166 · Q4) — 떠 있는 그림이 첫 글자보다 앞에 놓인 대상 문단은 그림 줄 ·
+글자 줄로 나뉘어 나가므로 글자 줄이 그림과 캡션 사이에 낀다. 바로 위가 글자
+문단이 아니면 열지 않는다 (`_split_figure`).
+
 두 관문(위가 이미지 · 아래가 표)이 꼭 필요하다. 실측으로 걸러낸 것:
 
     L1_naive_spec:149  *공급 전압이 3.13 V 미만으로…*   ← 인용 안의 강조. 위가 `>` 줄
@@ -160,6 +165,28 @@ def _rows(block) -> int:
                if line.startswith("|") and not _SEPARATOR.match(line))
 
 
+# 글자 문단이 아닌 줄의 머리 — 제목 · 표 · 인용 · 그림 · 목록 · 울타리 ·
+# 수식 블록 · 쪽 표지 · 각주 정의
+_BLOCK_MARK = re.compile(r"^(?:#|\||>|!\[|[-*+]\s|\d+[.)]\s|```|~~~|\$\$|"
+                         r"\[Page_|\[\^)")
+
+
+def _split_figure(above):
+    """기울임 줄 위가 **글자 문단 한 줄 · 그 위가 이미지**인가 (D-166 · Q4).
+
+    `above` 는 `_blocks` 가 위로 끊어 낸 덩어리 열이다. 바로 위 덩어리가 한
+    줄이고 블록 표지로 시작하지 않으며 그 자신이 캡션 꼴(줄 전체 기울임 ·
+    굵게)도 아닐 때만 그 위 덩어리를 본다. 맞으면 이미지 줄의 `_IMAGE`
+    매치이고 아니면 `None` 이다.
+    """
+    if len(above) < 2 or len(above[0]) != 1:
+        return None
+    text = above[0][0]
+    if _BLOCK_MARK.match(text) or _ITALIC.match(text) or _BOLD.match(text):
+        return None
+    return _IMAGE.match(above[1][0])
+
+
 def _gold(path: str):
     """정답지의 캡션 → (종류, 대상의 성질, 대상 수).
 
@@ -183,8 +210,9 @@ def _gold(path: str):
         if match:
             above = _blocks(lines, index - 1, -1)
             top = above[0][0] if above else ""
-            image = _IMAGE.match(top)
-            if image:                       # 위가 이미지일 때만 그림 캡션이다
+            # 위가 이미지(또는 D-166 의 나뉜 대상)일 때만 그림 캡션이다
+            image = _IMAGE.match(top) or _split_figure(above)
+            if image:
                 found[_norm(match.group(1))] = (
                     "figure", os.path.splitext(image.group(2))[1], 1)
             continue
@@ -373,7 +401,8 @@ def _gold_side(path: str):
         italic = _ITALIC.match(line)
         if italic:
             above = _blocks(lines, index - 1, -1)
-            if above and above[0][0].startswith("!["):
+            if above and (above[0][0].startswith("![")
+                          or _split_figure(above)):
                 found[_norm(italic.group(1))] = "below"
     return found
 

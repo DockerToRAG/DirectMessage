@@ -206,8 +206,8 @@ def _report(case: str, golden: str, mine: str) -> int:
 
 
 CHECKS = (
-    ("L2_complex_spec", "body[64] anchor — 글자 → 그림 → 캡션",
-     ("실린더는 풋형 브래킷으로", "![그림 4. 풋형 장착 형식]",
+    ("L2_complex_spec", "body[64] anchor — 그림 → 글자 → 캡션 (D-166)",
+     ("![그림 4. 풋형 장착 형식]", "실린더는 풋형 브래킷으로",
       "*그림 4. 풋형 장착 형식*")),
     ("L2_complex_spec", "body[75] 중첩 표 6-1 과 참조 표시",
      ("(중첩 표 6-1 참조)", "**중첩 표 6-1**")),

@@ -2374,6 +2374,138 @@ def probe_cell_bars() -> List[str]:
     return []
 
 
+# ── 합성 증인 ㉕ — **떠 있는 그림은 화면 차례대로** (D-166) ────────────────────
+#
+# 떠 있는 그림(`wp:anchor`)이 든 글자 문단은 글자 줄과 그림 문단으로 나뉜다.
+# 첫 글자(공백 아닌 글자)보다 앞에 놓인 그림은 글자 줄 **앞**, 그 밖의 그림은
+# 글자 줄 **뒤**다 — 그림마다 가르고 글자 줄은 끊지 않는다. 글 흐름 안 그림만
+# 든 문단은 이 규칙 밖이다 — 그림과 글자가 한 줄이고 그림이 먼저다. 떠 있는
+# 것이 미디어 없는 도형뿐이어도 그 문단은 나뉘고, 그 안의 글 흐름 안 그림도
+# 이 규칙을 따른다. 그림을 품은 문단 사이마다 글 문단을 둔다. 빈 줄도 꼴의
+# 일부라 **본문 글 전부**를 견준다. 넣는 글자와 기댓값을 **따로 글자로
+# 적는다** (AGENTS.md §6-5).
+#
+#     body[1]  ㈎ 공백 · 떠 있는 그림 · 글자     → 그림 문단 · 글자 줄
+#     body[3]  ㈏ 글자 · 떠 있는 그림            → 글자 줄 · 그림 문단
+#     body[5]  ㈐ 떠 있는 그림 A · 글자 · B      → A · 글자 줄 · B
+#     body[7]  ㈑ 글자 · 글 흐름 안 그림          → 그림과 글자가 한 줄
+#     body[9]  ㈒ 미디어 없는 떠 있는 도형 · 글 흐름 안 그림 · 글자
+#                                               → 그림 문단 · 글자 줄
+FLOAT_IN = ("머리 문단이다. 이 문서는 떠 있는 그림이 든 글자 문단을 담는다.",
+            "앞에 그림이 놓인 문단이다.", "본문 하나.",
+            "뒤에 그림이 놓인 문단이다.", "본문 둘.",
+            "앞뒤에 그림이 놓인 문단이다.", "본문 셋.",
+            "글 흐름 안 그림이 뒤에 놓인 문단이다.", "본문 넷.",
+            "글 흐름 안 그림이 떠 있는 도형 뒤에 놓인 문단이다.",
+            "꼬리 문단이다.")
+# M3 가 싣는 표시 — 없으면 이 증인이 그 자리를 지나지 않는다
+FLOAT_ANCHOR = (("body[1]", "after_text"), ("body[3]", "after_text"),
+                ("body[5]", "after_text"), ("body[7]", ""),
+                ("body[9]", "after_text"))
+FLOAT_OUT = (
+    "머리 문단이다. 이 문서는 떠 있는 그림이 든 글자 문단을 담는다.\n"
+    "\n"
+    "![](media/img001.png)\n"
+    "\n"
+    "앞에 그림이 놓인 문단이다.\n"
+    "\n"
+    "본문 하나.\n"
+    "\n"
+    "뒤에 그림이 놓인 문단이다.\n"
+    "\n"
+    "![](media/img002.png)\n"
+    "\n"
+    "본문 둘.\n"
+    "\n"
+    "![](media/img003.png)\n"
+    "\n"
+    "앞뒤에 그림이 놓인 문단이다.\n"
+    "\n"
+    "![](media/img004.png)\n"
+    "\n"
+    "본문 셋.\n"
+    "\n"
+    "![](media/img005.png) 글 흐름 안 그림이 뒤에 놓인 문단이다.\n"
+    "\n"
+    "본문 넷.\n"
+    "\n"
+    "![](media/img006.png)\n"
+    "\n"
+    "글 흐름 안 그림이 떠 있는 도형 뒤에 놓인 문단이다.\n"
+    "\n"
+    "꼬리 문단이다.")
+
+
+def _w_float(index: int) -> str:
+    """떠 있는 그림 런 하나 — `_w_pic` 의 `wp:inline` 을 `wp:anchor` 로."""
+    return _w_pic(index).replace("wp:inline", "wp:anchor")
+
+
+def _w_shape(index: int) -> str:
+    """떠 있는 도형 런 하나 — `a:blip` 이 없어 미디어가 아니다(선 · 화살표)."""
+    return ('<w:r><w:drawing><wp:anchor %s><wp:extent cx="9525" cy="9525"/>'
+            '<wp:docPr id="%d" name="도형 %d"/><a:graphic><a:graphicData '
+            'uri="http://schemas.microsoft.com/office/word/2010/'
+            'wordprocessingShape"/></a:graphic></wp:anchor></w:drawing></w:r>'
+            % (_FIG_NS, index, index))
+
+
+def _float_doc() -> str:
+    """증인 ㉕ 의 `.docx` — 그림 관계 여섯과 그 미디어 파트를 둔다."""
+    (head, front, one, back, two, both, three, inline, four, shaped,
+     tail) = FLOAT_IN
+    body = "".join((
+        _w_para(head),                                             # body[0]
+        _w_fig_para("", _w_run(" ") + _w_float(1) + _w_run(front)),  # [1]
+        _w_para(one),                                              # body[2]
+        _w_fig_para("", _w_run(back) + _w_float(2)),               # body[3]
+        _w_para(two),                                              # body[4]
+        _w_fig_para("", _w_float(3) + _w_run(both) + _w_float(4)),   # [5]
+        _w_para(three),                                            # body[6]
+        _w_fig_para("", _w_run(inline) + _w_pic(5)),               # body[7]
+        _w_para(four),                                             # body[8]
+        _w_fig_para("", _w_shape(7) + _w_pic(6) + _w_run(shaped)),   # [9]
+        _w_para(tail),                                             # body[10]
+    ))
+    rels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/'
+            'package/2006/relationships">' + "".join(
+                '<Relationship Id="rFig%d" Type="%simage" '
+                'Target="media/image%d.png"/>' % (index, _NOTE_REL, index)
+                for index in range(1, 7)) + "</Relationships>")
+    path = os.path.join(_scratch(), "float.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", EMIT_TYPES)
+        zf.writestr("_rels/.rels", EMIT_RELS)
+        zf.writestr("word/_rels/document.xml.rels", rels)
+        zf.writestr("word/document.xml", EMIT_HEAD + body + EMIT_TAIL)
+        for index in range(1, 7):
+            zf.writestr("word/media/image%d.png" % index,
+                        b"\x89PNG\r\n\x1a\n" + bytes([index]))
+    return path
+
+
+def probe_float() -> List[str]:
+    """합성 증인 ㉕. **떠 있는 그림이 화면 차례대로 나가는가** (D-166)."""
+    path = _float_doc()
+    doc = parse.parse(path)
+    out = pipeline.run(doc)
+    done = materialize.apply(out.refined, out.tables, walk.tables(doc),
+                             pages=out.pages1)
+    nodes = {node.path: node for node in done.nodes}
+    bad = []
+    for where, want in FLOAT_ANCHOR:
+        node = nodes.get(where)
+        got = dict(node.attrs).get("anchor", "") if node is not None else None
+        if got != want:
+            bad.append("합성㉕ 표시 — %s 의 anchor 가 %r 다 (기대 %r) — 아니면 "
+                       "이 증인이 그 자리를 지나지 않는다" % (where, got, want))
+    got = _body_text(path)
+    if got != FLOAT_OUT:
+        bad.append("합성㉕ 출력 — 본문 글이 %r 다 (기대 %r)" % (got, FLOAT_OUT))
+    return bad
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -2957,6 +3089,16 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ㉔ 통과 — 표 칸 안 수식의 `|` 는 `\\vert` · `\\|` 는 "
           "`\\Vert`(뒤에 글자면 공백 하나) · `\\text{…}` 안과 표 밖은 그대로")
+    note = probe_float()
+    if note:
+        print()
+        print("── 합성 증인 ㉕ (떠 있는 그림의 자리 · D-166) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ㉕ 통과 — 떠 있는 그림은 첫 글자보다 앞이면 글자 줄 앞 · "
+          "그 밖은 뒤(그림마다) · 글 흐름 안 그림은 글자와 한 줄 · 떠 있는 "
+          "도형이 든 문단의 글 흐름 안 그림도 화면 차례")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

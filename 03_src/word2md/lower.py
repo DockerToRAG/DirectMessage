@@ -1016,10 +1016,20 @@ def paragraph(node, pen: _Pen) -> List[ir2.Block]:
         line = ir2.Paragraph(
             inlines=tuple(_unmark(body) if quote else body),
             src=node.path)
-        # `anchor = after_text` 면 글자가 먼저다. 그 밖은 IR₀ 순서를 따른다
-        blocks = ([line] + pieces
-                  if _attr(node, "anchor") == "after_text"
-                  else pieces + [line])
+        # `anchor = after_text`(떠 있는 그림이 든 문단)면 **화면 차례**다
+        # (D-166) — 첫 글자(공백 아닌 글자)보다 앞에 놓인 그림은 글자 줄
+        # 앞, 그 밖은 글자 줄 뒤. 그림마다 가르고 글자 줄은 끊지 않는다.
+        # 차례는 IR₀ 인라인에서 읽는다 — M3 는 문단 안의 차례를 받지 않는다.
+        # 그 밖은 IR₀ 순서를 따른다
+        lead = len(pieces)
+        if _attr(node, "anchor") == "after_text":
+            lead = 0
+            for item in para.inlines:
+                if ir0.text_of(item).strip():
+                    break
+                if item in shots:
+                    lead += 1
+        blocks = pieces[:lead] + [line] + pieces[lead:]
     if quote:
         return [ir2.BlockQuote(blocks=tuple(_flat([one])), src=node.path)
                 for one in blocks]
