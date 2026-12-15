@@ -2672,6 +2672,48 @@ def probe_plain_text() -> List[str]:
     return []
 
 
+# ── 합성 증인 ㉙ — **공백으로만 떨어진 글 낱말은 `\text{}` 하나로** (F-143) ───────
+#
+# 선언이 없는 런(맨 런 — 수식 모드)의 대소 없는 글자(`Lo`) 덩어리는
+# `\text{…}` 로 싼다 (D-21). 덩어리 사이에 **공백만** 있으면 그 공백까지 한
+# `\text{…}` 에 넣는다 — 수식 모드에서는 `\text{}` 밖의 공백이 찍히지 않아
+# `\text{불량} \text{수}` 가 '불량수' 로 보인다. 앞 · 뒤 끝의 공백은 밖에 둔다.
+# 공백 말고 다른 글자(연산자 · 숫자 · 라틴)가 끼면 끊는다. 넣는 글자와
+# 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+#
+#     맨 런 `불량 수`               → `$\text{불량 수}$`
+#     맨 런 `검사 수×단가`          → `$\text{검사 수}\times \text{단가}$`
+#     맨 런 `가동 시간 - 정지 시간` → `$\text{가동 시간} - \text{정지 시간}$`
+#     맨 런 `최대`                  → `$\text{최대}$` (그대로)
+BARE_HEAD = "머리 문단이다. 이 문서는 맨 런의 한글 낱말을 담는다."
+BARE_IN = (("합침 ", "불량 수"),
+           ("끊음 ", "검사 수×단가"),
+           ("둘 ", "가동 시간 - 정지 시간"),
+           ("한 낱말 ", "최대"))
+BARE_OUT = (
+    "머리 문단이다. 이 문서는 맨 런의 한글 낱말을 담는다.",
+    "합침 $\\text{불량 수}$ 뒤 글자.",
+    "끊음 $\\text{검사 수}\\times \\text{단가}$ 뒤 글자.",
+    "둘 $\\text{가동 시간} - \\text{정지 시간}$ 뒤 글자.",
+    "한 낱말 $\\text{최대}$ 뒤 글자.",
+)
+
+
+def probe_bare_words() -> List[str]:
+    """합성 증인 ㉙. **맨 런의 글 낱말 사이가 공백뿐이면 `\\text{…}` 하나인가**
+    (F-143) — 다른 글자가 끼면 끊는가 · 끝의 공백은 밖인가."""
+    body = _w_para(BARE_HEAD) + "".join(
+        "<w:p>%s%s%s</w:p>" % (
+            _w_run(lead), _w_math("<m:r><m:t>%s</m:t></m:r>" % text),
+            _w_run("뒤 글자."))
+        for lead, text in BARE_IN)
+    got = _body_lines(_witness_zip("bare_words.docx", body))
+    if got != BARE_OUT:
+        return ["합성㉙ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(got), list(BARE_OUT))]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -3292,6 +3334,16 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ㉘ 통과 — 정체 런의 `\\text{…}` 안은 원문 글자에 막음만"
           "(`×` 그대로 · `\\%`) · `\\mathrm{…}` 갈래와 맨 런의 `\\times` 는 그대로")
+    note = probe_bare_words()
+    if note:
+        print()
+        print("── 합성 증인 ㉙ (맨 런의 글 낱말 · F-143) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ㉙ 통과 — 맨 런의 글 낱말 사이가 공백뿐이면 "
+          "`\\text{불량 수}` 하나 · 연산자가 끼면 끊음 · 끝의 공백은 밖 · "
+          "한 낱말은 그대로")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")
