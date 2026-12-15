@@ -1,0 +1,56 @@
+# Q-148 · Word 번호 오라클 탐침 — 합성 문서 둘을 이 맥의 Word 16.107 로 읽은 목록 번호 (2026-12-15 · 감독)
+# 도구: 05_external/tools/q148_probe1_gen.py · q148_probe2_gen.py(합성 문서) · q148_word_numbers.applescript(읽기) · q148_blank_census.py(코퍼스 셈)
+# 변환기는 제품 263e4be. "같음" 은 Word 와 변환기의 번호 글자가 같다는 뜻이다.
+
+## 1. 번호 꼴 (numFmt) — lvlText "%1." · 시작값은 @ 뒤
+koreanDigital              Word 일. 이. 삼. 사. 오. 육. 칠. 팔. 구. 일영. 일일. 일이.          변환기 1. … 12.   다름
+koreanCounting             Word 일. 이. 삼. 사. 오. 육. 칠. 팔. 구. 십. 십일. 십이.            변환기 1. … 12.   다름
+koreanLegal                Word 하나. 둘. 셋. 넷. 다섯. 여섯. 일곱. 여덟. 아홉. 열. 열하나. 열둘.  변환기 1. … 12.   다름
+koreanDigital2             Word 一. 二. 三. 四. 五. 六. 七. 八. 九. 一零. 一一. 一二.          변환기 1. … 12.   다름
+ideographDigital           Word 一. 二. 三. 四. 五. 六. 七. 八. 九. 一〇. 一一. 一二.          변환기 1. … 12.   다름
+chineseCounting            Word 一. 二. 三. 四. 五. 六. 七. 八. 九. 十. 十一. 十二.            변환기 1. … 12.   다름
+japaneseCounting           Word 一. 二. 三. 四. 五. 六. 七. 八. 九. 十. 十一. 十二.            변환기 1. … 12.   다름
+ordinal                    Word 1st. 2nd. 3rd. 4th.                                        변환기 1. 2. 3. 4. 다름
+cardinalText               Word One. Two. Three. Four.                                     변환기 1. 2. 3. 4. 다름
+ordinalText                Word First. Second. Third. Fourth.                              변환기 1. 2. 3. 4. 다름
+decimalFullWidth@8         Word ８. ９. １０. １１.                                          변환기 8. 9. 10. 11. 다름
+decimalEnclosedFullstop    Word ⒈. ⒉. ⒊. ⒋.                                                변환기 1. 2. 3. 4. 다름
+decimalEnclosedParen       Word ⑴. ⑵. ⑶. ⑷.                                                변환기 1. 2. 3. 4. 다름
+ganada@13                  Word 파. 하. 가. 나.                                             변환기 파. 하. 가가. 가나.  다름 (15번째에서 처음으로 돌아간다)
+chosung@13                 Word ㅍ. ㅎ. ㄱ. ㄴ.                                             변환기 ㅍ. ㅎ. ㄱㄱ. ㄱㄴ.  다름 (같다)
+decimalEnclosedCircle@19   Word ⑲. ⑳. 21. 22.                                             같음
+upperLetter@25             Word Y. Z. AA. BB.                                              변환기 Y. Z. AA. AB.  다름 (27번째부터 같은 글자를 되풀이한다 — AA BB CC)
+decimalZero@8              Word 08. 09. 10. 11.                                            같음
+ideographTraditional       Word 甲. 乙. 丙. 丁.                                             변환기 1. 2. 3. 4. 다름
+iroha                      Word ｲ. ﾛ. ﾊ. ﾆ.                                                변환기 1. 2. 3. 4. 다름
+aiueo                      Word ｱ. ｲ. ｳ. ｴ.                                                변환기 1. 2. 3. 4. 다름
+hex@9                      Word 9. A. B. C.                                                변환기 9. 10. 11. 12. 다름
+lowerRoman@38              Word xxxviii. xxxix. xl.                                        같음
+upperRoman@3998            Word MMMCMXCVIII. MMMCMXCIX. MMMM.                              같음
+
+## 2. 글상자 — 본문 a · [상자 1: b c] · 본문 d · [상자 2: e(수준 0) f(수준 1)] · 본문 g
+Word    본문 a=1. d=2. g=3.   글상자 b=1. c=2. e=3. f=3.1.
+변환기  a=1. b=2. c=3. d=4. e=5. f=5.1. g=6.
+→ Word 는 본문과 글상자를 따로 세고, **글상자끼리는 이어서 센다**(상자 2 가 상자 1 뒤를 잇는다)
+
+## 3. 글자 없는 번호 문단 — 앞 항목 a · 그 문단 · 뒤 항목 b (Word 가 뒤 항목에 준 번호)
+직접 numPr · 그냥 빈 문단          Word b=3.  (센다)      변환기 b=2.
+빈 문단 · 문단표 숨김               Word b=2.  (세지 않는다) 변환기 b=2.
+쪽 나눔만                         Word b=3.  (센다)      변환기 b=2.
+책갈피만                          Word b=3.  (센다)      변환기 b=2.
+공백만                            Word b=3.  (센다)      변환기 b=2.
+탭만                              Word b=3.  (센다)      변환기 b=2.
+스타일에서 온 번호 · 그냥 빈 문단     Word b=3.  (센다)      변환기 b=2.
+구역 나눔만 든 빈 문단(직접)         Word b=2.  (세지 않는다) 변환기 b=2.
+구역 나눔만 든 빈 문단(스타일)       Word b=2.  (세지 않는다) 변환기 b=2.
+글자 있는 구역 나눔 문단            Word 1. 2. 3. (보통대로)  변환기 같음
+표 칸 안 빈 번호 문단               Word a=1. 빈=2. b=3. 표 뒤 c=4. (센다) 변환기 같음 — D-106 이 Word 로 확인됐다
+글자 있음 · 문단표만 숨김            Word a=1. b=2. (c 는 b 와 한 줄) d=4. 변환기 같음(번호)
+문단 전체 숨김                     Word a=1. c=2. (세지 않는다) 변환기 b=2. c=3.
+
+→ Word 의 규칙: 글자 없는 번호 문단도 **센다.** 세지 않는 것은 둘뿐이다 — **구역 나눔만 든 빈 문단** · **숨긴 문단**(숨김 글자 표시가 꺼졌을 때)
+
+## 4. 코퍼스의 글자 없는 번호 문단 (453경로 · q148_blank_census.py)
+표 안 · 그냥 빈 문단 355 (7문서 — 직접 276 · 스타일 79)
+표 밖 · 구역 나눔 12 (4문서)   ← D-102 의 근거 문서 dtf_annual 의 표 밖 9 는 모두 이 꼴이다
+표 밖 · 그냥 빈 문단 3 (2문서) · 표 밖 · 쪽 나눔만 4 (3문서)   ← Word 는 세고 변환기는 세지 않는다
