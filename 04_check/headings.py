@@ -125,6 +125,19 @@ D1 을 준다 — 없으면 바로 뒤의 같은 눈금 후보가 D1 을 끊거�
            `2.` 의 D3 를 끊지 않는다
     이어짐 `155.6—Conditions` 다음 `155.7—Visa period` → D3 로 확정 (D1 없음)
 
+## 증인 — **D-168 보탬** (기본 문단 스타일의 글자 크기 · F-155)
+
+기본 문단 스타일(`w:default="1"`)은 스타일을 가리키지 않는 문단과 styles.xml 에
+없는 스타일을 가리키는 문단에 걸린다 — 그 문단의 크기는 그 스타일 사슬의 `sz`
+다. 알려진 스타일을 가리키는 문단은 그 스타일의 사슬만 보고, 사슬이 크기를
+말하지 않으면 문서 기본값(`docDefaults`)이다. 문서 둘이 같은 styles.xml 을 쓴다
+— 문서 기본값 `sz` 22 · 기본 문단 스타일 `sz` 32 · 크기 없는 알려진 스타일.
+
+    본문   스타일 없는 긴 문단 → D0 본문 크기가 기본 문단 스타일의 크기 ·
+           그보다 작은 짧은 줄은 제목이 아니다
+    제목   pStyle 없음 · 없는 스타일 → 기본 문단 스타일의 크기로 제목 ·
+           크기 없는 알려진 스타일 → 문서 기본값이라 제목이 아니다
+
 사용법:
 
     PYTHONPATH=03_src python3 04_check/headings.py
@@ -1928,6 +1941,104 @@ def check_empty(bad: list) -> None:
                    % (list(weak), list(EMPTY_WEAK_LINES)))
 
 
+# ── D-168 보탬 증인의 기댓값. **글자로 적는다** (AGENTS §6.5 · F-155) ───────
+#
+# 두 문서가 같은 styles.xml(`STYLES_DEFAULT`)을 쓴다 — 문서 기본값 `sz` 22 ·
+# 기본 문단 스타일 `Normal` `sz` 32 · 사슬이 크기를 말하지 않는 알려진 스타일
+# `Plain`(`basedOn` 없음). 크기는 `stats.para_size` 가 읽은 값이다 — D0 와 제목
+# 판정이 함께 읽는 자리다.
+#
+# 본문 문서 (`_default_body_doc`). 긴 문단은 스타일을 가리키지 않으므로 그
+# 크기가 기본 문단 스타일의 32 이고 D0 의 본문 크기도 32 다.
+#     body[8]   `가 작은 짧은 줄` 직접 sz 28  → 아님 — 본문보다 작다
+#     body[10]  `나 큰 짧은 줄` 직접 sz 40    → 확정 — 본문보다 크고 뒤의 본문이 D1
+# 제목 문서 (`_default_head_doc`). 긴 문단은 `Plain` 이므로 크기가 없고 D0 는
+# 문서 기본값 22 로 본다.
+#     body[8]   `가 기본 스타일 줄` pStyle 없음          → 확정 — 크기 32
+#     body[10]  `나 없는 스타일 줄` 없는 스타일 `Missing` → 확정 — 크기 32
+#     body[12]  `다 알려진 스타일 줄` `Plain`            → 아님 — 크기 없음
+# body[8] 과 body[10] 은 같은 꼴(번호 없음 · 32)이고 수준도 같다
+DEFAULT_BODY_SIZE = 32
+DEFAULT_BODY_HEADINGS = (("body[10]", 1, "inferred"),)
+DEFAULT_HEAD_BODY_SIZE = 22
+DEFAULT_HEAD_HEADINGS = (("body[8]", 1, "inferred"),
+                         ("body[10]", 1, "inferred"))
+DEFAULT_HEAD_SIZES = (("body[8]", 32), ("body[10]", 32), ("body[12]", None))
+STYLES_DEFAULT = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                  '<w:styles xmlns:w="http://schemas.openxmlformats.org/'
+                  'wordprocessingml/2006/main">'
+                  '<w:docDefaults><w:rPrDefault><w:rPr>'
+                  '<w:sz w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults>'
+                  '<w:style w:type="paragraph" w:default="1" '
+                  'w:styleId="Normal"><w:name w:val="Normal"/>'
+                  '<w:rPr><w:sz w:val="32"/></w:rPr></w:style>'
+                  '<w:style w:type="paragraph" w:styleId="Plain">'
+                  '<w:name w:val="Plain"/></w:style></w:styles>')
+
+
+def _default_body_doc() -> str:
+    """D-168 보탬 본문 증인. 스타일 없는 긴 문단 열하나가 본문 크기를 정한다."""
+    body = "".join(
+        [_para(LONG) for _ in range(8)]                           # body[0..7]
+        + [
+            _para("가 작은 짧은 줄", size=28),                       # body[8]
+            _para(LONG),                                           # body[9]
+            _para("나 큰 짧은 줄", size=40),                         # body[10]
+            _para(LONG),                                           # body[11]
+        ])
+    return _write("default_body.docx", body, STYLES_DEFAULT)
+
+
+def _default_head_doc() -> str:
+    """D-168 보탬 제목 증인. `Plain` 긴 문단 열하나가 본문 크기를 정한다."""
+    body = "".join(
+        [_para(LONG, style="Plain") for _ in range(8)]            # body[0..7]
+        + [
+            _para("가 기본 스타일 줄"),                              # body[8]
+            _para(LONG, style="Plain"),                            # body[9]
+            _para("나 없는 스타일 줄", style="Missing"),              # body[10]
+            _para(LONG, style="Plain"),                            # body[11]
+            _para("다 알려진 스타일 줄", style="Plain"),              # body[12]
+            _para(LONG, style="Plain"),                            # body[13]
+        ])
+    return _write("default_head.docx", body, STYLES_DEFAULT)
+
+
+def check_default_size(bad: list) -> None:
+    """D-168 보탬 — D0 · 제목 판정도 기본 문단 스타일의 크기를 읽는다 (F-155)."""
+    print()
+    print("## 증인 — D-168 보탬 (기본 문단 스타일의 글자 크기 · F-155)")
+    labels = pipeline.run(parse.parse(_default_body_doc()))
+    size = labels.stats.body_size
+    got = _heads(labels)
+    print("   본문 문서  D0 body_size=%s  제목 %s" % (size, list(got)))
+    if size != DEFAULT_BODY_SIZE:
+        bad.append("D-168 보탬 본문 증인 — D0 본문 크기가 %s 다 (기대 %s)"
+                   % (size, DEFAULT_BODY_SIZE))
+    if got != DEFAULT_BODY_HEADINGS:
+        bad.append("D-168 보탬 본문 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(DEFAULT_BODY_HEADINGS)))
+
+    doc = parse.parse(_default_head_doc())
+    labels = pipeline.run(doc)
+    size = labels.stats.body_size
+    got = _heads(labels)
+    paras = {site.path: site.para for site in walk.paragraphs(doc)}
+    sizes = tuple((path, stats.para_size(paras[path]) if path in paras
+                   else "-") for path, _ in DEFAULT_HEAD_SIZES)
+    print("   제목 문서  D0 body_size=%s  제목 %s" % (size, list(got)))
+    print("   제목 문서  크기 %s" % (list(sizes),))
+    if size != DEFAULT_HEAD_BODY_SIZE:
+        bad.append("D-168 보탬 제목 증인 — D0 본문 크기가 %s 다 (기대 %s)"
+                   % (size, DEFAULT_HEAD_BODY_SIZE))
+    if sizes != DEFAULT_HEAD_SIZES:
+        bad.append("D-168 보탬 제목 증인 — 문단 크기가 %s 다 (기대 %s)"
+                   % (list(sizes), list(DEFAULT_HEAD_SIZES)))
+    if got != DEFAULT_HEAD_HEADINGS:
+        bad.append("D-168 보탬 제목 증인 — 제목이 %s 다 (기대 %s)"
+                   % (list(got), list(DEFAULT_HEAD_HEADINGS)))
+
+
 def main() -> int:
     rows = []
     for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
@@ -1986,6 +2097,7 @@ def main() -> int:
     check_dash(bad)
     check_joins(bad)
     check_empty(bad)
+    check_default_size(bad)
     if bad:
         print()
         for line in bad:

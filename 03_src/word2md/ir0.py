@@ -129,10 +129,11 @@ class ParaFormat:
 
     `size` 만 단위가 다르다 — 문단 스타일 사슬이 선언한 **글자 크기**
     `w:rPr/w:sz` 이고 단위는 **반 포인트**다(`sz 24` = 12pt · twip 이 아니다).
-    `StyleRef.size` 와 같은 꼴로 합성하고 `StyleRef.format` 에만 채운다(문서
-    기본값의 크기는 `Document.default_size` 다). pStyle 이 없는 문단에서
-    `StyleRef.size` 는 비어 있고 이 값은 기본 문단 스타일의 것이다. 높이
-    추정기만 읽는다 — 판정은 `StyleRef.size` 를 읽는다 (F-151 · D-168).
+    `StyleRef.format` 에만 채운다(문서 기본값의 크기는 `Document.default_size`
+    다). 같은 문단의 `StyleRef.size` 와 같은 사슬에서 온 같은 값이다 — pStyle
+    이 없거나 styles.xml 에 없는 스타일을 가리키는 문단에서는 둘 다 기본 문단
+    스타일의 것이다. 높이 추정기는 이 칸을, 판정(D0 · 제목)은 `StyleRef.size`
+    를 읽는다 (F-151 · D-168 · 보탬 F-155).
     """
 
     before: Optional[int] = None       # w:spacing/@w:before
@@ -170,6 +171,9 @@ class StyleRef:
     outline: Optional[int] = None  # 스타일이 준 w:outlineLvl
     # **실효 글자 크기** (half-point). 스타일 선언이 없으면 `docDefaults` 다.
     # 문단·런이 직접 선언한 `rPr/sz` 가 더 가까우므로 그쪽이 이긴다.
+    # 문단의 스타일이면 pStyle 이 없거나 styles.xml 에 없는 스타일을 가리킬
+    # 때 **기본 문단 스타일**의 사슬 값이다 — `format.size` 와 같다 (D-168
+    # 보탬 · F-155)
     size: Optional[int] = None
     # 같은 규칙으로 합성한 굵게와 문단 앞 간격. 문단·런의 직접 선언이 이긴다.
     bold: Optional[bool] = None
@@ -191,8 +195,9 @@ class StyleRef:
     #
     # pStyle 이 없거나 styles.xml 에 없는 스타일을 가리키면 **기본 문단
     # 스타일**(`w:type="paragraph" w:default="1"`)의 사슬 값이다 — Word 가 그
-    # 문단에 거는 스타일이다. `space_before` 는 그 자리에서 **지금처럼 비어
-    # 있다** — 판정(D0 · 제목)이 읽는 값이고 이 결정의 범위가 아니다. 그래서
+    # 문단에 거는 스타일이다. 글자 크기는 `size` 에도 같은 값을 싣지만(D-168
+    # 보탬 · F-155) `space_before` 는 그 자리에서 **지금처럼 비어 있다** —
+    # 판정(D0 · 제목)이 읽는 값이고 이 결정의 범위가 아니다. 그래서
     # `format.before` 와 다를 수 있다
     format: ParaFormat = ParaFormat()
     # 이 문단에 걸린 스타일이 **기본 문단 스타일**인가 — pStyle 이 없거나, 없는

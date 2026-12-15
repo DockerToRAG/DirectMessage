@@ -554,8 +554,9 @@ def _ref(ident: str) -> ir0.StyleRef:
 def _format(found) -> ir0.ParaFormat:
     """`styles.Style` 의 서식 필드를 IR₀ 의 `ParaFormat` 으로 (D-157).
 
-    글자 크기(`size`)도 함께 싣는다 — 높이 추정기가 읽는 자리다. `StyleRef.size`
-    는 판정이 읽으므로 pStyle 없는 문단에서 비어 있는 그대로 둔다 (F-151 · D-168).
+    글자 크기(`size`)도 함께 싣는다 — 높이 추정기가 읽는 자리다. 판정(D0 ·
+    제목)이 읽는 `StyleRef.size` 에는 `_para_ref` 가 같은 사슬의 값을 싣는다
+    (F-151 · D-168 · 보탬 F-155).
     """
     return ir0.ParaFormat(before=found.space_before, after=found.space_after,
                           line=found.line, line_rule=found.line_rule,
@@ -569,15 +570,23 @@ def _para_ref(ident: str) -> ir0.StyleRef:
 
     pStyle 이 없거나 styles.xml 에 없는 스타일을 가리키면 그 값은 **기본 문단
     스타일**(`w:default` 가 켜진 첫 문단 스타일)의 사슬에서 온다 — Word 가 그
-    문단에 거는 스타일이다. **`_ref` 의 다른 필드는 그대로 둔다** — `name` ·
-    `size` · `space_before` 는 판정(D0 · 제목)이 읽고, 그 값을 바꾸는 것은 이
-    결정의 범위가 아니다.
+    문단에 거는 스타일이다.
+
+    **글자 크기 `size` 는 `format.size` 와 같은 사슬에서 채운다** (D-168 보탬 ·
+    F-155) — 한 문단의 크기가 판정(D0 · 제목)과 높이 추정기에서 갈리지 않게
+    한다. 바뀌는 것은 기본 문단 스타일로 떨어지는 갈래뿐이다. 알려진 스타일을
+    가리키는 문단은 `_ref` 가 이미 그 스타일의 사슬에서 채웠다 — 사슬이 크기를
+    말하지 않으면 Word 는 문서 기본값을 쓰고 기본 문단 스타일을 걸지 않는다.
+
+    **`_ref` 의 다른 필드는 그대로 둔다** — `name` · `bold` · `space_before` 는
+    판정이 읽고, 그 값을 바꾸는 것은 이 결정의 범위가 아니다.
     """
     ref = _ref(ident)
     own = ident if _STYLES.known(ident) else _STYLES.default_para
     if not own:
         return ref
-    return dataclasses.replace(ref, format=_format(_STYLES.resolve(own)),
+    found = _STYLES.resolve(own)
+    return dataclasses.replace(ref, size=found.size, format=_format(found),
                                default=own == _STYLES.default_para)
 
 
