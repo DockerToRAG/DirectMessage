@@ -26,6 +26,7 @@
 | ⑪ | `w:startOverride` 선언은 **그 실례를 처음 쓰는 문단에서** 쓰인다 — 뒤 문단에서 다시 쓰이지 않는다 | 아래에 따로 적는다 — 근거는 **문서 자신의 `TOC` 결과 캐시**다 (F-58) |
 | ⑫ | **표 칸 안**의 글자 없는 번호 문단은 **깊은 수준도 다시 시작시킨다** — ⑧ 의 표 칸 안 짝 | 아래에 따로 적는다 — **외부 오라클이 없다** (F-57) |
 | ⑬ | **수식만 든** 번호 문단은 글자 있는 문단이다 — 번호를 받고 카운터를 올린다 | 아래에 따로 적는다 — 근거는 사용자 시험 문서의 참고 출력이다 (F-128) |
+| ⑭ | **건너뛴 수준은 시작값으로 센다** — 깊은 수준이 먼저 나오면 그보다 얕은 빈 수준이 시작값으로 카운터에 적힌다 | 아래에 따로 적는다 — 근거는 **Word 가 찍은 번호**다 (D-162 · F-135) |
 
 ②③ 은 **고친 규칙이 넘치지 않는지**를 지킨다. ③ 은 카운터를
 `abstractNumId` 마다 두는 규칙 **하나만으로는** 초록이 되지 않는다 —
@@ -266,6 +267,57 @@
 **근거는 사용자 시험 문서의 참고 출력이다** — `00_test/수식혼합_시험문서.expected.md`
 6절이 수식 하나뿐인 항목을 `3.` 으로, 그 아래 하위 항목을 `3.1.` 로 적는다.
 
+### ⑭ 는 **건너뛴 수준**을 묻는다 (D-162 · F-135)
+
+깊은 수준의 문단이 먼저 나오면, 그보다 얕은 수준 가운데 **지금 값이 없는**
+수준은 건너뛴 것이다. 고치기 전에는 그 수준을 `w:start` 로 **보여 주기만**
+하고 카운터에 적지 않아, 뒤에 그 수준의 문단이 오면 다시 시작값이었다
+(F-135). Word 는 건너뛴 수준을 시작값으로 **쓴 것으로** 센다 — 뒤에 오는
+그 수준의 문단은 시작값 + 1 이다.
+
+**기댓값은 Word 가 찍은 글자다.** 사용자 시험 문서 `자동번호_시험문서` 를
+Word 로 열어 목록 번호를 읽은 대조표
+(`05_external/results/Q148_word_numbers.tsv`)의 Word 칸에서 옮겼다. 제품을
+돌려 나온 글자를 옮긴 것이 아니다 (§6.5). ㈏ 는 그 문서의 여섯 줄 그대로이고,
+㈎㈐㈑ 는 **건너뛰는 자리부터**가 그 문서의 줄이다 — 그 앞의 줄은 짜임을
+줄이느라 그 문서와 다르다 (사이에 낀 다른 수준을 뺐고, ㈑ 의 수준 0 은
+십진수로 바꿨다).
+
+| | 수준 차례 · 정의 | 라벨 | 대조표의 어느 줄인가 |
+|---|---|---|---|
+| ㈎ | 0 · 0 · 0 · 2 · 1 — `%1.` · `%1.%2.` · `%1.%2.%3.` | `1.` `2.` `3.` `3.1.1.` **`3.2.`** | N01k–m 의 `3.` → `3.1.1.` → `3.2.` |
+| ㈏ | 2 · 2 · 1 · 2 · 0 · 2 — ㈎ 와 같은 정의 | `1.1.1.` `1.1.2.` **`1.2.`** **`1.2.1.`** **`2.`** **`2.1.1.`** | N09a–f 여섯 줄 그대로 |
+| ㈐ | 0 · 0 · 2 · 1 — `제%1장` · `제%2절` · `제%3조` · 번호가 **문단 스타일에서** 온다 | `제1장` `제2장` `제1조` **`제2절`** | N27g–i 의 `제2장` → `제1조` → `제2절` |
+| ㈑ | 0 · 7 · 1 · 3 — 수준 1 `ganada` `%2.` · 수준 3 `decimalEnclosedCircle` `%4` · 수준 7 `%1-%8` | `1.` `1-1` **`나.`** `①` | N17l–o 의 `02.` → `02-1` → `나.` → `①` |
+
+굵은 글자가 **건너뛴 수준을 센 지문**이다. 짜임이 넷인 까닭:
+
+- ㈎ 얕은 수준이 오른 뒤 **한 수준**을 건너뛴다
+- ㈏ **처음부터** 깊은 수준이다 — 두 수준을 함께 건너뛰고, 건너뛴 수준이
+  뒤에 하나씩 온다. 수준 0 이 온 뒤에 다시 건너뛴다
+- ㈐ 깊은 수준의 `lvlText` 가 건너뛴 수준을 **가리키지 않는다** (`제%3조` 에
+  `%2` 가 없다). 그래도 센다 — 세는 것은 **수준**이고 `%n` 이 아니다
+- ㈑ **여섯 수준**을 함께 건너뛴다. 수준 7 의 `%1-%8` 도 수준 1 을 가리키지
+  않는다. 수준 1 이 온 뒤의 수준 3 은 **다시 시작해** `①` 이다 — 건너뛰며
+  적힌 값도 얕은 수준이 오르면 다른 깊은 수준과 함께 지워진다
+
+**무엇을 잡는가** — 제품 사본의 셈을 아래처럼 바꿔 돌려 본 것이다.
+
+| 틀린 쪽 | 어긋나는 짜임 |
+|---|---|
+| 건너뛴 수준을 **적지 않는다** (F-135 앞) | 넷 다 — ㈎ 끝이 `3.1.` · ㈏ 뒤 넷이 `1.1.` `1.1.1.` `1.` `1.1.1.` · ㈐ 끝이 `제1절` · ㈑ 셋째가 `가.` |
+| `lvlText` 의 `%n` 이 **가리키는 수준만** 적는다 | ㈐ · ㈑ — ㈎㈏ 는 깊은 수준이 앞 수준을 모두 가리켜서 지나간다 |
+| **바로 위 수준 하나만** 적는다 | ㈑ — ㈎㈏㈐ 는 지나간다 |
+| 시작값이 아니라 **0 을 적는다** | 넷 다 (㈎ 가 `3.0.1.` `3.1.`) · ② 도 |
+
+**⑭ 가 가르지 못하는 갈래 둘.** 둘 다 넣어 돌려도 이 검사는 초록이다 —
+짜임에 그런 문단이 없고, Word 가 그 자리에 찍는 번호를 아직 읽지 않았다.
+
+- **표 칸 안의 글자 없는 번호 문단**이 건너뛴 수준을 적는가 — 제품은
+  적는다 (그 문단은 번호 문단과 똑같이 센다 · D-106)
+- **글머리 수준의 문단**이 건너뛴 수준을 적는가 — 제품은 꼴을 가르지 않고
+  적는다
+
 ### ⑦⑧ 의 "글자가 없다"
 
 **런 글자를 이어 붙인 평문에 공백 아닌 글자가 하나도 없는 것**이다
@@ -355,6 +407,19 @@ CELL_DEEP = ("1.", "1.1", "2.1")
 # 문단이 `3.` 을 받고 카운터를 올린다. 그래서 하위 항목이 `2.1.` 이 아니라
 # `3.1.` 이다 — 머리말 ⑬ 의 유도표가 한 줄씩 적는다 (F-128)
 MATH_ONLY = ("1.", "2.", "3.", "3.1.")
+# 증인 ⑭ — 건너뛴 수준은 시작값으로 **센다** (D-162). 건너뛰는 자리부터가
+# **Word 가 찍은 글자**다 — 머리말 ⑭ 의 표가 대조표의 줄을 적는다.
+# ㈎ 수준 0 셋 뒤에 수준 2 가 수준 1 을 건너뛴다. 그 뒤의 수준 1 이 `3.1.` 이
+# 아니라 `3.2.` 다
+SKIP_BACK = ("1.", "2.", "3.", "3.1.1.", "3.2.")
+# ㈏ 처음부터 수준 2 다. 건너뛴 수준 1 · 수준 0 이 뒤에 와서 `1.2.` · `2.` 다
+SKIP_FIRST = ("1.1.1.", "1.1.2.", "1.2.", "1.2.1.", "2.", "2.1.1.")
+# ㈐ 번호가 문단 스타일에서 온다. `제%3조` 는 수준 1 을 가리키지 않는데도
+# 그 뒤의 수준 1 이 `제1절` 이 아니라 `제2절` 이다
+SKIP_STYLE = ("제1장", "제2장", "제1조", "제2절")
+# ㈑ 수준 7 이 여섯 수준을 건너뛴다. 그 뒤의 수준 1 이 `가.` 가 아니라 `나.`
+# 이고, 수준 1 이 오른 뒤의 수준 3 은 다시 시작해 `①` 이다
+SKIP_FAR = ("1.", "1-1", "나.", "①")
 
 W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -383,11 +448,46 @@ DOTTED = ('<w:lvl w:ilvl="0"><w:start w:val="1"/>'
           '<w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl>'
           '<w:lvl w:ilvl="1"><w:start w:val="1"/>'
           '<w:numFmt w:val="decimal"/><w:lvlText w:val="%1.%2."/></w:lvl>')
+
+
+def level(ilvl: int, fmt: str, text: str) -> str:
+    """`w:lvl` 하나. 시작값은 1 이다."""
+    return ('<w:lvl w:ilvl="%d"><w:start w:val="1"/>'
+            '<w:numFmt w:val="%s"/><w:lvlText w:val="%s"/></w:lvl>'
+            % (ilvl, fmt, text))
+
+
+# 증인 ⑭ 의 정의 셋 (D-162).
+# ㈎㈏ — 세 수준이 앞 수준을 **모두 가리킨다**
+THREE = (level(0, "decimal", "%1.") + level(1, "decimal", "%1.%2.")
+         + level(2, "decimal", "%1.%2.%3."))
+# ㈐ — 깊은 수준의 `lvlText` 가 앞 수준을 **가리키지 않는다**
+KOREAN = (level(0, "decimal", "제%1장") + level(1, "decimal", "제%2절")
+          + level(2, "decimal", "제%3조"))
+# ㈑ — 여덟 수준이고 꼴이 섞였다. 수준 7 은 수준 0 과 자기만 가리킨다
+MIXED = (level(0, "decimal", "%1.") + level(1, "ganada", "%2.")
+         + level(2, "chosung", "%3)")
+         + level(3, "decimalEnclosedCircle", "%4")
+         + level(4, "lowerLetter", "(%5)") + level(5, "lowerRoman", "%6)")
+         + level(6, "decimal", "%7.") + level(7, "decimal", "%1-%8"))
+# ㈐ 의 문단 스타일 셋 — 번호(`numId` 9)가 **스타일에서** 온다 (D-75)
+STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          '<w:styles %s>%s</w:styles>'
+          % (W, "".join(
+              '<w:style w:type="paragraph" w:styleId="%s">'
+              '<w:name w:val="%s"/><w:pPr><w:numPr><w:ilvl w:val="%d"/>'
+              '<w:numId w:val="9"/></w:numPr></w:pPr></w:style>'
+              % (ident, ident, ilvl)
+              for ilvl, ident in enumerate(("Chapter", "Section",
+                                            "Article")))))
 NUMBERING = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
              '<w:numbering %s>'
              '<w:abstractNum w:abstractNumId="0">%s</w:abstractNum>'
              '<w:abstractNum w:abstractNumId="1">%s</w:abstractNum>'
              '<w:abstractNum w:abstractNumId="2">%s</w:abstractNum>'
+             '<w:abstractNum w:abstractNumId="3">%s</w:abstractNum>'
+             '<w:abstractNum w:abstractNumId="4">%s</w:abstractNum>'
+             '<w:abstractNum w:abstractNumId="5">%s</w:abstractNum>'
              '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'
              '<w:num w:numId="2"><w:abstractNumId w:val="0"/></w:num>'
              '<w:num w:numId="3"><w:abstractNumId w:val="1"/></w:num>'
@@ -403,7 +503,11 @@ NUMBERING = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
              '<w:lvlOverride w:ilvl="1"><w:startOverride w:val="1"/>'
              '</w:lvlOverride></w:num>'
              '<w:num w:numId="7"><w:abstractNumId w:val="2"/></w:num>'
-             '</w:numbering>' % (W, LEVELS, LEVELS, DOTTED))
+             '<w:num w:numId="8"><w:abstractNumId w:val="3"/></w:num>'
+             '<w:num w:numId="9"><w:abstractNumId w:val="4"/></w:num>'
+             '<w:num w:numId="10"><w:abstractNumId w:val="5"/></w:num>'
+             '</w:numbering>' % (W, LEVELS, LEVELS, DOTTED, THREE, KOREAN,
+                                 MIXED))
 
 
 # 돌린 증인의 이름. 꼬리 집계가 **세어서** 찍는다 — 수를 손으로 적으면
@@ -425,6 +529,13 @@ def math_para(num_id: str, ilvl: int) -> str:
             '<m:oMath xmlns:m="http://schemas.openxmlformats.org/'
             'officeDocument/2006/math"><m:r><m:t>x</m:t></m:r></m:oMath>'
             '</w:p>' % (ilvl, num_id))
+
+
+def styled(style: str, body: str) -> str:
+    """번호가 **문단 스타일에서** 오는 문단 — `numPr` 없이 `pStyle` 만 있다."""
+    return ('<w:p><w:pPr><w:pStyle w:val="%s"/></w:pPr>'
+            '<w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
+            % (style, body))
 
 
 def cell(*paras: str) -> str:
@@ -453,6 +564,7 @@ def made(name: str, body: str) -> str:
         handle.writestr("_rels/.rels", RELS)
         handle.writestr("word/document.xml", HEAD + body + TAIL)
         handle.writestr("word/numbering.xml", NUMBERING)
+        handle.writestr("word/styles.xml", STYLES)
     return path
 
 
@@ -528,6 +640,23 @@ def main() -> int:
             (("7", 0, "A"), ("7", 0, "B"), math_para("7", 0),
              ("7", 1, "C")),
             MATH_ONLY)
+    # ⑭ 건너뛴 수준은 시작값으로 센다 (D-162) — 기댓값은 Word 가 찍은 글자다
+    witness(bad, "⑭㈎ 건너뜀 · 얕은 수준 뒤",
+            (("8", 0, "A"), ("8", 0, "B"), ("8", 0, "C"), ("8", 2, "D"),
+             ("8", 1, "E")),
+            SKIP_BACK)
+    witness(bad, "⑭㈏ 건너뜀 · 처음부터",
+            (("8", 2, "A"), ("8", 2, "B"), ("8", 1, "C"), ("8", 2, "D"),
+             ("8", 0, "E"), ("8", 2, "F")),
+            SKIP_FIRST)
+    witness(bad, "⑭㈐ 건너뜀 · 스타일 번호",
+            (styled("Chapter", "A"), styled("Chapter", "B"),
+             styled("Article", "C"), styled("Section", "D")),
+            SKIP_STYLE)
+    witness(bad, "⑭㈑ 건너뜀 · 여섯 수준",
+            (("10", 0, "A"), ("10", 7, "B"), ("10", 1, "C"),
+             ("10", 3, "D")),
+            SKIP_FAR)
 
     print()
     if bad:
