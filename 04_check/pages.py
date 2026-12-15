@@ -24,8 +24,9 @@
 `witness_blank()` 가 **빈 문단을 사이에 둔 선언 경계와 캐시를 하나로 접는가**를
 (F-105), `witness_renumber()` 가 **P₁ 의 다시 매기기가 절 종류를 원천에서
 읽는가**를 (F-107), `witness_decl()` 이 **높이 추정기가 문단 서식 선언의
-층(직접 · 번호 · 스타일 · 표 스타일 · 문서 기본값)과 표 행 · 칸 여백을
-읽는가**를 (D-157 · F-97), `witness_glyph()` 가 **하이퍼링크 · 인라인 `Sdt`
+층(직접 · 번호 · 스타일 · 표 스타일 · 문서 기본값)과 표 행 · 칸 여백 ·
+기본 문단 스타일의 글자 크기를 읽는가**를 (D-157 · F-97 · F-151 — 크기는 합성
+`.docx`), `witness_glyph()` 가 **하이퍼링크 · 인라인 `Sdt`
 안 글자도 줄 폭에 드는가**를 (F-96), `witness_columns()` 가 **다단 절이 한
 쪽에 단 수만큼 드는가**를 (F-108), `witness_atleast()` 가 **`atLeast` 줄 간격이
 최소값인가**를 (F-109), `witness_before()` 가 **칸 폭을 `gridBefore` 뒤의 격자
@@ -912,6 +913,19 @@ def witness_decl(bad: list) -> None:
         Ⓗ′ Ⓗ 의 칸 문단 스타일이 기본이 아니다 — 문단 스타일이 앞 → 400  없음
         Ⓘ 쪽 폭 2000 · "가" 열 자(10pt — 2000 twip)·줄 400 · 번호 수준 들여쓰기
            left 1000 → 두 줄 800 · 문단(400)                         body[1]
+
+    글자 크기도 층이다 (F-151 · D-168) — 런 · 문단 스타일 사슬이 침묵하면 그
+    문단에 걸린 **기본 문단 스타일**의 크기가 문서 기본값보다 앞이다. 기본
+    문단 스타일은 pStyle 이 없는 문단에만 걸린다. 그 크기는 원문 선언이라
+    reader 를 거쳐야 하므로 이 셋은 합성 `.docx` 를 제품의 `parse` 로 읽는다.
+    문단은 "가" 한 자(줄 간격 선언 없음 — 한 줄이 글자 크기)이고 여섯이다.
+
+        Ⓙ 문서 기본값 sz 20 · 기본 문단 스타일 sz 24 · pStyle 없는 문단 —
+           240 씩 → 넷째까지 960 · 다섯째가 넘친다                    body[4]
+        Ⓙ′ Ⓙ 의 기본 문단 스타일에 sz 가 없다 — 문서 기본값 20 · 200 씩
+           → 다섯째까지 1000 · 여섯째가 넘친다                        body[5]
+        Ⓙ″ Ⓙ 의 문단이 pStyle "Other"(사슬 없음 · sz 없음) — 기본 문단
+           스타일이 걸리지 않는다 · 200 씩                            body[5]
     """
     def page(width=12000, columns=1):
         return (ir0.Section(page=(ir0.Length(width, "twip"),
@@ -987,6 +1001,51 @@ def witness_decl(bad: list) -> None:
             bad.append("증인 서식%s — 추정 경계가 %r 다 (기대 %r). **높이 "
                        "추정기는 문단 서식 선언의 층을 가까운 것부터 읽는다**"
                        % (tag, got, want))
+
+    sz24 = '<w:rPr><w:sz w:val="24"/></w:rPr>'
+    for tag, normal, style, want in (("Ⓙ", sz24, "", ["body[4]"]),
+                                     ("Ⓙ′", "", "", ["body[5]"]),
+                                     ("Ⓙ″", sz24, "Other", ["body[5]"])):
+        got = _sized(normal, style)
+        if got != want:
+            bad.append("증인 서식%s — 추정 경계가 %r 다 (기대 %r). **런 · 문단 "
+                       "스타일 사슬이 침묵하면 기본 문단 스타일의 글자 크기가 "
+                       "문서 기본값보다 앞이다 — pStyle 없는 문단에만**"
+                       % (tag, got, want))
+
+
+def _sized(normal: str, style: str) -> list:
+    """`witness_decl` Ⓙ 의 합성 `.docx` — 추정 경계(`B₁ ∖ B₀`)의 블록 열.
+
+    문서 기본값은 sz 20 · 기본 문단 스타일 `Normal` 의 `w:rPr` 는 `normal` ·
+    기본이 아닌 문단 스타일 `Other` 는 사슬도 크기도 없다. 문단 여섯은 "가" 한
+    자이고 `style` 이 있으면 그 pStyle 을 단다. 쪽은 높이 1000 · 폭 12000 ·
+    여백 0 이다.
+    """
+    head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    styles = (head + "<w:styles %s><w:docDefaults><w:rPrDefault><w:rPr>"
+              '<w:sz w:val="20"/></w:rPr></w:rPrDefault></w:docDefaults>'
+              '<w:style w:type="paragraph" w:default="1" w:styleId="Normal">'
+              '<w:name w:val="Normal"/>%s</w:style>'
+              '<w:style w:type="paragraph" w:styleId="Other">'
+              '<w:name w:val="Other"/></w:style></w:styles>' % (_W, normal))
+    mark = ('<w:pPr><w:pStyle w:val="%s"/></w:pPr>' % style if style
+            else "")
+    body = ("<w:p>%s<w:r><w:t>가</w:t></w:r></w:p>" % mark) * 6 + (
+        '<w:sectPr><w:pgSz w:w="12000" w:h="1000"/><w:pgMar w:top="0" '
+        'w:right="0" w:bottom="0" w:left="0"/></w:sectPr>')
+    path = os.path.join(_scratch(), "sized.docx")
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", _TYPES)
+        zf.writestr("_rels/.rels", _RELS)
+        zf.writestr("word/styles.xml", styles)
+        zf.writestr("word/document.xml",
+                    head + "<w:document %s><w:body>%s</w:body></w:document>"
+                    % (_W, body))
+    labels = pipeline.run(parse.parse(path))
+    key0 = {(b.block, b.inside) for b in labels.bounds0}
+    key1 = {(b.block, b.inside) for b in labels.bounds1}
+    return [block for block, _ in sorted(key1 - key0)]
 
 
 def witness_glyph(bad: list) -> None:

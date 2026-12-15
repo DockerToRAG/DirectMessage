@@ -552,12 +552,16 @@ def _ref(ident: str) -> ir0.StyleRef:
 
 
 def _format(found) -> ir0.ParaFormat:
-    """`styles.Style` 의 서식 필드를 IR₀ 의 `ParaFormat` 으로 (D-157)."""
+    """`styles.Style` 의 서식 필드를 IR₀ 의 `ParaFormat` 으로 (D-157).
+
+    글자 크기(`size`)도 함께 싣는다 — 높이 추정기가 읽는 자리다. `StyleRef.size`
+    는 판정이 읽으므로 pStyle 없는 문단에서 비어 있는 그대로 둔다 (F-151 · D-168).
+    """
     return ir0.ParaFormat(before=found.space_before, after=found.space_after,
                           line=found.line, line_rule=found.line_rule,
                           left=found.ind_left, right=found.ind_right,
                           first_line=found.ind_first_line,
-                          hanging=found.ind_hanging)
+                          hanging=found.ind_hanging, size=found.size)
 
 
 def _para_ref(ident: str) -> ir0.StyleRef:

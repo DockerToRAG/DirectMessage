@@ -25,7 +25,8 @@
        "left": null,
        "line": null,
        "line_rule": "",
-       "right": null
+       "right": null,
+       "size": null
       },
       "ident": "",
       "keep_next": false,
@@ -71,7 +72,8 @@
      "left": null,
      "line": 240,
      "line_rule": "auto",
-     "right": null
+     "right": null,
+     "size": 52
     },
     "ident": "Title",
     "keep_next": false,
@@ -109,7 +111,8 @@
        "left": null,
        "line": null,
        "line_rule": "",
-       "right": null
+       "right": null,
+       "size": null
       },
       "ident": "",
       "keep_next": false,
@@ -155,7 +158,8 @@
      "left": null,
      "line": null,
      "line_rule": "",
-     "right": null
+     "right": null,
+     "size": 28
     },
     "ident": "Heading1",
     "keep_next": true,
@@ -193,7 +197,8 @@
        "left": null,
        "line": null,
        "line_rule": "",
-       "right": null
+       "right": null,
+       "size": null
       },
       "ident": "",
       "keep_next": false,
@@ -228,7 +233,8 @@
      "left": null,
      "line": null,
      "line_rule": "",
-     "right": null
+     "right": null,
+     "size": 20
     },
     "ident": "",
     "keep_next": false,
@@ -352,7 +358,8 @@
              "left": null,
              "line": null,
              "line_rule": "",
-             "right": null
+             "right": null,
+             "size": null
             },
             "ident": "",
             "keep_next": false,
@@ -387,7 +394,8 @@
            "left": null,
            "line": null,
            "line_rule": "",
-           "right": null
+           "right": null,
+           "size": 20
           },
           "ident": "",
           "keep_next": false,
@@ -449,7 +457,8 @@
              "left": null,
              "line": null,
              "line_rule": "",
-             "right": null
+             "right": null,
+             "size": null
             },
             "ident": "",
             "keep_next": false,
@@ -484,7 +493,8 @@
            "left": null,
            "line": null,
            "line_rule": "",
-           "right": null
+           "right": null,
+           "size": 20
           },
           "ident": "",
           "keep_next": false,
@@ -676,7 +686,8 @@
            "left": null,
            "line": null,
            "line_rule": "",
-           "right": null
+           "right": null,
+           "size": 20
           },
           "ident": "",
           "keep_next": false,
@@ -1004,7 +1015,8 @@
            "left": null,
            "line": null,
            "line_rule": "",
-           "right": null
+           "right": null,
+           "size": 20
           },
           "ident": "",
           "keep_next": false,
@@ -1056,7 +1068,8 @@
      "left": null,
      "line": null,
      "line_rule": "",
-     "right": null
+     "right": null,
+     "size": null
     },
     "ident": "TableGrid",
     "keep_next": false,
@@ -1096,7 +1109,8 @@
      "left": null,
      "line": null,
      "line_rule": "",
-     "right": null
+     "right": null,
+     "size": 20
     },
     "ident": "",
     "keep_next": false,
@@ -1134,7 +1148,8 @@
        "left": null,
        "line": null,
        "line_rule": "",
-       "right": null
+       "right": null,
+       "size": null
       },
       "ident": "",
       "keep_next": false,
@@ -1180,7 +1195,8 @@
      "left": null,
      "line": null,
      "line_rule": "",
-     "right": null
+     "right": null,
+     "size": 28
     },
     "ident": "Heading1",
     "keep_next": true,
@@ -1218,7 +1234,8 @@
        "left": null,
        "line": null,
        "line_rule": "",
-       "right": null
+       "right": null,
+       "size": null
       },
       "ident": "",
       "keep_next": false,
@@ -1253,7 +1270,8 @@
      "left": null,
      "line": null,
      "line_rule": "",
-     "right": null
+     "right": null,
+     "size": 20
     },
     "ident": "",
     "keep_next": false,
@@ -1596,7 +1614,8 @@
      "left": null,
      "line": null,
      "line_rule": "",
-     "right": null
+     "right": null,
+     "size": 20
     },
     "ident": "",
     "keep_next": false,
@@ -1634,7 +1653,8 @@
        "left": null,
        "line": null,
        "line_rule": "",
-       "right": null
+       "right": null,
+       "size": null
       },
       "ident": "",
       "keep_next": false,
@@ -1690,7 +1710,8 @@
      "left": null,
      "line": 240,
      "line_rule": "auto",
-     "right": null
+     "right": null,
+     "size": 18
     },
     "ident": "Caption",
     "keep_next": false,
@@ -1728,7 +1749,8 @@
        "left": null,
        "line": null,
        "line_rule": "",
-       "right": null
+       "right": null,
+       "size": null
       },
       "ident": "",
       "keep_next": false,
@@ -1774,7 +1796,8 @@
      "left": null,
      "line": null,
      "line_rule": "",
-     "right": null
+     "right": null,
+     "size": 28
     },
     "ident": "Heading1",
     "keep_next": true,
@@ -1812,7 +1835,8 @@
        "left": null,
        "line": null,
        "line_rule": "",
-       "right": null
+       "right": null,
+       "size": null
       },
       "ident": "",
       "keep_next": false,
@@ -1847,7 +1871,8 @@
      "left": null,
      "line": null,
      "line_rule": "",
-     "right": null
+     "right": null,
+     "size": 20
     },
     "ident": "",
     "keep_next": false,
@@ -2352,7 +2377,8 @@
      "left": null,
      "line": null,
      "line_rule": "",
-     "right": null
+     "right": null,
+     "size": 20
     },
     "ident": "",
     "keep_next": false,
@@ -2390,7 +2416,8 @@
        "left": null,
        "line": null,
        "line_rule": "",
-       "right": null
+       "right": null,
+       "size": null
       },
       "ident": "",
       "keep_next": false,
@@ -2446,7 +2473,8 @@
      "left": null,
      "line": 240,
      "line_rule": "auto",
-     "right": null
+     "right": null,
+     "size": 18
     },
     "ident": "Caption",
     "keep_next": false,
@@ -2484,7 +2512,8 @@
        "left": null,
        "line": null,
        "line_rule": "",
-       "right": null
+       "right": null,
+       "size": null
       },
       "ident": "",
       "keep_next": false,
@@ -2530,7 +2559,8 @@
      "left": null,
      "line": null,
      "line_rule": "",
-     "right": null
+     "right": null,
+     "size": 28
     },
     "ident": "Heading1",
     "keep_next": true,
@@ -2754,7 +2784,8 @@
      "left": null,
      "line": null,
      "line_rule": "",
-     "right": null
+     "right": null,
+     "size": 20
     },
     "ident": "",
     "keep_next": false,
@@ -2792,7 +2823,8 @@
        "left": null,
        "line": null,
        "line_rule": "",
-       "right": null
+       "right": null,
+       "size": null
       },
       "ident": "",
       "keep_next": false,
@@ -2848,7 +2880,8 @@
      "left": null,
      "line": 240,
      "line_rule": "auto",
-     "right": null
+     "right": null,
+     "size": 18
     },
     "ident": "Caption",
     "keep_next": false,
@@ -2883,7 +2916,8 @@
       "left": 360,
       "line": null,
       "line_rule": "",
-      "right": null
+      "right": null,
+      "size": null
      },
      "legal": false,
      "restart": null,
@@ -2913,7 +2947,8 @@
       "left": 720,
       "line": null,
       "line_rule": "",
-      "right": null
+      "right": null,
+      "size": null
      },
      "legal": false,
      "restart": null,
@@ -2943,7 +2978,8 @@
       "left": 1080,
       "line": null,
       "line_rule": "",
-      "right": null
+      "right": null,
+      "size": null
      },
      "legal": false,
      "restart": null,
@@ -2973,7 +3009,8 @@
       "left": 1440,
       "line": null,
       "line_rule": "",
-      "right": null
+      "right": null,
+      "size": null
      },
      "legal": false,
      "restart": null,
@@ -3003,7 +3040,8 @@
       "left": 360,
       "line": null,
       "line_rule": "",
-      "right": null
+      "right": null,
+      "size": null
      },
      "legal": false,
      "restart": null,
@@ -3033,7 +3071,8 @@
       "left": 720,
       "line": null,
       "line_rule": "",
-      "right": null
+      "right": null,
+      "size": null
      },
      "legal": false,
      "restart": null,
@@ -3063,7 +3102,8 @@
       "left": 1080,
       "line": null,
       "line_rule": "",
-      "right": null
+      "right": null,
+      "size": null
      },
      "legal": false,
      "restart": null,
@@ -3093,7 +3133,8 @@
       "left": 1440,
       "line": null,
       "line_rule": "",
-      "right": null
+      "right": null,
+      "size": null
      },
      "legal": false,
      "restart": null,
@@ -3123,7 +3164,8 @@
       "left": 1800,
       "line": null,
       "line_rule": "",
-      "right": null
+      "right": null,
+      "size": null
      },
      "legal": false,
      "restart": null,
@@ -3146,7 +3188,8 @@
   "left": null,
   "line": 276,
   "line_rule": "auto",
-  "right": null
+  "right": null,
+  "size": null
  },
  "parts": [],
  "props": {
