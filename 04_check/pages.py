@@ -15,7 +15,7 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 열여섯 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 열일곱 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
@@ -33,8 +33,9 @@
 쪽을 열면 그 항목에서 목록을 끊는가**를 (D-160 · 합성 `.docx` 를 제품 전체로),
 `witness_bundle()` 이 **캡션과 표가 둘 다 쪽을 열면 묶음 앞에 표지 하나인가**를
 (F-112 · 합성 `.docx`), `witness_sdt()` 가 **블록 `Sdt` 가 연 쪽 · 걸친 쪽의
-표지를 그 안쪽 첫 노드가 내는가**를 (F-113 · 합성 `.docx`) 고정한다. 열여섯 다
-기댓값을 글자로 적는다.
+표지를 그 안쪽 첫 노드가 내는가**를 (F-113 · 합성 `.docx`), `witness_lead()` 가
+**문단 머리의 쪽 나눔과 그 뒤 캐시를 한 넘김으로 접는가**를 (F-132) 고정한다.
+열일곱 다 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
 
@@ -1444,6 +1445,96 @@ def witness_sdt(bad: list) -> None:
                        % (tag, got, want))
 
 
+def witness_lead(bad: list) -> None:
+    """합성 증인 — **문단 머리의 쪽 나눔과 그 뒤 캐시는 한 넘김이다** (F-132).
+
+    글자 앞의 `w:br type="page"` 는 뒤에 글자가 있어 블록 안 경계로 가고, 같은
+    자리(글자 자리 0)의 캐시는 블록 머리 경계로 간다. Word 는 나눔이 연 쪽의 첫
+    글자 앞에 캐시를 적으므로 둘은 **같은 넘김의 기록**이다 — 따로 세면 한 번의
+    넘김이 두 쪽이 된다. 첫 글자 앞 나눔 수를 L, 머리로 가는 캐시 수를 C₀ 라
+    하면 **1 ≤ C₀ ≤ L 일 때 나눔 하나를 머리 경계의 원천으로 접는다.** C₀ > L
+    이면 캐시 하나는 나눔 앞의 자연 넘김이라 접지 않는다. 캐시가 없으면
+    그대로다. 머리에 선언(절 경계 · `pageBreakBefore` · 앞 블록 끝 나눔)이
+    이미 있으면 접지 않는다 — 그 캐시는 그 선언의 기록이고 선언 둘은 넘김
+    둘이다. 표 블록은 블록 첫 글자 앞이 이 꼴일 때만 같은 규칙을 따른다.
+
+    본문은 글자 문단 · 가운데 블록 · 글자 문단이다. 기하가 없어 P₁ 은 더하지
+    않는다. 기댓값을 **글자로 적는다** (§6.5) — 경계는 `(블록, 안, 여는 쪽,
+    원천)` · 블록 쪽은 `(쪽, 범위)` 다.
+
+        ⓐ [나눔][캐시][글자]                  경계 1 — body[1] 머리 · 2쪽 ·
+                                              선언 + 캐시 · 뒤 문단 2쪽
+        ⓑ [캐시][나눔][캐시][글자] C₀ 2 · L 1    경계 2 — 머리 2쪽 · 안 3쪽
+        ⓒ [나눔][나눔][캐시][글자] L 2 · C₀ 1    경계 2 — 머리(선언 + 캐시)
+                                              2쪽 · 안 3쪽
+        ⓓ [나눔][글자] 캐시 없음               경계 1 — 안 · 2쪽
+        ⓔ 절 경계가 연 [나눔][캐시][글자]        경계 2 — 머리(절 + 캐시)
+                                              2쪽 · 안 3쪽
+        ⓕ 표 첫 칸의 [나눔][캐시][글자]         경계 1 — 머리 · 2쪽 ·
+                                              선언 + 캐시
+
+    ⓐ 는 합성 `.docx` 로 제품 전체도 지난다 — 그 문단의 표지가 `[Page_2]`
+    하나이고 범위 표지가 없으며 뒤 문단은 표지 없이 2쪽에 남는다.
+    """
+    text, br = ir0.Run(text="가"), ir0.Break(kind="page")
+
+    def para(*inlines, marks=()):
+        return ir0.Paragraph(inlines=inlines or (text,), page_marks=marks)
+
+    def made(middle, sections=()):
+        """가운데 블록 → (경계 열, 블록마다 (쪽, 범위))."""
+        marks, bounds = _pages.label(ir0.Document(
+            body=(para(), middle, para()), sections=sections))
+        return ([(b.block, b.inside, b.page, b.sources) for b in bounds],
+                [(m.page, m.span) for m in marks])
+
+    both = ('br type="page"', "page_marks[0]")
+    cache, declared = ("page_marks[0]",), ('br type="page"',)
+    joined = ir0.Table(rows=(ir0.Row(cells=(ir0.Cell(
+        blocks=(para(br, text, marks=(0,)),)),)),))
+    section = (ir0.Section(at=0, kind="nextPage"),
+               ir0.Section(at=-1, kind="nextPage"))
+    for tag, middle, sections, want, pages in (
+            ("ⓐ", para(br, text, marks=(0,)), (),
+             [("body[1]", 0, 2, both)],
+             [(1, (1, 1)), (2, (2, 2)), (2, (2, 2))]),
+            ("ⓑ", para(br, text, marks=(0, 0)), (),
+             [("body[1]", 0, 2, cache), ("body[1]", 1, 3, declared)],
+             [(1, (1, 1)), (2, (2, 3)), (3, (3, 3))]),
+            ("ⓒ", para(br, br, text, marks=(0,)), (),
+             [("body[1]", 0, 2, both), ("body[1]", 1, 3, declared)],
+             [(1, (1, 1)), (2, (2, 3)), (3, (3, 3))]),
+            ("ⓓ", para(br, text), (),
+             [("body[1]", 1, 2, declared)],
+             [(1, (1, 1)), (1, (1, 2)), (2, (2, 2))]),
+            ("ⓔ", para(br, text, marks=(0,)), section,
+             [("body[1]", 0, 2, ("page_marks[0]", "sectPr@0→-1 nextPage")),
+              ("body[1]", 1, 3, declared)],
+             [(1, (1, 1)), (2, (2, 3)), (3, (3, 3))]),
+            ("ⓕ", joined, (),
+             [("body[1]", 0, 2, both)],
+             [(1, (1, 1)), (2, (2, 2)), (2, (2, 2))])):
+        got, shown = made(middle, sections)
+        if got != want:
+            bad.append("증인 머리나눔%s — 경계가 %r 다 (기대 %r). **첫 글자 앞 "
+                       "나눔과 그 자리 캐시는 1 ≤ C₀ ≤ L 이고 머리에 선언이 "
+                       "없을 때 한 넘김이다**" % (tag, got, want))
+        if shown != pages:
+            bad.append("증인 머리나눔%s — 블록 쪽이 %r 다 (기대 %r)"
+                       % (tag, shown, pages))
+
+    first, middle, last = "앞 문단이다.", "나눔 뒤 문단이다.", "뒤 문단이다."
+    body = (_w_para(first) + "<w:p>" + _BREAK
+            + "<w:r><w:lastRenderedPageBreak/><w:t>%s</w:t></w:r></w:p>"
+            % middle + _w_para(last))
+    got = [line for line in _docx_text(body).split("\n") if line.strip()]
+    want = ["[Page_1]", first, "[Page_2]", middle, last]
+    if got != want:
+        bad.append("증인 머리나눔ⓐ — 줄이 %r 다 (기대 %r). **나눔과 캐시가 한 "
+                   "넘김이면 범위 표지가 없고 뒤 문단은 같은 쪽이다**"
+                   % (got, want))
+
+
 def _bundles(nodes) -> dict:
     """블록 경로 → 그 블록이 든 **캡션–표 묶음**의 표 경로 (F-112).
 
@@ -1563,6 +1654,7 @@ def main(argv=()) -> int:
     witness_lists(bad)
     witness_bundle(bad)
     witness_sdt(bad)
+    witness_lead(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     for path in found:
