@@ -235,7 +235,11 @@ def _run(node: ET.Element) -> str:
         # `\mathrm{kN}`(`:90`)을 가른다. 공백이나 비 ASCII 가 있으면 글이다 —
         # `\mathrm` 은 글 사이의 공백을 보존하지 않는다
         if " " in bare or any(ord(c) > 127 for c in bare):
-            return r"\text{%s}" % bare
+            # **글 모드 안에는 원문 글자를 넣는다** — 특수 글자만 막고 기호
+            # 표를 쓰지 않는다. `\times` 같은 기호 명령은 수식 모드에만 있어
+            # `\text{}` 안에서 오류다 (F-142)
+            words = "".join(ESCAPE.get(c, c) for c in raw).strip()
+            return r"\text{%s}" % words
         return r"\mathrm{%s}" % bare
     if style == "b" and body.strip():
         # 굵은 수식 글자. 근거: `L2_math:50` 의 `\mathbf{F} \cdot d \mathbf{r}`

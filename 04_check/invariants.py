@@ -2629,6 +2629,49 @@ def probe_unlabeled() -> List[str]:
     return []
 
 
+# ── 합성 증인 ㉘ — **`\text{}` 안에는 수식 명령을 넣지 않는다** (F-142) ────────
+#
+# 정체 런(`m:nor` · `m:sty=p`)의 글이 `\text{…}` 로 나가면 그 안은 글 모드다.
+# 넣는 글자는 원문 글자에 특수 글자 막음(`\%` · `\_` · `\{` …)만 한 것이고 기호
+# 표(`×` → `\times`)를 쓰지 않는다 — `\times` 는 수식 모드 명령이라 글 모드
+# 안에서 KaTeX 가 오류를 낸다. `\mathrm{…}` 갈래와 맨 런(선언 없는 런 — 수식
+# 모드)은 그대로다. 넣는 글자와 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+#
+#     정체(`m:nor`) `검사 수 × 단가`   → `$\text{검사 수 × 단가}$`
+#     정체(`m:nor`) `비율 %`           → `$\text{비율 \%}$` (막음은 그대로)
+#     정체(`m:nor`) `eq`               → `$\mathrm{eq}$` (그대로)
+#     맨 런 `a×b`                      → `$a\times b$` (그대로)
+PLAIN_HEAD = "머리 문단이다. 이 문서는 보통 텍스트 런과 맨 런의 수식을 담는다."
+PLAIN_IN = (("글 ", True, "검사 수 × 단가"),
+            ("막음 ", True, "비율 %"),
+            ("기호 ", True, "eq"),
+            ("맨 런 ", False, "a×b"))
+PLAIN_OUT = (
+    "머리 문단이다. 이 문서는 보통 텍스트 런과 맨 런의 수식을 담는다.",
+    "글 $\\text{검사 수 × 단가}$ 뒤 글자.",
+    "막음 $\\text{비율 \\%}$ 뒤 글자.",
+    "기호 $\\mathrm{eq}$ 뒤 글자.",
+    "맨 런 $a\\times b$ 뒤 글자.",
+)
+
+
+def probe_plain_text() -> List[str]:
+    """합성 증인 ㉘. **정체 런의 `\\text{…}` 안에 원문 글자를 넣는가** (F-142)
+    — 막음은 그대로인가 · `\\mathrm{…}` 갈래와 맨 런은 그대로인가."""
+    body = _w_para(PLAIN_HEAD) + "".join(
+        "<w:p>%s%s%s</w:p>" % (
+            _w_run(lead),
+            _w_math("<m:r>%s<m:t>%s</m:t></m:r>"
+                    % ("<m:rPr><m:nor/></m:rPr>" if plain else "", text)),
+            _w_run("뒤 글자."))
+        for lead, plain, text in PLAIN_IN)
+    got = _body_lines(_witness_zip("plain_text.docx", body))
+    if got != PLAIN_OUT:
+        return ["합성㉘ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(got), list(PLAIN_OUT))]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -3240,6 +3283,15 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ㉗ 통과 — 라벨이 빈 번호 항목은 `-` 표지 · 번호 없음 "
           "수준의 `%n` 은 빈 글자(`.1.`) · 하위 항목은 그 아래")
+    note = probe_plain_text()
+    if note:
+        print()
+        print("── 합성 증인 ㉘ (정체 런의 `\\text{…}` 안 글자 · F-142) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ㉘ 통과 — 정체 런의 `\\text{…}` 안은 원문 글자에 막음만"
+          "(`×` 그대로 · `\\%`) · `\\mathrm{…}` 갈래와 맨 런의 `\\times` 는 그대로")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")
