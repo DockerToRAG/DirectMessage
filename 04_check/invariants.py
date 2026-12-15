@@ -2564,6 +2564,71 @@ def probe_gapped() -> List[str]:
     return []
 
 
+# ── 합성 증인 ㉗ — **라벨이 빈 번호 항목에 순서 표지를 지어내지 않는다** (D-164) ─
+#
+# 번호 없음(`numFmt="none"`) 수준의 `%n` 은 빈 글자이고 `lvlText` 의 나머지
+# 글자는 남는다 (`%1.%2.` → `.1.`). 라벨 글자가 빈 번호 항목(그 수준 자신이
+# `none` · `lvlText ""`)은 ℓ 이 순서 표지를 세어 지어내지 않는다 — 표지는
+# 글머리표 `-` 이고 내용은 그대로다. 목록 묶음과 하위 항목의 부모는
+# 그대로다. 번호는 Word 가 시험 문서 N34 에 찍은 글자다
+# (`05_external/results/Q148_word_numbers.tsv`). `.1.` 은 GFM 순서 표지가
+# 아니므로 D-137 꼴이다. 넣는 글자와 기댓값을 **따로 글자로 적는다**
+# (AGENTS.md §6-5).
+#
+#     수준 0 `none` · `""` / 수준 1 `%1.%2.` / 수준 2 `%2.%3`
+#     수준 차례 0 1 2 1 0 1 → 번호 (없음) `.1.` `1.1` `.2.` (없음) `.1.`
+#
+# ℓ 이 표지를 세어 지어내면(D-164 앞) 수준 0 이 `1.` · `2.` 로 나가고,
+# `%n` 을 십진수로 쓰면 수준 1 이 `1.1.` · `1.2.` · `2.1.` 로 나간다.
+UNLABELED_IN = ("머리 문단이다. 이 문서는 수준 0 이 번호 없음인 목록을 담는다.",
+                "첫째 묶음이다", "첫째 하위 항목이다", "깊은 항목이다",
+                "둘째 하위 항목이다", "둘째 묶음이다", "다시 하위 항목이다")
+UNLABELED_OUT = (
+    "머리 문단이다. 이 문서는 수준 0 이 번호 없음인 목록을 담는다.",
+    "- 첫째 묶음이다",
+    "  - .1. 첫째 하위 항목이다",
+    "    - 1.1 깊은 항목이다",
+    "  - .2. 둘째 하위 항목이다",
+    "- 둘째 묶음이다",
+    "  - .1. 다시 하위 항목이다",
+)
+UNLABELED_NUMBERING = (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    '<w:numbering xmlns:w="http://schemas.openxmlformats.org/'
+    'wordprocessingml/2006/main">'
+    '<w:abstractNum w:abstractNumId="0">'
+    '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="none"/>'
+    '<w:lvlText w:val=""/></w:lvl>'
+    '<w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="decimal"/>'
+    '<w:lvlText w:val="%1.%2."/></w:lvl>'
+    '<w:lvl w:ilvl="2"><w:start w:val="1"/><w:numFmt w:val="decimal"/>'
+    '<w:lvlText w:val="%2.%3"/></w:lvl></w:abstractNum>'
+    '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'
+    '</w:numbering>')
+
+
+def _w_level(ilvl: int, body: str) -> str:
+    """`numId` 1 의 `ilvl` 수준 번호 문단."""
+    return ('<w:p><w:pPr><w:numPr><w:ilvl w:val="%d"/>'
+            '<w:numId w:val="1"/></w:numPr></w:pPr>' % ilvl
+            + '<w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>' % body)
+
+
+def probe_unlabeled() -> List[str]:
+    """합성 증인 ㉗. **라벨이 빈 번호 항목은 `-` 표지인가** (D-164) —
+    `none` 수준을 가리키는 `%n` 은 빈 글자인가 · 하위 항목은 그 아래인가."""
+    head, top1, sub1, deep, sub2, top2, sub3 = UNLABELED_IN
+    body = (_w_para(head) + _w_level(0, top1) + _w_level(1, sub1)
+            + _w_level(2, deep) + _w_level(1, sub2) + _w_level(0, top2)
+            + _w_level(1, sub3))
+    lines = _body_lines(_witness_zip("unlabeled.docx", body,
+                                     num_xml=UNLABELED_NUMBERING))
+    if lines != UNLABELED_OUT:
+        return ["합성㉗ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(lines), list(UNLABELED_OUT))]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -3166,6 +3231,15 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ㉖ 통과 — 번호가 1씩 늘지 않는 목록은 모든 항목이 "
           "`- 4\\. …` 꼴 · 1씩 느는 목록은 시작값이 3 이어도 순서 표지")
+    note = probe_unlabeled()
+    if note:
+        print()
+        print("── 합성 증인 ㉗ (라벨이 빈 번호 항목 · D-164) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ㉗ 통과 — 라벨이 빈 번호 항목은 `-` 표지 · 번호 없음 "
+          "수준의 `%n` 은 빈 글자(`.1.`) · 하위 항목은 그 아래")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

@@ -29,6 +29,7 @@
 | ⑭ | **건너뛴 수준은 시작값으로 센다** — 깊은 수준이 먼저 나오면 그보다 얕은 빈 수준이 시작값으로 카운터에 적힌다 | 아래에 따로 적는다 — 근거는 **Word 가 찍은 번호**다 (D-162 · F-135) |
 | ⑮ | 글자 없는 번호 문단의 **세는 갈래와 세지 않는 갈래** — 구역 나눔을 든 문단과 문단표가 숨김인 문단만 세지 않는다 | 아래에 따로 적는다 — 근거는 **Word 가 찍은 번호**다 (D-163 · F-140) |
 | ⑯ | 문단표가 **삭제로 표시된** 글자 없는 문단은 세지 않는다 | 아래에 따로 적는다 — D-81(모든 변경 수락)의 따름이다 |
+| ⑰ | **번호 없음(`none`) 수준**의 `%n` 은 빈 글자다 — `lvlText` 의 나머지 글자는 남고 그 수준의 카운터는 센다 | 아래에 따로 적는다 — 근거는 **Word 가 찍은 번호**다 (D-164 · F-136) |
 
 ②③ 은 **고친 규칙이 넘치지 않는지**를 지킨다. ③ 은 카운터를
 `abstractNumId` 마다 두는 규칙 **하나만으로는** 초록이 되지 않는다 —
@@ -391,6 +392,34 @@ H03 — 탐침 문서는 `05_external/tools/q148_probe1_gen.py` ·
 (`05_external/results/Q148_word_numbers.tsv`). 보기 상태에 달린 값이라
 근거로 쓰지 않고 D-81 의 읽기를 따른다.
 
+### ⑰ 은 **번호 없음(`none`) 수준**을 묻는다 (D-164 · F-136)
+
+`w:numFmt` 가 `none` 인 수준은 자리만 있고 글자가 없다. 그 수준을 가리키는
+`%n` 은 **빈 글자**이고 `lvlText` 의 나머지 글자는 그대로 남는다 — 수준 0 이
+`none` 이면 `%1.%2.` 는 `.1.` 이다. 그 수준의 카운터는 보통대로 센다 — 그
+수준의 문단이 깊은 수준을 다시 시작시킨다. 고치기 전에는 그 `%n` 을 모르는
+꼴로 보고 십진수로 썼다 (F-136).
+
+**기댓값은 Word 가 찍은 글자다.** 사용자 시험 문서 `자동번호_시험문서` 의
+N34a–f 를 Word 로 읽은 대조표(`05_external/results/Q148_word_numbers.tsv`)의
+Word 칸에서 옮겼다 — 정의와 수준 차례가 그 문서 그대로다. Word 칸의
+`(없음)` 이 빈 라벨이다. 제품을 돌려 나온 글자를 옮긴 것이 아니다 (§6.5).
+
+| 수준 차례 · 정의 | 라벨 | 대조표의 줄 |
+|---|---|---|
+| 0 · 1 · 2 · 1 · 0 · 1 — 수준 0 `none` · `lvlText ""` / 수준 1 `%1.%2.` / 수준 2 `%2.%3` | `""` `.1.` `1.1` `.2.` `""` `.1.` | N34a–f |
+
+마지막 `.1.` 이 **카운터를 센다**의 지문이다 — 둘째 수준 0 문단이 수준 1 을
+다시 시작시킨다.
+
+**무엇을 잡는가** — 제품 사본의 셈을 아래처럼 바꿔 돌려 본 것이다.
+
+| 틀린 쪽 | 나오는 라벨 |
+|---|---|
+| `none` 수준의 `%n` 을 모르는 꼴로 보고 십진수로 쓴다 (F-136 앞) | `""` `1.1.` `1.1` `1.2.` `""` `2.1.` |
+| 뒤 구분 글자까지 지운다 (LibreOffice 의 읽기 · D-164 가 기각) | `""` `1.` `1.1` `2.` `""` `1.` |
+| `none` 수준의 문단을 세지 않는다 | `.1.` `1.1` `.2.` `.3.` — 수준 0 라벨이 없고 끝이 `.3.` |
+
 ### ⑦⑧ 의 "글자가 없다"
 
 **런 글자를 이어 붙인 평문에 공백 아닌 글자가 하나도 없는 것**이다
@@ -515,6 +544,10 @@ DEEP_BLANK = ("1.", "1.2.", "1.2.1.")
 # 증인 ⑯ — 문단표가 삭제로 표시된 글자 없는 문단은 모든 변경을 수락한
 # 최종본에 없다 (D-81). 세지 않으므로 뒤 항목이 `2.` 다
 STRUCK = ("1.", "2.")
+# 증인 ⑰ — 수준 0 이 번호 없음(`none`)이다. 그 수준의 `%1` 은 빈 글자이고
+# 뒤 `.` 는 남는다 — 머리말 ⑰ 의 표가 대조표의 줄을 적는다. 수준 0 문단의
+# 라벨은 빈 글자다. 둘째 수준 0 문단이 수준 1 을 다시 시작시켜 끝이 `.1.` 다
+NONE_LEVEL = ("", ".1.", "1.1", ".2.", "", ".1.")
 
 # 증인 ⑮ ⑯ 의 글자 없는 문단 속 — 탐침 문서와 같은 꼴이다
 PAGE_BREAK = '<w:r><w:br w:type="page"/></w:r>'
@@ -580,6 +613,9 @@ MIXED = (level(0, "decimal", "%1.") + level(1, "ganada", "%2.")
          + level(3, "decimalEnclosedCircle", "%4")
          + level(4, "lowerLetter", "(%5)") + level(5, "lowerRoman", "%6)")
          + level(6, "decimal", "%7.") + level(7, "decimal", "%1-%8"))
+# 증인 ⑰ 의 정의 (D-164) — 시험 문서 N34 그대로다. 수준 0 이 번호 없음이다
+NOTHING = (level(0, "none", "") + level(1, "decimal", "%1.%2.")
+           + level(2, "decimal", "%2.%3"))
 # ㈐ 의 문단 스타일 셋 — 번호(`numId` 9)가 **스타일에서** 온다 (D-75)
 STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
           '<w:styles %s>%s</w:styles>'
@@ -598,6 +634,7 @@ NUMBERING = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
              '<w:abstractNum w:abstractNumId="3">%s</w:abstractNum>'
              '<w:abstractNum w:abstractNumId="4">%s</w:abstractNum>'
              '<w:abstractNum w:abstractNumId="5">%s</w:abstractNum>'
+             '<w:abstractNum w:abstractNumId="6">%s</w:abstractNum>'
              '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'
              '<w:num w:numId="2"><w:abstractNumId w:val="0"/></w:num>'
              '<w:num w:numId="3"><w:abstractNumId w:val="1"/></w:num>'
@@ -616,8 +653,9 @@ NUMBERING = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
              '<w:num w:numId="8"><w:abstractNumId w:val="3"/></w:num>'
              '<w:num w:numId="9"><w:abstractNumId w:val="4"/></w:num>'
              '<w:num w:numId="10"><w:abstractNumId w:val="5"/></w:num>'
+             '<w:num w:numId="11"><w:abstractNumId w:val="6"/></w:num>'
              '</w:numbering>' % (W, LEVELS, LEVELS, DOTTED, THREE, KOREAN,
-                                 MIXED))
+                                 MIXED, NOTHING))
 
 
 # 돌린 증인의 이름. 꼬리 집계가 **세어서** 찍는다 — 수를 손으로 적으면
@@ -819,6 +857,12 @@ def main() -> int:
             (("1", 0, "A"), bare("1", 0, STRUCK_RUN, STRUCK_MARK),
              ("1", 0, "B")),
             STRUCK)
+    # ⑰ 번호 없음(`none`) 수준의 `%n` 은 빈 글자 · 카운터는 센다 (D-164) —
+    # 기댓값은 Word 가 찍은 글자다
+    witness(bad, "⑰ 번호 없음 수준",
+            (("11", 0, "A"), ("11", 1, "B"), ("11", 2, "C"), ("11", 1, "D"),
+             ("11", 0, "E"), ("11", 1, "F")),
+            NONE_LEVEL)
 
     print()
     if bad:

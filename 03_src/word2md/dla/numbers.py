@@ -134,6 +134,12 @@ override 를 그 자리에서 함께 적용한다". 이 읽기는 실례가 **�
 `%n` 은 **n 번째 수준**(1 부터)의 현재 카운터를 그 수준의 `numFmt` 로
 쓴 값이다. `w:isLgl` 이 켜져 있으면 전부 십진수로 쓴다.
 
+**`numFmt` 가 `none` 인 수준의 `%n` 은 빈 글자다** (D-164). `lvlText` 의
+나머지 글자는 그대로 남는다 — 수준 0 이 `none` 이면 `%1.%2.` 는 `.1.` 이다.
+그 수준의 카운터는 보통대로 센다 — 글자가 없을 뿐 그 수준의 문단도 깊은
+수준을 다시 시작시킨다. 근거는 **Word 가 찍은 번호**다 (F-136 ·
+`04_check/numcount.py` 증인 ⑰). 전에는 모르는 꼴로 보고 십진수로 썼다.
+
 ## 모르는 `numFmt`
 
 십진수로 쓰고 **그 수를 라벨에 적는다**. 조용히 틀리지 않게 한다.
@@ -190,6 +196,10 @@ TUNED_ON = {
                      "자동번호_시험문서 body[180]"),
     # 문단표가 삭제로 표시된 글자 없는 문단은 세지 않는다 (D-81 의 따름)
     "deleted_mark": ("자동번호_시험문서 body[174]",),
+    # 번호 없음(`none`) 수준의 `%n` 은 빈 글자다 (D-164 · F-136)
+    "none_level": ("자동번호_시험문서 body[259]",
+                   "자동번호_시험문서 body[261]",
+                   "자동번호_시험문서 body[263]"),
 }
 
 
@@ -229,7 +239,12 @@ def _letters(value: int, alphabet: str) -> str:
 
 
 def render(value: int, fmt: str) -> Tuple[str, bool]:
-    """카운터 하나를 글자로. `(글자, 모르는 꼴인가)`."""
+    """카운터 하나를 글자로. `(글자, 모르는 꼴인가)`.
+
+    `none` 은 빈 글자다 — 자리만 있고 글자가 없다 (D-164).
+    """
+    if fmt == NO_TEXT:
+        return "", False
     if fmt in ("decimal", "", "decimalFullWidth", "decimalHalfWidth"):
         return str(value), False
     if fmt == "decimalZero":

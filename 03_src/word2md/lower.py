@@ -1208,7 +1208,6 @@ def list_node(group: tree.Group, pen: _Pen,
     `notes` 는 목록 안의 목록 아닌 묶음을 내릴 때 넘긴다 (`_member`).
     """
     items: List[object] = []
-    count = 0
     mark = "-"
     for member in group.members:
         if isinstance(member, tree.Group):
@@ -1232,27 +1231,27 @@ def list_node(group: tree.Group, pen: _Pen,
         blocks = paragraph(member, pen)
         if not blocks:
             continue
-        count += 1
         # **계산한 번호 글자를 그대로 쓴다** (S-2). Markdown 이 다시
         # 번호를 매기는 `1.` 표지를 쓰지 않는다 — `3)` 은 CommonMark 에서
         # 시작 번호가 3 인 목록이라 값이 보존된다. 번호가 1씩 늘지 않는
         # 목록은 끝에서 `_steady` 가 모든 항목을 D-137 꼴로 바꾼다 (D-167).
         #
-        # 글머리표는 지금처럼 `-` 다. 번호가 없으면(라벨이 없거나 보이지
-        # 않는 번호) 세던 값으로 돌아간다
+        # 글머리표는 지금처럼 `-` 다. **번호 글자가 없으면**(라벨이 없거나
+        # 보이지 않는 번호 — `none` 수준 · 빈 `lvlText`) 순서 표지를 세어
+        # 지어내지 않는다 — 원문에 없는 번호다. 표지는 글머리표 `-` 이고
+        # 내용은 그대로다 (D-164)
         got = pen.numbers.get(member.path)
-        if member.detail != "ordered":
+        number = got.text if got is not None else ""
+        if member.detail != "ordered" or not number:
             mark = "-"
-        elif got is not None and got.text:
-            mark = got.text
+        elif _ORDERED.fullmatch(number):
+            mark = number
         else:
-            mark = "%d." % count
-        if member.detail == "ordered" and not _ORDERED.fullmatch(mark):
             # **GFM 순서 표지가 아닌 번호 글자는 내용 맨 앞에 둔다** (D-137).
             # 표지로 두면 GFM 이 목록으로 읽지 못해 평문이 된다. 표지는
             # 글머리표 `-` 이고, 이웃한 글머리 목록이면 `_alternate` 가
             # 바꾼다 (D-147)
-            blocks = _numbered(mark, blocks, member.path)
+            blocks = _numbered(number, blocks, member.path)
             mark = "-"
         items.append(ir2.ListItem(marker=mark, blocks=tuple(blocks),
                                   src=member.path))
