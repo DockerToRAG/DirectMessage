@@ -207,8 +207,38 @@ def _page_break_in(para: ir0.Paragraph) -> Tuple[int, bool]:
     return count, trailing
 
 
+def _lead(para: ir0.Paragraph) -> int:
+    """첫 글자(공백 아닌 글자) 앞의 `w:br page` 수. 글자가 없으면 0 이다.
+
+    글자는 `Paragraph.text` 와 같이 센다(`ir0.text_of`) — 캐시의 자리가 그
+    글자 기준 offset 이다. 뒤에 글자가 없는 나눔은 세지 않는다.
+    """
+    count = 0
+    for item in para.inlines:
+        if isinstance(item, ir0.Break) and item.kind == "page":
+            count += 1
+        elif ir0.text_of(item).strip():
+            return count
+    return 0
+
+
 def _signals(doc: ir0.Document):
-    """블록마다 (머리 신호들, 안쪽 신호들). 아직 쪽 번호를 매기지 않는다."""
+    """블록마다 (머리 신호들, 안쪽 신호들). 아직 쪽 번호를 매기지 않는다.
+
+    **문단 머리의 쪽 나눔과 그 뒤 캐시는 한 넘김이다** (F-132). 첫 글자 앞의
+    `w:br type="page"` 는 뒤에 글자가 있어 블록 안 신호가 되고, 같은 자리(글자
+    자리 0)의 캐시는 블록 머리 신호가 된다 — 표본 꼴은 `w:br(page) →
+    lastRenderedPageBreak → 글자` 다. Word 는 나눔이 연 쪽의 첫 글자 앞에
+    캐시를 적으므로 둘을 따로 세면 한 번의 넘김이 두 쪽이 된다. 그래서 한
+    문단에서 첫 글자 앞 나눔 수 L(블록 안으로 가는 것만)과 머리로 가는 캐시 수
+    C₀ 가 1 ≤ C₀ ≤ L 이면 나눔 하나를 블록 안이 아니라 머리 신호로 보낸다 —
+    머리 경계 하나에 선언과 캐시가 함께 실린다. C₀ > L 이면 캐시 하나는 나눔
+    앞의 자연 넘김이라 접지 않고, 캐시가 없으면 그대로다. 머리에 선언(절 경계 ·
+    `pageBreakBefore` · 앞 블록 끝 나눔)이 이미 있으면 접지 않는다 — 그 캐시는
+    그 선언의 기록이고 선언 둘은 넘김 둘이다. 표 블록은 블록 첫 글자 앞이 이
+    꼴일 때만 같은 규칙을 따른다 — 앞에 글자가 있으면 캐시가 머리로 가지 않아
+    C₀ 가 0 이다.
+    """
     size = len(doc.body)
     head: Dict[int, List[Tuple[str, str]]] = {i: [] for i in range(size)}
     body: Dict[int, List[Tuple[str, str]]] = {i: [] for i in range(size)}
@@ -247,15 +277,9 @@ def _signals(doc: ir0.Document):
         counted: set = set()
         nth: Dict[str, int] = {}
         for para, at_row, at_cell in _paragraphs(block):
-            # ── 수동 나눔 ──
-            count, trailing = _page_break_in(para)
-            for k in range(count):
-                last = (k == count - 1)
-                if last and trailing and index + 1 < size:
-                    head[index + 1].append(("schema", 'br type="page"'))
-                else:
-                    body[index].append(("schema", 'br type="page"'))
-            # ── 캐시 ──
+            # ── 캐시가 갈 자리. **나눔보다 먼저** 정한다 — 아래 접기가 머리로
+            # 가는 캐시 수를 본다. 경계에 싣는 차례는 그대로 나눔 다음이다 ──
+            places: List[Tuple[bool, int]] = []
             for off in para.page_marks:
                 if at_row is not None:
                     order = nth.get(at_cell, 0)
@@ -267,6 +291,27 @@ def _signals(doc: ir0.Document):
                 # 블록이 새 쪽에서 시작한다. 0 단계가 센 `문단 머리
                 # 2,050 / 문단 중간 472` 가 이 구분이다
                 before = seen_text or bool(para.text[:off].strip())
+                places.append((before, off))
+            # ── 수동 나눔 ──
+            count, trailing = _page_break_in(para)
+            opens = trailing and index + 1 < size
+            # 첫 글자 앞 나눔 하나와 머리 캐시가 한 넘김이면 그 나눔을 머리로
+            # 접는다 (F-132 · 머리말). 블록 안으로 가는 나눔만 센다
+            lead = min(_lead(para), count - (1 if opens else 0))
+            heads = sum(1 for before, _ in places if not before)
+            fold = (1 <= heads <= lead
+                    and not any(source == "schema"
+                                for source, _ in head[index]))
+            for k in range(count):
+                last = (k == count - 1)
+                if last and opens:
+                    head[index + 1].append(("schema", 'br type="page"'))
+                elif k == 0 and fold:
+                    head[index].append(("schema", 'br type="page"'))
+                else:
+                    body[index].append(("schema", 'br type="page"'))
+            # ── 캐시 ──
+            for before, off in places:
                 if before:
                     body[index].append(("cached", "%s[%d]"
                                         % (CACHE_EVIDENCE, off)))

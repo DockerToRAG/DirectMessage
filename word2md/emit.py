@@ -20,7 +20,7 @@ IR₁ ──ℓ (lower.py)──▶ IR₂ ──E (이 모듈)──▶ Markdown
 
 ```text
 블록의 줄 머리   문단의 첫 글자 노드 — 줄 머리 표지(`_LEAD`)를 피한다
-표 칸 안        글자 · 코드 — `|` 를 피한다
+표 칸 안        글자 · 코드 — `|` 를 피한다 · 수식 — `|` 를 `\\vert` 로 (F-131)
 강조 런 안      맨 앞 · 맨 뒤 글자 노드의 `*` 열 — 표지와 이어지지 않게 (F-120)
 링크 주소 안    `(` · `)` — 주소가 일찍 닫히거나 닫히지 않게 (F-122)
 ```
@@ -140,6 +140,39 @@ def _inlines(items, cell: bool = False) -> str:
 
 def _text(text: str, cell: bool) -> str:
     return _escape(text) if cell else text
+
+
+# LaTeX 토큰 — 명령(`\` + 영문자 열) · 막음 글자(`\` + 글자 하나) · 글자 하나
+_TEX_TOKEN = re.compile(r"\\[A-Za-z]+|\\.|.", re.S)
+
+
+def _bars(tex: str) -> str:
+    """표 칸 안 수식의 막대 — `\\|` 는 `\\Vert`, 그 밖의 `|` 는 `\\vert` (F-131).
+
+    GFM 은 수식을 모르므로 칸 안 수식의 막지 않은 `|` 를 칸 경계로 읽는다.
+    LaTeX 에서 같은 기호라 렌더링이 그대로이고 `|` 글자가 남지 않는다. GFM
+    막음 `\\|` 는 쓰지 않는다 — 수식 렌더러가 표의 막음을 풀지 않으면 이중
+    막대로 읽는다. 명령 뒤에 글자가 바로 오면 공백 하나를 둔다 — 붙으면 다른
+    명령 이름이 된다(`A\\vert B`). 글자는 `isalpha` 로 가른다 — 수식 모드의
+    공백은 뜻이 없어 넉넉히 둔다. `\\text{…}` 안은 글 모드라 `\\vert` 가
+    오류다 — 그대로 둔다. IR₂ 의 수식은 그대로다 — 바꾸는 것은 E 의 표기다
+    (D-122).
+    """
+    tokens = _TEX_TOKEN.findall(tex)
+    out: List[str] = []
+    depth = 0           # `\text{…}` 안이면 그 중괄호 깊이
+    for index, token in enumerate(tokens):
+        if depth:
+            depth += {"{": 1, "}": -1}.get(token, 0)
+        elif token == "{" and index and tokens[index - 1] == "\\text":
+            depth = 1
+        elif token in ("|", "\\|"):
+            after = tokens[index + 1] if index + 1 < len(tokens) else ""
+            token = "\\vert" if token == "|" else "\\Vert"
+            if after[:1].isalpha():
+                token += " "
+        out.append(token)
+    return "".join(out)
 
 
 def _emphasis(node, cell: bool, mark: str) -> str:
@@ -339,8 +372,8 @@ _BLOCK = {
 }
 
 # 인라인 노드를 찍는 규칙 — 블록과 같은 원칙이다. `cell` 은 표 칸 안이라는
-# 위치이고 글자 · 코드만 그것을 본다. 링크 주소는 괄호만 막는다 (`_url`).
-# 수식 · 그림 이름은 피하지 않는다
+# 위치이고 글자 · 코드 · 수식이 그것을 본다 (수식은 `_bars`). 링크 주소는
+# 괄호만 막는다 (`_url`). 그림 이름은 피하지 않는다
 _INLINE = {
     ir2.Text: lambda node, cell: _text(node.text, cell),
     ir2.Code: lambda node, cell: "`%s`" % _text(node.text, cell),
@@ -351,7 +384,8 @@ _INLINE = {
     ir2.Image: lambda node, cell: "![%s](%s)" % (node.alt, node.url),
     ir2.FootnoteRef: lambda node, cell: "[^%s]" % node.label,
     ir2.MathInline: lambda node, cell: (("$$%s$$" if node.display else "$%s$")
-                                        % node.tex),
+                                        % (_bars(node.tex) if cell
+                                           else node.tex)),
     ir2.RawInline: lambda node, cell: node.html,
     ir2.UnloweredInline: lambda node, cell: node.text,
 }

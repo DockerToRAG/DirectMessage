@@ -422,7 +422,14 @@ def _walk(node: ET.Element) -> str:
         prop = node.find(M + "dPr")
         begin = _fence(prop, "begChr", "(")
         end = _fence(prop, "endChr", ")")
-        inner = " \\\\ ".join(_args(node, "e"))
+        # 칸 사이는 **구분 글자** `sepChr` 다 — 선언이 없으면 `|` (ECMA-376).
+        # `\\` 로 이으면 괄호 안에서 줄이 바뀌고 인자를 가르는 글자를 잃는다
+        # (F-127). 글자는 `m:t` 와 같은 길(`_text`)로 바꾼다 — 특수 글자
+        # 막기를 따로 두지 않는다
+        found = prop.find(M + "sepChr") if prop is not None else None
+        mark = ET.Element(M + "t")
+        mark.text = _val(found) if found is not None else "|"
+        inner = (" %s " % _text(mark)).join(_args(node, "e"))
         return r"\left%s %s \right%s" % (begin, inner, end)
     if tag == "func":
         name = _arg(node, "fName").strip()

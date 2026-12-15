@@ -19,6 +19,8 @@ N-2 의 전체 손실 146건 가운데 131건이 그 경로다.
 
 글자가 없는 문단은 번호를 받지 않는다. "글자가 없다" 는 런 글자를 이어
 붙인 평문에 **공백 아닌 글자가 하나도 없는 것**이다.
+**수식은 글자다** — 수식(`ir0.Math` 인라인)이 든 문단은 런 글자가 없어도
+글자 있는 문단으로 센다 (F-128).
 
 **표 밖**에서는 그런 문단이 카운터를 올리지도, 깊은 수준을 다시
 시작시키지도 않는다 — 셈은 번호를 받은 문단만 센다 (D-102).
@@ -140,6 +142,13 @@ _CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
 _ROMAN = ((1000, "m"), (900, "cm"), (500, "d"), (400, "cd"), (100, "c"),
           (90, "xc"), (50, "l"), (40, "xl"), (10, "x"), (9, "ix"),
           (5, "v"), (4, "iv"), (1, "i"))
+
+# 이 규칙이 **어느 픽스처를 보고 만들어졌는가.** `captions.TUNED_ON` 과 같은
+# 뜻이고 `04_check/labels.py` 가 `dla/` 의 것을 모아 낸다.
+TUNED_ON = {
+    # 인라인 수식 하나뿐인 번호 문단 — 수식은 글자다 (F-128)
+    "math_is_text": ("수식혼합_시험문서 body[42]",),
+}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -270,7 +279,8 @@ def label(doc: ir0.Document,
 
         # **번호는 글자에 붙는다.** 글자가 없는 문단은 번호를 받지 않는다 —
         # "글자가 없다" 는 **런 글자를 이어 붙인 평문에 공백 아닌 글자가
-        # 하나도 없는 것**이다.
+        # 하나도 없는 것**이다. **수식은 글자다** — `ir0.Math` 인라인이 든
+        # 문단은 글자 있는 문단이다 (F-128)
         #
         # **표 밖**에서는 카운터를 올리지도, 깊은 수준을 다시 시작시키지도
         # 않는다 (D-102) — 셈은 번호를 받은 문단만 센다.
@@ -279,7 +289,9 @@ def label(doc: ir0.Document,
         # 카운터 셈과 깊은 수준의 재시작을 지난 뒤 끊는다.
         # 자리는 `walk.Site.in_table` 이 이미 알려 준 것을 그대로 읽는다
         blank_cell = False
-        if not site.para.text.strip():
+        has_math = any(isinstance(item, ir0.Math)
+                       for item in site.para.inlines)
+        if not site.para.text.strip() and not has_math:
             if not site.in_table:
                 continue
             blank_cell = True
