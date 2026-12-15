@@ -25,6 +25,7 @@
 | ⑩ | 글자 없는 번호 문단이 **표 칸 안**이면 카운터를 올리고 **표 밖**이면 올리지 않는다 | 아래에 따로 적는다 — **외부 오라클이 없다** |
 | ⑪ | `w:startOverride` 선언은 **그 실례를 처음 쓰는 문단에서** 쓰인다 — 뒤 문단에서 다시 쓰이지 않는다 | 아래에 따로 적는다 — 근거는 **문서 자신의 `TOC` 결과 캐시**다 (F-58) |
 | ⑫ | **표 칸 안**의 글자 없는 번호 문단은 **깊은 수준도 다시 시작시킨다** — ⑧ 의 표 칸 안 짝 | 아래에 따로 적는다 — **외부 오라클이 없다** (F-57) |
+| ⑬ | **수식만 든** 번호 문단은 글자 있는 문단이다 — 번호를 받고 카운터를 올린다 | 아래에 따로 적는다 — 근거는 사용자 시험 문서의 참고 출력이다 (F-128) |
 
 ②③ 은 **고친 규칙이 넘치지 않는지**를 지킨다. ③ 은 카운터를
 `abstractNumId` 마다 두는 규칙 **하나만으로는** 초록이 되지 않는다 —
@@ -228,12 +229,50 @@
 **이 자리에도 외부 오라클이 없다** — ⑩ 과 같은 칸이다. 정답이 들어오면 그것이
 이 유도보다 세다.
 
+### ⑬ 은 **수식만 든 문단**을 묻는다 (F-128)
+
+⑦ 의 "글자 없는 문단" 은 런 글자로만 잰다. 수식(`ir0.Math`)은 런 글자가
+아니므로, 수식 하나뿐인 번호 문단이 ⑦ 의 갈래로 떨어져 번호를 받지 않고
+카운터도 올리지 않았다 — 그 아래 하위 번호의 앞자리가 하나 작게 나갔다
+(F-128).
+
+**기댓값을 정책 문장에서 손으로 끌어냈다** (§6.5).
+
+| | 쓰는 문장 | 어디 적혀 있나 |
+|---|---|---|
+| (ㄱ) | **수식은 글자다** — 수식이 든 문단은 런 글자가 없어도 글자 있는 문단이다 | **F-128** |
+| (ㄴ) | 글자 있는 번호 문단은 번호를 받고 카운터를 올린다 · 같은 수준이 다시 나오면 카운터가 **1 오른다** | D-102 · D-76 |
+| (ㄷ) | 어떤 수준이 올라가면 **그보다 깊은 수준은 다시 시작한다** · `%n` 은 n 번째 수준의 현재 카운터다 | D-76 · 증인 ④ |
+
+아래 ⑬ 의 네 문단은 전부 `numId` 7 이고 **본문**이다. `numId` 7 은
+`abstractNumId` 2 를 가리키고, 그 정의의 깊은 수준은 사용자 시험 문서와
+같은 `%1.%2.` 다.
+
+| 문단 | `ilvl` · 내용 | 무엇이 일어나나 | 라벨 |
+|---|---|---|---|
+| 1 | 0 · `A` | (ㄴ) 얕은 수준이 1 | `1.` |
+| 2 | 0 · `B` | (ㄴ) 얕은 수준이 2 | `2.` |
+| 3 | 0 · **인라인 수식 하나뿐** | (ㄱ) 글자 있는 문단 → (ㄴ) 얕은 수준이 3 | `3.` |
+| 4 | 1 · `C` | (ㄷ) 깊은 수준이 1 · `%1` 은 3 | `3.1.` |
+
+그러므로 `1.` · `2.` · `3.` · `3.1.` 이다. **마지막이 `2.1.` 이 아닌 것**과
+**셋째 라벨이 있는 것**이 (ㄱ)의 지문이다.
+
+| 틀린 쪽 | 나오는 라벨 |
+|---|---|
+| 수식을 글자로 세지 않으면 (F-128 앞) | `1.` `2.` **`2.1.`** |
+| 카운터만 올리고 라벨을 주지 않으면 (표 칸 안의 빈 문단처럼) | `1.` `2.` `3.1.` — 셋째 라벨이 없다 |
+
+**근거는 사용자 시험 문서의 참고 출력이다** — `00_test/수식혼합_시험문서.expected.md`
+6절이 수식 하나뿐인 항목을 `3.` 으로, 그 아래 하위 항목을 `3.1.` 로 적는다.
+
 ### ⑦⑧ 의 "글자가 없다"
 
 **런 글자를 이어 붙인 평문에 공백 아닌 글자가 하나도 없는 것**이다
 (`ir0.Paragraph.text`). 그림·차트·필드만 든 번호 문단이 어느 쪽인지는
 **재서 정했다** — 코퍼스 331경로의 번호 붙은 문단에서 그 세 모양이 전부
 0개여서 가를 필요가 없었다 (Q-69 측정). 수는 보고에 적는다.
+**수식(`ir0.Math`)이 든 문단은 글자 있는 문단이다** — ⑬ 이 지킨다 (F-128).
 
     PYTHONPATH=03_src python3 04_check/numcount.py
 
@@ -312,6 +351,10 @@ SPENT = ("1.", "2.", "1.", "2.", "2.1", "2.2")
 # 수준도 다시 시작시킨다(⑧ 의 표 칸 안 짝). 그래서 마지막이 `2.2` 가 아니라
 # `2.1` 이다 — 머리말 ⑫ 의 유도표가 한 줄씩 적는다
 CELL_DEEP = ("1.", "1.1", "2.1")
+# 증인 ⑬ — 셋째 문단이 **인라인 수식 하나뿐**이다. 수식은 글자이므로 그
+# 문단이 `3.` 을 받고 카운터를 올린다. 그래서 하위 항목이 `2.1.` 이 아니라
+# `3.1.` 이다 — 머리말 ⑬ 의 유도표가 한 줄씩 적는다 (F-128)
+MATH_ONLY = ("1.", "2.", "3.", "3.1.")
 
 W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -335,10 +378,16 @@ LEVELS = ('<w:lvl w:ilvl="0"><w:start w:val="1"/>'
           '<w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl>'
           '<w:lvl w:ilvl="1"><w:start w:val="1"/>'
           '<w:numFmt w:val="decimal"/><w:lvlText w:val="%1.%2"/></w:lvl>')
+# 증인 ⑬ 의 정의 — 깊은 수준이 사용자 시험 문서와 같은 `%1.%2.` 다
+DOTTED = ('<w:lvl w:ilvl="0"><w:start w:val="1"/>'
+          '<w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl>'
+          '<w:lvl w:ilvl="1"><w:start w:val="1"/>'
+          '<w:numFmt w:val="decimal"/><w:lvlText w:val="%1.%2."/></w:lvl>')
 NUMBERING = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
              '<w:numbering %s>'
              '<w:abstractNum w:abstractNumId="0">%s</w:abstractNum>'
              '<w:abstractNum w:abstractNumId="1">%s</w:abstractNum>'
+             '<w:abstractNum w:abstractNumId="2">%s</w:abstractNum>'
              '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'
              '<w:num w:numId="2"><w:abstractNumId w:val="0"/></w:num>'
              '<w:num w:numId="3"><w:abstractNumId w:val="1"/></w:num>'
@@ -353,7 +402,8 @@ NUMBERING = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
              '</w:lvlOverride>'
              '<w:lvlOverride w:ilvl="1"><w:startOverride w:val="1"/>'
              '</w:lvlOverride></w:num>'
-             '</w:numbering>' % (W, LEVELS, LEVELS))
+             '<w:num w:numId="7"><w:abstractNumId w:val="2"/></w:num>'
+             '</w:numbering>' % (W, LEVELS, LEVELS, DOTTED))
 
 
 # 돌린 증인의 이름. 꼬리 집계가 **세어서** 찍는다 — 수를 손으로 적으면
@@ -366,6 +416,15 @@ def para(num_id: str, ilvl: int, body: str) -> str:
             '<w:numId w:val="%s"/></w:numPr></w:pPr>'
             '<w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
             % (ilvl, num_id, body))
+
+
+def math_para(num_id: str, ilvl: int) -> str:
+    """**인라인 수식 하나뿐**인 번호 문단 — 런이 없어 런 글자가 없다 (F-128)."""
+    return ('<w:p><w:pPr><w:numPr><w:ilvl w:val="%d"/>'
+            '<w:numId w:val="%s"/></w:numPr></w:pPr>'
+            '<m:oMath xmlns:m="http://schemas.openxmlformats.org/'
+            'officeDocument/2006/math"><m:r><m:t>x</m:t></m:r></m:oMath>'
+            '</w:p>' % (ilvl, num_id))
 
 
 def cell(*paras: str) -> str:
@@ -464,6 +523,11 @@ def main() -> int:
             (("1", 0, "A"), ("1", 1, "B"),
              cell(para("1", 0, ""), para("1", 1, "C"))),
             CELL_DEEP)
+    # ⑬ 수식만 든 번호 문단은 글자 있는 문단이다 — 번호를 받고 카운터를 올린다
+    witness(bad, "⑬ 수식만 든 문단",
+            (("7", 0, "A"), ("7", 0, "B"), math_para("7", 0),
+             ("7", 1, "C")),
+            MATH_ONLY)
 
     print()
     if bad:
