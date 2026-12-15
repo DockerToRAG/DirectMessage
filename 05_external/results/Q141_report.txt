@@ -1,0 +1,105 @@
+Q-141 · 목차 캐시 번호(Word) ↔ 우리 제목 번호 — 05_external/tools/q141_tocnum.py
+제품 03_src 묶음 해시 4e5c6630daf7240b4718ecabacaa3410fe2b0298
+경로 453 · 잰 문서 453 · Word 쪽 읽기 실패 0 · 변환 실패 0
+
+## 1. 목차 필드와 항목
+제목 목차 필드 30 (문서 24) · 항목 있는 문서 24 · 항목 1813
+그림 · 표 목록(\c · \a)으로 뺀 필드 6 (문서 3) · 그 결과 문단 21
+이야기 끝까지 닫히지 않은 목차 필드 0
+이은 방법: 책갈피 1501 · 제목 글 312
+Word 번호 자리: 탭 977 · 공백 144 · - 692
+쪽 갈래: PAGEREF 1451 · 글자 62 · 없음 300
+목차 수준: 1 73 · 2 230 · 3 129 · 4 154 · 5 48 · 6 78 · 7 3 · 8 885 · 9 13 · - 200
+대상 책갈피 이름이 둘 이상인 항목 5 (첫째로 이었다)
+
+## 2. 꼴별 항목 수 · 문서 수 (낡음 의심 아님 / 의심 / 합)
+낡음 의심 `-` 는 대상 문단을 찾지 못한 항목(못 이음)이고 '아님' 칸에 센다
+꼴               항목 아님    항목 의심     항목 합    문서 아님    문서 의심     문서 합
+같음               1714       64     1778       23        7       23
+앞자리 소실              0        0        0        0        0        0
+뒷자리 소실              0        0        0        0        0        0
+값 다름                0        0        0        0        0        0
+깊이 다름               0        0        0        0        0        0
+꼴 다름                0        0        0        0        0        0
+우리 없음               0        0        0        0        0        0
+Word 없음             0        0        0        0        0        0
+못 이음               29        6       35        9        4       11
+합                1743       70     1813       24        8       24
+같음의 속: 번호 있음 1116 · 둘 다 번호 없음 662
+  번호 있음 가운데 대상 문단의 numPr 이 번호를 켠 것(출처 직접 · 스타일 · numId 가 `0` · `-` 아님) 116 (문서 5) — 나머지는 번호가 글자로 적혀 양쪽이 같은 글자를 읽는다
+    05_external/data/au_gov/dtf_annual_2024-25.docx 40
+    05_external/data/au_gov/ga_technical_148546.docx 11
+    05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx 20
+    05_external/data/docx-corpus/files/e374310fdb53db51d541c4dedd0f2a7eef71b20fe03c7a508f4a6c42ad3428ef.docx 33
+    05_external/data/docx-corpus/files/f6e3d1e4a6f8c67bb73a9f05a1d50fc6b3f7584925dc2efd7251a13bf3ae51b8.docx 12
+앞자리 소실 가운데 앞쪽 진부분이기도 한 것 0
+못 이음의 속: 책갈피가 원문에 없음 14 · 제목 글이 맞는 문단 없음 7 · 대상 문단에 블록 경로 없음 0 · 그 경로의 IR₂ 블록 없음 14
+  IR₂ 블록 없음의 속: 표 칸 안 문단 6 · 글자 없는 문단 5 · 그 밖 3
+우리 블록 종류: - 21 · 그 밖(인용) 39 · 문단 29 · 없음 14 · 제목 1710
+꼴 × 번호 근거 출처 (항목 수 · `-` 는 대상 문단을 찾지 못함):
+  같음         직접 20 · 스타일 117 · 없음 1641 · - 0
+  못 이음       직접 0 · 스타일 0 · 없음 14 · - 21
+
+## 3. 앞자리 소실 — 번호 근거 신호로 묶음 (출처 · ilvl 선언 · 윗 항목과의 numId)
+(없음)
+
+## 4. 어긋나는 문서 — 같음 아닌 항목이 있는 문서 전부 (경로 차례)
+05_external/data/au_gov/dtf_annual_2024-25.docx
+  항목 74 · 같음 73 · 못 이음 1 · 낡음 의심 0
+  예 항목 9 · 수준 4 · (없음) → (없음) · 못 이음 · 없음 numId - abs - ilvl - · 낡음 의심 아니오
+05_external/data/au_gov/dtf_model_report_p1.docx
+  항목 30 · 같음 24 · 못 이음 6 · 낡음 의심 2
+  예 항목 7 · 수준 2 · (없음) → (없음) · 못 이음 · 없음 numId - abs - ilvl - · 낡음 의심 예
+  예 항목 20 · 수준 2 · (없음) → (없음) · 못 이음 · 없음 numId - abs - ilvl - · 낡음 의심 예
+  예 항목 21 · 수준 2 · (없음) → (없음) · 못 이음 · 없음 numId - abs - ilvl - · 낡음 의심 아니오
+05_external/data/au_gov/pc_annual_2017-18.docx
+  항목 23 · 같음 22 · 못 이음 1 · 낡음 의심 0
+  예 항목 22 · 수준 1 · A → (없음) · 못 이음 · 없음 numId - abs - ilvl - · 낡음 의심 아니오
+05_external/data/docx-corpus/files/5089ba70d8989dbb1f2e6121aef7fd02b117ae0211da5550eb7e398e4a5564c2.docx
+  항목 93 · 같음 92 · 못 이음 1 · 낡음 의심 0
+  예 항목 56 · 수준 - · 6.1-6.2. → (없음) · 못 이음 · - numId - abs - ilvl - · 낡음 의심 -
+05_external/data/docx-corpus/files/79d8711a86e34c821ccafcea7a24117f60108bda7246055964b5b6f3e8805a82.docx
+  항목 39 · 같음 37 · 못 이음 2 · 낡음 의심 7
+  예 항목 1 · 수준 1 · (없음) → (없음) · 못 이음 · 없음 numId - abs - ilvl - · 낡음 의심 예
+  예 항목 33 · 수준 1 · (없음) → (없음) · 못 이음 · 없음 numId - abs - ilvl - · 낡음 의심 예
+05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx
+  항목 83 · 같음 67 · 못 이음 16 · 낡음 의심 3
+  예 항목 7 · 수준 - · (없음) → (없음) · 못 이음 · - numId - abs - ilvl - · 낡음 의심 -
+  예 항목 11 · 수준 - · (없음) → (없음) · 못 이음 · - numId - abs - ilvl - · 낡음 의심 -
+  예 항목 22 · 수준 - · (없음) → (없음) · 못 이음 · - numId - abs - ilvl - · 낡음 의심 -
+05_external/data/docx-corpus/files/85cb35fdf7932714261a91d7fc90a7a365c625cb11a3b52c3e047c71e168414f.docx
+  항목 1066 · 같음 1064 · 못 이음 2 · 낡음 의심 5
+  예 항목 580 · 수준 4 · (없음) → (없음) · 못 이음 · - numId - abs - ilvl - · 낡음 의심 -
+  예 항목 589 · 수준 4 · (없음) → (없음) · 못 이음 · - numId - abs - ilvl - · 낡음 의심 -
+05_external/data/docx-corpus/files/88556f1dbf9bbb826ddad180f8b6aa8a73a85d3618c7a922e5e4618d7d947d88.docx
+  항목 81 · 같음 80 · 못 이음 1 · 낡음 의심 50
+  예 항목 77 · 수준 4 · (없음) → (없음) · 못 이음 · 없음 numId - abs - ilvl - · 낡음 의심 예
+05_external/data/docx-corpus/files/eda830930f8f833d881fbc2aafb7eb0fcd73953ce54002b9f65a9c9238c36050.docx
+  항목 3 · 못 이음 3 · 낡음 의심 0
+  예 항목 1 · 수준 - · 1. → (없음) · 못 이음 · - numId - abs - ilvl - · 낡음 의심 -
+  예 항목 2 · 수준 - · 2. → (없음) · 못 이음 · - numId - abs - ilvl - · 낡음 의심 -
+  예 항목 3 · 수준 - · 3. → (없음) · 못 이음 · - numId - abs - ilvl - · 낡음 의심 -
+05_external/data/pandoc/fixtures/pageref.docx
+  항목 2 · 같음 1 · 못 이음 1 · 낡음 의심 0
+  예 항목 2 · 수준 1 · (없음) → (없음) · 못 이음 · 없음 numId - abs - ilvl - · 낡음 의심 아니오
+05_external/data/pandoc/repo/test/docx/pageref.docx
+  항목 2 · 같음 1 · 못 이음 1 · 낡음 의심 0
+  예 항목 2 · 수준 1 · (없음) → (없음) · 못 이음 · 없음 numId - abs - ilvl - · 낡음 의심 아니오
+
+## 5. 경로 매김 확인 — 원문 셈 ↔ 제품 IR₀ (`walk.paragraphs`)
+문서 453 · 문단 경로 열이 같은 문서 453 · 다른 문서 0
+문단 108890 (원문) / 108890 (제품) · 글자 같은 문단 108885
+양쪽에 있는 책갈피 7511 · 같은 경로 7511 · 다른 경로 0 · 원문에만 0 · 제품에만 0
+w:sdt 안 문단이 있는 문서 10 · 글상자에서 끼운 문단이 있는 문서 35 · 표 칸 문단이 있는 문서 173
+  w:sdt 안 문단 36 · 경로 열 같음 · 항목 34 — 05_external/data/au_gov/ga_technical_148546.docx
+  w:sdt 안 문단 6 · 경로 열 같음 · 항목 0 — 05_external/data/docx-corpus/files/20b336afb741a720701a2dc38546c8cae4ef218ac640159cc098bb27b7f27746.docx
+  w:sdt 안 문단 21 · 경로 열 같음 · 항목 19 — 05_external/data/docx-corpus/files/2711f7c963873a0daf9662c74788935278dd1e571ef8525c83fba0602e215fdc.docx
+  w:sdt 안 문단 41 · 경로 열 같음 · 항목 39 — 05_external/data/docx-corpus/files/79d8711a86e34c821ccafcea7a24117f60108bda7246055964b5b6f3e8805a82.docx
+  w:sdt 안 문단 2 · 경로 열 같음 · 항목 0 — 05_external/data/docx-corpus/files/7eddd8e4884fe1954f2cbdf0b5d40276fec3d94c61ef8110ad306747047b663f.docx
+  w:sdt 안 문단 84 · 경로 열 같음 · 항목 83 — 05_external/data/docx-corpus/files/850810a01fbdc43c52730f8afd3fce1dff42b7b440b724a9d8185f1b73c8edd8.docx
+  w:sdt 안 문단 6 · 경로 열 같음 · 항목 4 — 05_external/data/pandoc/fixtures/nested_anchors_in_header.docx
+  w:sdt 안 문단 5 · 경로 열 같음 · 항목 0 — 05_external/data/pandoc/fixtures/nested_sdt.docx
+  w:sdt 안 문단 6 · 경로 열 같음 · 항목 4 — 05_external/data/pandoc/repo/test/docx/nested_anchors_in_header.docx
+  w:sdt 안 문단 5 · 경로 열 같음 · 항목 0 — 05_external/data/pandoc/repo/test/docx/nested_sdt.docx
+  글자만 다름 05_external/data/au_gov/pc_annual_2017-18.docx — 문단 1 (body[4])
+  글자만 다름 05_external/data/pandoc/repo/test/docx/golden/nested_anchors_in_header.docx — 문단 4 (body[1] body[2] body[3] body[4])
