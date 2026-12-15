@@ -15,7 +15,7 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 열일곱 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 열여덟 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
@@ -34,8 +34,9 @@
 `witness_bundle()` 이 **캡션과 표가 둘 다 쪽을 열면 묶음 앞에 표지 하나인가**를
 (F-112 · 합성 `.docx`), `witness_sdt()` 가 **블록 `Sdt` 가 연 쪽 · 걸친 쪽의
 표지를 그 안쪽 첫 노드가 내는가**를 (F-113 · 합성 `.docx`), `witness_lead()` 가
-**문단 머리의 쪽 나눔과 그 뒤 캐시를 한 넘김으로 접는가**를 (F-132) 고정한다.
-열일곱 다 기댓값을 글자로 적는다.
+**문단 머리의 쪽 나눔과 그 뒤 캐시를 한 넘김으로 접는가**를 (F-132),
+`witness_turn()` 이 **앞 행의 넘김을 다음 행 칸의 첫 글자 앞에 이어 적은 캐시를
+같은 넘김으로 세는가**를 (F-144) 고정한다. 열여덟 다 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
 
@@ -1565,6 +1566,73 @@ def witness_lead(bad: list) -> None:
                    % (got, want))
 
 
+def witness_turn(bad: list) -> None:
+    """합성 증인 — **앞 행의 넘김을 다음 행이 이어 적은 캐시는 같은 넘김이다** (F-144).
+
+    쪽이 표의 한 행 가운데서 넘어가면 이어지는 칸은 그 행 **안**에 캐시를
+    적고, 그 쪽에서 끝난 열은 **다음 행 칸의 첫 글자 앞**에 캐시를 적는다. 그래서
+    행 r 에 캐시가 있고 행 r+1 의 캐시가 **모두 칸의 첫 글자 앞**이며 행 r 에서
+    캐시가 난 열과 **겹치지 않으면** 행 r+1 의 그 캐시는 행 r 의 넘김이다 —
+    경계를 더하지 않는다. 열이 겹치면 그 열이 다시 넘어간 것이고, 칸 가운데
+    문단의 머리는 그 칸이 쪽에 걸친 것이라 새 넘김이다.
+
+    본문은 2열 2행 표와 그 뒤 글자 문단이다. 행 0 열 0 칸은 `가나` 한 문단이고
+    ⓓ 밖에서는 `나` 앞에 캐시가 있다(문단 가운데 — 표는 1쪽에서 시작한다).
+    기댓값을 **글자로 적는다** (§6.5) — 경계는 `(블록, 안, 여는 쪽, 원천)` ·
+    블록 쪽은 `(쪽, 범위)` 다.
+
+        ⓐ 행 1 열 1 칸의 첫 글자 앞에 캐시      경계 1 — 표 1-2쪽 · 뒤 문단 2쪽
+        ⓑ 행 1 열 0 칸의 첫 글자 앞에 캐시      경계 2 — 앞 행과 같은 열 ·
+                                              표 1-3쪽 · 뒤 문단 3쪽
+        ⓒ 행 1 열 1 칸 둘째 문단의 머리에 캐시   경계 2 — 칸의 첫 글자 앞이
+                                              아니다 · 표 1-3쪽 · 뒤 문단 3쪽
+        ⓓ 행 0 에 캐시 없음 · 행 1 은 ⓐ 와 같다  경계 1 — 이을 넘김이 없다 ·
+                                              표 1-2쪽 · 뒤 문단 2쪽
+
+    ⓐ 가 규칙을, ⓑ 가 열 조건을, ⓒ 가 "문단 머리" 가 아니라 "칸의 첫 글자
+    앞" 인 것을, ⓓ 가 앞 행에 캐시가 있어야 하는 것을 가른다.
+    """
+    def para(text, marks=()):
+        return ir0.Paragraph(inlines=(ir0.Run(text=text),), page_marks=marks)
+
+    def made(rows):
+        """행 → 칸 → 블록 열 → (경계 열, 블록마다 (쪽, 범위))."""
+        table = ir0.Table(rows=tuple(
+            ir0.Row(cells=tuple(ir0.Cell(blocks=blocks) for blocks in row))
+            for row in rows))
+        marks, bounds = _pages.label(ir0.Document(body=(table, para("다"))))
+        return ([(b.block, b.inside, b.page, b.sources) for b in bounds],
+                [(m.page, m.span) for m in marks])
+
+    middle = (para("가나", marks=(1,)),)          # 문단 가운데
+    quiet = (para("가나"),)
+    plain = (para("가"),)
+    lead = (para("가", marks=(0,)),)              # 칸의 첫 글자 앞
+    later = (para("가"), para("나", marks=(0,)))  # 칸 둘째 문단의 머리
+    first = ("body[0]", 1, 2, ("page_marks[1]",))
+    again = ("body[0]", 2, 3, ("page_marks[0]",))
+    for tag, rows, want, pages in (
+            ("ⓐ", ((middle, plain), (plain, lead)),
+             [first], [(1, (1, 2)), (2, (2, 2))]),
+            ("ⓑ", ((middle, plain), (lead, plain)),
+             [first, again], [(1, (1, 3)), (3, (3, 3))]),
+            ("ⓒ", ((middle, plain), (plain, later)),
+             [first, again], [(1, (1, 3)), (3, (3, 3))]),
+            ("ⓓ", ((quiet, plain), (plain, lead)),
+             [("body[0]", 1, 2, ("page_marks[0]",))],
+             [(1, (1, 2)), (2, (2, 2))])):
+        got, shown = made(rows)
+        if got != want:
+            why = ("**앞 행의 넘김을 이어 적은 캐시를 새 넘김으로 세고 있다**"
+                   if len(got) > len(want)
+                   else "**새 넘김까지 앞 행의 넘김으로 접었다**")
+            bad.append("증인 같은넘김%s — 경계가 %r 다 (기대 %r). %s"
+                       % (tag, got, want, why))
+        if shown != pages:
+            bad.append("증인 같은넘김%s — 블록 쪽이 %r 다 (기대 %r)"
+                       % (tag, shown, pages))
+
+
 def _bundles(nodes) -> dict:
     """블록 경로 → 그 블록이 든 **캡션–표 묶음**의 표 경로 (F-112).
 
@@ -1697,6 +1765,7 @@ def main(argv=()) -> int:
     witness_bundle(bad)
     witness_sdt(bad)
     witness_lead(bad)
+    witness_turn(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     fired: set = set()

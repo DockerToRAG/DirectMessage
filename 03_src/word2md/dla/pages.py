@@ -62,6 +62,7 @@ from __future__ import annotations
 import dataclasses
 from typing import Dict, List, Tuple
 
+from .. import grid as _grid
 from .. import ir0
 
 # 쪽을 나누지 않는 절 종류. `continuous` 는 같은 쪽에서 이어진다
@@ -148,12 +149,16 @@ def _break_before(block) -> bool:
     return bool(got)
 
 
-def _paragraphs(block, row=None, cell=None, seq=None):
+def _paragraphs(block, row=None, cell=None, seq=None, seat=None):
     """블록 안의 문단을 **문서 순서로**, 그 문단이 든 **(행, 칸) 자리**와 함께.
 
     표 셀과 `Sdt` 안까지 내려간다. 자리는 **가장 안쪽** 행·칸이다 — 중첩 표의
     칸에 든 문단은 그 안쪽 행에 속한다. 표 밖이면 둘 다 `None` 이고 **묶지
     않는다**는 뜻이다 (`_signals` 가 그렇게 읽는다).
+
+    넷째 값은 그 칸의 **(표 자리, 행 번호, 격자 열 시작, 끝)** 이다 — 이웃한
+    두 행을 견주는 `_carried` 가 쓴다. 격자 열은 `grid.spans` 가 잰다
+    (`gridBefore` 에서 센다 — D-51). 표 밖이면 `None` 이다.
 
     자리를 글자로 만드는 이유는 `id()` 를 쓰지 않기 위함이다 — 같은 칸에 표가
     둘 있으면 자리가 겹치므로 표마다 번호를 매긴다 (`seq`).
@@ -161,23 +166,69 @@ def _paragraphs(block, row=None, cell=None, seq=None):
     if seq is None:
         seq = [0]
     if isinstance(block, ir0.Paragraph):
-        yield block, row, cell
+        yield block, row, cell, seat
         for item in block.inlines:
             if isinstance(item, ir0.Sdt):
                 for inner in item.blocks:
-                    yield from _paragraphs(inner, row, cell, seq)
+                    yield from _paragraphs(inner, row, cell, seq, seat)
     elif isinstance(block, ir0.Table):
         seq[0] += 1
         here = "%s/t%d" % (cell or "", seq[0])
-        for r, row_node in enumerate(block.rows):
+        for r, places in enumerate(_grid.spans(block)):
             at_row = "%s/r%d" % (here, r)
-            for c, cell_node in enumerate(row_node.cells):
+            for c, (start, end, cell_node) in enumerate(places):
                 at_cell = "%s/c%d" % (at_row, c)
                 for inner in cell_node.blocks:
-                    yield from _paragraphs(inner, at_row, at_cell, seq)
+                    yield from _paragraphs(inner, at_row, at_cell, seq,
+                                           (here, r, start, end))
     elif isinstance(block, ir0.Sdt):
         for inner in block.blocks:
-            yield from _paragraphs(inner, row, cell, seq)
+            yield from _paragraphs(inner, row, cell, seq, seat)
+
+
+def _carried(found) -> set:
+    """앞 행의 넘김을 이어 적은 행 — `(표 자리, 행 번호)` 의 집합 (F-144).
+
+    쪽이 표의 한 행 가운데서 넘어가면 이어지는 칸은 그 행 **안**에 캐시를
+    적고, 그 쪽에서 끝난 열은 **다음 행 칸의 첫 글자 앞**에 캐시를 적는다 —
+    그 열에서 새 쪽에 처음 놓이는 글자가 거기 있기 때문이다. 그래서 행 r 에
+    캐시가 있고 행 r+1 의 캐시가
+
+        · **모두 칸의 첫 글자 앞**이고 (그 칸의 문단에서 글자가 나오기 전)
+        · 행 r 에서 캐시가 난 칸들이 덮는 **격자 열과 겹치지 않으면**
+
+    행 r+1 은 행 r 의 넘김을 이어 적은 것이다 — 새 넘김이 아니다. 열이 겹치면
+    그 열이 다시 넘어간 것이고, 칸 가운데(앞 문단에 글자가 있는 문단의 머리
+    포함)의 캐시는 그 칸이 쪽에 걸친 것이라 새 넘김이다. "문단 머리" 로 넓히면
+    칸 가운데 문단의 머리에서 난 진짜 넘김까지 접는다.
+
+    칸은 `_paragraphs` 의 자리와 같이 **가장 안쪽** 칸이다 — 칸 안에 든 표의
+    글자는 그 표의 칸에 속한다. 판정은 **원래 캐시**로 한다 — 행 r 이 이미
+    앞 행의 넘김을 이어 적은 행이어도 행 r+1 을 행 r 의 캐시와 견준다.
+    """
+    rows: Dict[Tuple[str, int], List[Tuple[bool, int, int]]] = {}
+    texted: set = set()
+    for para, _, at_cell, seat in found:
+        if seat is None:
+            continue
+        here, r, start, end = seat
+        for off in para.page_marks:
+            lead = at_cell not in texted and not para.text[:off].strip()
+            rows.setdefault((here, r), []).append((lead, start, end))
+        if para.text.strip():
+            texted.add(at_cell)
+    out = set()
+    for (here, r), below in rows.items():
+        above = rows.get((here, r - 1))
+        if (above and all(lead for lead, _, _ in below)
+                and not _columns(above) & _columns(below)):
+            out.add((here, r))
+    return out
+
+
+def _columns(marks) -> set:
+    """캐시들이 난 칸이 덮는 격자 열."""
+    return {col for _, start, end in marks for col in range(start, end)}
 
 
 def _runless(block) -> bool:
@@ -274,9 +325,14 @@ def _signals(doc: ir0.Document):
         #   · 한 칸 안에 둘 이상        각각 센다 — 그 칸 자신이 두 쪽에
         #                              걸친 것이다(높은 칸)
         #   · 서로 다른 행 · 표 밖       각각 센다
+        #   · 다음 행이 앞 행의 넘김을   세지 않는다 — 그 행의 칸 안 순서 0
+        #     이어 적은 것              캐시가 앞 행의 넘김이다 (F-144 ·
+        #                              `_carried`)
         counted: set = set()
         nth: Dict[str, int] = {}
-        for para, at_row, at_cell in _paragraphs(block):
+        found = list(_paragraphs(block))
+        carried = _carried(found)
+        for para, at_row, at_cell, seat in found:
             # ── 캐시가 갈 자리. **나눔보다 먼저** 정한다 — 아래 접기가 머리로
             # 가는 캐시 수를 본다. 경계에 싣는 차례는 그대로 나눔 다음이다 ──
             places: List[Tuple[bool, int]] = []
@@ -284,6 +340,8 @@ def _signals(doc: ir0.Document):
                 if at_row is not None:
                     order = nth.get(at_cell, 0)
                     nth[at_cell] = order + 1
+                    if order == 0 and seat[:2] in carried:
+                        continue      # 앞 행의 넘김을 이 행이 이어 적었다
                     if (at_row, order) in counted:
                         continue      # 같은 넘김을 다른 칸이 이미 적었다
                     counted.add((at_row, order))
