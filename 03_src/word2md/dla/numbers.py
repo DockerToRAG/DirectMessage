@@ -437,14 +437,18 @@ def label(doc: ir0.Document,
         used.add((story, num_id))
         start = here.start if here.start is not None else 1
         seats[ilvl] = seats.get(ilvl, start - 1) + 1
-        # **깊은 수준을 다시 시작한다.** `lvlRestart = 0` 이면 두고,
-        # 값이 있으면 그 수준보다 얕은 것이 나왔을 때만 다시 시작한다
+        # **깊은 수준을 다시 시작한다.** `lvlRestart = 0` 이면 두고, 값 n
+        # 이면 **`ilvl` 이 n−1 이하인 수준**(1 부터 센 n 수준 이하)이
+        # 쓰였을 때만 다시 시작한다 — 쓰인 수준이 그보다 깊으면 둔다.
+        # 선언이 없으면 자기보다 얕은 수준이 쓰일 때마다 다시 시작한다.
+        # 근거는 ECMA-376 `w:lvlRestart` 와 **Word 가 찍은 번호**다 (F-153 ·
+        # `04_check/numcount.py` 증인 ⑲)
         for deep, lvl in levels.items():
             if deep <= ilvl:
                 continue
             if lvl.restart == 0:
                 continue
-            if lvl.restart is not None and ilvl + 1 < lvl.restart:
+            if lvl.restart is not None and ilvl + 1 > lvl.restart:
                 continue
             # **형제도 함께 다시 시작한다.** 얕은 수준이 올라갔으면 그
             # 추상 정의의 깊은 수준은 전부 처음부터다 — 자리를 공유하므로
