@@ -32,6 +32,7 @@
 | ⑰ | **번호 없음(`none`) 수준**의 `%n` 은 빈 글자다 — `lvlText` 의 나머지 글자는 남고 그 수준의 카운터는 센다 | 아래에 따로 적는다 — 근거는 **Word 가 찍은 번호**다 (D-164 · F-136) |
 | ⑱ | **카운터의 자리는 이야기마다다** — 본문(표 칸 포함)과 글상자를 따로 세고 글상자끼리는 잇는다 | 아래에 따로 적는다 — ㈎ 의 근거는 **Word 가 찍은 번호**다 (D-165 · F-138) · ㈏(상자 안 표 칸)는 그 결정의 문장에서 끌어냈다 |
 | ⑲ | **`w:lvlRestart` 값 n** — 깊은 수준은 **`ilvl` 이 n−1 이하인 수준**이 쓰일 때만 다시 시작하고 그보다 깊은 수준이 쓰이면 둔다 | 아래에 따로 적는다 — 근거는 **Word 가 찍은 번호**다 (F-153) |
+| ⑳ | **번호 꼴 다섯의 글자** — `koreanDigital` 은 수를 한 자리씩(숫자 0 은 `영`) · `ganada` · `chosung` 은 열네 글자를 돈다 · `upperLetter` · `lowerLetter` 는 글자 하나를 겹친다(겹치는 횟수도 돈다) | 아래에 따로 적는다 — 근거는 **Word 가 찍은 글자**다 (F-137) |
 
 ②③ 은 **고친 규칙이 넘치지 않는지**를 지킨다. ③ 은 카운터를
 `abstractNumId` 마다 두는 규칙 **하나만으로는** 초록이 되지 않는다 —
@@ -521,6 +522,54 @@ Word 칸에서 옮겼다 — 정의와 수준 차례가 그 문서 그대로다.
 변이를 넣어 돌려도 이 검사는 초록이다 — 짜임에서 경계보다 얕은 수준(㈏ 의
 수준 0)은 깊은 수준이 쓰이기 전에만 나오고, Word 로 그 자리를 읽지 않았다.
 
+### ⑳ 은 **번호 꼴**을 묻는다 (F-137)
+
+`%n` 은 가리키는 수준의 카운터를 **그 수준의 `w:numFmt`** 로 쓴 글자다. 꼴
+다섯의 글자가 Word 와 달랐다 (F-137) — `koreanDigital` 을 모르는 꼴로 보고
+십진수로 썼고, `ganada` · `chosung` 은 차례가 끝나면 자리를 늘려(`가가`),
+`upperLetter` · `lowerLetter` 는 26진으로(`AB`) 썼다. Word 는 이렇게 쓴다.
+
+| 꼴 | Word 가 쓰는 글자 |
+|---|---|
+| `koreanDigital` | 수를 **한 자리씩** `일` `이` `삼` `사` `오` `육` `칠` `팔` `구` 로 쓰고 숫자 0 은 `영` 이다 — 10 은 `일영` |
+| `ganada` · `chosung` | 차례의 열네 글자를 **돈다** — 15 는 다시 `가` · `ㄱ` |
+| `upperLetter` · `lowerLetter` | 글자 `(v−1) mod 26` 을 `((v−1) // 26) mod 30 + 1` 번 **겹친다** — 27 은 `AA` · 28 은 `BB` · 53 은 `AAA`. 겹치는 횟수도 30 을 돈다 |
+
+**기댓값은 Word 가 찍은 글자다.** 합성 문서를 Word 로 열어 목록 번호를 읽은
+기록(`05_external/results/Q160_word_formats.txt` — 탐침 문서는
+`05_external/tools/q160_probe4_gen.py` 가 만든다)에서 옮겼다. 짜임은 탐침과
+같다 — 값마다 그 값에서 시작하는(`w:start`) 한 수준짜리 목록 하나에 문단
+하나이고 `lvlText` 는 `%1` 이다. 제품을 돌려 나온 글자를 옮긴 것이 아니다
+(§6.5).
+
+| | 꼴 | 값 | 고른 까닭 |
+|---|---|---|---|
+| ㈎ | `koreanDigital` | 1 · 9 · 10 · 11 · 20 · 99 · 100 · 101 · 1000 · 1001 | 한 자리 · 두 자리 · 숫자 0 이 든 자리 (10 · 20 · 100 · 101 · 1000 · 1001) |
+| ㈏ | `ganada` | 14 · 15 · 28 · 29 · 100 | 차례의 끝 · 돈 자리 |
+| ㈐ | `chosung` | 15 · 100 | 돈 자리 |
+| ㈑ | `upperLetter` | 26 · 27 · 28 · 52 · 53 · 702 · 703 · 999 · 10000 | 겹치기 시작(27 · 53) · 26진과 갈리는 자리(28 · 52) · 겹치는 횟수가 돌기 전(702 · 703) · 돈 자리(999 · 10000) |
+| ㈒ | `lowerLetter` | 27 · 53 · 1000 | 겹치기 시작 · 돈 자리 |
+
+**무엇을 잡는가** — 제품 사본의 꼴 한 갈래를 아래처럼 바꿔 돌려 본 것이다.
+
+| 틀린 쪽 | 빨간 증인 — 나오는 라벨 |
+|---|---|
+| `koreanDigital` 을 모르는 꼴로 보고 십진수로 쓴다 (F-137 앞) | ㈎ — `1` `9` `10` `11` `20` `99` `100` `101` `1000` `1001` |
+| `ganada` 를 14진으로 자리를 늘린다 (F-137 앞) | ㈏ — `하` `가가` `가하` `나가` `사나` |
+| `chosung` 을 14진으로 자리를 늘린다 (F-137 앞) | ㈐ — `ㄱㄱ` `ㅅㄴ` |
+| `upperLetter` 를 26진으로 쓴다 (F-137 앞) | ㈑ — `Z` `AA` `AB` `AZ` `BA` `ZZ` `AAA` `ALK` `NTP` |
+| `lowerLetter` 를 26진으로 쓴다 (F-137 앞) | ㈒ — `aa` `ba` `all` |
+| 겹치는 횟수가 돌지 않는다 | ㈑ ㈒ — 999 가 `K` 39 번 · 10000 이 `P` 385 번 · 1000 이 `l` 39 번 |
+
+한 꼴을 되돌린 변이는 그 꼴의 증인 하나만 빨갛게 만든다 — 꼴 다섯을 따로
+지킨다. 겹치는 횟수는 두 영문자 꼴이 함께 쓰므로 마지막 변이는 둘을 함께
+빨갛게 만든다.
+
+**⑳ 이 가르지 않는 갈래.** 0 이하의 값 — 짜임에 없고 Word 로 읽지 않았다.
+제품은 영문자 · 한글 차례 꼴에서 전처럼 빈 글자를, `koreanDigital` 에서 0 은
+`영` · 음수는 모르는 꼴(십진수)을 낸다. `koreanDigital` 의 0 을 모르는 꼴(십진수
+`0`)로 바꾼 변이를 넣어 돌려도 이 검사는 초록이다.
+
 ### ⑦⑧ 의 "글자가 없다"
 
 **런 글자를 이어 붙인 평문에 공백 아닌 글자가 하나도 없는 것**이다
@@ -668,6 +717,32 @@ UPTO_ONE = ("1.", "1.1.", "1.1.1.", "1.1.2.", "1.2.", "1.2.3.", "2.", "2.1.",
 # 시작해 `1.2.1.1.` 이다
 UPTO_TWO = ("1.", "1.1.", "1.1.1.", "1.1.1.1.", "1.1.2.", "1.1.2.2.", "1.2.",
             "1.2.1.", "1.2.1.1.")
+# 증인 ⑳ — 번호 꼴 다섯의 글자 (F-137). (값, **Word 가 찍은 글자**) 의 짝이고
+# 글자는 `05_external/results/Q160_word_formats.txt` 의 것을 그대로 옮겼다 —
+# 머리말 ⑳ 의 표가 값을 고른 까닭을 적는다.
+# ㈎ `koreanDigital` — 수를 한 자리씩 쓰고 0 은 `영` 이다
+KOREAN_DIGIT = ((1, "일"), (9, "구"), (10, "일영"), (11, "일일"), (20, "이영"),
+                (99, "구구"), (100, "일영영"), (101, "일영일"),
+                (1000, "일영영영"), (1001, "일영영일"))
+# ㈏ `ganada` — 열네 글자를 돈다
+GANADA = ((14, "하"), (15, "가"), (28, "하"), (29, "가"), (100, "나"))
+# ㈐ `chosung` — 열네 글자를 돈다
+CHOSUNG = ((15, "ㄱ"), (100, "ㄴ"))
+# ㈑ `upperLetter` — 글자 하나를 겹친다. 999 · 10000 은 겹치는 횟수가 돈 자리다
+UPPER = ((26, "Z"), (27, "AA"), (28, "BB"), (52, "ZZ"), (53, "AAA"),
+         (702, "ZZZZZZZZZZZZZZZZZZZZZZZZZZZ"),
+         (703, "AAAAAAAAAAAAAAAAAAAAAAAAAAAA"),
+         (999, "KKKKKKKKK"),
+         (10000, "PPPPPPPPPPPPPPPPPPPPPPPPP"))
+# ㈒ `lowerLetter` — 1000 은 겹치는 횟수가 돈 자리다
+LOWER = ((27, "aa"), (53, "aaa"), (1000, "lllllllll"))
+# 꼴과 값 — 값마다 목록 하나를 둔다 (`FORM_ABSTRACT`)
+FORMS = tuple((fmt, value)
+              for fmt, pairs in (("koreanDigital", KOREAN_DIGIT),
+                                 ("ganada", GANADA), ("chosung", CHOSUNG),
+                                 ("upperLetter", UPPER),
+                                 ("lowerLetter", LOWER))
+              for value, _ in pairs)
 
 # 증인 ⑮ ⑯ 의 글자 없는 문단 속 — 탐침 문서와 같은 꼴이다
 PAGE_BREAK = '<w:r><w:br w:type="page"/></w:r>'
@@ -713,11 +788,13 @@ DOTTED = ('<w:lvl w:ilvl="0"><w:start w:val="1"/>'
           '<w:numFmt w:val="decimal"/><w:lvlText w:val="%1.%2."/></w:lvl>')
 
 
-def level(ilvl: int, fmt: str, text: str, extra: str = "") -> str:
-    """`w:lvl` 하나. 시작값은 1 이다. `extra` 는 `w:numFmt` 바로 뒤에 둔다."""
-    return ('<w:lvl w:ilvl="%d"><w:start w:val="1"/>'
+def level(ilvl: int, fmt: str, text: str, extra: str = "",
+          start: int = 1) -> str:
+    """`w:lvl` 하나. 시작값은 `start`(없으면 1)다. `extra` 는 `w:numFmt` 바로
+    뒤에 둔다."""
+    return ('<w:lvl w:ilvl="%d"><w:start w:val="%d"/>'
             '<w:numFmt w:val="%s"/>%s<w:lvlText w:val="%s"/></w:lvl>'
-            % (ilvl, fmt, extra, text))
+            % (ilvl, start, fmt, extra, text))
 
 
 # 증인 ⑭ 의 정의 셋 (D-162).
@@ -746,6 +823,17 @@ RESTART_2_AT_3 = (level(0, "decimal", "%1.") + level(1, "decimal", "%1.%2.")
                   + level(2, "decimal", "%1.%2.%3.")
                   + level(3, "decimal", "%1.%2.%3.%4.",
                           '<w:lvlRestart w:val="2"/>'))
+# 증인 ⑳ 의 목록 (F-137) — 값마다 **그 값에서 시작하는** 한 수준짜리 정의
+# 하나이고 `lvlText` 는 `%1` 이다 (탐침 그대로). `numId` 와 `abstractNumId` 는
+# `FORM_BASE` 부터 `FORMS` 의 차례로 매긴다
+FORM_BASE = 100
+FORM_ABSTRACT = "".join(
+    '<w:abstractNum w:abstractNumId="%d">%s</w:abstractNum>'
+    % (FORM_BASE + k, level(0, fmt, "%1", start=value))
+    for k, (fmt, value) in enumerate(FORMS))
+FORM_NUMS = "".join(
+    '<w:num w:numId="%d"><w:abstractNumId w:val="%d"/></w:num>'
+    % (FORM_BASE + k, FORM_BASE + k) for k in range(len(FORMS)))
 # ㈐ 의 문단 스타일 셋 — 번호(`numId` 9)가 **스타일에서** 온다 (D-75)
 STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
           '<w:styles %s>%s</w:styles>'
@@ -767,6 +855,7 @@ NUMBERING = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
              '<w:abstractNum w:abstractNumId="6">%s</w:abstractNum>'
              '<w:abstractNum w:abstractNumId="7">%s</w:abstractNum>'
              '<w:abstractNum w:abstractNumId="8">%s</w:abstractNum>'
+             '%s'
              '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'
              '<w:num w:numId="2"><w:abstractNumId w:val="0"/></w:num>'
              '<w:num w:numId="3"><w:abstractNumId w:val="1"/></w:num>'
@@ -788,9 +877,10 @@ NUMBERING = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
              '<w:num w:numId="11"><w:abstractNumId w:val="6"/></w:num>'
              '<w:num w:numId="12"><w:abstractNumId w:val="7"/></w:num>'
              '<w:num w:numId="13"><w:abstractNumId w:val="8"/></w:num>'
+             '%s'
              '</w:numbering>' % (W, LEVELS, LEVELS, DOTTED, THREE, KOREAN,
                                  MIXED, NOTHING, RESTART_1_AT_2,
-                                 RESTART_2_AT_3))
+                                 RESTART_2_AT_3, FORM_ABSTRACT, FORM_NUMS))
 
 
 # 돌린 증인의 이름. 꼬리 집계가 **세어서** 찍는다 — 수를 손으로 적으면
@@ -896,6 +986,16 @@ def witness(bad: list, name: str, plan: tuple, want: tuple) -> None:
     if got != want:
         bad.append("증인 %s — 라벨이 %s 다 (기대 %s)"
                    % (name, list(got), list(want)))
+
+
+def form_witness(bad: list, name: str, fmt: str, pairs: tuple) -> None:
+    """증인 ⑳ 의 꼴 하나 — 값마다 그 값에서 시작하는 목록의 문단 하나 (F-137).
+
+    기댓값은 짝의 글자다 — `lvlText` 가 `%1` 이라 라벨이 그 글자 그대로다.
+    """
+    plan = tuple((str(FORM_BASE + FORMS.index((fmt, value))), 0,
+                  "v%d" % value) for value, _ in pairs)
+    witness(bad, name, plan, tuple(glyph for _, glyph in pairs))
 
 
 def main() -> int:
@@ -1038,6 +1138,12 @@ def main() -> int:
              ("13", 2, "e"), ("13", 3, "f"), ("13", 1, "g"), ("13", 2, "h"),
              ("13", 3, "i")),
             UPTO_TWO)
+    # ⑳ 번호 꼴 다섯의 글자 (F-137) — 기댓값은 Word 가 찍은 글자다
+    form_witness(bad, "⑳㈎ koreanDigital", "koreanDigital", KOREAN_DIGIT)
+    form_witness(bad, "⑳㈏ ganada", "ganada", GANADA)
+    form_witness(bad, "⑳㈐ chosung", "chosung", CHOSUNG)
+    form_witness(bad, "⑳㈑ upperLetter", "upperLetter", UPPER)
+    form_witness(bad, "⑳㈒ lowerLetter", "lowerLetter", LOWER)
 
     print()
     if bad:

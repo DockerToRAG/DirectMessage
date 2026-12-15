@@ -166,6 +166,20 @@ IR₀ 스키마를 바꿔야 한다 (`AGENTS.md` §4).
 수준을 다시 시작시킨다. 근거는 **Word 가 찍은 번호**다 (F-136 ·
 `04_check/numcount.py` 증인 ⑰). 전에는 모르는 꼴로 보고 십진수로 썼다.
 
+## 꼴 다섯의 글자 (F-137)
+
+- `koreanDigital` — 수를 **한 자리씩** 한글 숫자로 쓴다. 숫자 0 은 `영`
+  이다 — 10 은 `일영`, 101 은 `일영일`
+- `ganada` · `chosung` — 차례의 열네 글자를 **돈다** — 15 는 다시 `가` · `ㄱ`
+- `upperLetter` · `lowerLetter` — 글자 하나를 **겹친다** — 27 은 `AA`, 28 은
+  `BB`, 53 은 `AAA`. 겹치는 횟수도 돈다 (`_repeated`)
+
+근거는 **Word 가 찍은 글자**다 (`05_external/results/Q160_word_formats.txt` ·
+`04_check/numcount.py` 증인 ⑳). 전에는 `koreanDigital` 을 모르는 꼴로 보고
+십진수로 썼고, 나머지 넷은 차례가 끝나면 자리를 늘려 썼다(`가가` · `AB`).
+0 이하의 값은 Word 로 읽지 않았다 — 영문자 · 한글 차례 꼴은 전처럼 빈 글자이고,
+`koreanDigital` 은 0 이면 숫자 0 의 글자 `영` · 음수면 아래의 모르는 꼴 길이다.
+
 ## 모르는 `numFmt`
 
 십진수로 쓰고 **그 수를 라벨에 적는다**. 조용히 틀리지 않게 한다.
@@ -202,6 +216,10 @@ BULLET = "bullet"
 # `ganada` 는 한글 자모 차례, `chosung` 은 초성 차례다
 _GANADA = "가나다라마바사아자차카타파하"
 _CHOSUNG = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ"
+# `koreanDigital` — 숫자 0 부터 9 까지 한 자리의 글자
+_KOREAN_DIGITS = "영일이삼사오육칠팔구"
+# 영문자 번호가 글자를 겹치는 횟수는 이 수를 돈다 (F-137 — Word 가 찍은 글자)
+_LETTER_TURN = 30
 # `decimalEnclosedCircle` — ①②③… 는 유니코드가 20개까지만 준다
 _CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
 _ROMAN = ((1000, "m"), (900, "cm"), (500, "d"), (400, "cd"), (100, "c"),
@@ -237,6 +255,8 @@ TUNED_ON = {
                   "자동번호_시험문서 body[166]",
                   "자동번호_시험문서 body[167]",
                   "자동번호_시험문서 body[168]"),
+    # `koreanDigital` 은 수를 한 자리씩 한글 숫자로 쓴다 (F-137)
+    "korean_digital": ("자동번호_시험문서 body[55]",),
 }
 
 
@@ -263,16 +283,28 @@ def _roman(value: int) -> str:
     return "".join(out)
 
 
-def _letters(value: int, alphabet: str) -> str:
-    """1 → a · 26 → z · 27 → aa. 차례가 떨어지면 되풀이한다."""
+def _cycled(value: int, alphabet: str) -> str:
+    """차례를 **돈다** — 1 → 가 · 14 → 하 · 15 → 가 (F-137)."""
     if value <= 0:
         return ""
-    out = []
-    size = len(alphabet)
-    while value > 0:
-        value, rest = divmod(value - 1, size)
-        out.append(alphabet[rest])
-    return "".join(reversed(out))
+    return alphabet[(value - 1) % len(alphabet)]
+
+
+def _repeated(value: int, alphabet: str) -> str:
+    """글자 하나를 **겹친다** — 1 → a · 26 → z · 27 → aa · 28 → bb · 53 → aaa.
+
+    글자는 `(v−1) mod 26` 번째이고 `((v−1) // 26) mod 30 + 1` 번 쓴다 —
+    겹치는 횟수도 돈다 (F-137).
+    """
+    if value <= 0:
+        return ""
+    times, rest = divmod(value - 1, len(alphabet))
+    return alphabet[rest] * (times % _LETTER_TURN + 1)
+
+
+def _digits(value: int) -> str:
+    """수를 **한 자리씩** 한글 숫자로 — 10 → 일영 · 101 → 일영일 (F-137)."""
+    return "".join(_KOREAN_DIGITS[int(one)] for one in str(value))
 
 
 def render(value: int, fmt: str) -> Tuple[str, bool]:
@@ -287,17 +319,19 @@ def render(value: int, fmt: str) -> Tuple[str, bool]:
     if fmt == "decimalZero":
         return "%02d" % value, False
     if fmt == "lowerLetter":
-        return _letters(value, "abcdefghijklmnopqrstuvwxyz"), False
+        return _repeated(value, "abcdefghijklmnopqrstuvwxyz"), False
     if fmt == "upperLetter":
-        return _letters(value, "ABCDEFGHIJKLMNOPQRSTUVWXYZ"), False
+        return _repeated(value, "ABCDEFGHIJKLMNOPQRSTUVWXYZ"), False
     if fmt == "lowerRoman":
         return _roman(value), False
     if fmt == "upperRoman":
         return _roman(value).upper(), False
     if fmt == "ganada":
-        return _letters(value, _GANADA), False
+        return _cycled(value, _GANADA), False
     if fmt == "chosung":
-        return _letters(value, _CHOSUNG), False
+        return _cycled(value, _CHOSUNG), False
+    if fmt == "koreanDigital" and value >= 0:
+        return _digits(value), False
     if fmt == "decimalEnclosedCircle":
         if 1 <= value <= len(_CIRCLED):
             return _CIRCLED[value - 1], False
