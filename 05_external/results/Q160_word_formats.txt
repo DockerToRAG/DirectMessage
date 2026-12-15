@@ -1,0 +1,11 @@
+# Q-160 근거 · Word 번호 꼴 탐침 4 — 꼴마다 값 50 개(시작값 하나짜리 목록) · 이 맥의 Word 16.107 · 2026-12-15 · 감독
+# 도구: 05_external/tools/q160_probe4_gen.py(합성 문서) · q148_word_numbers.applescript(읽기). lvlText "%1"
+# 규칙(읽은 값에서): koreanDigital — 숫자를 한 자리씩 일 이 삼 … 구 · 0 은 영(10 일영 · 100 일영영)
+#                  ganada · chosung — 14 개를 돈다(15 → 가 · ㄱ)
+#                  upperLetter · lowerLetter — 글자 (v−1) mod 26 을 (v−1) // 26 + 1 번 겹친다(27 AA · 53 AAA · 702 Z×27)
+
+koreanDigital	1=일 2=이 3=삼 4=사 5=오 6=육 7=칠 8=팔 9=구 10=일영 11=일일 12=일이 13=일삼 14=일사 15=일오 16=일육 17=일칠 18=일팔 19=일구 20=이영 21=이일 22=이이 23=이삼 24=이사 25=이오 26=이육 27=이칠 28=이팔 29=이구 30=삼영 39=삼구 40=사영 41=사일 52=오이 53=오삼 54=오사 78=칠팔 79=칠구 99=구구 100=일영영 101=일영일 110=일일영 111=일일일 120=일이영 702=칠영이 703=칠영삼 999=구구구 1000=일영영영 1001=일영영일 10000=일영영영영
+ganada	1=가 2=나 3=다 4=라 5=마 6=바 7=사 8=아 9=자 10=차 11=카 12=타 13=파 14=하 15=가 16=나 17=다 18=라 19=마 20=바 21=사 22=아 23=자 24=차 25=카 26=타 27=파 28=하 29=가 30=나 39=카 40=타 41=파 52=차 53=카 54=타 78=아 79=자 99=가 100=나 101=다 110=타 111=파 120=아 702=나 703=다 999=마 1000=바 1001=사 10000=라
+chosung	1=ㄱ 2=ㄴ 3=ㄷ 4=ㄹ 5=ㅁ 6=ㅂ 7=ㅅ 8=ㅇ 9=ㅈ 10=ㅊ 11=ㅋ 12=ㅌ 13=ㅍ 14=ㅎ 15=ㄱ 16=ㄴ 17=ㄷ 18=ㄹ 19=ㅁ 20=ㅂ 21=ㅅ 22=ㅇ 23=ㅈ 24=ㅊ 25=ㅋ 26=ㅌ 27=ㅍ 28=ㅎ 29=ㄱ 30=ㄴ 39=ㅋ 40=ㅌ 41=ㅍ 52=ㅊ 53=ㅋ 54=ㅌ 78=ㅇ 79=ㅈ 99=ㄱ 100=ㄴ 101=ㄷ 110=ㅌ 111=ㅍ 120=ㅇ 702=ㄴ 703=ㄷ 999=ㅁ 1000=ㅂ 1001=ㅅ 10000=ㄹ
+upperLetter	1=A 2=B 3=C 4=D 5=E 6=F 7=G 8=H 9=I 10=J 11=K 12=L 13=M 14=N 15=O 16=P 17=Q 18=R 19=S 20=T 21=U 22=V 23=W 24=X 25=Y 26=Z 27=AA 28=BB 29=CC 30=DD 39=MM 40=NN 41=OO 52=ZZ 53=AAA 54=BBB 78=ZZZ 79=AAAA 99=UUUU 100=VVVV 101=WWWW 110=FFFFF 111=GGGGG 120=PPPPP 702=ZZZZZZZZZZZZZZZZZZZZZZZZZZZ 703=AAAAAAAAAAAAAAAAAAAAAAAAAAAA 999=KKKKKKKKK 1000=LLLLLLLLL 1001=MMMMMMMMM 10000=PPPPPPPPPPPPPPPPPPPPPPPPP
+lowerLetter	1=a 2=b 3=c 4=d 5=e 6=f 7=g 8=h 9=i 10=j 11=k 12=l 13=m 14=n 15=o 16=p 17=q 18=r 19=s 20=t 21=u 22=v 23=w 24=x 25=y 26=z 27=aa 28=bb 29=cc 30=dd 39=mm 40=nn 41=oo 52=zz 53=aaa 54=bbb 78=zzz 79=aaaa 99=uuuu 100=vvvv 101=wwww 110=fffff 111=ggggg 120=ppppp 702=zzzzzzzzzzzzzzzzzzzzzzzzzzz 703=aaaaaaaaaaaaaaaaaaaaaaaaaaaa 999=kkkkkkkkk 1000=lllllllll 1001=mmmmmmmmm 10000=ppppppppppppppppppppppppp
