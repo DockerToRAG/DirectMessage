@@ -1164,6 +1164,32 @@ def _numbered(number: str, blocks, src: str) -> List[ir2.Block]:
             + list(blocks))
 
 
+def _steady(items: List[object]) -> List[object]:
+    """번호가 첫 값에서 1씩 늘지 않는 순서 목록은 **모든 항목**을 D-137 꼴로
+    바꾼다 (D-167).
+
+    CommonMark 는 순서 목록의 **첫 번호만** 시작값으로 읽고 뒤 항목을 1씩
+    다시 매긴다. 틈(`6.` 다음 `8.`) · 되풀이 · 줄어듦이 있는 번호를 순서
+    표지로 두면 렌더러 · 파서를 거치며 바뀐다 — 그 목록은 번호를 표지가
+    아니라 항목 내용 맨 앞의 글자로 둔다. 틈 뒤 항목만 바꾸면 한 목록 안에서
+    표지 종류가 바뀌어 목록이 갈린다. 1씩 느는 목록은 시작값이 1 이
+    아니어도 그대로다 — CommonMark 가 시작값을 지킨다.
+    """
+    values = [int(entry.marker[:-1]) for entry in items
+              if isinstance(entry, ir2.ListItem)
+              and _ORDERED.fullmatch(entry.marker)]
+    if all(value == values[0] + k for k, value in enumerate(values)):
+        return items
+    out = []
+    for entry in items:
+        if (isinstance(entry, ir2.ListItem)
+                and _ORDERED.fullmatch(entry.marker)):
+            entry = dataclasses.replace(entry, marker="-", blocks=tuple(
+                _numbered(entry.marker, entry.blocks, entry.src)))
+        out.append(entry)
+    return out
+
+
 def list_node(group: tree.Group, pen: _Pen,
               notes: Dict[NoteKey, str]) -> ir2.List:
     """목록 묶음 → `List`. **표지를 고르는 자리는 여기다** — 들여쓰기는 E 다.
@@ -1209,7 +1235,8 @@ def list_node(group: tree.Group, pen: _Pen,
         count += 1
         # **계산한 번호 글자를 그대로 쓴다** (S-2). Markdown 이 다시
         # 번호를 매기는 `1.` 표지를 쓰지 않는다 — `3)` 은 CommonMark 에서
-        # 시작 번호가 3 인 목록이라 값이 보존된다.
+        # 시작 번호가 3 인 목록이라 값이 보존된다. 번호가 1씩 늘지 않는
+        # 목록은 끝에서 `_steady` 가 모든 항목을 D-137 꼴로 바꾼다 (D-167).
         #
         # 글머리표는 지금처럼 `-` 다. 번호가 없으면(라벨이 없거나 보이지
         # 않는 번호) 세던 값으로 돌아간다
@@ -1229,7 +1256,7 @@ def list_node(group: tree.Group, pen: _Pen,
             mark = "-"
         items.append(ir2.ListItem(marker=mark, blocks=tuple(blocks),
                                   src=member.path))
-    return ir2.List(items=tuple(items), src=group.head)
+    return ir2.List(items=tuple(_steady(items)), src=group.head)
 
 
 # 글머리 목록의 표지. `list_node` 는 앞의 것을 쓰고, 이웃한 글머리 목록은

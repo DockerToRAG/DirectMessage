@@ -2506,6 +2506,64 @@ def probe_float() -> List[str]:
     return bad
 
 
+# ── 합성 증인 ㉖ — **번호가 1씩 늘지 않는 순서 목록은 D-137 꼴** (D-167) ──────
+#
+# CommonMark 는 순서 목록의 첫 번호만 시작값으로 읽고 뒤 항목을 1씩 다시
+# 매긴다. 그래서 번호가 첫 값에서 1씩 늘지 않는 목록(틈 · 되풀이 ·
+# 줄어듦)은 **모든 항목**을 `-` 표지로 내고 번호 글자를 내용 맨 앞에 둔다
+# (D-137 꼴). 내용 머리의 `1. ` 은 순서 표지로 읽히므로 E 가 문장부호 앞에
+# `\` 를 넣는다 (F-81). 1씩 느는 목록은 시작값이 1 이 아니어도 지금처럼
+# 순서 표지다. 넣는 글자와 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+#
+#     목록 ㈎ `%1.` · 1 부터 — 글자 · 글자 · **글자 없는 문단** · 글자
+#             글자 없는 문단이 3 을 센다 (D-163) → 번호 `1.` `2.` `4.`
+#             → `- 1\. …` `- 2\. …` `- 4\. …`
+#     목록 ㈏ `%1.` · 3 부터 — 글자 셋 → 번호 `3.` `4.` `5.` → 그대로 표지
+GAPPED_IN = ("머리 문단이다. 이 문서는 번호에 틈이 있는 목록과 없는 목록을 "
+             "담는다.",
+             "첫째 항목이다", "둘째 항목이다", "넷째 항목이다",
+             "사이 문단이다.",
+             "셋째부터 센다", "넷째 항목이다", "다섯째 항목이다")
+GAPPED_OUT = (
+    "머리 문단이다. 이 문서는 번호에 틈이 있는 목록과 없는 목록을 담는다.",
+    "- 1\\. 첫째 항목이다",
+    "- 2\\. 둘째 항목이다",
+    "- 4\\. 넷째 항목이다",
+    "사이 문단이다.",
+    "3. 셋째부터 센다",
+    "4. 넷째 항목이다",
+    "5. 다섯째 항목이다",
+)
+GAPPED_NUMBERING = (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    '<w:numbering xmlns:w="http://schemas.openxmlformats.org/'
+    'wordprocessingml/2006/main">'
+    '<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0">'
+    '<w:start w:val="1"/><w:numFmt w:val="decimal"/>'
+    '<w:lvlText w:val="%1."/></w:lvl></w:abstractNum>'
+    '<w:abstractNum w:abstractNumId="1"><w:lvl w:ilvl="0">'
+    '<w:start w:val="3"/><w:numFmt w:val="decimal"/>'
+    '<w:lvlText w:val="%1."/></w:lvl></w:abstractNum>'
+    '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'
+    '<w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>'
+    '</w:numbering>')
+
+
+def probe_gapped() -> List[str]:
+    """합성 증인 ㉖. **번호가 1씩 늘지 않는 목록은 모든 항목이 D-137 꼴인가**
+    (D-167) — 1씩 느는 목록은 시작값이 3 이어도 순서 표지인가."""
+    head, first, second, fourth, between, third, four, five = GAPPED_IN
+    body = (_w_para(head) + _w_item(1, first) + _w_item(1, second)
+            + _w_item(1, "") + _w_item(1, fourth) + _w_para(between)
+            + _w_item(2, third) + _w_item(2, four) + _w_item(2, five))
+    lines = _body_lines(_witness_zip("gapped.docx", body,
+                                     num_xml=GAPPED_NUMBERING))
+    if lines != GAPPED_OUT:
+        return ["합성㉖ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(lines), list(GAPPED_OUT))]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -3099,6 +3157,15 @@ def main(argv=()) -> int:
     print("합성 증인 ㉕ 통과 — 떠 있는 그림은 첫 글자보다 앞이면 글자 줄 앞 · "
           "그 밖은 뒤(그림마다) · 글 흐름 안 그림은 글자와 한 줄 · 떠 있는 "
           "도형이 든 문단의 글 흐름 안 그림도 화면 차례")
+    note = probe_gapped()
+    if note:
+        print()
+        print("── 합성 증인 ㉖ (번호가 1씩 늘지 않는 순서 목록 · D-167) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ㉖ 통과 — 번호가 1씩 늘지 않는 목록은 모든 항목이 "
+          "`- 4\\. …` 꼴 · 1씩 느는 목록은 시작값이 3 이어도 순서 표지")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")
