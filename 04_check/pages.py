@@ -100,6 +100,36 @@ NO_BREAK = ("continuous",)
 # 걸친 블록의 `[Page_a-b]` 다. 여는 쪽은 둘 다 첫 수(`group(1)`)다
 PAGE = re.compile(r"^\[Page_(\d+)(?:-(\d+))?\]$", re.M)
 
+# **알려진 실패** (D-61 과 같은 꼴). `(문서, 쪽, F 번호)` — 쪽을 여는 블록이
+# 있는데 출력에 표지가 없는 쪽이다 (`marks()` ③). 목록에 있는 쪽은 표시만
+# 하고 **목록 밖의 쪽만** 빨간불이다. 고친 뒤 지우는 것을 잊으면 발화하지
+# 않은 줄이 빨간불로 드러난다.
+#
+# F-66 의 남는 몫이다 — 하위 목록 묶음 안의 항목이 쪽을 열면 목록을 끊지
+# 않기로 했고 그 쪽은 표지가 없다 (D-160).
+KNOWN = (
+    ("자동번호_시험문서", 2, "F-66"),
+    ("자동번호_시험문서", 4, "F-66"),
+    ("자동번호_시험문서", 9, "F-66"),
+)
+
+
+def known_as(case: str, page: int) -> str:
+    """그 문서의 표지 없는 쪽이 **알려진 실패**인가. 맞으면 F 번호."""
+    for want_case, want_page, code in KNOWN:
+        if case == want_case and page == want_page:
+            return code
+    return ""
+
+
+def stale_known(fired) -> list:
+    """발화하지 않은 `KNOWN` 항목 — **낡은 항목** (D-61).
+
+    고친 뒤 지우는 것을 잊으면 그 줄이 조용히 남아, 뒤에 같은 쪽이 **다른
+    원인**으로 표지를 잃을 때 알려진 실패로 숨긴다.
+    """
+    return [one for one in KNOWN if one[:2] not in fired]
+
 
 def _docs():
     found = glob.glob(os.path.join(ROOT, "00_test", "**", "*.docx"),
@@ -1554,7 +1584,7 @@ def _bundles(nodes) -> dict:
     return out
 
 
-def marks(case: str, path: str, bad: list) -> None:
+def marks(case: str, path: str, bad: list, fired: set) -> None:
     """**쪽 표지 완전성** (F-28 · D-54).
 
         ① 출력의 표지는 **오름차순**이다
@@ -1571,6 +1601,9 @@ def marks(case: str, path: str, bad: list) -> None:
 
     ③④ 의 기댓값은 `pages1` 에서 **이 검사가 직접 센다**. 제품의 `_carry_pages`
     분기를 읽어 오면 결함을 그대로 베낀다 (§6.5).
+
+    ③ 의 **알려진 실패**(`KNOWN` 의 쪽)는 표시만 하고 `fired` 에 적는다 —
+    기댓값은 그대로이고 목록 밖의 쪽만 어긋남이다.
 
     ④ 는 두 갈래를 **모두** 센다 — 범위로 내야 하는데 안 낸 블록과, 범위로
     내지 말아야 하는데 낸 블록이다 (§6.6).
@@ -1621,7 +1654,16 @@ def marks(case: str, path: str, bad: list) -> None:
     if over:
         bad.append("%s — 걸치지 않았는데 범위 표지가 있다 %s"
                    % (case, over[:6]))
-    missing = [n for n in want if n not in set(got)]
+    missing = []
+    for n in want:
+        if n in set(got):
+            continue
+        code = known_as(case, n)
+        if not code:
+            missing.append(n)
+            continue
+        fired.add((case, n))
+        print("%-28s KNOWN %s — 표지가 없는 쪽 %d" % ("", code, n))
     if missing:
         bad.append("%s — **시작하는 블록이 있는데 표지가 없는 쪽 %s** "
                    "(출력 %s · 기대 %s)"
@@ -1657,21 +1699,28 @@ def main(argv=()) -> int:
     witness_lead(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
+    fired: set = set()
     for path in found:
         case = unicodedata.normalize("NFC",
                                      os.path.basename(path))[:-len(".docx")]
         check(case, path, bad)
-        marks(case, path, bad)
+        marks(case, path, bad, fired)
+    stale = stale_known(fired)
+    for one in stale:
+        bad.append("낡은 KNOWN — 발화하지 않았다: %s %d쪽 %s" % one)
     print()
     if not bad:
-        print("문서 %d개 · 어긋남 0건" % len(found))
+        print("문서 %d개 · **목록 밖** 어긋남 0건 · KNOWN 발화 %d건"
+              % (len(found), len(fired)))
         return 0
     print("── 어긋남 ──")
     for line in bad:
         print("   %s" % line)
     print()
-    print("어긋남 %d건 — 탐침·증인 %d건 · 문서 쪽 %d건 (문서 %d개)"
-          % (len(bad), synthetic, len(bad) - synthetic, len(found)))
+    print("어긋남 %d건 — 탐침·증인 %d건 · 문서 쪽 %d건 · 낡은 KNOWN %d건 "
+          "(문서 %d개) · KNOWN 발화 %d건"
+          % (len(bad), synthetic, len(bad) - synthetic - len(stale),
+             len(stale), len(found), len(fired)))
     return 1
 
 

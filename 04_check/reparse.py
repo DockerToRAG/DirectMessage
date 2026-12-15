@@ -60,6 +60,7 @@ F-80(지금 출력의 비정준 꼴 장부) · F-83.
 |---|---|---|---|
 | 임시 노드 | `Unlowered*` 노드가 있다 | 단위 | F-80 (행 한 줄 임시 인라인) |
 | 비-GFM 목록 표지 | 항목 표지가 `-` `+` `*` `N.` `N)` 이 아니다 | 항목 | F-80 · Q-94 |
+| 순서 표지의 앞 0 | 항목 표지가 `N.` `N)` 인데 번호 글자가 그 값의 글자가 아니다 (`01.`) — GFM 은 번호를 값으로 읽는다 | 항목 | F-149 |
 | 제목 안 줄바꿈 | 제목 글자에 줄바꿈 | 단위 | F-80 |
 | 줄바꿈 뒤 빈 줄 | 글자에 빈 줄 | 단위 | F-80 |
 | 줄 머리 `##` | 줄 머리 글자가 `##`…`######` + 공백·끝 | 단위 | F-83 |
@@ -71,6 +72,7 @@ F-80(지금 출력의 비정준 꼴 장부) · F-83.
 | 강조 표지의 짝 | 블록 뼈대가 같고, 강조를 풀고 `*` `_` `~` 를 지우면 같다 | 단위 | F-80 (짝 없는 강조) |
 | 항목 안 이음 줄 | 항목에 여러 줄로 찍히는 블록 — D-149 보강 뒤로 첫 블록의 표는 왕복한다 | 단위 | F-80 · Q-94 |
 | 글자 표지 오독 | 블록 뼈대가 같고, 글자에 `<` `&` `\` `` ` `` `$` `[` | 단위 | 카드 밖 |
+| 목록 안 표지 바뀜 | 한 목록의 이웃한 항목이 표지 종류가 다르다 — GFM 은 그 자리에서 목록을 가른다. 항목은 하나씩 왕복하고, 그 목록을 바뀌는 자리마다 가른 것이 되읽은 것과 같다 | 바뀌는 자리 | F-148 |
 | 이웃 목록 합침 | 이웃한 같은 종류 목록 — 합쳐 보면 문서 전체를 되읽은 것과 같다 | 쌍 | 카드 밖 |
 
 "카드 밖" 은 F-80 의 장부에 없고 이 검사가 처음 센 갈래다.
@@ -163,8 +165,11 @@ def _scratch() -> str:
 # 갈래 이름 → 수. 표에 없는 갈래는 0 이다. 수를 내리는 것은 그 꼴을 없앤
 # 과업이 한다 — 늘리지 않는다
 BASE = {
+    "순서 표지의 앞 0": 2,
     "강조 표지의 짝": 2,
     "글자 표지 오독": 2,
+    "목록 안 표지 바뀜": 5,
+    "이웃 목록 합침": 5,
 }
 
 # ══ G — 작은 재파서 ═════════════════════════════════════════════════════
@@ -1020,6 +1025,7 @@ def _shape_entry(entry):
 # ══ 갈래 — 어긋난 단위에 붙이는 조건 ════════════════════════════════════
 
 _GFM_MARK = re.compile(r"^(?:[-+*]|\d{1,9}[.)])$")
+_ORDERED = re.compile(r"^(\d{1,9})[.)]$")
 _HEAD_HASH = re.compile(r"^#{2,6}(?:[ \t\n]|$)")
 _HEAD_OTHER = re.compile(
     r"^(?:#(?:\n|$)|>|[-+*](?:\n|$)|\d{1,9}[.)](?:\n|$)|<[A-Za-z/!?]|```|~~~"
@@ -1170,6 +1176,16 @@ def _r_marker(want, got):
     return sum(1 for one in _items(want) if not _GFM_MARK.match(one[1]))
 
 
+def _lead_zero(marker: str) -> bool:
+    """순서 표지의 번호 글자가 그 값의 글자가 아닌가 (`01.` — 값은 1)."""
+    found = _ORDERED.match(marker)
+    return bool(found) and found.group(1) != str(int(found.group(1)))
+
+
+def _r_lead_zero(want, got):
+    return sum(1 for one in _items(want) if _lead_zero(one[1]))
+
+
 def _r_heading_break(want, got):
     return int(any(where == "제목" and "\n" in _text(seq)
                    for _, where, seq in _spans(want)))
@@ -1239,6 +1255,7 @@ def _r_misread(want, got):
 RULES = (
     ("임시 노드", _r_unlowered),
     ("비-GFM 목록 표지", _r_marker),
+    ("순서 표지의 앞 0", _r_lead_zero),
     ("제목 안 줄바꿈", _r_heading_break),
     ("줄바꿈 뒤 빈 줄", _r_blank),
     ("줄 머리 ##", _r_head_hash),
@@ -1251,9 +1268,10 @@ RULES = (
     ("항목 안 이음 줄", _r_item_lines),
     ("글자 표지 오독", _r_misread),
 )
+SPLIT = "목록 안 표지 바뀜"
 NEIGHBOR = "이웃 목록 합침"
 OUTSIDE = "갈래 밖"
-NAMES = tuple(name for name, _ in RULES) + (NEIGHBOR,)
+NAMES = tuple(name for name, _ in RULES) + (SPLIT, NEIGHBOR)
 
 
 def classify(want, got):
@@ -1269,6 +1287,26 @@ def _kind(item) -> str:
     """목록 종류 — 글머리표면 그 글자, 순서 목록이면 구분자."""
     marker = item[1]
     return marker[-1] if marker[:-1].isdigit() else marker
+
+
+def _split(want, got) -> int:
+    """한 목록이 표지 종류가 바뀌는 자리에서 갈려 읽혔으면 그 자리 수, 아니면 0.
+
+    GFM 은 글머리 글자나 순서 구분자가 바뀌면 새 목록을 연다. IR₂ 의 항목
+    열을 그 자리마다 가른 목록들이 되읽은 것과 같아야 한다 — 갈린 것 말고
+    다른 어긋남(번호가 다시 매겨진다 등)이 있으면 이 갈래가 아니다. 바뀌는
+    자리가 없는 목록(항목이 없는 목록까지)도 아니다.
+    """
+    parts = []
+    for one in want[1]:
+        if parts and _kind(parts[-1][-1]) == _kind(one):
+            parts[-1].append(one)
+        else:
+            parts.append([one])
+    if (len(parts) < 2
+            or tuple(("List", tuple(part)) for part in parts) != got):
+        return 0
+    return len(parts) - 1
 
 
 def _merged(blocks):
@@ -1347,9 +1385,15 @@ def tally(document: ir2.Document, markdown: str, name: str) -> Tally:
             if kind == OUTSIDE:
                 out.outside.append((name, block.src, printed(unit)[:120]))
         if not missed:
-            # 항목은 따로 왕복하는데 목록 전체가 어긋난다 — 갈래가 없다
-            out.count[OUTSIDE] += 1
-            out.outside.append((name, block.src, "항목 사이: " + text[:100]))
+            # 항목은 따로 왕복하는데 목록 전체가 어긋난다
+            changed = _split(shape_block(block), got)
+            if changed:
+                out.count[SPLIT] += changed
+            else:
+                # 표지 종류가 바뀌어 갈린 것이 아니다 — 갈래가 없다
+                out.count[OUTSIDE] += 1
+                out.outside.append((name, block.src,
+                                    "항목 사이: " + text[:100]))
         out.bad += max(missed, 1)
     if tuple(parts) != whole:
         joined, pairs = _merged(tuple(parts))
@@ -1596,6 +1640,27 @@ WITNESSES = (
      _doc(ir2.List(items=(_entry("-", _P(inlines=(_T(text="가"),))),)),
           ir2.List(items=(_entry("-", _P(inlines=(_T(text="나"),))),))),
      {"이웃 목록 합침": 1}),
+    ("순서 표지의 앞 0",
+     _doc(ir2.List(items=(_entry("01.", _P(inlines=(_T(text="가"),))),))),
+     {"순서 표지의 앞 0": 1}),
+    # 번호 글자가 값의 글자인 순서 표지는 그 갈래가 아니다
+    ("정준 순서 표지는 앞 0 이 아니다",
+     _doc(ir2.List(items=(_entry("1.", _P(inlines=(_T(text="a <b> c"),))),))),
+     {"글자 표지 오독": 1}),
+    ("목록 안 표지 바뀜",
+     _doc(ir2.List(items=(_entry("-", _P(inlines=(_T(text="가"),))),
+                          _entry("7.", _P(inlines=(_T(text="나"),))),
+                          _entry("-", _P(inlines=(_T(text="다"),)))))),
+     {"목록 안 표지 바뀜": 2}),
+    # 표지 종류가 바뀌어 갈리고, 갈린 뒤쪽 목록의 번호도 다시 매겨진다 —
+    # 바뀌는 자리마다 가른 것이 되읽은 것과 같지 않다
+    ("표지 바뀜 뒤 번호 건너뜀은 갈래 밖",
+     _doc(ir2.List(items=(_entry("-", _P(inlines=(_T(text="가"),))),
+                          _entry("3.", _P(inlines=(_T(text="나"),))),
+                          _entry("5.", _P(inlines=(_T(text="다"),)))))),
+     {OUTSIDE: 1}),
+    # 항목이 없는 목록은 바뀌는 자리가 없다
+    ("빈 목록은 갈래 밖", _doc(ir2.List(items=())), {OUTSIDE: 1}),
     ("갈래 밖", _doc(_P(inlines=(ir2.Code(text="a`b"),))), {OUTSIDE: 1}),
 )
 

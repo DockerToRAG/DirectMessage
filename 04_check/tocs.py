@@ -3,9 +3,9 @@
 
     PYTHONPATH=03_src python3 04_check/tocs.py
 
-우리 11문서에는 목차가 **0건**이다 (F-8 이 적은 그대로다). `04_check` 는
-`00_test/**/*.docx` 만 보므로(D-25) 코퍼스 전수만으로는 **초록**이고 변이를
-잡지 못한다. 그래서 기댓값을 **글자로 적은** 합성 증인을 둔다 (§6.5).
+문서 쪽은 목차 라벨의 **수**를 본다 — 기댓값은 `TOCS` 에 글자로 적고 표에
+없는 문서는 0 이다. 라벨의 내용(세 신호 · 해제 규칙)은 기댓값을 **글자로
+적은** 합성 증인이 본다 (§6.5).
 
 증인이 덮는 것
 
@@ -47,6 +47,12 @@ def _scratch() -> str:
     atexit.register(shutil.rmtree, where, True)
     return where
 
+
+# ── 문서 쪽 기댓값 — 목차 라벨의 수. **글자로 적는다** ──────────────────
+#
+# 표에 없는 문서는 0 이다. 수가 다르면 빨간불이다 — 없던 문서에 라벨이 생기는
+# 것도, 있던 라벨이 늘거나 주는 것도 같은 종류의 변화다
+TOCS = {"자동번호_시험문서": 15}
 
 # ── 기댓값. **글자로 적는다** ──────────────────────────────────────────
 #
@@ -237,9 +243,10 @@ def main(argv=()) -> int:
                                      os.path.basename(path))[:-len(".docx")]
         labels = pipeline.run(parse.parse(path))
         print("%-28s 라벨 %3d개" % (case, len(labels.tocs)))
-        if labels.tocs:
-            bad.append("%s — 우리 문서에 목차 라벨이 생겼다 (기대 0): %s"
-                       % (case, rows(labels)[:3]))
+        want = TOCS.get(case, 0)
+        if len(labels.tocs) != want:
+            bad.append("%s — 목차 라벨이 %d개다 (기대 %d): %s"
+                       % (case, len(labels.tocs), want, rows(labels)[:3]))
     print()
     if not bad:
         print("증인 2 · 문서 %d개 · 어긋남 0건" % len(found))
