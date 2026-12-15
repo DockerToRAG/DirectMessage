@@ -3664,3 +3664,23 @@ D1 은 `parse._num_defs` 에 ECMA 길(`w:styleLink`)을 **메모리에서만** �
 문서(`8d4f581b…` · `L1_naive_spec`)로 다시 돌려 "어느 것도 아님" 5 · 2문서(전수의 그
 두 문서 몫과 같음).
 
+---
+
+## 2026-12-15 · `q141_tocnum.py` — Q-141 · 목차 캐시 번호(Word) ↔ 우리 제목 번호 (측정 전용 · 저장소 밖 문서용)
+
+| 파일 | 줄 | sha256 |
+|---|---:|---|
+| `q141_tocnum.py` | 1381 | `a02ffc0210a9a3617ed75d2ab0e0e6f4a6dfa4d8da1ed7ca6826ae0404474b1c` |
+
+| 결과 | 줄 | sha256 |
+|---|---:|---|
+| `Q141_report.txt` | 105 | `7f5517cfcba8152b817806f277b212990c0a376a85ec64cc58b5139f8781a4bf` |
+| `Q141_entries.tsv` | 1814 | `868da165a39f551d7b260732fc9f807d0f52fe1db90c6d0a73831e77d8f3c452` |
+
+**재현**: `git archive 76a1fcf 03_src` 사본 → `python3 -I -B 05_external/tools/q141_tocnum.py
+--src <사본>/03_src --tree 4e5c6630 --paths <목록> --report <결과> --tsv <결과>`(목록
+453경로). Word 쪽(목차 결과 · 책갈피)은 `zipfile` + `xml.etree` 로 읽고 제품을 import
+하지 않는다(`--word-only` 의 끝 줄이 "올라온 word2md 모듈 0"). `--witness` 는 메모리 합성
+문서로 `6.1.1` 읽기와 이음 넷을 확인한다(감독 재확인 rc 0). 제목 글을 찍지 않는다. 이
+도구는 출력 횟수를 세지 않는다(§6.6 — 0번 · 1번 · 2번 이상 칸이 없다).
+
