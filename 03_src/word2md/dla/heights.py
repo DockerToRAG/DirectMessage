@@ -464,17 +464,46 @@ def table_height(table: ir0.Table, box: Frame, scale: Scale,
     격자 열의 폭을 더한다. 칸의 격자 자리는 `grid.spans` 가 잰다 — 행이
     `gridBefore` 로 앞쪽 격자 칸을 비우면 첫 칸은 그 뒤 열에서 시작한다
     (D-51 · F-50). 격자 선언이 없으면 단 폭을 셀 수로 나눈다.
+
+    ## 세로 병합 (F-161)
+
+    `w:vMerge` 로 병합을 여는 칸(`restart`)과 그 아래 같은 격자 자리에서
+    잇는 칸(`continue`)은 여러 행에 걸친 **한 칸**이다 (ECMA-376 §17.4.85 —
+    `restart` 가 병합 묶음을 열고 `continue` 가 잇는다). 그래서 여는 칸의
+    내용 높이(칸 여백 포함)를 그 행 하나에 싣지 않는다 — 병합된 칸은 덮는
+    행들의 자리를 함께 쓴다. 덮는 행 높이의 합이 그 내용 높이보다 작으면
+    모자란 만큼을 병합의 **마지막 행**에 더한다. 그 행이 `hRule="exact"` 면
+    더하지 않는다 — 넘치는 내용은 잘린다. 병합 안의 `continue` 칸은 따로
+    세지 않는다. 앞에 연 병합이 없는 `continue` 칸은 보통 칸으로 센다. 병합이
+    여럿이면 마지막 행이 위인 것부터 더한다 — 뒤 병합은 앞 병합이 늘린 행을
+    본다. 전에는 여는 칸의 내용이 그 행의 높이가 되고 덮는 행들이 제 칸
+    높이를 또 더해 높이를 부풀렸다.
+
+    근거는 그 선언의 뜻과 Word 화면(병합된 칸은 덮는 행들에 걸친 한 칸으로
+    보인다)뿐이고 **Word 로 재지 않았다** — 내용이 덮는 행들보다 클 때 어느
+    행이 늘어나는지(여기서는 마지막 행)와 행 높이가 어떻게 나뉘는지 모른다.
+    Q-177 의 바로잡기 (ㄴ) 과 같은 규칙이다.
     """
-    total = 0
     grid = [length.value for length in table.grid]
-    for row, places in zip(table.rows, _grid.spans(table)):
+    rows: List[int] = []
+    exact: List[bool] = []
+    groups = []               # (덮는 마지막 행, 연 행, 격자 시작, 내용 높이)
+    opened = {}               # 격자 시작 → (연 행, 내용 높이, 덮는 마지막 행)
+    for index, (row, places) in enumerate(zip(table.rows,
+                                              _grid.spans(table))):
         prop = row.props.get("trPr/trHeight")
         told = max(_int(prop, "val", 0), 0)
-        if told and _attr(prop, "hRule") == "exact":
-            total += told
-            continue
+        fixed = bool(told) and _attr(prop, "hRule") == "exact"
         tallest = 0
+        kept = set()
         for start, end, cell in places:
+            if cell.v_merge == "continue" and start in opened:
+                first, high, _ = opened[start]
+                opened[start] = (first, high, index)
+                kept.add(start)
+                continue
+            if fixed and cell.v_merge != "restart":
+                continue
             if grid:
                 wide = sum(grid[start:end]) or box.width
             else:
@@ -482,11 +511,29 @@ def table_height(table: ir0.Table, box: Frame, scale: Scale,
             mar = cell_margins(table, cell, decl)
             inner = dataclasses.replace(
                 box, width=max(wide - mar["left"] - mar["right"], 1))
-            tallest = max(tallest,
-                          block_height(cell.blocks, inner, scale, decl, table)
-                          + mar["top"] + mar["bottom"])
-        total += max(told, tallest)
-    return total
+            high = (block_height(cell.blocks, inner, scale, decl, table)
+                    + mar["top"] + mar["bottom"])
+            if cell.v_merge == "restart":
+                if start in opened:
+                    first, was, last = opened.pop(start)
+                    groups.append((last, first, start, was))
+                opened[start] = (index, high, index)
+                kept.add(start)
+                continue
+            tallest = max(tallest, high)
+        for start in sorted(opened):
+            if start not in kept:
+                first, high, last = opened.pop(start)
+                groups.append((last, first, start, high))
+        rows.append(told if fixed else max(told, tallest))
+        exact.append(fixed)
+    groups.extend((last, first, start, high)
+                  for start, (first, high, last) in sorted(opened.items()))
+    for last, first, _, high in sorted(groups):
+        short = high - sum(rows[first:last + 1])
+        if short > 0 and not exact[last]:
+            rows[last] += short
+    return sum(rows)
 
 
 def block_height(blocks, box: Frame, scale: Scale, decl: Decl,

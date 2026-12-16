@@ -15,7 +15,7 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 스물한 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 스물두 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
@@ -32,7 +32,8 @@
 `witness_columns()` 가 **다단 절이 한 쪽에 단 수만큼 드는가**를 (F-108),
 `witness_atleast()` 가 **`atLeast` 줄 간격이
 최소값인가**를 (F-109), `witness_before()` 가 **칸 폭을 `gridBefore` 뒤의 격자
-열에서 읽는가**를 (F-50), `witness_lists()` 가 **맨 위 목록의 가운데 글자 항목이
+열에서 읽는가**를 (F-50), `witness_merge()` 가 **세로 병합 칸이 덮는 행들의
+자리를 함께 쓰는가**를 (F-161), `witness_lists()` 가 **맨 위 목록의 가운데 글자 항목이
 쪽을 열면 그 항목에서 목록을 끊는가**를 (D-160 · 합성 `.docx` 를 제품 전체로),
 `witness_bundle()` 이 **캡션과 표가 둘 다 쪽을 열면 묶음 앞에 표지 하나인가**를
 (F-112 · 합성 `.docx`), `witness_sdt()` 가 **블록 `Sdt` 가 연 쪽 · 걸친 쪽의
@@ -42,7 +43,7 @@
 같은 넘김으로 세는가**를 (F-144), `witness_first()` 가 **문서 첫 블록의
 `pageBreakBefore` 를 쪽 경계로 세지 않는가**를 (F-158 · 합성 `.docx`),
 `witness_cell()` 이 **표 칸 안의 `w:br page` 를 쪽 경계로 세지 않는가**를
-(F-160 · 합성 `.docx` — 기댓값은 Word 가 찍은 쪽 수) 고정한다. 스물하나 다
+(F-160 · 합성 `.docx` — 기댓값은 Word 가 찍은 쪽 수) 고정한다. 스물둘 다
 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
@@ -1414,6 +1415,89 @@ def witness_before(bad: list) -> None:
                        % (tag, got, want))
 
 
+def witness_merge(bad: list) -> None:
+    """합성 증인 — **세로 병합 칸은 덮는 행들의 자리를 함께 쓴다** (F-161).
+
+    `w:vMerge` 로 병합을 여는 칸(`restart` — 아래 R)과 그 아래 같은 격자
+    자리에서 잇는 칸(`continue` — 아래 C)은 여러 행에 걸친 한 칸이다
+    (ECMA-376 §17.4.85). R 의 내용 높이를 그 행 하나에 싣지 않는다 — 덮는
+    행 높이의 합이 모자랄 때만 그만큼을 병합의 마지막 행에 더하고, 그 행이
+    `hRule="exact"` 면 더하지 않는다. 병합 안의 C 는 따로 세지 않고 앞에 연
+    병합이 없는 C 는 보통 칸이다. 전에는 R 의 내용이 그 행의 높이가 되고
+    덮는 행들이 제 칸 높이를 또 더했다.
+
+    쪽 높이 1000 · 쪽 폭 12000 twip. 표는 두 열(격자 2000 · 2000)이고 칸
+    여백 0 이다. R · C 는 첫 열이고 둘째 열은 행마다 문단(200) 하나다. 칸
+    문단은 "가" 한 자(10pt) · 빈 문단은 글자 없음이고 줄은
+    `lineRule="exact"`(괄호 안 수)다. C 는 빈 문단(200) 하나를 가진다. 표 뒤에
+    문단(300) 하나를 둔다. 추정 경계는 `B₁ ∖ B₀` 의 블록 열이다. 기댓값을
+    **글자로 적는다** (§6.5).
+
+        ㉮ 행 셋 — R 문단(200) 셋 · C 둘. 덮는 행 200 · 200 · 200 의 합이
+           R 의 내용 600 과 같다 → 표 600 · 합 900                      없음
+        ㉯ 행 둘 — R 문단(200) 넷 · C 하나. 덮는 행의 합 400 < R 의 내용
+           800 → 마지막 행이 400 늘어 표 800 · 합 1100                body[1]
+        ㉰ ㉯ 의 마지막 행이 `trHeight` 200 `hRule="exact"` — 늘지 않는다 →
+           표 400 · 합 700                                            없음
+        ㉱ ㉯ 의 첫 행(R 의 행)이 `trHeight` 200 `hRule="exact"` — R 은 그래도
+           병합을 연다 → 마지막 행이 400 늘어 표 800 · 합 1100         body[1]
+        ㉲ ㉮ 의 C 가 빈 문단(400) — 병합 안의 C 는 세지 않는다 → 표 600 ·
+           합 900                                                     없음
+        ㉳ 행 하나 — 첫 열이 앞에 연 병합이 없는 C · 문단(200) 넷 → 보통
+           칸이다 · 표 800 · 합 1100                                  body[1]
+        ㉴ 대조 — ㉮ 에서 병합 선언을 뺀다 → 행 600 · 200 · 200 · 표 1000 ·
+           합 1300                                                    body[1]
+    """
+    size = {"rPr/sz": ir0.Prop(attrs=(("val", "20"),))}
+    page = (ir0.Section(page=(ir0.Length(12000, "twip"),
+                              ir0.Length(1000, "twip"))),)
+    columns = (ir0.Length(2000, "twip"), ir0.Length(2000, "twip"))
+
+    def para(line, text="가"):
+        spacing = {"pPr/spacing": ir0.Prop(attrs=(("line", str(line)),
+                                                  ("lineRule", "exact")))}
+        runs = (ir0.Run(text=text, props=size),) if text else ()
+        return ir0.Paragraph(inlines=runs, props=spacing)
+
+    def cell(merge, count, line=200, text="가"):
+        return ir0.Cell(blocks=tuple(para(line, text) for _ in range(count)),
+                        v_merge=merge)
+
+    def row(first, exact=0):
+        props = ({"trPr/trHeight": ir0.Prop(attrs=(("hRule", "exact"),
+                                                   ("val", str(exact))))}
+                 if exact else {})
+        return ir0.Row(cells=(first, cell("", 1)), props=props)
+
+    def made(rows):
+        table = ir0.Table(grid=columns, rows=rows)
+        labels = pipeline.run(ir0.Document(body=(table, para(300)),
+                                           sections=page))
+        key0 = {(b.block, b.inside) for b in labels.bounds0}
+        key1 = {(b.block, b.inside) for b in labels.bounds1}
+        return [block for block, _ in sorted(key1 - key0)]
+
+    three = cell("restart", 3)
+    four = cell("restart", 4)
+    blank = cell("continue", 1, text="")
+    for tag, rows, want in (
+            ("㉮", (row(three), row(blank), row(blank)), []),
+            ("㉯", (row(four), row(blank)), ["body[1]"]),
+            ("㉰", (row(four), row(blank, exact=200)), []),
+            ("㉱", (row(four, exact=200), row(blank)), ["body[1]"]),
+            ("㉲", (row(three), row(cell("continue", 1, 400, "")),
+                    row(cell("continue", 1, 400, ""))), []),
+            ("㉳", (row(cell("continue", 4)),), ["body[1]"]),
+            ("㉴", (row(cell("", 3)), row(cell("", 1, text="")),
+                    row(cell("", 1, text=""))), ["body[1]"])):
+        got = made(rows)
+        if got != want:
+            bad.append("증인 병합%s — 추정 경계 %s (기대 %s). **세로 병합 칸은 "
+                       "덮는 행들의 자리를 함께 쓴다 — 모자란 만큼만 마지막 "
+                       "행에 더한다**" % (tag, " · ".join(got) or "없음",
+                                          " · ".join(want) or "없음"))
+
+
 def witness_lists(bad: list) -> None:
     """합성 증인 — **맨 위 목록의 가운데 항목이 쪽을 열면 그 항목에서 목록을
     끊는다** (D-160 · F-66).
@@ -2120,6 +2204,7 @@ def main(argv=()) -> int:
     witness_columns(bad)
     witness_atleast(bad)
     witness_before(bad)
+    witness_merge(bad)
     witness_lists(bad)
     witness_bundle(bad)
     witness_sdt(bad)
