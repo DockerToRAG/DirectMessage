@@ -232,11 +232,10 @@ def build(sites: Tuple[Site, ...], tsites: Tuple[TableSite, ...],
             provenance=prov, evidence=count, attrs=extra)
     # 인용은 **역할**이다. DB 의 블록 태그를 덮고 캡션·제목에는 덮인다 —
     # 한 문단이 캡션이면서 인용일 수 없고, 캡션 쪽이 더 구체적이다.
+    # 인용 라벨은 선언 갈래 하나뿐이다 (D-169 · `quotes.py`)
     for item in quotes:
-        declared = item.source == "declared"
         put(item.path, "quote", "", why=item.evidence,
-            provenance="style" if declared else "heuristic",
-            evidence=1 if declared else 2)
+            provenance="style", evidence=1)
     for item in tables:
         prov = "schema" if item.source == "structural" else "heuristic"
         # **`unwrap` 을 싣는다** (D-91). `kind` 는 분석용으로 그대로 두고

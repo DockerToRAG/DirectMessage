@@ -189,7 +189,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Optional, Tuple
 
 from .. import ir0
 from . import walk
@@ -420,11 +420,6 @@ def label(doc: ir0.Document,
     # 않는다** — 들었는지만 묻는다 (`AGENTS.md` §2-3: `set` 순회를 출력
     # 순서에 쓰지 않는다)
     used = set()
-    # abstractNumId → 그것을 가리키는 numId 들. **선언 순서**라 결정적이다
-    family: Dict[str, List[str]] = {}
-    for one in doc.numbering_defs:
-        if one.abstract:
-            family.setdefault(one.abstract, []).append(one.num_id)
     found = []
     for site in sites:
         got = effective(site.para)
@@ -488,12 +483,6 @@ def label(doc: ir0.Document,
             # 추상 정의의 깊은 수준은 전부 처음부터다 — 자리를 공유하므로
             # 이 한 줄이 형제까지 지운다
             seats.pop(deep, None)
-            if not one.abstract:
-                continue
-            for other in family.get(one.abstract, ()):
-                kin = counter.get(other)
-                if kin is not None:
-                    kin.pop(deep, None)
 
         # **건너뛴 얕은 수준을 시작값으로 센다** (D-162). 이 문단보다 얕은
         # 수준에 **지금 값이 없으면** — 한 번도 쓰이지 않았거나 마지막으로
