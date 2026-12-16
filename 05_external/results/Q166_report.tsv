@@ -1,0 +1,31 @@
+# Q-166 — 03_src 묶음 b4748e14899b4162e1d9f5e54fead18675285fb7 · 판정이 바뀐 문단과 탭이 든 선언 아닌 확정 · 약함 문단 · 원문 글자 없음
+doc	path	declared	T1a	T1b	T3	T4	inside	overlap	bare_head	punct	before	after	changed	cause	aspects	signals_before
+55680978a8a51f05	body[84]	0	0	1	0	0	0	0	0	0	확정 h1	확정 h1	0	-	-	B1,B2,B3,C3,D1
+8406f1c0cc7f5a9f	body[74]	0	0	0	0	6	0	0	0	0	묶음 앞 h1	아님	1	빠짐 · 묶음 앞→아님	등급,묶음,D1,수준,태그	B1,C3,D1,X1
+8406f1c0cc7f5a9f	body[76]	0	0	0	0	0	0	0	0	0	묶음 뒤	확정 h1	1	묶음	묶음,D1,수준,태그	B1,C3
+8a6ee8e99fd4ecd4	body[17]	0	0	0	0	1	0	0	0	1	확정 h1	아님	1	빠짐 · 확정→아님	등급,D1,D3,수준,태그	B2,C3,C4,D1,D3
+963cce32a7108f33	body[50]	0	1	0	0	0	0	0	0	0	약함	약함	0	-	-	B1,C3
+963cce32a7108f33	body[51]	0	1	0	0	0	0	0	0	0	약함	약함	0	-	-	B1,C3,X1
+963cce32a7108f33	body[52]	0	1	0	0	0	0	0	0	0	약함	약함	0	-	-	B1,C3,D3
+963cce32a7108f33	body[53]	0	1	0	0	0	0	0	0	0	약함	약함	0	-	-	B1,C3,D1,D3
+9b699ede8725000b	body[21]	0	0	0	0	0	0	0	0	0	확정 h4	확정 h3	1	수준만 · 크기 서열	수준	B1,B2,C3,D1
+9b699ede8725000b	body[24]	0	0	0	0	0	0	0	0	0	확정 h4	확정 h3	1	수준만 · 크기 서열	수준	B1,B2,C3,D1
+9b699ede8725000b	body[69]	0	0	0	0	3	0	0	0	0	확정 h2	아님	1	빠짐 · 확정→아님	등급,D1,수준,태그	B1,B2,C3,D1
+9b699ede8725000b	body[75]	0	0	0	0	1	0	0	0	0	약함	아님	1	빠짐 · 약함→아님	등급	B1,B2,C3
+9b699ede8725000b	body[77]	0	0	0	0	0	0	0	0	0	확정 h3	확정 h2	1	수준만 · 크기 서열	수준	B1,B2,C3,D1
+9b699ede8725000b	body[116]	0	0	0	0	4	0	0	0	0	약함	아님	1	빠짐 · 약함→아님	등급,D1	B1,B2,B3,C3,D1
+a2545f5af0c0970f	body[9]	0	0	0	0	0	0	0	0	0	약함	확정 h1	1	D1 연쇄	등급,D1,수준,태그	B1,C3
+a2545f5af0c0970f	body[10]	0	0	0	0	1	0	0	0	0	약함	아님	1	빠짐 · 약함→아님	등급	B1,C3
+a2545f5af0c0970f	body[11]	0	0	0	0	0	0	0	0	0	약함	확정 h1	1	D1 연쇄	등급,D1,수준,태그	B1,C3
+a2545f5af0c0970f	body[12]	0	0	0	0	1	0	0	0	0	약함	아님	1	빠짐 · 약함→아님	등급	B1,B2,C3
+a2545f5af0c0970f	body[13]	0	0	0	0	1	0	0	0	0	약함	아님	1	빠짐 · 약함→아님	등급	B1,C3
+a2545f5af0c0970f	body[14]	0	0	0	0	0	0	0	0	0	약함	확정 h1	1	D1 연쇄	등급,D1,수준,태그	B1,C3
+a2545f5af0c0970f	body[15]	0	0	0	0	1	0	0	0	0	약함	아님	1	빠짐 · 약함→아님	등급	B1,C3
+a2545f5af0c0970f	body[16]	0	0	0	0	0	0	0	0	0	약함	묶음 앞 h1	1	묶음	등급,묶음,D1,수준,태그	B1,C3
+a2545f5af0c0970f	body[17]	0	0	0	0	0	0	0	0	0	확정 h1	묶음 뒤	1	묶음	묶음,D1,수준,태그	B1,B2,B8,C3,D1
+ab1e9a3d59a8d7f5	body[28]	0	0	0	0	1	0	0	0	1	확정 h1	아님	1	빠짐 · 확정→아님	등급,D1,D3,수준,태그	B2,C3,C4,D1,D3
+ab1e9a3d59a8d7f5	body[32]	0	0	0	0	1	0	0	0	1	확정 h1	아님	1	빠짐 · 확정→아님	등급,D1,D3,수준,태그	B2,C3,C4,D1,D3
+pandoc/fixtures/0_level_headers.docx	body[9]	0	0	0	0	1	0	0	0	0	확정 h2	아님	1	빠짐 · 확정→아님	등급,D1,수준,태그	B1,B2,C3,D1
+pandoc/fixtures/0_level_headers.docx	body[12]	0	0	0	0	1	0	0	0	0	확정 h2	아님	1	빠짐 · 확정→아님	등급,D1,수준,태그	B1,B2,C3,D1
+pandoc/repo/test/docx/0_level_headers.docx	body[9]	0	0	0	0	1	0	0	0	0	확정 h2	아님	1	빠짐 · 확정→아님	등급,D1,수준,태그	B1,B2,C3,D1
+pandoc/repo/test/docx/0_level_headers.docx	body[12]	0	0	0	0	1	0	0	0	0	확정 h2	아님	1	빠짐 · 확정→아님	등급,D1,수준,태그	B1,B2,C3,D1
