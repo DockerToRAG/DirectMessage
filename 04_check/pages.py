@@ -15,7 +15,7 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 열아홉 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 스무 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
@@ -38,8 +38,10 @@
 **문단 머리의 쪽 나눔과 그 뒤 캐시를 한 넘김으로 접는가**를 (F-132),
 `witness_turn()` 이 **앞 행의 넘김을 다음 행 칸의 첫 글자 앞에 이어 적은 캐시를
 같은 넘김으로 세는가**를 (F-144), `witness_first()` 가 **문서 첫 블록의
-`pageBreakBefore` 를 쪽 경계로 세지 않는가**를 (F-158 · 합성 `.docx`)
-고정한다. 열아홉 다 기댓값을 글자로 적는다.
+`pageBreakBefore` 를 쪽 경계로 세지 않는가**를 (F-158 · 합성 `.docx`),
+`witness_cell()` 이 **표 칸 안의 `w:br page` 를 쪽 경계로 세지 않는가**를
+(F-160 · 합성 `.docx` — 기댓값은 Word 가 찍은 쪽 수) 고정한다. 스물 다
+기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
 
@@ -683,9 +685,17 @@ def witness_tall(bad: list) -> None:
     `page` 는 그것이 여는 쪽이다. ㉠ 의 추정 경계와 ㉣ 의 캐시 경계가 같은
     `(block, inside, page)` 열을 내는지 본다.
 
-        ㉤ 큰 표 안에 선언된 쪽 나눔(`w:br`)이 있다     더한 경계 0
+        ㉤ 큰 블록 `Sdt`(문단 500 다섯 — 2500 twip)의 셋째 문단 글자
+           가운데에 선언된 쪽 나눔(`w:br`)이 있다      더한 경계 0
            블록 안 자리를 모르므로 추정 넘김을 선언 경계와 한 줄로 셀 수
            없다 — 그 블록의 넘김은 선언이 맡는다 (`pages.refine`)
+        ㉤′ ㉠ 의 표 셋째 행 칸 글자 가운데에 `w:br page`    ㉠ 과 같다
+           표 칸 안의 나눔은 P₀ 경계가 아니다 (F-160) — 그 표의 넘김은
+           추정이 맡는다
+
+    ㉤ 의 큰 블록이 표가 아닌 까닭은 표 안에 선언 경계를 만들 길이 없어서다 —
+    칸 안 `w:br page` 는 경계가 아니고(㉤′) 칸 안 `pageBreakBefore` 는 처음부터
+    세지 않는다.
     """
     page = (ir0.Section(page=(ir0.Length(12000, "twip"),
                               ir0.Length(1000, "twip"))),)
@@ -721,10 +731,15 @@ def witness_tall(bad: list) -> None:
     plain = table(*(para(400) for _ in range(5)))
     cached = table(para(400), para(400), para(400, marks=(0,)), para(400),
                    para(400, marks=(0,)))
-    declared = table(para(400), para(400),
-                     para(400, ir0.Run(text="가"), ir0.Break(kind="page"),
-                          ir0.Run(text="가")),
-                     para(400), para(400))
+    declared = ir0.Sdt(blocks=(para(500), para(500),
+                               para(500, ir0.Run(text="가"),
+                                    ir0.Break(kind="page"),
+                                    ir0.Run(text="가")),
+                               para(500), para(500)))
+    in_cell = table(para(400), para(400),
+                    para(400, ir0.Run(text="가"), ir0.Break(kind="page"),
+                         ir0.Run(text="가")),
+                    para(400), para(400))
     first = [("body[0]", 1, 2), ("body[0]", 2, 3)]
     for tag, body, want, inner in (
             ("㉠", (plain, para(400)), ["[Page_1-3]", "[Page_3]"], first),
@@ -744,6 +759,12 @@ def witness_tall(bad: list) -> None:
     if added:
         bad.append("증인㉤ — 선언된 쪽 나눔이 있는 블록에 경계 %d개를 "
                    "더했다 (기대 0)" % added)
+    shown, got, _ = made((in_cell, para(400)))
+    if (shown, got) != (["[Page_1-3]", "[Page_3]"], first):
+        bad.append("증인㉤′ — 표지 %r · 블록 안 경계 %r 다 (기대 ㉠ 과 같은 "
+                   "%r · %r). **표 칸 안의 `w:br page` 는 P₀ 경계가 아니다 — "
+                   "그 표의 넘김은 추정이 맡는다** (F-160)"
+                   % (shown, got, ["[Page_1-3]", "[Page_3]"], first))
 
 
 def witness_kind(bad: list) -> None:
@@ -1407,6 +1428,8 @@ _CAPTION_STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
                    '<w:name w:val="caption"/></w:style></w:styles>' % _W)
 # 쪽 나눔 런 — 문단 끝에 두면 **다음 블록**이 새 쪽을 연다(뒤에 글자가 없다)
 _BREAK = '<w:r><w:br w:type="page"/></w:r>'
+# 캐시 런 — Word 가 그 자리에서 쪽을 넘겼다고 적은 관측. 칸 안에서도 경계다
+_CACHE = '<w:r><w:lastRenderedPageBreak/></w:r>'
 
 
 def _w_caption(text: str, page: bool = False, tail: str = "") -> str:
@@ -1419,7 +1442,8 @@ def _w_caption(text: str, page: bool = False, tail: str = "") -> str:
 
 def _w_table(spans: bool) -> str:
     """선이 있는 2×2 표(D-91 — 표로 남는다). `spans` 면 둘째 행 둘째 칸 글자
-    **가운데** 쪽 나눔이 있다 — 표가 두 쪽에 걸친다."""
+    **가운데** 캐시가 있다 — 표가 두 쪽에 걸친다. 칸 안의 `w:br page` 로는
+    걸치지 않는다 — 쪽 경계가 아니다 (F-160)."""
     line = '<w:%s w:val="single" w:sz="4" w:space="0" w:color="auto"/>'
     borders = ("<w:tblBorders>" + "".join(line % side for side in (
         "top", "left", "bottom", "right", "insideH", "insideV"))
@@ -1428,8 +1452,8 @@ def _w_table(spans: bool) -> str:
     def cell(*runs):
         return "<w:tc><w:p>%s</w:p></w:tc>" % "".join(
             '<w:r><w:t xml:space="preserve">%s</w:t></w:r>' % run
-            if run != _BREAK else run for run in runs)
-    last = cell("라", _BREAK, "마") if spans else cell("라")
+            if run != _CACHE else run for run in runs)
+    last = cell("라", _CACHE, "마") if spans else cell("라")
     return ("<w:tbl><w:tblPr>" + borders + "</w:tblPr><w:tblGrid>"
             + '<w:gridCol w:w="2000"/>' * 2 + "</w:tblGrid>"
             + "<w:tr>" + cell("가") + cell("나") + "</w:tr>"
@@ -1463,8 +1487,9 @@ def witness_bundle(bad: list) -> None:
     앞 블록의 쪽은 이미 앞에서 표지를 받았으므로 범위에 넣을 수 없다.
 
     쪽 경계는 `pageBreakBefore` · 문단 끝 `w:br page`(다음 블록을 연다) · 칸
-    글자 가운데 `w:br page`(표 안 경계 — 표가 걸친다)다. 기하가 없어 P₁ 은
-    더하지 않는다. 기댓값은 쪽 표지 · 캡션 · 표의 차례를 **글자로 적는다**.
+    글자 가운데 캐시(표 안 경계 — 표가 걸친다 · 칸 안 `w:br page` 는 경계가
+    아니다 — F-160)다. 기하가 없어 P₁ 은 더하지 않는다. 기댓값은 쪽 표지 ·
+    캡션 · 표의 차례를 **글자로 적는다**.
 
         ㉮ 캡션(2쪽을 연다 · 끝에 나눔) · 표(3쪽을 연다 · 3~4쪽) · 문단
              [Page_2-4] · 캡션 · 표 · [Page_4] · 문단
@@ -1548,7 +1573,8 @@ def witness_lead(bad: list) -> None:
     이면 캐시 하나는 나눔 앞의 자연 넘김이라 접지 않는다. 캐시가 없으면
     그대로다. 머리에 선언(절 경계 · `pageBreakBefore` · 앞 블록 끝 나눔)이
     이미 있으면 접지 않는다 — 그 캐시는 그 선언의 기록이고 선언 둘은 넘김
-    둘이다. 표 블록은 블록 첫 글자 앞이 이 꼴일 때만 같은 규칙을 따른다.
+    둘이다. 표 칸 안의 나눔은 쪽 경계가 아니다 (F-160) — 표 첫 칸 머리의 이
+    꼴은 접을 나눔이 없고 캐시 하나가 머리 경계다(ⓕ).
 
     본문은 글자 문단 · 가운데 블록 · 글자 문단이다. 기하가 없어 P₁ 은 더하지
     않는다. 기댓값을 **글자로 적는다** (§6.5) — 경계는 `(블록, 안, 여는 쪽,
@@ -1562,8 +1588,7 @@ def witness_lead(bad: list) -> None:
         ⓓ [나눔][글자] 캐시 없음               경계 1 — 안 · 2쪽
         ⓔ 절 경계가 연 [나눔][캐시][글자]        경계 2 — 머리(절 + 캐시)
                                               2쪽 · 안 3쪽
-        ⓕ 표 첫 칸의 [나눔][캐시][글자]         경계 1 — 머리 · 2쪽 ·
-                                              선언 + 캐시
+        ⓕ 표 첫 칸의 [나눔][캐시][글자]         경계 1 — 머리 · 2쪽 · 캐시
 
     ⓐ 는 합성 `.docx` 로 제품 전체도 지난다 — 그 문단의 표지가 `[Page_2]`
     하나이고 범위 표지가 없으며 뒤 문단은 표지 없이 2쪽에 남는다.
@@ -1604,7 +1629,7 @@ def witness_lead(bad: list) -> None:
               ("body[1]", 1, 3, declared)],
              [(1, (1, 1)), (2, (2, 3)), (3, (3, 3))]),
             ("ⓕ", joined, (),
-             [("body[1]", 0, 2, both)],
+             [("body[1]", 0, 2, cache)],
              [(1, (1, 1)), (2, (2, 2)), (2, (2, 2))])):
         got, shown = made(middle, sections)
         if got != want:
@@ -1751,6 +1776,145 @@ def witness_first(bad: list) -> None:
                        "그대로다**" % (tag, got, want))
 
 
+# 칸 안 나눔 증인의 절 — Q-175 의 시험 문서와 같은 쪽 크기 · 여백이다
+_CELL_SECT = ('<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar '
+              'w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" '
+              'w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>')
+
+
+def _w_cells(shape: str, at: dict) -> str:
+    """Q-175 가 Word 로 연 시험 문서의 본문 — 같은 짜임으로 짓는다
+    (`05_external/tools/q175_word_cells.py` 의 `document_xml`).
+
+    `shape` 는 `1×1` · `2×1` · `1×1 중첩` 이고 `at` 은 자리 → 그 자리에 둘
+    나눔 런(`_BREAK`) 수다. 글자는 영문 대문자 하나씩이다.
+
+        body[0]  문단 — A ·[본문]· B ·[본문 끝]
+        body[1]  표 (테두리 single · 열 하나 · 칸 폭 4000)
+                   행 0 칸  문단 — [칸 머리]· X ·[칸 가운데]· Y ·[칸 첫 문단 끝]
+                            문단 — [칸 둘째]· Z ·[칸 끝]
+                            중첩 표 (칸 폭 3000 · 칸: 문단 — [중첩 칸 머리]· N)
+                            · 빈 문단                          (1×1 중첩만)
+                   행 1 칸  문단 — [행 1 머리]· W               (2×1 만)
+        body[2]  문단 — C
+    """
+    def cut(slot):
+        return _BREAK * at.get(slot, 0)
+
+    def para(inner):
+        return "<w:p>%s</w:p>" % inner
+
+    def run(text):
+        return "<w:r><w:t>%s</w:t></w:r>" % text
+
+    def row(paras, width):
+        return ('<w:tr><w:tc><w:tcPr><w:tcW w:w="%d" w:type="dxa"/>'
+                "</w:tcPr>%s</w:tc></w:tr>" % (width, "".join(paras)))
+
+    def table(rows, width):
+        line = ('<w:%s w:val="single" w:sz="4" w:space="0" '
+                'w:color="000000"/>')
+        sides = ("top", "left", "bottom", "right", "insideH", "insideV")
+        return ('<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/>'
+                "<w:tblBorders>%s</w:tblBorders></w:tblPr><w:tblGrid>"
+                '<w:gridCol w:w="%d"/></w:tblGrid>%s</w:tbl>'
+                % ("".join(line % side for side in sides), width,
+                   "".join(rows)))
+
+    cell = [para(cut("칸 머리") + run("X") + cut("칸 가운데") + run("Y")
+                 + cut("칸 첫 문단 끝")),
+            para(cut("칸 둘째") + run("Z") + cut("칸 끝"))]
+    if shape == "1×1 중첩":
+        cell += [table([row([para(cut("중첩 칸 머리") + run("N"))], 3000)],
+                       3000), "<w:p/>"]
+    rows = [row(cell, 4000)]
+    if shape == "2×1":
+        rows.append(row([para(cut("행 1 머리") + run("W"))], 4000))
+    return (para(run("A") + cut("본문") + run("B") + cut("본문 끝"))
+            + table(rows, 4000) + para(run("C")) + _CELL_SECT)
+
+
+def witness_cell(bad: list) -> None:
+    """합성 증인 — **표 칸 안의 `w:br type="page"` 는 쪽 경계가 아니다** (F-160).
+
+    Word 는 표 칸 안 문단의 수동 쪽 나눔을 따르지 않는다 — 칸의 어느 자리든,
+    같은 자리에 둘이든, 칸 문단 끝(뒤에 글자가 없다)이든, 중첩 표의 칸이든
+    쪽을 넘기지 않는다. 본문 문단의 나눔은 하나씩 따른다 (Q-175 · 합성 시험
+    문서). P₀ 는 칸 안 나눔을 본문 나눔과 같이 블록 안 경계 · 머리 접기
+    (F-132) · 다음 블록 머리 경계(문단 끝 나눔)로 세어 Word 에 없는 쪽을
+    만들었다. **칸 안의 캐시는 그대로 센다** — Word 가 그 자리에서 쪽을
+    넘겼다고 적은 관측이다.
+
+    ①~⑧ · ⓐⓑⓒ 는 Q-175 가 Word 로 연 시험 문서와 같은 짜임의 합성 `.docx`
+    (`_w_cells`)를 제품 전체로 돌린다. 기댓값은 **Word 가 찍은 쪽 수**를
+    글자로 적고(`05_external/results/Q175_word_cells.txt` · §6.5) 출력
+    표지가 덮은 마지막 쪽과 견준다. 기준은 짜임만으로 1쪽임을 보인다.
+
+        기준   1×1 · 나눔 없음                          1쪽
+        ⓐ     본문 문단 글자 가운데 하나                  2쪽
+        ⓑ     본문 문단 같은 자리 둘                      3쪽
+        ⓒ     본문 문단 끝 하나 (뒤에 글자 없음)            2쪽
+        ①     칸 첫 글자 앞 하나                          1쪽
+        ②     칸 글자 가운데 하나                         1쪽
+        ③     칸 둘째 문단 머리 하나                      1쪽
+        ④     칸 첫 글자 앞 같은 자리 둘                  1쪽
+        ⑤     2×1 표 둘째 행 칸 머리 하나                 1쪽
+        ⑥     칸 마지막 문단 끝 하나                      1쪽
+        ⑦     칸 첫 문단 끝 하나 (같은 칸에 문단이 이어진다) 1쪽
+        ⑧     중첩 표 칸 머리 하나                        1쪽
+
+    ⓐⓑⓒ 가 본문 나눔은 그대로임을, ⑥⑦ 이 다음 블록 머리로 가는 길을, ⑧ 이
+    중첩 깊이와 무관함을 가른다.
+
+        ㉮  2×1 표 둘째 행 칸 머리 [캐시][나눔][글자] (IR₀ 로 짓는다)
+               경계 하나 — body[1] 안 · 2쪽 · 캐시 · 표 1-2쪽 · 뒤 문단 2쪽
+
+    ㉮ 는 F-132 관측(`a93b5d62` body[15])의 꼴이다 — 캐시와 나눔이 한 넘김이고
+    그 기록은 캐시다. 표 첫 칸 머리의 같은 꼴(머리 접기 길)은 `witness_lead`
+    ⓕ 가 지킨다.
+    """
+    for tag, shape, at, word in (
+            ("기준", "1×1", {}, 1),
+            ("ⓐ", "1×1", {"본문": 1}, 2),
+            ("ⓑ", "1×1", {"본문": 2}, 3),
+            ("ⓒ", "1×1", {"본문 끝": 1}, 2),
+            ("①", "1×1", {"칸 머리": 1}, 1),
+            ("②", "1×1", {"칸 가운데": 1}, 1),
+            ("③", "1×1", {"칸 둘째": 1}, 1),
+            ("④", "1×1", {"칸 머리": 2}, 1),
+            ("⑤", "2×1", {"행 1 머리": 1}, 1),
+            ("⑥", "1×1", {"칸 끝": 1}, 1),
+            ("⑦", "1×1", {"칸 첫 문단 끝": 1}, 1),
+            ("⑧", "1×1 중첩", {"중첩 칸 머리": 1}, 1)):
+        text = _docx_text(_w_cells(shape, at))
+        got = max((int(m.group(2) or m.group(1)) for m in PAGE.finditer(text)),
+                  default=0)
+        if got != word:
+            bad.append("증인 칸나눔%s — 출력의 마지막 쪽이 %d 다 (Word %d쪽). "
+                       "**표 칸 안의 `w:br page` 는 쪽 경계가 아니고 본문 "
+                       "문단의 것은 하나씩 경계다**" % (tag, got, word))
+
+    para = ir0.Paragraph
+    table = ir0.Table(rows=(
+        ir0.Row(cells=(ir0.Cell(blocks=(
+            para(inlines=(ir0.Run(text="X"),)),)),)),
+        ir0.Row(cells=(ir0.Cell(blocks=(
+            para(inlines=(ir0.Break(kind="page"), ir0.Run(text="W")),
+                 page_marks=(0,)),)),))))
+    marks, bounds = _pages.label(ir0.Document(body=(
+        para(inlines=(ir0.Run(text="A"),)), table,
+        para(inlines=(ir0.Run(text="C"),)))))
+    got = [(b.block, b.inside, b.page, b.sources) for b in bounds]
+    want = [("body[1]", 1, 2, ("page_marks[0]",))]
+    if got != want:
+        bad.append("증인 칸나눔㉮ — 경계가 %r 다 (기대 %r). **칸 안 캐시는 "
+                   "그대로 세고 칸 안 나눔은 세지 않는다**" % (got, want))
+    shown = [(m.page, m.span) for m in marks]
+    if shown != [(1, (1, 1)), (1, (1, 2)), (2, (2, 2))]:
+        bad.append("증인 칸나눔㉮ — 블록 쪽이 %r 다 (기대 %r)"
+                   % (shown, [(1, (1, 1)), (1, (1, 2)), (2, (2, 2))]))
+
+
 def _bundles(nodes) -> dict:
     """블록 경로 → 그 블록이 든 **캡션–표 묶음**의 표 경로 (F-112).
 
@@ -1885,6 +2049,7 @@ def main(argv=()) -> int:
     witness_lead(bad)
     witness_turn(bad)
     witness_first(bad)
+    witness_cell(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     fired: set = set()
