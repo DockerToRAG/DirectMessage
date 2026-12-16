@@ -12,8 +12,10 @@
                                본문(`walk.paragraphs`)만 보고 **텍스트
                                상자에서 온 블록**(`origin == "textbox"`)을
                                뺀다
-    P_ours                     `emit.render` 가 낸 Markdown 의 `[Page_n]`
-                               가운데 가장 큰 n (**출력에서 읽는다**)
+    P_ours                     `emit.render` 가 낸 Markdown 의 쪽 표지
+                               가운데 가장 큰 쪽 (**출력에서 읽는다**).
+                               표지는 두 꼴이다 — `[Page_n]` 은 n, 걸친
+                               블록의 범위 표지 `[Page_a-b]`(D-108)는 끝 쪽 b
     B_page                     IR₀ — `ir0.Break(kind="page")` 수 ·
                                `doc.sections` 에서 `kind != "continuous"` 수
 
@@ -37,7 +39,8 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 from word2md import emit, ir0, materialize, parse                # noqa: E402
 from word2md.dla import pipeline, walk                           # noqa: E402
 
-PAGE = re.compile(r"^\[Page_(\d+)\]$", re.M)
+# 쪽 표지 두 꼴 — `[Page_n]` 과 걸친 블록의 범위 표지 `[Page_a-b]`(D-108)
+PAGE = re.compile(r"^\[Page_(\d+)(?:-(\d+))?\]$", re.M)
 OURS = os.path.join("00_test", "")
 
 
@@ -71,7 +74,7 @@ def one(src):
     result = materialize.apply(labels.refined, labels.tables,
                                walk.tables(doc), pages=labels.pages1)
     text = emit.render(doc, labels, result).markdown
-    seen = [int(n) for n in PAGE.findall(text)]
+    seen = [int(last or first) for first, last in PAGE.findall(text)]
     got = prop(doc, "app/Pages")
     sect = sum(1 for s in doc.sections if s.kind != "continuous")
     sect_mid = sum(1 for s in doc.sections

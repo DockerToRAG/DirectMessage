@@ -18,6 +18,9 @@
 그래서 `P₁` 이 **추론으로 더한** 경계는 어느 묶음에도 대응하지 않고 `O` 가
 된다 — 그것이 이 측정이 찾는 것이다.
 
+매긴 쪽은 출력의 쪽 표지에서 읽는다. 표지는 두 꼴이다 — `[Page_n]` 은 n,
+걸친 블록의 범위 표지 `[Page_a-b]`(D-108)는 a 부터 b 까지 모두다.
+
 ## 묶음 — 사이에 내용이 없는 경계들
 
 내용은 글자·그림·차트·수식·표다. **빈 문단은 내용이 아니다.**
@@ -48,7 +51,8 @@ from word2md import ir0, parse                                  # noqa: E402
 from word2md.__main__ import convert                            # noqa: E402
 from word2md.dla import pipeline, walk                          # noqa: E402
 
-PAGE = re.compile(r"^\[Page_(\d+)\]$", re.M)
+# 쪽 표지 두 꼴 — `[Page_n]` 과 걸친 블록의 범위 표지 `[Page_a-b]`(D-108)
+PAGE = re.compile(r"^\[Page_(\d+)(?:-(\d+))?\]$", re.M)
 BLOCK = re.compile(r"^body\[(\d+)\]$")
 OFFS = re.compile(r"page_marks\[(\d+)\]")
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -172,7 +176,8 @@ def one(src):
     doc = parse.parse(src)
     labels = pipeline.run(doc)
     text, _blobs = convert(src)
-    seen = sorted({int(n) for n in PAGE.findall(text)})
+    seen = sorted({page for first, last in PAGE.findall(text)
+                   for page in range(int(first), int(last or first) + 1)})
     groups = group(labels.bounds0, doc.body)
     page_of = collections.defaultdict(list)
     for index, items in enumerate(groups):
