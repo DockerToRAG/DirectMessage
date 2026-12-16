@@ -33,6 +33,14 @@
   중복 · 문맥 단절에 더해, 쪽 경계가 행 **안**에 드는 자리에서 나누면 행이
   깨진다 (Q-80 §9 측정 기록).
 
+## 문서 첫 블록의 `pageBreakBefore` 는 경계가 아니다 (F-158)
+
+첫 블록은 문서가 연 첫 쪽의 머리다 — 그 앞에 넘길 내용이 없으므로 그 블록의
+`pageBreakBefore`(직접 · 스타일 사슬)는 쪽을 열지 않는다. 세면 1쪽이 비고 모든
+쪽 번호가 하나씩 밀린다. 첫 블록 머리의 다른 신호는 그대로 센다 — 첫 글자 앞의
+`w:br type="page"` 는 Word 도 빈 1쪽을 만든다. 표 · `Sdt` 블록의 안쪽 문단에
+걸린 이 속성은 처음부터 경계를 만들지 않는다(`_break_before` 는 문단 블록만 본다).
+
 ## 절 나눔 종류는 다음 절에서 읽는다 (F-104)
 
 `w:sectPr` 은 자기 절의 **끝** 문단에 붙고, 그 안의 `w:type` 은 **이 절이
@@ -310,8 +318,12 @@ def _signals(doc: ir0.Document):
 
     for index, block in enumerate(doc.body):
         # ── pageBreakBefore. **실효값**이고 그 블록을 새 쪽에서 시작한다 ──
+        #
+        # **문서 첫 블록은 세지 않는다** (F-158). 첫 블록은 이미 첫 쪽의
+        # 머리라 넘길 앞 내용이 없다 — Word 도 이 속성으로 빈 1쪽을 만들지
+        # 않는다. 첫 블록 머리의 다른 신호(첫 글자 앞 나눔 · 캐시)는 그대로다
         got = _break_before(block)
-        if got:
+        if got and index:
             head[index].append(("schema", "pageBreakBefore"))
 
         seen_text = False

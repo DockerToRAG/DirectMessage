@@ -15,7 +15,7 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 열여덟 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 열아홉 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
@@ -37,7 +37,9 @@
 표지를 그 안쪽 첫 노드가 내는가**를 (F-113 · 합성 `.docx`), `witness_lead()` 가
 **문단 머리의 쪽 나눔과 그 뒤 캐시를 한 넘김으로 접는가**를 (F-132),
 `witness_turn()` 이 **앞 행의 넘김을 다음 행 칸의 첫 글자 앞에 이어 적은 캐시를
-같은 넘김으로 세는가**를 (F-144) 고정한다. 열여덟 다 기댓값을 글자로 적는다.
+같은 넘김으로 세는가**를 (F-144), `witness_first()` 가 **문서 첫 블록의
+`pageBreakBefore` 를 쪽 경계로 세지 않는가**를 (F-158 · 합성 `.docx`)
+고정한다. 열아홉 다 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
 
@@ -1692,6 +1694,63 @@ def witness_turn(bad: list) -> None:
                        % (tag, shown, pages))
 
 
+# 첫 블록 증인의 스타일 — `Divider` 는 `pageBreakBefore` 를 `Base` 에서 물려받는다
+_FIRST_STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                 '<w:styles %s><w:style w:type="paragraph" w:styleId="Base">'
+                 '<w:name w:val="Base"/><w:pPr><w:pageBreakBefore/></w:pPr>'
+                 '</w:style><w:style w:type="paragraph" '
+                 'w:styleId="Divider"><w:name w:val="Divider"/>'
+                 '<w:basedOn w:val="Base"/></w:style></w:styles>' % _W)
+
+
+def witness_first(bad: list) -> None:
+    """합성 증인 — **문서 첫 블록의 `pageBreakBefore` 는 쪽 경계가 아니다** (F-158).
+
+    첫 블록은 이미 첫 쪽의 머리다 — 앞에 내용이 없으므로 그 블록의
+    `pageBreakBefore`(직접 · 스타일 사슬)는 새 쪽을 열지 않는다. Word 도 첫
+    문단의 이 속성으로 빈 쪽을 만들지 않는다. 전에는 그 자리를 경계로 세어
+    1쪽이 비고 모든 쪽 번호가 하나씩 밀렸다 — 첫 표지가 `[Page_2]` 였다.
+
+    둘째 블록부터의 `pageBreakBefore` 와 첫 블록 머리의 다른 경계는 그대로다 —
+    첫 글자 앞이 `w:br type="page"` 이면 Word 는 빈 1쪽을 만든다. 그 뒤의
+    캐시는 Word 가 저장한 꼴이고 F-132 가 나눔과 한 넘김으로 접는다.
+
+    합성 `.docx` 를 제품 전체로 돌린다. 기하가 없어 P₁ 은 더하지 않는다.
+    기댓값은 출력 전체를 **글자로 적는다** (§6.5).
+
+        ⓐ 첫 문단에 직접 선언 · 문단              [Page_1] · 가 · 나
+        ⓑ 첫 문단의 스타일이 사슬로 물려받는다 · 문단
+                                                 [Page_1] · 가 · 나
+        ⓒ 문단 · 둘째 문단에 직접 선언             [Page_1] · 가 · [Page_2] · 나
+        ⓓ 첫 문단이 [나눔][캐시][글자] · 문단       [Page_2] · 가 · 나
+        ⓔ ⓓ 의 첫 문단에 직접 선언이 함께          [Page_2] · 가 · 나
+
+    ⓐ 가 규칙을, ⓑ 가 스타일 사슬도 같음을, ⓒ 가 둘째 블록부터는 그대로임을,
+    ⓓ 가 첫 블록 머리의 나눔 · 캐시 경계는 그대로임을 지킨다. ⓔ 는 둘이 한
+    문단에 겹친 자리다 — 선언을 세면 머리 경계(선언)와 블록 안 경계(나눔)가
+    두 넘김이 되어 `[Page_2-3]` 이 나온다.
+    """
+    lead = ('<w:p>%s' + _BREAK + '<w:r><w:lastRenderedPageBreak/>'
+            '<w:t>가</w:t></w:r></w:p>')
+    chained = ('<w:p><w:pPr><w:pStyle w:val="Divider"/></w:pPr>'
+               '<w:r><w:t>가</w:t></w:r></w:p>')
+    for tag, body, want in (
+            ("ⓐ", _w_para("가", page=True) + _w_para("나"),
+             "[Page_1]\n\n가\n\n나\n"),
+            ("ⓑ", chained + _w_para("나"), "[Page_1]\n\n가\n\n나\n"),
+            ("ⓒ", _w_para("가") + _w_para("나", page=True),
+             "[Page_1]\n\n가\n\n[Page_2]\n\n나\n"),
+            ("ⓓ", lead % "" + _w_para("나"), "[Page_2]\n\n가\n\n나\n"),
+            ("ⓔ", lead % "<w:pPr><w:pageBreakBefore/></w:pPr>"
+             + _w_para("나"), "[Page_2]\n\n가\n\n나\n")):
+        got = _docx_text(body, styles=_FIRST_STYLES)
+        if got != want:
+            bad.append("증인 첫블록%s — 출력이 %r 다 (기대 %r). **문서 첫 "
+                       "블록의 `pageBreakBefore` 는 쪽을 열지 않는다 — "
+                       "둘째 블록부터와 첫 블록 머리의 나눔 · 캐시는 "
+                       "그대로다**" % (tag, got, want))
+
+
 def _bundles(nodes) -> dict:
     """블록 경로 → 그 블록이 든 **캡션–표 묶음**의 표 경로 (F-112).
 
@@ -1825,6 +1884,7 @@ def main(argv=()) -> int:
     witness_sdt(bad)
     witness_lead(bad)
     witness_turn(bad)
+    witness_first(bad)
     # 탐침·증인과 문서의 어긋남을 **한 수로 세지 않는다** — 분모가 다르다
     synthetic = len(bad)
     fired: set = set()
