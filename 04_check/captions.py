@@ -141,8 +141,9 @@ def _norm(text: str) -> str:
 
 
 # 정답지 글의 막음 — 본문 글자의 `$` · `*` · `_` 는 E 가 `\` 로 막는다 (D-170).
+# 글자 `\` 는 바로 뒤가 ASCII 문장부호일 때 `\\` 로 막는다 (D-170 보탬 ①).
 # CommonMark 의 역슬래시 이스케이프대로 그 글자로 읽는다
-_ESCAPED = re.compile(r"\\([$*_])")
+_ESCAPED = re.compile(r"\\([$*_\\])")
 
 
 def _gold_text(text: str) -> str:

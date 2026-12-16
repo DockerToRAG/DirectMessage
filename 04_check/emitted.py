@@ -25,6 +25,7 @@ Emitter 는 글자를 **더한다** — `(중첩 표 6-1 참조)` · 그림의 a
 ```text
 **굵게** · *기울임* · `코드`    표식을 벗긴다
 \\| · \\# · 1\\. · 1\\) 등        이스케이프를 되돌린다
+\\\\ (뒤가 ASCII 문장부호)        글자 `\\` 로 — 출력 쪽만 (D-170 보탬 ① · `_page`)
 <br>                           줄바꿈으로 되돌린다 (다중 문단 셀)
 수식 · 인용 표지 `> `            E 가 낸 자리만 걷어낸다 — IR₂ 의 노드가 안다
 공백                            전부 지운다
@@ -170,6 +171,14 @@ _NOTE = re.compile(r"\[\^[^\]]+\]")
 # `\tag{1}` 은 LaTeX 가 `(1)` 로 렌더한다. **글자가 바뀐 것이 아니라 표기가
 # 바뀐 것**이므로 되돌려 비교한다 — 안 되돌리면 식 번호가 사라진 것으로 보인다
 _TAG = re.compile(r"\\tag\{([^}]*)\}")
+# E 가 글자 `\` 를 막은 자리 — `\\` 바로 뒤가 ASCII 문장부호다 (D-170 보탬 ①).
+# CommonMark 는 그 `\\` 를 글자 `\` 하나로 읽는다. **출력 쪽에서만** 되돌린다
+# (`_page`) — 원문 잎의 `\\` 는 글자 둘이다. 뒤가 문장부호가 아닌 `\\` 는
+# 되돌리지 않는다 — E 의 글자 노드는 그 꼴을 내지 않는다. 수식은 그 전에
+# 걷어낸다. 코드는 가르지 않는다 — 코드 안 글자 그대로의 `\\` + 문장부호도
+# `\` 하나로 읽으므로 그 꼴이 원문 코드에 있으면 어긋남으로 보인다
+_PUNCT = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+_DOUBLED = re.compile(r"\\\\(?=[%s])" % re.escape(_PUNCT))
 # E 가 낸 수식 · 인용 표지에 다는 표 (`_marked`). 문자가 아닌 코드 포인트
 # (noncharacter)라 원문 글자와 겹치지 않는다 — 출력에 있으면 멈춘다 (`_page`)
 _QUOTE = chr(0xFDD0)          # 인용이 줄마다 붙인 `> ` 하나
@@ -254,6 +263,7 @@ def _page(markdown: str, marked: str) -> str:
     `markdown` 과 같을 때만 쓴다 — 다르면 표의 자리가 이 출력의 자리가
     아니므로 멈춘다(`Unmarked`). 수식은 통째로 걷어내고 식 번호(`\\tag{N}`)만
     `(N)` 으로 남긴다. 인용 표지는 지운다 — 표가 없는 `$` · `>` 는 글자다.
+    E 가 글자 `\\` 를 막은 `\\\\` 는 `\\` 로 되돌린다 (`_DOUBLED` · D-170 보탬 ①).
     """
     if any(mark in markdown for mark in (_QUOTE, _MATH_OPEN, _MATH_CLOSE)):
         raise Unmarked("출력에 표 글자가 있다")
@@ -264,7 +274,7 @@ def _page(markdown: str, marked: str) -> str:
         lambda found: " ".join("(%s)" % tag
                                for tag in _TAG.findall(found.group(1))),
         marked)
-    return _flat(bare.replace(_QUOTE, ""))
+    return _flat(_DOUBLED.sub(r"\\", bare.replace(_QUOTE, "")))
 
 
 def _leaves(doc):

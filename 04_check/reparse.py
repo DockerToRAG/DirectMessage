@@ -88,7 +88,12 @@ F-80(지금 출력의 비정준 꼴 장부) · F-83.
 
 E 는 수식 · 코드 · 링크와 그림의 주소 밖 글자의 `$` · `*` · `_` 를 늘 `\` 로
 막는다 (D-170). G 는 CommonMark 의 역슬래시 이스케이프대로 그 셋을 글자로
-되읽는다 — 따로 할 일이 없다. 표 칸 안 수식의 막대는 E 가 `\vert` · `\Vert` 로
+되읽는다 — 따로 할 일이 없다. 글자 `\` 는 출력에서 바로 뒤가 ASCII 문장부호일
+때만 `\\` 로 막는다 (D-170 보탬 ①) — G 는 CommonMark 대로 `\\` 를 `\` 로 읽는다.
+줄 끝의 `\` 는 E 가 막지 않고 G 는 CommonMark 대로 문단 안 줄 끝의 `\` 를
+줄바꿈 표지로 읽는다 — 그 증인(`LINE_END`)은 찍은 글자만 본다.
+
+표 칸 안 수식의 막대는 E 가 `\vert` · `\Vert` 로
 찍는다 (F-131). 정확한 역은 없다 — `\left| x` 와 `A|B` 가 모두 "`\vert` + 공백 +
 글자" 가 된다. 그래서 **표 칸의 수식에만** IR₂ 쪽과 되읽은 쪽에 같은 정규형을
 건다(`_unbar`) — 막대 표기를 `|` · `\|` 로 되돌리고 막대 바로 뒤의 공백을
@@ -1890,6 +1895,57 @@ ESCAPES = (
      "`a*b_c$d`"),
 )
 
+# D-170 보탬 ① — 글자 `\` 는 **출력에서 바로 뒤가 ASCII 문장부호일 때만** E 가
+# `\\` 로 막는다. CommonMark 는 그 자리의 `\` 를 막음으로 읽어 글자 `\` 를 잃는다
+# (`R\&D` → `R&D`). 글자 노드 끝의 `\` 는 E 가 이어 찍는 글자(강조 닫기 · 링크
+# 글자 끝 `]` · 다음 노드)를 본다. 막은 글자 앞의 `\` 도 든다. 그 밖의 `\`(글자 ·
+# 공백 앞)와 코드 안 · 블록 끝은 그대로다. 찍은 글자와 G 의 되읽기를 함께 본다
+BACKSLASH = (
+    ("D-170 보탬 `\\` · 문장부호 앞",
+     _doc(_P(inlines=(_T(text="R\\&D 부서"),))),
+     "R\\\\&D 부서"),
+    ("D-170 보탬 `\\` · 글자 앞은 그대로",
+     _doc(_P(inlines=(_T(text="경로 C:\\data 는 글자"),))),
+     "경로 C:\\data 는 글자"),
+    ("D-170 보탬 `\\` · 막은 글자 앞",
+     _doc(_P(inlines=(_T(text="글자 \\* 하나"),))),
+     "글자 \\\\\\* 하나"),
+    ("D-170 보탬 `\\` · 굵게 런의 끝",
+     _doc(_P(inlines=(_S(inlines=(_T(text="굵게\\"),)), _T(text=" 뒤")))),
+     "**굵게\\\\** 뒤"),
+    ("D-170 보탬 `\\` · 링크 글자의 끝",
+     _doc(_P(inlines=(_L(url="https://example.com",
+                         inlines=(_T(text="링크\\"),)),))),
+     "[링크\\\\](https://example.com)"),
+    ("D-170 보탬 `\\` · 줄 머리 글자 뒤 강조",
+     _doc(_P(inlines=(_T(text="앞\\"), _S(inlines=(_T(text="굵게"),))))),
+     "앞\\\\**굵게**"),
+    ("D-170 보탬 `\\` · 표 칸의 `|` 앞",
+     _doc(ir2.Table(align=("",),
+                    head=ir2.Row(cells=(_CELL(inlines=(_T(text="값"),)),)),
+                    rows=(ir2.Row(cells=(_CELL(inlines=(
+                        _T(text="a\\|b"),)),)),))),
+     "| 값 |\n| --- |\n| a\\\\\\|b |"),
+    ("D-170 보탬 `\\` · 각주 정의",
+     _doc(ir2.FootnoteDef(label="1", text="각주 R\\&D")),
+     "[^1]: 각주 R\\\\&D"),
+    ("D-170 보탬 `\\` · 코드 안은 그대로",
+     _doc(_P(inlines=(ir2.Code(text="R\\&D"),))),
+     "`R\\&D`"),
+    ("D-170 보탬 `\\` · 블록 끝은 그대로",
+     _doc(_P(inlines=(_T(text="줄 끝\\"),))),
+     "줄 끝\\"),
+)
+
+# 줄 끝의 `\` 는 막지 않는다 — D-170 보탬의 규칙 밖이다(사용자 2026-12-16 — 자리
+# 수를 잰다). CommonMark 는 문단 안 줄 끝의 `\` 를 줄바꿈 표지로 읽고 G 도 그렇게
+# 읽으므로 **찍은 글자만** 본다 — 왕복은 보지 않는다
+LINE_END = (
+    ("D-170 보탬 `\\` · 문단 안 줄 끝은 그대로",
+     _doc(_P(inlines=(_T(text="앞 줄\\\n뒤 줄"),))),
+     "앞 줄\\\n뒤 줄"),
+)
+
 # F-133 — 표 칸 안 수식의 막대는 E 가 `\vert` · `\Vert` 로 찍는다 (F-131). G 는
 # 표 칸의 수식에만 막대 정규형(`_unbar`)을 양쪽에 걸어 견준다 — 머리말 "본문
 # 막음과 표 칸 수식의 막대". 찍은 글자와 G 의 되읽기를 함께 본다
@@ -2130,7 +2186,7 @@ def witness():
         if got.broken or seen != want:
             bad.append("%s — %s (기대 %s)" % (name, seen or got.broken, want))
     for name, document, want in (LATE + SECOND + STARS + PARENS + ESCAPES
-                                 + BARS):
+                                 + BACKSLASH + BARS):
         shown = printed(document.blocks[0])
         if shown != want:
             bad.append("%s — E 가 %r 를 찍는다 (기대 %r)" % (name, shown, want))
@@ -2138,6 +2194,10 @@ def witness():
         if got.broken or +got.count:
             bad.append("%s — 왕복이 어긋난다 %s"
                        % (name, got.broken or dict(+got.count)))
+    for name, document, want in LINE_END:
+        shown = printed(document.blocks[0])
+        if shown != want:
+            bad.append("%s — E 가 %r 를 찍는다 (기대 %r)" % (name, shown, want))
     for name, root, document, markdown, folded, want in _outline_witnesses():
         got = outline_tally(outline_of(root), document,
                             markdown or written(document), folded)
@@ -2246,10 +2306,12 @@ def main(argv=()) -> int:
     rc |= bool(+shape) and not argv
     print()
     print("── 합성 증인 (코퍼스 수에 넣지 않는다) — %d개 + D-148 %d개 + D-149 %d개 "
-          "+ F-120 %d개 + F-122 %d개 + D-170 %d개 + F-133 %d개 + 절 트리 %d개 + "
+          "+ F-120 %d개 + F-122 %d개 + D-170 %d개 + D-170 보탬 `\\` %d개 "
+          "(+ 줄 끝 %d개 — 찍은 글자만) + F-133 %d개 + 절 트리 %d개 + "
           "절 트리 제품 증인 + 인용 가드 + 머리글 없음 제품 증인 ──"
           % (len(WITNESSES), len(LATE), len(SECOND), len(STARS), len(PARENS),
-             len(ESCAPES), len(BARS), len(_outline_witnesses())))
+             len(ESCAPES), len(BACKSLASH), len(LINE_END), len(BARS),
+             len(_outline_witnesses())))
     bad = witness()
     for line in bad:
         print("   %s" % line)
@@ -2258,7 +2320,8 @@ def main(argv=()) -> int:
               "갈래 밖 · D-148 하위 목록 앞 빈 줄과 왕복 · D-149 둘째 블록 앞 "
               "빈 줄 · 들여쓰기 · 첫 블록의 표 들여쓰기와 왕복 · F-120 강조 안 머리 · "
               "꼬리 `*` 의 막음과 왕복 · F-122 링크 주소 `(` · `)` 의 막음과 "
-              "왕복 · D-170 본문 `$` · `*` · `_` 의 막음과 왕복 · F-133 표 칸 "
+              "왕복 · D-170 본문 `$` · `*` · `_` 의 막음과 왕복 · D-170 보탬 "
+              "문장부호 앞 `\\` 의 막음과 왕복 · 줄 끝 `\\` 그대로 · F-133 표 칸 "
               "수식의 막대와 왕복 · 절 트리 갈래는 그 갈래 "
               "하나 · 제품 증인의 제목 줄 · 인용 줄 `> \\* \\* \\* \\*` · "
               "머리글 없음 — 출력이 첫 본문 블록부터")

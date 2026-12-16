@@ -1,0 +1,93 @@
+# Q-172 — 글자 `\` 의 막음(①) · 그림 대체 글자의 막음(②) (D-170 보탬)
+
+기준: 커밋 72852e5 (03_src 묶음 해시 16ed2ec010c71528399b325259e0a040615fe914 · 04_check 3378f64af9e28d2dd99d70039d861d5777461334)
+①: 03_src 묶음 해시 bdbdf8ca4ff32a050bbeca2765fa3c7ea9eda825 · 04_check 06f063ce35a3eb827da0496355b01f9377013db4
+454경로 목록: find 05_external/data 00_test -name '*.docx' ! -name '~$*' | LC_ALL=C sort   (목록 지문 d6d798bd52fb8161)
+
+    python3 -I -B 05_external/tools/q168_textmode.py run --src <사본>/03_src --tree <묶음 해시> <목록> <결과 디렉터리>
+    python3 -I -B 05_external/tools/q172_escape.py backslash <앞 결과> <뒤 결과> <적을 .txt>
+    python3 -I -B 05_external/tools/q172_escape.py alt <앞 결과> <뒤 결과> <적을 .txt>
+
+사본: 03_src · 04_check 는 사본(커밋의 묶음 해시와 같음을 위 해시로 확인), 00_test · 02_docs ·
+05_external · harness 는 작업 트리로 심링크, AGENTS.md 는 복사, 08_output 은 사용자 폴더(md/_*)와
+external 을 뺀 사본. 그 08_output 사본은 기준 제품보다 낡은 md 셋(L1_naive_spec · sample ·
+수식혼합_시험문서 — D-170(Q-168) 뒤 다시 찍지 않은 것)을 기준 제품으로 다시 찍었다 — 그 전에는
+기준에서도 output 이 빨간불이었다. 작업 트리의 08_output 은 건드리지 않았다.
+
+════ ① 454경로 · 글자 `\` (q172_escape backslash · 앞 = 기준 · 뒤 = ①)
+Q-172 ① — 본문 글자 `\` 의 막음 (D-170 보탬)
+
+앞 03_src 묶음 해시 16ed2ec010c71528399b325259e0a040615fe914
+뒤 03_src 묶음 해시 bdbdf8ca4ff32a050bbeca2765fa3c7ea9eda825
+앞 454경로 · 뒤 454경로 · 경로 같음 True
+바뀐 문서 1 · 같은 문서 453
+바뀐 줄 1 · 줄 수가 다른 문서 0
+걷음 비교(수식 밖 `\\` + ASCII 문장부호의 `\` 하나를 걷으면 앞 줄과 같다) — 어긋난 줄 0
+
+걷은 자리 — 막은 `\` 바로 뒤 글자마다
+  `&`      1 · 문서 1
+  합        1 · 문서 1
+
+줄 끝의 `\` (수식 밖 · 바로 뒤가 줄바꿈이거나 글의 끝)
+  앞: 문단 안 0 · 블록 끝 0 · 문서 0
+  뒤: 문단 안 0 · 블록 끝 0 · 문서 0
+
+원문 `w:t` 의 `\` 10자 · 문서 6 — 그 가운데 바로 뒤가 ASCII 문장부호 1 · 문서 1
+  pandoc/repo/test/docx/mendeley_citations.docx · word/document.xml · 'rnal of Research on Libraries \\& Young Adul'
+
+── 걷음 비교가 어긋난 줄 ──
+
+── 바뀐 줄 ──
+  pandoc/repo/test/docx/mendeley_citations.docx:13
+    앞: Koh, K., & Abbas, J. (2015). Future of library and museum services supporting teen learning: Perceptions of professionals in learning labs and makerspaces. *Journal of Research on Libraries \& Young Adults*, *6*(4).
+    뒤: Koh, K., & Abbas, J. (2015). Future of library and museum services supporting teen learning: Perceptions of professionals in learning labs and makerspaces. *Journal of Research on Libraries \\& Young Adults*, *6*(4).
+
+── 바뀐 문서 ──
+  pandoc/repo/test/docx/mendeley_citations.docx
+
+════ ① 관문 (사본 · 앞 = 기준 · 뒤 = ①)
+
+28종 (AGENTS §7 목록)       앞 28 초록(08_output 사본을 다시 찍은 뒤) · 뒤 28 초록
+  상시 reparse              문서 22 · 견준 단위 926 · 어긋난 단위 8 → 8 · 합성 증인 통과
+                            (D-170 보탬 `\` 10 + 줄 끝 1 — 찍은 글자만)
+  상시 emitted              문서 22 · 잎 1374 전부 보존 → 같다
+  검사기 출력이 앞과 다른 것  reparse(증인 머리 줄 · 통과 줄) · robust(시간) — 그 밖은 같다
+전수 reparse (Q22_paths 325) 견준 단위 40132 · 어긋난 단위 271 → 270 · 글자 표지 오독 2 → 1 ·
+                            갈래 밖 0 → 0 · rc 0 → 0
+    tr '\n' '\0' < 05_external/results/Q22_paths.txt | PYTHONPATH=03_src xargs -0 python3 04_check/reparse.py
+전수 emitted (05_external/data) 문서 432 · 잎 83614 · 어긋남 4 → 4 (없음 4 · 차례 0)
+    PYTHONPATH=03_src python3 04_check/emitted.py 05_external/data
+하네스 (케이스마다 빈 출력 디렉터리 · -o)
+                            종합   3층    구조   블록   텍스트 자산  기능
+  L1_naive_spec            0.989  0.986  1.000  0.971  0.986  6/6   29/35 (+3부분)   앞 · 뒤 같음
+  L1_spec02                0.993  0.991  1.000  0.975  1.000  7/7   0/1              앞 · 뒤 같음
+  L2_complex_spec          1.000  1.000  1.000  1.000  0.998  4/4   0/1              앞 · 뒤 같음
+  L2_math_spec             1.000  1.000  1.000  1.000  1.000  0/0   0/1              앞 · 뒤 같음
+  판정 줄(피처 · 자산)        네 문서 모두 앞 · 뒤 같음
+  절 경로 정확도(golden)     55/55 · 60/60 · 73/73 · 73/73 → 같음
+결정성                      ① 사본으로 454경로를 두 번 — hashes.tsv · md 454 바이트 같음
+
+════ ① 변이 (사본 · 결함을 넣은 자리는 사본의 03_src/word2md/emit.py · 넣은 뒤 _body 와
+     E 의 찍은 글자로 들어갔는지 확인 · 28종을 다 돌림)
+
+A 되돌림 — 기준 커밋의 emit.py                         켜진 검사기: reparse
+B 모든 글자 `\` 를 막음 (_BODY 를 `[$*_]|\\` · 뒤 글자 보지 않음)
+                                                       켜진 검사기: invariants(증인 ㉜ 시험 문서 줄) ·
+                                                       emitted · robust(수식혼합 잎 1 없음) · output ·
+                                                       reparse(증인 글자 앞 · 블록 끝 · 줄 끝)
+C 노드 끝 `\` 의 뒤 글자를 보지 않음                     켜진 검사기: reparse(증인 굵게 런의 끝 · 링크
+                                                       글자의 끝 · 줄 머리 글자 뒤 강조)
+D 줄바꿈 앞 `\` 도 막음 (_BODY 앞보기에 줄바꿈)          켜진 검사기: reparse(증인 문단 안 줄 끝)
+E 블록 끝 `\` 도 막음 (뒤가 비어도 막음)                 켜진 검사기: reparse(증인 블록 끝)
+
+검사기 쪽 — emitted 의 `_DOUBLED` 되읽기를 뺀 사본(제품은 ①):
+  상시 emitted              rc 0 — 00_test 에 문장부호 앞 `\` 가 없다
+  mendeley_citations 하나   rc 1 · 잎 8 가운데 1 어긋남(없음 1) — 되읽기가 있으면 rc 0 · 전부 보존
+  (기준 제품 · 기준 검사기도 그 문서 rc 0 · 전부 보존)
+옛 emitted.py(기준) + 변이 B 제품: 상시 rc 1 · 수식혼합 잎 1 없음 — 새 emitted 와 같게 켜진다
+
+되읽기 탐침 (원문 `R\&D 부서` · 출력 `R\\&D 부서` · 고치기 전 → 뒤)
+  emitted  `_page` 가 `R\\&D부서` → `R\&D부서` (원문 `_flat` 과 같다)
+  captions `_gold_text` 가 `R\\&D부서` → `R\&D부서` (원문 열쇠 `_norm` 과 같다)
+  coarse   `_flat` 이 `R\\&D부서` → `R\&D부서` (원문 `_flat` 과 같다)
+  상시 묶음에서 이 셋의 출력은 앞 · 뒤 같다 — 00_test 에 그 꼴이 없다

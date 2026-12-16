@@ -20,6 +20,7 @@ IR₁ ──ℓ (lower.py)──▶ IR₂ ──E (이 모듈)──▶ Markdown
 
 ```text
 본문 글자       `$` · `*` · `_` — 자리와 상관없이 늘 막는다 (D-170)
+               글자 `\\` — 출력에서 바로 뒤가 ASCII 문장부호일 때만 (D-170 보탬 ①)
 블록의 줄 머리   문단의 첫 글자 노드 — 줄 머리 표지(`_LEAD`)를 피한다
 표 칸 안        글자 · 코드 — `|` 를 피한다 · 수식 — `|` 를 `\\vert` 로 (F-131)
 링크 주소 안    `(` · `)` — 주소가 일찍 닫히거나 닫히지 않게 (F-122)
@@ -32,8 +33,16 @@ IR₁ ──ℓ (lower.py)──▶ IR₂ ──E (이 모듈)──▶ Markdown
 이스케이프한다" 를 이 세 글자에 건다. 강조 런 안 글자의 머리 · 꼬리 `*`
 (F-120)와 줄 머리의 `*` 표지도 이 규칙으로 막힌다. 수식 · 코드 · 링크와
 그림의 주소 · 그림 이름 · E 가 만드는 표지(목록 표지 · `[^…]` · `[Page_n]` ·
-강조 표지) · `RawInline` 은 막지 않는다. 글자 `\\` 는 막지 않는다 — 원문
-`\\` 가 세 글자 바로 앞에 오면 그 `\\` 가 막음으로 읽힌다 (D-170 의 열린 물음).
+강조 표지) · `RawInline` 은 막지 않는다.
+
+본문 글자의 `\\` 는 **출력에서 바로 뒤가 ASCII 문장부호**일 때만 `\\\\` 로
+막는다 (D-170 보탬 ①) — CommonMark 는 그 자리의 `\\` 를 막음으로 읽어 글자
+`\\` 를 잃는다(`R\\&D` → `R&D`). 바로 뒤는 같은 글자 노드의 다음 글자이고,
+노드 끝이면 E 가 이어 찍는 글자다 — 강조 닫기 · 링크 글자 끝 `]` · 다음
+노드(`_inlines` 가 뒤에서부터 찍어 넘긴다). 막은 글자(`\\$` · `\\*` · `\\_` ·
+칸의 `\\|`) 앞의 `\\` 도 문장부호 앞이다. 그 밖의 `\\`(글자 · 숫자 · 공백 앞)는
+그대로다. **줄 끝의 `\\`** 는 막지 않는다 — CommonMark 의 줄바꿈 표지 자리이고
+그 규칙 밖이다.
 
 그 밖은 위치만 본다 — 글자가 어디서 왔는지는 보지 않고, 같은 자리면 같게
 피한다. 줄 머리는
@@ -63,8 +72,12 @@ from .ir1 import tree
 # 빈 제목으로 읽는다 (F-101)
 _LEAD = re.compile(r"^(\s*)([#>+-]|\d+[.)])(\s|\Z)")
 
-# 본문 글자에서 늘 막는 글자 — 수식 표지 `$` 와 강조 표지 `*` · `_` (D-170)
-_BODY = re.compile(r"([$*_])")
+# CommonMark 가 막음으로 읽는 ASCII 문장부호 — 그 앞의 `\` 는 글자가 아니다
+_PUNCT = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+
+# 본문 글자에서 막는 글자 — 수식 표지 `$` 와 강조 표지 `*` · `_` 는 늘 (D-170),
+# 글자 `\` 는 바로 뒤가 ASCII 문장부호일 때 (D-170 보탬 ①)
+_BODY = re.compile(r"[$*_]|\\(?=[%s])" % re.escape(_PUNCT))
 
 
 def _escape(text: str) -> str:
@@ -72,13 +85,20 @@ def _escape(text: str) -> str:
     return out
 
 
-def _body(text: str) -> str:
-    """본문 글자의 `$` · `*` · `_` 를 `\\` 로 막는다 — 자리를 보지 않는다 (D-170).
+def _body(text: str, after: str = "") -> str:
+    """본문 글자를 `\\` 로 막는다 (D-170 · 보탬 ①).
 
-    수식이 있는 문서인지와 상관없다. `\\` 는 문장부호 앞이다 — CommonMark 의
-    역슬래시 이스케이프다.
+    `$` · `*` · `_` 는 자리를 보지 않고 늘 막는다 — 수식이 있는 문서인지와
+    상관없다. 글자 `\\` 는 **출력에서** 바로 뒤가 ASCII 문장부호일 때만 막는다.
+    막은 글자는 `\\` 로 시작하므로 그 앞의 `\\` 도 문장부호 앞이다. 끝 글자
+    `\\` 의 바로 뒤는 E 가 이 글자 뒤에 찍는 글자다(`after` — 강조 닫기 · 링크
+    글자 끝 `]` · 다음 노드). `after` 가 비었으면 줄 끝이고 막지 않는다.
+    막는 `\\` 는 문장부호 앞이다 — CommonMark 의 역슬래시 이스케이프다.
     """
-    return _BODY.sub(r"\\\1", text)
+    out = _BODY.sub(lambda found: "\\" + found.group(0), text)
+    if text.endswith("\\") and after[:1] and after[0] in _PUNCT:
+        out += "\\"
+    return out
 
 
 def _lead_escape(text: str, end: bool = True) -> str:
@@ -154,18 +174,32 @@ def _write(document: ir2.Document) -> str:
     return "\n".join(out) + "\n"
 
 
-def _inlines(items, cell: bool = False) -> str:
+def _inlines(items, cell: bool = False, after: str = "") -> str:
     """인라인 열 — 종류마다 규칙 하나를 차례로 잇는다.
 
     `cell` 은 **표 칸 안**이라는 위치다. 칸 안의 글자는 `|` 를 피한다 —
-    안 피하면 칸 경계로 읽힌다.
+    안 피하면 칸 경계로 읽힌다. `after` 는 이 열 **뒤에** E 가 찍는 글자다
+    (강조 닫기 · 링크 글자 끝 `]`). 글자 노드는 바로 뒤에 찍히는 글자를 받아
+    끝 글자 `\\` 를 막을지 정한다(`_body` · D-170 보탬 ①) — 그래서 뒤에서부터
+    찍는다. 찍는 규칙은 노드 종류마다 하나 그대로다.
     """
-    return "".join(_INLINE[type(item)](item, cell) for item in items)
+    out: List[str] = []
+    follow = after
+    for item in reversed(items):
+        rule = _INLINE[type(item)]
+        piece = (rule(item, cell, follow) if isinstance(item, ir2.Text)
+                 else rule(item, cell))
+        out.append(piece)
+        follow = piece or follow
+    return "".join(reversed(out))
 
 
-def _text(text: str, cell: bool) -> str:
-    """글자 노드 — 본문 글자를 막고(`_body`) 표 칸 안이면 `|` 도 막는다."""
-    out = _body(text)
+def _text(text: str, cell: bool, after: str = "") -> str:
+    """글자 노드 — 본문 글자를 막고(`_body`) 표 칸 안이면 `|` 도 막는다.
+
+    `after` 는 이 노드 뒤에 E 가 찍는 글자다 (`_inlines`).
+    """
+    out = _body(text, after)
     return _escape(out) if cell else out
 
 
@@ -207,10 +241,11 @@ def _emphasis(node, cell: bool, mark: str) -> str:
 
     안 글자의 `*` 는 글자 노드의 규칙(`_body`)이 막는다 — 감싼 글자가 `*` 로
     시작하거나 끝나 그 `*` 가 표지와 한 구분자 열이 되는 꼴(`*** 기업명…**` ·
-    F-120)도 그 규칙으로 막힌다 (D-170). IR₂ 글자 노드는 원문 글자 그대로다
-    — 막음은 E 의 표기다 (D-122 · D-158 ③).
+    F-120)도 그 규칙으로 막힌다 (D-170). 안 글자의 끝 `\\` 는 닫는 표지 앞이라
+    막는다 (D-170 보탬 ①). IR₂ 글자 노드는 원문 글자 그대로다 — 막음은 E 의
+    표기다 (D-122 · D-158 ③).
     """
-    return mark + _inlines(node.inlines, cell) + mark
+    return mark + _inlines(node.inlines, cell, mark) + mark
 
 
 def _url(url: str) -> str:
@@ -231,14 +266,15 @@ def _lead(items) -> str:
     걸칠 수 있다. 앞이 글자 노드가 아니면(강조 · 그림 · 임시 인라인 …) 그
     노드의 표지가 줄 머리이고 피할 것이 없다. 글자 노드가 블록의 전부면
     그 끝이 줄 끝이다 — 표지만 있는 줄도 피한다 (F-101). 앞 글자 노드도 본문
-    글자다 — 막음(`_body`)을 먼저 하고 줄 머리를 본다 (D-170).
+    글자다 — 막음(`_body`)을 먼저 하고 줄 머리를 본다 (D-170). 그 끝 글자
+    `\\` 는 뒤 노드가 찍은 글자를 본다 (D-170 보탬 ①).
     """
     count = 0
     while count < len(items) and isinstance(items[count], ir2.Text):
         count += 1
     head = "".join(item.text for item in items[:count])
-    return (_lead_escape(_body(head), count == len(items))
-            + _inlines(items[count:]))
+    rest = _inlines(items[count:])
+    return _lead_escape(_body(head, rest), count == len(items)) + rest
 
 
 def _line(block, head: bool = True) -> str:
@@ -379,16 +415,17 @@ _BLOCK = {
 
 # 인라인 노드를 찍는 규칙 — 블록과 같은 원칙이다. 글자는 본문 글자 막음을
 # 거친다 (`_body` · D-170). `cell` 은 표 칸 안이라는 위치이고 글자 · 코드 ·
-# 수식이 그것을 본다 (코드는 `|` 만 · 수식은 `_bars`). 링크 주소는 괄호만
+# 수식이 그것을 본다 (코드는 `|` 만 · 수식은 `_bars`). 글자만 셋째 인자로
+# 뒤에 찍히는 글자를 받는다 (`_inlines` · D-170 보탬 ①). 링크 주소는 괄호만
 # 막는다 (`_url`). 그림 이름은 피하지 않는다
 _INLINE = {
-    ir2.Text: lambda node, cell: _text(node.text, cell),
+    ir2.Text: lambda node, cell, after="": _text(node.text, cell, after),
     ir2.Code: lambda node, cell: "`%s`" % (_escape(node.text) if cell
                                            else node.text),
     ir2.Strong: lambda node, cell: _emphasis(node, cell, "**"),
     ir2.Emph: lambda node, cell: _emphasis(node, cell, "*"),
-    ir2.Link: lambda node, cell: "[%s](%s)" % (_inlines(node.inlines, cell),
-                                               _url(node.url)),
+    ir2.Link: lambda node, cell: "[%s](%s)" % (
+        _inlines(node.inlines, cell, "]"), _url(node.url)),
     ir2.Image: lambda node, cell: "![%s](%s)" % (node.alt, node.url),
     ir2.FootnoteRef: lambda node, cell: "[^%s]" % node.label,
     ir2.MathInline: lambda node, cell: (("$$%s$$" if node.display else "$%s$")
