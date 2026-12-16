@@ -97,6 +97,12 @@ GROUP = {
 ESCAPE = {"#": r"\#", "%": r"\%", "_": r"\_",
           "{": r"\{", "}": r"\}", "$": r"\$"}
 
+# **글 모드**(`\text{…}` 안)의 특수 글자 막음 (D-171). 수식 글자의 막음에 글
+# 모드에서만 막는 넷을 더한다 — `&` 는 수식 글자에서는 정렬 자리라 막지 않고,
+# `\` · `~` · `^` 는 수식 모드에서 명령 · 띄움 · 위 첨자다
+TEXT_ESCAPE = {**ESCAPE, "\\": r"\textbackslash{}", "&": r"\&",
+               "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
+
 
 def _val(node: Optional[ET.Element], name: str = "val") -> str:
     return node.get(M + name, "") if node is not None else ""
@@ -211,6 +217,37 @@ def _text(node: ET.Element, split: bool = True) -> str:
     return "".join(out)
 
 
+def _plain_words(raw: str) -> str:
+    """정체 런의 **글** — `\\text{…}` 조각과 기호 명령을 공백 하나로 잇는다 (D-171).
+
+    `\\text{}` 안은 글 모드라 글 모드 글자만 둔다. 기호 표(`SYMBOL`)의 글자를
+    만나면 `\\text{}` 를 닫고 그 표의 명령으로 낸 뒤 남은 글자로 다시 연다 —
+    `\\times` 같은 기호 명령은 수식 모드에만 있어 `\\text{}` 안에서 오류이고
+    (F-142), `×` 그대로는 글 모드에 없는 글자라 KaTeX 엄격 모드 · pdflatex 에서
+    깨진다. 기호 바로 앞뒤의 공백은 `\\text{}` 밖에 둔다 — 수식 모드가 기호
+    간격을 준다. 비게 된 `\\text{}` 는 내지 않는다. 특수 글자는 글 모드로
+    막는다(`TEXT_ESCAPE`). 표에도 없고 글 모드에도 없는 글자(`※` …)는 규칙을
+    정하지 않았다 — 그대로 안에 둔다.
+    """
+    pieces: List[str] = []
+    words: List[str] = []
+
+    def close() -> None:
+        body = "".join(words).strip()
+        if body:
+            pieces.append(r"\text{%s}" % body)
+        words.clear()
+
+    for char in raw:
+        if char in SYMBOL:
+            close()
+            pieces.append(SYMBOL[char])
+        else:
+            words.append(TEXT_ESCAPE.get(char, char))
+    close()
+    return " ".join(pieces)
+
+
 def _run(node: ET.Element) -> str:
     """`m:r`. `m:rPr/m:nor` 가 있으면 **정체**다 — `\\mathrm{}` 로 감싼다.
 
@@ -248,11 +285,7 @@ def _run(node: ET.Element) -> str:
         # `\mathrm{kN}`(`:90`)을 가른다. 공백이나 비 ASCII 가 있으면 글이다 —
         # `\mathrm` 은 글 사이의 공백을 보존하지 않는다
         if " " in bare or any(ord(c) > 127 for c in bare):
-            # **글 모드 안에는 원문 글자를 넣는다** — 특수 글자만 막고 기호
-            # 표를 쓰지 않는다. `\times` 같은 기호 명령은 수식 모드에만 있어
-            # `\text{}` 안에서 오류다 (F-142)
-            words = "".join(ESCAPE.get(c, c) for c in raw).strip()
-            return r"\text{%s}" % words
+            return _plain_words(raw)
         return r"\mathrm{%s}" % bare
     if style == "b" and body.strip():
         # 굵은 수식 글자. 근거: `L2_math:50` 의 `\mathbf{F} \cdot d \mathbf{r}`
