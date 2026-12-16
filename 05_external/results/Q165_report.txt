@@ -1,0 +1,403 @@
+# Q-165 — 제목: 추론 제목끼리 크기 순위로 수준을 줄 때의 영향 (측정 전용 · F-156 · F-116 (나))
+
+기준 커밋 20a40c92f2ff88e6e22a081c58167a43eed75c0d · 03_src 묶음 b4748e14899b4162e1d9f5e54fead18675285fb7 (도구가 사본을 git tree 규칙으로 다시 세어 같음을 확인했다)
+Q-164 앞 제품 — 커밋 97c8de860466a81854f39af10a7ba70596649ef0 · 03_src 묶음 98c1b766189768a70d2e20d9528910da14cdcced (④ 의 "Q-164 앞 판정")
+`dla/headings.py` — 원문 blob 69abda5f3a75fc2c42eda254cba52b2da5c8ff6e · 메모리 수정 뒤 blob: V0 69abda5f3a75fc2c42eda254cba52b2da5c8ff6e · V1 7c883fe95257833a727cedec2591404a9376bac9 · V2 efaff2fe7991adcb9266c6c542dc99d63957eaec · V3 49398d85485bcf5fabf82cdce4319a127ad05e58
+목록 — 경로 454 (00_test 22 · 05_external 432) · 지문 d6d798bd52fb8161 · 선언 없는 문서 290 · 선언 있는 문서 164
+변환 실패 — plain 0 · V0 0 · V1 0 · V2 0 · V3 0 · Q-164 앞 0
+블록을 하나씩 찍어 이은 글이 출력과 다른 문서 — plain 0 · V0 0 · V1 0 · V2 0 · V3 0 · Q-164 앞 0
+도구 05_external/tools/q165_levels.py — 갈래의 수정 · 셈의 정의는 그 머리말. 수는 모두 **경로** 기준이다. 선언 갈래 = `grade` 가 받은 선언 라벨(문서 제목 포함)이 0 이면 선언 없음
+
+## 0. 관문
+
+- V0 = 수정 없는 사본(plain) — 출력 · 미디어 해시가 같은 문서 454/454 · 판정 행이 같은 문서 454/454
+- 작업 트리 제품(`convert_hashes.py` — `ROOT/03_src`) = 사본 — 출력 · 미디어 해시가 같은 문서 454/454 (줄 454)
+- V1 이 선언 있는 문서의 출력을 바꾼 문서 0 · V2 가 선언 없는 문서의 출력을 바꾼 문서 0 (둘 다 0 이어야 한다 — 수정의 갈래)
+- V3 = V1(선언 없는 문서) · V2(선언 있는 문서) — 출력 해시와 판정 행이 같은 문서 454/454
+- V0 — 확정인데 후보 집합 밖(눈금 없음)인 추론 문단 0 · 판정 행 밖 정제 노드가 V0 와 다른 문서 0 · 판정 행에 없는 제목 라벨 0
+- V1 — 확정인데 후보 집합 밖(눈금 없음)인 추론 문단 0 · 판정 행 밖 정제 노드가 V0 와 다른 문서 0 · 판정 행에 없는 제목 라벨 0
+- V2 — 확정인데 후보 집합 밖(눈금 없음)인 추론 문단 0 · 판정 행 밖 정제 노드가 V0 와 다른 문서 0 · 판정 행에 없는 제목 라벨 0
+- V3 — 확정인데 후보 집합 밖(눈금 없음)인 추론 문단 0 · 판정 행 밖 정제 노드가 V0 와 다른 문서 0 · 판정 행에 없는 제목 라벨 0
+
+## 0′. 메모리 수정 — `dla/headings.py` 의 diff
+
+도구 머리말 ① ② ③ 과 같은 글이다. 원문은 기준 사본의 파일이고 줄 번호는 그 파일의 것이다 (dump 가 `meta.json` 에 적은 diff).
+
+### V1 — 지운 줄 1 · 더한 줄 1
+
+    --- a/03_src/word2md/dla/headings.py
+    +++ b/03_src/word2md/dla/headings.py
+    @@ -1172,5 +1172,5 @@
+                     continue
+                 if after.path in tier:
+    -                if tier[after.path] <= tier[item.path]:
+    +                if level[after.path] <= level[item.path]:
+                         break
+                     continue
+
+### V2 — 지운 줄 0 · 더한 줄 16
+
+    --- a/03_src/word2md/dla/headings.py
+    +++ b/03_src/word2md/dla/headings.py
+    @@ -384,4 +384,6 @@
+                      if item.grade == CONFIRMED and not item.declared}
+         inside = {item.path for item in graded if item.joined or item.why}
+    +    ranked = {item.path: item.tier for item in graded
+    +              if not item.declared}
+         found = []
+         for site in sites:
+    @@ -399,4 +401,6 @@
+                     continue
+                 tier, source = inferred_tier(site), "inferred"
+    +            if ranked.get(site.path) is not None:
+    +                tier = (ranked[site.path], tier[1])
+             found.append((site, tier[0], tier[1], source))
+
+    @@ -1114,4 +1118,16 @@
+             elif unit == _CLASS and opened[key]:
+                 tier[site.path] = inferred_tier(site)[0]
+    +    if held:
+    +        ranked = {}
+    +        for site, _unit, _found, _key in rows:
+    +            if site.path in tier and site.path not in held:
+    +                size = _stats.para_size(site.para)
+    +                if size is None:
+    +                    size = stat.body_size
+    +                ranked[site.path] = (size is None, -(size or 0),
+    +                                     tier[site.path])
+    +        dense = {key: index for index, key in
+    +                 enumerate(sorted(set(ranked.values())))}
+    +        tier.update({path: dense[key] for path, key in ranked.items()})
+         extra: Dict[str, set] = {path: set() for path in tier}
+
+
+### V3 — 지운 줄 1 · 더한 줄 17
+
+    --- a/03_src/word2md/dla/headings.py
+    +++ b/03_src/word2md/dla/headings.py
+    @@ -384,4 +384,6 @@
+                      if item.grade == CONFIRMED and not item.declared}
+         inside = {item.path for item in graded if item.joined or item.why}
+    +    ranked = {item.path: item.tier for item in graded
+    +              if not item.declared}
+         found = []
+         for site in sites:
+    @@ -399,4 +401,6 @@
+                     continue
+                 tier, source = inferred_tier(site), "inferred"
+    +            if ranked.get(site.path) is not None:
+    +                tier = (ranked[site.path], tier[1])
+             found.append((site, tier[0], tier[1], source))
+
+    @@ -1114,4 +1118,16 @@
+             elif unit == _CLASS and opened[key]:
+                 tier[site.path] = inferred_tier(site)[0]
+    +    if held:
+    +        ranked = {}
+    +        for site, _unit, _found, _key in rows:
+    +            if site.path in tier and site.path not in held:
+    +                size = _stats.para_size(site.para)
+    +                if size is None:
+    +                    size = stat.body_size
+    +                ranked[site.path] = (size is None, -(size or 0),
+    +                                     tier[site.path])
+    +        dense = {key: index for index, key in
+    +                 enumerate(sorted(set(ranked.values())))}
+    +        tier.update({path: dense[key] for path, key in ranked.items()})
+         extra: Dict[str, set] = {path: set() for path in tier}
+
+    @@ -1172,5 +1188,5 @@
+                     continue
+                 if after.path in tier:
+    -                if tier[after.path] <= tier[item.path]:
+    +                if level[after.path] <= level[item.path]:
+                         break
+                     continue
+
+## 1. 454경로 — 갈래마다 V0 와 견준다 (선언 없는 문서 290 · 선언 있는 문서 164)
+
+한 문단이 여러 줄에 들 수 있다. "판정이 바뀐 문단" 은 판정 글자가 V0 와 다른 문단의 수다. "쪽 표지 줄만 바뀐 문서" 는 출력은 바뀌었는데 쪽 표지 줄을 빼면 같은 문서다.
+
+| 셈 | V1 없음 | V1 있음 | V2 없음 | V2 있음 | V3 없음 | V3 있음 |
+|---|---|---|---|---|---|---|
+| 출력이 바뀐 문서 | 7 | 0 | 0 | 23 | 7 | 23 |
+| 쪽 표지 줄이 바뀐 문서 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 쪽 표지 줄만 바뀐 문서 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 판정이 바뀐 문단이 있는 문서 | 7 | 0 | 0 | 25 | 7 | 25 |
+| 판정이 바뀐 문단 | 38 | 0 | 0 | 888 | 38 | 888 |
+| 제목이 되는 것 | 14 | 0 | 0 | 26 | 14 | 26 |
+| 제목에서 빠지는 것 | 0 | 0 | 0 | 189 | 0 | 189 |
+| 수준만 (제목 라벨) | 23 | 0 | 0 | 657 | 23 | 657 |
+| 등급 선언 → 확정 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 등급 선언 → 약함 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 등급 선언 → 약함·빈 절 | 0 | 0 | 0 | 1 | 0 | 1 |
+| 등급 선언 → 아님 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 등급 확정 → 선언 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 등급 확정 → 약함 | 0 | 0 | 0 | 8 | 0 | 8 |
+| 등급 확정 → 약함·빈 절 | 0 | 0 | 0 | 176 | 0 | 176 |
+| 등급 확정 → 아님 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 등급 약함 → 선언 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 등급 약함 → 확정 | 15 | 0 | 0 | 15 | 15 | 15 |
+| 등급 약함 → 약함·빈 절 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 등급 약함 → 아님 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 등급 약함·빈 절 → 선언 | 0 | 0 | 0 | 1 | 0 | 1 |
+| 등급 약함·빈 절 → 확정 | 0 | 0 | 0 | 7 | 0 | 7 |
+| 등급 약함·빈 절 → 약함 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 등급 약함·빈 절 → 아님 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 등급 아님 → 선언 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 등급 아님 → 확정 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 등급 아님 → 약함 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 등급 아님 → 약함·빈 절 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 수준만 | 23 | 0 | 0 | 657 | 23 | 657 |
+| 묶음 생김 | 0 | 0 | 0 | 20 | 0 | 20 |
+| 묶음 풀림 | 0 | 0 | 0 | 16 | 0 | 16 |
+| 묶음 바뀜 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 빈 절 내림 생김 | 0 | 0 | 0 | 177 | 0 | 177 |
+| 빈 절 내림 풀림 | 0 | 0 | 0 | 8 | 0 | 8 |
+| 태그만 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 눈금만 바뀐 후보 (판정 그대로) | 0 | 0 | 0 | 75 | 0 | 75 |
+
+총수 — 판정 행에서 센 것 (V0 → 갈래). 제목은 문서 제목을 뺀 `Labels.headings`
+
+| 총수 | 선언 갈래 | V0 | V1 | V2 | V3 |
+|---|---|---|---|---|---|
+| 추론 제목 | 선언 없음 | 176 | 190 | 176 | 190 |
+| 추론 제목 | 선언 있음 | 966 | 966 | 802 | 802 |
+| 선언 제목 | 선언 없음 | 0 | 0 | 0 | 0 |
+| 선언 제목 | 선언 있음 | 5274 | 5274 | 5275 | 5275 |
+| 약함 | 선언 없음 | 71 | 56 | 71 | 56 |
+| 약함 | 선언 있음 | 95 | 95 | 88 | 88 |
+| 약함·빈 절 | 선언 없음 | 3 | 3 | 3 | 3 |
+| 약함·빈 절 | 선언 있음 | 172 | 172 | 341 | 341 |
+| 묶음 | 선언 없음 | 13 | 13 | 13 | 13 |
+| 묶음 | 선언 있음 | 48 | 48 | 50 | 50 |
+
+## 2. F-156 세 문서 — 갈래마다 판정 · 출력 줄의 꼴
+
+판정 글자는 머리말의 꼴. 출력 줄의 꼴은 그 문단이 낸 IR₂ 블록의 첫 줄(`#` 수 · 굵은 줄 `**…**` · 본문 줄)이다 — 묶음의 뒤 문단은 앞 문단의 줄에 든다("앞 줄에 이음"). 원문 글자는 사람 확인 목록에만 있다.
+
+| 문서 | 블록 | 크기 | 본문 크기 | 선언 갈래 | 갈래 | 판정 | 눈금 | 출력 줄 |
+|---|---|---|---|---|---|---|---|---|
+| docx-corpus/0b68e761e0f3… | body[1] | 32 | 24 | 선언 없음 | V0 | text · 약함 | 0 | `**…**` |
+| docx-corpus/0b68e761e0f3… | body[1] | 32 | 24 | 선언 없음 | V1 | heading h1 · 확정 | 0 | `## …` |
+| docx-corpus/0b68e761e0f3… | body[1] | 32 | 24 | 선언 없음 | V2 | text · 약함 | 0 | `**…**` |
+| docx-corpus/0b68e761e0f3… | body[1] | 32 | 24 | 선언 없음 | V3 | heading h1 · 확정 | 0 | `## …` |
+| docx-corpus/0b68e761e0f3… | body[2] (이웃) | 28 | 24 | 선언 없음 | V0 | heading h1 · 확정·묶음앞 | 0 | `## …` |
+| docx-corpus/0b68e761e0f3… | body[2] (이웃) | 28 | 24 | 선언 없음 | V1 | heading h2 · 확정·묶음앞 | 0 | `### …` |
+| docx-corpus/0b68e761e0f3… | body[2] (이웃) | 28 | 24 | 선언 없음 | V2 | heading h1 · 확정·묶음앞 | 0 | `## …` |
+| docx-corpus/0b68e761e0f3… | body[2] (이웃) | 28 | 24 | 선언 없음 | V3 | heading h2 · 확정·묶음앞 | 0 | `### …` |
+| docx-corpus/387919cfe04f… | body[7] | 32 | 22 | 선언 있음 | V0 | text · 약함 | 0 | `**…**` |
+| docx-corpus/387919cfe04f… | body[7] | 32 | 22 | 선언 있음 | V1 | text · 약함 | 0 | `**…**` |
+| docx-corpus/387919cfe04f… | body[7] | 32 | 22 | 선언 있음 | V2 | heading h2 · 확정 | 1 | `## …` |
+| docx-corpus/387919cfe04f… | body[7] | 32 | 22 | 선언 있음 | V3 | heading h2 · 확정 | 1 | `## …` |
+| docx-corpus/387919cfe04f… | body[9] | 28 | 22 | 선언 있음 | V0 | text · 약함·빈 절 | 0 | `**…**` |
+| docx-corpus/387919cfe04f… | body[9] | 28 | 22 | 선언 있음 | V1 | text · 약함·빈 절 | 0 | `**…**` |
+| docx-corpus/387919cfe04f… | body[9] | 28 | 22 | 선언 있음 | V2 | heading h3 · 확정 | 2 | `### …` |
+| docx-corpus/387919cfe04f… | body[9] | 28 | 22 | 선언 있음 | V3 | heading h3 · 확정 | 2 | `### …` |
+| docx-corpus/387919cfe04f… | body[12] (이웃) | 24 | 22 | 선언 있음 | V0 | heading h1 · 확정 | 0 | `## …` |
+| docx-corpus/387919cfe04f… | body[12] (이웃) | 24 | 22 | 선언 있음 | V1 | heading h1 · 확정 | 0 | `## …` |
+| docx-corpus/387919cfe04f… | body[12] (이웃) | 24 | 22 | 선언 있음 | V2 | heading h4 · 확정 | 3 | `#### …` |
+| docx-corpus/387919cfe04f… | body[12] (이웃) | 24 | 22 | 선언 있음 | V3 | heading h4 · 확정 | 3 | `#### …` |
+| docx-corpus/433f3bc3aa8e… | body[8] | 24 | 20 | 선언 없음 | V0 | heading h1 · 확정·묶음앞 | 0 | `## …` |
+| docx-corpus/433f3bc3aa8e… | body[8] | 24 | 20 | 선언 없음 | V1 | heading h1 · 확정·묶음앞 | 0 | `## …` |
+| docx-corpus/433f3bc3aa8e… | body[8] | 24 | 20 | 선언 없음 | V2 | heading h1 · 확정·묶음앞 | 0 | `## …` |
+| docx-corpus/433f3bc3aa8e… | body[8] | 24 | 20 | 선언 없음 | V3 | heading h1 · 확정·묶음앞 | 0 | `## …` |
+| docx-corpus/433f3bc3aa8e… | body[10] | 24 | 20 | 선언 없음 | V0 | text · 확정·묶음뒤 | 0 | 앞 줄에 이음 |
+| docx-corpus/433f3bc3aa8e… | body[10] | 24 | 20 | 선언 없음 | V1 | text · 확정·묶음뒤 | 0 | 앞 줄에 이음 |
+| docx-corpus/433f3bc3aa8e… | body[10] | 24 | 20 | 선언 없음 | V2 | text · 확정·묶음뒤 | 0 | 앞 줄에 이음 |
+| docx-corpus/433f3bc3aa8e… | body[10] | 24 | 20 | 선언 없음 | V3 | text · 확정·묶음뒤 | 0 | 앞 줄에 이음 |
+
+## 3. F-116 (나) — 선언 제목 바로 뒤의 위 수준 추론 제목 · 빈 절
+
+관계는 머리말 "관계" — 이웃한 두 최종 제목 사이에 내용이 없을 때 (앞 출처 > 뒤 출처 높낮이). 빈 절은 검사기 `invariants._empty_sections` 의 셈(IR₁ 트리) — 빈 절 · D-161 이 지킨 절 · 칸 안 제목의 빈 절.
+
+| 문서 | 갈래 | 선언 제목 | 추론 제목 | 선언>추론 위 | 선언>추론 같음 | 선언>추론 아래 | 빈 절 | D-161 이 지킨 절 | 칸 안 빈 절 | 출력 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| docx-corpus/b5de15e4a6fb… | V0 | 66 | 86 | 13 | 0 | 0 | 0 | 13 | 0 | 같음 |
+| docx-corpus/b5de15e4a6fb… | V1 | 66 | 86 | 13 | 0 | 0 | 0 | 13 | 0 | 같음 |
+| docx-corpus/b5de15e4a6fb… | V2 | 66 | 84 | 12 | 0 | 0 | 0 | 12 | 0 | 바뀜 |
+| docx-corpus/b5de15e4a6fb… | V3 | 66 | 84 | 12 | 0 | 0 | 0 | 12 | 0 | 바뀜 |
+| docx-corpus/df3968f8a628… | V0 | 16 | 34 | 7 | 0 | 0 | 0 | 7 | 0 | 같음 |
+| docx-corpus/df3968f8a628… | V1 | 16 | 34 | 7 | 0 | 0 | 0 | 7 | 0 | 같음 |
+| docx-corpus/df3968f8a628… | V2 | 16 | 34 | 7 | 0 | 0 | 0 | 7 | 0 | 같음 |
+| docx-corpus/df3968f8a628… | V3 | 16 | 34 | 7 | 0 | 0 | 0 | 7 | 0 | 같음 |
+
+코퍼스 합 — 선언 갈래마다
+
+| 선언 갈래 | 갈래 | 선언 제목 | 추론 제목 | 선언>추론 위 | 선언>추론 같음 | 선언>추론 아래 | 빈 절 | D-161 이 지킨 절 | 칸 안 빈 절 | 선언>추론 위가 있는 문서 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 선언 없음 | V0 | 0 | 176 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 선언 없음 | V1 | 0 | 190 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 선언 없음 | V2 | 0 | 176 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 선언 없음 | V3 | 0 | 190 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 선언 있음 | V0 | 5274 | 966 | 31 | 73 | 0 | 0 | 104 | 6 | 8 |
+| 선언 있음 | V1 | 5274 | 966 | 31 | 73 | 0 | 0 | 104 | 6 | 8 |
+| 선언 있음 | V2 | 5275 | 802 | 27 | 0 | 76 | 0 | 27 | 6 | 6 |
+| 선언 있음 | V3 | 5275 | 802 | 27 | 0 | 76 | 0 | 27 | 6 | 6 |
+
+## 4. Q-164 의 판정이 바뀐 문단 — 갈래마다 Q-164 앞 판정으로 돌아가는가
+
+이 도구가 다시 센 "Q-164 앞(커밋 97c8de8) ↔ V0 판정이 다른 문단" 54
+Q-164 사람 확인 목록 ② 표 54 행 — (문서, 블록) 집합이 같은가 같다 · 앞 판정 글자 같음 54 · 뒤 판정 글자 같음 54
+
+| 갈래 | Q-164 앞으로 돌아감 | 그대로 (V0) | 다른 판정 | 합 |
+|---|---|---|---|---|
+| V1 | 1 | 52 | 1 | 54 |
+| V2 | 0 | 38 | 16 | 54 |
+| V3 | 1 | 36 | 17 | 54 |
+
+| 문서 | 블록 | Q-164 앞 | V0 | V1 | V2 | V3 |
+|---|---|---|---|---|---|---|
+| au_gov/dtf_model_report_p1 | body[511] | heading h2 · 확정 | text · 아님 | text · 아님 = | text · 아님 = | text · 아님 = |
+| au_gov/dtf_model_report_p1 | body[515] | heading h2 · 확정 | text · 아님 | text · 아님 = | text · 아님 = | text · 아님 = |
+| au_gov/dtf_model_report_p1 | body[520] | heading h2 · 확정 | text · 아님 | text · 아님 = | text · 아님 = | text · 아님 = |
+| docx-corpus/0b68e761e0f3… | body[1] | heading h1 · 확정 | text · 약함 | heading h1 · 확정 ◀앞 | text · 약함 = | heading h1 · 확정 ◀앞 |
+| docx-corpus/0b68e761e0f3… | body[2] | text · 아님 | heading h1 · 확정·묶음앞 | heading h2 · 확정·묶음앞 ✱ | heading h1 · 확정·묶음앞 = | heading h2 · 확정·묶음앞 ✱ |
+| docx-corpus/0b68e761e0f3… | body[3] | text · 아님 | text · 확정·묶음뒤 | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = |
+| docx-corpus/1c5af9d1d35c… | body[25] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h1 · 확정 = | heading h1 · 확정 = |
+| docx-corpus/1c5af9d1d35c… | body[32] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h1 · 확정 = | heading h1 · 확정 = |
+| docx-corpus/1c5af9d1d35c… | body[42] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h1 · 확정 = | heading h1 · 확정 = |
+| docx-corpus/308229d2e64f… | body[72] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h1 · 확정 = | heading h1 · 확정 = |
+| docx-corpus/387919cfe04f… | body[7] | heading h1 · 확정·묶음앞 | text · 약함 | text · 약함 = | heading h2 · 확정 ✱ | heading h2 · 확정 ✱ |
+| docx-corpus/387919cfe04f… | body[9] | text · 확정·묶음뒤 | text · 약함·빈 절 | text · 약함·빈 절 = | heading h3 · 확정 ✱ | heading h3 · 확정 ✱ |
+| docx-corpus/387919cfe04f… | body[12] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h4 · 확정 ✱ | heading h4 · 확정 ✱ |
+| docx-corpus/387919cfe04f… | body[26] | text · 아님 | text · 약함·빈 절 | text · 약함·빈 절 = | text · 약함·빈 절 = | text · 약함·빈 절 = |
+| docx-corpus/387919cfe04f… | body[27] | text · 아님 | text · 약함·빈 절 | text · 약함·빈 절 = | text · 약함·빈 절 = | text · 약함·빈 절 = |
+| docx-corpus/387919cfe04f… | body[29] | text · 아님 | text · 약함·빈 절 | text · 약함·빈 절 = | text · 약함·빈 절 = | text · 약함·빈 절 = |
+| docx-corpus/387919cfe04f… | body[30] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h4 · 확정 ✱ | heading h4 · 확정 ✱ |
+| docx-corpus/387919cfe04f… | body[49] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h4 · 확정 ✱ | heading h4 · 확정 ✱ |
+| docx-corpus/387919cfe04f… | body[96] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h4 · 확정 ✱ | heading h4 · 확정 ✱ |
+| docx-corpus/387919cfe04f… | body[181] | text · 아님 | heading h1 · 확정·묶음앞 | heading h1 · 확정·묶음앞 = | heading h4 · 확정·묶음앞 ✱ | heading h4 · 확정·묶음앞 ✱ |
+| docx-corpus/387919cfe04f… | body[182] | text · 아님 | text · 확정·묶음뒤 | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = |
+| docx-corpus/387919cfe04f… | body[185] | text · 아님 | text · 약함·빈 절 | text · 약함·빈 절 = | text · 약함·빈 절 = | text · 약함·빈 절 = |
+| docx-corpus/387919cfe04f… | body[186] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h4 · 확정 ✱ | heading h4 · 확정 ✱ |
+| docx-corpus/387919cfe04f… | body[201] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h4 · 확정 ✱ | heading h4 · 확정 ✱ |
+| docx-corpus/387919cfe04f… | body[303] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h4 · 확정 ✱ | heading h4 · 확정 ✱ |
+| docx-corpus/387919cfe04f… | body[314] | text · 아님 | heading h1 · 확정·묶음앞 | heading h1 · 확정·묶음앞 = | heading h4 · 확정·묶음앞 ✱ | heading h4 · 확정·묶음앞 ✱ |
+| docx-corpus/387919cfe04f… | body[315] | text · 아님 | text · 확정·묶음뒤 | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = |
+| docx-corpus/387919cfe04f… | body[327] | text · 아님 | heading h1 · 확정·묶음앞 | heading h1 · 확정·묶음앞 = | heading h4 · 확정·묶음앞 ✱ | heading h4 · 확정·묶음앞 ✱ |
+| docx-corpus/387919cfe04f… | body[328] | text · 아님 | text · 확정·묶음뒤 | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = |
+| docx-corpus/387919cfe04f… | body[330] | text · 아님 | heading h1 · 확정·묶음앞 | heading h1 · 확정·묶음앞 = | heading h4 · 확정·묶음앞 ✱ | heading h4 · 확정·묶음앞 ✱ |
+| docx-corpus/387919cfe04f… | body[331] | text · 아님 | text · 확정·묶음뒤 | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = |
+| docx-corpus/387919cfe04f… | body[343] | text · 아님 | heading h1 · 확정·묶음앞 | heading h1 · 확정·묶음앞 = | heading h4 · 확정·묶음앞 ✱ | heading h4 · 확정·묶음앞 ✱ |
+| docx-corpus/387919cfe04f… | body[344] | text · 아님 | text · 확정·묶음뒤 | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = |
+| docx-corpus/387919cfe04f… | body[360] | text · 아님 | heading h1 · 확정·묶음앞 | heading h1 · 확정·묶음앞 = | heading h4 · 확정·묶음앞 ✱ | heading h4 · 확정·묶음앞 ✱ |
+| docx-corpus/387919cfe04f… | body[361] | text · 아님 | text · 확정·묶음뒤 | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = |
+| docx-corpus/387919cfe04f… | body[400] | text · 아님 | heading h1 · 확정·묶음앞 | heading h1 · 확정·묶음앞 = | heading h4 · 확정·묶음앞 ✱ | heading h4 · 확정·묶음앞 ✱ |
+| docx-corpus/387919cfe04f… | body[401] | text · 아님 | text · 확정·묶음뒤 | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = |
+| docx-corpus/433f3bc3aa8e… | body[0] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h1 · 확정 = | heading h1 · 확정 = |
+| docx-corpus/433f3bc3aa8e… | body[8] | text · 아님 | heading h1 · 확정·묶음앞 | heading h1 · 확정·묶음앞 = | heading h1 · 확정·묶음앞 = | heading h1 · 확정·묶음앞 = |
+| docx-corpus/433f3bc3aa8e… | body[10] | text · 아님 | text · 확정·묶음뒤 | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = | text · 확정·묶음뒤 = |
+| docx-corpus/433f3bc3aa8e… | body[14] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h1 · 확정 = | heading h1 · 확정 = |
+| docx-corpus/433f3bc3aa8e… | body[18] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h1 · 확정 = | heading h1 · 확정 = |
+| docx-corpus/433f3bc3aa8e… | body[22] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h1 · 확정 = | heading h1 · 확정 = |
+| docx-corpus/6e85d31a6b4b… | body[0] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h1 · 확정 = | heading h1 · 확정 = |
+| docx-corpus/97fa04b54f35… | body[1] | text · 아님 | heading h1 · 확정 | heading h1 · 확정 = | heading h1 · 확정 = | heading h1 · 확정 = |
+| docx-corpus/97fa04b54f35… | body[26] | heading h1 · 선언 | heading h2 · 선언 | heading h2 · 선언 = | heading h2 · 선언 = | heading h2 · 선언 = |
+| docx-corpus/9b699ede8725… | body[21] | heading h3 · 확정 | heading h4 · 확정 | heading h4 · 확정 = | heading h4 · 확정 = | heading h4 · 확정 = |
+| docx-corpus/9b699ede8725… | body[24] | heading h3 · 확정 | heading h4 · 확정 | heading h4 · 확정 = | heading h4 · 확정 = | heading h4 · 확정 = |
+| docx-corpus/9b699ede8725… | body[69] | text · 아님 | heading h2 · 확정 | heading h2 · 확정 = | heading h2 · 확정 = | heading h2 · 확정 = |
+| docx-corpus/9b699ede8725… | body[77] | heading h2 · 확정 | heading h3 · 확정 | heading h3 · 확정 = | heading h3 · 확정 = | heading h3 · 확정 = |
+| pandoc/fixtures/0_level_headers | body[9] | text · 아님 | heading h2 · 확정 | heading h2 · 확정 = | heading h2 · 확정 = | heading h2 · 확정 = |
+| pandoc/fixtures/0_level_headers | body[12] | text · 아님 | heading h2 · 확정 | heading h2 · 확정 = | heading h2 · 확정 = | heading h2 · 확정 = |
+| pandoc/repo/test/docx/0_level_headers | body[9] | text · 아님 | heading h2 · 확정 | heading h2 · 확정 = | heading h2 · 확정 = | heading h2 · 확정 = |
+| pandoc/repo/test/docx/0_level_headers | body[12] | text · 아님 | heading h2 · 확정 | heading h2 · 확정 = | heading h2 · 확정 = | heading h2 · 확정 = |
+
+표지: `◀앞` Q-164 앞 판정으로 돌아감 · `=` V0 그대로 · `✱` 다른 판정
+
+## 5. 하네스 · 골든 네 문서 — 갈래마다 출력이 바뀌는가
+
+| 문서 | 선언 갈래 | V1 | V2 | V3 |
+|---|---|---|---|---|
+| 00_test/L1_naive_spec | 선언 있음 | 같음 | 같음 | 같음 |
+| 00_test/L1_spec02 | 선언 있음 | 같음 | 같음 | 같음 |
+| 00_test/L2_complex_spec | 선언 있음 | 같음 | 같음 | 같음 |
+| 00_test/L2_math_spec | 선언 있음 | 같음 | 같음 | 같음 |
+
+`00_test` 의 문서(22) 가운데 출력이 V0 와 다른 것 — 동결 스냅샷(`labels` · `ir1`)과 `08_output` 이 보는 문서다
+
+- V1 — 0
+- V2 — 1 · 00_test/자동번호_시험문서
+- V3 — 1 · 00_test/자동번호_시험문서
+
+## 6. 판정이나 출력이 바뀐 문서 — 갈래마다
+
+| 갈래 | 문서 | 선언 갈래 | 판정이 바뀐 문단 | 출력 | 출력이 바뀐 자리 | 쪽 표지 줄 |
+|---|---|---|---|---|---|---|
+| V1 | docx-corpus/01d2072372de… | 선언 없음 | 3 | 바뀜 | 3 | 같음 |
+| V1 | docx-corpus/0b68e761e0f3… | 선언 없음 | 2 | 바뀜 | 2 | 같음 |
+| V1 | docx-corpus/47902925dee0… | 선언 없음 | 2 | 바뀜 | 2 | 같음 |
+| V1 | docx-corpus/531c49f3475a… | 선언 없음 | 13 | 바뀜 | 12 | 같음 |
+| V1 | docx-corpus/ab1e9a3d59a8… | 선언 없음 | 3 | 바뀜 | 3 | 같음 |
+| V1 | docx-corpus/c5d9fe0df75a… | 선언 없음 | 7 | 바뀜 | 7 | 같음 |
+| V1 | docx-corpus/f85d001f56a7… | 선언 없음 | 8 | 바뀜 | 8 | 같음 |
+| V2 | 00_test/자동번호_시험문서 | 선언 있음 | 3 | 바뀜 | 4 | 같음 |
+| V2 | au_gov/dgs_annual_2024-25 | 선언 있음 | 8 | 바뀜 | 57 | 같음 |
+| V2 | au_gov/dtf_annual_2024-25 | 선언 있음 | 2 | 바뀜 | 1 | 같음 |
+| V2 | bizdocbench/finance_019 | 선언 있음 | 10 | 바뀜 | 14 | 같음 |
+| V2 | docx-corpus/18ba82c96de0… | 선언 있음 | 11 | 바뀜 | 11 | 같음 |
+| V2 | docx-corpus/2711f7c96387… | 선언 있음 | 6 | 바뀜 | 6 | 같음 |
+| V2 | docx-corpus/342a9a307ebf… | 선언 있음 | 8 | 바뀜 | 4 | 같음 |
+| V2 | docx-corpus/387919cfe04f… | 선언 있음 | 24 | 바뀜 | 28 | 같음 |
+| V2 | docx-corpus/43e0fe2175cf… | 선언 있음 | 2 | 바뀜 | 2 | 같음 |
+| V2 | docx-corpus/5089ba70d898… | 선언 있음 | 3 | 바뀜 | 2 | 같음 |
+| V2 | docx-corpus/55a8de2508e3… | 선언 있음 | 6 | 바뀜 | 34 | 같음 |
+| V2 | docx-corpus/75edd9084ec9… | 선언 있음 | 4 | 바뀜 | 3 | 같음 |
+| V2 | docx-corpus/79d8711a86e3… | 선언 있음 | 7 | 바뀜 | 5 | 같음 |
+| V2 | docx-corpus/8406f1c0cc7f… | 선언 있음 | 2 | 바뀜 | 2 | 같음 |
+| V2 | docx-corpus/850810a01fbd… | 선언 있음 | 14 | 바뀜 | 13 | 같음 |
+| V2 | docx-corpus/85cb35fdf793… | 선언 있음 | 2 | 바뀜 | 1 | 같음 |
+| V2 | docx-corpus/88556f1dbf9b… | 선언 있음 | 2 | 바뀜 | 8 | 같음 |
+| V2 | docx-corpus/8a6ee8e99fd4… | 선언 있음 | 2 | 같음 | 0 | 같음 |
+| V2 | docx-corpus/8d4f581bb5a3… | 선언 있음 | 1 | 같음 | 0 | 같음 |
+| V2 | docx-corpus/a2545f5af0c0… | 선언 있음 | 669 | 바뀜 | 2141 | 같음 |
+| V2 | docx-corpus/b0878cb800b5… | 선언 있음 | 6 | 바뀜 | 4 | 같음 |
+| V2 | docx-corpus/b5de15e4a6fb… | 선언 있음 | 88 | 바뀜 | 115 | 같음 |
+| V2 | docx-corpus/b718caa5122a… | 선언 있음 | 4 | 바뀜 | 3 | 같음 |
+| V2 | docx-corpus/e374310fdb53… | 선언 있음 | 1 | 바뀜 | 13 | 같음 |
+| V2 | docx-corpus/f6e3d1e4a6f8… | 선언 있음 | 3 | 바뀜 | 1 | 같음 |
+| V3 | 00_test/자동번호_시험문서 | 선언 있음 | 3 | 바뀜 | 4 | 같음 |
+| V3 | au_gov/dgs_annual_2024-25 | 선언 있음 | 8 | 바뀜 | 57 | 같음 |
+| V3 | au_gov/dtf_annual_2024-25 | 선언 있음 | 2 | 바뀜 | 1 | 같음 |
+| V3 | bizdocbench/finance_019 | 선언 있음 | 10 | 바뀜 | 14 | 같음 |
+| V3 | docx-corpus/01d2072372de… | 선언 없음 | 3 | 바뀜 | 3 | 같음 |
+| V3 | docx-corpus/0b68e761e0f3… | 선언 없음 | 2 | 바뀜 | 2 | 같음 |
+| V3 | docx-corpus/18ba82c96de0… | 선언 있음 | 11 | 바뀜 | 11 | 같음 |
+| V3 | docx-corpus/2711f7c96387… | 선언 있음 | 6 | 바뀜 | 6 | 같음 |
+| V3 | docx-corpus/342a9a307ebf… | 선언 있음 | 8 | 바뀜 | 4 | 같음 |
+| V3 | docx-corpus/387919cfe04f… | 선언 있음 | 24 | 바뀜 | 28 | 같음 |
+| V3 | docx-corpus/43e0fe2175cf… | 선언 있음 | 2 | 바뀜 | 2 | 같음 |
+| V3 | docx-corpus/47902925dee0… | 선언 없음 | 2 | 바뀜 | 2 | 같음 |
+| V3 | docx-corpus/5089ba70d898… | 선언 있음 | 3 | 바뀜 | 2 | 같음 |
+| V3 | docx-corpus/531c49f3475a… | 선언 없음 | 13 | 바뀜 | 12 | 같음 |
+| V3 | docx-corpus/55a8de2508e3… | 선언 있음 | 6 | 바뀜 | 34 | 같음 |
+| V3 | docx-corpus/75edd9084ec9… | 선언 있음 | 4 | 바뀜 | 3 | 같음 |
+| V3 | docx-corpus/79d8711a86e3… | 선언 있음 | 7 | 바뀜 | 5 | 같음 |
+| V3 | docx-corpus/8406f1c0cc7f… | 선언 있음 | 2 | 바뀜 | 2 | 같음 |
+| V3 | docx-corpus/850810a01fbd… | 선언 있음 | 14 | 바뀜 | 13 | 같음 |
+| V3 | docx-corpus/85cb35fdf793… | 선언 있음 | 2 | 바뀜 | 1 | 같음 |
+| V3 | docx-corpus/88556f1dbf9b… | 선언 있음 | 2 | 바뀜 | 8 | 같음 |
+| V3 | docx-corpus/8a6ee8e99fd4… | 선언 있음 | 2 | 같음 | 0 | 같음 |
+| V3 | docx-corpus/8d4f581bb5a3… | 선언 있음 | 1 | 같음 | 0 | 같음 |
+| V3 | docx-corpus/a2545f5af0c0… | 선언 있음 | 669 | 바뀜 | 2141 | 같음 |
+| V3 | docx-corpus/ab1e9a3d59a8… | 선언 없음 | 3 | 바뀜 | 3 | 같음 |
+| V3 | docx-corpus/b0878cb800b5… | 선언 있음 | 6 | 바뀜 | 4 | 같음 |
+| V3 | docx-corpus/b5de15e4a6fb… | 선언 있음 | 88 | 바뀜 | 115 | 같음 |
+| V3 | docx-corpus/b718caa5122a… | 선언 있음 | 4 | 바뀜 | 3 | 같음 |
+| V3 | docx-corpus/c5d9fe0df75a… | 선언 없음 | 7 | 바뀜 | 7 | 같음 |
+| V3 | docx-corpus/e374310fdb53… | 선언 있음 | 1 | 바뀜 | 13 | 같음 |
+| V3 | docx-corpus/f6e3d1e4a6f8… | 선언 있음 | 3 | 바뀜 | 1 | 같음 |
+| V3 | docx-corpus/f85d001f56a7… | 선언 없음 | 8 | 바뀜 | 8 | 같음 |
+
+## 7. 다시 내는 명령
+
+    S=<모래상자>   # 저장소 밖
+    git archive 20a40c9 03_src 04_check | tar -x -C $S/base
+    git archive 97c8de8 03_src | tar -x -C $S/old
+    find 05_external/data 00_test -name '*.docx' ! -name '~$*' | LC_ALL=C sort > $S/paths.txt
+    for v in plain V0 V1 V2 V3; do python3 -I -B 05_external/tools/q165_levels.py dump --src $S/base/03_src --tree b4748e14 --variant $v $S/paths.txt $S/work/dump/$v; done
+    python3 -I -B 05_external/tools/q165_levels.py dump --src $S/old/03_src --tree 98c1b766 --variant plain $S/paths.txt $S/work/dump/old
+    printf 'base %s %s %s\nold %s %s\n' $(git rev-parse 20a40c9 20a40c9:03_src 20a40c9:03_src/word2md/dla/headings.py 97c8de8 97c8de8:03_src) > $S/work/base.txt
+    # wt.txt — 작업 트리의 제품으로 convert_hashes.py (경로는 목록 파일에서 읽는다 — 공백이 든 이름)
+    python3 -I -B -c 'import runpy, sys; p = [l.rstrip("\n") for l in open(sys.argv[2], encoding="utf-8") if l.strip()]; sys.argv = ["convert_hashes.py", sys.argv[1]] + p; runpy.run_path("05_external/tools/convert_hashes.py", run_name="__main__")' $S/wt.txt $S/paths.txt
+    python3 -I -B 05_external/tools/q165_levels.py report $S/work 05_external/results/Q165_report.txt 05_external/results/Q165_report.tsv --review 08_output/external/_Q165_제목전후.md --wt $S/wt.txt --q164 08_output/external/_Q164_제목전후.md
