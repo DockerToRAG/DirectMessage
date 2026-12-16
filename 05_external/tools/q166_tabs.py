@@ -847,9 +847,13 @@ def _report(docs, tree: str, paths, failed, ref, cli, out_txt: str,
             body.append(["%s → %s" % (one, two), _cell(direct),
                          _cell(chain)])
     _table(lines, ["앞 → 뒤", "직접", "연쇄"], body)
+    # 제목 줄 → 제목 줄은 2-1 의 까닭으로 가른다 — 묶음 뒤 ↔ 제목 라벨의
+    # 자리바꿈도 판정의 수준 칸(묶음 뒤는 0)을 바꾸므로 수준 칸으로 고르면
+    # 수준만과 섞인다
     add("  요약 — 제목에서 빠지는 것(제목 줄 → 약함 · 그 밖) 직접 %s · 연쇄 %s / "
         "제목이 되는 것(약함 · 그 밖 → 제목 줄) 직접 %s · 연쇄 %s / 제목 줄 "
-        "그대로 수준만 직접 %s · 연쇄 %s"
+        "그대로 · 까닭 수준만 직접 %s · 연쇄 %s / 제목 줄 그대로 · 까닭 묶음 "
+        "직접 %s · 연쇄 %s"
         % tuple(_cell((doc["path"], 0) for doc, para in changed
                       if sel(para) and (para["cause"].startswith("빠짐")
                                         == direct))
@@ -860,8 +864,10 @@ def _report(docs, tree: str, paths, failed, ref, cli, out_txt: str,
                                and p["after"]["three"] == "제목 줄"),
                     lambda p: (p["before"]["three"] == "제목 줄"
                                and p["after"]["three"] == "제목 줄"
-                               and p["before"]["state"][4]
-                               != p["after"]["state"][4]))
+                               and p["cause"].startswith("수준만")),
+                    lambda p: (p["before"]["three"] == "제목 줄"
+                               and p["after"]["three"] == "제목 줄"
+                               and p["cause"] == "묶음"))
                 for direct in (True, False)))
     add("")
     add("### 2-3 상태 전이 — 앞 상태 → 뒤 상태 (문단 수 · 수준 글자는 뗀다)")
