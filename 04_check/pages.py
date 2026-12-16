@@ -28,7 +28,7 @@
 기본 문단 스타일의 글자 크기를 읽는가**를 (D-157 · F-97 · F-151 — 크기는 합성
 `.docx`), `witness_glyph()` 가 **하이퍼링크 · 인라인 `Sdt`
 안 글자도 줄 폭에 드는가**를 (F-96), `witness_floor()` 가 **들여쓰기가
-쓸 폭을 다 먹어도 한 줄에 글자가 하나 이상 놓이는가**를 (F-159),
+칸이나 단의 폭을 다 먹어도 한 줄에 글자가 하나 이상 놓이는가**를 (F-159),
 `witness_columns()` 가 **다단 절이 한 쪽에 단 수만큼 드는가**를 (F-108),
 `witness_atleast()` 가 **`atLeast` 줄 간격이
 최소값인가**를 (F-109), `witness_before()` 가 **칸 폭을 `gridBefore` 뒤의 격자
@@ -1139,9 +1139,12 @@ def witness_floor(bad: list) -> None:
            가장 넓은 2 로 나눠 두 줄 800                               body[1]
         ㉱ 대조 — 들여쓰기 left 1000 · "가"×2 (10pt) — 쓸 폭이 두 자보다
            넓어 바닥이 걸리지 않는다 · 한 줄 400                        없음
+        ㉲ 표 칸 — 격자 400 · 칸 여백 없음 · 칸 문단 들여쓰기 left 720(칸
+           안 폭보다 크다) · "가"×2 (10pt) → 행이 두 줄 800              body[1]
 
     ㉰ 는 바닥이 **가장 넓은** 글자인지 본다 — 첫 글자나 가장 좁은 글자를
-    바닥으로 두면 네 줄(1600)이라 첫 문단이 쪽을 넘는다.
+    바닥으로 두면 네 줄(1600)이라 첫 문단이 쪽을 넘는다. ㉲ 는 F-159 가 난
+    자리의 꼴(칸 안 폭보다 큰 들여쓰기)이다 — 칸 문단도 같은 바닥을 받는다.
     """
     line = {"pPr/spacing": ir0.Prop(attrs=(("line", "400"),
                                            ("lineRule", "exact")))}
@@ -1176,10 +1179,13 @@ def witness_floor(bad: list) -> None:
             ("㉯", para(run(2), left=1990), ["body[1]"]),
             ("㉰", para(run(1), run(1, half=40), run(1), left=2000),
              ["body[1]"]),
-            ("㉱", para(run(2), left=1000), [])):
+            ("㉱", para(run(2), left=1000), []),
+            ("㉲", ir0.Table(rows=(ir0.Row(cells=(ir0.Cell(
+                blocks=(para(run(2), left=720),)),)),),
+                grid=(ir0.Length(400, "twip"),)), ["body[1]"])):
         got = made((first, para(run(1))))
         if got != want:
-            bad.append("증인 바닥%s — 추정 경계가 %s 다 (기대 %s). **한 줄에는 "
+            bad.append("증인 바닥%s — 추정 경계 %s (기대 %s). **한 줄에는 "
                        "글자가 하나 이상 놓인다 — 쓸 폭의 바닥은 그 문단에서 "
                        "가장 넓은 글자의 폭이다**"
                        % (tag, shown(got), shown(want)))
