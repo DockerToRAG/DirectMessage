@@ -347,16 +347,30 @@ def _runs(inlines):
                     yield from _runs(block.inlines)
 
 
-def text_width(para: ir0.Paragraph, scale: Scale) -> float:
-    """문단 글자의 폭 합 (twip). **런마다 자기 크기를 쓴다.**"""
-    total = 0.0
+def _glyphs(para: ir0.Paragraph, scale: Scale):
+    """문단 글자마다의 폭 (twip) — 런마다 자기 크기 × `em_ratio`. 탭은 뺀다.
+
+    `text_width` 와 `widest_glyph` 가 이 한 길로 글자 폭을 읽는다.
+    """
     for item in _runs(para.inlines):
         single = _size(para, scale, item) / 2 * PT
         for ch in item.text:
             if ch == "\t":
                 continue
-            total += single * em_ratio(ch, scale.ambiguous)
+            yield single * em_ratio(ch, scale.ambiguous)
+
+
+def text_width(para: ir0.Paragraph, scale: Scale) -> float:
+    """문단 글자의 폭 합 (twip). **런마다 자기 크기를 쓴다.**"""
+    total = 0.0
+    for width in _glyphs(para, scale):
+        total += width
     return total
+
+
+def widest_glyph(para: ir0.Paragraph, scale: Scale) -> float:
+    """문단에서 가장 넓은 글자의 폭 (twip). 글자가 없으면 0 이다."""
+    return max(_glyphs(para, scale), default=0.0)
 
 
 def _indent(form: ir0.ParaFormat) -> int:
@@ -381,9 +395,16 @@ def para_height(para: ir0.Paragraph, box: Frame, scale: Scale, decl: Decl,
     """문단 높이 = 줄 수 × 줄 높이 + 앞뒤 간격 + 인라인 그림.
 
     간격 · 줄 간격 · 들여쓰기는 **실효** 선언이다 (`effective` · D-157).
+
+    쓸 폭의 바닥은 **그 문단에서 가장 넓은 글자의 폭**이다 (F-159) — 줄은
+    글자 사이에서만 나뉘므로 한 줄에는 글자가 하나 이상 놓인다. 들여쓰기가
+    칸이나 단의 폭 이상이면 전에는 쓸 폭이 1 twip 으로 눌려 글자 폭
+    (twip)만큼 줄을 셌다. 바닥은 쓸 폭이 그 글자보다 좁을 때만 걸린다. Word
+    가 이 자리(한 줄에 한 자로 놓는지 · 들여쓰기를 줄이는지)를 실제로 어떻게
+    놓는지는 재지 않았다 — 바닥은 최소 가정이다.
     """
     form = effective(para, table, decl)
-    usable = max(box.width - _indent(form), 1)
+    usable = max(box.width - _indent(form), widest_glyph(para, scale), 1)
     lines = max(1, math.ceil(text_width(para, scale) / usable))
     gap = max(form.before or 0, 0) + max(form.after or 0, 0)
     return lines * line_height(form, _size(para, scale)) + gap \

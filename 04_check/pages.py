@@ -15,7 +15,7 @@
     ④ I3-P            B₀ ⊆ B₁ — **추론은 더하기만 한다** (D-36)
     ⑤ 판정            provenance 가 세 갈래뿐이고 **원문의** 캐시 유무와 맞는가
 
-여기에 **합성 증인** 스무 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
+여기에 **합성 증인** 스물한 묶음이 붙는다 — `witness()` 가 표지의 네 갈래를
 (D-54 · D-108), `witness_rows()` 가 **한 행 안의 같은 넘김을 하나로 묶는가**
 를 (F-68), `witness_cache()` 가 **캐시가 경계 어디에 있든 캐시 문서인가**를
 (F-92), `witness_tail()` 이 **마지막 캐시 뒤(꼬리)만 추정하는가**를 (D-156),
@@ -27,8 +27,10 @@
 층(직접 · 번호 · 스타일 · 표 스타일 · 문서 기본값)과 표 행 · 칸 여백 ·
 기본 문단 스타일의 글자 크기를 읽는가**를 (D-157 · F-97 · F-151 — 크기는 합성
 `.docx`), `witness_glyph()` 가 **하이퍼링크 · 인라인 `Sdt`
-안 글자도 줄 폭에 드는가**를 (F-96), `witness_columns()` 가 **다단 절이 한
-쪽에 단 수만큼 드는가**를 (F-108), `witness_atleast()` 가 **`atLeast` 줄 간격이
+안 글자도 줄 폭에 드는가**를 (F-96), `witness_floor()` 가 **들여쓰기가
+쓸 폭을 다 먹어도 한 줄에 글자가 하나 이상 놓이는가**를 (F-159),
+`witness_columns()` 가 **다단 절이 한 쪽에 단 수만큼 드는가**를 (F-108),
+`witness_atleast()` 가 **`atLeast` 줄 간격이
 최소값인가**를 (F-109), `witness_before()` 가 **칸 폭을 `gridBefore` 뒤의 격자
 열에서 읽는가**를 (F-50), `witness_lists()` 가 **맨 위 목록의 가운데 글자 항목이
 쪽을 열면 그 항목에서 목록을 끊는가**를 (D-160 · 합성 `.docx` 를 제품 전체로),
@@ -40,7 +42,7 @@
 같은 넘김으로 세는가**를 (F-144), `witness_first()` 가 **문서 첫 블록의
 `pageBreakBefore` 를 쪽 경계로 세지 않는가**를 (F-158 · 합성 `.docx`),
 `witness_cell()` 이 **표 칸 안의 `w:br page` 를 쪽 경계로 세지 않는가**를
-(F-160 · 합성 `.docx` — 기댓값은 Word 가 찍은 쪽 수) 고정한다. 스물 다
+(F-160 · 합성 `.docx` — 기댓값은 Word 가 찍은 쪽 수) 고정한다. 스물하나 다
 기댓값을 글자로 적는다.
 
 ### ① 이 왜 필요한가
@@ -1115,6 +1117,74 @@ def witness_glyph(bad: list) -> None:
                        "인라인 Sdt 안 글자도 줄 폭에 든다**" % (tag, got, want))
 
 
+def witness_floor(bad: list) -> None:
+    """합성 증인 — **한 줄에는 글자가 하나 이상 놓인다** (F-159).
+
+    들여쓰기(실효 `w:ind`)가 칸이나 단의 폭을 다 먹거나 글자 하나보다
+    좁게 남겨도 줄은 글자 사이에서만 나뉜다 — 쓸 폭의 바닥은 그 문단에서
+    가장 넓은 글자의 폭이다. 전에는 쓸 폭이 1 twip 으로 눌려 글자 폭(twip)
+    만큼 줄을 셌다.
+
+    쪽 높이 1000 · 쪽 폭 2000 twip · 줄은 400(`lineRule="exact"`). 첫 문단의
+    글자는 모두 "가" 다 — 같은 글자라 폭이 글자 크기에 비례하므로, 바닥이
+    걸린 문단의 줄 수는 글자 폭의 값(em 비율)과 상관없이 글자 수와 크기의
+    비로 정해진다. 첫 문단 뒤에 문단(400) 하나를 둔다. 추정 경계는
+    `B₁ ∖ B₀` 의 블록 열이다. 기댓값을 **글자로 적는다** (§6.5).
+
+        ㉮ 들여쓰기 left 2000 — 쓸 폭 0 · "가"×2 (10pt) → 한 줄에 한 자 ·
+           두 줄 800                                                 body[1]
+        ㉯ 들여쓰기 left 1990 — 쓸 폭 10 · 글자 하나보다 좁다 · ㉮ 와 같다
+                                                                     body[1]
+        ㉰ ㉮ 의 들여쓰기 · "가" 10pt · 20pt · 10pt — 폭이 1 : 2 : 1 · 합 4 를
+           가장 넓은 2 로 나눠 두 줄 800                               body[1]
+        ㉱ 대조 — 들여쓰기 left 1000 · "가"×2 (10pt) — 쓸 폭이 두 자보다
+           넓어 바닥이 걸리지 않는다 · 한 줄 400                        없음
+
+    ㉰ 는 바닥이 **가장 넓은** 글자인지 본다 — 첫 글자나 가장 좁은 글자를
+    바닥으로 두면 네 줄(1600)이라 첫 문단이 쪽을 넘는다.
+    """
+    line = {"pPr/spacing": ir0.Prop(attrs=(("line", "400"),
+                                           ("lineRule", "exact")))}
+    page = (ir0.Section(page=(ir0.Length(2000, "twip"),
+                              ir0.Length(1000, "twip"))),)
+
+    def run(count, half=20):
+        return ir0.Run(text="가" * count,
+                       props={"rPr/sz": ir0.Prop(attrs=(("val", str(half)),))})
+
+    def para(*inlines, left=None):
+        props = dict(line)
+        if left is not None:
+            props["pPr/ind"] = ir0.Prop(attrs=(("left", str(left)),))
+        return ir0.Paragraph(inlines=inlines, props=props)
+
+    def made(body):
+        labels = pipeline.run(ir0.Document(body=body, sections=page))
+        key0 = {(b.block, b.inside) for b in labels.bounds0}
+        key1 = {(b.block, b.inside) for b in labels.bounds1}
+        return [block for block, _ in sorted(key1 - key0)]
+
+    def shown(blocks):
+        # 첫 문단이 여러 쪽에 걸치면 그 안 경계가 많다 — 블록마다 수로 접는다
+        counted = collections.Counter(blocks)
+        return " · ".join(block if counted[block] == 1
+                          else "%s×%d" % (block, counted[block])
+                          for block in dict.fromkeys(blocks)) or "없음"
+
+    for tag, first, want in (
+            ("㉮", para(run(2), left=2000), ["body[1]"]),
+            ("㉯", para(run(2), left=1990), ["body[1]"]),
+            ("㉰", para(run(1), run(1, half=40), run(1), left=2000),
+             ["body[1]"]),
+            ("㉱", para(run(2), left=1000), [])):
+        got = made((first, para(run(1))))
+        if got != want:
+            bad.append("증인 바닥%s — 추정 경계가 %s 다 (기대 %s). **한 줄에는 "
+                       "글자가 하나 이상 놓인다 — 쓸 폭의 바닥은 그 문단에서 "
+                       "가장 넓은 글자의 폭이다**"
+                       % (tag, shown(got), shown(want)))
+
+
 def witness_columns(bad: list) -> None:
     """합성 증인 — **다단 절은 한 쪽에 단 수만큼 들어간다** (F-108 · D-157).
 
@@ -2040,6 +2110,7 @@ def main(argv=()) -> int:
     witness_renumber(bad)
     witness_decl(bad)
     witness_glyph(bad)
+    witness_floor(bad)
     witness_columns(bad)
     witness_atleast(bad)
     witness_before(bad)
