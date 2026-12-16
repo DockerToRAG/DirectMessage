@@ -709,6 +709,11 @@ L1_naive  body[62]   ind left=504   style=''        들여쓰기
 ```
 실측 (20문서): 인용 **3건** — 선언 1 · 들여쓰기 2. 늘지 않았다.
 
+> **D-169 (2026-12-16 · Q-167 `26029df`) 뒤** — 들여쓰기 갈래
+> (`source="indent"`)가 없어졌다. DQ 는 `style.key == 'quote'` 선언만 보고
+> 들여 쓴 문단은 보통 문단이다 (`dla/quotes.py` 머리말). 위 코드 · 표 · 수는
+> 그 전 코드의 기록이다.
+
 ---
 
 ### 3-10. DR — 평면 열 (`refined.py:137 build`)
@@ -731,7 +736,7 @@ DB(블록)  →  DQ(인용)  →  D1(표)  →  D7/D7b(캡션)  →  D3(제목)
 | `table` structural / inferred | `schema` / `heuristic` | 1 / 2 | `refined.py:180` |
 | `caption` declared / pattern | `style` / `heuristic` | `item.count` | `refined.py:193` |
 | `heading` 문단outlineLvl / 그 밖 선언 / 추론 | `schema` / `style` / `heuristic` | 1 / 1 / 2 | `_head_prov` `refined.py:132` |
-| `quote` declared / indent | `style` / `heuristic` | 1 / 2 | `refined.py:175` |
+| `quote` declared / indent | `style` / `heuristic` | 1 / 2 | `refined.py:175` — **D-169 뒤 `declared` 뿐**(`style` · 1) |
 
 I3(선언 불변)은 `style`·`schema` 만 보호한다.
 실측 (20문서): `""` 779 · `schema` 404 · `style` 131 · `heuristic` 125.
@@ -991,7 +996,7 @@ Materialize 가 중첩 표 참조 문구로 조립한다. 이 갈림이 D-05 의
 | `captions.attribute` | 빈 문단을 **몇 개까지** 건너뛸지 | "20개 전부 대상이 색인 ±1 에 붙어 있고 빈 문단이 끼는 사례가 0건. 몇 개까지는 임계값" | 빈 문단이 끼는 사례의 **분포** |
 | `tables.py:74-77` | 격자 증거에서 장식 아이콘 판정(두 변 40px 미만) | "걸러낼 대상이 0개" | 장식 아이콘이 표에 든 사례 |
 | `captions.py:61-63` | 캡션 대상에서 장식 이미지 배제 | "`tables.py` 가 장식 아이콘 판정을 미룬 것과 같은 이유" | 같음 |
-| `quotes.label` | 들여쓰기 **절대값** | "최빈값은 그 문서가 스스로 말한 기준선" | — (설계 의도) |
+| `quotes.label` | 들여쓰기 **절대값** | "최빈값은 그 문서가 스스로 말한 기준선" | — (설계 의도) · **D-169 뒤 이 자리가 없다** — 들여쓰기로 인용을 추론하지 않는다 |
 | `captions.py:218` | 낱말 목록 확장 | "넓히면 낱말 목록이 자라고, 자란 만큼을 반증할 오라클이 없다" | 괄호꼴 **30건** 측정됨 — 오라클만 없다 |
 | `segments.py:22-24` | **빈 행을 자르는 근거로** | "빈 행에서도 자르면 빈 행만으로 된 구간이 사라지거나 생겨 수가 양쪽으로 흔들린다" (DC-2: +79 / −163) | — |
 | `segments.py:17-20` | 선(괘선)으로 드러나는 **숨은 병합** | "측정에서만 쓰고 여기서는 쓰지 않는다 (T1b-1 의 실패 모드: 머리 행만 세로선을 가진 표가 통째로 1열로 접힌다)" | — |
