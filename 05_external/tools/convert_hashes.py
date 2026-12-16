@@ -13,7 +13,8 @@
 
 ## `--strip-pages`
 
-쪽 표식 `[Page_n]` 줄과 그 뒤 빈 줄을 **지운 뒤** 해시를 뜬다. 표식을
+쪽 표식 줄과 그 뒤 빈 줄을 **지운 뒤** 해시를 뜬다. 표식은 두 꼴이다 —
+`[Page_n]` 과 걸친 블록의 범위 표식 `[Page_a-b]`(D-108). 표식을
 들이는 커밋에서 "표식 말고는 아무것도 안 바뀌었다" 를 코퍼스 전체로
 확인하는 데 쓴다 — 골든 관문과 같은 조건을 315 문서로 넓힌 것이다.
 """
@@ -31,11 +32,12 @@ sys.path.insert(0, os.path.join(ROOT, "03_src"))
 
 from word2md.__main__ import convert                    # noqa: E402
 
-MARK = re.compile(r"^\[Page_\d+\]$")
+MARK = re.compile(r"^\[Page_\d+(?:-\d+)?\]$")
 
 
 def strip_pages(text: str) -> str:
-    """`[Page_n]` 줄과 **그 뒤 빈 줄**을 지운다. 블록 하나가 그 모양이다."""
+    """`[Page_n]` · `[Page_a-b]` 줄과 **그 뒤 빈 줄**을 지운다. 블록 하나가
+    그 모양이다."""
     out, lines, index = [], text.split("\n"), 0
     while index < len(lines):
         if MARK.match(lines[index]):
