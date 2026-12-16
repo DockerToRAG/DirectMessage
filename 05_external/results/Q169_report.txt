@@ -1,0 +1,320 @@
+# Q-169 — 출력의 쪽 번호가 빠지거나 건너뛰는 자리 (측정 전용)
+
+03_src 묶음 해시 b4748e14899b4162e1d9f5e54fead18675285fb7 · 도구 05_external/tools/q169_pages.py · 문서 차례는 NFC 경로 차례
+목록 — 경로 454 · 지문 d6d798bd52fb8161 · 변환 454 · 실패 0 · convert 와 다른 출력 0
+Word 실측 표 — 읽은 문서 77 · 목록과 겹친 문서 77
+KNOWN — 자동번호_시험문서 2쪽 F-66 · 자동번호_시험문서 4쪽 F-66 · 자동번호_시험문서 9쪽 F-66
+증인 ① oddPage 절의 빈 쪽 — 표지 [Page_1] [Page_3] · 표지 없는 쪽 2 ㉢ 빈 쪽 (oddPage · evenPage) · 한 자리 무리의 빈 쪽 없음
+증인 ② D-108 `span` 만 — 표지 [Page_1] [Page_3] · 표지 없는 쪽 2 ㉡ 캐시 · 한 자리 무리의 빈 쪽 없음
+증인 ③ 한 문단 같은 자리의 w:br 과 캐시 — 표지 [Page_1] [Page_4] · 표지 없는 쪽 2 ㉤ ⓑ 같은 자리 · 넘김보다 경계가 많다 · 3 ㉡ 캐시 · 한 자리 무리의 빈 쪽 2 ㉤ ⓑ 같은 자리 · 넘김보다 경계가 많다
+증인 ④ 첫 블록의 pageBreakBefore — 표지 [Page_2] · 표지 없는 쪽 1 ㉤ ⓐ 문서 시작 · 한 자리 무리의 빈 쪽 1 ㉤ ⓐ 문서 시작
+증인 ⑤ 한 문단 같은 자리의 w:br 둘 — 표지 [Page_1] [Page_4] · 표지 없는 쪽 2 ㉣ ⓒ 같은 자리 넘김 여럿 — 표 밖 · 3 ㉡ 선언 w:br · 한 자리 무리의 빈 쪽 2 ㉣ ⓒ 같은 자리 넘김 여럿 — 표 밖
+증인 ⑥ 머리 캐시 둘과 w:br — 자연 넘김 (F-132 의 C > D) — 표지 [Page_1] [Page_2-3] [Page_4] · 표지 없는 쪽 없음 · 한 자리 무리의 빈 쪽 2 ㉣ ⓒ 같은 자리 넘김 여럿 — 표 밖
+
+## 1. 요약
+
+### 1-1. 표지 열 — 분모 문서 454
+
+| 칸 | 수 |
+|---|---:|
+| 표지가 하나라도 있는 문서 | 454 |
+| 표지가 하나도 없는 문서 | 0 |
+| └ 그 가운데 우리 쪽 수가 1 인 문서 | 0 |
+| 첫 표지가 1 이 아닌 문서 | 2 |
+| 빈 번호 (1..마지막 번호 안) — 쪽 | 218 |
+| 빈 번호가 있는 문서 | 32 |
+| 꼬리 쪽 (마지막 번호 뒤 · 우리 쪽 수까지) — 쪽 | 1 |
+| 꼬리 쪽이 있는 문서 | 1 |
+| 표지 합 (범위 표지 48) | 3621 |
+| 두 꼴이 아닌 `[Page_` 줄 | 0 |
+| 마지막 번호가 우리 쪽 수보다 큰 문서 | 0 |
+| 블록 안 경계 자리를 다시 걸지 못한 블록 (제품 열과 다름) | 0 |
+
+첫 표지가 1 이 아닌 문서 — ae1567e585827f6c(첫 표지 [Page_2]) · bd665046d19ab2fe(첫 표지 [Page_2])
+
+### 1-2. 쪽마다 표지 출력 횟수 (§6.6 양방향) — 분모 쪽은 문서마다 1..max(우리 쪽 수, 마지막 번호)
+
+덮는 수는 범위 표지를 편 셈 · 여는 수는 표지의 첫 번호만 센 셈이다.
+
+| 횟수 | 덮는 수 — 쪽 | 여는 수 — 쪽 |
+|---|---:|---:|
+| 0번 | 219 | 296 |
+| 1번 | 3652 | 3621 |
+| 2번 이상 | 46 | 0 |
+| 합 (분모) | 3917 | 3917 |
+
+### 1-3. 표지 없는 쪽의 원인 갈래
+
+판정 — **정당**(사실이 그렇다) · **정책**(결정이 내지 않기로 했다) · **확인 필요**(Word 를 보아야 가른다) · **결함 후보**. `KNOWN` 은 검사기 `pages` 의 알려진 실패(같은 갈래로 세고 따로 적는다).
+
+| 갈래 | 소갈래 | 판정 | 빈 번호 | 꼬리 | 쪽 합 | 문서 | 그 가운데 KNOWN |
+|---|---|---|---:|---:|---:|---:|---:|
+| ㉢ | 빈 쪽 (oddPage · evenPage) | 정당 | 13 | 0 | 13 | 6 | 0 |
+| ㉤ | ⓐ 문서 시작 | 결함 후보 | 2 | 0 | 2 | 2 | 0 |
+| ㉤ | ⓑ 같은 자리 · 넘김보다 경계가 많다 | 결함 후보 | 1 | 0 | 1 | 1 | 0 |
+| ㉣ | ⓐ 낸 것 없음 | 정당 | 0 | 0 | 0 | 0 | 0 |
+| ㉣ | ⓑ 같은 자리 넘김 여럿 — 표 칸 안 | 확인 필요 | 5 | 0 | 5 | 2 | 0 |
+| ㉣ | ⓒ 같은 자리 넘김 여럿 — 표 밖 | 정당 | 0 | 0 | 0 | 0 | 0 |
+| ㉠ | 목록 하위 | 정책 | 8 | 1 | 9 | 4 | 3 |
+| ㉠ | 목록 글자 없음 | 정책 | 0 | 0 | 0 | 0 | 0 |
+| ㉠ | 목록 글자 있음 | 결함 후보 | 0 | 0 | 0 | 0 | 0 |
+| ㉠ | 목록 머리 | 결함 후보 | 0 | 0 | 0 | 0 | 0 |
+| ㉠ | 목록 칸 · 상자 안 | 결함 후보 | 0 | 0 | 0 | 0 | 0 |
+| ㉠ | 표 칸 안 | 결함 후보 | 0 | 0 | 0 | 0 | 0 |
+| ㉠ | 글상자 안 | 결함 후보 | 0 | 0 | 0 | 0 | 0 |
+| ㉠ | 걸러진 블록 | 결함 후보 | 0 | 0 | 0 | 0 | 0 |
+| ㉠ | 맨 위 | 결함 후보 | 0 | 0 | 0 | 0 | 0 |
+| ㉡ | 캐시 | 정책 | 186 | 0 | 186 | 20 | 0 |
+| ㉡ | 선언 w:br | 정책 | 3 | 0 | 3 | 2 | 0 |
+| ㉡ | 걸침 (추정) | 정책 | 0 | 0 | 0 | 0 | 0 |
+| ㉡ | 그 밖 원천 | 정책 | 0 | 0 | 0 | 0 | 0 |
+| ㉥ | 그 밖 | 결함 후보 | 0 | 0 | 0 | 0 | 0 |
+| 합 | | | 218 | 1 | 219 | 32 | 3 |
+
+판정별 — 정당 쪽 13 · 문서 6 · 정책 쪽 198 · 문서 24 · 확인 필요 쪽 5 · 문서 2 · 결함 후보 쪽 3 · 문서 3
+
+㉡ 의 걸친 블록 — 44블록 · 20문서
+
+㉡ 의 걸친 블록 — IR₁ 태그별 쪽 수: table 180 · text 9
+
+`KNOWN` 3줄 — 자동번호_시험문서 2쪽 F-66(발화) · 자동번호_시험문서 4쪽 F-66(발화) · 자동번호_시험문서 9쪽 F-66(발화)
+
+### 1-3′. 한 자리 무리의 빈 쪽 — 표지와 무관하게 전부 (우리 쪽 1..N)
+
+p 를 연 자리와 p+1 을 연 자리가 한 자리인 쪽 p. 표지가 그 쪽을 덮었으면 `덮임` 이다 — ㉤ 는 덮여도 쪽 수를 그만큼 늘렸다.
+
+| 갈래 | 소갈래 | 판정 | 쪽 | 그 가운데 덮임 | 문서 |
+|---|---|---|---:|---:|---:|
+| ㉤ | ⓐ 문서 시작 | 결함 후보 | 2 | 0 | 2 |
+| ㉤ | ⓑ 같은 자리 · 넘김보다 경계가 많다 | 결함 후보 | 1 | 0 | 1 |
+| ㉣ | ⓑ 같은 자리 넘김 여럿 — 표 칸 안 | 확인 필요 | 7 | 2 | 4 |
+| ㉣ | ⓒ 같은 자리 넘김 여럿 — 표 밖 | 정당 | 1 | 1 | 1 |
+| 합 | | | 11 | 3 | 7 |
+
+### 1-4. 건너뜀 — 표지 차례에서 첫 번호가 그때까지 덮은 가장 큰 쪽보다 2 이상 큰 곳
+
+건너뜀 67곳 · 문서 32 · 건너뛴 쪽 합 218 (빈 번호와 같아야 한다 — 218) · 문서 처음(T = 0)에서 건너뛴 곳 2
+건너뛴 쪽 수의 분포 — 1쪽 ×46 · 2쪽 ×1 · 3쪽 ×7 · 4쪽 ×4 · 5쪽 ×1 · 6쪽 ×1 · 7쪽 ×2 · 8쪽 ×2 · 14쪽 ×1 · 18쪽 ×1 · 60쪽 ×1
+
+### 1-5. 단조성 — 이웃한 두 표지 (a₁, b₁) → (a₂, b₂)
+
+| 갈래 | 자리 | 문서 |
+|---|---:|---:|
+| 줄어듦 | 0 | 0 |
+| 같은 첫 번호 | 0 | 0 |
+| 범위 안으로 | 0 | 0 |
+| 범위 끝에 닿음 | 46 | 23 |
+
+### 1-6. 맥락 (결론 아님) — 마지막 번호 L · 우리 쪽 수 N 과 Word 실측 · `Pages`
+
+Word 실측 (Q151) · L — 문서 77 · 같음 11 · 우리 적음 40 · 우리 많음 26 · |차| 합 249
+Word 실측 (Q151) · N — 문서 77 · 같음 11 · 우리 적음 40 · 우리 많음 26 · |차| 합 249
+`Pages` (app.xml) · L — 문서 267 · 같음 187 · 우리 적음 36 · 우리 많음 44 · |차| 합 1240
+`Pages` (app.xml) · N — 문서 267 · 같음 187 · 우리 적음 36 · 우리 많음 44 · |차| 합 1240
+`Pages` 가 없는 문서 — app 없음 173 · 원소 없음 14
+
+## 2. 표지 없는 쪽 — 문서별 (32문서)
+
+문서 줄: 우리 쪽 수 N · 마지막 번호 L · 표지 수 · provenance · Word · Pages. 쪽 줄: 쪽 · 자리(빈 번호/꼬리) · 갈래 · 그 블록 · 태그 · 그 블록의 쪽(P₁) · 앞뒤 표지 · 여는 경계. ㉢ 의 블록은 다음 쪽을 여는 블록이다. 같은 블록 · 같은 갈래의 이웃 쪽은 한 줄로 묶는다.
+
+문서 00_test/자동번호_시험문서.docx · N 9 · L 8 · 표지 6 · estimated · Word - · Pages -
+  쪽 2 · 빈 번호 · ㉠ 목록 하위 · KNOWN · body[40] · list_item · 2쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_3] · body[40] 안 0 · `height 13845+331>13958`
+  쪽 4 · 빈 번호 · ㉠ 목록 하위 · KNOWN · body[117] · list_item · 4쪽 · 앞 표지 [Page_3] · 뒤 표지 [Page_5] · body[117] 안 0 · `height 13802+331>13958`
+  쪽 9 · 꼬리 · ㉠ 목록 하위 · KNOWN · body[267] · list_item · 9쪽 · 앞 표지 [Page_8] · 뒤 표지 없음 · body[267] 안 0 · `sectPr@266→-1 nextPage`
+
+문서 05_external/data/au_gov/dgs_annual_2024-25.docx · N 198 · L 198 · 표지 187 · cached · Word 184 · Pages 15
+  쪽 115 · 빈 번호 · ㉠ 목록 하위 · body[1472] · list_item · 115쪽 · 앞 표지 [Page_114] · 뒤 표지 [Page_116] · body[1472] 안 0 · `height 13082+688>13580`
+
+문서 05_external/data/au_gov/dtf_annual_2024-25.docx · N 161 · L 161 · 표지 158 · cached_low · Word 154 · Pages 162
+  쪽 35 · 빈 번호 · ㉡ 캐시 · body[664] · table · 34–35쪽 · 앞 표지 [Page_34] · 뒤 표지 [Page_36] · body[664] 안 1 · `page_marks[0]`
+  쪽 146 · 빈 번호 · ㉡ 캐시 · body[2263] · table · 145–147쪽 · 앞 표지 [Page_145] · 뒤 표지 [Page_147] · body[2263] 안 1 · `page_marks[0]`
+  쪽 149 · 빈 번호 · ㉡ 캐시 · body[2274] · table · 148–150쪽 · 앞 표지 [Page_148] · 뒤 표지 [Page_150] · body[2274] 안 1 · `page_marks[0]`
+
+문서 05_external/data/au_gov/dtf_model_report_p1.docx · N 105 · L 105 · 표지 102 · cached_low · Word 100 · Pages 108
+  쪽 27 · 빈 번호 · ㉣ ⓑ 같은 자리 넘김 여럿 — 표 칸 안 · body[350] · table · 26–28쪽 · 앞 표지 [Page_26] · 뒤 표지 [Page_28] · body[350] 안 1 · `br type="page"`
+  쪽 30 · 빈 번호 · ㉣ ⓑ 같은 자리 넘김 여럿 — 표 칸 안 · body[363] · table · 29–31쪽 · 앞 표지 [Page_29] · 뒤 표지 [Page_31] · body[363] 안 1 · `br type="page"`
+  쪽 33 · 빈 번호 · ㉣ ⓑ 같은 자리 넘김 여럿 — 표 칸 안 · body[378] · table · 32–34쪽 · 앞 표지 [Page_32] · 뒤 표지 [Page_34] · body[378] 안 1 · `br type="page"`
+
+문서 05_external/data/au_gov/pc_annual_2017-18.docx · N 75 · L 75 · 표지 69 · cached_low · Word 85 · Pages 85
+  쪽 4 · 빈 번호 · ㉢ 빈 쪽 (oddPage · evenPage) · body[21] · heading · 5쪽 · 앞 표지 [Page_3] · 뒤 표지 [Page_5] · 여는 경계 없음
+  쪽 6 · 빈 번호 · ㉢ 빈 쪽 (oddPage · evenPage) · body[25] · heading · 7쪽 · 앞 표지 [Page_5] · 뒤 표지 [Page_7] · 여는 경계 없음
+  쪽 8 · 빈 번호 · ㉢ 빈 쪽 (oddPage · evenPage) · body[34] · text · 9쪽 · 앞 표지 [Page_7] · 뒤 표지 [Page_9] · 여는 경계 없음
+  쪽 10 · 빈 번호 · ㉢ 빈 쪽 (oddPage · evenPage) · body[61] · heading · 11쪽 · 앞 표지 [Page_9] · 뒤 표지 [Page_11] · 여는 경계 없음
+  쪽 26 · 빈 번호 · ㉢ 빈 쪽 (oddPage · evenPage) · body[217] · heading · 27쪽 · 앞 표지 [Page_25] · 뒤 표지 [Page_27] · 여는 경계 없음
+  쪽 46 · 빈 번호 · ㉢ 빈 쪽 (oddPage · evenPage) · body[421] · heading · 47쪽 · 앞 표지 [Page_45] · 뒤 표지 [Page_47] · 여는 경계 없음
+
+문서 05_external/data/au_gov/pc_productivity_vol3 copy.docx · N 109 · L 109 · 표지 107 · cached · Word 137 · Pages 115
+  쪽 4 · 빈 번호 · ㉢ 빈 쪽 (oddPage · evenPage) · body[9] · heading · 5쪽 · 앞 표지 [Page_3] · 뒤 표지 [Page_5] · 여는 경계 없음
+  쪽 44 · 빈 번호 · ㉢ 빈 쪽 (oddPage · evenPage) · body[342] · heading · 45쪽 · 앞 표지 [Page_43] · 뒤 표지 [Page_45] · 여는 경계 없음
+
+문서 05_external/data/au_gov/pc_productivity_vol3.docx · N 109 · L 109 · 표지 107 · cached · Word 137 · Pages 115
+  쪽 4 · 빈 번호 · ㉢ 빈 쪽 (oddPage · evenPage) · body[9] · heading · 5쪽 · 앞 표지 [Page_3] · 뒤 표지 [Page_5] · 여는 경계 없음
+  쪽 44 · 빈 번호 · ㉢ 빈 쪽 (oddPage · evenPage) · body[342] · heading · 45쪽 · 앞 표지 [Page_43] · 뒤 표지 [Page_45] · 여는 경계 없음
+
+문서 08c4879d10a6d779 · N 5 · L 5 · 표지 2 · cached · Word 6 · Pages 6
+  쪽 2-4 · 빈 번호 · ㉡ 캐시 · body[5] · table · 1–5쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_5] · 여는 경계 3 — 캐시 3
+
+문서 14908a53de2c26e2 · N 5 · L 5 · 표지 2 · cached · Word 4 · Pages 4
+  쪽 2-4 · 빈 번호 · ㉡ 캐시 · body[5] · table · 1–5쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_5] · 여는 경계 3 — 캐시 3
+
+문서 1f1910fc44079d61 · N 5 · L 5 · 표지 4 · cached · Word - · Pages 5
+  쪽 2 · 빈 번호 · ㉡ 캐시 · body[1] · table · 1–2쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_3] · body[1] 안 1 · `page_marks[0]`
+
+문서 331965935cf7526e · N 16 · L 16 · 표지 2 · cached · Word 13 · Pages 14
+  쪽 2-15 · 빈 번호 · ㉡ 캐시 · body[1] · table · 1–16쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_16] · 여는 경계 14 — 캐시 14
+
+문서 342a9a307ebf61d8 · N 84 · L 84 · 표지 21 · cached_low · Word 83 · Pages 83
+  쪽 6 · 빈 번호 · ㉡ 캐시 · body[61] · table · 5–7쪽 · 앞 표지 [Page_5] · 뒤 표지 [Page_7] · body[61] 안 1 · `page_marks[0]`
+  쪽 9 · 빈 번호 · ㉡ 캐시 · body[107] · table · 8–10쪽 · 앞 표지 [Page_8] · 뒤 표지 [Page_10] · body[107] 안 1 · `page_marks[0]`
+  쪽 11 · 빈 번호 · ㉡ 캐시 · body[151] · table · 10–12쪽 · 앞 표지 [Page_10] · 뒤 표지 [Page_12] · body[151] 안 1 · `page_marks[0]`
+  쪽 24-83 · 빈 번호 · ㉡ 캐시 · body[254] · table · 23–84쪽 · 앞 표지 [Page_23] · 뒤 표지 [Page_84] · 여는 경계 60 — 캐시 60
+
+문서 387919cfe04f114a · N 48 · L 48 · 표지 41 · cached_low · Word 47 · Pages 46
+  쪽 10 · 빈 번호 · ㉡ 캐시 · body[112] · table · 9–11쪽 · 앞 표지 [Page_9] · 뒤 표지 [Page_11] · body[112] 안 1 · `page_marks[0]`
+  쪽 19 · 빈 번호 · ㉡ 캐시 · body[199] · table · 18–20쪽 · 앞 표지 [Page_18] · 뒤 표지 [Page_20] · body[199] 안 1 · `page_marks[0]`
+  쪽 28 · 빈 번호 · ㉡ 캐시 · body[265] · table · 27–29쪽 · 앞 표지 [Page_27] · 뒤 표지 [Page_29] · body[265] 안 1 · `page_marks[90]`
+  쪽 38-39 · 빈 번호 · ㉣ ⓑ 같은 자리 넘김 여럿 — 표 칸 안 · body[329] · table · 37–40쪽 · 앞 표지 [Page_37] · 뒤 표지 [Page_41] · 여는 경계 2 — 선언 w:br 2
+  쪽 40 · 빈 번호 · ㉡ 선언 w:br · body[329] · table · 37–40쪽 · 앞 표지 [Page_37] · 뒤 표지 [Page_41] · body[329] 안 3 · `br type="page"`
+
+문서 5089ba70d8989dbb · N 63 · L 63 · 표지 50 · cached_low · Word 65 · Pages 65
+  쪽 11 · 빈 번호 · ㉡ 캐시 · body[222] · table · 10–12쪽 · 앞 표지 [Page_10] · 뒤 표지 [Page_12] · body[222] 안 1 · `page_marks[71]`
+  쪽 22-23 · 빈 번호 · ㉡ 캐시 · body[453] · text · 21–24쪽 · 앞 표지 [Page_21] · 뒤 표지 [Page_24] · 여는 경계 2 — 캐시 2
+  쪽 28 · 빈 번호 · ㉡ 캐시 · body[564] · table · 27–29쪽 · 앞 표지 [Page_27] · 뒤 표지 [Page_29] · body[564] 안 1 · `page_marks[13]`
+  쪽 40 · 빈 번호 · ㉡ 캐시 · body[947] · table · 39–41쪽 · 앞 표지 [Page_39] · 뒤 표지 [Page_41] · body[947] 안 1 · `page_marks[44]`
+  쪽 45 · 빈 번호 · ㉡ 캐시 · body[969] · table · 44–46쪽 · 앞 표지 [Page_44] · 뒤 표지 [Page_46] · body[969] 안 1 · `page_marks[0]`
+  쪽 48-51 · 빈 번호 · ㉡ 캐시 · body[994] · text · 47–52쪽 · 앞 표지 [Page_47] · 뒤 표지 [Page_52] · 여는 경계 4 — 캐시 4
+  쪽 57-59 · 빈 번호 · ㉡ 캐시 · body[1102] · text · 56–60쪽 · 앞 표지 [Page_56] · 뒤 표지 [Page_60] · 여는 경계 3 — 캐시 3
+
+문서 5d23778106a93364 · N 3 · L 3 · 표지 2 · cached · Word 6 · Pages 6
+  쪽 2 · 빈 번호 · ㉡ 캐시 · body[3] · table · 1–3쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_3] · body[3] 안 1 · `page_marks[0]`
+
+문서 6d3479dd57da1e7c · N 50 · L 50 · 표지 29 · cached_low · Word 51 · Pages 1
+  쪽 22-27 · 빈 번호 · ㉡ 캐시 · body[251] · table · 21–28쪽 · 앞 표지 [Page_21] · 뒤 표지 [Page_28] · 여는 경계 6 — 캐시 6
+  쪽 30-36 · 빈 번호 · ㉡ 캐시 · body[254] · table · 29–37쪽 · 앞 표지 [Page_29] · 뒤 표지 [Page_37] · 여는 경계 7 — 캐시 7
+  쪽 39-46 · 빈 번호 · ㉡ 캐시 · body[257] · table · 38–47쪽 · 앞 표지 [Page_38] · 뒤 표지 [Page_47] · 여는 경계 8 — 캐시 8
+
+문서 850810a01fbdc43c · N 38 · L 38 · 표지 34 · cached_low · Word 42 · Pages 43
+  쪽 18-21 · 빈 번호 · ㉡ 캐시 · body[223] · table · 17–22쪽 · 앞 표지 [Page_17] · 뒤 표지 [Page_22] · 여는 경계 4 — 캐시 4
+
+문서 85cb35fdf7932714 · N 663 · L 663 · 표지 651 · cached · Word 662 · Pages 2
+  쪽 2 · 빈 번호 · ㉢ 빈 쪽 (oddPage · evenPage) · body[3] · text · 3쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_3] · 여는 경계 없음
+  쪽 81-83 · 빈 번호 · ㉡ 캐시 · body[1635] · table · 80–84쪽 · 앞 표지 [Page_80] · 뒤 표지 [Page_84] · 여는 경계 3 — 캐시 3
+  쪽 633-640 · 빈 번호 · ㉡ 캐시 · body[9145] · table · 632–641쪽 · 앞 표지 [Page_632] · 뒤 표지 [Page_641] · 여는 경계 8 — 캐시 8
+
+문서 88db1921ee70ffb9 · N 7 · L 7 · 표지 2 · cached · Word 7 · Pages 7
+  쪽 2-6 · 빈 번호 · ㉡ 캐시 · body[10] · table · 1–7쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_7] · 여는 경계 5 — 캐시 5
+
+문서 a2545f5af0c0970f · N 443 · L 443 · 표지 442 · cached_low · Word 443 · Pages 443
+  쪽 342 · 빈 번호 · ㉡ 캐시 · body[7029] · table · 341–343쪽 · 앞 표지 [Page_341] · 뒤 표지 [Page_343] · body[7029] 안 1 · `page_marks[153]`
+
+문서 a8d093bbda3ac871 · N 6 · L 6 · 표지 2 · estimated · Word - · Pages -
+  쪽 2 · 빈 번호 · ㉠ 목록 하위 · body[43] · list_item · 2쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_6] · body[43] 안 0 · `height 12922+253>12960`
+  쪽 3 · 빈 번호 · ㉠ 목록 하위 · body[87] · list_item · 3쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_6] · body[87] 안 0 · `height 12918+365>12960`
+  쪽 4 · 빈 번호 · ㉠ 목록 하위 · body[123] · list_item · 4쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_6] · body[123] 안 0 · `height 12621+1012>12960`
+  쪽 5 · 빈 번호 · ㉠ 목록 하위 · body[139] · list_item · 5쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_6] · body[139] 안 0 · `height 12653+1012>12960`
+
+문서 a93b5d624f591365 · N 23 · L 23 · 표지 13 · cached_low · Word 28 · Pages 28
+  쪽 4-5 · 빈 번호 · ㉡ 선언 w:br · body[7] · table · 3–6쪽 · 앞 표지 [Page_3] · 뒤 표지 [Page_7] · 여는 경계 2 — 선언 w:br 2
+  쪽 6 · 빈 번호 · ㉡ 캐시 · body[7] · table · 3–6쪽 · 앞 표지 [Page_3] · 뒤 표지 [Page_7] · body[7] 안 3 · `page_marks[0]`
+  쪽 8 · 빈 번호 · ㉤ ⓑ 같은 자리 · 넘김보다 경계가 많다 · body[15] · table · 7–12쪽 · 앞 표지 [Page_7] · 뒤 표지 [Page_12] · body[15] 안 1 · `br type="page"`
+  쪽 9-11 · 빈 번호 · ㉡ 캐시 · body[15] · table · 7–12쪽 · 앞 표지 [Page_7] · 뒤 표지 [Page_12] · 여는 경계 3 — 캐시 3
+  쪽 14-16 · 빈 번호 · ㉡ 캐시 · body[23] · table · 13–17쪽 · 앞 표지 [Page_13] · 뒤 표지 [Page_17] · 여는 경계 3 — 캐시 3
+
+문서 a9dbf0ebd813e064 · N 20 · L 20 · 표지 2 · cached · Word 19 · Pages 19
+  쪽 2-19 · 빈 번호 · ㉡ 캐시 · body[3] · table · 1–20쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_20] · 여는 경계 18 — 캐시 18
+
+문서 ae1567e585827f6c · N 2 · L 2 · 표지 1 · estimated · Word - · Pages -
+  쪽 1 · 빈 번호 · ㉤ ⓐ 문서 시작 · body[0] · heading · 2쪽 · 앞 표지 없음 · 뒤 표지 [Page_2] · 여는 경계 없음
+
+문서 b6f6c7d44b86d097 · N 31 · L 31 · 표지 22 · cached_low · Word 35 · Pages 35
+  쪽 7 · 빈 번호 · ㉡ 캐시 · body[136] · table · 6–8쪽 · 앞 표지 [Page_6] · 뒤 표지 [Page_8] · body[136] 안 1 · `page_marks[0]`
+  쪽 9 · 빈 번호 · ㉡ 캐시 · body[138] · table · 8–10쪽 · 앞 표지 [Page_8] · 뒤 표지 [Page_10] · body[138] 안 1 · `page_marks[0]`
+  쪽 11 · 빈 번호 · ㉡ 캐시 · body[140] · table · 10–12쪽 · 앞 표지 [Page_10] · 뒤 표지 [Page_12] · body[140] 안 1 · `page_marks[0]`
+  쪽 22 · 빈 번호 · ㉡ 캐시 · body[148] · table · 21–23쪽 · 앞 표지 [Page_21] · 뒤 표지 [Page_23] · body[148] 안 1 · `page_marks[0]`
+  쪽 24 · 빈 번호 · ㉡ 캐시 · body[150] · table · 23–25쪽 · 앞 표지 [Page_23] · 뒤 표지 [Page_25] · body[150] 안 1 · `page_marks[0]`
+  쪽 27 · 빈 번호 · ㉡ 캐시 · body[156] · table · 26–28쪽 · 앞 표지 [Page_26] · 뒤 표지 [Page_28] · body[156] 안 1 · `page_marks[0]`
+
+문서 bd665046d19ab2fe · N 2 · L 2 · 표지 1 · estimated · Word 1 · Pages 1
+  쪽 1 · 빈 번호 · ㉤ ⓐ 문서 시작 · body[0] · text · 2쪽 · 앞 표지 없음 · 뒤 표지 [Page_2] · 여는 경계 없음
+
+문서 c5fa5b6a59c59491 · N 3 · L 3 · 표지 2 · cached · Word 2 · Pages 2
+  쪽 2 · 빈 번호 · ㉡ 캐시 · body[2] · table · 1–3쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_3] · body[2] 안 1 · `page_marks[0]`
+
+문서 eb1eea3a774fdeaf · N 9 · L 9 · 표지 2 · cached · Word 22 · Pages 22
+  쪽 2-8 · 빈 번호 · ㉡ 캐시 · body[4] · table · 1–9쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_9] · 여는 경계 7 — 캐시 7
+
+문서 f6e3d1e4a6f8c67b · N 16 · L 16 · 표지 15 · cached · Word - · Pages 16
+  쪽 11 · 빈 번호 · ㉠ 목록 하위 · body[169] · list_item · 11쪽 · 앞 표지 [Page_10] · 뒤 표지 [Page_12] · body[169] 안 0 · `page_marks[0]`
+
+문서 f75e766484ce5d8f · N 4 · L 4 · 표지 3 · cached_low · Word 6 · Pages 6
+  쪽 2 · 빈 번호 · ㉡ 캐시 · body[13] · table · 1–3쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_3] · body[13] 안 1 · `page_marks[0]`
+
+문서 05_external/data/pandoc/fixtures/0_level_headers.docx · N 7 · L 7 · 표지 6 · cached · Word - · Pages -
+  쪽 2 · 빈 번호 · ㉢ 빈 쪽 (oddPage · evenPage) · body[2] · title · 3쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_3] · 여는 경계 없음
+
+문서 05_external/data/pandoc/repo/test/docx/0_level_headers.docx · N 7 · L 7 · 표지 6 · cached · Word - · Pages -
+  쪽 2 · 빈 번호 · ㉢ 빈 쪽 (oddPage · evenPage) · body[2] · title · 3쪽 · 앞 표지 [Page_1] · 뒤 표지 [Page_3] · 여는 경계 없음
+
+## 2′. 한 자리 무리의 빈 쪽 — 전부 (11)
+
+05_external/data/au_gov/dtf_model_report_p1.docx · 쪽 27 · ㉣ ⓑ 같은 자리 넘김 여럿 — 표 칸 안 · 한 자리 꼴 같은 문단 · 표지 없음 · 이 쪽을 연 경계 body[350] 안 1 · `br type="page"` · 다음 쪽을 연 경계 body[350] 안 2 · `br type="page"`
+05_external/data/au_gov/dtf_model_report_p1.docx · 쪽 30 · ㉣ ⓑ 같은 자리 넘김 여럿 — 표 칸 안 · 한 자리 꼴 같은 문단 · 표지 없음 · 이 쪽을 연 경계 body[363] 안 1 · `br type="page"` · 다음 쪽을 연 경계 body[363] 안 2 · `br type="page"`
+05_external/data/au_gov/dtf_model_report_p1.docx · 쪽 33 · ㉣ ⓑ 같은 자리 넘김 여럿 — 표 칸 안 · 한 자리 꼴 같은 문단 · 표지 없음 · 이 쪽을 연 경계 body[378] 안 1 · `br type="page"` · 다음 쪽을 연 경계 body[378] 안 2 · `br type="page"`
+05_external/data/au_gov/pc_productivity_vol3 copy.docx · 쪽 2 · ㉣ ⓑ 같은 자리 넘김 여럿 — 표 칸 안 · 한 자리 꼴 같은 문단 · 덮임 · 이 쪽을 연 경계 body[7] 안 0 · `page_marks[0]` + `sectPr@6→8 evenPage` · 다음 쪽을 연 경계 body[7] 안 1 · `br type="page"`
+05_external/data/au_gov/pc_productivity_vol3.docx · 쪽 2 · ㉣ ⓑ 같은 자리 넘김 여럿 — 표 칸 안 · 한 자리 꼴 같은 문단 · 덮임 · 이 쪽을 연 경계 body[7] 안 0 · `page_marks[0]` + `sectPr@6→8 evenPage` · 다음 쪽을 연 경계 body[7] 안 1 · `br type="page"`
+387919cfe04f114a · 쪽 30 · ㉣ ⓒ 같은 자리 넘김 여럿 — 표 밖 · 한 자리 꼴 같은 문단 · 덮임 · 이 쪽을 연 경계 body[267] 안 0 · `page_marks[0]` · 다음 쪽을 연 경계 body[267] 안 1 · `br type="page"`
+387919cfe04f114a · 쪽 38 · ㉣ ⓑ 같은 자리 넘김 여럿 — 표 칸 안 · 한 자리 꼴 같은 문단 · 표지 없음 · 이 쪽을 연 경계 body[329] 안 1 · `br type="page"` · 다음 쪽을 연 경계 body[329] 안 2 · `br type="page"`
+387919cfe04f114a · 쪽 39 · ㉣ ⓑ 같은 자리 넘김 여럿 — 표 칸 안 · 한 자리 꼴 같은 문단 · 표지 없음 · 이 쪽을 연 경계 body[329] 안 2 · `br type="page"` · 다음 쪽을 연 경계 body[329] 안 3 · `br type="page"`
+a93b5d624f591365 · 쪽 8 · ㉤ ⓑ 같은 자리 · 넘김보다 경계가 많다 · 한 자리 꼴 같은 문단 · 표지 없음 · 이 쪽을 연 경계 body[15] 안 1 · `br type="page"` · 다음 쪽을 연 경계 body[15] 안 2 · `page_marks[0]`
+ae1567e585827f6c · 쪽 1 · ㉤ ⓐ 문서 시작 · 한 자리 꼴 문서 시작 · 표지 없음 · 이 쪽을 연 경계 여는 경계 없음 · 다음 쪽을 연 경계 body[0] 안 0 · `pageBreakBefore`
+bd665046d19ab2fe · 쪽 1 · ㉤ ⓐ 문서 시작 · 한 자리 꼴 문서 시작 · 표지 없음 · 이 쪽을 연 경계 여는 경계 없음 · 다음 쪽을 연 경계 body[0] 안 0 · `pageBreakBefore`
+
+## 3. 단조성 자리 — 전부 (46)
+
+00_test/witness/60329.docx · 표지 0 → 1 · [Page_1-4] → [Page_4] · 범위 끝에 닿음
+05_external/data/au_gov/dgs_annual_2024-25.docx · 표지 67 → 68 · [Page_68-69] → [Page_69] · 범위 끝에 닿음
+05_external/data/au_gov/dgs_annual_2024-25.docx · 표지 88 → 89 · [Page_89-90] → [Page_90] · 범위 끝에 닿음
+05_external/data/au_gov/dgs_annual_2024-25.docx · 표지 125 → 126 · [Page_127-128] → [Page_128] · 범위 끝에 닿음
+05_external/data/au_gov/dgs_annual_2024-25.docx · 표지 130 → 131 · [Page_132-133] → [Page_133] · 범위 끝에 닿음
+05_external/data/au_gov/dgs_annual_2024-25.docx · 표지 132 → 133 · [Page_134-135] → [Page_135] · 범위 끝에 닿음
+05_external/data/au_gov/dgs_annual_2024-25.docx · 표지 134 → 135 · [Page_136-137] → [Page_137] · 범위 끝에 닿음
+05_external/data/au_gov/dgs_annual_2024-25.docx · 표지 136 → 137 · [Page_138-139] → [Page_139] · 범위 끝에 닿음
+05_external/data/au_gov/dgs_annual_2024-25.docx · 표지 139 → 140 · [Page_141-142] → [Page_142] · 범위 끝에 닿음
+05_external/data/au_gov/dgs_annual_2024-25.docx · 표지 171 → 172 · [Page_177-180] → [Page_180] · 범위 끝에 닿음
+05_external/data/au_gov/dgs_annual_2024-25.docx · 표지 173 → 174 · [Page_181-184] → [Page_184] · 범위 끝에 닿음
+05_external/data/au_gov/dgs_annual_2024-25.docx · 표지 175 → 176 · [Page_185-188] → [Page_188] · 범위 끝에 닿음
+05_external/data/au_gov/ga_technical_148546.docx · 표지 2 → 3 · [Page_3-4] → [Page_4] · 범위 끝에 닿음
+05_external/data/au_gov/pc_productivity_vol3 copy.docx · 표지 1 → 2 · [Page_2-3] → [Page_3] · 범위 끝에 닿음
+05_external/data/au_gov/pc_productivity_vol3 copy.docx · 표지 70 → 71 · [Page_73-74] → [Page_74] · 범위 끝에 닿음
+05_external/data/au_gov/pc_productivity_vol3.docx · 표지 1 → 2 · [Page_2-3] → [Page_3] · 범위 끝에 닿음
+05_external/data/au_gov/pc_productivity_vol3.docx · 표지 70 → 71 · [Page_73-74] → [Page_74] · 범위 끝에 닿음
+05_external/data/bizdocbench/files/finance_019.docx · 표지 36 → 37 · [Page_37-38] → [Page_38] · 범위 끝에 닿음
+06e81d54488de26e · 표지 1 → 2 · [Page_2-3] → [Page_3] · 범위 끝에 닿음
+07eecf7ad737871c · 표지 2 → 3 · [Page_3-14] → [Page_14] · 범위 끝에 닿음
+342a9a307ebf61d8 · 표지 16 → 17 · [Page_20-21] → [Page_21] · 범위 끝에 닿음
+387919cfe04f114a · 표지 12 → 13 · [Page_14-16] → [Page_16] · 범위 끝에 닿음
+387919cfe04f114a · 표지 25 → 26 · [Page_30-31] → [Page_31] · 범위 끝에 닿음
+3b21e5156c5e8ee0 · 표지 1 → 2 · [Page_2-3] → [Page_3] · 범위 끝에 닿음
+55a8de2508e3b539 · 표지 57 → 58 · [Page_58-75] → [Page_75] · 범위 끝에 닿음
+55a8de2508e3b539 · 표지 59 → 60 · [Page_76-98] → [Page_98] · 범위 끝에 닿음
+55a8de2508e3b539 · 표지 62 → 63 · [Page_100-102] → [Page_102] · 범위 끝에 닿음
+5862793bc9058bb2 · 표지 2 → 3 · [Page_3-4] → [Page_4] · 범위 끝에 닿음
+5b68e498cd4615e8 · 표지 1 → 2 · [Page_2-3] → [Page_3] · 범위 끝에 닿음
+7eddd8e4884fe195 · 표지 2 → 3 · [Page_3-4] → [Page_4] · 범위 끝에 닿음
+80b2f61a7e712db0 · 표지 2 → 3 · [Page_3-4] → [Page_4] · 범위 끝에 닿음
+8a6ee8e99fd4ecd4 · 표지 2 → 3 · [Page_3-4] → [Page_4] · 범위 끝에 닿음
+8a6ee8e99fd4ecd4 · 표지 6 → 7 · [Page_7-8] → [Page_8] · 범위 끝에 닿음
+8a6ee8e99fd4ecd4 · 표지 24 → 25 · [Page_25-26] → [Page_26] · 범위 끝에 닿음
+9769ca0eef2aca3e · 표지 1 → 2 · [Page_2-3] → [Page_3] · 범위 끝에 닿음
+a93b5d624f591365 · 표지 1 → 2 · [Page_2-3] → [Page_3] · 범위 끝에 닿음
+b6f6c7d44b86d097 · 표지 9 → 10 · [Page_13-15] → [Page_15] · 범위 끝에 닿음
+b6f6c7d44b86d097 · 표지 11 → 12 · [Page_16-18] → [Page_18] · 범위 끝에 닿음
+b6f6c7d44b86d097 · 표지 13 → 14 · [Page_19-21] → [Page_21] · 범위 끝에 닿음
+b6f6c7d44b86d097 · 표지 20 → 21 · [Page_30-31] → [Page_31] · 범위 끝에 닿음
+c3bc6a14c7c2a8d9 · 표지 3 → 4 · [Page_4-6] → [Page_6] · 범위 끝에 닿음
+c3bc6a14c7c2a8d9 · 표지 5 → 6 · [Page_7-11] → [Page_11] · 범위 끝에 닿음
+e374310fdb53db51 · 표지 17 → 18 · [Page_18-19] → [Page_19] · 범위 끝에 닿음
+e374310fdb53db51 · 표지 24 → 25 · [Page_25-26] → [Page_26] · 범위 끝에 닿음
+e374310fdb53db51 · 표지 38 → 39 · [Page_39-40] → [Page_40] · 범위 끝에 닿음
+f12dff0867e3da09 · 표지 1 → 2 · [Page_2-8] → [Page_8] · 범위 끝에 닿음
+
