@@ -4,7 +4,7 @@
     git archive <커밋> 03_src | tar -x -C <사본 자리>
     python3 -I -B 05_external/tools/q175_word_cells.py \\
         --src <사본의 03_src> --tree <묶음 해시> \\
-        --root <저장소 뿌리> --work <모래상자> [--no-word] > <결과>
+        --root <저장소 뿌리> --work <모래상자> [--no-word] [--extra] > <결과>
 
 제품 · 검사기 · 저장소의 문서를 바꾸지 않는다. 결과는 표준출력에, 진행은
 표준오류에 쓴다. 끝값 0 은 끝까지 읽었고 관문이 모두 섰다는 뜻이다. 1 은
@@ -31,6 +31,7 @@ zlib 판에 따라 바이트가 달라질 길을 막는다). 문서마다 두 �
     body[0]  문단 — 런 A · 런 B
     body[1]  표 (테두리 single · 열 하나)
                행 0 칸 — 문단 (런 X · 런 Y) · 문단 (런 Z)
+                         [중첩 표 (칸: 문단 (런 N)) · 빈 문단]   ← 1×1 중첩 꼴만
                행 1 칸 — 문단 (런 W)                     ← 2×1 꼴만
     body[2]  문단 — 런 C
 
@@ -43,13 +44,38 @@ zlib 판에 따라 바이트가 달라질 길을 막는다). 문서마다 두 �
     칸 가운데   행 0 칸 첫 문단의 X 와 Y 사이
     칸 둘째     행 0 칸 둘째 문단의 Z 앞
     행 1 머리   행 1 칸 문단의 W 앞 (2×1 꼴만)
+    본문 끝     body[0] 의 B 뒤 — 뒤에 글자가 없다
+    칸 첫 문단 끝   행 0 칸 첫 문단의 Y 뒤 — 같은 칸에 둘째 문단이 이어진다
+    칸 끝       행 0 칸 둘째 문단의 Z 뒤 — 뒤에 글자가 없다
+    중첩 칸 머리    중첩 표 칸 문단의 N 앞 (1×1 중첩 꼴만)
 
-1×1 꼴과 2×1 꼴은 표의 행 수가 다르므로 **꼴마다 나눔 없는 기준**을 둔다.
+나눔 수가 0 인 자리는 빈 글자다 — 자리를 더해도 앞에 지은 문서의 바이트는
+그대로다.
+
+1×1 · 2×1 · 1×1 중첩 꼴은 짜임이 다르므로 **꼴마다 나눔 없는 기준**을 둔다.
 ⑤′ 는 2×1 꼴의 행 0 칸 머리다 — ⑤(행 1)와 ①(1×1 의 행 0)이 갈리면 그것이
 행 자리 때문인지 표 꼴 때문인지 가른다.
 
 짓는 쪽과 따로, 원 XML 에서 자리마다 `w:br page` 를 다시 세어(`placed`) 계획과
 견준다 — 다르면 묻는 꼴이 아니므로 멈춘다.
+
+## 보탬 — `--extra` (호환 15 한 벌)
+
+앞 측정이 재지 않은 자리 가운데 F-160 의 고칠 범위에 바로 닿는 것을 같은
+방법으로 더 잰다 — 칸 문단 끝의 나눔(뒤에 글자가 없다 — P₀ 는 이 나눔을 표
+다음 블록 머리의 경계로 센다) · 같은 칸에 다음 문단이 이어지는 칸 첫 문단 끝의
+나눔 · 중첩 표 칸 첫 글자 앞의 나눔. 본문 문단 끝 나눔(대조 ⓒ)은 끝 나눔 꼴의
+방법 확인이다. 갈래는 `EXTRA_CASES` 이고 호환 15 한 벌만 짓는다 — Word 열기를
+줄인다.
+
+`--extra` 는
+
+    · 앞 측정의 문서(`MODES` × `CASES`)를 다시 지어 결과 파일(`RESULT`) 앞
+      부분 — 보탬 절(`EXTRA_HEAD`) 앞 — 의 "시험 문서" 줄과 sha256 · 바이트를
+      견준다
+    · 보탬 문서와 1×1 기준(호환 15 — 앞 측정의 그 문서)만 Word 로 읽는다 —
+      대조 ⓒ · ⑥ · ⑦ 의 따른 나눔을 같은 Word 세션의 기준으로 잰다
+    · 결과 파일 끝에 덧붙일 절을 쓴다 — 빈 줄로 시작한다
 
 ## 호환 모드 두 벌
 
@@ -107,6 +133,8 @@ Q-173 이 Word 로 잰 원본 셋(`ORIGINALS`)의 `compatibilityMode` 를 원문
     문서마다 두 번 지은 바이트가 같다
     (Word 를 읽을 때) 이 도구의 문서가 끝에 Word 에 열려 있지 않다 · 두 바퀴 ×
       두 번 읽기가 모두 같다 · 꼴마다 기준이 1쪽 · 대조 ⓐ 가 2쪽
+    (`--extra`) 앞 측정의 문서가 결과 파일 앞 부분의 줄과 모두 같고 그 줄의
+      수가 앞 측정의 문서 수와 같다 · 대조 ⓐ 대신 대조 ⓒ 가 2쪽
 
 ## 멈춘다
 
@@ -127,6 +155,7 @@ import io
 import os
 import plistlib
 import posixpath
+import re
 import subprocess
 import sys
 import time
@@ -134,7 +163,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 USAGE = ("사용법: q175_word_cells.py --src <사본의 03_src> --tree <묶음 해시> "
-         "--root <저장소 뿌리> --work <모래상자> [--no-word]")
+         "--root <저장소 뿌리> --work <모래상자> [--no-word] [--extra]")
 
 
 def tree_hash(path: str) -> str:
@@ -171,6 +200,7 @@ def _take(argv):
     """
     want = {"--src": None, "--tree": None, "--root": None, "--work": None}
     use_word = True
+    extra = False
     index = 1
     while index < len(argv):
         one = argv[index]
@@ -180,6 +210,10 @@ def _take(argv):
             continue
         if one == "--no-word":
             use_word = False
+            index += 1
+            continue
+        if one == "--extra":
+            extra = True
             index += 1
             continue
         raise SystemExit(USAGE)
@@ -194,10 +228,10 @@ def _take(argv):
                          % (got, want["--tree"]))
     sys.path.insert(0, src)
     return (src, got, os.path.realpath(want["--root"]),
-            os.path.realpath(want["--work"]), use_word)
+            os.path.realpath(want["--work"]), use_word, extra)
 
 
-SRC, TREE, ROOT, WORK, USE_WORD = _take(sys.argv)
+SRC, TREE, ROOT, WORK, USE_WORD, EXTRA = _take(sys.argv)
 
 import word2md  # noqa: E402
 
@@ -230,6 +264,7 @@ PASSES = 2
 
 DATE = (1980, 1, 1, 0, 0, 0)
 CELL_W = 4000
+NESTED_W = 3000
 BREAK = '<w:r><w:br w:type="page"/></w:r>'
 SIDES = ("top", "left", "bottom", "right", "insideH", "insideV")
 SECT = ('<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" '
@@ -238,30 +273,52 @@ SECT = ('<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" '
 COMPAT = ('<w:compat><w:compatSetting w:name="compatibilityMode" '
           'w:uri="http://schemas.microsoft.com/office/word" w:val="15"/>'
           '</w:compat>')
-SLOTS = ("본문", "칸 머리", "칸 가운데", "칸 둘째", "행 1 머리")
+SLOTS = ("본문", "칸 머리", "칸 가운데", "칸 둘째", "행 1 머리", "본문 끝",
+         "칸 첫 문단 끝", "칸 끝", "중첩 칸 머리")
+SHAPES = ("1×1", "2×1", "1×1 중첩")
 # (열쇠, 표지, compat 을 넣는가)
 MODES = (("cm15", "호환 15", True), ("cmno", "호환 없음", False))
-# (열쇠, 물음, 표 행 수, ((자리, 수), …), 묻는 것). 나눔이 없는 것이 그 꼴의 기준
+# (열쇠, 물음, 꼴, ((자리, 수), …), 묻는 것). 나눔이 없는 것이 그 꼴의 기준
 CASES = (
-    ("k0", "기준", 1, (), "나눔 없음 — 1쪽이어야 한다"),
-    ("ka", "대조 ⓐ", 1, (("본문", 1),),
+    ("k0", "기준", "1×1", (), "나눔 없음 — 1쪽이어야 한다"),
+    ("ka", "대조 ⓐ", "1×1", (("본문", 1),),
      "본문 문단 글자 가운데 w:br page 하나 — 2쪽이어야 한다(방법의 확인)"),
-    ("kb", "대조 ⓑ", 1, (("본문", 2),),
+    ("kb", "대조 ⓑ", "1×1", (("본문", 2),),
      "본문 문단 같은 자리 w:br page 둘 — 본문에서는 둘을 따로 넘기는가"),
-    ("c1", "①", 1, (("칸 머리", 1),),
+    ("c1", "①", "1×1", (("칸 머리", 1),),
      "표 칸 첫 글자 앞 w:br page 하나 — 쪽을 넘기는가"),
-    ("c2", "②", 1, (("칸 가운데", 1),),
+    ("c2", "②", "1×1", (("칸 가운데", 1),),
      "표 칸 글자 가운데 w:br page 하나 — 쪽을 넘기는가"),
-    ("c3", "③", 1, (("칸 둘째", 1),),
+    ("c3", "③", "1×1", (("칸 둘째", 1),),
      "표 칸 둘째 문단 머리 w:br page 하나 — 쪽을 넘기는가"),
-    ("c4", "④", 1, (("칸 머리", 2),),
+    ("c4", "④", "1×1", (("칸 머리", 2),),
      "표 칸 첫 글자 앞 같은 자리 w:br page 둘 — 몇 쪽을 더하는가"),
-    ("k2", "기준′", 2, (), "2×1 꼴 나눔 없음 — 1쪽이어야 한다"),
-    ("c5", "⑤", 2, (("행 1 머리", 1),),
+    ("k2", "기준′", "2×1", (), "2×1 꼴 나눔 없음 — 1쪽이어야 한다"),
+    ("c5", "⑤", "2×1", (("행 1 머리", 1),),
      "둘째 행 칸의 첫 글자 앞 w:br page 하나 — 행 자리에 따라 다른가"),
-    ("c6", "⑤′", 2, (("칸 머리", 1),),
+    ("c6", "⑤′", "2×1", (("칸 머리", 1),),
      "2×1 꼴 첫 행 칸의 첫 글자 앞 w:br page 하나 — ⑤ 의 대조(같은 표 꼴)"),
 )
+
+# 보탬 — 호환 15 한 벌만 짓는다. 머리말 "보탬"
+EXTRA_CASES = (
+    ("kc", "대조 ⓒ", "1×1", (("본문 끝", 1),),
+     "본문 문단(A · B) 끝 w:br page 하나 · 뒤에 글자 없음 — 2쪽이어야 한다"
+     "(끝 나눔 꼴의 방법 확인)"),
+    ("x6", "⑥", "1×1", (("칸 끝", 1),),
+     "칸 마지막 문단(Z) 끝 w:br page 하나 — 쪽을 넘기는가"),
+    ("x7", "⑦", "1×1", (("칸 첫 문단 끝", 1),),
+     "칸 첫 문단(X · Y) 끝 w:br page 하나 · 같은 칸에 둘째 문단(Z)이 이어진다 "
+     "— 쪽을 넘기는가"),
+    ("k3", "기준″", "1×1 중첩", (),
+     "칸 안에 1×1 중첩 표 · 나눔 없음 — 1쪽이어야 한다"),
+    ("x8", "⑧", "1×1 중첩", (("중첩 칸 머리", 1),),
+     "중첩 표 칸 첫 글자 앞 w:br page 하나 — 쪽을 넘기는가"),
+)
+RESULT = "05_external/results/Q175_word_cells.txt"
+EXTRA_HEAD = "## 보탬"
+DOC_LINE = re.compile(r"(q175_[a-z0-9_]+\.docx) · sha256 ([0-9a-f]{64}) · "
+                      r"바이트 (\d+)$")
 
 DATA = "05_external/data/"
 # Q-173 이 Word 로 잰 원본 셋 — 호환 모드를 zip 에서 읽기만 한다
@@ -298,34 +355,44 @@ def _para(inner: str) -> str:
     return "<w:p>%s</w:p>" % inner
 
 
-def _row(paras) -> str:
+def _row(paras, width=CELL_W) -> str:
     return ('<w:tr><w:tc><w:tcPr><w:tcW w:w="%d" w:type="dxa"/></w:tcPr>'
-            "%s</w:tc></w:tr>" % (CELL_W, "".join(paras)))
+            "%s</w:tc></w:tr>" % (width, "".join(paras)))
 
 
-def document_xml(rows: int, breaks) -> bytes:
+def _table(rows, width=CELL_W) -> str:
+    borders = "".join('<w:%s w:val="single" w:sz="4" w:space="0" '
+                      'w:color="000000"/>' % side for side in SIDES)
+    return ('<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/>'
+            "<w:tblBorders>%s</w:tblBorders></w:tblPr>"
+            '<w:tblGrid><w:gridCol w:w="%d"/></w:tblGrid>%s</w:tbl>'
+            % (borders, width, "".join(rows)))
+
+
+def document_xml(shape: str, breaks) -> bytes:
     """본문 세 블록 — 머리말 "시험 문서" 의 짜임."""
     at = dict(breaks)
     unknown = set(at) - set(SLOTS)
-    if unknown or (rows == 1 and "행 1 머리" in at):
-        raise Stop("놓을 수 없는 자리: %s" % " · ".join(sorted(at)))
+    if (unknown or shape not in SHAPES
+            or (shape != "2×1" and "행 1 머리" in at)
+            or (shape != "1×1 중첩" and "중첩 칸 머리" in at)):
+        raise Stop("놓을 수 없는 자리: %s · %s"
+                   % (shape, " · ".join(sorted(at))))
 
     def cut(slot):
         return BREAK * at.get(slot, 0)
 
-    table_rows = [_row([_para(cut("칸 머리") + _run("X") + cut("칸 가운데")
-                              + _run("Y")),
-                        _para(cut("칸 둘째") + _run("Z"))])]
-    if rows == 2:
+    cell = [_para(cut("칸 머리") + _run("X") + cut("칸 가운데") + _run("Y")
+                  + cut("칸 첫 문단 끝")),
+            _para(cut("칸 둘째") + _run("Z") + cut("칸 끝"))]
+    if shape == "1×1 중첩":
+        inner = _row([_para(cut("중첩 칸 머리") + _run("N"))], NESTED_W)
+        cell += [_table([inner], NESTED_W), "<w:p/>"]
+    table_rows = [_row(cell)]
+    if shape == "2×1":
         table_rows.append(_row([_para(cut("행 1 머리") + _run("W"))]))
-    borders = "".join('<w:%s w:val="single" w:sz="4" w:space="0" '
-                      'w:color="000000"/>' % side for side in SIDES)
-    table = ('<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/>'
-             "<w:tblBorders>%s</w:tblBorders></w:tblPr>"
-             '<w:tblGrid><w:gridCol w:w="%d"/></w:tblGrid>%s</w:tbl>'
-             % (borders, CELL_W, "".join(table_rows)))
-    body = (_para(_run("A") + cut("본문") + _run("B")) + table
-            + _para(_run("C")) + SECT)
+    body = (_para(_run("A") + cut("본문") + _run("B") + cut("본문 끝"))
+            + _table(table_rows) + _para(_run("C")) + SECT)
     return (XML_HEAD + '<w:document xmlns:w="%s"><w:body>%s</w:body>'
             "</w:document>" % (W_NS, body)).encode("utf-8")
 
@@ -357,10 +424,10 @@ PARTS = ("[Content_Types].xml", "_rels/.rels", "word/document.xml",
          "word/_rels/document.xml.rels", "word/settings.xml")
 
 
-def package(rows: int, breaks, compat: bool) -> bytes:
+def package(shape: str, breaks, compat: bool) -> bytes:
     """묶음 항목 다섯을 고정 날짜 · 무압축으로 묶는다."""
     data = dict(zip(PARTS, (CONTENT_TYPES, ROOT_RELS,
-                            document_xml(rows, breaks), DOC_RELS,
+                            document_xml(shape, breaks), DOC_RELS,
                             settings_xml(compat))))
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_STORED) as out:
@@ -372,26 +439,30 @@ def package(rows: int, breaks, compat: bool) -> bytes:
     return buffer.getvalue()
 
 
-def _split(para):
-    """문단의 `w:br page` 를 (첫 글자 앞, 첫 글자 뒤) 수로."""
-    before = after = 0
-    seen = False
+def _gaps(para, letters: str):
+    """글자 사이 틈마다 `w:br page` 수 — 길이는 글자 수 + 1.
+
+    0 번째는 첫 글자 앞, 끝은 마지막 글자 뒤다. 글자가 `letters` 와 다르면
+    멈춘다.
+    """
+    gaps, seen = [0], []
     for node in para.iter():
         if node.tag == W + "t" and (node.text or "").strip():
-            seen = True
+            seen.append(node.text)
+            gaps.append(0)
         elif node.tag == W + "br" and node.get(W + "type") == "page":
-            if seen:
-                after += 1
-            else:
-                before += 1
-    return before, after
+            gaps[-1] += 1
+    if seen != list(letters):
+        raise Stop("문단 글자 %s 가 계획 %s 와 다르다" % ("".join(seen), letters))
+    return gaps
 
 
 def placed(blob: bytes):
-    """(표 행 수, 자리 → `w:br page` 수, compatSetting 유무) — 짓는 쪽과 따로.
+    """(꼴, 자리 → `w:br page` 수, compatSetting 유무) — 짓는 쪽과 따로.
 
-    원 XML 을 다시 읽어 센다. 자리 밖(본문 첫 문단의 A 앞 · 칸 첫 문단 밖의
-    뒤쪽 · 마지막 문단)에 나눔이 있거나 본문 블록 차례가 다르면 멈춘다.
+    원 XML 을 다시 읽어 센다. 자리 밖(본문 첫 문단의 A 앞 · 마지막 문단 ·
+    중첩 표 뒤 빈 문단 · 행 1 칸과 중첩 칸의 글자 뒤)에 나눔이 있거나 블록
+    차례 · 칸 짜임이 계획과 다르면 멈춘다.
     """
     with zipfile.ZipFile(io.BytesIO(blob)) as handle:
         if handle.namelist() != list(PARTS):
@@ -407,24 +478,37 @@ def placed(blob: bytes):
         raise Stop("본문 블록 차례가 계획과 다르다")
     rows = kids[1].findall(W + "tr")
     count = dict.fromkeys(SLOTS, 0)
-    stray = 0
-    lead, count["본문"] = _split(kids[0])
-    stray += lead + sum(_split(kids[2]))
-    first = rows[0].find(W + "tc").findall(W + "p")
-    count["칸 머리"], count["칸 가운데"] = _split(first[0])
-    count["칸 둘째"], tail = _split(first[1])
-    stray += tail + sum(sum(_split(p)) for p in first[2:])
+    lead, count["본문"], count["본문 끝"] = _gaps(kids[0], "AB")
+    stray = lead + sum(_gaps(kids[2], "C"))
+    cell = rows[0].find(W + "tc")
+    inside = [kid.tag for kid in cell]
+    paras = cell.findall(W + "p")
+    (count["칸 머리"], count["칸 가운데"],
+     count["칸 첫 문단 끝"]) = _gaps(paras[0], "XY")
+    count["칸 둘째"], count["칸 끝"] = _gaps(paras[1], "Z")
+    nested = inside == [W + "tcPr", W + "p", W + "p", W + "tbl", W + "p"]
+    if not nested and inside != [W + "tcPr", W + "p", W + "p"]:
+        raise Stop("행 0 칸의 짜임이 계획과 다르다")
+    if nested:
+        stray += sum(_gaps(paras[2], ""))
+        inner = cell.find(W + "tbl").findall(W + "tr")
+        if len(inner) != 1:
+            raise Stop("중첩 표의 행 수가 1 이 아니다")
+        count["중첩 칸 머리"], tail = _gaps(
+            inner[0].find(W + "tc").find(W + "p"), "N")
+        stray += tail
     if len(rows) > 1:
-        second = rows[1].find(W + "tc").findall(W + "p")
-        count["행 1 머리"], tail = _split(second[0])
-        stray += tail + sum(sum(_split(p)) for p in second[1:])
+        count["행 1 머리"], tail = _gaps(
+            rows[1].find(W + "tc").find(W + "p"), "W")
+        stray += tail
     total = sum(1 for node in root.iter(W + "br")
                 if node.get(W + "type") == "page")
     if stray or total != sum(count.values()):
         raise Stop("자리 밖에 w:br page 가 있다")
     has = any(node.get(W + "name") == "compatibilityMode"
               for node in settings.iter(W + "compatSetting"))
-    return len(rows), count, has
+    shape = "%d×1%s" % (len(rows), " 중첩" if nested else "")
+    return shape, count, has
 
 
 # ── 원본 셋의 호환 모드 ──────────────────────────────────────────────────
@@ -479,35 +563,54 @@ def ours(path: str):
     return len(doc.body), p0, labels.verdict.pages, text or "없음"
 
 
-def build():
-    """문서를 두 번 지어 쓰고 우리 셈을 붙인다. Word 는 아직 읽지 않는다."""
+def build(plan):
+    """(호환, 갈래) 마다 문서를 두 번 지어 쓰고 우리 셈을 붙인다.
+
+    Word 는 아직 읽지 않는다.
+    """
     rows = []
-    for mode_key, mode_label, compat in MODES:
-        for key, mark, shape, breaks, asked in CASES:
-            first = package(shape, breaks, compat)
-            again = package(shape, breaks, compat)
-            got_rows, count, has = placed(first)
-            want = dict.fromkeys(SLOTS, 0)
-            want.update(dict(breaks))
-            if (got_rows, count, has) != (shape, want, compat):
-                raise Stop("%s %s 의 짜임이 계획과 다르다" % (mode_key, key))
-            name = "q175_%s_%s.docx" % (mode_key, key)
-            path = os.path.join(WORK, name)
-            with open(path, "wb") as handle:
-                handle.write(first)
-            if sha256(path) != sha256_bytes(first):
-                raise Stop("쓴 문서가 지은 바이트와 다르다: %s" % name)
-            blocks, p0, p1, where = ours(path)
-            if blocks != 3:
-                raise Stop("제품이 읽은 본문 블록 %d 가 3 이 아니다: %s"
-                           % (blocks, name))
-            rows.append(dict(
-                name=name, path=path, mode=mode_label, key=key, mark=mark,
-                shape=shape, breaks=breaks, asked=asked,
-                n=sum(number for _, number in breaks),
-                sha=sha256_bytes(first), size=len(first),
-                same=(first == again), p0=p0, p1=p1, where=where, word=[]))
+    for (mode_key, mode_label, compat), case in plan:
+        key, mark, shape, breaks, asked = case
+        first = package(shape, breaks, compat)
+        again = package(shape, breaks, compat)
+        got_shape, count, has = placed(first)
+        want = dict.fromkeys(SLOTS, 0)
+        want.update(dict(breaks))
+        if (got_shape, count, has) != (shape, want, compat):
+            raise Stop("%s %s 의 짜임이 계획과 다르다" % (mode_key, key))
+        name = "q175_%s_%s.docx" % (mode_key, key)
+        path = os.path.join(WORK, name)
+        with open(path, "wb") as handle:
+            handle.write(first)
+        if sha256(path) != sha256_bytes(first):
+            raise Stop("쓴 문서가 지은 바이트와 다르다: %s" % name)
+        blocks, p0, p1, where = ours(path)
+        if blocks != 3:
+            raise Stop("제품이 읽은 본문 블록 %d 가 3 이 아니다: %s"
+                       % (blocks, name))
+        rows.append(dict(
+            name=name, path=path, mode=mode_label, key=key, mark=mark,
+            shape=shape, breaks=breaks, asked=asked,
+            n=sum(number for _, number in breaks),
+            sha=sha256_bytes(first), size=len(first),
+            same=(first == again), p0=p0, p1=p1, where=where, word=[]))
     return rows
+
+
+def earlier_docs():
+    """결과 파일 앞 부분(보탬 절 앞)의 시험 문서 줄 — 이름 → (sha256, 바이트)."""
+    path = os.path.join(ROOT, RESULT)
+    out = {}
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            if line.startswith(EXTRA_HEAD):
+                break
+            got = DOC_LINE.match(line.rstrip("\n"))
+            if got:
+                out[got.group(1)] = (got.group(2), int(got.group(3)))
+    return out
 
 
 # ── Word ─────────────────────────────────────────────────────────────────
@@ -640,17 +743,58 @@ def _reads_text(row) -> str:
                       for at in range(0, len(row["word"]), READS)) or "-"
 
 
-def report(rows, starts, ends, compat, gates, stop):
+def _word_version() -> str:
     version = "-"
     if os.path.exists(WORD_PLIST):
         with open(WORD_PLIST, "rb") as handle:
             version = plistlib.load(handle).get("CFBundleShortVersionString",
                                                 "-")
+    return version
+
+
+def _table_lines(rows):
+    """갈래별 쪽 수 표 — 머리 두 줄과 문서마다 한 줄."""
+    out = ["| 갈래 | 호환 | 꼴 | 넣은 나눔 | n | Word 읽기 | 따른 나눔 | "
+           "결론 | 우리 P₀ · P₁ | 우리 P₀ 경계 | Word 와 우리 P₀ · P₁ |",
+           "|---|---|---|---|---:|---|---|---|---|---|---|"]
+    for row in rows:
+        found, text = judge(row, rows)
+        shown = "-" if found is None else "%d/%d" % (found, row["n"])
+        out.append("| %s | %s | %s | %s | %d | %s | %s | %s | %d · %d | %s "
+                   "| %s |" % (row["mark"], row["mode"], row["shape"],
+                               _breaks_text(row), row["n"], _reads_text(row),
+                               shown, text, row["p0"], row["p1"],
+                               row["where"], versus(row)))
+    return out
+
+
+def _answer_lines(rows, cases):
+    """물음별 결론 — 갈래마다 한 줄, 호환 벌은 | 로 가른다."""
+    out = []
+    for key, _, shape, _, asked in cases:
+        picked = [r for r in rows if r["key"] == key]
+        parts = []
+        for row in picked:
+            found, text = judge(row, rows)
+            pages = row["word"][0] if _steady(row) else "-"
+            parts.append("%s: Word %s쪽 · 따른 나눔 %s · %s · 우리 P₀ %d "
+                         "· P₁ %d (%s)" % (
+                             row["mode"], pages,
+                             "-" if found is None
+                             else "%d/%d" % (found, row["n"]),
+                             text, row["p0"], row["p1"], versus(row)))
+        out.append("- %s (%s · %s) — %s" % (picked[0]["mark"], shape, asked,
+                                             " | ".join(parts)))
+    return out
+
+
+def report(rows, starts, ends, compat, gates, stop):
     out = ["# Q-175 — 표 칸 안의 w:br page · 합성 시험 문서의 Word 쪽 수 "
            "(측정 전용)", ""]
     out.append("03_src 묶음 해시 %s · 도구 05_external/tools/"
                "q175_word_cells.py · Word %s (Info.plist) · Word 읽기 %s"
-               % (TREE, version, "켬" if USE_WORD else "끔 (--no-word)"))
+               % (TREE, _word_version(), "켬" if USE_WORD
+                  else "끔 (--no-word)"))
     out.append("Word 읽기 — 모든 문서를 한 바퀴씩 %d 바퀴 열고 열 때마다 %d 번 "
                "읽는다 · 바퀴는 / 로 가른다" % (PASSES, READS))
     out.append("따른 나눔 = Word 쪽 수 − 1 (같은 호환 · 같은 꼴 기준이 Word "
@@ -683,34 +827,12 @@ def report(rows, starts, ends, compat, gates, stop):
     out.append("")
     out.append("## 갈래별 쪽 수")
     out.append("")
-    out.append("| 갈래 | 호환 | 꼴 | 넣은 나눔 | n | Word 읽기 | 따른 나눔 | "
-               "결론 | 우리 P₀ · P₁ | 우리 P₀ 경계 | Word 와 우리 P₀ · P₁ |")
-    out.append("|---|---|---|---|---:|---|---|---|---|---|---|")
-    for row in rows:
-        found, text = judge(row, rows)
-        shown = "-" if found is None else "%d/%d" % (found, row["n"])
-        out.append("| %s | %s | %d×1 | %s | %d | %s | %s | %s | %d · %d | %s "
-                   "| %s |" % (row["mark"], row["mode"], row["shape"],
-                               _breaks_text(row), row["n"], _reads_text(row),
-                               shown, text, row["p0"], row["p1"],
-                               row["where"], versus(row)))
+    out.extend(_table_lines(rows))
     out.append("")
     out.append("## 물음별 결론")
     out.append("")
     if USE_WORD and not stop:
-        for key, mark, shape, _, asked in CASES:
-            parts = []
-            for row in (r for r in rows if r["key"] == key):
-                found, text = judge(row, rows)
-                pages = row["word"][0] if _steady(row) else "-"
-                parts.append("%s: Word %s쪽 · 따른 나눔 %s · %s · 우리 P₀ %d "
-                             "· P₁ %d (%s)" % (
-                                 row["mode"], pages,
-                                 "-" if found is None
-                                 else "%d/%d" % (found, row["n"]),
-                                 text, row["p0"], row["p1"], versus(row)))
-            out.append("- %s (%d×1 · %s) — %s" % (mark, shape, asked,
-                                                   " | ".join(parts)))
+        out.extend(_answer_lines(rows, CASES))
     else:
         out.append("- Word 를 읽지 않았다")
     out.append("")
@@ -728,13 +850,68 @@ def report(rows, starts, ends, compat, gates, stop):
     return "\n".join(out) + "\n"
 
 
+def report_extra(rows, old, earlier, gates, stop):
+    """결과 파일 끝에 덧붙일 보탬 절. 빈 줄로 시작한다."""
+    same_old = sum(1 for row in old
+                   if earlier.get(row["name"]) == (row["sha"], row["size"]))
+    out = ["", "## 보탬 — 칸 문단 끝의 나눔 · 중첩 표 칸 (호환 15 한 벌 · "
+           "--extra)", ""]
+    out.append("03_src 묶음 해시 %s · 도구 05_external/tools/"
+               "q175_word_cells.py --extra · Word %s (Info.plist) · Word 읽기 "
+               "%s" % (TREE, _word_version(), "켬" if USE_WORD
+                       else "끔 (--no-word)"))
+    out.append("Word 읽기 — 아래 문서만 한 바퀴씩 %d 바퀴 열고 열 때마다 %d 번 "
+               "읽는다 · 기준 (다시 읽음)은 앞 측정의 1×1 기준(호환 15) 문서다 "
+               "— 대조 ⓒ · ⑥ · ⑦ 의 따른 나눔은 이 읽기로 잰다"
+               % (PASSES, READS))
+    out.append("짜임 보탬 — 1×1 중첩 꼴: 행 0 칸이 문단 (X · Y) · 문단 (Z) · "
+               "중첩 표 (테두리 single · 열 하나 · 칸 폭 %d — 칸: 문단 (N)) · "
+               "빈 문단" % NESTED_W)
+    out.append("자리 보탬 — 본문 끝 B| · 칸 첫 문단 끝 Y| (같은 칸에 문단 Z 가 "
+               "이어진다) · 칸 끝 Z| · 중첩 칸 머리 |N")
+    out.append("")
+    out.append("### 시험 문서 (보탬 — 모래상자에만 둔다)")
+    out.append("")
+    for row in rows:
+        out.append("%s · sha256 %s · 바이트 %d%s" % (
+            row["name"], row["sha"], row["size"],
+            " · 앞 측정과 같은 문서" if row["name"] in earlier else ""))
+    out.append("")
+    out.append("### 갈래별 쪽 수 (보탬)")
+    out.append("")
+    out.extend(_table_lines(rows))
+    out.append("")
+    out.append("### 물음별 결론 (보탬)")
+    out.append("")
+    if USE_WORD and not stop:
+        out.extend(_answer_lines(rows, CASES[:1] + EXTRA_CASES))
+    else:
+        out.append("- Word 를 읽지 않았다")
+    out.append("")
+    out.append("### 관문 (보탬)")
+    out.append("")
+    out.append("앞 측정 문서 — 이 파일 앞 부분(보탬 절 앞)의 시험 문서 줄 %d 개 · "
+               "다시 지은 문서 %d 개 가운데 sha256 · 바이트가 그 줄과 같은 것 %d"
+               % (len(earlier), len(old), same_old))
+    out.append("보탬 문서 — 두 번 지어 바이트가 같은 문서 %d/%d · 짜임이 계획과 "
+               "같고 제품이 읽은 본문 블록이 3 인 문서 %d/%d (다르면 멈춘다)"
+               % (sum(1 for r in rows if r["same"]), len(rows), len(rows),
+                  len(rows)))
+    out.extend(gates)
+    if stop:
+        out.append("멈춤 — %s" % stop)
+    return "\n".join(out) + "\n"
+
+
 def main() -> int:
+    if EXTRA:
+        return main_extra()
     gates, stop, ok = [], "", True
     starts = {label: sha256(os.path.join(ROOT, rel))
               for label, rel in ORIGINALS}
     compat = {label: compat_mode(os.path.join(ROOT, rel))
               for label, rel in ORIGINALS}
-    rows = build()
+    rows = build([(mode, case) for mode in MODES for case in CASES])
     ok = ok and all(row["same"] for row in rows)
     if USE_WORD:
         names = [row["name"] for row in rows]
@@ -769,6 +946,51 @@ def main() -> int:
     if stop or ends != starts or not ok:
         return 1
     return 0
+
+
+def main_extra() -> int:
+    """보탬 — 머리말 "보탬" 의 셋."""
+    gates, stop = [], ""
+    earlier = earlier_docs()
+    old = build([(mode, case) for mode in MODES for case in CASES])
+    base = next(row for row in old
+                if row["mode"] == MODES[0][1] and row["key"] == CASES[0][0])
+    added = build([(MODES[0], case) for case in EXTRA_CASES])
+    rows = [dict(base, mark=base["mark"] + " (다시 읽음)")] + added
+    ok = (len(earlier) == len(old)
+          and all(earlier.get(row["name"]) == (row["sha"], row["size"])
+                  for row in old)
+          and all(row["same"] for row in rows))
+    if USE_WORD:
+        names = [row["name"] for row in old + added]
+        try:
+            opened = [name for name in names if word_has(name) is not False]
+            if opened:
+                raise Stop("열기 전에 이 도구의 이름이 이미 열려 있다: %s"
+                           % " ".join(opened))
+            read_word(rows)
+            left = sum(1 for name in names if word_has(name) is not False)
+            gates.append("Word — 이 도구의 문서 %d 개 가운데 시작 때 열려 있던 "
+                         "것 0 · 끝에 열려 있는 것 %d · 이번에 연 문서 %d "
+                         "(다른 문서는 묻지 않는다)"
+                         % (len(names), left, len(rows)))
+            steady = sum(1 for row in rows if _steady(row))
+            gates.append("결정성 — %d 바퀴 × %d 번, 읽기가 모두 같은 문서 "
+                         "%d/%d" % (PASSES, READS, steady, len(rows)))
+            bases = [row for row in rows if not row["breaks"]]
+            good = sum(1 for row in bases
+                       if _steady(row) and row["word"][0] == 1)
+            checks = [row for row in rows if row["key"] == "kc"]
+            two = sum(1 for row in checks
+                      if _steady(row) and row["word"][0] == 2)
+            gates.append("기준 1쪽 — 기준 (다시 읽음) · 기준″ %d/%d · 대조 ⓒ "
+                         "2쪽 — %d/%d" % (good, len(bases), two, len(checks)))
+            ok = (ok and left == 0 and steady == len(rows)
+                  and good == len(bases) and two == len(checks))
+        except Stop as error:
+            stop = str(error)
+    sys.stdout.write(report_extra(rows, old, earlier, gates, stop))
+    return 1 if stop or not ok else 0
 
 
 if __name__ == "__main__":
