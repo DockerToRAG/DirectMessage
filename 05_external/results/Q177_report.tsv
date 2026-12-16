@@ -1,0 +1,455 @@
+문서	기준 갈래	기준	P₀	오라클	다단	판정	캐시	한 쪽 구간	r>1	곁 틈	r>1	우리	(ㄱ) 칸 폭 tcW	(ㄴ) 세로 병합	(ㅁ) 숨김 글자	(ㅇ) 쓸 폭 바닥	(ㅈ) 문맥 간격	(ㅊ) 글상자 블록	원인 갈래 모두	(가) 지금	(나) 지금	(다)(가) 지금	(다)(나) 지금	(가) 바로잡음	(나) 바로잡음	(다)(가) 바로잡음	(다)(나) 바로잡음	Pages	LibreOffice	Word 실측
+00_test/Chart/01_상반기_생산실적_보고서.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	1	-	-
+00_test/Chart/02_품질불량_분석보고서.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	1	-	-
+00_test/Chart/03_설비가동_모니터링_리포트.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	1	-	-
+00_test/Chart/04_원가_에너지_분석.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	1	-	-
+00_test/Chart/05_차트_엣지케이스_모음.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	1	-	-
+00_test/L1_naive_spec.docx	-	-	3	-	-	estimated	-	0	0	0	0	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	-	-	-
+00_test/L1_spec02.docx	-	-	3	-	-	estimated	-	0	0	0	0	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	-	-	-
+00_test/L2_complex_spec.docx	-	-	1	-	예	estimated	-	0	0	0	0	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	-	-	-
+00_test/L2_math_spec.docx	-	-	1	-	-	estimated	-	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-	-
+00_test/sample/sample.docx	Pages	3	3	예	-	cached_low	예	0	0	1	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-
+00_test/textbox_sample.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+00_test/witness/60329.docx	Pages	3	4	-	-	cached	예	0	0	0	0	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	3	-	-
+00_test/witness/EmbeddedDocument.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+00_test/witness/embedded-xlsx.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+00_test/witness/tdf123054.docx	Pages	7	5	-	-	cached_low	예	1	0	2	1	5	5	5	5	5	5	5	5	7	7	7	7	7	7	7	7	7	-	-
+00_test/witness/tdf164065.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+00_test/witness/tdf81345.docx	Pages	5	8	-	예	cached_low	예	1	0	5	0	8	8	8	8	8	8	8	8	11	9	11	9	9	9	9	9	5	-	-
+00_test/witness/testTrackChangesInsertedTableRow.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+00_test/witness/textbox-table.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+00_test/수식혼합_시험문서.docx	-	-	1	-	-	estimated	-	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-	-
+00_test/이력서_작성본.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+00_test/자동번호_시험문서.docx	-	-	3	-	-	estimated	-	0	0	0	0	8	8	8	8	8	7	8	7	8	8	8	8	7	7	7	7	-	-	-
+05_external/data/au_gov/dgs_annual_2024-25.docx	Word 실측	184	102	-	예	cached	예	8	0	2	0	198	198	197	198	186	198	198	184	198	199	198	198	184	185	184	184	15	-	184
+05_external/data/au_gov/dtf_annual_2024-25.docx	Word 실측	154	160	-	예	cached_low	예	145	3	0	0	160	160	160	160	160	160	160	160	160	164	160	164	160	164	160	164	162	-	154
+05_external/data/au_gov/dtf_model_report_p1.docx	Word 실측	100	99	-	-	cached_low	예	84	10	2	1	99	99	99	99	99	99	99	99	99	112	99	112	99	112	99	112	108	-	100
+05_external/data/au_gov/ga_technical_148546.docx	Word 실측	29	11	-	-	estimated	-	0	0	0	0	29	29	29	29	29	29	28	28	29	29	29	29	28	28	28	28	29	-	29
+05_external/data/au_gov/pc_annual_2017-18.docx	Word 실측	85	74	-	-	cached_low	예	51	27	11	5	75	75	75	75	75	75	75	75	75	83	75	83	75	83	75	83	85	84	85
+05_external/data/au_gov/pc_productivity_vol3 copy.docx	Word 실측	137	21	-	예	cached	예	0	0	0	0	107	107	107	105	107	105	107	105	107	107	107	107	105	105	105	105	115	-	137
+05_external/data/au_gov/pc_productivity_vol3.docx	Word 실측	137	21	-	예	cached	예	0	0	0	0	107	107	107	105	107	105	107	105	107	107	107	107	105	105	105	105	115	-	137
+05_external/data/bizdocbench/files/academic_008.docx	Pages	3	3	예	-	cached_low	예	1	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-
+05_external/data/bizdocbench/files/finance_019.docx	Word 실측	50	48	-	-	cached_low	예	45	3	0	0	48	48	48	48	48	48	48	48	48	51	48	51	48	50	48	50	50	-	50
+05_external/data/bizdocbench/files/legal_007.docx	Word 실측	7	6	-	-	cached_low	예	1	0	3	1	6	6	6	6	6	6	6	6	7	7	7	7	7	7	7	7	7	-	7
+05_external/data/bizdocbench/files/legal_019.docx	Word 실측	15	1	-	-	estimated	-	0	0	0	0	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8	0	-	15
+05_external/data/bizdocbench/files/legal_021.docx	Pages	25	25	예	-	cached_low	예	10	4	13	3	25	25	25	25	25	25	25	25	25	25	25	25	25	25	25	25	25	-	-
+05_external/data/bizdocbench/files/policy_001.docx	Pages	3	3	예	-	cached	예	0	0	1	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-
+05_external/data/bizdocbench/files/technical_006.docx	Pages	6	6	예	-	cached_low	예	4	0	0	0	6	6	6	6	6	6	6	6	6	6	6	6	6	6	6	6	6	-	-
+01d2072372ded735	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+0322da5b7508006b	Word 실측	3	2	-	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	1	3	3
+03cd29dc2f67a29e	Pages	9	9	예	-	cached_low	예	3	2	4	0	9	9	9	9	9	9	9	9	9	9	9	9	9	9	9	9	9	-	-
+06e81d54488de26e	Word 실측	2	1	-	-	estimated	-	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	2	-	2
+07a07e2b47ec84e0	Pages	4	4	예	-	cached_low	예	0	0	0	0	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	-	-
+07eecf7ad737871c	Word 실측	13	14	-	-	cached_low	예	1	0	1	0	14	14	14	14	14	14	14	14	14	14	14	14	14	14	14	14	13	14	13
+08c4879d10a6d779	Word 실측	6	5	-	-	cached	예	3	0	0	0	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	6	6	6
+097e02ee2e25a0a0	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+0b3859a721fac2e8	Pages	1	1	예	예	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+0b68e761e0f3fd8b	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+0caff6f78d4ee1f1	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+0cbd600489793bc2	Pages	19	19	예	-	cached_low	예	1	0	16	0	19	19	19	19	19	19	19	19	19	19	19	19	19	19	19	19	19	-	-
+0cff3b771c6b2eb2	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+0ed0d60bb04b8b0a	Pages	6	5	-	-	cached_low	예	2	0	0	0	6	6	6	6	6	6	6	6	6	8	6	8	7	8	7	8	6	-	-
+0ed9e151728340d1	Pages	2	1	-	-	estimated	-	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+14908a53de2c26e2	Word 실측	4	5	-	-	cached	예	0	0	2	0	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	4	4	4
+16de187abbb5aca8	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+18396e5dd0a7c4ea	-	-	1	-	예	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+18ba82c96de0e05b	Word 실측	2	1	-	예	estimated	-	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	1	-	2
+19e43eef5f3b97f5	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+1ae79e4ea12741ef	Pages	3	3	예	-	cached_low	예	0	0	1	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-
+1c5af9d1d35ceb0e	Pages	2	2	예	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+1f1910fc44079d61	Pages	5	5	예	-	cached	예	3	1	0	0	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	-	-
+1f2668ba99b6b34a	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+20b336afb741a720	Pages	4	3	-	-	cached_low	예	1	0	0	0	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	-	-
+24098b5e567f03a9	Pages	10	10	예	-	cached_low	예	8	8	0	0	10	10	10	10	10	10	10	10	10	10	10	10	10	10	10	10	10	-	-
+254b5753718934ec	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+2711f7c963873a0d	Word 실측	19	15	-	-	cached_low	예	5	2	8	0	15	15	15	15	15	15	15	15	15	16	15	16	15	16	15	16	19	-	19
+27dd7d89f6ad5f56	Pages	3	3	예	-	cached	예	0	0	1	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-
+2814ca74e1dfe0dc	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+28dd0ac0cbcccd32	Pages	9	9	예	-	cached_low	예	7	0	0	0	9	9	9	9	9	9	9	9	9	9	9	9	9	9	9	9	9	-	-
+2a14fc80019247b8	Word 실측	2	2	예	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	1	2	2
+2f9a53cc769b978f	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+308229d2e64f342c	Word 실측	5	3	-	-	cached_low	예	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	5	-	5
+311181f8e02dab4f	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+31c2390f922eedf7	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+3256166d0e927547	Word 실측	21	17	-	-	cached_low	예	8	3	0	0	17	17	17	17	17	17	17	17	19	21	19	21	18	21	18	21	22	21	21
+331965935cf7526e	Word 실측	13	16	-	-	cached	예	4	0	5	0	16	16	16	16	16	16	16	16	16	16	16	16	16	16	16	16	14	13	13
+3384737a1126d68d	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+33f8f96c177e8284	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+342a9a307ebf61d8	Word 실측	83	84	-	-	cached_low	예	13	1	55	12	84	84	84	84	84	84	84	84	114	111	114	111	93	87	93	87	83	87	83
+3755da88e5d8965b	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+37fe3a2b2278f1ec	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+385891e38537e960	Pages	21	21	예	-	cached_low	예	5	0	14	0	21	21	21	21	21	21	21	21	21	21	21	21	21	21	21	21	21	-	-
+387919cfe04f114a	Word 실측	47	45	-	-	cached_low	예	26	1	10	0	45	45	45	45	45	45	45	45	45	47	45	47	45	47	45	47	46	-	47
+38c3e7a94efe9ca1	Word 실측	6	4	-	-	cached_low	예	0	0	2	0	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	6	-	6
+3915d88815b1c70e	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+397cf95664697f5b	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+39f82de29c3b81f1	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+3b21e5156c5e8ee0	Word 실측	5	1	-	-	estimated	-	0	0	0	0	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	1	5	5
+3c6cce927bf8bfd2	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+3cce370fbbb7f76c	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+3d162528b5d96053	Word 실측	11	9	-	-	cached_low	예	4	0	3	0	9	9	9	9	9	9	9	9	11	11	11	11	11	11	11	11	11	-	11
+3d59ed83b9fec145	-	-	1	-	-	estimated	-	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-	-
+3db55962180e98aa	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+3e00b9bcfcb0f8ad	Pages	2	2	예	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+3f0585fac165eafb	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+40a5a26ac918d763	Pages	6	6	예	-	cached_low	예	0	0	4	0	6	6	6	6	6	6	6	6	6	6	6	6	6	6	6	6	6	-	-
+433f3bc3aa8ee1a4	Pages	1	1	예	예	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+43e0fe2175cfbe17	Pages	4	4	예	-	cached_low	예	2	0	0	0	4	4	4	4	4	4	4	4	5	4	5	4	5	4	5	4	4	-	-
+4545ca326cd8c94c	Pages	8	7	-	-	cached_low	예	0	0	5	0	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8	-	-
+471e57def91fca4c	Pages	4	4	예	-	cached_low	예	2	0	0	0	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	-	-
+47902925dee0e825	Pages	3	3	예	-	cached	예	0	0	1	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-
+4a007cce5debafe8	Pages	8	8	예	-	cached_low	예	2	0	4	0	8	8	8	8	8	8	8	8	9	8	9	8	9	8	9	8	8	-	-
+4a2b2bd6f3a4b512	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+4d35634eefe9d484	Pages	7	7	예	-	cached_low	예	0	0	5	0	7	7	7	7	7	7	7	7	7	7	7	7	7	7	7	7	7	-	-
+4e2000aacda60115	Pages	5	5	예	-	cached_low	예	3	0	0	0	5	5	5	5	5	5	5	5	6	5	6	5	6	5	6	5	5	-	-
+4e3332bcad08625a	Pages	8	8	예	-	cached_low	예	6	0	0	0	8	8	8	8	8	8	8	8	9	9	9	9	9	9	9	9	8	-	-
+5089ba70d8989dbb	Word 실측	65	63	-	-	cached_low	예	22	0	27	4	63	63	63	63	63	63	63	63	68	68	68	68	68	68	68	68	65	-	65
+528b6aebd0967053	Word 실측	1	1	예	-	estimated	-	0	0	0	0	2	2	1	2	2	2	1	1	2	2	2	2	1	1	1	1	1	1	1
+531c49f3475a6d48	Pages	7	7	예	-	cached_low	예	3	0	2	0	7	7	7	7	7	7	7	7	7	7	7	7	7	7	7	7	7	-	-
+537d0696b188c874	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+53b6a2e3e89283b8	Pages	3	3	예	-	cached_low	예	1	1	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-
+5447e54e900acb2b	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+55680978a8a51f05	Pages	6	6	예	-	cached_low	예	4	0	0	0	6	6	6	6	6	6	6	6	6	6	6	6	6	6	6	6	6	-	-
+55a8de2508e3b539	Word 실측	81	21	-	-	cached_low	예	10	2	2	0	102	102	102	102	79	102	102	79	102	103	102	103	79	80	79	80	81	-	81
+57ba29f01d0c3931	Word 실측	59	58	-	예	cached	예	0	0	0	0	59	59	59	59	59	59	59	59	59	59	59	59	59	59	59	59	3	-	59
+5862793bc9058bb2	-	-	1	-	-	estimated	-	0	0	0	0	6	6	6	6	6	6	6	6	6	6	6	6	6	6	6	6	-	-	-
+5b68e498cd4615e8	Pages	3	1	-	-	estimated	-	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-
+5c193af36d0cd398	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+5d23778106a93364	Word 실측	6	3	-	-	cached	예	1	0	0	0	3	3	3	3	3	3	3	3	17	17	3	3	17	17	3	3	6	6	6
+5e6f5744c54d9f34	Word 실측	12	1	-	-	estimated	-	0	0	0	0	10	10	10	10	10	10	10	10	10	10	10	10	10	10	10	10	1	10	12
+60d95c61fea4d2b9	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+621e0b4ec2e53425	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+64e08c93dab2400f	Pages	2	1	-	-	estimated	-	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+654800ddeb92adea	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+675d90c17338d207	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+6846163b6465e4d7	Pages	2	2	예	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+6860a5fbbfae5940	Pages	2	2	예	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+68e9f4e87a5c40e2	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+6a0269f65756bb01	Pages	5	5	예	-	cached_low	예	3	0	0	0	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	-	-
+6c803247ca09f0b0	-	-	4	-	-	cached_low	예	2	1	0	0	4	4	4	4	4	4	4	4	4	4	4	4	5	4	5	4	-	-	-
+6d3479dd57da1e7c	Word 실측	51	50	-	-	cached_low	예	25	5	18	4	50	50	50	50	50	50	50	50	50	50	50	50	51	50	51	50	1	60	51
+6e6d444be20d085e	Word 실측	4	5	-	예	cached_low	예	1	0	0	0	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	4	-	4
+6e85d31a6b4be792	Word 실측	13	12	-	-	cached_low	예	10	1	0	0	12	12	12	12	12	12	12	12	12	13	12	13	12	13	12	13	13	-	13
+6f9e084da0c073c0	Word 실측	4	6	-	-	cached_low	예	0	0	0	0	6	6	6	6	6	6	6	6	6	6	6	6	6	6	6	6	4	3	4
+6fdbcb0e5df37623	Pages	2	2	예	예	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+70539a6c24b2f7c0	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+7168c3b2b6fedf99	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+72696a37328169df	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+72f1c735fb1fc888	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+75edd9084ec9aa98	Word 실측	11	11	예	-	cached_low	예	9	8	0	0	12	12	12	12	12	12	12	12	12	12	12	12	12	12	12	12	11	-	11
+79d8711a86e34c82	Word 실측	75	64	-	-	cached_low	예	23	2	39	3	66	66	66	66	66	66	66	66	71	76	71	76	70	76	70	76	75	75	75
+7eddd8e4884fe195	Word 실측	6	12	-	예	cached_low	예	1	0	8	0	12	12	12	12	12	12	12	12	22	16	22	16	21	15	21	15	6	5	6
+80b2f61a7e712db0	Word 실측	2	2	예	-	cached_low	예	0	0	0	0	4	4	4	4	4	3	4	3	4	4	4	4	3	3	3	3	2	2	2
+80cf667e8f9fc57a	Pages	3	3	예	-	cached_low	예	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-
+8152a6be0e2692d4	Word 실측	16	1	-	-	estimated	-	0	0	0	0	13	13	13	13	13	13	13	13	13	13	13	13	13	13	13	13	2	17	16
+82446fbd40ea6301	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+8260988e5047886a	Pages	3	1	-	-	estimated	-	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-
+8406f1c0cc7f5a9f	Word 실측	6	4	-	-	cached_low	예	2	0	0	0	4	4	4	4	4	4	4	4	6	6	6	6	6	6	6	6	1	7	6
+850810a01fbdc43c	Word 실측	42	38	-	-	cached_low	예	12	2	18	2	38	38	38	38	38	38	38	38	40	40	40	40	40	40	40	40	43	42	42
+85cb35fdf7932714	Word 실측	662	663	-	-	cached	예	484	108	171	9	663	663	663	663	663	663	663	663	663	663	663	663	663	663	663	663	2	-	662
+88556f1dbf9bbb82	Word 실측	28	31	-	예	cached_low	예	14	10	8	6	32	32	32	32	32	32	32	32	34	35	34	35	34	35	34	35	28	-	28
+88db1921ee70ffb9	Word 실측	7	7	예	-	cached	예	0	0	5	0	7	7	7	7	7	7	7	7	7	7	7	7	7	7	7	7	7	7	7
+8941a35510208eef	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+89de609ec1772bb9	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+8a6ee8e99fd4ecd4	Word 실측	26	10	-	-	cached_low	예	0	0	0	0	27	27	25	27	27	27	27	25	27	27	27	27	25	25	25	25	26	-	26
+8d207764b74a7940	Pages	2	2	예	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+8d4f581bb5a39dcc	Word 실측	6	6	예	-	cached_low	예	2	0	2	0	6	6	6	6	6	6	6	6	6	8	6	8	6	8	6	8	6	-	6
+8de00ce0b1edea00	Pages	2	2	예	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+8efd7a9d7e009a58	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+8f5289cf0b50f2cf	Pages	2	2	예	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+923153f545d5df7c	Word 실측	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	1	2	2
+963cce32a7108f33	Word 실측	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	1	-	2
+9769ca0eef2aca3e	Word 실측	2	1	-	-	estimated	-	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	1	2	2
+97fa04b54f35c086	Pages	3	2	-	-	cached	예	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-
+9a535a9efaab9eb1	Pages	6	6	예	-	cached_low	예	2	0	2	0	6	6	6	6	6	6	6	6	7	6	7	6	7	6	7	6	6	-	-
+9b699ede8725000b	Word 실측	9	4	-	-	estimated	-	0	0	0	0	9	9	9	9	9	9	9	9	9	9	9	9	9	9	9	9	9	9	9
+9df5416fd90a06d9	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+9f0668b6bffaaf7f	Pages	9	9	예	-	cached_low	예	5	0	2	0	9	9	9	9	9	9	9	9	9	9	9	9	9	9	9	9	9	-	-
+a0a38a3d00f0b0b1	Pages	3	1	-	-	estimated	-	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-
+a2545f5af0c0970f	Word 실측	443	443	예	-	cached_low	예	408	22	32	0	443	443	443	443	443	443	443	443	443	443	443	443	443	443	443	443	443	-	443
+a30e2b8292a9e46a	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+a57732c3537d9d45	Pages	4	3	-	-	cached_low	예	0	0	0	0	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	-	-
+a87a83f5065bdfab	Pages	11	11	예	-	cached	예	9	2	0	0	11	11	11	11	11	11	11	11	11	11	11	11	11	11	11	11	11	-	-
+a8d093bbda3ac871	-	-	1	-	-	estimated	-	0	0	0	0	6	6	6	6	6	1	6	1	6	6	6	6	1	1	1	1	-	-	-
+a93b5d624f591365	Word 실측	28	19	-	-	cached_low	예	8	4	6	1	19	19	19	19	19	19	19	19	19	27	19	27	19	27	19	27	28	-	28
+a9dbf0ebd813e064	Word 실측	19	20	-	-	cached	예	0	0	7	0	20	20	20	20	20	20	20	20	20	20	20	20	20	20	20	20	19	19	19
+ab1e9a3d59a8d7f5	Word 실측	13	12	-	-	cached_low	예	3	0	3	0	12	12	12	12	12	12	12	12	13	13	13	13	13	13	13	13	13	-	13
+ab781247fbae868b	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+ac37b8846c95447f	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+ae1567e585827f6c	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+ae86f617daeeba25	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+b0878cb800b5d83c	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+b1abd9b0b9f408ca	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+b20242ef890ea86b	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+b2fdc8ba6c613424	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+b4942b5b46139025	Pages	5	5	예	-	cached_low	예	1	0	2	0	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	5	-	-
+b5880dd018a0db0c	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+b5de15e4a6fb00a0	Word 실측	52	41	-	-	cached_low	예	25	4	4	0	51	51	51	51	51	51	51	51	51	51	51	51	51	51	51	51	52	-	52
+b5ef83c02b1d8782	Pages	2	2	예	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+b6f6c7d44b86d097	Word 실측	35	31	-	-	cached_low	예	11	0	9	0	31	31	31	31	31	31	31	31	32	32	32	32	32	32	32	32	35	32	35
+b718caa5122a1b4d	Word 실측	27	26	-	-	cached_low	예	22	1	2	0	26	26	26	26	26	26	26	26	26	27	26	27	26	27	26	27	1	27	27
+b79f219ecd73ea30	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+b82ad3216a6ebc04	-	-	1	-	-	estimated	-	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-	-
+b8f3950d0b66624c	Pages	3	3	예	-	cached_low	예	1	0	0	0	3	3	3	3	3	3	3	3	4	3	4	3	4	3	4	3	3	-	-
+bb62067c9f5cf121	Pages	3	3	예	-	cached	예	0	0	1	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-
+bd665046d19ab2fe	Word 실측	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	1
+c1b3b97207ddf69f	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+c1fe3806ed248787	Word 실측	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	1	-	2
+c2538dfec0d613d2	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+c3bc6a14c7c2a8d9	Word 실측	9	11	-	-	cached_low	예	7	0	0	0	11	11	11	11	11	11	11	11	12	11	12	11	11	11	11	11	12	-	9
+c5d2df19b791aea8	Pages	3	2	-	-	cached_low	예	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	-	-
+c5d9fe0df75a5449	Pages	3	3	예	-	cached_low	예	1	0	0	0	3	3	3	3	3	3	3	3	4	3	4	3	4	3	4	3	3	-	-
+c5fa5b6a59c59491	Word 실측	2	3	-	-	cached	예	0	0	0	0	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	3	2	2	2
+c63f32d2f36e34fe	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+cb8b7087a9613c51	Word 실측	52	49	-	예	cached_low	예	47	5	0	0	49	49	49	49	49	49	49	49	49	53	49	53	49	52	49	52	52	50	52
+cce7f075c67020b9	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+d03d5576fb7eda9a	Pages	5	5	예	-	cached_low	예	1	0	2	0	5	5	5	5	5	5	5	5	10	8	10	8	10	8	10	8	5	-	-
+d16ad0960d4e3666	Word 실측	12	10	-	-	cached_low	예	2	0	6	1	10	10	10	10	10	10	10	10	12	12	12	12	12	12	12	12	12	-	12
+d252130bf1b22600	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+d341b469b034a583	Word 실측	9	2	-	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	7	10	9
+d63eda996cbe13f6	Pages	2	2	예	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+d70ca03f952bfc5c	Word 실측	14	12	-	-	cached_low	예	7	1	3	0	12	12	12	12	12	12	12	12	12	14	12	14	12	14	12	14	14	-	14
+d7bdf2fa9f11b77b	Pages	3	3	예	-	cached_low	예	1	0	0	0	3	3	3	3	3	3	3	3	4	3	4	3	4	3	4	3	3	-	-
+db822096314e52bd	Word 실측	24	3	-	-	cached_low	예	0	0	1	1	23	23	23	23	23	23	22	22	23	23	23	23	22	22	22	22	24	-	24
+dbd695fedd608775	Pages	2	2	예	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+dc388899988415e7	Pages	2	2	예	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+dc73b28993fa8893	Pages	1	1	예	예	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+dd2425f70a8e9fa1	Word 실측	32	33	-	-	cached_low	예	21	0	10	0	33	33	33	33	33	33	33	33	33	33	33	33	33	33	33	33	32	-	32
+dd6db879208a1bfc	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+df3968f8a62828dc	Word 실측	13	11	-	-	cached	예	9	2	0	0	11	11	11	11	11	11	11	11	11	11	11	11	11	11	11	11	13	-	13
+dfc8d05f4aa3ba5e	Word 실측	24	23	-	-	cached_low	예	3	1	18	0	23	23	23	23	23	23	23	23	23	24	23	24	23	24	23	24	24	-	24
+e07c4d6468750e91	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+e230134d9e6783bc	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+e374310fdb53db51	Word 실측	49	21	-	-	cached	예	3	1	0	0	50	50	50	50	50	50	50	50	50	50	50	50	50	50	50	50	6	-	49
+e5d228abc8c92d91	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+eb1eea3a774fdeaf	Word 실측	22	9	-	-	cached	예	7	7	0	0	9	9	9	9	9	9	9	9	9	11	9	9	9	11	9	9	22	32	22
+eb5d873ffed2a68e	Word 실측	3	2	-	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	3	-	3
+eda830930f8f833d	Pages	5	5	예	-	cached_low	예	3	1	0	0	5	5	5	5	5	5	5	5	5	5	5	5	6	5	6	5	5	-	-
+ee29578b85ef26c7	Word 실측	9	2	-	-	cached_low	예	0	0	0	0	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8	9	-	9
+ee9f244b954dd45f	Pages	4	4	예	예	cached	예	2	0	0	0	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	-	-
+efcb80a748ba4be3	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+f12dff0867e3da09	Pages	8	1	-	-	estimated	-	0	0	0	0	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8	8	-	-
+f1dc64d49d4435f4	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+f457e50ccbe747b9	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+f47d36aec7ea24f6	Pages	4	4	예	예	cached	예	2	0	0	0	4	4	4	4	4	4	4	4	5	4	4	4	5	4	5	4	4	-	-
+f53ffa23f5f52583	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+f630daa01d169c3b	Pages	2	2	예	-	cached_low	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-
+f6e3d1e4a6f8c67b	Pages	16	16	예	-	cached	예	12	1	0	0	16	16	16	16	16	16	16	16	17	16	16	16	16	16	16	16	16	-	-
+f75e766484ce5d8f	Word 실측	6	4	-	-	cached_low	예	2	1	0	0	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	4	6	-	6
+f85d001f56a72eab	Word 실측	4	3	-	-	cached_low	예	1	0	0	0	3	3	3	3	3	3	3	3	4	3	4	3	4	4	4	4	4	-	4
+fabd4f669bc1eb1e	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+fd70c4d542b35994	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+fdd29d940a45bd72	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/fixtures/0_level_headers.docx	-	-	7	-	-	cached	예	2	0	0	0	7	7	7	7	7	7	7	7	11	11	7	7	11	11	7	7	-	-	-
+05_external/data/pandoc/fixtures/adjacent_codeblocks.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/already_auto_ident.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/alternate_document_path.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/anchor_header_after_anchor.docx	-	-	2	-	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-	-
+05_external/data/pandoc/fixtures/block_quotes.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/char_styles.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/codeblock.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/comments.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/compact-style-removal.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/cross_reference.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/custom_xml.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/deep_normalize.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/definition_list.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/diagram.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/double_strikeout.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/drop_cap.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/dummy_item_after_list_item.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/dummy_item_after_paragraph.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/empty_field.docx	-	-	2	-	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-	-
+05_external/data/pandoc/fixtures/enumerated_headings.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/field_no_instrText.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/field_no_instrText_codeblock.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/field_tracked_instrText.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/german_styled_lists.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/hanging_indent.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/headers.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/i18n_blocks.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/image_vml.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/image_vml_as_object.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/inline_code.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/inline_formatting.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/inline_images.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/fixtures/instrText_hyperlink.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/link_in_notes.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/link_tooltips.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/links.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/lists-compact.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/lists.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/lists_continuing.docx	-	-	1	-	예	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/lists_level_override.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/lists_restart_8367.docx	-	-	2	-	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-	-
+05_external/data/pandoc/fixtures/lists_restarting.docx	-	-	1	-	예	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/lists_sublist_reset.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/metadata.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/metadata_after_normal.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/nested_anchors_in_header.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/nested_instrText.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/nested_sdt.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/nested_smart_tags.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/normalize.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/notes.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/numbered_header.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/overlapping_targets.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/pageref.docx	-	-	2	-	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-	-
+05_external/data/pandoc/fixtures/relative_indentation_blockquotes.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/sdt_elements.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/sdt_in_footnote.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/special_punctuation.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/table_captions_no_field.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/table_captions_with_field.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/table_gridbefore.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/table_header_rowspan.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/table_one_header_row.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/table_one_row.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/table_variable_width.docx	-	-	2	-	-	estimated	-	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-	-
+05_external/data/pandoc/fixtures/table_with_list_cell.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/tables.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/tabs.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/task_list.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/text_in_shape_format.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/textbox_image.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/textbox_image_duplicate_encoding.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/track_changes_scrubbed_metadata.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/trailing_spaces_in_formatting.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/trim_last_inline.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/unicode.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/unused_anchors.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/fixtures/verbatim_subsuper.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/0_level_headers.docx	-	-	7	-	-	cached	예	2	0	0	0	7	7	7	7	7	7	7	7	11	11	7	7	11	11	7	7	-	-	-
+05_external/data/pandoc/repo/test/docx/adjacent_codeblocks.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/already_auto_ident.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/alternate_document_path.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/anchor_header_after_anchor.docx	-	-	2	-	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-	-
+05_external/data/pandoc/repo/test/docx/block_quotes.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/char_styles.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/codeblock.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/comments.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/comments_warning.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/compact-style-removal.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/cross_reference.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/custom-style-reference.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/custom_xml.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/deep_normalize.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/definition_list.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/diagram.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/double_strikeout.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/drop_cap.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/dummy_item_after_list_item.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/dummy_item_after_paragraph.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/empty_field.docx	-	-	2	-	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-	-
+05_external/data/pandoc/repo/test/docx/enumerated_headings.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/field_no_instrText.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/field_no_instrText_codeblock.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/field_tracked_instrText.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/german-reference.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/german_styled_lists.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/golden/block_quotes.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/codeblock.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/comments.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/csl_bibliography.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/custom_style_no_reference.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/custom_style_preserve.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/custom_style_reference.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/definition_list.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/document-properties-short-desc.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/document-properties.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/headers.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/image.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/inline_code.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/inline_formatting.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/inline_images.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/link_in_notes.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/links.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/lists.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/lists_9994.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/lists_continuing.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/lists_div_bullets.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/lists_multiple_initial.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/lists_restarting.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/mark_math.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/nested_anchors_in_header.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/notes.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/raw-blocks.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/raw-bookmarks.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/table_one_row.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/table_with_list_cell.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/tables-default-widths.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/tables.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/tables_separated_with_rawblock.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/task_list.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/track_changes_deletion.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/track_changes_insertion.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/track_changes_move.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/track_changes_scrubbed_metadata.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/unicode.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/golden/verbatim_subsuper.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/hanging_indent.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/headers.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/i18n_blocks.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/image.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/image_vml.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/image_vml_as_object.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/image_with_textbox_caption.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/inline_code.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/inline_formatting.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/inline_images.docx	Pages	1	1	예	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-
+05_external/data/pandoc/repo/test/docx/instrText_hyperlink.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/link_in_notes.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/link_tooltips.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/links.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/lists-compact.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/lists.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/lists_continuing.docx	-	-	1	-	예	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/lists_level_override.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/lists_restart_8367.docx	-	-	2	-	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-	-
+05_external/data/pandoc/repo/test/docx/lists_restarting.docx	-	-	1	-	예	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/lists_sublist_reset.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/mendeley_citations.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/metadata.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/metadata_after_normal.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/nested_anchors_in_header.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/nested_instrText.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/nested_sdt.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/nested_smart_tags.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/normalize.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/notes.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/ns0-reference.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/numbered_header.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/overlapping_targets.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/pageref.docx	-	-	2	-	-	cached	예	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-	-
+05_external/data/pandoc/repo/test/docx/paragraph_insertion_deletion.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/relative_indentation_blockquotes.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/sdt_elements.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/sdt_in_footnote.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/special_punctuation.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/table_captions_no_field.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/table_captions_with_field.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/table_gridbefore.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/table_header_rowspan.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/table_one_header_row.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/table_one_row.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/table_variable_width.docx	-	-	2	-	-	estimated	-	0	0	0	0	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	2	-	-	-
+05_external/data/pandoc/repo/test/docx/table_with_list_cell.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/tables.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/tabs.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/task_list.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/text_in_shape_format.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/textbox_image.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/textbox_image_duplicate_encoding.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/track_changes_deletion.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/track_changes_edge_spaces.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/track_changes_insertion.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/track_changes_move.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/track_changes_paragraph_mark_in_note.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/track_changes_scrubbed_metadata.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/trailing_spaces_in_formatting.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/trim_last_inline.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/unicode.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/unused_anchors.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/verbatim_subsuper.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/pandoc/repo/test/docx/zotero_citations.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
+05_external/data/witness/witness9_shared_counter.docx	-	-	1	-	-	estimated	-	0	0	0	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	-	-	-
