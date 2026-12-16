@@ -1447,6 +1447,14 @@ def witness_merge(bad: list) -> None:
            칸이다 · 표 800 · 합 1100                                  body[1]
         ㉴ 대조 — ㉮ 에서 병합 선언을 뺀다 → 행 600 · 200 · 200 · 표 1000 ·
            합 1300                                                    body[1]
+        ㉵ 행 셋 — 첫 열 R 문단(200) 셋이 세 행을, 둘째 열 R 문단(200) 둘이
+           두 행을 덮는다(셋째 행의 둘째 열은 보통 칸 문단(200)). 마지막
+           행이 위인 병합부터 더한다 — 둘째 열 병합이 둘째 행을 400 늘리면
+           첫 열 병합이 덮는 행 0 · 400 · 200 의 합이 그 내용 600 과 같다 →
+           표 600 · 합 900                                            없음
+
+    ㉵ 는 모자란 몫을 더하는 차례를 본다 — 차례를 뒤집으면 첫 열 병합이 셋째
+    행을 600 으로 늘린 뒤 둘째 열 병합이 둘째 행을 400 늘려 표가 1000 이다.
     """
     size = {"rPr/sz": ir0.Prop(attrs=(("val", "20"),))}
     page = (ir0.Section(page=(ir0.Length(12000, "twip"),
@@ -1463,11 +1471,12 @@ def witness_merge(bad: list) -> None:
         return ir0.Cell(blocks=tuple(para(line, text) for _ in range(count)),
                         v_merge=merge)
 
-    def row(first, exact=0):
+    def row(first, exact=0, second=None):
         props = ({"trPr/trHeight": ir0.Prop(attrs=(("hRule", "exact"),
                                                    ("val", str(exact))))}
                  if exact else {})
-        return ir0.Row(cells=(first, cell("", 1)), props=props)
+        return ir0.Row(cells=(first, second if second is not None
+                              else cell("", 1)), props=props)
 
     def made(rows):
         table = ir0.Table(grid=columns, rows=rows)
@@ -1489,7 +1498,9 @@ def witness_merge(bad: list) -> None:
                     row(cell("continue", 1, 400, ""))), []),
             ("㉳", (row(cell("continue", 4)),), ["body[1]"]),
             ("㉴", (row(cell("", 3)), row(cell("", 1, text="")),
-                    row(cell("", 1, text=""))), ["body[1]"])):
+                    row(cell("", 1, text=""))), ["body[1]"]),
+            ("㉵", (row(three, second=cell("restart", 2)),
+                    row(blank, second=blank), row(blank)), [])):
         got = made(rows)
         if got != want:
             bad.append("증인 병합%s — 추정 경계 %s (기대 %s). **세로 병합 칸은 "
