@@ -2630,15 +2630,17 @@ def probe_unlabeled() -> List[str]:
     return []
 
 
-# ── 합성 증인 ㉘ — **`\text{}` 안에는 수식 명령을 넣지 않는다** (F-142) ────────
+# ── 합성 증인 ㉘ — **`\text{}` 안에는 수식 명령을 넣지 않는다** (F-142 · D-171) ──
 #
 # 정체 런(`m:nor` · `m:sty=p`)의 글이 `\text{…}` 로 나가면 그 안은 글 모드다.
-# 넣는 글자는 원문 글자에 특수 글자 막음(`\%` · `\_` · `\{` …)만 한 것이고 기호
-# 표(`×` → `\times`)를 쓰지 않는다 — `\times` 는 수식 모드 명령이라 글 모드
-# 안에서 KaTeX 가 오류를 낸다. `\mathrm{…}` 갈래와 맨 런(선언 없는 런 — 수식
-# 모드)은 그대로다. 넣는 글자와 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+# `\times` 같은 기호 명령은 수식 모드에만 있어 글 모드 안에서 KaTeX 가 오류를
+# 낸다(F-142). `×` 를 그대로 두는 것도 틀렸다 — 글 모드에 없는 글자라 KaTeX
+# 엄격 모드 · pdflatex 에서 깨진다(D-171). 기호 표의 글자는 `\text{}` 를 닫고 그
+# 명령으로 낸 뒤 남은 글자로 다시 연다. 특수 글자는 글 모드로 막는다(`\%`).
+# `\mathrm{…}` 갈래와 맨 런(선언 없는 런 — 수식 모드)은 그대로다. 넣는 글자와
+# 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
 #
-#     정체(`m:nor`) `검사 수 × 단가`   → `$\text{검사 수 × 단가}$`
+#     정체(`m:nor`) `검사 수 × 단가`   → `$\text{검사 수} \times \text{단가}$`
 #     정체(`m:nor`) `비율 %`           → `$\text{비율 \%}$` (막음은 그대로)
 #     정체(`m:nor`) `eq`               → `$\mathrm{eq}$` (그대로)
 #     맨 런 `a×b`                      → `$a\times b$` (그대로)
@@ -2649,7 +2651,7 @@ PLAIN_IN = (("글 ", True, "검사 수 × 단가"),
             ("맨 런 ", False, "a×b"))
 PLAIN_OUT = (
     "머리 문단이다. 이 문서는 보통 텍스트 런과 맨 런의 수식을 담는다.",
-    "글 $\\text{검사 수 × 단가}$ 뒤 글자.",
+    "글 $\\text{검사 수} \\times \\text{단가}$ 뒤 글자.",
     "막음 $\\text{비율 \\%}$ 뒤 글자.",
     "기호 $\\mathrm{eq}$ 뒤 글자.",
     "맨 런 $a\\times b$ 뒤 글자.",
@@ -2657,8 +2659,9 @@ PLAIN_OUT = (
 
 
 def probe_plain_text() -> List[str]:
-    """합성 증인 ㉘. **정체 런의 `\\text{…}` 안에 원문 글자를 넣는가** (F-142)
-    — 막음은 그대로인가 · `\\mathrm{…}` 갈래와 맨 런은 그대로인가."""
+    """합성 증인 ㉘. **정체 런의 `×` 가 `\\text{…}` 밖의 `\\times` 인가**
+    (F-142 · D-171) — 막음은 그대로인가 · `\\mathrm{…}` 갈래와 맨 런은
+    그대로인가."""
     body = _w_para(PLAIN_HEAD) + "".join(
         "<w:p>%s%s%s</w:p>" % (
             _w_run(lead),
@@ -2751,6 +2754,151 @@ def probe_indent() -> List[str]:
     return []
 
 
+# ── 합성 증인 ㉛ — **`\text{}` 안에는 글 모드 글자만** (D-171) ───────────────────
+#
+# 정체 런의 글은 글자를 차례로 보며 낸다. 기호 표(`omml.SYMBOL`)의 글자를 만나면
+# `\text{}` 를 닫고 그 명령으로 낸 뒤 남은 글자로 다시 연다. 기호 바로 앞뒤의
+# 공백은 `\text{}` 밖이고(수식 모드가 간격을 준다) 비게 된 `\text{}` 는 내지
+# 않는다 — 조각 사이는 공백 하나다. LaTeX 특수 글자는 글 모드로 막는다(`\` ·
+# `&` · `~` · `^` 는 `\textbackslash{}` · `\&` · `\textasciitilde{}` ·
+# `\textasciicircum{}`). 표에도 없고 글 모드에도 없는 글자(`※`)는 규칙을 정하지
+# 않았다 — 그대로 안에 둔다. 두 정체 선언(`m:nor` · `m:sty=p`)이 같다. 넣는
+# 글자와 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+#
+#     `m:nor` `불량률 ≤ 기준`  → `$\text{불량률} \leq \text{기준}$`
+#     `m:nor` `반지름 ρ`       → `$\text{반지름} \rho$`
+#     `m:nor` `섭씨 30°`       → `$\text{섭씨 30} ^{\circ}$`
+#     `m:nor` `특수 \ % $ & # _ { } ~ ^`
+#         → `$\text{특수 \textbackslash{} \% \$ \& \# \_ \{ \} \textasciitilde{} \textasciicircum{}}$`
+#     `m:nor` `× 단가 ×`       → `$\times \text{단가} \times$`
+#     `m:nor` `※ 비고`         → `$\text{※ 비고}$`
+#     `m:sty=p` `값 ± 오차`    → `$\text{값} \pm \text{오차}$`
+#
+# 상시 조항 D-171(`_d171`)이 쓰는 셈(`_text_commands`)도 글자로 준 수식에 대고
+# 본다 — 잡아야 하는 것 하나와 잡지 말아야 하는 것 하나다.
+#
+#     `\text{검사 수 \times 단가}`                → `\times`
+#     `\text{특수 \textbackslash{} \%} \times x`  → 없음 (막음 꼴 · `\text` 밖)
+TMODE_HEAD = "머리 문단이다. 이 문서는 보통 텍스트 런에 글 모드 밖 글자를 담는다."
+TMODE_IN = (("작거나 같음 ", "nor", "불량률 ≤ 기준"),
+            ("그리스 ", "nor", "반지름 ρ"),
+            ("도 ", "nor", "섭씨 30°"),
+            ("특수 ", "nor", "특수 \\ % $ & # _ { } ~ ^"),
+            ("앞뒤 ", "nor", "× 단가 ×"),
+            ("표에 없음 ", "nor", "※ 비고"),
+            ("바로 선 ", "p", "값 ± 오차"))
+TMODE_OUT = (
+    "머리 문단이다. 이 문서는 보통 텍스트 런에 글 모드 밖 글자를 담는다.",
+    "작거나 같음 $\\text{불량률} \\leq \\text{기준}$ 뒤 글자.",
+    "그리스 $\\text{반지름} \\rho$ 뒤 글자.",
+    "도 $\\text{섭씨 30} ^{\\circ}$ 뒤 글자.",
+    "특수 $\\text{특수 \\textbackslash{} \\% \\$ \\& \\# \\_ \\{ \\} "
+    "\\textasciitilde{} \\textasciicircum{}}$ 뒤 글자.",
+    "앞뒤 $\\times \\text{단가} \\times$ 뒤 글자.",
+    "표에 없음 $\\text{※ 비고}$ 뒤 글자.",
+    "바로 선 $\\text{값} \\pm \\text{오차}$ 뒤 글자.",
+)
+TMODE_SCAN = (("\\text{검사 수 \\times 단가}", ("\\times",)),
+              ("\\text{특수 \\textbackslash{} \\%} \\times x", ()))
+_PLAIN_RPR = {"nor": "<m:rPr><m:nor/></m:rPr>",
+              "p": '<m:rPr><m:sty m:val="p"/></m:rPr>'}
+
+
+def _xml(text: str) -> str:
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def probe_text_mode() -> List[str]:
+    """합성 증인 ㉛. **정체 런의 `\\text{…}` 안에 글 모드 글자만 두는가**
+    (D-171) — 기호는 닫고 명령으로 · 특수 글자 열은 막음 · 끝 공백은 밖 · 빈
+    묶음 없음 · `※` 는 그대로 · 상시 조항의 셈."""
+    bad = []
+    for tex, want in TMODE_SCAN:
+        got = tuple(_text_commands(tex))
+        if got != want:
+            bad.append("합성㉛ — `%s` 의 글 모드 수식 명령이 %s 다 (기대 %s)"
+                       % (tex, list(got), list(want)))
+    body = _w_para(TMODE_HEAD) + "".join(
+        "<w:p>%s%s%s</w:p>" % (
+            _w_run(lead),
+            _w_math("<m:r>%s<m:t>%s</m:t></m:r>"
+                    % (_PLAIN_RPR[kind], _xml(text))),
+            _w_run("뒤 글자."))
+        for lead, kind, text in TMODE_IN)
+    got = _body_lines(_witness_zip("text_mode.docx", body))
+    if got != TMODE_OUT:
+        bad.append("합성㉛ — 본문 줄이 %s 다 (기대 %s)"
+                   % (list(got), list(TMODE_OUT)))
+    return bad
+
+
+# ── D-171 — **출력 수식의 `\text{…}` 안에 수식 명령이 없다** ─────────────────────
+#
+# 글 모드 안의 수식 명령(`\times` …)은 KaTeX 가 오류를 내고 MathJax 는 글자로
+# 찍는다 (F-142). E 가 낸 수식의 자리만 본다 — 수식 규칙 둘에 표 글자를 달고
+# 다시 찍어 그 사이를 읽는다(`emitted._marked` 와 같은 꼴). 표를 지운 글이
+# 출력과 다르면 그것도 위반이다. 글 모드 막음 꼴(`\textbackslash` ·
+# `\textasciitilde` · `\textasciicircum`)은 명령으로 세지 않는다. 막음
+# `\%` · `\{` … 는 명령이 아니다.
+_TEX_OPEN, _TEX_CLOSE = chr(0xFDD1), chr(0xFDD2)
+_TEX_SPAN = re.compile("%s(.*?)%s" % (_TEX_OPEN, _TEX_CLOSE), re.S)
+_TEXT_GROUP = re.compile(r"\\text(?![A-Za-z])\{")
+_TEXT_WORD = re.compile(r"\\([A-Za-z]+)")
+_TEXT_SAFE = ("textbackslash", "textasciitilde", "textasciicircum")
+
+
+def _text_commands(tex: str) -> List[str]:
+    """`tex` 의 `\\text{…}` 안 수식 명령 — 글 모드 막음 꼴은 뺀다."""
+    out = []
+    end = -1
+    for found in _TEXT_GROUP.finditer(tex):
+        if found.start() < end:
+            continue                    # 앞 묶음 안 — 앞 묶음이 센다
+        depth, k = 1, found.end()
+        while k < len(tex) and depth:
+            word = _TEXT_WORD.match(tex, k)
+            if word:
+                if word.group(1) not in _TEXT_SAFE:
+                    out.append(word.group(0))
+                k = word.end()
+            elif tex[k] == "\\":
+                k += 2                  # 막음 `\%` · `\{` …
+            else:
+                depth += {"{": 1, "}": -1}.get(tex[k], 0)
+                k += 1
+        end = k
+    return out
+
+
+def _render(doc, out) -> str:
+    done = materialize.apply(out.refined, out.tables, walk.tables(doc),
+                             pages=out.pages1)
+    return emit.render(doc, out, done).markdown
+
+
+def _d171(doc, out) -> str:
+    """D-171 — 출력 수식의 `\\text{…}` 안에 수식 명령이 없다 (F-142)."""
+    plain = _render(doc, out)
+    inline = emit._INLINE[ir2.MathInline]
+    block = emit._BLOCK[ir2.MathBlock]
+    emit._INLINE[ir2.MathInline] = (
+        lambda node, cell: _TEX_OPEN + inline(node, cell) + _TEX_CLOSE)
+    emit._BLOCK[ir2.MathBlock] = (
+        lambda node: _TEX_OPEN + block(node) + _TEX_CLOSE)
+    try:
+        marked = _render(doc, out)
+    finally:
+        emit._INLINE[ir2.MathInline] = inline
+        emit._BLOCK[ir2.MathBlock] = block
+    if marked.replace(_TEX_OPEN, "").replace(_TEX_CLOSE, "") != plain:
+        return "수식에 표를 단 출력이 출력과 다르다"
+    bad = [command for tex in _TEX_SPAN.findall(marked)
+           for command in _text_commands(tex)]
+    if not bad:
+        return ""
+    return "`\\text{…}` 안 수식 명령 %d개 %s" % (len(bad), bad[:3])
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -2816,7 +2964,8 @@ def _r1_middle(doc, out) -> str:
 _INVARIANTS = (("I1\u2032 텍스트 보존 + σ", _i1), ("I2 라벨 하나", _i2),
                ("I3 선언 불변", _i3), ("I4 추적성", _i4),
                ("I6 문서 문법", _i6),
-               ("R1 사이에서 표를 나누는 것은 r1_split 뿐", _r1_middle))
+               ("R1 사이에서 표를 나누는 것은 r1_split 뿐", _r1_middle),
+               ("D-171 출력 수식의 `\\text{…}` 안에 수식 명령이 없다", _d171))
 
 # ── 알려진 실패 ─────────────────────────────────────────────────────
 #
@@ -3369,8 +3518,8 @@ def main(argv=()) -> int:
         for line in note:
             print("   %s" % line)
         return 1
-    print("합성 증인 ㉘ 통과 — 정체 런의 `\\text{…}` 안은 원문 글자에 막음만"
-          "(`×` 그대로 · `\\%`) · `\\mathrm{…}` 갈래와 맨 런의 `\\times` 는 그대로")
+    print("합성 증인 ㉘ 통과 — 정체 런의 `×` 는 `\\text{…}` 를 닫고 `\\times` · "
+          "막음 `\\%` · `\\mathrm{…}` 갈래와 맨 런의 `\\times` 는 그대로")
     note = probe_bare_words()
     if note:
         print()
@@ -3390,6 +3539,17 @@ def main(argv=()) -> int:
         return 1
     print("합성 증인 ㉚ 통과 — 본문 최빈값보다 크게 들여 쓴 문단은 보통 문단 · "
           "Quote 스타일 문단만 인용")
+    note = probe_text_mode()
+    if note:
+        print()
+        print("── 합성 증인 ㉛ (`\\text{…}` 안은 글 모드 글자만 · D-171) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ㉛ 통과 — 정체 런의 기호 표 글자는 `\\text{}` 를 닫고 그 "
+          "명령(`\\leq` · `\\rho` · `^{\\circ}` · `\\times` · `\\pm`) · 특수 "
+          "글자 열은 글 모드 막음 · 끝 공백은 밖 · 빈 묶음 없음 · `※` 그대로 · "
+          "상시 조항의 셈")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")
