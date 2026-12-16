@@ -3702,3 +3702,16 @@ D1 은 `parse._num_defs` 에 ECMA 길(`w:styleLink`)을 **메모리에서만** �
 증인 셋(oddPage · 쪽 높이 2.5배 표 · 마지막 범위 표지 앞 빈 쪽)이 어긋나면 rc 1. 경로를
 받은 그대로 찍으므로 저장소 밖 문서의 결과는 저장소에 넣지 않는다(D-26).
 
+---
+
+## 2026-12-16 · Q-59c A4 — `a1_cellnum.py` · `f21_split.py` 머리말의 옛 `emit._…` 이름 (독스트링만)
+
+| 파일 | 줄 | sha256 | 바꾼 것 |
+|---|---:|---|---|
+| `a1_cellnum.py` | 161 | `55eea93128c4cbf5c8370200b7523b66ce23d08ff833702752e65e0f1385c79f` | 머리말 — `emit._cell_text` 를 "이 도구를 쓸 때"의 이름으로 적고(그때 `DN` 라벨을 읽지 않았다 · F-35) 지금 자리 `lower._cell_text`(Q-90c)와 칸 안 번호를 내는 `lower._cell_mark` 를 적었다 |
+| `f21_split.py` | 232 | `f46e5be80a32ed9f77be43cf8ee52735d213ec5662215a63c5dc9b69daad0d7d` | 머리말 — `emit._segment` → `lower._segment`(Q-90c 전 `emit._segment`) |
+
+줄은 `tools_audit.py --rows a1_cellnum f21_split` 의 출력이다. **독스트링만 바뀌었다** —
+독스트링을 뺀 AST 가 앞 판(`dad7755`)과 같다. 측정 논리와 결과 파일은 그대로다.
+`f21_split.py` 머리말의 `materialize.py:488`(`_plan` 의 자리 — 지금 519행)도 낡았으나
+이 과업의 범위(옛 `emit._…` 이름)가 아니어서 고치지 않았다.
