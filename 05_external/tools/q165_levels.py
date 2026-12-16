@@ -920,7 +920,7 @@ def report(argv) -> int:
             emit_line(("    " + one).rstrip())
         emit_line("")
 
-    # ── 1. 454경로 ──
+    # ── 1. 목록 전체 ──
     tally = _Tally()
     totals = collections.Counter()
     changed_docs = {name: [] for name in COMPARED}
@@ -1141,7 +1141,7 @@ def report(argv) -> int:
                 kind, name, " | ".join(str(x) for x in sums), having))
     emit_line("")
 
-    # ── 4. Q-164 의 54문단 ──
+    # ── 4. Q-164 의 판정이 바뀐 문단 ──
     old = dumps["old"][1]
     mine = {}
     for path in paths:
