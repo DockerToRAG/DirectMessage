@@ -440,9 +440,9 @@ def witness():
 # ── 합성 증인 — **E 가 낸 수식 · 인용 표지만 걷어낸다** (F-46 M1 · M4 · Q-50) ──
 #
 # 문단 넷 — 머리 문단 · 달러 금액 둘 사이에 진짜 수식 하나가 든 문단 · 줄바꿈
-# 뒤가 글자 `>` 로 시작하는 문단 · 들여 써 인용이 된 문단(줄바꿈 셋 — 빈 줄
-# 하나 · 글자 `>` 로 시작하는 줄 하나). 견줄 값은 **손으로 적는다** — 제품
-# 출력에 기대지 않는다 (AGENTS.md §6-5).
+# 뒤가 글자 `>` 로 시작하는 문단 · Quote 스타일로 인용이 된 문단(줄바꿈 셋 —
+# 빈 줄 하나 · 글자 `>` 로 시작하는 줄 하나 · 인용은 선언만 — D-169). 견줄
+# 값은 **손으로 적는다** — 제품 출력에 기대지 않는다 (AGENTS.md §6-5).
 #
 #     잎          달러 금액과 그 사이 글자가 남는다
 #     출력 줄      E 는 글자 속 `$` 와 줄바꿈 뒤 `>` 를 피하지 않는다 — 수식 ·
@@ -473,7 +473,7 @@ def _marks_docx() -> str:
             % (_w_run("값은 $5 이고 "), _w_run(" 다음은 $10 이다."))
             + "<w:p>%s%s%s</w:p>" % (_w_run("앞 줄"), br,
                                      _w_run("&gt; 뒷 줄"))
-            + '<w:p><w:pPr><w:ind w:left="720"/></w:pPr>%s</w:p>'
+            + '<w:p><w:pPr><w:pStyle w:val="Quote"/></w:pPr>%s</w:p>'
             % (_w_run("인용 첫 줄") + br + br + _w_run("인용 둘째 줄") + br
                + _w_run("&gt; 인용 속 글자")))
     files = (
@@ -486,6 +486,9 @@ def _marks_docx() -> str:
          'package/2006/relationships"><Relationship Id="rId1" Type="%s'
          'officeDocument" Target="word/document.xml"/></Relationships>'
          % _REL),
+        ("word/styles.xml",
+         head + '<w:styles xmlns:w="%s"><w:style w:styleId="Quote">'
+         '<w:name w:val="Quote"/></w:style></w:styles>' % _W),
         ("word/document.xml",
          head + '<w:document xmlns:w="%s" xmlns:m="%s"><w:body>%s</w:body>'
          '</w:document>' % (_W, _M, body)),

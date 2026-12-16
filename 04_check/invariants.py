@@ -750,8 +750,8 @@ def probe_lead() -> List[str]:
 #     글자 `*` 를 세면          →  `> x*;`     (글자 `*` 0번)
 #
 # 이 손실은 글자 보존 검사가 못 본다 — I8 은 `*` 를 벗기고 견준다 (F-82).
-# 본문 문단에 왼쪽 들여쓰기를 두어 인용으로 만든다 (DQ — 본문 최빈값보다
-# 크다). 넣는 글자와 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+# 본문 문단에 Quote 스타일을 선언해 인용으로 만든다 (DQ — 인용은 선언만 ·
+# D-169). 넣는 글자와 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
 STARS_HEAD = "머리 문단이다. 이 문서는 기울임 뒤에 글자 별표가 오는 인용 줄을 담는다."
 STARS_RUNS = (("x", True), (";*", False))      # (글자, 기울임)
 STARS_OUT = ("머리 문단이다. 이 문서는 기울임 뒤에 글자 별표가 오는 인용 줄을 담는다.",
@@ -759,19 +759,20 @@ STARS_OUT = ("머리 문단이다. 이 문서는 기울임 뒤에 글자 별표�
 
 
 def _stars_doc() -> str:
-    """증인 ④ 의 `.docx` — 머리 문단 하나와 **들여 쓴** 문단 하나."""
+    """증인 ④ 의 `.docx` — 머리 문단 하나와 **Quote 스타일** 문단 하나."""
     runs = "".join(
         '<w:r>%s<w:t xml:space="preserve">%s</w:t></w:r>'
         % ("<w:rPr><w:i/></w:rPr>" if italic else "", text)
         for text, italic in STARS_RUNS)
     body = ('<w:p><w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
             % STARS_HEAD
-            + '<w:p><w:pPr><w:ind w:left="800"/></w:pPr>%s</w:p>' % runs)
+            + '<w:p><w:pPr><w:pStyle w:val="Quote"/></w:pPr>%s</w:p>' % runs)
     where = _scratch()
     path = os.path.join(where, "stars.docx")
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("[Content_Types].xml", EMIT_TYPES)
         zf.writestr("_rels/.rels", EMIT_RELS)
+        zf.writestr("word/styles.xml", QUOTE_STYLES)
         zf.writestr("word/document.xml", EMIT_HEAD + body + EMIT_TAIL)
     return path
 
@@ -2714,6 +2715,42 @@ def probe_bare_words() -> List[str]:
     return []
 
 
+# ── 합성 증인 ㉚ — **인용은 선언만** (D-169) ──────────────────────────────────
+#
+# DQ 는 문단 스타일이 Quote 인 문단에만 인용 라벨을 단다. 왼쪽 들여쓰기가 본문
+# 최빈값보다 큰 문단을 인용으로 보던 갈래는 없앴다 — 들여쓰기는 인용이라는
+# 뜻을 말하지 않으므로 그 문단은 보통 문단이다. 머리 문단과 Quote 문단은
+# 들여쓰지 않아 본문 최빈값이 0 이고, 가운데 문단만 그보다 크게 들여 쓴다.
+# 넣는 글자와 기댓값을 **따로 글자로 적는다** (AGENTS.md §6-5).
+#
+#     들여쓰기 없음                  → 그대로
+#     왼쪽 들여쓰기 800 · 스타일 없음 → 그대로 (`>` 없음)
+#     Quote 스타일                   → `> …`
+INDENT_IN = ("머리 문단이다. 이 문서는 들여 쓴 문단과 Quote 스타일 문단을 담는다.",
+             "들여 쓴 문단이다.",
+             "Quote 스타일 문단이다.")
+INDENT_OUT = (
+    "머리 문단이다. 이 문서는 들여 쓴 문단과 Quote 스타일 문단을 담는다.",
+    "들여 쓴 문단이다.",
+    "> Quote 스타일 문단이다.",
+)
+
+
+def probe_indent() -> List[str]:
+    """합성 증인 ㉚. **들여 쓴 문단은 보통 문단이고 Quote 스타일 문단만
+    인용인가** (D-169)."""
+    head, indented, quoted = INDENT_IN
+    body = (_w_para(head)
+            + '<w:p><w:pPr><w:ind w:left="800"/></w:pPr><w:r>'
+            + '<w:t xml:space="preserve">%s</w:t></w:r></w:p>' % indented
+            + _w_styled(quoted, "Quote"))
+    got = _body_lines(_witness_zip("indent.docx", body, QUOTE_STYLES))
+    if got != INDENT_OUT:
+        return ["합성㉚ — 본문 줄이 %s 다 (기대 %s)"
+                % (list(got), list(INDENT_OUT))]
+    return []
+
+
 def _r1_middle(doc, out) -> str:
     """**사이의 전폭 행은 꺼내지도 버리지도 않는다** (D-48). 사이에서 표를
     나누는 것은 `r1_split` 뿐이다 (D-130) — 이 검사는 그것을 보지 않는다.
@@ -3344,6 +3381,15 @@ def main(argv=()) -> int:
     print("합성 증인 ㉙ 통과 — 맨 런의 글 낱말 사이가 공백뿐이면 "
           "`\\text{불량 수}` 하나 · 연산자가 끼면 끊음 · 끝의 공백은 밖 · "
           "한 낱말은 그대로")
+    note = probe_indent()
+    if note:
+        print()
+        print("── 합성 증인 ㉚ (인용은 선언만 · D-169) — 어긋남 ──")
+        for line in note:
+            print("   %s" % line)
+        return 1
+    print("합성 증인 ㉚ 통과 — 본문 최빈값보다 크게 들여 쓴 문단은 보통 문단 · "
+          "Quote 스타일 문단만 인용")
 
     print()
     print("── Diagnostic — 보고. 종료코드에 영향 없음 ──")

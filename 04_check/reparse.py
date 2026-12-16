@@ -1786,11 +1786,17 @@ PARENS = (
      "[링크](https://example.com/a)"),
 )
 
-# 인용 가드 (F-79 순서). 넣는 글자와 기댓값을 **따로 글자로 적는다**
+# 인용 가드 (F-79 순서). 넣는 글자와 기댓값을 **따로 글자로 적는다**.
+# 인용 줄은 Quote 스타일로 만든다 — 인용은 선언만이다 (D-169)
 GUARD_HEAD = "머리 문단이다. 이 문서는 별표와 공백으로만 된 인용 줄을 담는다."
 GUARD_LINE = "* * * *"
 GUARD_OUT = ("머리 문단이다. 이 문서는 별표와 공백으로만 된 인용 줄을 담는다.",
              "> \\* * * *")
+_GUARD_STYLES = (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles '
+    'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+    '<w:style w:styleId="Quote"><w:name w:val="Quote"/></w:style>'
+    '</w:styles>')
 _PACKAGE = (
     ("[Content_Types].xml",
      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns='
@@ -1809,9 +1815,9 @@ _PACKAGE = (
 
 
 def _guard_docx() -> str:
-    """머리 문단 하나와 **들여 쓴**(인용이 되는) 문단 하나. 저장소 밖에 쓴다."""
+    """머리 문단 하나와 **Quote 스타일**(인용이 되는) 문단 하나. 저장소 밖에 쓴다."""
     body = ('<w:p><w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
-            '<w:p><w:pPr><w:ind w:left="800"/></w:pPr><w:r>'
+            '<w:p><w:pPr><w:pStyle w:val="Quote"/></w:pPr><w:r>'
             '<w:t xml:space="preserve">%s</w:t></w:r></w:p>'
             % (GUARD_HEAD, GUARD_LINE))
     where = _scratch()
@@ -1819,6 +1825,7 @@ def _guard_docx() -> str:
     with zipfile.ZipFile(path, "w") as handle:
         for name, data in _PACKAGE:
             handle.writestr(name, data)
+        handle.writestr("word/styles.xml", _GUARD_STYLES)
         handle.writestr(
             "word/document.xml",
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
