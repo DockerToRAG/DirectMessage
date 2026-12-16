@@ -81,7 +81,20 @@ F-80(지금 출력의 비정준 꼴 장부) · F-83.
 
 인용 줄은 **벗긴 뒤** 줄 머리를 피한다. 글자로만 된 인용 줄 `* * * *` 가
 강조로 오인돼 걷히면 글자 둘이 사라진다. `.docx` 하나를 만들어 제품 전체로
-돌리고 그 줄이 `> \* * * *` 로 나가는지, 그리고 그 문서가 왕복하는지 본다.
+돌리고 그 줄이 `> \* \* \* \*` 로 나가는지(D-170 — 글자 `*` 는 자리와 상관없이
+막는다), 그리고 그 문서가 왕복하는지 본다.
+
+## 본문 막음과 표 칸 수식의 막대 (D-170 · F-133)
+
+E 는 수식 · 코드 · 링크와 그림의 주소 밖 글자의 `$` · `*` · `_` 를 늘 `\` 로
+막는다 (D-170). G 는 CommonMark 의 역슬래시 이스케이프대로 그 셋을 글자로
+되읽는다 — 따로 할 일이 없다. 표 칸 안 수식의 막대는 E 가 `\vert` · `\Vert` 로
+찍는다 (F-131). 정확한 역은 없다 — `\left| x` 와 `A|B` 가 모두 "`\vert` + 공백 +
+글자" 가 된다. 그래서 **표 칸의 수식에만** IR₂ 쪽과 되읽은 쪽에 같은 정규형을
+건다(`_unbar`) — 막대 표기를 `|` · `\|` 로 되돌리고 막대 바로 뒤의 공백을
+지운다. 수식 모드에서 그 공백은 뜻이 없다. `\text{…}` 안은 건드리지 않는다.
+이 정규형 때문에 **표 칸 수식에서 막대 뒤 공백의 차이는 이 검사가 보지
+못한다**. 붙은 명령(`\vertx`)은 다른 명령 이름이라 그대로 어긋난다.
 
 ## 절 트리 — **출력을 다시 읽은 절 트리 = IR₁ 절 트리** (D-132 · Q-92)
 
@@ -166,8 +179,7 @@ def _scratch() -> str:
 # 과업이 한다 — 늘리지 않는다
 BASE = {
     "순서 표지의 앞 0": 2,
-    "강조 표지의 짝": 2,
-    "글자 표지 오독": 2,
+    "강조 표지의 짝": 1,
     "목록 안 표지 바뀜": 5,
     "이웃 목록 합침": 5,
 }
@@ -461,11 +473,12 @@ def _blocks(lines, labels=frozenset()):
                 while (j < n and not _blank(lines[j][0])
                        and not _starts(lines[j][0], True)):
                     cells = (_cells(lines[j][0]) + [""] * len(head))
-                    rows.append(tuple(_inlines(x, labels)
+                    rows.append(tuple(_unbar(_inlines(x, labels))
                                       for x in cells[:len(head)]))
                     j += 1
                 out.append(("Table", tuple(_align(x) for x in marks),
-                            tuple(_inlines(x, labels) for x in head),
+                            tuple(_unbar(_inlines(x, labels))
+                                  for x in head),
                             tuple(rows)))
                 i = j
                 continue
@@ -921,6 +934,49 @@ def _finish(seq):
     return tuple(out)
 
 
+# LaTeX 낱말 — 명령(`\` + 영문자 열) · 제어 기호(`\` + 글자 하나) · 글자 하나
+_TEX = re.compile(r"\\[A-Za-z]+|\\.|.", re.S)
+
+
+def _bars_back(tex: str) -> str:
+    """표 칸 수식의 막대 정규형 (F-133) — 머리말 "본문 막음과 표 칸 수식의 막대".
+
+    `\\vert` · `|` 는 `|`, `\\Vert` · `\\|` 는 `\\|` 로 두고 막대 바로 뒤의 공백을
+    지운다. `\\text{…}` 안은 그대로다.
+    """
+    tokens = _TEX.findall(tex)
+    out = []
+    depth = 0
+    k = 0
+    while k < len(tokens):
+        token = tokens[k]
+        if depth:
+            depth += {"{": 1, "}": -1}.get(token, 0)
+        elif token == "{" and out and out[-1] == "\\text":
+            depth = 1
+        elif token in ("|", "\\vert", "\\|", "\\Vert"):
+            token = "|" if token in ("|", "\\vert") else "\\|"
+            while k + 1 < len(tokens) and tokens[k + 1] == " ":
+                k += 1
+        out.append(token)
+        k += 1
+    return "".join(out)
+
+
+def _unbar(seq):
+    """인라인 모양 열의 수식에 `_bars_back` 을 건다 — **표 칸**의 양쪽이 쓴다."""
+    out = []
+    for node in seq:
+        if node[0] == "Math":
+            node = ("Math", _bars_back(node[1]), node[2])
+        elif node[0] in ("Emph", "Strong", "Del"):
+            node = (node[0], _unbar(node[1]))
+        elif node[0] == "Link":
+            node = ("Link", node[1], _unbar(node[2]))
+        out.append(node)
+    return tuple(out)
+
+
 # ── G — 문서 ────────────────────────────────────────────────────────────
 
 
@@ -1005,8 +1061,10 @@ def shape_block(node):
         return ("List", tuple(_shape_entry(x) for x in node.items))
     if isinstance(node, ir2.Table):
         return ("Table", tuple(node.align),
-                tuple(shape_inlines(c.inlines) for c in node.head.cells),
-                tuple(tuple(shape_inlines(c.inlines) for c in row.cells)
+                tuple(_unbar(shape_inlines(c.inlines))
+                      for c in node.head.cells),
+                tuple(tuple(_unbar(shape_inlines(c.inlines))
+                            for c in row.cells)
                       for row in node.rows))
     if isinstance(node, ir2.UnloweredGlue):
         return ("UnloweredGlue", tuple(shape_block(b) for b in node.blocks))
@@ -1621,7 +1679,8 @@ WITNESSES = (
      {"줄바꿈 뒤 빈 줄": 1}),
     ("줄 머리 ##", _doc(_P(inlines=(_T(text="## 제목 아님"),))),
      {"줄 머리 ##": 1}),
-    ("줄 머리 그 밖 표지", _doc(_P(inlines=(_T(text="____"),))),
+    # 가로줄 `----` — 글자 `_` · `*` 의 가로줄은 E 가 막으므로(D-170) `-` 로 든다
+    ("줄 머리 그 밖 표지", _doc(_P(inlines=(_T(text="----"),))),
      {"줄 머리 그 밖 표지": 1}),
     ("줄바꿈 뒤 블록 표지", _doc(_P(inlines=(_T(text="위\n- 아래"),))),
      {"줄바꿈 뒤 블록 표지": 1}),
@@ -1786,12 +1845,74 @@ PARENS = (
      "[링크](https://example.com/a)"),
 )
 
+# D-170 — 본문 글자의 `$` · `*` · `_` 는 **E 가** 자리와 상관없이 `\` 로 막는다.
+# 막지 않으면 글자 `$` 가 수식 표지와 짝을 지어 수식으로 읽히고(F-129) `*…*` ·
+# `_…_` 가 강조로 읽힌다. 수식 · 코드 · 링크 주소 · E 가 만드는 표지는 막지
+# 않는다. 표 칸의 `|` 막음은 그대로다. IR₂ 글자 노드는 원문 글자 그대로이고
+# (D-122) 막음은 E 의 표기다. 찍은 글자와 G 의 되읽기를 함께 본다
+_CELL = ir2.Cell
+ESCAPES = (
+    ("D-170 문단 · 글자 `$` 와 수식",
+     _doc(_P(inlines=(_T(text="단가 $120 에 할인율 "),
+                      ir2.MathInline(tex="r=5\\%"),
+                      _T(text=" 를 적용하고 세금 $12")))),
+     "단가 \\$120 에 할인율 $r=5\\%$ 를 적용하고 세금 \\$12"),
+    ("D-170 문단 · `*` `_`",
+     _doc(_P(inlines=(_T(text="*별표*와 _밑줄_ 은 글자"),))),
+     "\\*별표\\*와 \\_밑줄\\_ 은 글자"),
+    ("D-170 줄 머리 `*`", _doc(_P(inlines=(_T(text="* 별표로 시작"),))),
+     "\\* 별표로 시작"),
+    ("D-170 제목", _doc(ir2.Heading(level=2, inlines=(_T(text="a*b_c$d"),))),
+     "## a\\*b\\_c\\$d"),
+    ("D-170 목록 항목",
+     _doc(ir2.List(items=(_entry("-", _P(inlines=(_T(text="*항목*"),))),))),
+     "- \\*항목\\*"),
+    ("D-170 표 칸 · `|` 와 함께",
+     _doc(ir2.Table(align=("",),
+                    head=ir2.Row(cells=(_CELL(inlines=(_T(text="값"),)),)),
+                    rows=(ir2.Row(cells=(_CELL(inlines=(
+                        _T(text="$5 와 "), ir2.MathInline(tex="x\\_y"),
+                        _T(text=" | a_b"))),)),))),
+     "| 값 |\n| --- |\n| \\$5 와 $x\\_y$ \\| a\\_b |"),
+    ("D-170 인용",
+     _doc(ir2.BlockQuote(blocks=(_P(inlines=(_T(text="5 * 3 = $15"),)),))),
+     "> 5 \\* 3 = \\$15"),
+    ("D-170 각주 정의", _doc(ir2.FootnoteDef(label="1", text="각주 a_b *c*")),
+     "[^1]: 각주 a\\_b \\*c\\*"),
+    ("D-170 강조 안 가운데 `*`",
+     _doc(_P(inlines=(_S(inlines=(_T(text="a*b"),)),))),
+     "**a\\*b**"),
+    ("D-170 링크 글자는 막고 주소는 그대로",
+     _doc(_P(inlines=(_L(url="https://example.com/a_b*c$d",
+                         inlines=(_T(text="a_b"),)),))),
+     "[a\\_b](https://example.com/a_b*c$d)"),
+    ("D-170 코드는 그대로", _doc(_P(inlines=(ir2.Code(text="a*b_c$d"),))),
+     "`a*b_c$d`"),
+)
+
+# F-133 — 표 칸 안 수식의 막대는 E 가 `\vert` · `\Vert` 로 찍는다 (F-131). G 는
+# 표 칸의 수식에만 막대 정규형(`_unbar`)을 양쪽에 걸어 견준다 — 머리말 "본문
+# 막음과 표 칸 수식의 막대". 찍은 글자와 G 의 되읽기를 함께 본다
+BARS = (
+    ("F-133 표 칸 수식의 막대",
+     _doc(ir2.Table(align=("", "", ""),
+                    head=ir2.Row(cells=tuple(_CELL(inlines=(_T(text=x),))
+                                             for x in "abc")),
+                    rows=(ir2.Row(cells=(
+                        _CELL(inlines=(ir2.MathInline(
+                            tex="\\left| x \\right|"),)),
+                        _CELL(inlines=(ir2.MathInline(tex="A|B"),)),
+                        _CELL(inlines=(ir2.MathInline(tex="\\|x\\|"),)))),))),
+     "| a | b | c |\n| --- | --- | --- |\n"
+     "| $\\left\\vert x \\right\\vert$ | $A\\vert B$ | $\\Vert x\\Vert$ |"),
+)
+
 # 인용 가드 (F-79 순서). 넣는 글자와 기댓값을 **따로 글자로 적는다**.
 # 인용 줄은 Quote 스타일로 만든다 — 인용은 선언만이다 (D-169)
 GUARD_HEAD = "머리 문단이다. 이 문서는 별표와 공백으로만 된 인용 줄을 담는다."
 GUARD_LINE = "* * * *"
 GUARD_OUT = ("머리 문단이다. 이 문서는 별표와 공백으로만 된 인용 줄을 담는다.",
-             "> \\* * * *")
+             "> \\* \\* \\* \\*")
 _GUARD_STYLES = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles '
     'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
@@ -2008,7 +2129,8 @@ def witness():
         seen = {k: v for k, v in got.count.items() if v}
         if got.broken or seen != want:
             bad.append("%s — %s (기대 %s)" % (name, seen or got.broken, want))
-    for name, document, want in LATE + SECOND + STARS + PARENS:
+    for name, document, want in (LATE + SECOND + STARS + PARENS + ESCAPES
+                                 + BARS):
         shown = printed(document.blocks[0])
         if shown != want:
             bad.append("%s — E 가 %r 를 찍는다 (기대 %r)" % (name, shown, want))
@@ -2124,10 +2246,10 @@ def main(argv=()) -> int:
     rc |= bool(+shape) and not argv
     print()
     print("── 합성 증인 (코퍼스 수에 넣지 않는다) — %d개 + D-148 %d개 + D-149 %d개 "
-          "+ F-120 %d개 + F-122 %d개 + 절 트리 %d개 + 절 트리 제품 증인 + 인용 "
-          "가드 + 머리글 없음 제품 증인 ──"
+          "+ F-120 %d개 + F-122 %d개 + D-170 %d개 + F-133 %d개 + 절 트리 %d개 + "
+          "절 트리 제품 증인 + 인용 가드 + 머리글 없음 제품 증인 ──"
           % (len(WITNESSES), len(LATE), len(SECOND), len(STARS), len(PARENS),
-             len(_outline_witnesses())))
+             len(ESCAPES), len(BARS), len(_outline_witnesses())))
     bad = witness()
     for line in bad:
         print("   %s" % line)
@@ -2136,8 +2258,9 @@ def main(argv=()) -> int:
               "갈래 밖 · D-148 하위 목록 앞 빈 줄과 왕복 · D-149 둘째 블록 앞 "
               "빈 줄 · 들여쓰기 · 첫 블록의 표 들여쓰기와 왕복 · F-120 강조 안 머리 · "
               "꼬리 `*` 의 막음과 왕복 · F-122 링크 주소 `(` · `)` 의 막음과 "
-              "왕복 · 절 트리 갈래는 그 갈래 "
-              "하나 · 제품 증인의 제목 줄 · 인용 줄 `> \\* * * *` · "
+              "왕복 · D-170 본문 `$` · `*` · `_` 의 막음과 왕복 · F-133 표 칸 "
+              "수식의 막대와 왕복 · 절 트리 갈래는 그 갈래 "
+              "하나 · 제품 증인의 제목 줄 · 인용 줄 `> \\* \\* \\* \\*` · "
               "머리글 없음 — 출력이 첫 본문 블록부터")
     return 1 if rc or bad else 0
 

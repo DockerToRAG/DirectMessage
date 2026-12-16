@@ -1,0 +1,338 @@
+# Q-168 ② — 본문 글자 `$` · `*` · `_` 의 막음 (D-170): 고치기 전 · 뒤
+
+앞: ① 커밋 38fd632 (03_src 묶음 해시 9e6f40cf5a8c9d0e20504f56a4b3cd455563afe8 · 04_check 36ce54218a13fcfbd9cbab4c03f8eeb598734c4f)
+뒤: ② 제품 (03_src 묶음 해시 73b99a686243f6d7e1b6cf8e279ef51fc88ce212 · 04_check b1c6394a80e404caa2155e9d8ad14c765cc6869d)
+454경로 목록: find 05_external/data 00_test -name '*.docx' ! -name '~$*' | LC_ALL=C sort
+
+    python3 -I -B 05_external/tools/q168_textmode.py run --src <사본>/03_src --tree <묶음 해시> <목록> <결과 디렉터리>
+    python3 -I -B 05_external/tools/q168_escape.py <앞 결과> <뒤 결과> <적을 .txt> [<새 출력을 쓸 디렉터리>]
+    tr '\n' '\0' < 05_external/results/Q22_paths.txt | PYTHONPATH=03_src xargs -0 python3 04_check/reparse.py   # 사본에서
+
+════ 454경로 · 막음 (q168_escape)
+Q-168 ② — 본문 글자 `$` · `*` · `_` 의 막음 (D-170)
+
+앞 454경로 · 뒤 454경로 · 경로 같음 True
+바뀐 문서 99 · 같은 문서 355
+바뀐 줄 1464 · 줄 수가 다른 문서 0 · 수식 열이 다른 문서 0
+걷음 비교(세 글자 앞의 `\` 하나씩을 걷으면 같다) — 어긋난 줄 0
+막은 수가 준 줄 0
+
+막은 수 (앞보다 는 `\` — 글자마다)
+  `\$`   1472 · 문서 24
+  `\*`   1337 · 문서 64
+  `\_`   5545 · 문서 47
+  합     8354 · 문서 99
+
+열린 물음 자리 (뒤 출력의 수식 밖 `\\` 바로 뒤 `$` · `*` · `_`) 0 · 문서 0
+원문 `w:t` 의 `\` 10자 · 문서 6 — 그 가운데 세 글자 바로 앞 0 · 문서 0
+링크 1639 · 주소 안의 `\$` · `\*` · `\_` 0
+그림 이름(alt)에 막지 않은 세 글자가 든 그림 — `$` 0 · `*` 0 · `_` 1 · 문서 1
+
+── 걷음 비교가 어긋난 줄 ──
+
+── 바뀐 문서 ──
+  00_test/L1_naive_spec.docx
+  00_test/sample/sample.docx
+  00_test/수식혼합_시험문서.docx
+  au_gov/dgs_annual_2024-25.docx
+  au_gov/dtf_annual_2024-25.docx
+  au_gov/dtf_model_report_p1.docx
+  au_gov/ga_technical_148546.docx
+  au_gov/pc_annual_2017-18.docx
+  au_gov/pc_productivity_vol3 copy.docx
+  au_gov/pc_productivity_vol3.docx
+  bizdocbench/files/finance_019.docx
+  bizdocbench/files/legal_007.docx
+  bizdocbench/files/legal_021.docx
+  bizdocbench/files/policy_001.docx
+  01d2072372ded735
+  03cd29dc2f67a29e
+  0b68e761e0f3fd8b
+  0cbd600489793bc2
+  0ed0d60bb04b8b0a
+  0ed9e151728340d1
+  14908a53de2c26e2
+  18396e5dd0a7c4ea
+  18ba82c96de0e05b
+  1ae79e4ea12741ef
+  1f1910fc44079d61
+  2711f7c963873a0d
+  3256166d0e927547
+  331965935cf7526e
+  342a9a307ebf61d8
+  387919cfe04f114a
+  38c3e7a94efe9ca1
+  3915d88815b1c70e
+  3b21e5156c5e8ee0
+  3d162528b5d96053
+  3e00b9bcfcb0f8ad
+  3f0585fac165eafb
+  40a5a26ac918d763
+  433f3bc3aa8ee1a4
+  471e57def91fca4c
+  4e2000aacda60115
+  4e3332bcad08625a
+  5089ba70d8989dbb
+  53b6a2e3e89283b8
+  55680978a8a51f05
+  57ba29f01d0c3931
+  5b68e498cd4615e8
+  5c193af36d0cd398
+  5d23778106a93364
+  5e6f5744c54d9f34
+  64e08c93dab2400f
+  6860a5fbbfae5940
+  6d3479dd57da1e7c
+  6e85d31a6b4be792
+  79d8711a86e34c82
+  7eddd8e4884fe195
+  80cf667e8f9fc57a
+  82446fbd40ea6301
+  8406f1c0cc7f5a9f
+  85cb35fdf7932714
+  88556f1dbf9bbb82
+  89de609ec1772bb9
+  8a6ee8e99fd4ecd4
+  8d4f581bb5a39dcc
+  923153f545d5df7c
+  97fa04b54f35c086
+  9a535a9efaab9eb1
+  9b699ede8725000b
+  a0a38a3d00f0b0b1
+  a57732c3537d9d45
+  a8d093bbda3ac871
+  a93b5d624f591365
+  ab1e9a3d59a8d7f5
+  ac37b8846c95447f
+  ae86f617daeeba25
+  b20242ef890ea86b
+  b4942b5b46139025
+  b5de15e4a6fb00a0
+  b5ef83c02b1d8782
+  b718caa5122a1b4d
+  b79f219ecd73ea30
+  b82ad3216a6ebc04
+  c1fe3806ed248787
+  c3bc6a14c7c2a8d9
+  c5d9fe0df75a5449
+  c5fa5b6a59c59491
+  cb8b7087a9613c51
+  d03d5576fb7eda9a
+  d16ad0960d4e3666
+  d70ca03f952bfc5c
+  db822096314e52bd
+  dd2425f70a8e9fa1
+  dfc8d05f4aa3ba5e
+  e374310fdb53db51
+  e5d228abc8c92d91
+  eb1eea3a774fdeaf
+  ee29578b85ef26c7
+  f12dff0867e3da09
+  f75e766484ce5d8f
+  fd70c4d542b35994
+
+── 바뀐 문서의 새 출력 (파일 이름 · 문서) ──
+  0005_00_test_L1_naive_spec.docx.md · 00_test/L1_naive_spec.docx
+  0009_00_test_sample_sample.docx.md · 00_test/sample/sample.docx
+  0019_00_test_수식혼합_시험문서.docx.md · 00_test/수식혼합_시험문서.docx
+  0022_au_gov_dgs_annual_2024-25.docx.md · au_gov/dgs_annual_2024-25.docx
+  0023_au_gov_dtf_annual_2024-25.docx.md · au_gov/dtf_annual_2024-25.docx
+  0024_au_gov_dtf_model_report_p1.docx.md · au_gov/dtf_model_report_p1.docx
+  0025_au_gov_ga_technical_148546.docx.md · au_gov/ga_technical_148546.docx
+  0026_au_gov_pc_annual_2017-18.docx.md · au_gov/pc_annual_2017-18.docx
+  0027_au_gov_pc_productivity_vol3_copy.docx.md · au_gov/pc_productivity_vol3 copy.docx
+  0028_au_gov_pc_productivity_vol3.docx.md · au_gov/pc_productivity_vol3.docx
+  0030_bizdocbench_files_finance_019.docx.md · bizdocbench/files/finance_019.docx
+  0031_bizdocbench_files_legal_007.docx.md · bizdocbench/files/legal_007.docx
+  0033_bizdocbench_files_legal_021.docx.md · bizdocbench/files/legal_021.docx
+  0034_bizdocbench_files_policy_001.docx.md · bizdocbench/files/policy_001.docx
+  0036_01d2072372ded735.md · 01d2072372ded735
+  0038_03cd29dc2f67a29e.md · 03cd29dc2f67a29e
+  0045_0b68e761e0f3fd8b.md · 0b68e761e0f3fd8b
+  0047_0cbd600489793bc2.md · 0cbd600489793bc2
+  0049_0ed0d60bb04b8b0a.md · 0ed0d60bb04b8b0a
+  0050_0ed9e151728340d1.md · 0ed9e151728340d1
+  0051_14908a53de2c26e2.md · 14908a53de2c26e2
+  0053_18396e5dd0a7c4ea.md · 18396e5dd0a7c4ea
+  0054_18ba82c96de0e05b.md · 18ba82c96de0e05b
+  0056_1ae79e4ea12741ef.md · 1ae79e4ea12741ef
+  0058_1f1910fc44079d61.md · 1f1910fc44079d61
+  0063_2711f7c963873a0d.md · 2711f7c963873a0d
+  0072_3256166d0e927547.md · 3256166d0e927547
+  0073_331965935cf7526e.md · 331965935cf7526e
+  0076_342a9a307ebf61d8.md · 342a9a307ebf61d8
+  0080_387919cfe04f114a.md · 387919cfe04f114a
+  0081_38c3e7a94efe9ca1.md · 38c3e7a94efe9ca1
+  0082_3915d88815b1c70e.md · 3915d88815b1c70e
+  0085_3b21e5156c5e8ee0.md · 3b21e5156c5e8ee0
+  0088_3d162528b5d96053.md · 3d162528b5d96053
+  0091_3e00b9bcfcb0f8ad.md · 3e00b9bcfcb0f8ad
+  0092_3f0585fac165eafb.md · 3f0585fac165eafb
+  0093_40a5a26ac918d763.md · 40a5a26ac918d763
+  0094_433f3bc3aa8ee1a4.md · 433f3bc3aa8ee1a4
+  0097_471e57def91fca4c.md · 471e57def91fca4c
+  0102_4e2000aacda60115.md · 4e2000aacda60115
+  0103_4e3332bcad08625a.md · 4e3332bcad08625a
+  0104_5089ba70d8989dbb.md · 5089ba70d8989dbb
+  0108_53b6a2e3e89283b8.md · 53b6a2e3e89283b8
+  0110_55680978a8a51f05.md · 55680978a8a51f05
+  0112_57ba29f01d0c3931.md · 57ba29f01d0c3931
+  0114_5b68e498cd4615e8.md · 5b68e498cd4615e8
+  0115_5c193af36d0cd398.md · 5c193af36d0cd398
+  0116_5d23778106a93364.md · 5d23778106a93364
+  0117_5e6f5744c54d9f34.md · 5e6f5744c54d9f34
+  0120_64e08c93dab2400f.md · 64e08c93dab2400f
+  0124_6860a5fbbfae5940.md · 6860a5fbbfae5940
+  0128_6d3479dd57da1e7c.md · 6d3479dd57da1e7c
+  0130_6e85d31a6b4be792.md · 6e85d31a6b4be792
+  0138_79d8711a86e34c82.md · 79d8711a86e34c82
+  0139_7eddd8e4884fe195.md · 7eddd8e4884fe195
+  0141_80cf667e8f9fc57a.md · 80cf667e8f9fc57a
+  0143_82446fbd40ea6301.md · 82446fbd40ea6301
+  0145_8406f1c0cc7f5a9f.md · 8406f1c0cc7f5a9f
+  0147_85cb35fdf7932714.md · 85cb35fdf7932714
+  0148_88556f1dbf9bbb82.md · 88556f1dbf9bbb82
+  0151_89de609ec1772bb9.md · 89de609ec1772bb9
+  0152_8a6ee8e99fd4ecd4.md · 8a6ee8e99fd4ecd4
+  0154_8d4f581bb5a39dcc.md · 8d4f581bb5a39dcc
+  0158_923153f545d5df7c.md · 923153f545d5df7c
+  0161_97fa04b54f35c086.md · 97fa04b54f35c086
+  0162_9a535a9efaab9eb1.md · 9a535a9efaab9eb1
+  0163_9b699ede8725000b.md · 9b699ede8725000b
+  0166_a0a38a3d00f0b0b1.md · a0a38a3d00f0b0b1
+  0169_a57732c3537d9d45.md · a57732c3537d9d45
+  0171_a8d093bbda3ac871.md · a8d093bbda3ac871
+  0172_a93b5d624f591365.md · a93b5d624f591365
+  0174_ab1e9a3d59a8d7f5.md · ab1e9a3d59a8d7f5
+  0176_ac37b8846c95447f.md · ac37b8846c95447f
+  0178_ae86f617daeeba25.md · ae86f617daeeba25
+  0181_b20242ef890ea86b.md · b20242ef890ea86b
+  0183_b4942b5b46139025.md · b4942b5b46139025
+  0185_b5de15e4a6fb00a0.md · b5de15e4a6fb00a0
+  0186_b5ef83c02b1d8782.md · b5ef83c02b1d8782
+  0188_b718caa5122a1b4d.md · b718caa5122a1b4d
+  0189_b79f219ecd73ea30.md · b79f219ecd73ea30
+  0190_b82ad3216a6ebc04.md · b82ad3216a6ebc04
+  0195_c1fe3806ed248787.md · c1fe3806ed248787
+  0197_c3bc6a14c7c2a8d9.md · c3bc6a14c7c2a8d9
+  0199_c5d9fe0df75a5449.md · c5d9fe0df75a5449
+  0200_c5fa5b6a59c59491.md · c5fa5b6a59c59491
+  0202_cb8b7087a9613c51.md · cb8b7087a9613c51
+  0204_d03d5576fb7eda9a.md · d03d5576fb7eda9a
+  0205_d16ad0960d4e3666.md · d16ad0960d4e3666
+  0209_d70ca03f952bfc5c.md · d70ca03f952bfc5c
+  0211_db822096314e52bd.md · db822096314e52bd
+  0215_dd2425f70a8e9fa1.md · dd2425f70a8e9fa1
+  0218_dfc8d05f4aa3ba5e.md · dfc8d05f4aa3ba5e
+  0221_e374310fdb53db51.md · e374310fdb53db51
+  0222_e5d228abc8c92d91.md · e5d228abc8c92d91
+  0223_eb1eea3a774fdeaf.md · eb1eea3a774fdeaf
+  0226_ee29578b85ef26c7.md · ee29578b85ef26c7
+  0229_f12dff0867e3da09.md · f12dff0867e3da09
+  0236_f75e766484ce5d8f.md · f75e766484ce5d8f
+  0239_fd70c4d542b35994.md · fd70c4d542b35994
+════ 왕복 전수 325경로 · 앞 (① 커밋의 제품 · 검사기)
+── 왕복 G(E(IR₂)) = IR₂ — 인자로 준 문서 ──
+문서 325 · 변환 실패 0 · 견준 단위 40132 (블록 · 목록 항목) · 어긋난 단위 328
+  갈래                      기준    지금  판정
+  임시 노드                    —     1
+  비-GFM 목록 표지              —     0
+  순서 표지의 앞 0               —     0
+  제목 안 줄바꿈                 —     2
+  줄바꿈 뒤 빈 줄                —    34
+  줄 머리 ##                  —     1
+  줄 머리 그 밖 표지              —    21
+  줄바꿈 뒤 블록 표지              —    20
+  링크 주소 꼴                  —     0
+  줄바꿈 둘레 공백                —   150
+  항목 둘째 블록                 —     0
+  강조 표지의 짝                 —    97
+  항목 안 이음 줄                —     0
+  글자 표지 오독                 —     2
+  목록 안 표지 바뀜               —     0
+  이웃 목록 합침                 —    46
+  갈래 밖                     —     0  없다
+
+════ 왕복 전수 325경로 · 뒤 (② 제품 · 검사기)
+── 왕복 G(E(IR₂)) = IR₂ — 인자로 준 문서 ──
+문서 325 · 변환 실패 0 · 견준 단위 40132 (블록 · 목록 항목) · 어긋난 단위 271
+  갈래                      기준    지금  판정
+  임시 노드                    —     1
+  비-GFM 목록 표지              —     0
+  순서 표지의 앞 0               —     0
+  제목 안 줄바꿈                 —     2
+  줄바꿈 뒤 빈 줄                —    34
+  줄 머리 ##                  —     1
+  줄 머리 그 밖 표지              —     2
+  줄바꿈 뒤 블록 표지              —    18
+  링크 주소 꼴                  —     0
+  줄바꿈 둘레 공백                —   150
+  항목 둘째 블록                 —     0
+  강조 표지의 짝                 —    61
+  항목 안 이음 줄                —     0
+  글자 표지 오독                 —     2
+  목록 안 표지 바뀜               —     0
+  이웃 목록 합침                 —    46
+  갈래 밖                     —     0  없다
+
+════ 454경로 · 글 모드 (② 뒤에도 그대로인가)
+Q-168 ① — 출력 수식의 `\text{…}` 안 글자 (D-171)
+
+제품 묶음 해시(03_src): 73b99a686243f6d7e1b6cf8e279ef51fc88ce212
+경로 454 · 목록 지문 d6d798bd52fb8161 · 변환 실패 0 · 표 어긋남 0 · 수식이 있는 문서 7
+`\text{…}` 묶음 12 · 문서 3
+수식 밖의 `\text{` 0 · 문서 0
+
+① 수식 명령 — 0자리 · 문서 0
+② 허용 밖 글자 — 기호 표(omml.SYMBOL)에 있다 — 0자리 · 문서 0
+② 허용 밖 글자 — 기호 표에 없다 — 0자리 · 문서 0
+그 밖 제어 기호 — 0자리 · 문서 0
+막지 않은 특수 글자 · 중괄호 — 0자리 · 문서 0
+막음 (허용) — 0자리 · 문서 0
+빈 묶음 0 · 끝 공백 묶음 0
+
+── 걸린 묶음 (① · ② · 그 밖 제어 기호 · 막지 않은 글자 · 빈 · 끝 공백) ──
+
+기호 표 크기 77
+════ 수식혼합 시험 문서 · 글 모드 (② 뒤)
+Q-168 ① — 출력 수식의 `\text{…}` 안 글자 (D-171)
+
+제품 묶음 해시(03_src): 73b99a686243f6d7e1b6cf8e279ef51fc88ce212
+경로 1 · 목록 지문 78f1fb3bb495f9b8 · 변환 실패 0 · 표 어긋남 0 · 수식이 있는 문서 1
+`\text{…}` 묶음 9 · 문서 1
+수식 밖의 `\text{` 0 · 문서 0
+
+① 수식 명령 — 0자리 · 문서 0
+② 허용 밖 글자 — 기호 표(omml.SYMBOL)에 있다 — 0자리 · 문서 0
+② 허용 밖 글자 — 기호 표에 없다 — 0자리 · 문서 0
+그 밖 제어 기호 — 0자리 · 문서 0
+막지 않은 특수 글자 · 중괄호 — 0자리 · 문서 0
+막음 (허용) — 0자리 · 문서 0
+빈 묶음 0 · 끝 공백 묶음 0
+
+── 걸린 묶음 (① · ② · 그 밖 제어 기호 · 막지 않은 글자 · 빈 · 끝 공백) ──
+
+기호 표 크기 77
+════ 분수 시험 문서 · 글 모드 (② 뒤)
+Q-168 ① — 출력 수식의 `\text{…}` 안 글자 (D-171)
+
+제품 묶음 해시(03_src): 73b99a686243f6d7e1b6cf8e279ef51fc88ce212
+경로 1 · 목록 지문 aca796d1e1254b7d · 변환 실패 0 · 표 어긋남 0 · 수식이 있는 문서 1
+`\text{…}` 묶음 37 · 문서 1
+수식 밖의 `\text{` 0 · 문서 0
+
+① 수식 명령 — 0자리 · 문서 0
+② 허용 밖 글자 — 기호 표(omml.SYMBOL)에 있다 — 0자리 · 문서 0
+② 허용 밖 글자 — 기호 표에 없다 — 0자리 · 문서 0
+그 밖 제어 기호 — 0자리 · 문서 0
+막지 않은 특수 글자 · 중괄호 — 0자리 · 문서 0
+막음 (허용) — 4자리 · 문서 1
+  \%                                                   1 · 문서 1
+  \_                                                   1 · 문서 1
+  \{                                                   1 · 문서 1
+  \}                                                   1 · 문서 1
+빈 묶음 0 · 끝 공백 묶음 0
+
+── 걸린 묶음 (① · ② · 그 밖 제어 기호 · 막지 않은 글자 · 빈 · 끝 공백) ──
+
+기호 표 크기 77

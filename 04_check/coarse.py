@@ -64,8 +64,15 @@ _IMAGE = re.compile(r"^\s*(!\[[^\]]*\]\([^)]*\)|\[img\([^)]*\)\])\s*$")
 _MATH = re.compile(r"^\s*\$\$?.*\$\$?\s*$")
 
 
+# 본문 글자의 막음 — E 는 `$` · `*` · `_` 를 `\` 로 막는다 (D-170). CommonMark 의
+# 역슬래시 이스케이프대로 그 글자로 읽는다 — 안 읽으면 같은 글의 블록이
+# 짝을 잃는다
+_ESCAPED = re.compile(r"\\([$*_])")
+
+
 def _flat(text: str) -> str:
-    return "".join(_MARK.sub("", unicodedata.normalize("NFC", text)).split())
+    body = _ESCAPED.sub(r"\1", unicodedata.normalize("NFC", text))
+    return "".join(_MARK.sub("", body).split())
 
 
 def _bare(text: str) -> str:

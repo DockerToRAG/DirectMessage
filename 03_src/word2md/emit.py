@@ -16,16 +16,27 @@ IR₁ ──ℓ (lower.py)──▶ IR₂ ──E (이 모듈)──▶ Markdown
 노드 종류마다 규칙 하나다 (회의록 §7-5). 블록 사이는 빈 줄 하나이고, 글자가
 없는 블록은 건너뛰고, 끝의 빈 줄은 지운다.
 
-## 이스케이프는 위치만 본다 (Q-90d)
+## 이스케이프 — 본문 특수 글자는 늘, 그 밖은 위치만 본다 (Q-90d · D-170)
 
 ```text
+본문 글자       `$` · `*` · `_` — 자리와 상관없이 늘 막는다 (D-170)
 블록의 줄 머리   문단의 첫 글자 노드 — 줄 머리 표지(`_LEAD`)를 피한다
 표 칸 안        글자 · 코드 — `|` 를 피한다 · 수식 — `|` 를 `\\vert` 로 (F-131)
-강조 런 안      맨 앞 · 맨 뒤 글자 노드의 `*` 열 — 표지와 이어지지 않게 (F-120)
 링크 주소 안    `(` · `)` — 주소가 일찍 닫히거나 닫히지 않게 (F-122)
 ```
 
-글자가 어디서 왔는지는 보지 않는다 — 같은 자리면 같게 피한다. 줄 머리는
+**본문 글자**는 글자 노드(`ir2.Text`)와 각주 정의의 글이다 — 문단 · 제목 ·
+목록 항목 · 표 칸 · 캡션 · 인용 · 링크 글자가 모두 글자 노드로 온다. 막지
+않으면 글자 `$` 가 수식 표지와 짝을 지어 수식으로 읽히고(F-129) `*…*` ·
+`_…_` 가 강조로 읽힌다 — 회의록 §7-5 의 "본문 글자 속 특수 문자를 기계적으로
+이스케이프한다" 를 이 세 글자에 건다. 강조 런 안 글자의 머리 · 꼬리 `*`
+(F-120)와 줄 머리의 `*` 표지도 이 규칙으로 막힌다. 수식 · 코드 · 링크와
+그림의 주소 · 그림 이름 · E 가 만드는 표지(목록 표지 · `[^…]` · `[Page_n]` ·
+강조 표지) · `RawInline` 은 막지 않는다. 글자 `\\` 는 막지 않는다 — 원문
+`\\` 가 세 글자 바로 앞에 오면 그 `\\` 가 막음으로 읽힌다 (D-170 의 열린 물음).
+
+그 밖은 위치만 본다 — 글자가 어디서 왔는지는 보지 않고, 같은 자리면 같게
+피한다. 줄 머리는
 **블록의 첫 줄 머리**다. 블록 안 줄바꿈 뒤는 줄 머리로 보지 않는다 (지금
 출력의 꼴이다). 행 한 줄(`lower._row`)의 뒷칸처럼 블록이 줄 가운데에 놓이면
 부르는 쪽이 그 자리를 알려 준다 (`_line`).
@@ -44,16 +55,30 @@ from . import grid, ir0, ir2, lower
 from .ir1 import tree
 
 # 줄 머리에서 뜻을 가지는 글자. **줄 머리에서만** 피한다 — 넘치게 피하면
-# 정답지와 어긋난다 (`L1_spec02:160` 의 `※` 는 그대로다).
+# 정답지와 어긋난다 (`L1_spec02:160` 의 `※` 는 그대로다). `*` 는 여기 없다 —
+# 본문 글자의 `*` 는 자리와 상관없이 막으므로(`_body` · D-170) 줄 머리에
+# 막지 않은 `*` 가 남지 않는다.
 # `N)` 도 `N.` 처럼 순서 목록 표지다 (D-143). 표지 뒤가 공백이거나 **줄
 # 끝**이면 표지다 — 글자 없이 표지만 있는 줄도 CommonMark 는 빈 목록 항목 ·
 # 빈 제목으로 읽는다 (F-101)
-_LEAD = re.compile(r"^(\s*)([#>*+-]|\d+[.)])(\s|\Z)")
+_LEAD = re.compile(r"^(\s*)([#>+-]|\d+[.)])(\s|\Z)")
+
+# 본문 글자에서 늘 막는 글자 — 수식 표지 `$` 와 강조 표지 `*` · `_` (D-170)
+_BODY = re.compile(r"([$*_])")
 
 
 def _escape(text: str) -> str:
     out = text.replace("|", r"\|")
     return out
+
+
+def _body(text: str) -> str:
+    """본문 글자의 `$` · `*` · `_` 를 `\\` 로 막는다 — 자리를 보지 않는다 (D-170).
+
+    수식이 있는 문서인지와 상관없다. `\\` 는 문장부호 앞이다 — CommonMark 의
+    역슬래시 이스케이프다.
+    """
+    return _BODY.sub(r"\\\1", text)
 
 
 def _lead_escape(text: str, end: bool = True) -> str:
@@ -67,7 +92,7 @@ def _lead_escape(text: str, end: bool = True) -> str:
         return text
     # `\` 는 표지의 **문장부호 앞**에 둔다 (F-81). CommonMark 는 ASCII
     # 문장부호만 이스케이프로 읽으므로 숫자 앞에 두면 `\` 가 글자로 남는다.
-    # 표지는 문장부호로 끝난다 — `*` 처럼 하나뿐이면 그 앞이 곧 표지 앞이다
+    # 표지는 문장부호로 끝난다 — `-` 처럼 하나뿐이면 그 앞이 곧 표지 앞이다
     mark = found.group(2)
     return "%s%s\\%s%s%s" % (found.group(1), mark[:-1], mark[-1],
                              found.group(3), text[found.end():])
@@ -139,7 +164,9 @@ def _inlines(items, cell: bool = False) -> str:
 
 
 def _text(text: str, cell: bool) -> str:
-    return _escape(text) if cell else text
+    """글자 노드 — 본문 글자를 막고(`_body`) 표 칸 안이면 `|` 도 막는다."""
+    out = _body(text)
+    return _escape(out) if cell else out
 
 
 # LaTeX 토큰 — 명령(`\` + 영문자 열) · 막음 글자(`\` + 글자 하나) · 글자 하나
@@ -176,38 +203,14 @@ def _bars(tex: str) -> str:
 
 
 def _emphasis(node, cell: bool, mark: str) -> str:
-    """강조 런 — `mark` 로 감싼다. **안 글자의 머리 · 꼬리 `*` 는 막는다** (F-120).
+    """강조 런 — `mark` 로 감싼다.
 
-    감싼 글자가 `*` 로 시작하거나 끝나면 그 `*` 가 표지와 한 구분자 열이 되어
-    (`*** 기업명…**`) CommonMark 가 표지를 짝짓지 못한다. 그래서 그 `*` 마다
-    앞에 `\\` 를 둔다 — 문장부호 앞의 `\\` 가 정준 꼴이다 (D-143 · F-84).
-    머리 · 꼬리의 `*` 열 **전부**를 막는다 — 하나만 막으면 남은 `*` 가 새
-    구분자 열이 된다.
-
-    보는 것은 맨 앞 · 맨 뒤에 이어진 **글자 노드**다 (`_lead` 와 같은 꼴). 그
-    자리가 강조 노드면 그 노드의 표지가 맞닿고 그 노드가 제 안을 막는다. IR₂
-    글자 노드는 원문 글자 그대로다 — 막음은 E 의 표기다 (D-122 · D-158 ③).
+    안 글자의 `*` 는 글자 노드의 규칙(`_body`)이 막는다 — 감싼 글자가 `*` 로
+    시작하거나 끝나 그 `*` 가 표지와 한 구분자 열이 되는 꼴(`*** 기업명…**` ·
+    F-120)도 그 규칙으로 막힌다 (D-170). IR₂ 글자 노드는 원문 글자 그대로다
+    — 막음은 E 의 표기다 (D-122 · D-158 ③).
     """
-    items = node.inlines
-    head = 0
-    while head < len(items) and isinstance(items[head], ir2.Text):
-        head += 1
-    tail = len(items)
-    while tail > head and isinstance(items[tail - 1], ir2.Text):
-        tail -= 1
-    front = _text("".join(item.text for item in items[:head]), cell)
-    back = _text("".join(item.text for item in items[tail:]), cell)
-    return (mark + _starred(front, True, head == len(items))
-            + _inlines(items[head:tail], cell)
-            + _starred(back, False, True) + mark)
-
-
-def _starred(text: str, head: bool, tail: bool) -> str:
-    """머리(`head`) · 꼬리(`tail`)의 `*` 열을 `\\*` 로. 글자가 모두 `*` 면 한 번씩."""
-    lead = len(text) - len(text.lstrip("*")) if head else 0
-    trail = min(len(text) - len(text.rstrip("*")) if tail else 0,
-                len(text) - lead)
-    return "\\*" * lead + text[lead:len(text) - trail] + "\\*" * trail
+    return mark + _inlines(node.inlines, cell) + mark
 
 
 def _url(url: str) -> str:
@@ -227,13 +230,15 @@ def _lead(items) -> str:
     앞에 이어진 글자 노드를 함께 본다. 표지(`1.`)와 뒤 공백이 두 노드에
     걸칠 수 있다. 앞이 글자 노드가 아니면(강조 · 그림 · 임시 인라인 …) 그
     노드의 표지가 줄 머리이고 피할 것이 없다. 글자 노드가 블록의 전부면
-    그 끝이 줄 끝이다 — 표지만 있는 줄도 피한다 (F-101).
+    그 끝이 줄 끝이다 — 표지만 있는 줄도 피한다 (F-101). 앞 글자 노드도 본문
+    글자다 — 막음(`_body`)을 먼저 하고 줄 머리를 본다 (D-170).
     """
     count = 0
     while count < len(items) and isinstance(items[count], ir2.Text):
         count += 1
     head = "".join(item.text for item in items[:count])
-    return _lead_escape(head, count == len(items)) + _inlines(items[count:])
+    return (_lead_escape(_body(head), count == len(items))
+            + _inlines(items[count:]))
 
 
 def _line(block, head: bool = True) -> str:
@@ -358,7 +363,8 @@ def _pipe_table(node: ir2.Table) -> str:
 # (`ListItem` · `UnloweredNest`)는 들여쓰기를 받아야 하므로 `_list_lines` 가
 # 찍는다
 _BLOCK = {
-    ir2.FootnoteDef: lambda node: "[^%s]: %s" % (node.label, node.text),
+    ir2.FootnoteDef: lambda node: "[^%s]: %s" % (node.label,
+                                                 _body(node.text)),
     ir2.PageMark: _page,
     ir2.Heading: lambda node: "%s %s" % ("#" * node.level,
                                          _inlines(node.inlines)),
@@ -371,12 +377,14 @@ _BLOCK = {
         _BLOCK[type(block)](block) for block in node.blocks),
 }
 
-# 인라인 노드를 찍는 규칙 — 블록과 같은 원칙이다. `cell` 은 표 칸 안이라는
-# 위치이고 글자 · 코드 · 수식이 그것을 본다 (수식은 `_bars`). 링크 주소는
-# 괄호만 막는다 (`_url`). 그림 이름은 피하지 않는다
+# 인라인 노드를 찍는 규칙 — 블록과 같은 원칙이다. 글자는 본문 글자 막음을
+# 거친다 (`_body` · D-170). `cell` 은 표 칸 안이라는 위치이고 글자 · 코드 ·
+# 수식이 그것을 본다 (코드는 `|` 만 · 수식은 `_bars`). 링크 주소는 괄호만
+# 막는다 (`_url`). 그림 이름은 피하지 않는다
 _INLINE = {
     ir2.Text: lambda node, cell: _text(node.text, cell),
-    ir2.Code: lambda node, cell: "`%s`" % _text(node.text, cell),
+    ir2.Code: lambda node, cell: "`%s`" % (_escape(node.text) if cell
+                                           else node.text),
     ir2.Strong: lambda node, cell: _emphasis(node, cell, "**"),
     ir2.Emph: lambda node, cell: _emphasis(node, cell, "*"),
     ir2.Link: lambda node, cell: "[%s](%s)" % (_inlines(node.inlines, cell),

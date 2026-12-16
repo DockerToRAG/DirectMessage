@@ -140,6 +140,16 @@ def _norm(text: str) -> str:
     return "".join(text.split()).replace("**", "").replace("*", "")
 
 
+# 정답지 글의 막음 — 본문 글자의 `$` · `*` · `_` 는 E 가 `\` 로 막는다 (D-170).
+# CommonMark 의 역슬래시 이스케이프대로 그 글자로 읽는다
+_ESCAPED = re.compile(r"\\([$*_])")
+
+
+def _gold_text(text: str) -> str:
+    """정답지 캡션 글 → 견줄 열쇠. 막음을 글자로 읽고 `_norm` 한다."""
+    return _norm(_ESCAPED.sub(r"\1", text))
+
+
 def _blocks(lines, start, step):
     """`start` 에서 `step` 방향으로 **빈 줄을 경계로** 덩어리를 끊어 낸다."""
     out, here = [], []
@@ -213,7 +223,7 @@ def _gold(path: str):
             # 위가 이미지(또는 D-166 의 나뉜 대상)일 때만 그림 캡션이다
             image = _IMAGE.match(top) or _split_figure(above)
             if image:
-                found[_norm(match.group(1))] = (
+                found[_gold_text(match.group(1))] = (
                     "figure", os.path.splitext(image.group(2))[1], 1)
             continue
         match = _BOLD.match(line)
@@ -226,7 +236,7 @@ def _gold(path: str):
                     if not _rows(block):
                         break
                     count += 1
-                found[_norm(match.group(1))] = ("table", rows, count)
+                found[_gold_text(match.group(1))] = ("table", rows, count)
     return found
 
 
@@ -394,16 +404,16 @@ def _gold_side(path: str):
             below = _blocks(lines, index + 1, 1)
             above = _blocks(lines, index - 1, -1)
             if below and below[0][0].startswith("|"):
-                found[_norm(bold.group(1))] = "above"
+                found[_gold_text(bold.group(1))] = "above"
             elif above and above[0][0].startswith("|"):
-                found[_norm(bold.group(1))] = "below"
+                found[_gold_text(bold.group(1))] = "below"
             continue
         italic = _ITALIC.match(line)
         if italic:
             above = _blocks(lines, index - 1, -1)
             if above and (above[0][0].startswith("![")
                           or _split_figure(above)):
-                found[_norm(italic.group(1))] = "below"
+                found[_gold_text(italic.group(1))] = "below"
     return found
 
 
