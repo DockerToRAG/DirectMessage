@@ -1157,9 +1157,9 @@ def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
         if linked:
             extra[site.path].add("D3")
 
-    # D1 — 본문 흐름(본문 문단 · 중첩 아닌 표)에서 뒤에 눈금이 같거나 위인
-    # 후보가 오기 전에 글자 있는 비후보 문단이나 표가 있다. 묶음의 뒤 문단은
-    # 흐름에서 뺀다 — 묶음의 D1 은 뒤 문단 다음부터다
+    # D1 — 본문 흐름(본문 문단 · 중첩 아닌 표)에서 뒤에 수준 키(D-172)가
+    # 같거나 위인 후보가 오기 전에 글자 있는 비후보 문단이나 표가 있다. 묶음의
+    # 뒤 문단은 흐름에서 뺀다 — 묶음의 D1 은 뒤 문단 다음부터다
     for pos, (_, item) in enumerate(flow):
         if (not isinstance(item, Site) or item.path not in tier
                 or item.path in seconds):
@@ -1171,7 +1171,7 @@ def grade(doc, scope: Sequence[Site], sites: Sequence[Site],
             if after.path in seconds:
                 continue
             if after.path in tier:
-                if tier[after.path] <= tier[item.path]:
+                if level[after.path] <= level[item.path]:
                     break
                 continue
             if after.text.strip():

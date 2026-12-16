@@ -44,8 +44,8 @@
 
 D-155 뒤로 (나) · (다) 의 문단은 **관계 신호(D)가 있어야** 확정이다. 셋 다
 번호 모양이나 크기가 달라 꼴이 혼자이므로(D-159) 저마다 뒤에 본문 문단을 두어
-D1 을 준다 — 없으면 바로 뒤의 같은 눈금 후보가 D1 을 끊거나 문서가 끝나 약함이
-되어, 크기 순위를 재는 자리가 사라진다.
+D1 을 준다 — 없으면 바로 뒤의 수준 키(D-172 — 이 문서는 크기 순위)가 같거나 위인
+후보가 D1 을 끊거나 문서가 끝나 약함이 되어, 크기 순위를 재는 자리가 사라진다.
 
 ## 증인 — **D-154** (굵게 + 점이 있는 번호)
 
@@ -137,6 +137,25 @@ D1 을 준다 — 없으면 바로 뒤의 같은 눈금 후보가 D1 을 끊거�
            그보다 작은 짧은 줄은 제목이 아니다
     제목   pStyle 없음 · 없는 스타일 → 기본 문단 스타일의 크기로 제목 ·
            크기 없는 알려진 스타일 → 문서 기본값이라 제목이 아니다
+
+## 증인 — **D-172** (D1 이 가르는 "같거나 위인 후보" 는 수준 키)
+
+D1 은 뒤에 수준 키(`_level_keys` — 선언 제목이 없는 문서는 크기 순위의 키, 있는
+문서는 눈금)가 같거나 위인 후보가 오기 전에 본문이 있는가다. 문서마다 증인
+하나 — 앞 후보 · 수식 문단 · 뒤 후보 · 본문. 수식 문단은 글자가 없어 D1 을
+주지 않고, 내용이라 두 후보의 묶기(D-158)와 빈 절을 막는다 — 묶이면 D1 이 뒤
+후보를 건너뛰므로 앞 후보의 D1 이 뒤 후보와의 견줌 하나로 갈리게 한다.
+
+    ⓐ   선언 없음  32 → 28            뒤가 아래  → 앞 후보 D1 · 확정
+    ⓑ   선언 없음  28 → 28 (굵게)     같은 키    → 앞 후보 D1 없음 · 약함
+    ⓒ   선언 없음  28 → 32            뒤가 위    → 앞 후보 D1 없음 · 약함
+    ⓒ′  선언 없음  28 → 32 `1.1`      번호가 깊어도 크기로 위 → D1 없음 · 약함
+    ⓓ   선언 섞임  32 → 28            눈금이 같다 → 앞 후보 D1 없음 · 약함
+
+ⓑ 의 뒤 후보는 굵게 둔다 — 꼴(D-159)을 갈라 앞 후보가 혼자인 꼴이 되게 한다.
+수준 키(크기 · 번호 깊이)는 같다. ⓒ′ 은 D-134 증인의 옛 짜임이다 — 눈금으로
+가를 때는 뒤 후보의 번호가 더 깊어 D1 이 지나갔다. ⓓ 는 D-172 의 경계다 — 선언
+제목이 섞인 문서는 크기가 수준을 가르지 않는다.
 
 사용법:
 
@@ -312,11 +331,10 @@ def _witness_doc() -> str:
 # `(경로, 수준, 출처)` — 제목이 되는 자리 전부다. 선언 제목이 0 인 문서라
 # 수준은 키 `(크기 — 큰 것이 위, 번호 깊이)` 의 촘촘한 순위다.
 #     body[12]  sz 28 · 번호 없음      → 둘째
-#     body[13]  sz 32 · `1.1` (깊이 2) → 첫째 (크기가 번호보다 먼저다)
-#     body[15]  sz 28 · `1.1` (깊이 2) → 셋째 (같은 크기 · 번호가 더 깊다)
+#     body[14]  sz 32 · `1.1` (깊이 2) → 첫째 (크기가 번호보다 먼저다)
+#     body[16]  sz 28 · `1.1` (깊이 2) → 셋째 (같은 크기 · 번호가 더 깊다)
 # 셋 다 확정이다 — 번호 모양(번호 없음 · `1.1`)이나 크기가 달라 저마다 혼자인
-# 꼴(D-159)이고, 셋 다 D1 이다. body[13] 은 뒤의 본문 body[14], body[12] 는 뒤의
-# 더 깊은 눈금 후보(body[13])를 지나 body[14], body[15] 는 뒤의 본문 body[16]
+# 꼴(D-159)이고, 셋 다 바로 뒤의 본문(body[13] · body[15] · body[17])이 D1 이다
 D134_EXPECT = (
     ("body[12]", 2, "inferred"),
     ("body[14]", 1, "inferred"),
@@ -342,12 +360,14 @@ def _d134_doc() -> str:
 
     긴 문단 열이 본문 크기(`sz` 22)와 중위 길이를 정한다. 짧은 문단이
     일곱이므로 긴 문단이 그보다 많아야 중위값이 긴 문단의 길이가 되고
-    짧은 문단이 모두 길이 관문을 지난다. 아홉째 긴 문단(body[15])은 큰 쪽
-    제목과 작은 쪽 제목의 D1, 열째(body[17])는 깊은 번호 제목의 D1 이다.
+    짧은 문단이 모두 길이 관문을 지난다. 아홉째 긴 문단(body[13])은 작은 쪽
+    제목, 열째(body[15])는 큰 쪽 제목, 열한째(body[17])는 깊은 번호 제목의
+    D1 이다.
 
-    작은 쪽 제목 바로 뒤에 수식 문단(body[13])을 둔다 — 바로 뒤가 더 위인 큰
-    쪽 제목이면 그 절이 비어 내려가므로(D-158) 절을 채운다. 수식은 글자가 없어
-    D1 을 주지 않는다.
+    작은 쪽 제목은 바로 뒤의 본문(body[13])에서 D1 을 받는다 — 뒤의 큰 쪽
+    제목은 번호가 더 깊어도 크기 순위로 위라 D1 을 끊는다(D-172). 그 본문이 작은
+    쪽 제목의 절도 채운다 — 바로 뒤가 더 위인 큰 쪽 제목이면 절이 비어
+    내려간다(D-158).
     """
     body = "".join(
         [_para(LONG, size=22) for _ in range(8)]                 # body[0..7]
@@ -357,7 +377,7 @@ def _d134_doc() -> str:
             _para("앞 간격만 넓은 짧은 문단", before=480, size=22),  # body[10]
             _para("2.3 번호만 있는 짧은 문단", size=22),            # body[11]
             _para("작은 쪽 제목", size=28),                        # body[12]
-            _math_para(),                                         # body[13]
+            _para(LONG, size=22),                                 # body[13]
             _para("1.1 큰 쪽 제목", size=32),                      # body[14]
             _para(LONG, size=22),                                 # body[15]
             _para("1.1 같은 크기 깊은 번호 제목", size=28),           # body[16]
@@ -2039,6 +2059,88 @@ def check_default_size(bad: list) -> None:
                    % (list(got), list(DEFAULT_HEAD_HEADINGS)))
 
 
+# ── D-172 증인의 기댓값. **글자로 적는다** (AGENTS §6.5) ───────────────────
+#
+# 문서마다 긴 문단 여덟(body[0..7])이 본문 크기 `sz` 22 와 중위 길이를 정하고
+# 앞 후보 · 수식 문단 · 뒤 후보 · 본문이 이어진다. ⓓ 는 그 앞에 선언 제목
+# (`heading 1`)과 본문을 두어 두 칸 밀린다. 후보는 모두 본문보다 커서 꼴
+# 후보이고 저마다 혼자인 꼴이다 — 크기가 다르거나(ⓐ ⓒ ⓒ′ ⓓ) 굵기가
+# 다르다(ⓑ). 뒤 후보는 바로 뒤의 본문이 D1 이라 확정이다. 수준은 선언 제목이
+# 없으면 크기 순위(D-134 ②), 있으면 눈금이다 — 번호 없는 추론 제목은
+# `heading 1` 과 같은 눈금이다.
+#     ⓐ   body[8]   `큰 앞 후보` 32 → `작은 뒤 후보` 28       → D1 · 확정 · h1
+#     ⓑ   body[8]   `같은 크기 앞 후보` 28 → 굵은 28          → D1 없음 · 약함
+#     ⓒ   body[8]   `작은 앞 후보` 28 → `큰 뒤 후보` 32       → D1 없음 · 약함
+#     ⓒ′  body[8]   `작은 앞 후보` 28 → `1.1 큰 뒤 후보` 32   → D1 없음 · 약함
+#     ⓓ   body[10]  `큰 앞 후보` 32 → `작은 뒤 후보` 28       → D1 없음 · 약함
+# (증인, 앞 후보 경로, 등급, D1, 제목 줄, 굵은 문단 줄)
+D172_EXPECT = (
+    ("ⓐ", "body[8]", "confirmed", True,
+     ("## 큰 앞 후보", "### 작은 뒤 후보"), ()),
+    ("ⓑ", "body[8]", "weak", False,
+     ("## 같은 크기 뒤 후보",), ("**같은 크기 앞 후보**",)),
+    ("ⓒ", "body[8]", "weak", False,
+     ("## 큰 뒤 후보",), ("**작은 앞 후보**",)),
+    ("ⓒ′", "body[8]", "weak", False,
+     ("## 1.1 큰 뒤 후보",), ("**작은 앞 후보**",)),
+    ("ⓓ", "body[10]", "weak", False,
+     ("## 선언 제목", "## 작은 뒤 후보"), ("**큰 앞 후보**",)),
+)
+
+
+def _d172_doc(name: str, front: str, back: str, declared: bool = False) -> str:
+    """D-172 증인 문서 하나 — 앞 후보 · 수식 문단 · 뒤 후보 · 본문.
+
+    `front` · `back` 은 `_para` 가 만든 문단이다. `declared` 면 그 앞에 선언
+    제목과 본문을 둔다 — 선언 제목이 섞인 문서다.
+    """
+    head = ([_para("선언 제목", style="Heading1"), _para(LONG, size=22)]
+            if declared else [])
+    body = "".join([_para(LONG, size=22) for _ in range(8)] + head
+                   + [front, _math_para(), back, _para(LONG, size=22)])
+    return _write(name, body, STYLES_D144 if declared else STYLES_PLAIN)
+
+
+def check_d172(bad: list) -> None:
+    """D-172 — D1 이 가르는 "같거나 위인 후보" 는 수준 키다 (Q-174)."""
+    print()
+    print("## 증인 — D-172 (D1 의 같거나 위인 후보는 수준 키)")
+    docs = {
+        "ⓐ": _d172_doc("d172_a.docx", _para("큰 앞 후보", size=32),
+                       _para("작은 뒤 후보", size=28)),
+        "ⓑ": _d172_doc("d172_b.docx", _para("같은 크기 앞 후보", size=28),
+                       _para("같은 크기 뒤 후보", bold=True, size=28)),
+        "ⓒ": _d172_doc("d172_c.docx", _para("작은 앞 후보", size=28),
+                       _para("큰 뒤 후보", size=32)),
+        "ⓒ′": _d172_doc("d172_c2.docx", _para("작은 앞 후보", size=28),
+                        _para("1.1 큰 뒤 후보", size=32)),
+        "ⓓ": _d172_doc("d172_d.docx", _para("큰 앞 후보", size=32),
+                       _para("작은 뒤 후보", size=28), declared=True),
+    }
+    for name, front, grade, d1, heads, weak in D172_EXPECT:
+        path = docs[name]
+        grades = {item.path: item
+                  for item in pipeline.run(parse.parse(path)).grades}
+        item = grades.get(front)
+        seen = (("-", False) if item is None
+                else (item.grade, "D1" in item.signals))
+        lines = [line for line in convert(path)[0].split("\n") if line.strip()]
+        got_heads = tuple(line for line in lines if line.startswith("#"))
+        got_weak = tuple(line for line in lines if line.startswith("**"))
+        print("   %-3s 앞 %-9s %-9s D1=%d  제목 %s  굵은 %s"
+              % (name, front, seen[0] or "아님", seen[1], list(got_heads),
+                 list(got_weak)))
+        if seen != (grade, d1):
+            bad.append("D-172 증인 %s — 앞 후보 %s 의 (등급, D1) 이 %s 다 "
+                       "(기대 %s)" % (name, front, seen, (grade, d1)))
+        if got_heads != heads:
+            bad.append("D-172 증인 %s — 제목 줄이 %s 다 (기대 %s)"
+                       % (name, list(got_heads), list(heads)))
+        if got_weak != weak:
+            bad.append("D-172 증인 %s — 굵은 문단 줄이 %s 다 (기대 %s)"
+                       % (name, list(got_weak), list(weak)))
+
+
 def main() -> int:
     rows = []
     for golden in sorted(glob.glob(os.path.join(ROOT, "00_test",
@@ -2098,6 +2200,7 @@ def main() -> int:
     check_joins(bad)
     check_empty(bad)
     check_default_size(bad)
+    check_d172(bad)
     if bad:
         print()
         for line in bad:
