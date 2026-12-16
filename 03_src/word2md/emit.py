@@ -26,14 +26,16 @@ IR₁ ──ℓ (lower.py)──▶ IR₂ ──E (이 모듈)──▶ Markdown
 링크 주소 안    `(` · `)` — 주소가 일찍 닫히거나 닫히지 않게 (F-122)
 ```
 
-**본문 글자**는 글자 노드(`ir2.Text`)와 각주 정의의 글이다 — 문단 · 제목 ·
-목록 항목 · 표 칸 · 캡션 · 인용 · 링크 글자가 모두 글자 노드로 온다. 막지
+**본문 글자**는 글자 노드(`ir2.Text`)와 각주 정의의 글 · 그림의 대체 글자다
+(D-170 보탬 ②) — 문단 · 제목 · 목록 항목 · 표 칸 · 캡션 · 인용 · 링크 글자가
+모두 글자 노드로 온다. 막지
 않으면 글자 `$` 가 수식 표지와 짝을 지어 수식으로 읽히고(F-129) `*…*` ·
 `_…_` 가 강조로 읽힌다 — 회의록 §7-5 의 "본문 글자 속 특수 문자를 기계적으로
 이스케이프한다" 를 이 세 글자에 건다. 강조 런 안 글자의 머리 · 꼬리 `*`
 (F-120)와 줄 머리의 `*` 표지도 이 규칙으로 막힌다. 수식 · 코드 · 링크와
-그림의 주소 · 그림 이름 · E 가 만드는 표지(목록 표지 · `[^…]` · `[Page_n]` ·
-강조 표지) · `RawInline` 은 막지 않는다.
+그림의 주소 · E 가 만드는 표지(목록 표지 · `[^…]` · `[Page_n]` · 강조 표지) ·
+`RawInline` 은 막지 않는다. 그림의 대체 글자는 끝 글자의 바로 뒤가 닫는
+`]` 다.
 
 본문 글자의 `\\` 는 **출력에서 바로 뒤가 ASCII 문장부호**일 때만 `\\\\` 로
 막는다 (D-170 보탬 ①) — CommonMark 는 그 자리의 `\\` 를 막음으로 읽어 글자
@@ -417,7 +419,8 @@ _BLOCK = {
 # 거친다 (`_body` · D-170). `cell` 은 표 칸 안이라는 위치이고 글자 · 코드 ·
 # 수식이 그것을 본다 (코드는 `|` 만 · 수식은 `_bars`). 글자만 셋째 인자로
 # 뒤에 찍히는 글자를 받는다 (`_inlines` · D-170 보탬 ①). 링크 주소는 괄호만
-# 막는다 (`_url`). 그림 이름은 피하지 않는다
+# 막는다 (`_url`). 그림의 대체 글자는 본문 글자 규칙으로 막고 — 끝 글자의
+# 바로 뒤는 닫는 `]` 다 — 주소는 그대로 둔다 (D-170 보탬 ②)
 _INLINE = {
     ir2.Text: lambda node, cell, after="": _text(node.text, cell, after),
     ir2.Code: lambda node, cell: "`%s`" % (_escape(node.text) if cell
@@ -426,7 +429,8 @@ _INLINE = {
     ir2.Emph: lambda node, cell: _emphasis(node, cell, "*"),
     ir2.Link: lambda node, cell: "[%s](%s)" % (
         _inlines(node.inlines, cell, "]"), _url(node.url)),
-    ir2.Image: lambda node, cell: "![%s](%s)" % (node.alt, node.url),
+    ir2.Image: lambda node, cell: "![%s](%s)" % (_body(node.alt, "]"),
+                                                 node.url),
     ir2.FootnoteRef: lambda node, cell: "[^%s]" % node.label,
     ir2.MathInline: lambda node, cell: (("$$%s$$" if node.display else "$%s$")
                                         % (_bars(node.tex) if cell

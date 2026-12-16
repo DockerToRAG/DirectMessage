@@ -91,7 +91,9 @@ E 는 수식 · 코드 · 링크와 그림의 주소 밖 글자의 `$` · `*` ·
 되읽는다 — 따로 할 일이 없다. 글자 `\` 는 출력에서 바로 뒤가 ASCII 문장부호일
 때만 `\\` 로 막는다 (D-170 보탬 ①) — G 는 CommonMark 대로 `\\` 를 `\` 로 읽는다.
 줄 끝의 `\` 는 E 가 막지 않고 G 는 CommonMark 대로 문단 안 줄 끝의 `\` 를
-줄바꿈 표지로 읽는다 — 그 증인(`LINE_END`)은 찍은 글자만 본다.
+줄바꿈 표지로 읽는다 — 그 증인(`LINE_END`)은 찍은 글자만 본다. 그림의 대체
+글자도 같은 규칙으로 막는다 (D-170 보탬 ②) — G 는 대체 글자를 인라인으로
+읽어 글자만 모은다(`_plain`).
 
 표 칸 안 수식의 막대는 E 가 `\vert` · `\Vert` 로
 찍는다 (F-131). 정확한 역은 없다 — `\left| x` 와 `A|B` 가 모두 "`\vert` + 공백 +
@@ -1946,6 +1948,35 @@ LINE_END = (
      "앞 줄\\\n뒤 줄"),
 )
 
+# D-170 보탬 ② — 그림의 대체 글자(`![…](…)` 의 `…`)도 E 가 본문 글자 규칙으로
+# 막는다 — `$` · `*` · `_` 는 늘, 글자 `\` 는 바로 뒤가 ASCII 문장부호일 때(끝
+# 글자의 바로 뒤는 닫는 `]`). 주소는 그대로다. G 는 대체 글자를 인라인으로 읽어
+# 글자만 모은다(`_plain`). 찍은 글자와 G 의 되읽기를 함께 본다
+_IMG = ir2.Image
+ALTS = (
+    ("D-170 보탬 그림 · `_`",
+     _doc(_P(inlines=(_IMG(url="media/img001.png",
+                           alt="공급 전압 V_DD 파형"),))),
+     "![공급 전압 V\\_DD 파형](media/img001.png)"),
+    ("D-170 보탬 그림 · `$` `*`",
+     _doc(_P(inlines=(_IMG(url="media/img001.png",
+                           alt="단가 $5 와 *별표*"),))),
+     "![단가 \\$5 와 \\*별표\\*](media/img001.png)"),
+    ("D-170 보탬 그림 · 문장부호 앞 `\\`",
+     _doc(_P(inlines=(_IMG(url="media/img001.png", alt="R\\&D 조직"),))),
+     "![R\\\\&D 조직](media/img001.png)"),
+    ("D-170 보탬 그림 · 끝 글자 `\\`",
+     _doc(_P(inlines=(_IMG(url="media/img001.png", alt="경로 C:\\"),))),
+     "![경로 C:\\\\](media/img001.png)"),
+    ("D-170 보탬 그림 · 글자 앞 `\\` 는 그대로",
+     _doc(_P(inlines=(_IMG(url="media/img001.png",
+                           alt="C:\\data 폴더"),))),
+     "![C:\\data 폴더](media/img001.png)"),
+    ("D-170 보탬 그림 · 주소는 그대로",
+     _doc(_P(inlines=(_IMG(url="media/a_b.png", alt="그림"),))),
+     "![그림](media/a_b.png)"),
+)
+
 # F-133 — 표 칸 안 수식의 막대는 E 가 `\vert` · `\Vert` 로 찍는다 (F-131). G 는
 # 표 칸의 수식에만 막대 정규형(`_unbar`)을 양쪽에 걸어 견준다 — 머리말 "본문
 # 막음과 표 칸 수식의 막대". 찍은 글자와 G 의 되읽기를 함께 본다
@@ -2186,7 +2217,7 @@ def witness():
         if got.broken or seen != want:
             bad.append("%s — %s (기대 %s)" % (name, seen or got.broken, want))
     for name, document, want in (LATE + SECOND + STARS + PARENS + ESCAPES
-                                 + BACKSLASH + BARS):
+                                 + BACKSLASH + ALTS + BARS):
         shown = printed(document.blocks[0])
         if shown != want:
             bad.append("%s — E 가 %r 를 찍는다 (기대 %r)" % (name, shown, want))
@@ -2307,10 +2338,12 @@ def main(argv=()) -> int:
     print()
     print("── 합성 증인 (코퍼스 수에 넣지 않는다) — %d개 + D-148 %d개 + D-149 %d개 "
           "+ F-120 %d개 + F-122 %d개 + D-170 %d개 + D-170 보탬 `\\` %d개 "
-          "(+ 줄 끝 %d개 — 찍은 글자만) + F-133 %d개 + 절 트리 %d개 + "
+          "(+ 줄 끝 %d개 — 찍은 글자만) + D-170 보탬 그림 %d개 + F-133 %d개 + "
+          "절 트리 %d개 + "
           "절 트리 제품 증인 + 인용 가드 + 머리글 없음 제품 증인 ──"
           % (len(WITNESSES), len(LATE), len(SECOND), len(STARS), len(PARENS),
-             len(ESCAPES), len(BACKSLASH), len(LINE_END), len(BARS),
+             len(ESCAPES), len(BACKSLASH), len(LINE_END), len(ALTS),
+             len(BARS),
              len(_outline_witnesses())))
     bad = witness()
     for line in bad:
@@ -2321,7 +2354,8 @@ def main(argv=()) -> int:
               "빈 줄 · 들여쓰기 · 첫 블록의 표 들여쓰기와 왕복 · F-120 강조 안 머리 · "
               "꼬리 `*` 의 막음과 왕복 · F-122 링크 주소 `(` · `)` 의 막음과 "
               "왕복 · D-170 본문 `$` · `*` · `_` 의 막음과 왕복 · D-170 보탬 "
-              "문장부호 앞 `\\` 의 막음과 왕복 · 줄 끝 `\\` 그대로 · F-133 표 칸 "
+              "문장부호 앞 `\\` 의 막음과 왕복 · 줄 끝 `\\` 그대로 · 그림 대체 "
+              "글자의 막음과 왕복 · F-133 표 칸 "
               "수식의 막대와 왕복 · 절 트리 갈래는 그 갈래 "
               "하나 · 제품 증인의 제목 줄 · 인용 줄 `> \\* \\* \\* \\*` · "
               "머리글 없음 — 출력이 첫 본문 블록부터")
