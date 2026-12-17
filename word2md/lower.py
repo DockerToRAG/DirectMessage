@@ -12,7 +12,8 @@
 칸 안 제목     칸 글자 안의 Strong (D-129) — `_plain` 판정 뒤에 넣는다
 쪽 표식        PageMark — 블록 앞. 목록은 묶음 앞 — 맨 위 가운데 글자 항목이
               쪽을 열면 그 앞에서 끊는다 (D-160) · 표는 캡션 앞 — 앞 캡션과
-              표가 둘 다 쪽을 열면 표식 하나로 합친다 (F-112)
+              표가 둘 다 쪽을 열면 표식 하나로 합친다 (F-112) · 앞 표식이
+              이미 알린 쪽만 다시 알리는 내용 없는 표식은 내지 않는다 (D-175)
 제목          Heading — 수준 1~6 접기 · 접힘 기록 · 번호 앞붙임
 문단 · 캡션    Paragraph — 캡션은 Strong(표) · Emph(그 밖)
 그림          Paragraph 안의 Image — 글자와 한 줄, 또는 블록 둘
@@ -42,8 +43,9 @@ IR₀ 의 인라인 열을 `Text` · `Emph` · `Strong` · `Code` · `Link` ·
 행 묶음(`_row` · `_row_pipe`)은 칸의 블록을 **E 로 찍은 글자**를 잇는다. 그
 규칙 — 빈 글자를 빼고, `[Page_` 로 시작하는 줄을 표식으로 앞에 두고, 칸마다
 한 줄일 때만 `' | '` 로 잇는다 — 이 찍은 글자 위에서 정의돼 있기 때문이다.
-구조로 다시 적으면 판단이 바뀐다. 그래서 **ℓ 이 E 를 부르는 자리가 여기
-하나다**(`_printed`).
+구조로 다시 적으면 판단이 바뀐다. 그래서 **ℓ 은 E 를 `_printed` 하나로만
+부른다** — 행 한 줄과, 같은 까닭으로 "찍은 글이 없다" 를 E 의 글자로 보는
+내용 없는 표식(`_told` · D-175)이 쓴다.
 
 이은 줄은 **같은 바이트를 내는 구조**가 있으면 구조로 둔다 — 이은 블록이 모두
 문단이면 그 인라인을 구분자 글자로 잇는다. 없으면(문단 아닌 블록이 끼었거나,
@@ -613,8 +615,8 @@ def lower(doc: ir0.Document, result, pen: _Pen) -> ir2.Document:
         blocks.extend(_member(member, pen, notes))
     # 절에 담기지 못한 각주(절 밖에서 쓰인 것)는 문서 끝에 둔다
     blocks.extend(_notes(pen, notes))
-    return ir2.Document(blocks=tuple(_cut(
-        _alternate(_flat(blocks)), _list_groups(result.tree), pen)))
+    return ir2.Document(blocks=tuple(_told(_cut(
+        _alternate(_flat(blocks)), _list_groups(result.tree), pen))))
 
 
 def _depths(root) -> Dict[str, int]:
@@ -841,6 +843,45 @@ def _cut(blocks, groups: Dict[str, tree.Group],
         if items:
             out.append(ir2.List(items=tuple(items), src=src))
     return out
+
+
+def _told(blocks: List[ir2.Block]) -> List[ir2.Block]:
+    """앞 표식이 이미 알린 쪽만 다시 알리는 **내용 없는 표식**을 뺀다 (D-175).
+
+    내용 없는 표식은 뒤에 다음 표식(또는 문서 끝)까지 E 가 찍는 글이 없는
+    표식이다 — 출력 없는 블록(빈 문단)이 쪽을 열면 생긴다. 그 표식이 알리는
+    쪽이 모두 앞 표식들(범위 표식 포함)이 이미 알린 쪽이면 새 사실이 없으므로
+    내지 않는다 — 걸친 블록의 범위 표식이 그 끝 쪽을 이미 알린 자리다. 앞이
+    알리지 않은 쪽의 내용 없는 표식은 남긴다 — 그 쪽을 알리는 줄이 그것뿐이다.
+    뒤에 글이 있는 표식도 남긴다 — 그 글이 시작하는 쪽을 알린다.
+
+    **표식을 묶지 않는다** (D-108 그대로) — 범위 표식은 블록 하나가 걸친
+    쪽이다. 내용 없이 지나간 쪽을 다음 블록의 쪽과 한 범위로 합치면 그 뜻이
+    넓어진다. 쪽 라벨 · 경계 · 쪽 수는 그대로이고 표식 줄만 빠진다.
+
+    "찍는 글이 없다" 는 E 가 그 블록을 찍은 글자로 본다 (`_printed`) — E 는
+    글자 없는 블록을 건너뛴다. 끊은 목록(`_cut` · D-160) 뒤에 본다 — 목록을
+    끊으며 넣은 표식도 표식이다.
+    """
+    out: List[ir2.Block] = []
+    told = 0                    # 앞 표식들이 알린 가장 뒤 쪽
+    for at, block in enumerate(blocks):
+        if isinstance(block, ir2.PageMark):
+            if block.last <= told and _bare(blocks, at + 1):
+                continue
+            told = max(told, block.last)
+        out.append(block)
+    return out
+
+
+def _bare(blocks: List[ir2.Block], start: int) -> bool:
+    """`start` 부터 다음 표식(또는 문서 끝)까지 E 가 찍는 글이 없는가."""
+    for block in blocks[start:]:
+        if isinstance(block, ir2.PageMark):
+            return True
+        if _printed([block])[0].strip():
+            return False
+    return True
 
 
 def page_mark(node) -> Optional[ir2.PageMark]:
@@ -1815,13 +1856,14 @@ def _cell_mark(path: str, pen: _Pen) -> str:
 
 
 def _printed(blocks, lead: bool = True) -> List[str]:
-    """블록마다 E 가 찍는 글자. **행 한 줄만 쓴다** (머리말 참조).
+    """블록마다 E 가 찍는 글자. **행 한 줄과 내용 없는 표식(`_bare` ·
+    D-175)만 쓴다** (머리말 참조).
 
     `lead` 가 거짓이면 그 블록들의 첫 줄이 **줄 머리가 아니다** — 행 한 줄의
     뒷칸이다. E 가 그 자리를 피하지 않는다.
     """
     # 함수 안에서 가져온다 — `emit` 이 이 모듈을 가져오므로 모듈 수준에서
-    # 가져오면 순환이다. ℓ 이 E 를 부르는 자리는 행 한 줄 하나다
+    # 가져오면 순환이다. ℓ 이 E 를 부르는 자리는 이 함수 하나다
     from . import emit
     return [emit._line(block, lead) for block in blocks]
 

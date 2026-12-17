@@ -65,7 +65,7 @@ D-154)이 하던 일을 후보 규칙과 관계 신호(D)가 맡는다. 아래 "
                               앞 간격 최상위 · 가운데 · keepNext · 쪽/구역 나눔
     C  글자                   C1 점 번호 · C3 문장 아님 · C4 머리 낱말
     D  관계                   D1 뒤에 본문 · D3 번호 이어짐
-    E · X  반대 증거
+    E · X · T4  반대 증거     T4 번호 뒤가 아닌 자리의 탭 (D-176 · 아래 절)
 
 **등급은 꼴마다 한 번 매긴다** (D-159). 선언 없는 · 글자 있는 문단을 꼴 =
 번호 모양 × 서식 서명 σ 로 모아, 꼴의 판정을 구성원 모두에 같게 준다.
@@ -75,7 +75,7 @@ D-154)이 하던 일을 후보 규칙과 관계 신호(D)가 맡는다. 아래 "
     σ          (실효 크기, 전체 굵음, 가운데, 대문자 또는 밑줄, 앞 간격 서열)
 
     문단 단위   선언 문단 — 지금 판정 그대로 (보충 ①)
-               E1~E8 · X2 가 걸린 문단 · 문서 제목 앞 문단 → 아님 · 꼴 통계에서 뺀다
+               E1~E8 · X2 · T4 가 걸린 문단 · 문서 제목 앞 문단 → 아님 · 꼴 통계에서 뺀다
                A4 · A5 · A6 가 걸린 문단 → D-155 규칙으로 문단마다
                    X1 · X3 없음 ∧ (D1 ∨ D3) → 확정 · X1 · X3 없음 → 약함
     서식 증거   σ 의 굵음 · 가운데 · 대문자/밑줄 · 앞 간격 최상위,
@@ -94,6 +94,22 @@ D-154)이 하던 일을 후보 규칙과 관계 신호(D)가 맡는다. 아래 "
 증거(문장 끝)에만 쓰고 B3 은 계산해 싣기만 한다. 자동 번호는 **실효 번호**이고
 `numId` 빈 값 · 0 은 번호가 아니다 (보충 ③ — 목록 판정의 눈 · F-114). 각주 ·
 미주 · 메모는 E1 이다 (보충 ④). 표 칸은 전부 E1 이다 (D-72 그대로).
+
+## 번호 뒤가 아닌 자리의 탭 — T4 (D-176)
+
+선언 없는 문단의 글자에 **번호 뒤의 공백 줄**도 **목차 꼬리**(E8 이 걸린 자리)도
+아닌 자리의 탭이 하나라도 있으면 문단 반대 증거 `T4` 다 — 서식의 선택지 줄 ·
+그림 목록의 열 머리처럼 탭으로 칸을 띄운 줄은 제목이 아니다 (F-157). 번호는
+줄 머리의 번호이고 그 끝은 이렇다 (`_number_end`).
+
+    숫자 머리     숫자 마디를 `.` · `-` 로 이은 것과 그 뒤 `.` · `:` · `)` 하나
+    머리 낱말     `제 N 장` 꼴은 낱말 끝 뒤 `:` 하나 · 그 밖은 낱말 뒤 숫자 마디와
+                  그 뒤 `.` · `:` 하나. 숫자 마디가 없으면 번호가 아니다
+    다른 번호 꼴  `_OTHER_NUMBER` 가 걸린 자리의 끝
+
+번호 끝 뒤의 `:` 는 번호 머리다 — `SECTION 1:⇥…` 의 탭은 번호 뒤에 있다. 번호
+안의 탭(머리 낱말과 숫자 사이)도 번호 뒤의 탭으로 본다. 머리 낱말은 C4 의 목록
+그대로다 — 목록 밖 낱말 + 숫자(`Volume 4:⇥…`)는 번호가 아니다.
 
 ## 묶기 — 같은 수준 제목 후보 둘 (D-158 · HJ 지시문 2-2)
 
@@ -422,11 +438,11 @@ EMPTY = "empty"
 # 신호의 이름. 기록(`Grade.signals`)과 덤프가 이 차례로 적는다
 SIGNALS = ("A4a", "A4b", "A5", "A6", "B1", "B2", "B3", "B4", "B5", "B6",
            "B7", "B8", "C1", "C3", "C4", "D1", "D3", "E1", "E2",
-           "E3", "E4", "E5", "E6", "E7", "E8", "X1", "X2", "X3")
+           "E3", "E4", "E5", "E6", "E7", "E8", "X1", "X2", "X3", "T4")
 # 문단 반대 증거 — 하나라도 있으면 꼴과 무관하게 아님이고 꼴의 통계에서
 # 뺀다 (D-159 · 지시문 2-2 의 3). X1 · X3 은 꼴 단위로 옮겼다 — 꼴의 반대
-# 증거 "길다" 와 자동 번호 꼴이다
-_AGAINST = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "X2")
+# 증거 "길다" 와 자동 번호 꼴이다. T4 는 번호 뒤가 아닌 자리의 탭이다 (D-176)
+_AGAINST = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "X2", "T4")
 # 문서가 스스로 적은 근거 — 이 문단은 꼴 판정 밖에서 문단마다 판정한다
 # (2-2 의 2). 반대 증거는 D-155 의 그것(`_OWN_AGAINST`)이다
 _OWN = ("A4a", "A4b", "A5", "A6")
@@ -480,6 +496,13 @@ _OTHER_NUMBER = re.compile(
     r")")
 # 꼴 키의 `head:` 낱말 — `제 N 장` 꼴의 숫자를 `N` 으로
 _HEAD_NUMBER_PART = re.compile(r"\s*\d+\s*")
+# T4 의 번호 끝 (D-176 · `_number_end`). 숫자 머리 — 숫자 마디를 `.` · `-` 로
+# 이은 것과 그 뒤 `.` · `:` · `)` 하나. 머리 낱말 — 숫자 마디 뒤 `.` · `:` 하나 ·
+# `제 N 장` 꼴은 낱말 끝 뒤 `:` 하나. 번호 끝 뒤의 공백 줄이 번호 뒤다
+_NUMBER_END = re.compile(r"\s*\d+(?:[.\-]\d+)*(?:[.:)）]|\s*[)）])?")
+_HEAD_END = re.compile(r"[.:]?")
+_INNER_END = re.compile(r":?")
+_GAP = re.compile(r"\s*")
 # 글상자 · 머리말 · 꼬리말 · 각주 · 미주 · 메모 — E1 의 자리 (D-53 · 보충 ④)
 _OUTSIDE = ("header", "footer", "footnotes", "endnotes", "comments")
 
@@ -610,6 +633,47 @@ def _number(text: str) -> Optional[List[int]]:
     if after is None:
         return None
     return [int(x) for x in after.group(1).split(".")]
+
+
+def _number_end(text: str) -> Optional[int]:
+    """줄 머리 번호의 끝 자리 (D-176). 번호가 없으면 `None`.
+
+    숫자 머리(`_LEAD_DIGIT`)가 먼저다. 없으면 머리 낱말(C4) — 낱말 안에 숫자가
+    있으면(`제 N 장`) 낱말의 끝, 없으면 낱말 뒤 숫자 마디의 끝이고 숫자 마디가
+    없으면 번호가 아니다. 그 다음이 다른 번호 꼴(`_OTHER_NUMBER`)이다. 숫자
+    머리 · 머리 낱말은 끝 뒤의 `:` 하나까지 번호다 (번호 머리 · Q-185 의 안 B).
+    """
+    if _LEAD_DIGIT.match(text):
+        return _NUMBER_END.match(text).end()
+    head = _HEAD_WORD.match(text)
+    if head is not None:
+        if _DIGITS.search(head.group(1)):
+            return _INNER_END.match(text, head.end()).end()
+        after = _HEAD_DIGITS.match(text, head.end())
+        if after is not None:
+            return _HEAD_END.match(text, after.end()).end()
+    other = _OTHER_NUMBER.match(text)
+    return other.end() if other is not None else None
+
+
+def _stray_tab(text: str) -> bool:
+    """T4 — 번호 뒤도 목차 꼬리도 아닌 자리에 탭이 있는가 (D-176 · F-157).
+
+    번호 뒤의 탭은 번호의 끝(`_number_end`) 뒤 공백 줄이 끝나기 전의 탭이다 —
+    번호 안의 탭도 든다. 목차 꼬리의 탭은 E8(`_TOC_TAIL`)이 걸린 자리 안의
+    탭이다. 그 밖의 탭이 하나라도 있으면 참이다.
+    """
+    if "\t" not in text:
+        return False
+    end = _number_end(text)
+    gap = 0 if end is None else _GAP.match(text, end).end()
+    tail = _TOC_TAIL.search(text)
+    for at, char in enumerate(text):
+        if char != "\t" or at < gap:
+            continue
+        if tail is None or not tail.start() <= at < tail.end():
+            return True
+    return False
 
 
 class _Book:
@@ -767,6 +831,8 @@ def _signals(site: Site, stat: _stats.Stats, book: _Book, blocked,
         on.add("E7")
     if _TOC_TAIL.search(text):
         on.add("E8")
+    if _stray_tab(text):
+        on.add("T4")
     if stat.median_len and len(text) > stat.median_len:
         on.add("X1")
     if blocked_by_outline(site):

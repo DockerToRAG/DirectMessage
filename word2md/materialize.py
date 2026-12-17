@@ -331,7 +331,7 @@ def _first_text(nodes: Sequence[refined.Node], cell: str) -> str:
     return ""
 
 
-def _extract_nested(nodes: List[refined.Node], tables, tsites,
+def _extract_nested(nodes: List[refined.Node], tsites,
                     placed: List[str], notes: List[str]):
     """M4 — `table/data` 셀 안의 중첩 표를 바깥 표 단위 뒤로 뺀다.
 
@@ -354,7 +354,6 @@ def _extract_nested(nodes: List[refined.Node], tables, tsites,
     # I8 이 2건으로 잡았다 (`textbox-table` 의 `InnerA1`·`InnerB1`)
     as_table = {node.path for node in nodes
                 if node.tag == "table" and not _tree._unwrapped(node)}
-    kind = {item.path: item.kind for item in tables}
     shape = {site.path: site.table for site in tsites}
     number = {node.target: _attr(node, "number")
               for node in nodes if node.tag == "caption" and node.target}
@@ -744,7 +743,7 @@ def apply(nodes: Tuple[refined.Node, ...], tables: Sequence[object] = (),
     final = _anchor(final, anchored)
     nested: List[str] = []
     notes: List[str] = []
-    final = _extract_nested(final, tables, tsites, nested, notes)
+    final = _extract_nested(final, tsites, nested, notes)
     final = _rowwise(final)
     final = _split_full(final, tables, tsites)
     final = _serve(final)

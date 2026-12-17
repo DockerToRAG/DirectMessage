@@ -112,7 +112,7 @@ CACHE_EVIDENCE = "page_marks"
 
 @dataclasses.dataclass(frozen=True)
 class Boundary:
-    """쪽 경계 하나. `I3-P` 가 `(block, inside)` 로 집합 비교를 한다.
+    """쪽 경계 하나. `I3-P` 는 (블록, 머리인가, 원천 `sources`) 와 차례로 견준다 (F-163).
 
     **원천은 `sources` 에 목록으로 담는다** (D-88). `evidence` 는 그것을
     한 줄로 이은 **표시용 값**이고 판정에 쓰면 안 된다.
