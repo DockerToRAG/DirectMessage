@@ -80,7 +80,9 @@ Word 는 표 칸 안 문단의 `w:br type="page"` 로 쪽을 넘기지 않는다
 from __future__ import annotations
 
 import dataclasses
-from typing import Dict, List, Tuple
+import fractions
+import math
+from typing import Dict, List, Optional, Tuple
 
 from .. import grid as _grid
 from .. import ir0
@@ -293,8 +295,15 @@ def _lead(para: ir0.Paragraph) -> int:
     return 0
 
 
-def _signals(doc: ir0.Document):
+def _signals(doc: ir0.Document, seats=None):
     """블록마다 (머리 신호들, 안쪽 신호들). 아직 쪽 번호를 매기지 않는다.
+
+    `seats` 에 빈 사전을 주면 **최상위 표 블록**의 안쪽 신호마다 `(최상위 행
+    번호, 행 머리인가)` 를 안쪽 신호와 같은 차례로 담는다 — 틈 추정(D-173)이
+    캐시가 든 표를 행으로 가를 때 쓴다. 표의 안쪽 신호는 캐시뿐이다(칸 안
+    나눔은 세지 않는다 — 아래). **행 머리**는 같은 넘김으로 묶인 캐시가 모두
+    그 최상위 칸(칸 안 표의 칸도 바깥 칸에 든다)에서 글자보다 앞인 것이다 —
+    그 행이 새 쪽에서 시작한다. 하나라도 글자 뒤면 그 행 가운데서 넘어갔다.
 
     **문단 머리의 쪽 나눔과 그 뒤 캐시는 한 넘김이다** (F-132). 첫 글자 앞의
     `w:br type="page"` 는 뒤에 글자가 있어 블록 안 신호가 되고, 같은 자리(글자
@@ -354,28 +363,35 @@ def _signals(doc: ir0.Document):
         #   · 다음 행이 앞 행의 넘김을   세지 않는다 — 그 행의 칸 안 순서 0
         #     이어 적은 것              캐시가 앞 행의 넘김이다 (F-144 ·
         #                              `_carried`)
-        counted: set = set()
+        # 묶음마다 행 머리인가 — 한 칸짜리 목록이라 뒤 칸이 고쳐 쓴다(D-173)
+        counted: Dict[Tuple[str, int], List[bool]] = {}
         nth: Dict[str, int] = {}
+        texted: set = set()           # 글자가 이미 나온 최상위 칸
         found = list(_paragraphs(block))
         carried = _carried(found)
         for para, at_row, at_cell, seat in found:
+            lane = "/".join(at_cell.split("/")[:4]) if at_cell else ""
             # ── 캐시가 갈 자리. **나눔보다 먼저** 정한다 — 아래 접기가 머리로
             # 가는 캐시 수를 본다. 경계에 싣는 차례는 그대로 나눔 다음이다 ──
-            places: List[Tuple[bool, int]] = []
+            places: List[Tuple[bool, int, List[bool]]] = []
             for off in para.page_marks:
+                mid = bool(para.text[:off].strip())
+                first = [not mid and lane not in texted]
                 if at_row is not None:
                     order = nth.get(at_cell, 0)
                     nth[at_cell] = order + 1
                     if order == 0 and seat[:2] in carried:
                         continue      # 앞 행의 넘김을 이 행이 이어 적었다
                     if (at_row, order) in counted:
-                        continue      # 같은 넘김을 다른 칸이 이미 적었다
-                    counted.add((at_row, order))
+                        # 같은 넘김을 다른 칸이 이미 적었다
+                        counted[(at_row, order)][0] &= first[0]
+                        continue
+                    counted[(at_row, order)] = first
                 # 앞에 글자가 있었으면 **이 블록 안**이고, 없으면 이
                 # 블록이 새 쪽에서 시작한다. 0 단계가 센 `문단 머리
                 # 2,050 / 문단 중간 472` 가 이 구분이다
-                before = seen_text or bool(para.text[:off].strip())
-                places.append((before, off))
+                before = seen_text or mid
+                places.append((before, off, first))
             # ── 수동 나눔. **표 칸 안 문단의 것은 세지 않는다** (F-160) ──
             #
             # Word 는 칸 안의 `w:br type="page"` 로 쪽을 넘기지 않는다
@@ -389,7 +405,7 @@ def _signals(doc: ir0.Document):
             # 첫 글자 앞 나눔 하나와 머리 캐시가 한 넘김이면 그 나눔을 머리로
             # 접는다 (F-132 · 머리말). 블록 안으로 가는 나눔만 센다
             lead = min(_lead(para), count - (1 if opens else 0))
-            heads = sum(1 for before, _ in places if not before)
+            heads = sum(1 for before, _, _ in places if not before)
             fold = (1 <= heads <= lead
                     and not any(source == "schema"
                                 for source, _ in head[index]))
@@ -402,14 +418,20 @@ def _signals(doc: ir0.Document):
                 else:
                     body[index].append(("schema", 'br type="page"'))
             # ── 캐시 ──
-            for before, off in places:
+            for before, off, first in places:
                 if before:
                     body[index].append(("cached", "%s[%d]"
                                         % (CACHE_EVIDENCE, off)))
+                    if seats is not None and isinstance(block, ir0.Table):
+                        seats.setdefault(index, []).append(
+                            (int(at_row.split("/")[2][1:]), first))
                 else:
                     head[index].append(("cached", "%s[0]" % CACHE_EVIDENCE))
             if para.text.strip():
                 seen_text = True
+                texted.add(lane)
+        if seats is not None and index in seats:
+            seats[index] = [(row, first[0]) for row, first in seats[index]]
 
     # ── 빈 문단을 사이에 둔 선언 경계와 캐시를 하나로 접는다 (F-105) ──
     #
@@ -551,6 +573,198 @@ def _tail_start(bounds) -> int:
     return block if inside == 0 else block + 1
 
 
+# ── 틈 추정 (D-173) ─────────────────────────────────────────────────────
+
+
+@dataclasses.dataclass
+class _Unit:
+    """틈 추정이 높이를 쌓는 낱개 — 최상위 블록 또는 가른 표의 행."""
+
+    block: int
+    row: Optional[int]        # 가른 표의 행. 가르지 않았으면 `None`
+    height: int
+    limit: int                # 그 블록이 속한 절의 쪽 높이
+    head: bool = False        # P₀ 경계가 이 단위 머리에 있다
+    cached: bool = False      # 그 머리 경계에 캐시가 실렸다
+    bounds: int = 0           # 이 단위에 든 P₀ 안쪽 경계 수 (행 머리 포함)
+    inner: int = 0            # 그 가운데 단위 머리가 아닌 것
+
+
+def _units(doc: ir0.Document, tall, box, scale) -> List[_Unit]:
+    """단위 열 — 최상위 블록. 안에 캐시 경계가 있는 최상위 표는 행으로 가른다.
+
+    행 높이는 그 표의 행 높이 열(`heights.row_heights`)이다. 다단이 아닌
+    문서에서만 부른다 — 행 높이를 단 수로 나누지 않는다.
+    """
+    from . import heights as _heights
+
+    seats: Dict[int, List[Tuple[int, bool]]] = {}
+    head, body = _signals(doc, seats)
+    decl = _heights.declarations(doc)
+    out: List[_Unit] = []
+    for index, block in enumerate(doc.body):
+        frame = box.get(index, _heights.Frame(height=1, width=1))
+        opened = bool(head[index])
+        cached = any(source == "cached" for source, _ in head[index])
+        if index not in seats:
+            out.append(_Unit(index, None, tall[index], frame.height, opened,
+                             cached, len(body[index]), len(body[index])))
+            continue
+        first = len(out)
+        out.extend(_Unit(index, row, high, frame.height) for row, high
+                   in enumerate(_heights.row_heights(block, frame, scale,
+                                                     decl)))
+        out[first].head = opened
+        out[first].cached = cached
+        for row, lead in seats[index]:
+            unit = out[first + row]
+            unit.bounds += 1
+            if lead:
+                unit.head = unit.cached = True
+            else:
+                unit.inner += 1
+    return out
+
+
+def _gaps(units: List[_Unit], tail_at: int) -> List[Tuple[int, int]]:
+    """틈 — 이웃한 두 P₀ 경계 사이의 단위들 `(첫, 끝)`.
+
+    안에 P₀ 경계가 있는 단위는 어느 틈에도 들지 않는다 — 그 단위에서 경계
+    앞뒤로 높이가 어떻게 갈리는지 모른다. 꼬리가 시작하는 단위에서도 끊는다.
+    """
+    out: List[List[int]] = []
+    current = None
+    for at, unit in enumerate(units):
+        if unit.inner:
+            current = None
+            continue
+        if unit.head or current is None or at == tail_at:
+            current = [at, at]
+            out.append(current)
+        current[1] = at
+    return [(first, last) for first, last in out]
+
+
+def _ratio(units: List[_Unit], first: int, last: int) -> fractions.Fraction:
+    """틈의 추정 높이 r — 단위 높이 ÷ 그 절의 쪽 높이의 합 (쪽)."""
+    return sum((fractions.Fraction(unit.height, unit.limit)
+                for unit in units[first:last + 1]), fractions.Fraction(0))
+
+
+def _median(values):
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[mid]
+    return (ordered[mid - 1] + ordered[mid]) / 2
+
+
+def _gap_fill(doc: ir0.Document, bounds, tall, box, scale):
+    """`(단위 열, 넣을 자리)` — 자리는 `(단위 차례, 단위 머리인가, 원천)` 이다.
+
+    **범위** — 다단 구역이 없고(단 수 2 이상인 절에 든 블록이 하나도 없다)
+    한 쪽 구간이 **둘 이상**인 문서. 한 쪽 구간은 두 끝이 모두 단위 머리인
+    캐시 경계 사이의 틈이고, 캐시가 맞다면 그 틈은 쪽 하나다. R 은 그 r 의
+    중위 — 이 문서의 추정기가 한 쪽을 몇 쪽으로 세는가다.
+
+    **넣는 틈** — 꼬리 앞(마지막 캐시 앞 · 마지막 캐시 뒤 같은 표의 남은 행)의
+    틈 가운데 r 이 한 쪽을 넘는 것. 한 쪽을 넘는 틈에는 넘김이 하나 이상 있다.
+    1 은 r 의 단위이고 조절한 문턱이 아니다. 경계 수는 r / R 의 반올림(반을
+    올린다)에서 하나를 뺀 것이고, 자리는 틈의 높이를 경계 수 + 1 개의 같은
+    몫으로 나누는 곳 — 그 몫의 끝을 넘는 단위의 머리, 그 단위가 틈의 첫
+    단위이거나 같은 단위에서 둘째부터면 단위 안이다.
+    """
+    if any(frame.columns >= 2 for frame in box.values()):
+        return [], []
+    units = _units(doc, tall, box, scale)
+    tail = _tail_start(bounds)
+    tail_at = next((at for at, unit in enumerate(units) if unit.block >= tail),
+                   len(units))
+    gaps = _gaps(units, tail_at)
+    ones = [_ratio(units, first, last) for first, last in gaps
+            if units[first].cached and last + 1 < len(units)
+            and units[last + 1].cached]
+    if len(ones) < 2:
+        return units, []
+    told = _median(ones)
+    if told <= 0:
+        return units, []
+    placed = []
+    for first, last in gaps:
+        if first >= tail_at:
+            continue
+        height = _ratio(units, first, last)
+        if not height > 1:
+            continue
+        count = max(math.floor(height / told + fractions.Fraction(1, 2)) - 1,
+                    0)
+        share = height / (count + 1)
+        total = fractions.Fraction(0)
+        nth = 1
+        for at in range(first, last + 1):
+            total += fractions.Fraction(units[at].height, units[at].limit)
+            fresh = True
+            while nth <= count and total > share * nth:
+                placed.append((at, fresh and at != first,
+                               "gap %d/%d" % (nth, count + 1)))
+                fresh = False
+                nth += 1
+    return units, placed
+
+
+def _merge(bounds, extra, units: List[_Unit], placed) -> List[Boundary]:
+    """P₀ 경계 · 꼬리의 추정 경계 · 틈의 추정 경계를 문서 차례로 잇는다.
+
+    블록마다 머리 경계 하나와 안쪽 경계 열이다. 꼬리의 경계는 P₀ 경계가 없는
+    자리에만 생기므로 블록 차례로 놓으면 된다. 틈의 경계가 든 블록은 단위
+    차례로 잇는다 — 단위마다 [그 단위 머리의 추정 경계] · [그 단위의 P₀ 안쪽
+    경계] · [그 단위 안의 추정 경계] 다. 가른 표의 첫 행이 아닌 행 머리는 표
+    안 경계다. 안쪽 경계의 번호(`inside`)는 그 블록 안 차례다 — 앞에 추정
+    경계가 끼면 뒤 P₀ 경계의 번호가 밀린다. 쪽 번호는 부른 쪽이 다시 매긴다.
+    """
+    lead: Dict[int, Boundary] = {}
+    inner: Dict[int, List[Boundary]] = {}
+    for item in tuple(bounds) + tuple(extra):
+        index = int(item.block[len("body["):-1])
+        if item.inside:
+            inner.setdefault(index, []).append(item)
+        else:
+            lead[index] = item
+    added: Dict[int, List[Tuple[bool, str]]] = {}
+    for at, is_head, text in placed:
+        added.setdefault(at, []).append((is_head, text))
+    for index in sorted({units[at].block for at in added}):
+        path = "body[%d]" % index
+        old = inner.get(index, [])
+        new: List[Boundary] = []
+        for at, unit in enumerate(units):
+            if unit.block != index:
+                continue
+            here = added.get(at, ())
+            for is_head, text in here:
+                if not is_head:
+                    continue
+                bound = Boundary(block=path, inside=0, page=0,
+                                 source="estimated", sources=(text,))
+                if unit.row:
+                    new.append(bound)
+                else:
+                    lead[index] = bound
+            new.extend(old[:unit.bounds])
+            old = old[unit.bounds:]
+            new.extend(Boundary(block=path, inside=0, page=0,
+                                source="estimated", sources=(text,))
+                       for is_head, text in here if not is_head)
+        inner[index] = [dataclasses.replace(bound, inside=order)
+                        for order, bound in enumerate(new, 1)]
+    merged: List[Boundary] = []
+    for index in sorted(set(lead) | set(inner)):
+        if index in lead:
+            merged.append(lead[index])
+        merged.extend(inner.get(index, ()))
+    return merged
+
+
 def refine(doc: ir0.Document, bounds, scale):
     """`(pages1, bounds1, Verdict)`.
 
@@ -560,16 +774,25 @@ def refine(doc: ir0.Document, bounds, scale):
     `CE ≥ τ` 여도 캐시가 남고 `cached_low` 표시만 붙는다. 추정기가 캐시를
     덮을 수 없는 것이 코드로 보장된다.
 
-    ## 마지막 캐시 앞에는 더하지 않는다 (D-156)
+    ## 꼬리는 캐시 없는 문서와 같은 길로 (D-156)
 
-    추정 경계는 **꼬리**, 곧 마지막 캐시 경계 뒤에서만 더한다. Word 가 쪽을
-    다 매기기 전에 저장한 문서는 캐시가 앞부분에만 있다 — 꼬리는 관측이 없는
-    구간이므로 캐시 없는 문서와 **같은 길**로 추정하고 시작 자리만 다르다
-    (`_tail_start`). 캐시가 없는 문서는 문서 전체가 꼬리다.
+    추정 경계는 **꼬리**, 곧 마지막 캐시 경계 뒤에서 캐시 없는 문서와 **같은
+    길**로 더하고 시작 자리만 다르다 (`_tail_start`). Word 가 쪽을 다 매기기
+    전에 저장한 문서는 캐시가 앞부분에만 있다 — 꼬리는 관측이 없는 구간이다.
+    캐시가 없는 문서는 문서 전체가 꼬리다.
 
-    마지막 캐시 **앞**은 메우지 않는다 — 보충안(캐시 사이의 빠진 경계
-    메우기)은 **아직 채택하지 않았다** (기준 문서 §6). 그 구간의 경계는
-    `B₀` 그대로다.
+    ## 마지막 캐시 앞은 한 쪽을 넘는 틈에만 (D-173)
+
+    캐시는 표 안 행 사이 넘김 등에서 빠진다 — 그러면 두 캐시 경계 사이가 여러
+    쪽인데 경계가 없다. 꼬리 앞(마지막 캐시 앞 · 마지막 캐시 뒤 같은 표의 남은
+    행)의 이웃한 두 P₀ 경계 사이의 틈 가운데 **추정 높이가 한 쪽을 넘는 것**에
+    그 문서의 한 쪽 구간에서 끌어낸 몫만큼 추정 경계를 넣는다 (`_gap_fill`).
+    한 쪽 안의 틈에는 넣지 않는다 — 넣으면 맞던 문서를 깼다.
+
+    **다단 구역이 있는 문서와 한 쪽 구간이 하나 이하인 문서는 범위 밖이다**
+    — 마지막 캐시 앞을 메우지 않는다. 고친 것이 아니라 비켜 간 것이다:
+    다단에서는 단 넘김 캐시와 쪽 넘김 캐시를 가르지 못하고(F-145), 한 구간에서
+    몫을 끌어내면 흔들린다(F-146).
 
     **캐시 경계는 원천(`sources`) 어디든 캐시가 든 경계다** (`_is_cache` ·
     D-88 · F-92). 머리만 보지 않는다. 캐시가 블록 안에만 있거나, 선언
@@ -586,8 +809,8 @@ def refine(doc: ir0.Document, bounds, scale):
     `y_j` 가 모두 0 이면 `τ = H_b(0) = 0` 이라 어떤 문서든 그쪽으로 떨어진다 —
     판정이 아니라 식의 퇴화다. 캐시를 쓴다는 기본(기준 문서 §6)이 남는다.
 
-    꼬리에 추정 경계를 더해도 판정은 그대로다 — 캐시 문서는 `cached` 나
-    `cached_low` 이고, 꼬리에서 더한 경계 수는 `added` 가 말한다.
+    꼬리와 틈에 추정 경계를 더해도 판정은 그대로다 — 캐시 문서는 `cached` 나
+    `cached_low` 이고, 꼬리와 틈에서 더한 경계 수는 `added` 가 말한다.
 
     ## 걸친 블록의 넘김도 경계다
 
@@ -639,13 +862,15 @@ def refine(doc: ir0.Document, bounds, scale):
 
     # ── 추정 경계. **꼬리(마지막 캐시 뒤)에서, 기하가 있을 때만 더한다** ──
     #
-    # 캐시가 없는 문서는 문서 전체가 꼬리다 — 머리말 "마지막 캐시 앞에는
-    # 더하지 않는다".
+    # 캐시가 없는 문서는 문서 전체가 꼬리다 — 머리말 "꼬리는 캐시 없는
+    # 문서와 같은 길로".
     # `pgSz` 가 없으면 `H` 가 1 twip 이 되어 블록마다 경계가 생긴다 —
     # 실측으로 `task_list.docx` 의 목록 7 항목이 7 쪽이 됐다. 기하 없이
     # 추정하는 것은 추정이 아니라 잡음이다
     usable = all(f.usable for f in box.values()) if box else False
     extra: List[Boundary] = []
+    units: List[_Unit] = []
+    placed: List[Tuple[int, bool, str]] = []
     if usable:
         # `P₀` 의 블록 안 경계가 이미 있는 블록 — 추정 넘김을 더하지 않는다
         split = {int(b.block[len("body["):-1]) for b in bounds if b.inside}
@@ -683,10 +908,10 @@ def refine(doc: ir0.Document, bounds, scale):
                         page=page_no, source="estimated",
                         sources=("height %d>%d" % (filled, limit),)))
                 filled -= limit
+        # 꼬리 앞의 틈 — 한 쪽을 넘는 것에만 (D-173 · 머리말)
+        units, placed = _gap_fill(doc, bounds, tall, box, scale)
 
-    merged = tuple(sorted(
-        tuple(bounds) + tuple(extra),
-        key=lambda b: (int(b.block[len("body["):-1]), b.inside)))
+    merged = _merge(bounds, extra, units, placed)
     # 쪽 번호를 다시 매긴다 — 더한 경계가 끼어들었다. 절 종류는 **원천 목록의
     # 조각**에서 읽는다. 이은 표시 글자(`evidence`)의 머리로 읽으면 절 원천이
     # 다른 원천과 합쳐진 경계에서 `sectPr@…` 가 머리에 오지 않아 `oddPage` ·
@@ -717,7 +942,7 @@ def refine(doc: ir0.Document, bounds, scale):
         page_no = end
 
     told = Verdict(provenance=kind, ce=ce, tau=tau, rate=rate,
-                   cached=count, added=len(extra),
+                   cached=count, added=len(extra) + len(placed),
                    pages=max((m.span[1] for m in pages1), default=1),
                    geometry=usable)
     return tuple(pages1), tuple(renumber), told

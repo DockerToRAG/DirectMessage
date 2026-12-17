@@ -454,7 +454,17 @@ def cell_margins(table: ir0.Table, cell: ir0.Cell, decl: Decl) -> Dict[str,
 
 def table_height(table: ir0.Table, box: Frame, scale: Scale,
                  decl: Decl) -> int:
-    """표 높이. 행마다 `trHeight` 와 칸 내용 가운데 큰 것을 더한다.
+    """표 높이 — 행 높이(`row_heights`)의 합."""
+    return sum(row_heights(table, box, scale, decl))
+
+
+def row_heights(table: ir0.Table, box: Frame, scale: Scale,
+                decl: Decl) -> List[int]:
+    """행마다의 높이. 행마다 `trHeight` 와 칸 내용 가운데 큰 것이다.
+
+    합이 표 높이다(`table_height`). 행 하나씩 따로 부르지 않는다 — 세로
+    병합은 덮는 행들을 함께 보아야 하므로 표 전체에서 센다. `P₁` 의 틈 추정이
+    캐시가 든 표를 행으로 가를 때 이 열을 쓴다 (D-173).
 
     `hRule="exact"` 면 선언값 그대로다 — 그 밖(`atLeast` · 선언 없음)은
     **최소값**이라 내용이 더 크면 내용이다 (D-157 · ㉣-1). 칸 내용은 칸
@@ -533,7 +543,7 @@ def table_height(table: ir0.Table, box: Frame, scale: Scale,
         short = high - sum(rows[first:last + 1])
         if short > 0 and not exact[last]:
             rows[last] += short
-    return sum(rows)
+    return rows
 
 
 def block_height(blocks, box: Frame, scale: Scale, decl: Decl,
